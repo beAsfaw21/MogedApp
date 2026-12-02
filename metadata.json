@@ -1,0 +1,6 @@
+{
+  "name": "MogedLab (ሞገድ)",
+  "description": "Interactive engineering education and scientifically accurate signal simulation platform for Electrical and Computer Engineering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

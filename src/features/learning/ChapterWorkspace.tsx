@@ -1,0 +1,811 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  FlaskConical,
+  HelpCircle,
+  Lightbulb,
+} from 'lucide-react';
+import type { AppRoute } from '../../components/layout/Navbar';
+import { MathFormula } from '../../components/ui/MathFormula';
+import {
+  OscilloscopePlot,
+  type TraceKey,
+} from '../../components/visualizations/OscilloscopePlot';
+import { SpectrumPlot } from '../../components/visualizations/SpectrumPlot';
+import { IQPhasorPlot } from '../../components/visualizations/IQPhasorPlot';
+import { getChapterById } from '../../content/registry/curriculumRegistry';
+import {
+  createDefaultSimulationConfig,
+  runSimulation,
+} from '../../simulation-engine/engine';
+import type { TopicModule } from '../../types/curriculum';
+import type { SimulationConfig, WaveformType } from '../../types/simulation';
+
+interface ChapterWorkspaceProps {
+  chapterId: string;
+  initialTopicId?: string;
+  onNavigate: (route: AppRoute, options?: { chapterId?: string; topicId?: string }) => void;
+  completedTopicIds: string[];
+  onToggleTopicComplete: (topicId: string) => void;
+}
+
+export function ChapterWorkspace({
+  chapterId,
+  initialTopicId,
+  onNavigate,
+  completedTopicIds,
+  onToggleTopicComplete,
+}: ChapterWorkspaceProps) {
+  const chapter = useMemo(() => getChapterById(chapterId), [chapterId]);
+
+  const [activeTopicId, setActiveTopicId] = useState<string>(
+    initialTopicId || chapter?.topics[0]?.id || ''
+  );
+
+  useEffect(() => {
+    if (initialTopicId && chapter?.topics.some((t) => t.id === initialTopicId)) {
+      setActiveTopicId(initialTopicId);
+    } else if (chapter?.topics[0]) {
+      setActiveTopicId(chapter.topics[0].id);
+    } else {
+      setActiveTopicId('');
+    }
+  }, [chapterId, initialTopicId, chapter]);
+
+  const activeTopic: TopicModule | undefined = useMemo(() => {
+    if (!chapter || chapter.topics.length === 0) return undefined;
+    return chapter.topics.find((t) => t.id === activeTopicId) ?? chapter.topics[0];
+  }, [chapter, activeTopicId]);
+
+  if (!chapter) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-16 text-center">
+        <h1 className="font-display text-2xl font-bold text-white">Chapter Not Found</h1>
+        <button
+          type="button"
+          onClick={() => onNavigate('chapters')}
+          className="mt-4 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 cursor-pointer"
+        >
+          Back to Chapters
+        </button>
+      </div>
+    );
+  }
+
+  // Planned chapter syllabus view (Chapters 5-7)
+  if (chapter.status === 'planned' || chapter.topics.length === 0) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+        <button
+          type="button"
+          onClick={() => onNavigate('chapters')}
+          className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-cyan-300 cursor-pointer"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>All Chapters</span>
+        </button>
+
+        <div className="mt-6 rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+            <span className="font-mono text-cyan-400">Chapter {chapter.number}</span>
+            <span aria-hidden="true">·</span>
+            <span className="text-amber-300">Planned ({chapter.milestone})</span>
+            <span aria-hidden="true">·</span>
+            <span>Schema v{chapter.version}</span>
+          </div>
+          <h1 className="mt-2 font-display text-3xl font-bold text-white">{chapter.title}</h1>
+          <p className="mt-2 text-sm text-slate-400">{chapter.subtitle}</p>
+          <p className="mt-4 text-sm leading-relaxed text-slate-300">{chapter.description}</p>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <div className="rounded-lg border border-slate-800 bg-[#070b16] p-5">
+              <h2 className="font-display text-base font-semibold text-white">Planned Topic Outline</h2>
+              <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                {chapter.topicTitles.map((t, i) => (
+                  <li key={t}>
+                    {i + 1}. {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-lg border border-slate-800 bg-[#070b16] p-5">
+              <h2 className="font-display text-base font-semibold text-white">Learning Objectives &amp; Prerequisites</h2>
+              <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                {chapter.objectives.map((obj) => (
+                  <li key={obj.id}>
+                    <span className="font-mono text-cyan-400">{obj.code}:</span> {obj.statement}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 border-t border-slate-800 pt-3 text-xs text-slate-400">
+                Prerequisites: {chapter.prerequisites.join(' · ')}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const activeIndex = chapter.topics.findIndex((t) => t.id === activeTopic?.id);
+  const prevTopic = activeIndex > 0 ? chapter.topics[activeIndex - 1] : undefined;
+  const nextTopic =
+    activeIndex >= 0 && activeIndex < chapter.topics.length - 1
+      ? chapter.topics[activeIndex + 1]
+      : undefined;
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      {/* Top Breadcrumb */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+        <div className="flex items-center gap-3 text-sm">
+          <button
+            type="button"
+            onClick={() => onNavigate('chapters')}
+            className="inline-flex items-center gap-1.5 text-slate-400 hover:text-cyan-300 cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Chapters</span>
+          </button>
+          <span className="text-slate-600" aria-hidden="true">/</span>
+          <span className="font-medium text-slate-200">
+            Chapter {chapter.number}: {chapter.title}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('laboratory')}
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-cyan-300 hover:border-cyan-500/60 cursor-pointer"
+        >
+          <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Open Full Signal Laboratory</span>
+        </button>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-12">
+        {/* Left Topic Navigation Sidebar */}
+        <aside className="lg:col-span-3">
+          <div className="sticky top-24 space-y-5">
+            <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
+              <div className="text-xs font-medium text-slate-400">
+                Topics in Chapter {chapter.number}
+              </div>
+              <nav className="mt-3 space-y-1.5" aria-label="Chapter topics">
+                {chapter.topics.map((topic, idx) => {
+                  const selected = topic.id === activeTopic?.id;
+                  const done = completedTopicIds.includes(topic.id);
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() => setActiveTopicId(topic.id)}
+                      className={`flex w-full items-start gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-cyan-500/15 text-cyan-300'
+                          : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                      }`}
+                    >
+                      <span className="font-mono text-slate-500">{idx + 1}.</span>
+                      <span className="flex-1 leading-snug">{topic.title}</span>
+                      {done && (
+                        <CheckCircle2
+                          className="h-4 w-4 shrink-0 text-emerald-400"
+                          aria-label="Completed"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4 text-xs text-slate-400">
+              <div className="font-semibold text-slate-200">Chapter Objectives</div>
+              <ul className="mt-2.5 space-y-2">
+                {chapter.objectives.map((o) => (
+                  <li key={o.id} className="leading-relaxed">
+                    <span className="font-mono text-cyan-400">{o.code}</span> — {o.statement}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Topic Content Workspace */}
+        {activeTopic && (
+          <main className="space-y-8 lg:col-span-9">
+            <TopicRenderer
+              topic={activeTopic}
+              isCompleted={completedTopicIds.includes(activeTopic.id)}
+              onToggleComplete={() => onToggleTopicComplete(activeTopic.id)}
+            />
+
+            {/* Topic Pagination */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-6">
+              {prevTopic ? (
+                <button
+                  type="button"
+                  onClick={() => setActiveTopicId(prevTopic.id)}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-4 py-2.5 text-sm text-slate-200 hover:border-slate-700 cursor-pointer"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>Previous: {prevTopic.title}</span>
+                </button>
+              ) : (
+                <div />
+              )}
+
+              {nextTopic && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTopicId(nextTopic.id)}
+                  className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-400 cursor-pointer"
+                >
+                  <span>Next: {nextTopic.title}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </main>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface TopicRendererProps {
+  topic: TopicModule;
+  isCompleted: boolean;
+  onToggleComplete: () => void;
+}
+
+function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererProps) {
+  const [quizSelection, setQuizSelection] = useState<Record<string, number>>({});
+  const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
+
+  // Embedded Interactive Simulation State synced to topic defaults
+  const [waveform, setWaveform] = useState<WaveformType>(
+    topic.simulation?.defaultParams.waveform ?? 'sine'
+  );
+  const [frequencyHz, setFrequencyHz] = useState<number>(
+    topic.simulation?.defaultParams.frequencyHz ?? 40
+  );
+  const [harmonicsCount, setHarmonicsCount] = useState<number>(
+    topic.simulation?.defaultParams.harmonicsCount ?? 7
+  );
+  const [modIndex, setModIndex] = useState<number>(
+    topic.simulation?.defaultParams.modulationIndex ?? 0.8
+  );
+  const [snrDb, setSnrDb] = useState<number>(
+    topic.simulation?.defaultParams.snrDb ?? 18
+  );
+
+  useEffect(() => {
+    setWaveform(topic.simulation?.defaultParams.waveform ?? 'sine');
+    setFrequencyHz(topic.simulation?.defaultParams.frequencyHz ?? 40);
+    setHarmonicsCount(topic.simulation?.defaultParams.harmonicsCount ?? 7);
+    setModIndex(topic.simulation?.defaultParams.modulationIndex ?? 0.8);
+    setSnrDb(topic.simulation?.defaultParams.snrDb ?? 18);
+    setQuizSelection({});
+    setRevealedHints({});
+  }, [topic.id]);
+
+  const simData = useMemo(() => {
+    const cfg: SimulationConfig = createDefaultSimulationConfig();
+    const preset = topic.simulation?.presetMode ?? 'waveform-explorer';
+    cfg.source.waveform = waveform;
+    cfg.source.frequencyHz = frequencyHz;
+    cfg.source.amplitude = topic.simulation?.defaultParams.amplitude ?? 1.0;
+    cfg.source.harmonicsCount = harmonicsCount;
+    cfg.txRx.carrierFrequencyHz = topic.simulation?.defaultParams.carrierFreqHz ?? 640;
+
+    if (preset === 'am-modulation') {
+      cfg.txRx.modulation = 'am';
+      cfg.txRx.amModulationIndex = modIndex;
+      cfg.txRx.demodulation = 'envelope';
+      cfg.channel.awgnEnabled = false;
+    } else if (preset === 'fm-modulation' || preset === 'hilbert-iq') {
+      cfg.txRx.modulation = 'fm';
+      cfg.txRx.fmBeta = modIndex;
+      cfg.txRx.demodulation = 'quadrature-fm';
+      cfg.channel.awgnEnabled = false;
+    } else if (preset === 'awgn-snr') {
+      cfg.txRx.modulation = 'fm';
+      cfg.txRx.fmBeta = modIndex;
+      cfg.txRx.demodulation = 'quadrature-fm';
+      cfg.channel.awgnEnabled = true;
+      cfg.channel.snrDb = snrDb;
+    } else {
+      cfg.txRx.modulation = 'baseband';
+      cfg.txRx.demodulation = 'none';
+      cfg.channel.awgnEnabled = false;
+    }
+    return { cfg, result: runSimulation(cfg), preset };
+  }, [topic, waveform, frequencyHz, harmonicsCount, modIndex, snrDb]);
+
+  const visibleTraces: TraceKey[] = useMemo(() => {
+    switch (simData.preset) {
+      case 'fourier-gibbs':
+        return ['message', 'fourierApprox'];
+      case 'am-modulation':
+        return ['transmitted', 'envelope', 'demodulated'];
+      case 'fm-modulation':
+      case 'hilbert-iq':
+        return ['transmitted', 'message', 'demodulated'];
+      case 'awgn-snr':
+        return ['received', 'message', 'demodulated'];
+      default:
+        return ['message', 'fourierApprox'];
+    }
+  }, [simData.preset]);
+
+  return (
+    <div className="space-y-8">
+      {/* 1. Introduction & Metadata */}
+      <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+            <span className="font-mono text-cyan-400">Topic {topic.order}</span>
+            <span aria-hidden="true">·</span>
+            <span>{topic.estimatedMinutes} min study</span>
+            <span aria-hidden="true">·</span>
+            <span>v{topic.version}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleComplete}
+            className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              isCompleted
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600'
+            }`}
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isCompleted ? 'Completed' : 'Mark Topic Complete'}</span>
+          </button>
+        </div>
+
+        <h1 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">
+          {topic.title}
+        </h1>
+        <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+          {topic.introduction}
+        </p>
+
+        {/* 2 & 3. Objectives & Prerequisites */}
+        <div className="mt-6 grid gap-4 border-t border-slate-800/80 pt-6 md:grid-cols-2">
+          <div>
+            <h2 className="font-display text-sm font-semibold text-white">Learning Objectives</h2>
+            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-300">
+              {topic.objectives.map((obj) => (
+                <li key={obj.id}>
+                  <span className="font-mono text-cyan-400">{obj.code}</span> · {obj.statement}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="font-display text-sm font-semibold text-white">Prerequisites</h2>
+            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-400">
+              {topic.prerequisites.map((pre) => (
+                <li key={pre}>• {pre}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 4 & 5. Concept Explorer & Theory */}
+      <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
+        <h2 className="font-display text-xl font-bold text-white">Concept Explorer &amp; Theory</h2>
+        <div className="mt-4 space-y-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+          {topic.theoryParagraphs.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+
+        <div className="mt-6 space-y-4">
+          {topic.concepts.map((concept) => (
+            <div
+              key={concept.id}
+              className="rounded-lg border border-slate-800 bg-[#070b16] p-5"
+            >
+              <h3 className="font-display text-base font-semibold text-cyan-300">
+                {concept.title}
+              </h3>
+              <p className="mt-2 text-sm text-slate-200">{concept.summary}</p>
+              <div className="mt-4 grid gap-4 text-xs text-slate-300 sm:grid-cols-2">
+                <div>
+                  <div className="font-semibold text-slate-200">Why it exists</div>
+                  <p className="mt-1 leading-relaxed text-slate-400">{concept.whyItExists}</p>
+                </div>
+                <div>
+                  <div className="font-semibold text-slate-200">How it works</div>
+                  <p className="mt-1 leading-relaxed text-slate-400">{concept.howItWorks}</p>
+                </div>
+              </div>
+              <ul className="mt-4 space-y-1 border-t border-slate-800/80 pt-3 text-xs text-slate-300">
+                {concept.keyTakeaways.map((kt) => (
+                  <li key={kt}>• {kt}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 6 & 7. Mathematical Equations & Derivations */}
+      <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
+        <h2 className="font-display text-xl font-bold text-white">
+          Mathematical Equations &amp; Derivations
+        </h2>
+
+        <div className="mt-5 space-y-5">
+          {topic.equations.map((eq) => (
+            <div key={eq.id} className="rounded-lg border border-slate-800 bg-[#070b16] p-5">
+              <div className="text-sm font-semibold text-white">{eq.name}</div>
+              <div className="my-3 overflow-x-auto rounded-md bg-[#050811] px-4 py-3">
+                <MathFormula latex={eq.latex} displayMode />
+              </div>
+              <p className="text-xs leading-relaxed text-slate-300">
+                <span className="font-semibold text-cyan-300">Physical Meaning:</span>{' '}
+                {eq.physicalInterpretation}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-slate-400">
+                {eq.variables.map((v) => (
+                  <span key={v.symbol}>
+                    <MathFormula latex={v.symbol} className="text-slate-200" />: {v.meaning}
+                    {v.unit ? ` (${v.unit})` : ''}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {topic.derivations.length > 0 && (
+          <div className="mt-6 border-t border-slate-800 pt-6">
+            <h3 className="font-display text-base font-semibold text-white">
+              Step-by-Step Derivation
+            </h3>
+            <div className="mt-4 space-y-4">
+              {topic.derivations.map((step) => (
+                <div key={step.stepNumber} className="rounded-lg border border-slate-800/80 bg-[#070b16] p-4">
+                  <div className="text-xs font-mono text-cyan-400">
+                    Step {step.stepNumber} · {step.title}
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{step.explanation}</p>
+                  <div className="mt-2 overflow-x-auto rounded bg-[#050811] px-3 py-2">
+                    <MathFormula latex={step.latex} displayMode />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 8, 9, 10. Visual Explanation & Interactive Topic Simulation */}
+      {topic.simulation && (
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display text-xl font-bold text-white">
+                {topic.simulation.title}
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">{topic.visualExplanationNote}</p>
+            </div>
+          </div>
+
+          {/* Topic Parameter Controls */}
+          <div className="mt-5 grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-3">
+            <div>
+              <label htmlFor="topic-waveform-select" className="block text-xs font-medium text-slate-300">
+                Baseband Waveform
+              </label>
+              <select
+                id="topic-waveform-select"
+                value={waveform}
+                onChange={(e) => setWaveform(e.target.value as WaveformType)}
+                className="mt-1.5 w-full rounded-md border border-slate-700 bg-[#0b1120] px-3 py-2 text-xs text-slate-100"
+              >
+                <option value="sine">Sinusoidal</option>
+                <option value="square">Square Wave</option>
+                <option value="triangle">Triangle Wave</option>
+                <option value="pulse">Rectangular Pulse</option>
+              </select>
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs">
+                <label htmlFor="topic-freq-slider" className="font-medium text-slate-300">
+                  Message Frequency
+                </label>
+                <span className="font-mono text-cyan-300 tabular-nums">{frequencyHz} Hz</span>
+              </div>
+              <input
+                id="topic-freq-slider"
+                type="range"
+                min={16}
+                max={96}
+                step={8}
+                value={frequencyHz}
+                onChange={(e) => setFrequencyHz(Number(e.target.value))}
+                className="moged-slider mt-3 w-full"
+              />
+            </div>
+
+            {simData.preset === 'fourier-gibbs' || simData.preset === 'waveform-explorer' ? (
+              <div>
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="topic-harmonics-slider" className="font-medium text-slate-300">
+                    Fourier Harmonics (N)
+                  </label>
+                  <span className="font-mono text-cyan-300 tabular-nums">{harmonicsCount}</span>
+                </div>
+                <input
+                  id="topic-harmonics-slider"
+                  type="range"
+                  min={1}
+                  max={35}
+                  step={1}
+                  value={harmonicsCount}
+                  onChange={(e) => setHarmonicsCount(Number(e.target.value))}
+                  className="moged-slider mt-3 w-full"
+                />
+              </div>
+            ) : simData.preset === 'awgn-snr' ? (
+              <div>
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="topic-snr-slider" className="font-medium text-slate-300">
+                    Channel SNR
+                  </label>
+                  <span className="font-mono text-cyan-300 tabular-nums">{snrDb} dB</span>
+                </div>
+                <input
+                  id="topic-snr-slider"
+                  type="range"
+                  min={2}
+                  max={30}
+                  step={1}
+                  value={snrDb}
+                  onChange={(e) => setSnrDb(Number(e.target.value))}
+                  className="moged-slider mt-3 w-full"
+                />
+              </div>
+            ) : (
+              <div>
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="topic-mod-slider" className="font-medium text-slate-300">
+                    {simData.preset === 'am-modulation' ? 'Modulation Index (μ)' : 'FM Index (β)'}
+                  </label>
+                  <span className="font-mono text-cyan-300 tabular-nums">{modIndex.toFixed(2)}</span>
+                </div>
+                <input
+                  id="topic-mod-slider"
+                  type="range"
+                  min={0.2}
+                  max={simData.preset === 'am-modulation' ? 1.6 : 5.0}
+                  step={0.1}
+                  value={modIndex}
+                  onChange={(e) => setModIndex(Number(e.target.value))}
+                  className="moged-slider mt-3 w-full"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Live Plots */}
+          <div className="mt-5 space-y-4">
+            <OscilloscopePlot samples={simData.result.samples} visibleTraces={visibleTraces} heightClass="h-64" />
+            <div className="grid gap-4 md:grid-cols-2">
+              <SpectrumPlot
+                spectrum={simData.result.spectrum}
+                carrierFreqHz={simData.cfg.txRx.carrierFrequencyHz}
+                carsonBandwidthHz={simData.result.measurements.carsonBandwidthHz}
+                heightClass="h-56"
+              />
+              <IQPhasorPlot trajectory={simData.result.iqTrajectory} heightClass="h-56" />
+            </div>
+          </div>
+
+          {/* Real-time Numerical Readouts */}
+          <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-4">
+            <div>
+              <div className="text-[11px] text-slate-400">Message Power</div>
+              <div className="font-mono text-sm font-semibold text-white tabular-nums">
+                {simData.result.measurements.messagePowerW.toFixed(3)} W
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] text-slate-400">Tx Power</div>
+              <div className="font-mono text-sm font-semibold text-white tabular-nums">
+                {simData.result.measurements.txPowerW.toFixed(3)} W
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] text-slate-400">Carson Bandwidth</div>
+              <div className="font-mono text-sm font-semibold text-cyan-300 tabular-nums">
+                {simData.result.measurements.carsonBandwidthHz.toFixed(0)} Hz
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] text-slate-400">Pre-Detection SNR</div>
+              <div className="font-mono text-sm font-semibold text-emerald-400 tabular-nums">
+                {simData.result.measurements.preDetectionSnrDb.toFixed(1)} dB
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 11 & 12. Practical Applications & Worked Examples */}
+      <section className="grid gap-6 md:grid-cols-2">
+        <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-6">
+          <h2 className="font-display text-lg font-bold text-white">Practical Applications</h2>
+          <div className="mt-4 space-y-3">
+            {topic.practicalApplications.map((app) => (
+              <div key={app.system} className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+                <div className="text-sm font-semibold text-cyan-300">{app.system}</div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-300">{app.role}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-6">
+          <h2 className="font-display text-lg font-bold text-white">Worked Examples</h2>
+          <div className="mt-4 space-y-4">
+            {topic.workedExamples.map((ex) => (
+              <div key={ex.id} className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+                <div className="text-sm font-semibold text-white">{ex.title}</div>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{ex.problemStatement}</p>
+                <div className="mt-3 space-y-2">
+                  {ex.steps.map((s) => (
+                    <div key={s.label} className="text-xs text-slate-300">
+                      <span className="font-medium text-cyan-300">{s.label}:</span> {s.explanation}
+                      {s.mathLatex && (
+                        <div className="mt-1 overflow-x-auto rounded bg-[#050811] px-2.5 py-1.5">
+                          <MathFormula latex={s.mathLatex} displayMode />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 border-t border-slate-800 pt-2 text-xs font-semibold text-emerald-400">
+                  Answer: {ex.finalAnswer}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 13 & 14. Common Misconceptions & Exercises */}
+      <section className="grid gap-6 md:grid-cols-2">
+        <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-6">
+          <h2 className="font-display text-lg font-bold text-white">Common Misconceptions</h2>
+          <div className="mt-4 space-y-4">
+            {topic.misconceptions.map((m) => (
+              <div key={m.id} className="rounded-lg border border-slate-800 bg-[#070b16] p-4 text-xs space-y-2">
+                <div className="text-amber-300 font-medium">Misconception: {m.myth}</div>
+                <div className="text-slate-200">Engineering Reality: {m.reality}</div>
+                <div className="text-slate-400">Impact: {m.engineeringConsequence}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-6">
+          <h2 className="font-display text-lg font-bold text-white">Practice Exercises</h2>
+          <div className="mt-4 space-y-4">
+            {topic.exercises.map((exe) => {
+              const revealed = Boolean(revealedHints[exe.id]);
+              return (
+                <div key={exe.id} className="rounded-lg border border-slate-800 bg-[#070b16] p-4 text-xs">
+                  <p className="leading-relaxed text-slate-200">{exe.prompt}</p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRevealedHints((prev) => ({ ...prev, [exe.id]: !prev[exe.id] }))
+                    }
+                    className="mt-3 inline-flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 cursor-pointer"
+                  >
+                    <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{revealed ? 'Hide Hint & Solution' : 'Reveal Hint & Solution'}</span>
+                  </button>
+                  {revealed && (
+                    <div className="mt-3 space-y-1.5 border-t border-slate-800 pt-2.5 text-slate-300">
+                      <div>Hint: {exe.hint}</div>
+                      <div className="text-emerald-400">Solution: {exe.solutionSummary}</div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 15. Knowledge Check */}
+      {topic.knowledgeCheck.length > 0 && (
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
+          <div className="flex items-center gap-2">
+            <HelpCircle className="h-5 w-5 text-cyan-400" aria-hidden="true" />
+            <h2 className="font-display text-xl font-bold text-white">Knowledge Check</h2>
+          </div>
+
+          <div className="mt-4 space-y-6">
+            {topic.knowledgeCheck.map((q) => {
+              const selectedIdx = quizSelection[q.id];
+              const answered = selectedIdx !== undefined;
+              const isCorrect = selectedIdx === q.correctIndex;
+
+              return (
+                <div key={q.id} className="rounded-lg border border-slate-800 bg-[#070b16] p-5">
+                  <p className="text-sm font-medium text-white">{q.prompt}</p>
+                  <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                    {q.options.map((opt, idx) => {
+                      const isPicked = selectedIdx === idx;
+                      let btnStyle =
+                        'border-slate-800 bg-[#0b1120] text-slate-200 hover:border-slate-600';
+                      if (answered) {
+                        if (idx === q.correctIndex) {
+                          btnStyle = 'border-emerald-500/60 bg-emerald-500/10 text-emerald-200';
+                        } else if (isPicked) {
+                          btnStyle = 'border-rose-500/60 bg-rose-500/10 text-rose-200';
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() =>
+                            setQuizSelection((prev) => ({ ...prev, [q.id]: idx }))
+                          }
+                          className={`rounded-lg border px-4 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${btnStyle}`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {answered && (
+                    <div
+                      className={`mt-4 text-xs leading-relaxed ${
+                        isCorrect ? 'text-emerald-300' : 'text-amber-300'
+                      }`}
+                    >
+                      {isCorrect ? 'Correct: ' : 'Review: '}
+                      {q.explanation}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 16. Summary & References */}
+      <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6">
+        <h2 className="font-display text-lg font-bold text-white">Topic Summary &amp; References</h2>
+        <ul className="mt-3 space-y-1.5 text-sm text-slate-300">
+          {topic.summary.map((s) => (
+            <li key={s}>• {s}</li>
+          ))}
+        </ul>
+        <div className="mt-4 border-t border-slate-800 pt-3 text-xs text-slate-400">
+          References:{' '}
+          {topic.references.map((r) => `${r.title} (${r.authorOrSource})`).join(' · ')}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,64 @@
+import type { IQSample } from '../../types/simulation';
+
+interface IQPhasorPlotProps {
+  trajectory: IQSample[];
+  heightClass?: string;
+}
+
+export function IQPhasorPlot({ trajectory, heightClass = 'h-64' }: IQPhasorPlotProps) {
+  const size = 240;
+  const cx = size / 2;
+  const cy = size / 2;
+
+  let maxMag = 1.2;
+  for (const pt of trajectory) {
+    const r = Math.max(Math.abs(pt.i), Math.abs(pt.q));
+    if (r > maxMag) maxMag = r;
+  }
+  maxMag *= 1.15;
+  const scale = (size * 0.42) / maxMag;
+
+  // Skip first/last 12 samples to avoid Hilbert boundary edge artifacts in trajectory display
+  const cleanTraj = trajectory.length > 40 ? trajectory.slice(12, -12) : trajectory;
+  const pathData = cleanTraj
+    .map((pt, idx) => {
+      const x = cx + pt.i * scale;
+      const y = cy - pt.q * scale;
+      return `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(' ');
+
+  return (
+    <div className={`relative flex items-center justify-center rounded-lg border border-slate-800 bg-[#060913] p-2 ${heightClass}`}>
+      <svg viewBox={`0 0 ${size} ${size}`} className="h-full max-h-full w-auto" role="img" aria-label="I/Q Complex Envelope Phasor Diagram">
+        {/* Reference Circles */}
+        <circle cx={cx} cy={cy} r={scale * 0.5} fill="none" stroke="rgba(148,163,184,0.12)" strokeDasharray="3 3" />
+        <circle cx={cx} cy={cy} r={scale * 1.0} fill="none" stroke="rgba(148,163,184,0.18)" />
+
+        {/* Orthogonal Axes */}
+        <line x1={12} y1={cy} x2={size - 12} y2={cy} stroke="rgba(148,163,184,0.22)" />
+        <line x1={cx} y1={12} x2={cx} y2={size - 12} stroke="rgba(148,163,184,0.22)" />
+
+        <text x={size - 14} y={cy - 6} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+          I(t)
+        </text>
+        <text x={cx + 6} y={20} fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+          Q(t)
+        </text>
+
+        {/* Trajectory */}
+        <path d={pathData} fill="none" stroke="#a78bfa" strokeWidth="1.75" strokeLinecap="round" />
+
+        {/* Active tip sample */}
+        {cleanTraj.length > 0 && (
+          <circle
+            cx={cx + cleanTraj[cleanTraj.length - 1].i * scale}
+            cy={cy - cleanTraj[cleanTraj.length - 1].q * scale}
+            r="4"
+            fill="#06b6d4"
+          />
+        )}
+      </svg>
+    </div>
+  );
+}
