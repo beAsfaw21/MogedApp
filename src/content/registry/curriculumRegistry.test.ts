@@ -125,3 +125,67 @@ test('all published chapters 1-4 include 4 complete topics matching topicTitles'
     }
   }
 });
+
+test('all Engineering Trade-off Lab comparisons link to valid chapters/topics and complete scenarios', async () => {
+  const { getAllTradeoffs } = await import('../tradeoffs/tradeoffRegistry');
+  const { buildDefaultConditions, runSynchronizedComparison } = await import(
+    '../../simulation-engine/tradeoffComparison'
+  );
+
+  const tradeoffs = getAllTradeoffs();
+  assert.equal(tradeoffs.length, 11);
+
+  const seenIds = new Set<string>();
+  const validTopicIds = new Set(
+    getChaptersByStatus('published').flatMap((c) => c.topics.map((t) => t.id))
+  );
+
+  for (const cmp of tradeoffs) {
+    assert.ok(!seenIds.has(cmp.id), `Duplicate tradeoff id ${cmp.id}`);
+    seenIds.add(cmp.id);
+
+    const chapter = getChapterById(cmp.chapterId);
+    assert.ok(chapter, `${cmp.id} invalid chapterId ${cmp.chapterId}`);
+    assert.ok(cmp.topicIds.length >= 1, `${cmp.id} missing topicIds`);
+    for (const tid of cmp.topicIds) {
+      assert.ok(validTopicIds.has(tid), `${cmp.id} references unknown topic ${tid}`);
+    }
+
+    assert.ok(cmp.methods.length >= 2, `${cmp.id} needs >= 2 methods`);
+    assert.ok(cmp.comparisonParameters.length >= 3, `${cmp.id} needs >= 3 comparison parameters`);
+    assert.ok(cmp.decisionScenarios.length >= 1, `${cmp.id} needs >= 1 decision scenario`);
+    assert.ok(cmp.references.length >= 1, `${cmp.id} needs >= 1 reference`);
+
+    for (const scen of cmp.decisionScenarios) {
+      const optIds = new Set(scen.options.map((o) => o.methodId));
+      assert.ok(
+        optIds.has(scen.recommendedMethodId),
+        `${cmp.id}/${scen.id} recommendedMethodId missing from options`
+      );
+      for (const opt of scen.options) {
+        assert.ok(
+          Boolean(scen.optionFeedback[opt.methodId]),
+          `${cmp.id}/${scen.id} missing feedback for ${opt.methodId}`
+        );
+      }
+    }
+
+    if (
+      cmp.interactiveComparison.enabled &&
+      cmp.interactiveComparison.comparisonType !== 'fourier-convergence' &&
+      cmp.interactiveComparison.comparisonType !== 'analytical-only'
+    ) {
+      const defaults = buildDefaultConditions(cmp.interactiveComparison);
+      const report = runSynchronizedComparison(cmp.methods, defaults, {
+        includeSnrSweep: Boolean(cmp.interactiveComparison.showSnrSweep),
+      });
+      assert.ok(report.entries.length >= 2, `${cmp.id} should simulate >= 2 methods`);
+      for (const entry of report.entries) {
+        assert.ok(
+          Number.isFinite(entry.result.measurements.outputSinadDb),
+          `${cmp.id} non-finite SINAD`
+        );
+      }
+    }
+  }
+});

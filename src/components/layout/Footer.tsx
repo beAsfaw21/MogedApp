@@ -42,6 +42,15 @@ export function Footer({ onNavigate }: FooterProps) {
               <li>
                 <button
                   type="button"
+                  onClick={() => onNavigate('tradeoffs')}
+                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                >
+                  Engineering Trade-off Lab
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => onNavigate('applications')}
                   className="hover:text-cyan-300 transition-colors cursor-pointer"
                 >

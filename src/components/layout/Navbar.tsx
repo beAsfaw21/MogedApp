@@ -6,6 +6,7 @@ export type AppRoute =
   | 'chapters'
   | 'chapter-detail'
   | 'laboratory'
+  | 'tradeoffs'
   | 'applications'
   | 'resources'
   | 'assessments'
@@ -13,12 +14,16 @@ export type AppRoute =
 
 interface NavbarProps {
   activeRoute: AppRoute;
-  onNavigate: (route: AppRoute, options?: { chapterId?: string }) => void;
+  onNavigate: (
+    route: AppRoute,
+    options?: { chapterId?: string; topicId?: string; tradeoffId?: string }
+  ) => void;
 }
 
 const NAV_ITEMS: Array<{ route: AppRoute; label: string }> = [
   { route: 'chapters', label: 'Chapters' },
   { route: 'laboratory', label: 'Laboratory' },
+  { route: 'tradeoffs', label: 'Trade-off Lab' },
   { route: 'applications', label: 'Applications' },
   { route: 'resources', label: 'Resources' },
   { route: 'assessments', label: 'Assessments' },

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, BookOpen, Cpu, FlaskConical, Layers, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Cpu, FlaskConical, Layers, Scale, Sparkles } from 'lucide-react';
 import type { AppRoute } from '../../components/layout/Navbar';
 import { HeroSignalCanvas } from '../../components/visualizations/HeroSignalCanvas';
 import { ResilientImage } from '../../components/ui/ResilientImage';
@@ -14,7 +14,10 @@ import { createDefaultSimulationConfig, runSimulation } from '../../simulation-e
 import type { ContentStatus } from '../../types/curriculum';
 
 interface HomeViewProps {
-  onNavigate: (route: AppRoute, options?: { chapterId?: string; topicId?: string }) => void;
+  onNavigate: (
+    route: AppRoute,
+    options?: { chapterId?: string; topicId?: string; tradeoffId?: string }
+  ) => void;
   recentTopicTitle?: string;
 }
 
@@ -131,6 +134,14 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 >
                   <FlaskConical className="h-4 w-4 text-cyan-400" aria-hidden="true" />
                   <span>Open Laboratory</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('tradeoffs')}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/70 px-5 py-3 text-sm font-medium text-slate-200 transition-colors hover:border-cyan-500/50 hover:text-white cursor-pointer"
+                >
+                  <Scale className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                  <span>Trade-off Lab</span>
                 </button>
               </div>
 

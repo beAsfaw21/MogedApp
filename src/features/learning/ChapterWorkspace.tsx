@@ -15,7 +15,9 @@ import {
 } from '../../components/visualizations/OscilloscopePlot';
 import { SpectrumPlot } from '../../components/visualizations/SpectrumPlot';
 import { IQPhasorPlot } from '../../components/visualizations/IQPhasorPlot';
+import { TradeoffComparisonModule } from '../../components/tradeoffs/TradeoffComparisonModule';
 import { getChapterById } from '../../content/registry/curriculumRegistry';
+import { getTradeoffsByTopicId } from '../../content/tradeoffs/tradeoffRegistry';
 import {
   createDefaultSimulationConfig,
   runSimulation,
@@ -26,7 +28,10 @@ import type { SimulationConfig, WaveformType } from '../../types/simulation';
 interface ChapterWorkspaceProps {
   chapterId: string;
   initialTopicId?: string;
-  onNavigate: (route: AppRoute, options?: { chapterId?: string; topicId?: string }) => void;
+  onNavigate: (
+    route: AppRoute,
+    options?: { chapterId?: string; topicId?: string; tradeoffId?: string }
+  ) => void;
   completedTopicIds: string[];
   onToggleTopicComplete: (topicId: string) => void;
 }
@@ -167,7 +172,7 @@ export function ChapterWorkspace({
 
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Left Topic Navigation Sidebar */}
-        <aside className="lg:col-span-3">
+        <aside className="min-w-0 lg:col-span-3">
           <div className="sticky top-24 space-y-5">
             <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
               <div className="text-xs font-medium text-slate-400">
@@ -217,11 +222,12 @@ export function ChapterWorkspace({
 
         {/* Main Topic Content Workspace */}
         {activeTopic && (
-          <main className="space-y-8 lg:col-span-9">
+          <main className="min-w-0 space-y-8 lg:col-span-9">
             <TopicRenderer
               topic={activeTopic}
               isCompleted={completedTopicIds.includes(activeTopic.id)}
               onToggleComplete={() => onToggleTopicComplete(activeTopic.id)}
+              onOpenInTradeoffLab={(tradeoffId) => onNavigate('tradeoffs', { tradeoffId })}
             />
 
             {/* Topic Pagination */}
@@ -261,11 +267,19 @@ interface TopicRendererProps {
   topic: TopicModule;
   isCompleted: boolean;
   onToggleComplete: () => void;
+  onOpenInTradeoffLab: (tradeoffId: string) => void;
 }
 
-function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererProps) {
+function TopicRenderer({
+  topic,
+  isCompleted,
+  onToggleComplete,
+  onOpenInTradeoffLab,
+}: TopicRendererProps) {
   const [quizSelection, setQuizSelection] = useState<Record<string, number>>({});
   const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
+  const topicComparisons = useMemo(() => getTradeoffsByTopicId(topic.id), [topic.id]);
+  const [activeCmpIndex, setActiveCmpIndex] = useState<number>(0);
 
   // Embedded Interactive Simulation State synced to topic defaults
   const [waveform, setWaveform] = useState<WaveformType>(
@@ -312,6 +326,7 @@ function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererPr
     );
     setQuizSelection({});
     setRevealedHints({});
+    setActiveCmpIndex(0);
   }, [topic.id]);
 
   const simData = useMemo(() => {
@@ -862,6 +877,37 @@ function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererPr
           </div>
         </div>
       </section>
+
+      {/* 12.5 Engineering Trade-off Lab Comparison for Topic */}
+      {topicComparisons.length > 0 && (
+        <section className="space-y-4">
+          {topicComparisons.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-[#0b1120] p-3">
+              <span className="px-2 text-xs font-medium text-slate-400">
+                Topic Comparisons:
+              </span>
+              {topicComparisons.map((cmp, idx) => (
+                <button
+                  key={cmp.id}
+                  type="button"
+                  onClick={() => setActiveCmpIndex(idx)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                    activeCmpIndex === idx
+                      ? 'bg-cyan-500/15 text-cyan-300'
+                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
+                  }`}
+                >
+                  {cmp.title}
+                </button>
+              ))}
+            </div>
+          )}
+          <TradeoffComparisonModule
+            comparison={topicComparisons[activeCmpIndex] ?? topicComparisons[0]}
+            onOpenInLabHub={onOpenInTradeoffLab}
+          />
+        </section>
+      )}
 
       {/* 13 & 14. Common Misconceptions & Exercises */}
       <section className="grid gap-6 md:grid-cols-2">

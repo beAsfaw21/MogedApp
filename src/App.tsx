@@ -13,6 +13,7 @@ import {
 import { ChaptersDirectory } from './features/learning/ChaptersDirectory';
 import { ChapterWorkspace } from './features/learning/ChapterWorkspace';
 import { ResourcesView } from './features/resources/ResourcesView';
+import { TradeoffLabView } from './features/tradeoffs/TradeoffLabView';
 import type { EngineeringApplication } from './types/curriculum';
 
 const STORAGE_COMPLETED_KEY = 'mogedlab_completed_topics_v1';
@@ -31,6 +32,7 @@ export default function App() {
 
   const [selectedChapterId, setSelectedChapterId] = useState<string>('dc-ch1');
   const [selectedTopicId, setSelectedTopicId] = useState<string | undefined>(undefined);
+  const [selectedTradeoffId, setSelectedTradeoffId] = useState<string | undefined>(undefined);
   const [externalLabPreset, setExternalLabPreset] =
     useState<ExternalLabPresetPayload | null>(null);
 
@@ -61,7 +63,7 @@ export default function App() {
 
   const handleNavigate = (
     route: AppRoute,
-    options?: { chapterId?: string; topicId?: string }
+    options?: { chapterId?: string; topicId?: string; tradeoffId?: string }
   ) => {
     if (options?.chapterId) {
       setSelectedChapterId(options.chapterId);
@@ -79,6 +81,9 @@ export default function App() {
       }
     }
     setSelectedTopicId(options?.topicId);
+    if (options?.tradeoffId) {
+      setSelectedTradeoffId(options.tradeoffId);
+    }
     setActiveRoute(route);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -125,6 +130,12 @@ export default function App() {
         )}
         {activeRoute === 'laboratory' && (
           <InteractiveLabView externalPreset={externalLabPreset} />
+        )}
+        {activeRoute === 'tradeoffs' && (
+          <TradeoffLabView
+            initialTradeoffId={selectedTradeoffId}
+            onNavigate={handleNavigate}
+          />
         )}
         {activeRoute === 'applications' && (
           <ApplicationsView
