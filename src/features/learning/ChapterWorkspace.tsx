@@ -280,8 +280,22 @@ function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererPr
   const [modIndex, setModIndex] = useState<number>(
     topic.simulation?.defaultParams.modulationIndex ?? 0.8
   );
+  const [loPhaseErrorDeg, setLoPhaseErrorDeg] = useState<number>(
+    topic.simulation?.defaultParams.localOscPhaseErrorDeg ?? 0
+  );
   const [snrDb, setSnrDb] = useState<number>(
     topic.simulation?.defaultParams.snrDb ?? 18
+  );
+  const [schemeOverride, setSchemeOverride] = useState<
+    'am' | 'dsb-sc' | 'ssb-usb' | 'ssb-lsb' | 'fm' | 'pm'
+  >(
+    (topic.simulation?.defaultParams.modulationScheme &&
+    topic.simulation.defaultParams.modulationScheme !== 'baseband'
+      ? topic.simulation.defaultParams.modulationScheme
+      : 'fm')
+  );
+  const [demodOverride, setDemodOverride] = useState<'envelope' | 'coherent'>(
+    topic.simulation?.defaultParams.demodulationScheme === 'coherent' ? 'coherent' : 'envelope'
   );
 
   useEffect(() => {
@@ -289,7 +303,13 @@ function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererPr
     setFrequencyHz(topic.simulation?.defaultParams.frequencyHz ?? 40);
     setHarmonicsCount(topic.simulation?.defaultParams.harmonicsCount ?? 7);
     setModIndex(topic.simulation?.defaultParams.modulationIndex ?? 0.8);
+    setLoPhaseErrorDeg(topic.simulation?.defaultParams.localOscPhaseErrorDeg ?? 0);
     setSnrDb(topic.simulation?.defaultParams.snrDb ?? 18);
+    const defaultMod = topic.simulation?.defaultParams.modulationScheme;
+    setSchemeOverride(defaultMod && defaultMod !== 'baseband' ? defaultMod : 'fm');
+    setDemodOverride(
+      topic.simulation?.defaultParams.demodulationScheme === 'coherent' ? 'coherent' : 'envelope'
+    );
     setQuizSelection({});
     setRevealedHints({});
   }, [topic.id]);
@@ -306,17 +326,55 @@ function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererPr
     if (preset === 'am-modulation') {
       cfg.txRx.modulation = 'am';
       cfg.txRx.amModulationIndex = modIndex;
-      cfg.txRx.demodulation = 'envelope';
+      cfg.txRx.demodulation =
+        topic.simulation?.defaultParams.demodulationScheme === 'coherent'
+          ? demodOverride
+          : 'envelope';
+      cfg.channel.awgnEnabled = false;
+    } else if (preset === 'dsb-sc') {
+      cfg.txRx.modulation = 'dsb-sc';
+      cfg.txRx.demodulation = demodOverride;
+      cfg.txRx.localOscPhaseErrorDeg = loPhaseErrorDeg;
+      cfg.channel.awgnEnabled = false;
+    } else if (preset === 'ssb-usb') {
+      cfg.txRx.modulation = schemeOverride === 'ssb-lsb' ? 'ssb-lsb' : 'ssb-usb';
+      cfg.txRx.demodulation = 'coherent';
+      cfg.txRx.localOscPhaseErrorDeg = loPhaseErrorDeg;
+      cfg.channel.awgnEnabled = false;
+    } else if (preset === 'lo-phase-error') {
+      cfg.txRx.modulation = 'dsb-sc';
+      cfg.txRx.demodulation = 'coherent';
+      cfg.txRx.localOscPhaseErrorDeg = loPhaseErrorDeg;
       cfg.channel.awgnEnabled = false;
     } else if (preset === 'fm-modulation' || preset === 'hilbert-iq') {
       cfg.txRx.modulation = 'fm';
       cfg.txRx.fmBeta = modIndex;
       cfg.txRx.demodulation = 'quadrature-fm';
       cfg.channel.awgnEnabled = false;
+    } else if (preset === 'pm-modulation') {
+      cfg.txRx.modulation = 'pm';
+      cfg.txRx.pmDeviationRad = modIndex;
+      cfg.txRx.demodulation = 'phase-pm';
+      cfg.channel.awgnEnabled = false;
     } else if (preset === 'awgn-snr') {
       cfg.txRx.modulation = 'fm';
       cfg.txRx.fmBeta = modIndex;
       cfg.txRx.demodulation = 'quadrature-fm';
+      cfg.channel.awgnEnabled = true;
+      cfg.channel.snrDb = snrDb;
+    } else if (preset === 'scheme-snr-compare') {
+      cfg.txRx.modulation = schemeOverride;
+      cfg.txRx.amModulationIndex = 0.85;
+      cfg.txRx.fmBeta = 3.0;
+      cfg.txRx.pmDeviationRad = 2.0;
+      cfg.txRx.demodulation =
+        schemeOverride === 'am'
+          ? 'envelope'
+          : schemeOverride === 'fm'
+          ? 'quadrature-fm'
+          : schemeOverride === 'pm'
+          ? 'phase-pm'
+          : 'coherent';
       cfg.channel.awgnEnabled = true;
       cfg.channel.snrDb = snrDb;
     } else {
@@ -325,7 +383,17 @@ function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererPr
       cfg.channel.awgnEnabled = false;
     }
     return { cfg, result: runSimulation(cfg), preset };
-  }, [topic, waveform, frequencyHz, harmonicsCount, modIndex, snrDb]);
+  }, [
+    topic,
+    waveform,
+    frequencyHz,
+    harmonicsCount,
+    modIndex,
+    loPhaseErrorDeg,
+    snrDb,
+    schemeOverride,
+    demodOverride,
+  ]);
 
   const visibleTraces: TraceKey[] = useMemo(() => {
     switch (simData.preset) {
@@ -333,10 +401,16 @@ function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererPr
         return ['message', 'fourierApprox'];
       case 'am-modulation':
         return ['transmitted', 'envelope', 'demodulated'];
+      case 'dsb-sc':
+      case 'ssb-usb':
+      case 'lo-phase-error':
+        return ['message', 'demodulated', 'transmitted'];
       case 'fm-modulation':
+      case 'pm-modulation':
       case 'hilbert-iq':
         return ['transmitted', 'message', 'demodulated'];
       case 'awgn-snr':
+      case 'scheme-snr-compare':
         return ['received', 'message', 'demodulated'];
       default:
         return ['message', 'fourierApprox'];
@@ -559,6 +633,97 @@ function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererPr
                   className="moged-slider mt-3 w-full"
                 />
               </div>
+            ) : simData.preset === 'dsb-sc' ? (
+              <div>
+                <label htmlFor="topic-demod-select" className="block text-xs font-medium text-slate-300">
+                  Receiver Detector
+                </label>
+                <select
+                  id="topic-demod-select"
+                  value={demodOverride}
+                  onChange={(e) => setDemodOverride(e.target.value as 'envelope' | 'coherent')}
+                  className="mt-1.5 w-full rounded-md border border-slate-700 bg-[#0b1120] px-3 py-2 text-xs text-slate-100"
+                >
+                  <option value="coherent">Coherent LO (Exact Recovery)</option>
+                  <option value="envelope">Envelope Detector (Rectified Distortion)</option>
+                </select>
+              </div>
+            ) : simData.preset === 'ssb-usb' ? (
+              <div>
+                <label htmlFor="topic-ssb-select" className="block text-xs font-medium text-slate-300">
+                  Sideband Selection
+                </label>
+                <select
+                  id="topic-ssb-select"
+                  value={schemeOverride === 'ssb-lsb' ? 'ssb-lsb' : 'ssb-usb'}
+                  onChange={(e) => setSchemeOverride(e.target.value as 'ssb-usb' | 'ssb-lsb')}
+                  className="mt-1.5 w-full rounded-md border border-slate-700 bg-[#0b1120] px-3 py-2 text-xs text-slate-100"
+                >
+                  <option value="ssb-usb">Upper Sideband (fc + fm)</option>
+                  <option value="ssb-lsb">Lower Sideband (fc − fm)</option>
+                </select>
+              </div>
+            ) : simData.preset === 'lo-phase-error' ? (
+              <div>
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="topic-lo-slider" className="font-medium text-slate-300">
+                    LO Phase Sync Error (Δφ)
+                  </label>
+                  <span className="font-mono text-cyan-300 tabular-nums">{loPhaseErrorDeg}°</span>
+                </div>
+                <input
+                  id="topic-lo-slider"
+                  type="range"
+                  min={0}
+                  max={90}
+                  step={5}
+                  value={loPhaseErrorDeg}
+                  onChange={(e) => setLoPhaseErrorDeg(Number(e.target.value))}
+                  className="moged-slider mt-3 w-full"
+                />
+              </div>
+            ) : simData.preset === 'scheme-snr-compare' ? (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="topic-scheme-select" className="block text-xs font-medium text-slate-300">
+                    Modulation Scheme
+                  </label>
+                  <select
+                    id="topic-scheme-select"
+                    value={schemeOverride}
+                    onChange={(e) =>
+                      setSchemeOverride(
+                        e.target.value as 'am' | 'dsb-sc' | 'ssb-usb' | 'fm' | 'pm'
+                      )
+                    }
+                    className="mt-1.5 w-full rounded-md border border-slate-700 bg-[#0b1120] px-2.5 py-2 text-xs text-slate-100"
+                  >
+                    <option value="am">Conventional AM</option>
+                    <option value="dsb-sc">DSB-SC</option>
+                    <option value="ssb-usb">SSB-USB</option>
+                    <option value="fm">Wideband FM</option>
+                    <option value="pm">Phase Mod (PM)</option>
+                  </select>
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs">
+                    <label htmlFor="topic-cmp-snr" className="font-medium text-slate-300">
+                      Channel SNR
+                    </label>
+                    <span className="font-mono text-cyan-300 tabular-nums">{snrDb} dB</span>
+                  </div>
+                  <input
+                    id="topic-cmp-snr"
+                    type="range"
+                    min={2}
+                    max={30}
+                    step={1}
+                    value={snrDb}
+                    onChange={(e) => setSnrDb(Number(e.target.value))}
+                    className="moged-slider mt-3 w-full"
+                  />
+                </div>
+              </div>
             ) : simData.preset === 'awgn-snr' ? (
               <div>
                 <div className="flex justify-between text-xs">
@@ -582,7 +747,11 @@ function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererPr
               <div>
                 <div className="flex justify-between text-xs">
                   <label htmlFor="topic-mod-slider" className="font-medium text-slate-300">
-                    {simData.preset === 'am-modulation' ? 'Modulation Index (μ)' : 'FM Index (β)'}
+                    {simData.preset === 'am-modulation'
+                      ? 'Modulation Index (μ)'
+                      : simData.preset === 'pm-modulation'
+                      ? 'Phase Deviation (kp·Am)'
+                      : 'FM Index (β)'}
                   </label>
                   <span className="font-mono text-cyan-300 tabular-nums">{modIndex.toFixed(2)}</span>
                 </div>
@@ -606,8 +775,14 @@ function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererPr
             <div className="grid gap-4 md:grid-cols-2">
               <SpectrumPlot
                 spectrum={simData.result.spectrum}
-                carrierFreqHz={simData.cfg.txRx.carrierFrequencyHz}
+                carrierFreqHz={
+                  simData.cfg.txRx.modulation === 'baseband'
+                    ? 0
+                    : simData.cfg.txRx.carrierFrequencyHz
+                }
                 carsonBandwidthHz={simData.result.measurements.carsonBandwidthHz}
+                bandwidthStartHz={simData.result.measurements.bandwidthStartHz}
+                bandwidthEndHz={simData.result.measurements.bandwidthEndHz}
                 heightClass="h-56"
               />
               <IQPhasorPlot trajectory={simData.result.iqTrajectory} heightClass="h-56" />
@@ -617,27 +792,29 @@ function TopicRenderer({ topic, isCompleted, onToggleComplete }: TopicRendererPr
           {/* Real-time Numerical Readouts */}
           <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-4">
             <div>
-              <div className="text-[11px] text-slate-400">Message Power</div>
-              <div className="font-mono text-sm font-semibold text-white tabular-nums">
-                {simData.result.measurements.messagePowerW.toFixed(3)} W
-              </div>
-            </div>
-            <div>
               <div className="text-[11px] text-slate-400">Tx Power</div>
               <div className="font-mono text-sm font-semibold text-white tabular-nums">
                 {simData.result.measurements.txPowerW.toFixed(3)} W
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-slate-400">Carson Bandwidth</div>
+              <div className="text-[11px] text-slate-400">Carson / Occupied BW</div>
               <div className="font-mono text-sm font-semibold text-cyan-300 tabular-nums">
                 {simData.result.measurements.carsonBandwidthHz.toFixed(0)} Hz
               </div>
             </div>
             <div>
               <div className="text-[11px] text-slate-400">Pre-Detection SNR</div>
+              <div className="font-mono text-sm font-semibold text-white tabular-nums">
+                {simData.cfg.channel.awgnEnabled
+                  ? `${simData.result.measurements.preDetectionSnrDb.toFixed(1)} dB`
+                  : '∞ (Noiseless)'}
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] text-slate-400">Output SINAD</div>
               <div className="font-mono text-sm font-semibold text-emerald-400 tabular-nums">
-                {simData.result.measurements.preDetectionSnrDb.toFixed(1)} dB
+                {simData.result.measurements.outputSinadDb.toFixed(1)} dB
               </div>
             </div>
           </div>

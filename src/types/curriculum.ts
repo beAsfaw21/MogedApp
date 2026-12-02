@@ -83,14 +83,27 @@ export interface TopicSimulationLink {
   id: string;
   title: string;
   description: string;
-  presetMode: 'waveform-explorer' | 'fourier-gibbs' | 'hilbert-iq' | 'am-modulation' | 'fm-modulation' | 'awgn-snr';
+  presetMode:
+    | 'waveform-explorer'
+    | 'fourier-gibbs'
+    | 'hilbert-iq'
+    | 'am-modulation'
+    | 'dsb-sc'
+    | 'ssb-usb'
+    | 'lo-phase-error'
+    | 'fm-modulation'
+    | 'pm-modulation'
+    | 'awgn-snr'
+    | 'scheme-snr-compare';
   defaultParams: {
     waveform?: 'sine' | 'square' | 'triangle' | 'pulse';
     frequencyHz?: number;
     amplitude?: number;
     harmonicsCount?: number;
-    modulationScheme?: 'baseband' | 'am' | 'dsb-sc' | 'fm' | 'pm';
+    modulationScheme?: 'baseband' | 'am' | 'dsb-sc' | 'ssb-usb' | 'ssb-lsb' | 'fm' | 'pm';
+    demodulationScheme?: 'none' | 'envelope' | 'coherent' | 'quadrature-fm' | 'phase-pm';
     modulationIndex?: number;
+    localOscPhaseErrorDeg?: number;
     carrierFreqHz?: number;
     awgnEnabled?: boolean;
     snrDb?: number;

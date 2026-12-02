@@ -105,3 +105,23 @@ test('all engineering applications include valid signal chain steps and working 
     assert.ok(res.measurements.txPowerW > 0, `${app.id} invalid txPower`);
   }
 });
+
+test('all published chapters 1-4 include 4 complete topics matching topicTitles', () => {
+  const published = getChaptersByStatus('published');
+  assert.equal(published.length, 4);
+
+  const seenTopicIds = new Set<string>();
+  for (const ch of published) {
+    assert.equal(ch.topics.length, 4, `${ch.id} should have 4 full topics`);
+    assert.equal(ch.topics.length, ch.topicTitles.length, `${ch.id} topicTitles mismatch`);
+    for (const topic of ch.topics) {
+      assert.ok(!seenTopicIds.has(topic.id), `Duplicate topic id ${topic.id}`);
+      seenTopicIds.add(topic.id);
+      assert.ok(topic.equations.length >= 1, `${topic.id} missing equations`);
+      assert.ok(topic.derivations.length >= 1, `${topic.id} missing derivations`);
+      assert.ok(topic.workedExamples.length >= 1, `${topic.id} missing workedExamples`);
+      assert.ok(topic.knowledgeCheck.length >= 1, `${topic.id} missing knowledgeCheck`);
+      assert.ok(topic.simulation, `${topic.id} missing simulation`);
+    }
+  }
+});
