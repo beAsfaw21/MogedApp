@@ -3,10 +3,19 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  Compass,
   Info,
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
+import { ExperimentContextHeader } from '../../components/lab/ExperimentContextHeader';
+import { BroadcastExperimentPanel } from '../../components/lab/experiments/BroadcastExperimentPanel';
+import { OpticalExperimentPanel } from '../../components/lab/experiments/OpticalExperimentPanel';
+import { RadarExperimentPanel } from '../../components/lab/experiments/RadarExperimentPanel';
+import { SatelliteExperimentPanel } from '../../components/lab/experiments/SatelliteExperimentPanel';
+import { SdrExperimentPanel } from '../../components/lab/experiments/SdrExperimentPanel';
+import { WirelessMimoExperimentPanel } from '../../components/lab/experiments/WirelessMimoExperimentPanel';
+import type { AppRoute } from '../../components/layout/Navbar';
 import { MathFormula } from '../../components/ui/MathFormula';
 import { IQPhasorPlot } from '../../components/visualizations/IQPhasorPlot';
 import {
@@ -16,10 +25,18 @@ import {
 } from '../../components/visualizations/OscilloscopePlot';
 import { SpectrumPlot } from '../../components/visualizations/SpectrumPlot';
 import {
+  ALL_EXPERIMENT_DEFINITIONS,
+  APPLICATION_EXPERIMENT_REGISTRY,
+} from '../../content/experiments/experimentRegistry';
+import {
   createDefaultSimulationConfig,
   runSimulation,
 } from '../../simulation-engine/engine';
 import type { EngineeringApplication } from '../../types/curriculum';
+import type {
+  ApplicationExperimentId,
+  ExperimentParamsById,
+} from '../../types/experiments';
 import type {
   DemodulationScheme,
   ModulationScheme,
@@ -35,6 +52,14 @@ export interface ExternalLabPresetPayload {
 
 interface InteractiveLabViewProps {
   externalPreset?: ExternalLabPresetPayload | null;
+  activeExperimentId?: ApplicationExperimentId | null;
+  unknownExperimentId?: string | null;
+  experimentLaunchNonce?: number;
+  onSelectExperiment?: (id: ApplicationExperimentId) => void;
+  onExitExperiment?: () => void;
+  onBackToApplications?: () => void;
+  onDismissUnknownExperiment?: () => void;
+  onNavigate?: (route: AppRoute, options?: { chapterId?: string }) => void;
 }
 
 type LabPresetId =
@@ -179,7 +204,43 @@ function getActiveModulationLatex(mod: ModulationScheme): { label: string; latex
   }
 }
 
-export function InteractiveLabView({ externalPreset }: InteractiveLabViewProps) {
+function createInitialExperimentParams(): ExperimentParamsById {
+  return {
+    'satellite-telemetry': { ...APPLICATION_EXPERIMENT_REGISTRY['satellite-telemetry'].defaultParams },
+    'pulse-doppler-radar': { ...APPLICATION_EXPERIMENT_REGISTRY['pulse-doppler-radar'].defaultParams },
+    'optical-fiber': { ...APPLICATION_EXPERIMENT_REGISTRY['optical-fiber'].defaultParams },
+    'massive-mimo': { ...APPLICATION_EXPERIMENT_REGISTRY['massive-mimo'].defaultParams },
+    'radio-broadcasting': { ...APPLICATION_EXPERIMENT_REGISTRY['radio-broadcasting'].defaultParams },
+    sdr: { ...APPLICATION_EXPERIMENT_REGISTRY.sdr.defaultParams },
+  };
+}
+
+export function InteractiveLabView({
+  externalPreset,
+  activeExperimentId = null,
+  unknownExperimentId = null,
+  experimentLaunchNonce = 0,
+  onSelectExperiment,
+  onExitExperiment,
+  onBackToApplications,
+  onDismissUnknownExperiment,
+  onNavigate,
+}: InteractiveLabViewProps) {
+  const [experimentParamsById, setExperimentParamsById] = useState<ExperimentParamsById>(
+    () => createInitialExperimentParams()
+  );
+  const [isAdvancedMode, setIsAdvancedMode] = useState(false);
+
+  useEffect(() => {
+    if (!activeExperimentId || experimentLaunchNonce === 0) return;
+    setExperimentParamsById((prev) => ({
+      ...prev,
+      [activeExperimentId]: {
+        ...APPLICATION_EXPERIMENT_REGISTRY[activeExperimentId].defaultParams,
+      },
+    }));
+  }, [activeExperimentId, experimentLaunchNonce]);
+
   const [config, setConfig] = useState<SimulationConfig>(() =>
     createDefaultSimulationConfig()
   );
@@ -359,8 +420,141 @@ export function InteractiveLabView({ externalPreset }: InteractiveLabViewProps) 
   const showTxRxControls = activeTab === 'txrx' || activeTab === 'all';
   const showChannelControls = activeTab === 'channel' || activeTab === 'all';
 
+  const updateExperimentParams = <TId extends ApplicationExperimentId>(
+    id: TId,
+    next: ExperimentParamsById[TId]
+  ) => {
+    setExperimentParamsById((prev) => ({ ...prev, [id]: next }));
+  };
+
+  const resetActiveExperimentToDefaults = () => {
+    if (!activeExperimentId) return;
+    setExperimentParamsById((prev) => ({
+      ...prev,
+      [activeExperimentId]: {
+        ...APPLICATION_EXPERIMENT_REGISTRY[activeExperimentId].defaultParams,
+      },
+    }));
+  };
+
+  if (activeExperimentId) {
+    const activeExperiment = APPLICATION_EXPERIMENT_REGISTRY[activeExperimentId];
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+        <ExperimentContextHeader
+          experiment={activeExperiment}
+          isAdvancedMode={isAdvancedMode}
+          onToggleAdvancedMode={setIsAdvancedMode}
+          onResetToDefaults={resetActiveExperimentToDefaults}
+          onSwitchExperiment={(nextId) => onSelectExperiment?.(nextId)}
+          onBackToApplications={() => onBackToApplications?.()}
+          onExitToGeneralLab={() => onExitExperiment?.()}
+          onNavigate={(route, opts) => onNavigate?.(route, opts)}
+        />
+
+        {activeExperimentId === 'satellite-telemetry' && (
+          <SatelliteExperimentPanel
+            params={experimentParamsById['satellite-telemetry']}
+            onChange={(next) => updateExperimentParams('satellite-telemetry', next)}
+            isAdvancedMode={isAdvancedMode}
+          />
+        )}
+        {activeExperimentId === 'pulse-doppler-radar' && (
+          <RadarExperimentPanel
+            params={experimentParamsById['pulse-doppler-radar']}
+            onChange={(next) => updateExperimentParams('pulse-doppler-radar', next)}
+            isAdvancedMode={isAdvancedMode}
+          />
+        )}
+        {activeExperimentId === 'optical-fiber' && (
+          <OpticalExperimentPanel
+            params={experimentParamsById['optical-fiber']}
+            onChange={(next) => updateExperimentParams('optical-fiber', next)}
+            isAdvancedMode={isAdvancedMode}
+          />
+        )}
+        {activeExperimentId === 'massive-mimo' && (
+          <WirelessMimoExperimentPanel
+            params={experimentParamsById['massive-mimo']}
+            onChange={(next) => updateExperimentParams('massive-mimo', next)}
+            isAdvancedMode={isAdvancedMode}
+          />
+        )}
+        {activeExperimentId === 'radio-broadcasting' && (
+          <BroadcastExperimentPanel
+            params={experimentParamsById['radio-broadcasting']}
+            onChange={(next) => updateExperimentParams('radio-broadcasting', next)}
+            isAdvancedMode={isAdvancedMode}
+          />
+        )}
+        {activeExperimentId === 'sdr' && (
+          <SdrExperimentPanel
+            params={experimentParamsById.sdr}
+            onChange={(next) => updateExperimentParams('sdr', next)}
+            isAdvancedMode={isAdvancedMode}
+          />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      {/* Unknown / Invalid Experiment Fallback Banner */}
+      {unknownExperimentId && (
+        <div
+          role="alert"
+          className="mb-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-100 space-y-3"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+              <div>
+                <div className="font-semibold text-amber-200">
+                  Requested experiment &ldquo;{unknownExperimentId}&rdquo; was not found
+                </div>
+                <p className="mt-1 text-slate-300">
+                  Loaded the General Signal Engineering Laboratory instead. Select any domain-specific application experiment below or return to Applications.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              {onBackToApplications && (
+                <button
+                  type="button"
+                  onClick={onBackToApplications}
+                  className="rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 font-medium text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+                >
+                  Back to Applications
+                </button>
+              )}
+              {onDismissUnknownExperiment && (
+                <button
+                  type="button"
+                  onClick={onDismissUnknownExperiment}
+                  className="rounded-md border border-amber-500/40 px-3 py-1.5 font-medium text-amber-200 hover:bg-amber-500/20 cursor-pointer"
+                >
+                  Dismiss
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {ALL_EXPERIMENT_DEFINITIONS.map((exp) => (
+              <button
+                key={exp.experimentId}
+                type="button"
+                onClick={() => onSelectExperiment?.(exp.experimentId)}
+                className="rounded-md border border-slate-700 bg-[#0b1120] px-2.5 py-1.5 font-medium text-cyan-300 hover:border-cyan-500/60 cursor-pointer"
+              >
+                {exp.experimentTitle}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Header & Experiment Presets */}
       <div className="border-b border-slate-800 pb-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -373,14 +567,41 @@ export function InteractiveLabView({ externalPreset }: InteractiveLabViewProps) 
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => applyPreset('am-linear')}
-            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-600 whitespace-nowrap shrink-0 cursor-pointer lg:self-auto"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Reset Defaults</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+            {onSelectExperiment && (
+              <label className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#0b1120] px-3 py-2 text-xs text-slate-200">
+                <Compass className="h-3.5 w-3.5 text-cyan-400 shrink-0" aria-hidden="true" />
+                <select
+                  value=""
+                  aria-label="Open application-specific experiment"
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      onSelectExperiment(e.target.value as ApplicationExperimentId);
+                    }
+                  }}
+                  className="bg-transparent font-medium text-cyan-300 focus:outline-none cursor-pointer"
+                >
+                  <option value="" disabled className="bg-[#0b1120]">
+                    Launch Application Experiment...
+                  </option>
+                  {ALL_EXPERIMENT_DEFINITIONS.map((exp) => (
+                    <option key={exp.experimentId} value={exp.experimentId} className="bg-[#0b1120]">
+                      {exp.experimentTitle}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            <button
+              type="button"
+              onClick={() => applyPreset('am-linear')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-600 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset Defaults</span>
+            </button>
+          </div>
         </div>
 
         {/* Presets Bar */}

@@ -3,6 +3,7 @@ import type { EngineeringApplication } from '../types/curriculum';
 export const engineeringApplications: EngineeringApplication[] = [
   {
     id: 'app-satellite-comms',
+    experimentId: 'satellite-telemetry',
     title: 'Satellite & Deep-Space Telemetry',
     domain: 'Satellite Communications',
     imageUrl: '/src/assets/images/app_satellite_comms_1796219333851.jpg',
@@ -55,6 +56,7 @@ export const engineeringApplications: EngineeringApplication[] = [
   },
   {
     id: 'app-radar-systems',
+    experimentId: 'pulse-doppler-radar',
     title: 'Phased-Array & Pulse-Doppler Radar',
     domain: 'Radar Engineering',
     imageUrl: '/src/assets/images/app_radar_array_1796219334729.jpg',
@@ -107,6 +109,7 @@ export const engineeringApplications: EngineeringApplication[] = [
   },
   {
     id: 'app-optical-fiber',
+    experimentId: 'optical-fiber',
     title: 'Coherent Optical Fiber Links',
     domain: 'Optical Communications',
     imageUrl: '/src/assets/images/app_optical_fiber_1796219335527.jpg',
@@ -158,6 +161,7 @@ export const engineeringApplications: EngineeringApplication[] = [
   },
   {
     id: 'app-wireless-mimo',
+    experimentId: 'massive-mimo',
     title: '5G/6G Millimeter-Wave & Massive MIMO',
     domain: 'Mobile & Wireless Networks',
     imageUrl: '/src/assets/images/app_wireless_mimo_1796219334876.jpg',
@@ -210,6 +214,7 @@ export const engineeringApplications: EngineeringApplication[] = [
   },
   {
     id: 'app-am-fm-broadcast',
+    experimentId: 'radio-broadcasting',
     title: 'AM / FM Broadcast & Aviation Radio',
     domain: 'Radio Broadcasting',
     summary:
@@ -261,6 +266,7 @@ export const engineeringApplications: EngineeringApplication[] = [
   },
   {
     id: 'app-sdr-transceiver',
+    experimentId: 'sdr',
     title: 'Software-Defined Radio (SDR) Platforms',
     domain: 'Digital Communication Systems',
     summary:

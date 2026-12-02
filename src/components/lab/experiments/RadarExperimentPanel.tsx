@@ -1,0 +1,252 @@
+import { useMemo } from 'react';
+import { runRadarPulseDopplerSimulation } from '../../../simulation-engine/experiments/radarPulseDopplerEngine';
+import type { RadarExperimentParams } from '../../../types/experiments';
+import { MultiTraceSvgPlot } from '../ExperimentCharts';
+
+interface RadarExperimentPanelProps {
+  params: RadarExperimentParams;
+  onChange: (next: RadarExperimentParams) => void;
+  isAdvancedMode: boolean;
+}
+
+export function RadarExperimentPanel({
+  params,
+  onChange,
+  isAdvancedMode,
+}: RadarExperimentPanelProps) {
+  const sim = useMemo(() => runRadarPulseDopplerSimulation(params), [params]);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-12">
+      <aside className="min-w-0 lg:col-span-4 space-y-4">
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4 text-xs">
+          <h2 className="font-display text-sm font-semibold text-cyan-300">
+            Radar Waveform &amp; Target Controls
+          </h2>
+
+          <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2.5">
+            <label htmlFor="radar-comp-toggle" className="font-medium text-slate-200 cursor-pointer">
+              LFM Chirp Pulse Compression
+            </label>
+            <input
+              id="radar-comp-toggle"
+              type="checkbox"
+              checked={params.pulseCompressionEnabled}
+              onChange={(e) =>
+                onChange({ ...params, pulseCompressionEnabled: e.target.checked })
+              }
+              className="h-4 w-4 accent-cyan-400 cursor-pointer"
+            />
+          </div>
+
+          <RadarSlider
+            id="radar-range"
+            label="Target Range (R)"
+            value={params.targetRangeKm}
+            min={3}
+            max={40}
+            step={0.5}
+            unit="km"
+            onChange={(v) => onChange({ ...params, targetRangeKm: v })}
+          />
+
+          <RadarSlider
+            id="radar-velocity"
+            label="Target Radial Velocity (v)"
+            value={params.targetVelocityMps}
+            min={-300}
+            max={300}
+            step={10}
+            unit="m/s"
+            onChange={(v) => onChange({ ...params, targetVelocityMps: v })}
+          />
+
+          <RadarSlider
+            id="radar-snr"
+            label="Echo Pre-Filter SNR"
+            value={params.snrDb}
+            min={-12}
+            max={24}
+            step={1}
+            unit="dB"
+            onChange={(v) => onChange({ ...params, snrDb: v })}
+          />
+
+          {params.pulseCompressionEnabled && (
+            <RadarSlider
+              id="radar-bw"
+              label="LFM Chirp Bandwidth (B)"
+              value={params.chirpBandwidthMhz}
+              min={2}
+              max={50}
+              step={2}
+              unit="MHz"
+              onChange={(v) => onChange({ ...params, chirpBandwidthMhz: v })}
+            />
+          )}
+
+          {isAdvancedMode && (
+            <div className="space-y-4 border-t border-slate-800 pt-3">
+              <RadarSlider
+                id="radar-tau"
+                label="Pulse Width (τ)"
+                value={params.pulseWidthUs}
+                min={2}
+                max={24}
+                step={1}
+                unit="μs"
+                onChange={(v) => onChange({ ...params, pulseWidthUs: v })}
+              />
+              <RadarSlider
+                id="radar-prf"
+                label="Pulse Repetition Freq (PRF)"
+                value={params.prfKhz}
+                min={2}
+                max={15}
+                step={0.5}
+                unit="kHz"
+                onChange={(v) => onChange({ ...params, prfKhz: v })}
+              />
+              <RadarSlider
+                id="radar-fc"
+                label="RF Carrier Frequency"
+                value={params.carrierFreqGhz}
+                min={1.2}
+                max={10.0}
+                step={0.2}
+                unit="GHz"
+                onChange={(v) => onChange({ ...params, carrierFreqGhz: v })}
+              />
+            </div>
+          )}
+        </section>
+      </aside>
+
+      <div className="min-w-0 lg:col-span-8 space-y-5">
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-semibold text-white">
+              Range Resolution, Pulse Compression &amp; Doppler Telemetry
+            </h2>
+            <span className="font-mono text-xs text-cyan-400">
+              BT = {sim.timeBandwidthProduct.toFixed(0)} · Gain +{sim.compressionGainDb.toFixed(1)} dB
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <RadarMetric label="Detected Range" value={`${sim.estimatedRangeKm.toFixed(1)} km`} accent="text-cyan-300" />
+            <RadarMetric label="Range Resolution" value={`${sim.effectiveRangeResM.toFixed(1)} m`} accent="text-emerald-300" />
+            <RadarMetric label="Uncomp. Res." value={`${sim.uncompressedRangeResM.toFixed(0)} m`} />
+            <RadarMetric label="Doppler Shift (fd)" value={`${(sim.dopplerShiftHz / 1000).toFixed(2)} kHz`} accent="text-amber-300" />
+            <RadarMetric label="Max Unambig. R" value={`${sim.unambiguousRangeKm.toFixed(1)} km`} />
+            <RadarMetric label="Peak/Sidelobe" value={`${sim.peakToSidelobeDb.toFixed(1)} dB`} />
+          </div>
+        </section>
+
+        {/* Matched Filter Range Profile */}
+        <MultiTraceSvgPlot
+          title="Matched-Filter Range Profile vs. Raw Noisy Echo Envelope"
+          subtitle="Pulse compression concentrates dispersed chirp energy into a sharp spike at the true target range"
+          series={[
+            { label: 'Raw Echo Envelope |r(t)|', color: '#64748b', values: sim.rangeProfile.map((p) => p.echoEnv) },
+            { label: 'Matched Filter Output |y(R)|', color: '#22d3ee', values: sim.rangeProfile.map((p) => p.compressedMag) },
+          ]}
+          minY={0}
+          maxY={1.15}
+          xLeftLabel="0 km"
+          xMidLabel="25 km"
+          xRightLabel="50 km"
+          ariaLabel="Radar matched filter range profile"
+        />
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <MultiTraceSvgPlot
+            title={params.pulseCompressionEnabled ? 'Transmitted LFM Chirp Waveform (I/Q)' : 'Unmodulated Rectangular Pulse'}
+            subtitle={`Pulse Width τ = ${params.pulseWidthUs} μs`}
+            series={[
+              { label: 'Tx Real I(t)', color: '#22d3ee', values: sim.chirpWaveform.map((p) => p.txRe) },
+              { label: 'Tx Quad Q(t)', color: '#a78bfa', values: sim.chirpWaveform.map((p) => p.txIm) },
+            ]}
+            xLeftLabel="0 μs"
+            xRightLabel={`${params.pulseWidthUs} μs`}
+            ariaLabel="Radar chirp waveform"
+          />
+
+          <MultiTraceSvgPlot
+            title="Coherent Pulse-Doppler Velocity Spectrum (dB)"
+            subtitle={`Estimated Velocity: ${sim.estimatedVelocityMps.toFixed(0)} m/s`}
+            series={[
+              { label: 'Doppler Magnitude (dB)', color: '#34d399', values: sim.dopplerSpectrum.map((p) => p.magDb) },
+            ]}
+            minY={-45}
+            maxY={2}
+            xLeftLabel="Inbound (-v)"
+            xMidLabel="0 m/s (Clutter)"
+            xRightLabel="Outbound (+v)"
+            ariaLabel="Radar Doppler spectrum"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RadarSlider({
+  id,
+  label,
+  value,
+  min,
+  max,
+  step,
+  unit,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between">
+        <label htmlFor={id} className="text-slate-300">
+          {label}
+        </label>
+        <span className="font-mono font-semibold text-cyan-300 tabular-nums">
+          {Number.isInteger(step) ? value : value.toFixed(1)} {unit}
+        </span>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full accent-cyan-400 cursor-pointer"
+      />
+    </div>
+  );
+}
+
+function RadarMetric({
+  label,
+  value,
+  accent = 'text-white',
+}: {
+  label: string;
+  value: string;
+  accent?: string;
+}) {
+  return (
+    <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+      <div className="text-[11px] text-slate-400">{label}</div>
+      <div className={`mt-1 font-mono text-base font-bold tabular-nums whitespace-nowrap ${accent}`}>{value}</div>
+    </div>
+  );
+}

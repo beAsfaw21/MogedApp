@@ -3,6 +3,10 @@ import { ArrowRight, ChevronDown, ChevronUp, Cpu, SlidersHorizontal } from 'luci
 import type { AppRoute } from '../../components/layout/Navbar';
 import { ResilientImage } from '../../components/ui/ResilientImage';
 import { engineeringApplications } from '../../content/applications';
+import {
+  getExperimentByApplicationId,
+  getExperimentById,
+} from '../../content/experiments/experimentRegistry';
 import { getChapterById } from '../../content/registry/curriculumRegistry';
 import type { EngineeringApplication } from '../../types/curriculum';
 
@@ -83,6 +87,9 @@ export function ApplicationsView({
       <div className="mt-8 grid gap-8 md:grid-cols-2">
         {filteredApplications.map((app) => {
           const isChainOpen = Boolean(expandedChainIds[app.id]);
+          const linkedExp = app.experimentId
+            ? getExperimentById(app.experimentId)
+            : getExperimentByApplicationId(app.id);
           return (
             <article
               key={app.id}
@@ -102,10 +109,16 @@ export function ApplicationsView({
                 <div className="p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-xs font-medium text-cyan-400">{app.domain}</div>
-                    {app.labPreset && (
+                    {linkedExp ? (
                       <div className="font-mono text-[11px] text-slate-400">
-                        {app.labPreset.modulation.toUpperCase()} · {app.labPreset.demodulation}
+                        Lab: {linkedExp.experimentTitle}
                       </div>
+                    ) : (
+                      app.labPreset && (
+                        <div className="font-mono text-[11px] text-slate-400">
+                          {app.labPreset.modulation.toUpperCase()} · {app.labPreset.demodulation}
+                        </div>
+                      )
                     )}
                   </div>
 
@@ -207,6 +220,12 @@ export function ApplicationsView({
                 <button
                   type="button"
                   onClick={() => onSimulateApplication(app)}
+                  data-experiment-id={linkedExp?.experimentId ?? ''}
+                  aria-label={
+                    linkedExp
+                      ? `Simulate ${app.title} in ${linkedExp.experimentTitle}`
+                      : `Simulate ${app.title} in Laboratory`
+                  }
                   className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3.5 py-2 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500 hover:text-slate-950 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />

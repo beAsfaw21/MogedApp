@@ -1,3 +1,5 @@
+import type { ApplicationExperimentId } from './experiments';
+
 export type ContentStatus = 'published' | 'draft' | 'planned';
 
 export type DifficultyLevel = 'foundational' | 'intermediate' | 'advanced';
@@ -174,6 +176,7 @@ export interface SubjectModule {
 
 export interface EngineeringApplication {
   id: string;
+  experimentId?: ApplicationExperimentId;
   title: string;
   domain: string;
   imageUrl?: string;

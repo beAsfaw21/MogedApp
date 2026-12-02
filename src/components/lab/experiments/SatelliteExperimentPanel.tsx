@@ -1,0 +1,350 @@
+import { useMemo } from 'react';
+import { runSatelliteLinkSimulation } from '../../../simulation-engine/experiments/satelliteLinkEngine';
+import type {
+  SatelliteBand,
+  SatelliteExperimentParams,
+  SatelliteModulation,
+} from '../../../types/experiments';
+import { IqScatterSvgPlot, MultiTraceSvgPlot } from '../ExperimentCharts';
+
+interface SatelliteExperimentPanelProps {
+  params: SatelliteExperimentParams;
+  onChange: (next: SatelliteExperimentParams) => void;
+  isAdvancedMode: boolean;
+}
+
+const MODULATION_OPTIONS: Array<{
+  id: SatelliteModulation;
+  label: string;
+  rationale: string;
+}> = [
+  {
+    id: 'fm',
+    label: 'Wideband FM',
+    rationale: 'Constant envelope for saturated TWTAs + wideband SNR processing gain.',
+  },
+  {
+    id: 'pm',
+    label: 'Phase Modulation (PM)',
+    rationale: 'Standard deep-space residual-carrier / phase telemetry modulation.',
+  },
+  {
+    id: 'bpsk',
+    label: 'BPSK (Digital)',
+    rationale: 'Maximum digital noise immunity at very low link Eb/N0.',
+  },
+  {
+    id: 'qpsk',
+    label: 'QPSK (Digital)',
+    rationale: 'Doubles spectral efficiency vs. BPSK while maintaining constant envelope.',
+  },
+];
+
+export function SatelliteExperimentPanel({
+  params,
+  onChange,
+  isAdvancedMode,
+}: SatelliteExperimentPanelProps) {
+  const sim = useMemo(() => runSatelliteLinkSimulation(params), [params]);
+
+  const handleBandSwitch = (band: SatelliteBand) => {
+    onChange({
+      ...params,
+      band,
+      carrierFreqGHz: band === 's-band' ? 2.25 : 26.5,
+    });
+  };
+
+  const selectedModInfo = MODULATION_OPTIONS.find((m) => m.id === params.modulation);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-12">
+      {/* Left Controls */}
+      <aside className="min-w-0 lg:col-span-4 space-y-4">
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4 text-xs">
+          <h2 className="font-display text-sm font-semibold text-cyan-300">
+            Satellite Link Configuration
+          </h2>
+
+          {/* Band Selector */}
+          <div className="space-y-1.5">
+            <div className="font-medium text-slate-300">Frequency Band</div>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  { id: 's-band', label: 'S-Band (2.25 GHz)' },
+                  { id: 'ka-band', label: 'Ka-Band (26.5 GHz)' },
+                ] as const
+              ).map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => handleBandSwitch(b.id)}
+                  className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer ${
+                    params.band === b.id
+                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-300'
+                      : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
+                  }`}
+                >
+                  {b.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Modulation Selector */}
+          <div className="space-y-1.5">
+            <div className="font-medium text-slate-300">Modulation Mode</div>
+            <div className="grid grid-cols-2 gap-2">
+              {MODULATION_OPTIONS.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => onChange({ ...params, modulation: m.id })}
+                  className={`rounded-lg border px-3 py-2 text-left text-xs font-medium cursor-pointer ${
+                    params.modulation === m.id
+                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-300'
+                      : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            {selectedModInfo && (
+              <p className="rounded-md border border-slate-800 bg-[#070b16] p-2.5 text-[11px] text-slate-400">
+                {selectedModInfo.rationale}
+              </p>
+            )}
+          </div>
+
+          {/* Slant Range */}
+          <SliderRow
+            id="sat-range"
+            label="Slant Range (Orbit Distance)"
+            value={params.slantRangeKm}
+            min={500}
+            max={36000}
+            step={250}
+            unit="km"
+            onChange={(v) => onChange({ ...params, slantRangeKm: v })}
+          />
+
+          {/* Tx Power */}
+          <SliderRow
+            id="sat-txpower"
+            label="Spacecraft Tx Power"
+            value={params.txPowerDbw}
+            min={0}
+            max={32}
+            step={1}
+            unit="dBW"
+            onChange={(v) => onChange({ ...params, txPowerDbw: v })}
+          />
+
+          {/* Rx Dish Gain */}
+          <SliderRow
+            id="sat-rxgain"
+            label="Ground Dish Gain (Rx)"
+            value={params.rxAntennaGainDbi}
+            min={16}
+            max={58}
+            step={1}
+            unit="dBi"
+            onChange={(v) => onChange({ ...params, rxAntennaGainDbi: v })}
+          />
+
+          {(params.modulation === 'fm' || params.modulation === 'pm') && (
+            <SliderRow
+              id="sat-beta"
+              label="Angle Modulation Index (β)"
+              value={params.fmBeta}
+              min={0.6}
+              max={5.0}
+              step={0.2}
+              unit=""
+              onChange={(v) => onChange({ ...params, fmBeta: v })}
+            />
+          )}
+
+          {isAdvancedMode && (
+            <div className="space-y-4 border-t border-slate-800 pt-3">
+              <SliderRow
+                id="sat-fc"
+                label="Exact Carrier Frequency"
+                value={params.carrierFreqGHz}
+                min={params.band === 's-band' ? 2.0 : 26.0}
+                max={params.band === 's-band' ? 2.5 : 32.0}
+                step={0.05}
+                unit="GHz"
+                onChange={(v) => onChange({ ...params, carrierFreqGHz: v })}
+              />
+              <SliderRow
+                id="sat-tnoise"
+                label="Cryogenic Rx Noise Temp (Tsys)"
+                value={params.noiseTempK}
+                min={20}
+                max={290}
+                step={5}
+                unit="K"
+                onChange={(v) => onChange({ ...params, noiseTempK: v })}
+              />
+              <SliderRow
+                id="sat-bw"
+                label="Channel Bandwidth"
+                value={params.channelBandwidthKhz}
+                min={20}
+                max={500}
+                step={10}
+                unit="kHz"
+                onChange={(v) => onChange({ ...params, channelBandwidthKhz: v })}
+              />
+            </div>
+          )}
+        </section>
+      </aside>
+
+      {/* Right Displays & Link Budget Telemetry */}
+      <div className="min-w-0 lg:col-span-8 space-y-5">
+        {/* Link Budget Summary Grid */}
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-semibold text-white">
+              Spacecraft-to-Ground Link Budget &amp; Quality
+            </h2>
+            <span className="font-mono text-xs text-cyan-400">
+              {params.band.toUpperCase()} · {params.carrierFreqGHz.toFixed(2)} GHz · {params.modulation.toUpperCase()}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <MetricCard label="Free-Space Path Loss" value={`${sim.fsplDb.toFixed(1)} dB`} accent="text-amber-300" />
+            <MetricCard label="EIRP" value={`${sim.eirpDbw.toFixed(1)} dBW`} />
+            <MetricCard label="Rx Power" value={`${sim.receivedPowerDbw.toFixed(1)} dBW`} />
+            <MetricCard label="Pre-Det SNR" value={`${sim.preDetectionSnrDb.toFixed(1)} dB`} accent="text-cyan-300" />
+            <MetricCard
+              label={sim.digitalBer !== null ? 'Uncoded BER' : 'Post-Det SNR'}
+              value={
+                sim.digitalBer !== null
+                  ? sim.digitalBer.toExponential(2)
+                  : `${sim.postDetectionSnrDb.toFixed(1)} dB`
+              }
+              accent="text-emerald-300"
+            />
+            <MetricCard
+              label="Link Margin"
+              value={`${sim.linkMarginDb >= 0 ? '+' : ''}${sim.linkMarginDb.toFixed(1)} dB`}
+              accent={sim.linkMarginDb >= 0 ? 'text-emerald-400' : 'text-rose-400'}
+            />
+          </div>
+        </section>
+
+        {/* Waveforms */}
+        <MultiTraceSvgPlot
+          title="Transmitted vs. Noisy Received & Recovered Telemetry Signal"
+          subtitle="Scaled DSP passband waveform driven directly by the computed Pre-Detection SNR"
+          series={[
+            { label: 'Rx r(t) + Thermal Noise', color: '#94a3b8', values: sim.waveformPreview.map((p) => p.rx) },
+            { label: 'Tx s(t)', color: '#22d3ee', values: sim.waveformPreview.map((p) => p.tx) },
+            { label: 'Recovered Output', color: '#34d399', values: sim.waveformPreview.map((p) => p.recovered) },
+          ]}
+          xLeftLabel="0 ms"
+          xRightLabel="31 ms"
+          ariaLabel="Satellite telemetry waveforms"
+        />
+
+        <div className="grid gap-5 md:grid-cols-12">
+          <div className="min-w-0 md:col-span-7">
+            <MultiTraceSvgPlot
+              title="RF Carrier & Sideband Spectrum (dB)"
+              subtitle={`Occupied Channel BW ~ ${sim.occupiedBandwidthKhz.toFixed(0)} kHz · C/N0 = ${sim.cn0DbHz.toFixed(1)} dB-Hz`}
+              series={[
+                { label: 'Tx Spectrum', color: '#22d3ee', values: sim.spectrumPreview.map((b) => b.txDb) },
+                { label: 'Rx + Noise', color: '#fbbf24', values: sim.spectrumPreview.map((b) => b.rxDb) },
+              ]}
+              minY={-65}
+              maxY={5}
+              xLeftLabel="0 Hz"
+              xMidLabel="640 Hz (fc)"
+              xRightLabel="1600 Hz"
+              ariaLabel="Satellite RF spectrum"
+            />
+          </div>
+
+          <div className="min-w-0 md:col-span-5">
+            <IqScatterSvgPlot
+              title="Complex Baseband I/Q"
+              subtitle={
+                params.modulation === 'fm' || params.modulation === 'pm'
+                  ? 'Constant-envelope circle protects saturated TWTA'
+                  : 'Coherent antipodal/quadrature constellation points'
+              }
+              points={sim.iqConstellation}
+              ariaLabel="Satellite I/Q plot"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SliderRow({
+  id,
+  label,
+  value,
+  min,
+  max,
+  step,
+  unit,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between">
+        <label htmlFor={id} className="text-slate-300">
+          {label}
+        </label>
+        <span className="font-mono font-semibold text-cyan-300 tabular-nums">
+          {Number.isInteger(step) ? value : value.toFixed(2)} {unit}
+        </span>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full accent-cyan-400 cursor-pointer"
+      />
+    </div>
+  );
+}
+
+function MetricCard({
+  label,
+  value,
+  accent = 'text-white',
+}: {
+  label: string;
+  value: string;
+  accent?: string;
+}) {
+  return (
+    <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+      <div className="text-[11px] text-slate-400">{label}</div>
+      <div className={`mt-1 font-mono text-base font-bold tabular-nums whitespace-nowrap ${accent}`}>{value}</div>
+    </div>
+  );
+}
