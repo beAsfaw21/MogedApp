@@ -12,6 +12,7 @@ import {
 } from './features/lab/InteractiveLabView';
 import { ChaptersDirectory } from './features/learning/ChaptersDirectory';
 import { ChapterWorkspace } from './features/learning/ChapterWorkspace';
+import { MediaLabView, type SharedUploadedMediaState } from './features/media-lab/MediaLabView';
 import { ResourcesView } from './features/resources/ResourcesView';
 import { TradeoffLabView } from './features/tradeoffs/TradeoffLabView';
 import type { EngineeringApplication } from './types/curriculum';
@@ -35,6 +36,13 @@ export default function App() {
   const [selectedTradeoffId, setSelectedTradeoffId] = useState<string | undefined>(undefined);
   const [externalLabPreset, setExternalLabPreset] =
     useState<ExternalLabPresetPayload | null>(null);
+  const [sharedMedia, setSharedMedia] = useState<SharedUploadedMediaState>({
+    mediaKind: 'audio',
+    file: null,
+    metadata: null,
+    audioAsset: null,
+    videoAsset: null,
+  });
 
   const [completedTopicIds, setCompletedTopicIds] = useState<string[]>(() => {
     try {
@@ -131,9 +139,17 @@ export default function App() {
         {activeRoute === 'laboratory' && (
           <InteractiveLabView externalPreset={externalLabPreset} />
         )}
+        {activeRoute === 'media-lab' && (
+          <MediaLabView
+            sharedMedia={sharedMedia}
+            onUpdateSharedMedia={setSharedMedia}
+            onNavigate={handleNavigate}
+          />
+        )}
         {activeRoute === 'tradeoffs' && (
           <TradeoffLabView
             initialTradeoffId={selectedTradeoffId}
+            sharedMedia={sharedMedia}
             onNavigate={handleNavigate}
           />
         )}

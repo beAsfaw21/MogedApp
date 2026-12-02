@@ -289,14 +289,24 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
                 Configure real DSP parameters across every stage of a communication link—never pre-recorded curves. Observe how modulation depth, Carson bandwidth, local oscillator phase offsets, and AWGN noise transform time, frequency, and I/Q plots instantaneously.
               </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('laboratory')}
-                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-500 cursor-pointer"
-              >
-                <FlaskConical className="h-4 w-4" aria-hidden="true" />
-                <span>Launch Signal Laboratory</span>
-              </button>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('laboratory')}
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-500 cursor-pointer"
+                >
+                  <FlaskConical className="h-4 w-4" aria-hidden="true" />
+                  <span>Launch Signal Laboratory</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('media-lab')}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-cyan-300 transition-colors hover:border-cyan-500/50 hover:text-white cursor-pointer"
+                >
+                  <span>Real-World Media Lab</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">

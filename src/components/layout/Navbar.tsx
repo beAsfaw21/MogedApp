@@ -6,6 +6,7 @@ export type AppRoute =
   | 'chapters'
   | 'chapter-detail'
   | 'laboratory'
+  | 'media-lab'
   | 'tradeoffs'
   | 'applications'
   | 'resources'
@@ -23,6 +24,7 @@ interface NavbarProps {
 const NAV_ITEMS: Array<{ route: AppRoute; label: string }> = [
   { route: 'chapters', label: 'Chapters' },
   { route: 'laboratory', label: 'Laboratory' },
+  { route: 'media-lab', label: 'Media Lab' },
   { route: 'tradeoffs', label: 'Trade-off Lab' },
   { route: 'applications', label: 'Applications' },
   { route: 'resources', label: 'Resources' },
@@ -44,7 +46,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#060913]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single text element wordmark */}
         <button
           type="button"
@@ -54,8 +56,8 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
           MogedLab
         </button>
 
-        {/* Zone 2: 5 clean single-line text nav links */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
+        {/* Zone 2: Clean single-line text nav links */}
+        <nav className="hidden md:flex items-center gap-4 lg:gap-6" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => {
             const active = isNavActive(item.route);
             return (

@@ -1,0 +1,348 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Activity, HelpCircle, Play, Square, Volume2 } from 'lucide-react';
+import { createWavObjectUrl } from '../../services/media/browserMediaDecoder';
+import type { AudioTransmissionResult } from '../../types/mediaLab';
+
+interface AudioComparisonPanelProps {
+  result: AudioTransmissionResult;
+}
+
+function formatModeTitle(mode: AudioTransmissionResult['config']['mode']): string {
+  switch (mode) {
+    case 'am':
+      return 'Conventional AM (Envelope Detection)';
+    case 'dsb-sc':
+      return 'DSB-SC (Coherent Detection)';
+    case 'ssb-usb':
+      return 'SSB-USB (Single Sideband)';
+    case 'fm':
+      return 'Frequency Modulation (FM)';
+    case 'pm':
+      return 'Phase Modulation (PM)';
+    case 'digital-bpsk':
+      return 'Digital PCM + BPSK';
+    case 'digital-qpsk':
+      return 'Digital PCM + QPSK';
+    case 'digital-16qam':
+      return 'Digital PCM + 16-QAM';
+  }
+}
+
+export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
+  const originalAudioRef = useRef<HTMLAudioElement | null>(null);
+  const recoveredAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlayingBoth, setIsPlayingBoth] = useState(false);
+
+  const originalWavUrl = useMemo(
+    () => createWavObjectUrl(result.originalResampled, result.sampleRateHz),
+    [result.originalResampled, result.sampleRateHz]
+  );
+  const recoveredWavUrl = useMemo(
+    () => createWavObjectUrl(result.recoveredSamples, result.sampleRateHz),
+    [result.recoveredSamples, result.sampleRateHz]
+  );
+
+  useEffect(() => {
+    return () => {
+      URL.revokeObjectURL(originalWavUrl);
+    };
+  }, [originalWavUrl]);
+
+  useEffect(() => {
+    return () => {
+      URL.revokeObjectURL(recoveredWavUrl);
+    };
+  }, [recoveredWavUrl]);
+
+  const handleTogglePlayComparison = async () => {
+    const orig = originalAudioRef.current;
+    const rec = recoveredAudioRef.current;
+    if (!orig || !rec) return;
+
+    if (isPlayingBoth) {
+      orig.pause();
+      rec.pause();
+      setIsPlayingBoth(false);
+      return;
+    }
+
+    // Play recovered immediately after resetting both cleanly; user can inspect A/B players directly
+    orig.pause();
+    rec.currentTime = 0;
+    try {
+      await rec.play();
+      setIsPlayingBoth(true);
+    } catch {
+      setIsPlayingBoth(false);
+    }
+  };
+
+  // Build SVG path for peak envelopes (Original cyan vs Recovered amber)
+  const waveformPaths = useMemo(() => {
+    const w = 640;
+    const h = 150;
+    const mid = h / 2;
+
+    const buildMirrorPath = (env: Float32Array) => {
+      const len = env.length;
+      if (len === 0) return '';
+      const ptsTop: string[] = [];
+      const ptsBot: string[] = [];
+      for (let i = 0; i < len; i++) {
+        const x = (i / Math.max(1, len - 1)) * w;
+        const amp = Math.min(1, env[i]) * (h * 0.44);
+        ptsTop.push(`${x.toFixed(1)},${(mid - amp).toFixed(1)}`);
+        ptsBot.unshift(`${x.toFixed(1)},${(mid + amp).toFixed(1)}`);
+      }
+      return `M${ptsTop.join(' L')} L${ptsBot.join(' L')} Z`;
+    };
+
+    return {
+      orig: buildMirrorPath(result.originalEnvelope),
+      rec: buildMirrorPath(result.recoveredEnvelope),
+    };
+  }, [result.originalEnvelope, result.recoveredEnvelope]);
+
+  // Build SVG paths for Original vs Recovered Spectra (dB scale -70 to 0)
+  const spectrumPaths = useMemo(() => {
+    const w = 640;
+    const h = 160;
+    const toPath = (bins: Array<{ freqHz: number; db: number }>) => {
+      if (bins.length === 0) return '';
+      return bins
+        .map((pt, i) => {
+          const x = (i / Math.max(1, bins.length - 1)) * w;
+          const db = Math.max(-70, Math.min(0, pt.db));
+          const y = h - 14 - ((db + 70) / 70) * (h - 24);
+          return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+        })
+        .join(' ');
+    };
+    return {
+      orig: toPath(result.originalSpectrum),
+      rec: toPath(result.recoveredSpectrum),
+      nyquistKhz: (result.sampleRateHz / 2000).toFixed(1),
+    };
+  }, [result.originalSpectrum, result.recoveredSpectrum, result.sampleRateHz]);
+
+  const m = result.metrics;
+
+  // Dynamic post-experiment reflection questions tailored to this run
+  const questions = useMemo(() => {
+    const list: Array<{ q: string; a: string }> = [
+      {
+        q: 'Why did the recovered audio differ from the original recording?',
+        a: m.isDigital
+          ? `Your audio was quantized to ${result.config.bitsPerSample}-bit PCM (${(m.quantizationSnrDb ?? 0).toFixed(1)} dB SQNR) and transmitted over ${formatModeTitle(m.mode)}. Measured channel bit errors (${m.bitErrors ?? 0} errors, BER ${(m.measuredBer ?? 0).toExponential(2)}) and packet erasures (${(m.packetLossMeasuredPct ?? 0).toFixed(1)}%) introduce impulsive clicks or stale interpolated segments.`
+          : `Additive Gaussian channel noise (pre-detection SNR ${m.preDetectionSnrDb.toFixed(1)} dB), ${result.config.channel.bandwidthLimitEnabled ? `a ${result.config.channel.bandwidthHz} Hz channel passband cutoff, ` : ''}and ${result.config.channel.phaseOffsetDeg !== 0 || result.config.channel.carrierFreqOffsetHz !== 0 ? 'carrier phase/frequency synchronization mismatch' : 'demodulator noise'} altered the reconstructed audio waveform, yielding ${m.outputSinadDb.toFixed(1)} dB output SINAD.`,
+      },
+      {
+        q: 'How did channel bandwidth or constellation choice shape high-frequency detail?',
+        a: m.isDigital
+          ? `Digital transmission occupied ${(m.effectiveBandwidthHz / 1000).toFixed(1)} kHz of symbol bandwidth at ${((m.bitRateBps ?? 0) / 1000).toFixed(1)} kbps. Spectral correlation with the original baseband audio measured ${(m.spectralCorrelation * 100).toFixed(1)}%.`
+          : `Occupied RF bandwidth was ${Math.round(m.effectiveBandwidthHz)} Hz. When the channel passband trims upper audio harmonics, speech consonants and treble instruments roll off on the recovered green spectrum curve (spectral correlation: ${(m.spectralCorrelation * 100).toFixed(1)}%).`,
+      },
+      {
+        q: 'What does this experiment reveal about power efficiency vs. noise immunity?',
+        a: m.isDigital
+          ? 'Digital PCM + BPSK/QPSK/16-QAM stays clean down to a sharp SNR cliff—above threshold, quantization noise dominates; below threshold, bit-flip clicks erupt suddenly.'
+          : m.mode === 'am'
+            ? `Conventional AM devoted ${(m.carrierPowerPct ?? 0).toFixed(1)}% of transmitted power to the carrier alone, leaving only ${(m.sidebandPowerPct ?? 0).toFixed(1)}% for information-bearing sidebands.`
+            : m.mode === 'fm' || m.mode === 'pm'
+              ? 'Angle modulation (FM/PM) expands RF bandwidth above baseband width to trade extra spectrum for stronger noise suppression above threshold.'
+              : 'Suppressed-carrier schemes (DSB-SC / SSB) put 100% of RF power into information sidebands at the cost of requiring coherent receiver synchronization.',
+      },
+    ];
+    return list;
+  }, [m, result.config]);
+
+  return (
+    <section
+      className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 sm:p-6 space-y-6"
+      aria-label="Audio transmission comparison results"
+    >
+      {/* Header + Quick Listen */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-medium text-emerald-400">
+            <Volume2 className="h-4 w-4" aria-hidden="true" />
+            <span>{formatModeTitle(m.mode)} · Simulation Complete ({Math.round(m.processingTimeMs)} ms)</span>
+          </div>
+          <h2 className="mt-1 font-display text-xl font-bold text-white">
+            Original vs. Recovered Audio Evaluation
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleTogglePlayComparison}
+          className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 cursor-pointer self-start"
+        >
+          {isPlayingBoth ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+          <span>{isPlayingBoth ? 'Stop Recovered Playback' : 'Listen to Recovered Audio'}</span>
+        </button>
+      </div>
+
+      {/* Side-by-Side Audio Players */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-2.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-cyan-300">Original Reference (Resampled {result.sampleRateHz} Hz)</span>
+            <span className="font-mono text-slate-400">Clean Input</span>
+          </div>
+          <audio
+            ref={originalAudioRef}
+            controls
+            src={originalWavUrl}
+            aria-label="Original resampled audio player"
+            className="w-full"
+          />
+        </div>
+
+        <div className="rounded-lg border border-emerald-500/30 bg-[#070b16] p-4 space-y-2.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-emerald-300">Recovered Output After Channel &amp; Demodulator</span>
+            <span className="font-mono text-emerald-400">SINAD {m.outputSinadDb.toFixed(1)} dB</span>
+          </div>
+          <audio
+            ref={recoveredAudioRef}
+            controls
+            src={recoveredWavUrl}
+            onEnded={() => setIsPlayingBoth(false)}
+            onPause={() => setIsPlayingBoth(false)}
+            aria-label="Recovered demodulated audio player"
+            className="w-full"
+          />
+        </div>
+      </div>
+
+      {/* Quantitative Telemetry Cards */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+          <div className="text-[11px] text-slate-400">Output SINAD</div>
+          <div className="mt-1 font-mono text-lg font-bold text-emerald-300 tabular-nums">
+            {m.outputSinadDb.toFixed(1)} dB
+          </div>
+        </div>
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+          <div className="text-[11px] text-slate-400">Spectral Corr</div>
+          <div className="mt-1 font-mono text-lg font-bold text-cyan-300 tabular-nums">
+            {(m.spectralCorrelation * 100).toFixed(1)}%
+          </div>
+        </div>
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+          <div className="text-[11px] text-slate-400">Occupied RF BW</div>
+          <div className="mt-1 font-mono text-lg font-bold text-white tabular-nums">
+            {m.effectiveBandwidthHz >= 1000
+              ? `${(m.effectiveBandwidthHz / 1000).toFixed(1)} kHz`
+              : `${Math.round(m.effectiveBandwidthHz)} Hz`}
+          </div>
+        </div>
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+          <div className="text-[11px] text-slate-400">Pre-Det SNR</div>
+          <div className="mt-1 font-mono text-lg font-bold text-white tabular-nums">
+            {m.preDetectionSnrDb.toFixed(1)} dB
+          </div>
+        </div>
+        {m.isDigital ? (
+          <>
+            <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+              <div className="text-[11px] text-slate-400">Measured BER</div>
+              <div className="mt-1 font-mono text-lg font-bold text-amber-300 tabular-nums">
+                {(m.measuredBer ?? 0).toExponential(2)}
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+              <div className="text-[11px] text-slate-400">PCM Bit Rate</div>
+              <div className="mt-1 font-mono text-lg font-bold text-white tabular-nums">
+                {((m.bitRateBps ?? 0) / 1000).toFixed(1)} kbps
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+              <div className="text-[11px] text-slate-400">Sideband Power</div>
+              <div className="mt-1 font-mono text-lg font-bold text-cyan-300 tabular-nums">
+                {(m.sidebandPowerPct ?? 100).toFixed(1)}%
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+              <div className="text-[11px] text-slate-400">Clipping Dist.</div>
+              <div className="mt-1 font-mono text-lg font-bold text-white tabular-nums">
+                {m.clippingPct.toFixed(2)}%
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Waveform Envelope & Spectrum Overlay */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-2.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="flex items-center gap-1.5 font-semibold text-white">
+              <Activity className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
+              Time-Domain Envelope Overlay
+            </span>
+            <span className="text-[11px] text-slate-400">
+              <span className="text-cyan-400">Cyan: Original</span> · <span className="text-amber-400">Amber: Recovered</span>
+            </span>
+          </div>
+          <svg viewBox="0 0 640 150" className="w-full rounded bg-[#050811] border border-slate-800/80" aria-label="Original vs recovered audio waveform envelope">
+            <line x1="0" y1="75" x2="640" y2="75" stroke="#1e293b" strokeWidth="1" />
+            {waveformPaths.orig && <path d={waveformPaths.orig} fill="rgba(34,211,238,0.28)" stroke="#22d3ee" strokeWidth="1" />}
+            {waveformPaths.rec && <path d={waveformPaths.rec} fill="rgba(251,191,36,0.22)" stroke="#fbbf24" strokeWidth="1" />}
+          </svg>
+        </div>
+
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-2.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-white">Magnitude Spectrum Comparison (dB)</span>
+            <span className="text-[11px] text-slate-400">
+              <span className="text-cyan-400">Cyan: Original</span> · <span className="text-emerald-400">Green: Recovered</span>
+            </span>
+          </div>
+          <svg viewBox="0 0 640 160" className="w-full rounded bg-[#050811] border border-slate-800/80" aria-label="Original vs recovered audio frequency spectrum">
+            <line x1="0" y1="40" x2="640" y2="40" stroke="#1e293b" strokeDasharray="3 3" strokeWidth="1" />
+            <line x1="0" y1="95" x2="640" y2="95" stroke="#1e293b" strokeDasharray="3 3" strokeWidth="1" />
+            {spectrumPaths.orig && <path d={spectrumPaths.orig} fill="none" stroke="#22d3ee" strokeWidth="1.5" opacity="0.85" />}
+            {spectrumPaths.rec && <path d={spectrumPaths.rec} fill="none" stroke="#34d399" strokeWidth="1.6" />}
+          </svg>
+          <div className="flex justify-between font-mono text-[10px] text-slate-500">
+            <span>0 Hz</span>
+            <span>{(Number(spectrumPaths.nyquistKhz) / 2).toFixed(1)} kHz</span>
+            <span>{spectrumPaths.nyquistKhz} kHz (Nyquist)</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Explicit Assumptions & Engineering Analysis Q&A */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-5 rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-2">
+          <div className="text-xs font-semibold text-slate-200">Explicit Simulation Assumptions</div>
+          <ul className="space-y-1.5 text-xs text-slate-400">
+            {result.assumptions.map((item) => (
+              <li key={item}>• {item}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="lg:col-span-7 rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-cyan-300">
+            <HelpCircle className="h-4 w-4" aria-hidden="true" />
+            <span>Engineering Analysis &amp; Interpretation</span>
+          </div>
+          <div className="space-y-2.5">
+            {questions.map((item) => (
+              <div key={item.q} className="rounded-md border border-slate-800/80 bg-[#0b1120] p-3">
+                <div className="text-xs font-semibold text-white">{item.q}</div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-300">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
