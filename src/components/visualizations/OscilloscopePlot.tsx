@@ -121,10 +121,13 @@ export function OscilloscopePlot({
     const endMs = (samples[sliceCount - 1]?.t ?? 0) * 1000;
     ctx.textAlign = 'left';
     ctx.fillText('0 ms', padLeft, h - 7);
+    ctx.textAlign = 'center';
+    ctx.fillText(`${(endMs / 2).toFixed(1)} ms`, padLeft + plotW / 2, h - 7);
     ctx.textAlign = 'right';
     ctx.fillText(`${endMs.toFixed(1)} ms`, padLeft + plotW, h - 7);
 
     // Draw each visible trace
+    const denom = Math.max(1, sliceCount - 1);
     for (const trace of TRACE_CATALOG) {
       if (!visibleTraces.includes(trace.key)) continue;
       ctx.strokeStyle = trace.color;
@@ -132,7 +135,7 @@ export function OscilloscopePlot({
       ctx.setLineDash(trace.dashed ? [5, 4] : []);
       ctx.beginPath();
       for (let i = 0; i < sliceCount; i++) {
-        const x = padLeft + (i / (sliceCount - 1)) * plotW;
+        const x = padLeft + (i / denom) * plotW;
         const y = zeroY - (samples[i][trace.key] / maxAbs) * (plotH / 2);
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);

@@ -29,81 +29,64 @@ function factorial(n: number): number {
 }
 
 /**
- * Computes theoretical transmission bandwidth using Carson's rule.
+ * Computes theoretical transmission bandwidth and spectral bounds [startHz, endHz].
  */
+export function computeBandwidthBounds(
+  txRx: TxRxConfig,
+  messageFreqHz: number
+): { bandwidthHz: number; startHz: number; endHz: number } {
+  const fc = txRx.carrierFrequencyHz;
+  switch (txRx.modulation) {
+    case 'baseband':
+      return { bandwidthHz: messageFreqHz, startHz: 0, endHz: messageFreqHz };
+    case 'am':
+    case 'dsb-sc':
+      return {
+        bandwidthHz: 2 * messageFreqHz,
+        startHz: Math.max(0, fc - messageFreqHz),
+        endHz: fc + messageFreqHz,
+      };
+    case 'ssb-usb':
+      return {
+        bandwidthHz: messageFreqHz,
+        startHz: fc,
+        endHz: fc + messageFreqHz,
+      };
+    case 'ssb-lsb':
+      return {
+        bandwidthHz: messageFreqHz,
+        startHz: Math.max(0, fc - messageFreqHz),
+        endHz: fc,
+      };
+    case 'fm': {
+      const bw = 2 * (txRx.fmBeta + 1) * messageFreqHz;
+      return {
+        bandwidthHz: bw,
+        startHz: Math.max(0, fc - bw / 2),
+        endHz: fc + bw / 2,
+      };
+    }
+    case 'pm': {
+      const bw = 2 * (txRx.pmDeviationRad + 1) * messageFreqHz;
+      return {
+        bandwidthHz: bw,
+        startHz: Math.max(0, fc - bw / 2),
+        endHz: fc + bw / 2,
+      };
+    }
+  }
+}
+
 export function computeCarsonBandwidth(
   txRx: TxRxConfig,
   messageFreqHz: number
 ): number {
-  switch (txRx.modulation) {
-    case 'baseband':
-      return messageFreqHz;
-    case 'am':
-    case 'dsb-sc':
-      return 2 * messageFreqHz;
-    case 'fm':
-      return 2 * (txRx.fmBeta + 1) * messageFreqHz;
-    case 'pm':
-      return 2 * (txRx.pmDeviationRad + 1) * messageFreqHz;
-  }
+  return computeBandwidthBounds(txRx, messageFreqHz).bandwidthHz;
 }
 
 /**
- * Modulates a baseband message vector m[n] according to the selected Tx scheme.
- */
-export function modulateSignal(
-  message: readonly number[],
-  sampleRateHz: number,
-  sourceAmplitude: number,
-  txRx: TxRxConfig
-): number[] {
-  const n = message.length;
-  const out = new Array<number>(n);
-  const normRef = Math.max(0.1, sourceAmplitude);
-
-  if (txRx.modulation === 'baseband') {
-    for (let i = 0; i < n; i++) out[i] = message[i];
-    return out;
-  }
-
-  let phaseIntegral = 0;
-  const dt = 1 / sampleRateHz;
-
-  for (let i = 0; i < n; i++) {
-    const t = i * dt;
-    const wcT = 2 * Math.PI * txRx.carrierFrequencyHz * t;
-    const mNorm = message[i] / normRef;
-
-    switch (txRx.modulation) {
-      case 'am':
-        out[i] = txRx.carrierAmplitude * (1 + txRx.amModulationIndex * mNorm) * Math.cos(wcT);
-        break;
-      case 'dsb-sc':
-        out[i] = txRx.carrierAmplitude * mNorm * Math.cos(wcT);
-        break;
-      case 'fm': {
-        if (i > 0) {
-          const prevNorm = message[i - 1] / normRef;
-          phaseIntegral += 0.5 * (mNorm + prevNorm) * dt;
-        }
-        // Instantaneous frequency deviation df = beta * fm
-        // Using nominal message frequency scale from beta * 2*pi * integral?
-        // Actually in engine.ts we pass messageFreqHz or use peak deviation:
-        // Let's keep modulateSignal self-contained via helper modulateWithMessageFreq!
-        out[i] = txRx.carrierAmplitude * Math.cos(wcT + txRx.fmBeta * 2 * Math.PI * 100 * phaseIntegral);
-        break;
-      }
-      case 'pm':
-        out[i] = txRx.carrierAmplitude * Math.cos(wcT + txRx.pmDeviationRad * mNorm);
-        break;
-    }
-  }
-
-  return out;
-}
-
-/**
- * Exact modulator taking messageFreqHz so FM modulation index beta = delta_f / f_m is calibrated.
+ * Exact modulator taking messageFreqHz so FM modulation index beta = delta_f / f_m is calibrated,
+ * and SSB-USB / SSB-LSB use the Hilbert transform of the baseband message.
  */
 export function modulateSignalCalibrated(
   message: readonly number[],
@@ -119,6 +102,15 @@ export function modulateSignalCalibrated(
     return out;
   }
 
+  let messageHilbert: number[] | null = null;
+  if (txRx.modulation === 'ssb-usb' || txRx.modulation === 'ssb-lsb') {
+    messageHilbert = computeAnalyticAndComplexEnvelope(
+      message,
+      sampleRateHz,
+      0
+    ).hilbert;
+  }
+
   let phaseIntegral = 0;
   const dt = 1 / sampleRateHz;
   const deltaF = txRx.fmBeta * source.frequencyHz;
@@ -130,21 +122,42 @@ export function modulateSignalCalibrated(
 
     switch (txRx.modulation) {
       case 'am':
-        out[i] = txRx.carrierAmplitude * (1 + txRx.amModulationIndex * mNorm) * Math.cos(wcT);
+        out[i] =
+          txRx.carrierAmplitude *
+          (1 + txRx.amModulationIndex * mNorm) *
+          Math.cos(wcT);
         break;
       case 'dsb-sc':
         out[i] = txRx.carrierAmplitude * mNorm * Math.cos(wcT);
         break;
+      case 'ssb-usb': {
+        const mHatNorm = (messageHilbert?.[i] ?? 0) / normRef;
+        out[i] =
+          txRx.carrierAmplitude *
+          (mNorm * Math.cos(wcT) - mHatNorm * Math.sin(wcT));
+        break;
+      }
+      case 'ssb-lsb': {
+        const mHatNorm = (messageHilbert?.[i] ?? 0) / normRef;
+        out[i] =
+          txRx.carrierAmplitude *
+          (mNorm * Math.cos(wcT) + mHatNorm * Math.sin(wcT));
+        break;
+      }
       case 'fm': {
         if (i > 0) {
           const prevNorm = message[i - 1] / normRef;
           phaseIntegral += 0.5 * (mNorm + prevNorm) * dt;
         }
-        out[i] = txRx.carrierAmplitude * Math.cos(wcT + 2 * Math.PI * deltaF * phaseIntegral);
+        out[i] =
+          txRx.carrierAmplitude *
+          Math.cos(wcT + 2 * Math.PI * deltaF * phaseIntegral);
         break;
       }
       case 'pm':
-        out[i] = txRx.carrierAmplitude * Math.cos(wcT + txRx.pmDeviationRad * mNorm);
+        out[i] =
+          txRx.carrierAmplitude *
+          Math.cos(wcT + txRx.pmDeviationRad * mNorm);
         break;
     }
   }
@@ -157,26 +170,42 @@ export function modulateSignalCalibrated(
  */
 export function demodulateSignal(
   received: readonly number[],
-  config: SimulationConfig
+  config: SimulationConfig,
+  effectiveChannelGain = 1.0
 ): number[] {
   const { sampleRateHz, source, txRx } = config;
   const n = received.length;
-  const cutoff = Math.min(sampleRateHz * 0.45, Math.max(source.frequencyHz * 3.5, 120));
+  const cutoff = Math.min(
+    sampleRateHz * 0.45,
+    Math.max(source.frequencyHz * 3.5, 140)
+  );
+
+  const agcScale = txRx.receiverAgcEnabled
+    ? 1 / Math.max(0.02, effectiveChannelGain)
+    : 1;
+  const rx = agcScale === 1 ? received : received.map((v) => v * agcScale);
+  const effCarrierAmp =
+    txRx.carrierAmplitude *
+    (txRx.receiverAgcEnabled ? 1 : effectiveChannelGain);
 
   if (txRx.demodulation === 'none' || txRx.modulation === 'baseband') {
-    return applyIdealLowPassFilter(received, sampleRateHz, cutoff);
+    return applyIdealLowPassFilter(rx, sampleRateHz, cutoff);
   }
 
   if (txRx.demodulation === 'envelope') {
     const analytic = computeAnalyticAndComplexEnvelope(
-      received,
+      rx,
       sampleRateHz,
       txRx.carrierFrequencyHz
     );
     const lpf = applyIdealLowPassFilter(analytic.envelope, sampleRateHz, cutoff);
-    const mean = lpf.reduce((acc, v) => acc + v, 0) / n;
-    const scale = txRx.modulation === 'am' ? Math.max(0.05, txRx.amModulationIndex) : 1;
-    return lpf.map((v) => ((v - mean) / (Math.max(0.1, txRx.carrierAmplitude) * scale)) * source.amplitude);
+    if (txRx.modulation === 'am') {
+      const denom = Math.max(0.05, effCarrierAmp * txRx.amModulationIndex);
+      return lpf.map((v) => ((v - effCarrierAmp) / denom) * source.amplitude);
+    }
+    return lpf.map(
+      (v) => (v / Math.max(0.05, effCarrierAmp)) * source.amplitude
+    );
   }
 
   if (txRx.demodulation === 'coherent') {
@@ -184,27 +213,55 @@ export function demodulateSignal(
     const mixed = new Array<number>(n);
     for (let i = 0; i < n; i++) {
       const t = i / sampleRateHz;
-      const lo = 2 * Math.cos(2 * Math.PI * txRx.carrierFrequencyHz * t + phiErrRad);
-      mixed[i] = received[i] * lo;
+      const lo =
+        2 * Math.cos(2 * Math.PI * txRx.carrierFrequencyHz * t + phiErrRad);
+      mixed[i] = rx[i] * lo;
     }
     const lpf = applyIdealLowPassFilter(mixed, sampleRateHz, cutoff);
     if (txRx.modulation === 'am') {
-      const mean = lpf.reduce((acc, v) => acc + v, 0) / n;
-      return lpf.map(
-        (v) =>
-          ((v - mean) / (Math.max(0.1, txRx.carrierAmplitude) * Math.max(0.05, txRx.amModulationIndex))) *
-          source.amplitude
-      );
+      const carrierDcRef = effCarrierAmp * Math.cos(phiErrRad);
+      const denom = Math.max(0.05, effCarrierAmp * txRx.amModulationIndex);
+      return lpf.map((v) => ((v - carrierDcRef) / denom) * source.amplitude);
     }
-    return lpf.map((v) => (v / Math.max(0.1, txRx.carrierAmplitude)) * source.amplitude);
+    return lpf.map(
+      (v) => (v / Math.max(0.05, effCarrierAmp)) * source.amplitude
+    );
   }
 
-  // Quadrature / analytic FM frequency discriminator
   const analytic = computeAnalyticAndComplexEnvelope(
-    received,
+    rx,
     sampleRateHz,
     txRx.carrierFrequencyHz
   );
+
+  if (txRx.demodulation === 'phase-pm') {
+    const unwrapped = new Array<number>(n).fill(0);
+    let prevAngle = Math.atan2(
+      analytic.complexEnvelopeQ[0] ?? 0,
+      analytic.complexEnvelopeI[0] ?? 1
+    );
+    unwrapped[0] = prevAngle;
+    let offset = 0;
+
+    for (let i = 1; i < n; i++) {
+      const angle = Math.atan2(
+        analytic.complexEnvelopeQ[i],
+        analytic.complexEnvelopeI[i]
+      );
+      let diff = angle - prevAngle;
+      while (diff > Math.PI) diff -= 2 * Math.PI;
+      while (diff < -Math.PI) diff += 2 * Math.PI;
+      offset += diff;
+      unwrapped[i] = unwrapped[0] + offset;
+      prevAngle = angle;
+    }
+
+    const kp = Math.max(0.05, txRx.pmDeviationRad);
+    const scaled = unwrapped.map((phi) => (phi / kp) * source.amplitude);
+    return applyIdealLowPassFilter(scaled, sampleRateHz, cutoff);
+  }
+
+  // Quadrature / analytic FM frequency discriminator
   const instFreq = new Array<number>(n).fill(0);
   const deltaF = Math.max(1, txRx.fmBeta * source.frequencyHz);
 
@@ -213,7 +270,6 @@ export function demodulateSignal(
     const q0 = analytic.complexEnvelopeQ[i - 1];
     const i1 = analytic.complexEnvelopeI[i];
     const q1 = analytic.complexEnvelopeQ[i];
-    // Phase difference via complex conjugate multiplication: z1 * conj(z0)
     const re = i1 * i0 + q1 * q0;
     const im = q1 * i0 - i1 * q0;
     const dPhi = Math.atan2(im, re);

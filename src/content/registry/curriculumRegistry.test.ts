@@ -65,3 +65,43 @@ test('aiTutorService stays non-live and builds grounded context payload without 
   });
   assert.equal(response.status, 'unconfigured-milestone-5');
 });
+
+test('all engineering applications include valid signal chain steps and working lab presets', async () => {
+  const { engineeringApplications } = await import('../applications');
+  const { createDefaultSimulationConfig, runSimulation } = await import(
+    '../../simulation-engine/engine'
+  );
+
+  assert.ok(engineeringApplications.length >= 6);
+  for (const app of engineeringApplications) {
+    assert.ok(app.signalChainSteps && app.signalChainSteps.length === 4, `${app.id} missing 4-stage chain`);
+    assert.ok(app.labPreset, `${app.id} missing labPreset`);
+    const cfg = createDefaultSimulationConfig();
+    cfg.source.waveform = app.labPreset.waveform;
+    cfg.source.frequencyHz = app.labPreset.frequencyHz;
+    if (app.labPreset.dutyCycle !== undefined) cfg.source.dutyCycle = app.labPreset.dutyCycle;
+    cfg.txRx.modulation = app.labPreset.modulation;
+    cfg.txRx.demodulation = app.labPreset.demodulation;
+    if (app.labPreset.amModulationIndex !== undefined) {
+      cfg.txRx.amModulationIndex = app.labPreset.amModulationIndex;
+    }
+    if (app.labPreset.fmBeta !== undefined) cfg.txRx.fmBeta = app.labPreset.fmBeta;
+    if (app.labPreset.pmDeviationRad !== undefined) {
+      cfg.txRx.pmDeviationRad = app.labPreset.pmDeviationRad;
+    }
+    if (app.labPreset.carrierFrequencyHz !== undefined) {
+      cfg.txRx.carrierFrequencyHz = app.labPreset.carrierFrequencyHz;
+    }
+    if (app.labPreset.attenuationDb !== undefined) {
+      cfg.channel.attenuationDb = app.labPreset.attenuationDb;
+    }
+    cfg.channel.awgnEnabled = app.labPreset.awgnEnabled;
+    cfg.channel.snrDb = app.labPreset.snrDb;
+    cfg.channel.multipathEnabled = Boolean(app.labPreset.multipathEnabled);
+
+    const res = runSimulation(cfg);
+    assert.ok(Number.isFinite(res.measurements.outputSinadDb), `${app.id} invalid SINAD`);
+    assert.ok(res.measurements.carsonBandwidthHz > 0, `${app.id} invalid bandwidth`);
+    assert.ok(res.measurements.txPowerW > 0, `${app.id} invalid txPower`);
+  }
+});

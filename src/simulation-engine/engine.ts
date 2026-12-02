@@ -3,7 +3,7 @@ import { applyIdealLowPassFilter, buildSpectrumComparison } from './fourier';
 import { computeAnalyticAndComplexEnvelope } from './hilbert';
 import {
   besselJ,
-  computeCarsonBandwidth,
+  computeBandwidthBounds,
   demodulateSignal,
   modulateSignalCalibrated,
 } from './modulation';
@@ -37,6 +37,7 @@ export function createDefaultSimulationConfig(): SimulationConfig {
       pmDeviationRad: 1.5,
       demodulation: 'envelope',
       localOscPhaseErrorDeg: 0,
+      receiverAgcEnabled: true,
     },
     channel: {
       attenuationDb: 0,
@@ -72,7 +73,10 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
 
   // Channel Stage 1: Attenuation & Optional Multipath Echo
   const attenGain = Math.pow(10, -channel.attenuationDb / 20);
-  const delaySamples = Math.max(1, Math.round((channel.multipathDelayMs / 1000) * sampleRateHz));
+  const delaySamples = Math.max(
+    1,
+    Math.round((channel.multipathDelayMs / 1000) * sampleRateHz)
+  );
 
   const cleanChannel = new Array<number>(sampleCount);
   for (let i = 0; i < sampleCount; i++) {
@@ -86,7 +90,9 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
   // Channel Stage 2: Calibrated AWGN
   const rxSignalPowerW = Math.max(1e-9, computeMeanPower(cleanChannel));
   const targetSnrLinear = Math.pow(10, channel.snrDb / 10);
-  const targetNoisePowerW = channel.awgnEnabled ? rxSignalPowerW / targetSnrLinear : 0;
+  const targetNoisePowerW = channel.awgnEnabled
+    ? rxSignalPowerW / targetSnrLinear
+    : 0;
   const noiseVector = generateAwgn(sampleCount, targetNoisePowerW, noiseSeed);
 
   let received = new Array<number>(sampleCount);
@@ -94,17 +100,31 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
     received[i] = cleanChannel[i] + noiseVector[i];
   }
 
+  let cleanFiltered = cleanChannel;
   // Channel Stage 3: Optional Channel Bandwidth Low-Pass Filter
   if (channel.lowPassFilterEnabled) {
-    received = applyIdealLowPassFilter(received, sampleRateHz, channel.cutoffFrequencyHz);
+    received = applyIdealLowPassFilter(
+      received,
+      sampleRateHz,
+      channel.cutoffFrequencyHz
+    );
+    cleanFiltered = applyIdealLowPassFilter(
+      cleanChannel,
+      sampleRateHz,
+      channel.cutoffFrequencyHz
+    );
   }
 
   // Actual measured noise power after channel operations
-  const residualNoise = received.map((v, i) => v - cleanChannel[i]);
+  const residualNoise = received.map((v, i) => v - cleanFiltered[i]);
   const measuredNoisePowerW = computeMeanPower(residualNoise);
 
-  // Demodulator & Analytic Signal
-  const demodulated = demodulateSignal(received, config);
+  // Demodulator (plus clean reference for true post-detection SNR)
+  const demodulated = demodulateSignal(received, config, attenGain);
+  const demodClean = channel.awgnEnabled
+    ? demodulateSignal(cleanFiltered, config, attenGain)
+    : demodulated;
+
   const analyticSource = computeAnalyticAndComplexEnvelope(
     transmitted,
     sampleRateHz,
@@ -135,7 +155,12 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
     t: s.t,
   }));
 
-  const spectrum = buildSpectrumComparison(message, transmitted, received, sampleRateHz);
+  const spectrum = buildSpectrumComparison(
+    message,
+    transmitted,
+    received,
+    sampleRateHz
+  );
 
   // Dominant Tx frequency bin & occupied bandwidth (-20 dB below peak)
   let peakBinIdx = 0;
@@ -163,33 +188,63 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
       ? 10 * Math.log10(rxSignalPowerW / measuredNoisePowerW)
       : 60;
 
-  // Post-detection SNR estimate comparing demodulated vs ideal scaled message
-  const msgRms = Math.sqrt(Math.max(1e-12, messagePowerW));
-  const demRms = Math.sqrt(Math.max(1e-12, computeMeanPower(demodulated)));
-  const scaleFactor = demRms > 1e-9 ? msgRms / demRms : 1;
-  let errPower = 0;
-  for (let i = 0; i < sampleCount; i++) {
-    const diff = demodulated[i] * scaleFactor - message[i];
-    errPower += diff * diff;
+  // Steady-state interior window [48 .. N-48] avoids FFT/Hilbert boundary ripple
+  const startW = Math.min(48, Math.floor(sampleCount * 0.1));
+  const endW = Math.max(startW + 1, sampleCount - startW);
+  const interiorLen = endW - startW;
+
+  let cleanDemPower = 0;
+  let outNoisePower = 0;
+  let sinadSigPower = 0;
+  let sinadErrPower = 0;
+
+  for (let i = startW; i < endW; i++) {
+    cleanDemPower += demodClean[i] * demodClean[i];
+    const nDiff = demodulated[i] - demodClean[i];
+    outNoisePower += nDiff * nDiff;
+
+    sinadSigPower += message[i] * message[i];
+    const mDiff = demodulated[i] - message[i];
+    sinadErrPower += mDiff * mDiff;
   }
-  errPower /= sampleCount;
+  cleanDemPower /= interiorLen;
+  outNoisePower /= interiorLen;
+  sinadSigPower /= interiorLen;
+  sinadErrPower /= interiorLen;
+
   const postDetectionSnrDb =
-    errPower > 1e-12 ? Math.min(60, 10 * Math.log10(messagePowerW / errPower)) : 60;
+    !channel.awgnEnabled || outNoisePower <= 1e-12
+      ? 60
+      : Math.max(-20, Math.min(60, 10 * Math.log10(Math.max(1e-12, cleanDemPower) / outNoisePower)));
 
-  const carsonBandwidthHz = computeCarsonBandwidth(txRx, source.frequencyHz);
-  const occupiedBandwidthHz = Math.max(source.frequencyHz, maxOccupiedFreq - minOccupiedFreq);
+  const outputSinadDb =
+    sinadErrPower <= 1e-12
+      ? 60
+      : Math.max(-20, Math.min(60, 10 * Math.log10(Math.max(1e-12, sinadSigPower) / sinadErrPower)));
 
-  const mu = txRx.amModulationIndex;
+  const bwBounds = computeBandwidthBounds(txRx, source.frequencyHz);
+  const carsonBandwidthHz = bwBounds.bandwidthHz;
+  const occupiedBandwidthHz = Math.max(
+    source.frequencyHz,
+    maxOccupiedFreq - minOccupiedFreq
+  );
+
+  let carrierPowerW = 0;
+  if (txRx.modulation === 'am') {
+    carrierPowerW = (txRx.carrierAmplitude * txRx.carrierAmplitude) / 2;
+  } else if (txRx.modulation === 'fm') {
+    const j0Amp = txRx.carrierAmplitude * besselJ(0, txRx.fmBeta);
+    carrierPowerW = (j0Amp * j0Amp) / 2;
+  }
+  const sidebandPowerW = Math.max(0, txPowerW - carrierPowerW);
+
   const modulationEfficiencyPct =
-    txRx.modulation === 'am'
-      ? ((mu * mu) / (2 + mu * mu)) * 100
-      : txRx.modulation === 'dsb-sc' || txRx.modulation === 'fm' || txRx.modulation === 'pm'
-      ? 100
+    txRx.modulation === 'am' && txPowerW > 1e-9
+      ? Math.min(100, (sidebandPowerW / txPowerW) * 100)
       : 100;
 
   const nyquistWarning =
-    txRx.modulation !== 'baseband' &&
-    txRx.carrierFrequencyHz + carsonBandwidthHz / 2 >= sampleRateHz / 2;
+    txRx.modulation !== 'baseband' && bwBounds.endHz >= sampleRateHz / 2;
 
   const besselSidebands = Array.from({ length: 7 }, (_, order) => ({
     order,
@@ -204,13 +259,18 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
     measurements: {
       messagePowerW,
       txPowerW,
+      carrierPowerW,
+      sidebandPowerW,
       rxSignalPowerW,
       noisePowerW: measuredNoisePowerW,
       preDetectionSnrDb,
       postDetectionSnrDb,
+      outputSinadDb,
       peakTxAmplitudeV,
       rmsTxAmplitudeV: Math.sqrt(txPowerW),
       carsonBandwidthHz,
+      bandwidthStartHz: bwBounds.startHz,
+      bandwidthEndHz: bwBounds.endHz,
       occupiedBandwidthHz,
       modulationEfficiencyPct,
       isOverModulated: txRx.modulation === 'am' && txRx.amModulationIndex > 1.0,

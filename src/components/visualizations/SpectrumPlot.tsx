@@ -5,6 +5,8 @@ interface SpectrumPlotProps {
   spectrum: SpectrumBin[];
   carrierFreqHz?: number;
   carsonBandwidthHz?: number;
+  bandwidthStartHz?: number;
+  bandwidthEndHz?: number;
   maxDisplayFreqHz?: number;
   showRx?: boolean;
   heightClass?: string;
@@ -14,6 +16,8 @@ export function SpectrumPlot({
   spectrum,
   carrierFreqHz = 640,
   carsonBandwidthHz = 0,
+  bandwidthStartHz,
+  bandwidthEndHz,
   maxDisplayFreqHz = 1600,
   showRx = true,
   heightClass = 'h-64',
@@ -44,21 +48,46 @@ export function SpectrumPlot({
 
   const txPath = useMemo(() => {
     return visibleBins
-      .map((b, i) => `${i === 0 ? 'M' : 'L'} ${toX(b.freqHz).toFixed(1)} ${toY(b.txMagDb).toFixed(1)}`)
+      .map(
+        (b, i) =>
+          `${i === 0 ? 'M' : 'L'} ${toX(b.freqHz).toFixed(1)} ${toY(b.txMagDb).toFixed(1)}`
+      )
       .join(' ');
-  }, [visibleBins]);
+  }, [visibleBins, maxDisplayFreqHz]);
 
   const rxPath = useMemo(() => {
     return visibleBins
-      .map((b, i) => `${i === 0 ? 'M' : 'L'} ${toX(b.freqHz).toFixed(1)} ${toY(b.rxMagDb).toFixed(1)}`)
+      .map(
+        (b, i) =>
+          `${i === 0 ? 'M' : 'L'} ${toX(b.freqHz).toFixed(1)} ${toY(b.rxMagDb).toFixed(1)}`
+      )
       .join(' ');
-  }, [visibleBins]);
+  }, [visibleBins, maxDisplayFreqHz]);
 
-  const bwLeft = Math.max(0, carrierFreqHz - carsonBandwidthHz / 2);
-  const bwRight = Math.min(maxDisplayFreqHz, carrierFreqHz + carsonBandwidthHz / 2);
+  const freqTicks = useMemo(() => {
+    const steps = 4;
+    return Array.from({ length: steps + 1 }, (_, i) =>
+      Math.round((maxDisplayFreqHz / steps) * i)
+    );
+  }, [maxDisplayFreqHz]);
+
+  const rawLeft =
+    bandwidthStartHz !== undefined
+      ? bandwidthStartHz
+      : Math.max(0, carrierFreqHz - carsonBandwidthHz / 2);
+  const rawRight =
+    bandwidthEndHz !== undefined
+      ? bandwidthEndHz
+      : carrierFreqHz + carsonBandwidthHz / 2;
+
+  const bwLeft = Math.max(0, Math.min(maxDisplayFreqHz, rawLeft));
+  const bwRight = Math.max(0, Math.min(maxDisplayFreqHz, rawRight));
+  const hasBwShade = bwRight > bwLeft && (carsonBandwidthHz > 0 || bandwidthEndHz !== undefined);
 
   return (
-    <div className={`relative w-full ${heightClass} rounded-lg border border-slate-800 bg-[#060913] p-2`}>
+    <div
+      className={`relative w-full ${heightClass} rounded-lg border border-slate-800 bg-[#060913] p-2`}
+    >
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="h-full w-full cursor-crosshair"
@@ -101,8 +130,8 @@ export function SpectrumPlot({
           </g>
         ))}
 
-        {/* Vertical frequency ticks */}
-        {[0, 400, 800, 1200, 1600].filter((f) => f <= maxDisplayFreqHz).map((f) => (
+        {/* Dynamic vertical frequency ticks */}
+        {freqTicks.map((f, idx) => (
           <g key={f}>
             <line
               x1={toX(f)}
@@ -115,7 +144,7 @@ export function SpectrumPlot({
             <text
               x={toX(f)}
               y={height - 8}
-              textAnchor="middle"
+              textAnchor={idx === 0 ? 'start' : idx === freqTicks.length - 1 ? 'end' : 'middle'}
               fill="#94a3b8"
               fontSize="10"
               fontFamily="IBM Plex Mono, monospace"
@@ -125,8 +154,8 @@ export function SpectrumPlot({
           </g>
         ))}
 
-        {/* Carson Bandwidth Shaded Region */}
-        {carsonBandwidthHz > 0 && bwRight > bwLeft && (
+        {/* Occupied / Carson Bandwidth Shaded Region */}
+        {hasBwShade && (
           <rect
             x={toX(bwLeft)}
             y={padT}
@@ -135,6 +164,19 @@ export function SpectrumPlot({
             fill="rgba(6, 182, 212, 0.08)"
             stroke="rgba(6, 182, 212, 0.25)"
             strokeDasharray="3 3"
+          />
+        )}
+
+        {/* Carrier Frequency Reference Line */}
+        {carrierFreqHz > 0 && carrierFreqHz <= maxDisplayFreqHz && (
+          <line
+            x1={toX(carrierFreqHz)}
+            y1={padT}
+            x2={toX(carrierFreqHz)}
+            y2={padT + plotH}
+            stroke="rgba(167, 139, 250, 0.35)"
+            strokeWidth="1"
+            strokeDasharray="2 4"
           />
         )}
 
@@ -157,7 +199,12 @@ export function SpectrumPlot({
               stroke="rgba(34,211,238,0.6)"
               strokeWidth="1"
             />
-            <circle cx={toX(hoverBin.freqHz)} cy={toY(hoverBin.txMagDb)} r="3.5" fill="#22d3ee" />
+            <circle
+              cx={toX(hoverBin.freqHz)}
+              cy={toY(hoverBin.txMagDb)}
+              r="3.5"
+              fill="#22d3ee"
+            />
           </g>
         )}
       </svg>

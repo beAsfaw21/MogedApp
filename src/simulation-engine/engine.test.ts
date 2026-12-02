@@ -51,7 +51,6 @@ test('Fourier partial sum demonstrates Gibbs overshoot on square wave discontinu
     if (val > maxVal) maxVal = val;
   }
 
-  // Gibbs overshoot is ~1.179 for unit amplitude square wave
   assert.ok(maxVal > 1.12 && maxVal < 1.25, `Expected Gibbs overshoot ~1.18, got ${maxVal}`);
 });
 
@@ -62,7 +61,6 @@ test('Hilbert transform shifts cosine to sine with unit envelope', () => {
   const signal = Array.from({ length: n }, (_, i) => Math.cos((2 * Math.PI * freq * i) / sampleRateHz));
 
   const analytic = computeAnalyticAndComplexEnvelope(signal, sampleRateHz, freq);
-  // Check interior points away from boundary
   for (let i = 100; i < 900; i += 50) {
     const expectedSin = Math.sin((2 * Math.PI * freq * i) / sampleRateHz);
     assert.ok(
@@ -88,17 +86,83 @@ test('Carson rule and Bessel identity J0^2 + 2*sum(Jn^2) ~= 1 hold for FM', () =
   assert.ok(Math.abs(sumSq - 1.0) < 1e-6, `Bessel power conservation failed: ${sumSq}`);
 });
 
-test('runSimulation detects AM over-modulation and calibrates AWGN SNR accurately', () => {
+test('SSB-USB and SSB-LSB suppress opposite sideband and halve bandwidth', () => {
   const cfg = createDefaultSimulationConfig();
-  cfg.txRx.modulation = 'am';
-  cfg.txRx.amModulationIndex = 1.4;
-  cfg.channel.awgnEnabled = true;
-  cfg.channel.snrDb = 12;
+  cfg.source.waveform = 'sine';
+  cfg.source.frequencyHz = 48; // exact bin
+  cfg.txRx.carrierFrequencyHz = 640;
+  cfg.channel.awgnEnabled = false;
+
+  cfg.txRx.modulation = 'ssb-usb';
+  cfg.txRx.demodulation = 'coherent';
+  const usb = runSimulation(cfg);
+  assert.equal(usb.measurements.dominantTxFreqHz, 688);
+  assert.equal(usb.measurements.carsonBandwidthHz, 48);
+  assert.ok(usb.measurements.outputSinadDb > 25, `Expected clean USB demod, got SINAD=${usb.measurements.outputSinadDb}`);
+
+  cfg.txRx.modulation = 'ssb-lsb';
+  const lsb = runSimulation(cfg);
+  assert.equal(lsb.measurements.dominantTxFreqHz, 592);
+  assert.equal(lsb.measurements.carsonBandwidthHz, 48);
+  assert.ok(lsb.measurements.outputSinadDb > 25, `Expected clean LSB demod, got SINAD=${lsb.measurements.outputSinadDb}`);
+});
+
+test('DSB-SC coherent detection obeys cos(phi_err) attenuation and quadrature null', () => {
+  const cfg = createDefaultSimulationConfig();
+  cfg.txRx.modulation = 'dsb-sc';
+  cfg.txRx.demodulation = 'coherent';
+  cfg.channel.awgnEnabled = false;
+
+  cfg.txRx.localOscPhaseErrorDeg = 0;
+  const zeroErr = runSimulation(cfg);
+  const rmsZero = Math.sqrt(computeMeanPower(zeroErr.samples.slice(100, 900).map((s) => s.demodulated)));
+
+  cfg.txRx.localOscPhaseErrorDeg = 60;
+  const sixtyErr = runSimulation(cfg);
+  const rmsSixty = Math.sqrt(computeMeanPower(sixtyErr.samples.slice(100, 900).map((s) => s.demodulated)));
+
+  cfg.txRx.localOscPhaseErrorDeg = 90;
+  const ninetyErr = runSimulation(cfg);
+  const rmsNinety = Math.sqrt(computeMeanPower(ninetyErr.samples.slice(100, 900).map((s) => s.demodulated)));
+
+  assert.ok(Math.abs(rmsSixty / rmsZero - 0.5) < 0.03, `Expected 0.5 cos(60) attenuation, got ${rmsSixty / rmsZero}`);
+  assert.ok(rmsNinety < 0.02, `Expected quadrature null at 90 deg, got ${rmsNinety}`);
+});
+
+test('PM modulation and phase-PM demodulation accurately recover baseband message', () => {
+  const cfg = createDefaultSimulationConfig();
+  cfg.source.waveform = 'sine';
+  cfg.source.amplitude = 1.2;
+  cfg.txRx.modulation = 'pm';
+  cfg.txRx.pmDeviationRad = 1.6;
+  cfg.txRx.demodulation = 'phase-pm';
+  cfg.channel.awgnEnabled = false;
 
   const res = runSimulation(cfg);
-  assert.equal(res.measurements.isOverModulated, true);
+  assert.ok(res.measurements.outputSinadDb > 30, `Expected high PM recovery SINAD, got ${res.measurements.outputSinadDb}`);
+});
+
+test('runSimulation detects AM over-modulation SINAD drop and calibrates AWGN SNR accurately', () => {
+  const cfg = createDefaultSimulationConfig();
+  cfg.txRx.modulation = 'am';
+  cfg.txRx.demodulation = 'envelope';
+  cfg.txRx.amModulationIndex = 0.8;
+  cfg.channel.awgnEnabled = false;
+  const linearAm = runSimulation(cfg);
+
+  cfg.txRx.amModulationIndex = 1.45;
+  const overModAm = runSimulation(cfg);
+  assert.equal(overModAm.measurements.isOverModulated, true);
+  assert.ok(linearAm.measurements.outputSinadDb > 25);
+  assert.ok(overModAm.measurements.outputSinadDb < 14, `Expected SINAD drop on over-modulation, got ${overModAm.measurements.outputSinadDb}`);
+
+  cfg.txRx.amModulationIndex = 0.8;
+  cfg.channel.awgnEnabled = true;
+  cfg.channel.snrDb = 12;
+  const noisy = runSimulation(cfg);
   assert.ok(
-    Math.abs(res.measurements.preDetectionSnrDb - 12) < 1.5,
-    `Expected SNR ~12 dB, got ${res.measurements.preDetectionSnrDb}`
+    Math.abs(noisy.measurements.preDetectionSnrDb - 12) < 1.5,
+    `Expected pre-detection SNR ~12 dB, got ${noisy.measurements.preDetectionSnrDb}`
   );
+  assert.ok(noisy.measurements.postDetectionSnrDb > noisy.measurements.preDetectionSnrDb);
 });

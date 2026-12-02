@@ -173,6 +173,27 @@ export interface EngineeringApplication {
   }>;
   engineeringChallenge: string;
   systemRole: string;
+  signalChainSteps?: Array<{
+    stage: string;
+    detail: string;
+  }>;
+  labPreset?: {
+    title: string;
+    guide: string;
+    waveform: 'sine' | 'square' | 'triangle' | 'pulse';
+    frequencyHz: number;
+    dutyCycle?: number;
+    modulation: 'baseband' | 'am' | 'dsb-sc' | 'ssb-usb' | 'ssb-lsb' | 'fm' | 'pm';
+    demodulation: 'none' | 'envelope' | 'coherent' | 'quadrature-fm' | 'phase-pm';
+    amModulationIndex?: number;
+    fmBeta?: number;
+    pmDeviationRad?: number;
+    carrierFrequencyHz?: number;
+    attenuationDb?: number;
+    awgnEnabled: boolean;
+    snrDb: number;
+    multipathEnabled?: boolean;
+  };
 }
 
 export interface FormulaReferenceItem {

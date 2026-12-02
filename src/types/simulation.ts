@@ -1,8 +1,20 @@
 export type WaveformType = 'sine' | 'square' | 'triangle' | 'pulse';
 
-export type ModulationScheme = 'baseband' | 'am' | 'dsb-sc' | 'fm' | 'pm';
+export type ModulationScheme =
+  | 'baseband'
+  | 'am'
+  | 'dsb-sc'
+  | 'ssb-usb'
+  | 'ssb-lsb'
+  | 'fm'
+  | 'pm';
 
-export type DemodulationScheme = 'none' | 'envelope' | 'coherent' | 'quadrature-fm';
+export type DemodulationScheme =
+  | 'none'
+  | 'envelope'
+  | 'coherent'
+  | 'quadrature-fm'
+  | 'phase-pm';
 
 export interface SourceConfig {
   waveform: WaveformType;
@@ -23,6 +35,7 @@ export interface TxRxConfig {
   pmDeviationRad: number; // Phase sensitivity kp * Am (rad)
   demodulation: DemodulationScheme;
   localOscPhaseErrorDeg: number; // Coherent receiver phase offset (degrees)
+  receiverAgcEnabled: boolean; // Compensates channel path attenuation at receiver
 }
 
 export interface ChannelConfig {
@@ -73,13 +86,18 @@ export interface IQSample {
 export interface SignalMeasurements {
   messagePowerW: number;
   txPowerW: number;
+  carrierPowerW: number;
+  sidebandPowerW: number;
   rxSignalPowerW: number;
   noisePowerW: number;
   preDetectionSnrDb: number;
   postDetectionSnrDb: number;
+  outputSinadDb: number;
   peakTxAmplitudeV: number;
   rmsTxAmplitudeV: number;
   carsonBandwidthHz: number;
+  bandwidthStartHz: number;
+  bandwidthEndHz: number;
   occupiedBandwidthHz: number;
   modulationEfficiencyPct: number;
   isOverModulated: boolean;

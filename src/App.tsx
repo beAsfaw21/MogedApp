@@ -6,10 +6,14 @@ import { ApplicationsView } from './features/applications/ApplicationsView';
 import { ArchitectureDocsView } from './features/architecture/ArchitectureDocsView';
 import { AssessmentsView } from './features/assessments/AssessmentsView';
 import { HomeView } from './features/home/HomeView';
-import { InteractiveLabView } from './features/lab/InteractiveLabView';
+import {
+  InteractiveLabView,
+  type ExternalLabPresetPayload,
+} from './features/lab/InteractiveLabView';
 import { ChaptersDirectory } from './features/learning/ChaptersDirectory';
 import { ChapterWorkspace } from './features/learning/ChapterWorkspace';
 import { ResourcesView } from './features/resources/ResourcesView';
+import type { EngineeringApplication } from './types/curriculum';
 
 const STORAGE_COMPLETED_KEY = 'mogedlab_completed_topics_v1';
 const STORAGE_RECENT_KEY = 'mogedlab_recent_topic_v1';
@@ -27,6 +31,8 @@ export default function App() {
 
   const [selectedChapterId, setSelectedChapterId] = useState<string>('dc-ch1');
   const [selectedTopicId, setSelectedTopicId] = useState<string | undefined>(undefined);
+  const [externalLabPreset, setExternalLabPreset] =
+    useState<ExternalLabPresetPayload | null>(null);
 
   const [completedTopicIds, setCompletedTopicIds] = useState<string[]>(() => {
     try {
@@ -77,6 +83,17 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleSimulateApplication = (app: EngineeringApplication) => {
+    if (app.labPreset) {
+      setExternalLabPreset({
+        nonce: Date.now(),
+        sourceAppTitle: app.title,
+        preset: app.labPreset,
+      });
+    }
+    handleNavigate('laboratory');
+  };
+
   const handleToggleTopicComplete = (topicId: string) => {
     setCompletedTopicIds((prev) =>
       prev.includes(topicId) ? prev.filter((id) => id !== topicId) : [...prev, topicId]
@@ -106,9 +123,14 @@ export default function App() {
             onToggleTopicComplete={handleToggleTopicComplete}
           />
         )}
-        {activeRoute === 'laboratory' && <InteractiveLabView />}
+        {activeRoute === 'laboratory' && (
+          <InteractiveLabView externalPreset={externalLabPreset} />
+        )}
         {activeRoute === 'applications' && (
-          <ApplicationsView onNavigate={handleNavigate} />
+          <ApplicationsView
+            onNavigate={handleNavigate}
+            onSimulateApplication={handleSimulateApplication}
+          />
         )}
         {activeRoute === 'resources' && <ResourcesView />}
         {activeRoute === 'assessments' && <AssessmentsView />}
