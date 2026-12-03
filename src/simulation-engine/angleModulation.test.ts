@@ -22,17 +22,36 @@ test('FM and PM run under strictly identical signal, carrier, sampling, load, an
   assert.ok(fmPowerErr < 0.01, `FM power error too high: ${fmPowerErr}`);
   assert.ok(pmPowerErr < 0.01, `PM power error too high: ${pmPowerErr}`);
 
-  // All 5 required breakdowns exist with complete fields
-  assert.equal(res.breakdowns.length, 5);
+  // All 4 non-SNR breakdowns exist with complete side-by-side FM/PM fields
+  assert.equal(res.breakdowns.length, 4);
+  assert.equal(
+    res.breakdowns.some((b) => (b.id as string) === 'snr'),
+    false
+  );
   for (const b of res.breakdowns) {
     assert.ok(b.measurementName.length > 0);
     assert.ok(b.equationLatex.length > 0);
+    assert.ok(b.fmEquationLatex.length > 0);
+    assert.ok(b.pmEquationLatex.length > 0);
     assert.ok(b.variables.length >= 3);
     assert.ok(b.liveValuesUsed.length >= 3);
     assert.ok(b.substitutionLatex.length > 0);
+    assert.ok(b.fmSubstitutionLatex.length > 0);
+    assert.ok(b.pmSubstitutionLatex.length > 0);
     assert.ok(b.activeResultText.length > 0);
+    assert.ok(b.fmResultText.length > 0);
+    assert.ok(b.pmResultText.length > 0);
     assert.ok(b.beginnerExplanation.length > 10);
   }
+
+  // Identical conditions check: matched beta -> identical peak deviation and Carson BW
+  assert.equal(res.identicalConditions.areIndicesMatched, true);
+  assert.equal(res.identicalConditions.fm.beta, 3.0);
+  assert.equal(res.identicalConditions.pm.beta, 3.0);
+  assert.equal(res.identicalConditions.fm.peakFreqDevHz, 120);
+  assert.equal(res.identicalConditions.pm.peakFreqDevHz, 120);
+  assert.equal(res.identicalConditions.fm.doubleFmDeltaFHz, 120);
+  assert.equal(res.identicalConditions.pm.doubleFmDeltaFHz, 240);
 });
 
 test('two-sided verified FFT locates carrier and sidebands symmetrically at +/- fc', () => {

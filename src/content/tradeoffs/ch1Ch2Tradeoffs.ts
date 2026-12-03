@@ -22,8 +22,9 @@ export const chapters1And2Tradeoffs: EngineeringComparisonModule[] = [
         name: 'Time-Domain Representation x(t)',
         shortLabel: 'Time x(t)',
         color: '#34d399',
-        summary: 'Plots instantaneous amplitude (V) as a function of time (s).',
-        equationLatex: 'P_x = \\frac{1}{T_0}\\int_0^{T_0} |x(t)|^2 dt, \\quad V_{\\text{peak}} = \\max_t |x(t)|',
+        summary:
+          'Plots instantaneous amplitude (V) as a function of time (s). This inverse Fourier transform expression shows how the time-domain signal x(t) is obtained from its Fourier transform X(f).',
+        equationLatex: 'x(t) = \\int_{-\\infty}^{\\infty} X(f) e^{j2\\pi f t}\\,df',
         advantages: [
           'Directly reveals peak-to-average power ratio (crest factor), clipping thresholds, and overshoot.',
           'Measures propagation delay, rise time, pulse duty cycle, and timing jitter effortlessly.',

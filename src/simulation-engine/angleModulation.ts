@@ -13,6 +13,7 @@ export interface AngleLabConfig {
   carrierAmpV: number;
   fmBeta: number;
   pmDeviationRad: number;
+  lockIdenticalModulation: boolean;
   loadResistanceOhm: number;
   awgnEnabled: boolean;
   channelSnrDb: number;
@@ -21,16 +22,54 @@ export interface AngleLabConfig {
 }
 
 export interface MetricCalculationBreakdown {
-  id: 'avg-power' | 'inst-freq' | 'freq-dev' | 'mod-index' | 'snr';
+  id: 'avg-power' | 'inst-freq' | 'freq-dev' | 'mod-index';
   measurementName: string;
   equationLatex: string;
+  fmEquationLatex: string;
+  pmEquationLatex: string;
   variables: Array<{ symbol: string; meaning: string; unit: string }>;
   liveValuesUsed: Array<{ label: string; value: string }>;
   substitutionLatex: string;
+  fmSubstitutionLatex: string;
+  pmSubstitutionLatex: string;
   fmResultText: string;
   pmResultText: string;
   activeResultText: string;
   beginnerExplanation: string;
+}
+
+export interface IdenticalConditionsSummary {
+  waveform: WaveformType;
+  carrierAmpV: number;
+  messageAmpV: number;
+  messageFreqHz: number;
+  carrierFreqHz: number;
+  loadResistanceOhm: number;
+  areIndicesMatched: boolean;
+  fm: {
+    kfHzPerV: number;
+    beta: number;
+    peakPhaseDevRad: number;
+    peakFreqDevHz: number;
+    maxInstFreqHz: number;
+    minInstFreqHz: number;
+    avgPowerW: number;
+    carsonBandwidthHz: number;
+    doubleFmBeta: number;
+    doubleFmDeltaFHz: number;
+  };
+  pm: {
+    kpRadPerV: number;
+    beta: number;
+    peakPhaseDevRad: number;
+    peakFreqDevHz: number;
+    maxInstFreqHz: number;
+    minInstFreqHz: number;
+    avgPowerW: number;
+    carsonBandwidthHz: number;
+    doubleFmBeta: number;
+    doubleFmDeltaFHz: number;
+  };
 }
 
 export interface AngleLabResult {
@@ -53,6 +92,7 @@ export interface AngleLabResult {
     magDb: number;
     phaseDeg: number | null;
   }>;
+  identicalConditions: IdenticalConditionsSummary;
   breakdowns: MetricCalculationBreakdown[];
 }
 
@@ -66,8 +106,9 @@ export function createDefaultAngleLabConfig(): AngleLabConfig {
     carrierAmpV: 1.0,
     fmBeta: 2.5,
     pmDeviationRad: 2.5,
+    lockIdenticalModulation: true,
     loadResistanceOhm: 1.0,
-    awgnEnabled: true,
+    awgnEnabled: false,
     channelSnrDb: 18,
     noiseSeed: 42,
     useHannWindow: true,
@@ -76,7 +117,8 @@ export function createDefaultAngleLabConfig(): AngleLabConfig {
 
 function buildSimConfigForAngleMode(
   cfg: AngleLabConfig,
-  mode: AngleMode
+  mode: AngleMode,
+  effectivePmRad: number
 ): SimulationConfig {
   const base = createDefaultSimulationConfig();
   base.noiseSeed = cfg.noiseSeed;
@@ -96,11 +138,11 @@ function buildSimConfigForAngleMode(
     carrierFrequencyHz: cfg.carrierFreqHz,
     carrierAmplitude: cfg.carrierAmpV,
     fmBeta: cfg.fmBeta,
-    pmDeviationRad: cfg.pmDeviationRad,
+    pmDeviationRad: effectivePmRad,
   };
   base.channel = {
     ...base.channel,
-    awgnEnabled: cfg.awgnEnabled,
+    awgnEnabled: false,
     snrDb: cfg.channelSnrDb,
   };
   return ensureAdequateSampling(base);
@@ -108,14 +150,15 @@ function buildSimConfigForAngleMode(
 
 /**
  * Runs matched FM and PM simulations under strictly identical message m(t), Am, fm, fc,
- * sampling rate fs, FFT size N, load resistance R, and AWGN seed, plus computes verified
- * two-sided & single-sided FFTs and 7-part step-by-step metric breakdowns.
+ * sampling rate fs, FFT size N, and load resistance R, and builds explicit side-by-side
+ * step-by-step mathematical breakdowns for FM and PM (without SNR material in Part 1).
  */
 export function runAngleModulationLab(cfg: AngleLabConfig): AngleLabResult {
-  const fmBase = buildSimConfigForAngleMode(cfg, 'fm');
-  const pmBase = buildSimConfigForAngleMode(cfg, 'pm');
+  const effectivePmRad = cfg.lockIdenticalModulation ? cfg.fmBeta : cfg.pmDeviationRad;
 
-  // Ensure both FM and PM execute at the exact same sampleRateHz and sampleCount
+  const fmBase = buildSimConfigForAngleMode(cfg, 'fm', effectivePmRad);
+  const pmBase = buildSimConfigForAngleMode(cfg, 'pm', effectivePmRad);
+
   const sharedFs = Math.max(fmBase.sampleRateHz, pmBase.sampleRateHz);
   const sharedN = Math.max(fmBase.sampleCount, pmBase.sampleCount);
 
@@ -162,14 +205,30 @@ export function runAngleModulationLab(cfg: AngleLabConfig): AngleLabResult {
     (mx, s) => Math.max(mx, s.instFreqHz ?? fc),
     fc
   );
+  const fmMinInstFreq = fmResult.samples.reduce(
+    (mn, s) => Math.min(mn, s.instFreqHz ?? fc),
+    fc
+  );
   const pmPeakInstFreq = pmResult.samples.reduce(
     (mx, s) => Math.max(mx, s.instFreqHz ?? fc),
     fc
   );
+  const pmMinInstFreq = pmResult.samples.reduce(
+    (mn, s) => Math.min(mn, s.instFreqHz ?? fc),
+    fc
+  );
 
-  // Sample index near positive message peak for concrete instantaneous frequency substitution
+  const fmPeakPhaseRad = fmResult.samples.reduce(
+    (mx, s) => Math.max(mx, Math.abs(s.instPhaseRad ?? 0)),
+    0
+  );
+  const pmPeakPhaseRad = pmResult.samples.reduce(
+    (mx, s) => Math.max(mx, Math.abs(s.instPhaseRad ?? 0)),
+    0
+  );
+
   const fmDeltaF = cfg.fmBeta * fm;
-  const pmDeltaF = cfg.pmDeviationRad * fm; // exact for sine; measured peak reflects actual waveform
+  const pmDeltaF = effectivePmRad * fm; // Exact for sine m(t) = Am cos(2pi fm t)
   const pmMeasuredDeltaF = Math.max(
     0,
     ...pmResult.samples.slice(2, -2).map((s) => Math.abs((s.instFreqHz ?? fc) - fc))
@@ -180,28 +239,57 @@ export function runAngleModulationLab(cfg: AngleLabConfig): AngleLabResult {
   );
 
   const kfHzPerV = fmDeltaF / Math.max(0.05, Am);
-  const kpRadPerV = cfg.pmDeviationRad / Math.max(0.05, Am);
-
-  const fmSnrLinear = fmResult.measurements.noisePowerW > 1e-12
-    ? fmResult.measurements.rxSignalPowerW / fmResult.measurements.noisePowerW
-    : 1e6;
-  const pmSnrLinear = pmResult.measurements.noisePowerW > 1e-12
-    ? pmResult.measurements.rxSignalPowerW / pmResult.measurements.noisePowerW
-    : 1e6;
+  const kpRadPerV = effectivePmRad / Math.max(0.05, Am);
 
   const activePowerW = cfg.activeMode === 'fm' ? fmPowerW : pmPowerW;
   const activeDeltaF = cfg.activeMode === 'fm' ? fmMeasuredDeltaF : pmMeasuredDeltaF;
 
+  const identicalConditions: IdenticalConditionsSummary = {
+    waveform: cfg.waveform,
+    carrierAmpV: Ac,
+    messageAmpV: Am,
+    messageFreqHz: fm,
+    carrierFreqHz: fc,
+    loadResistanceOhm: R,
+    areIndicesMatched: Math.abs(cfg.fmBeta - effectivePmRad) < 1e-6,
+    fm: {
+      kfHzPerV,
+      beta: cfg.fmBeta,
+      peakPhaseDevRad: cfg.waveform === 'sine' ? cfg.fmBeta : fmPeakPhaseRad,
+      peakFreqDevHz: fmDeltaF,
+      maxInstFreqHz: fc + fmDeltaF,
+      minInstFreqHz: fc - fmDeltaF,
+      avgPowerW: fmPowerW,
+      carsonBandwidthHz: fmResult.measurements.carsonBandwidthHz,
+      doubleFmBeta: cfg.fmBeta / 2,
+      doubleFmDeltaFHz: fmDeltaF,
+    },
+    pm: {
+      kpRadPerV,
+      beta: effectivePmRad,
+      peakPhaseDevRad: cfg.waveform === 'sine' ? effectivePmRad : pmPeakPhaseRad,
+      peakFreqDevHz: cfg.waveform === 'sine' ? pmDeltaF : pmMeasuredDeltaF,
+      maxInstFreqHz: fc + (cfg.waveform === 'sine' ? pmDeltaF : pmMeasuredDeltaF),
+      minInstFreqHz: fc - (cfg.waveform === 'sine' ? pmDeltaF : pmMeasuredDeltaF),
+      avgPowerW: pmPowerW,
+      carsonBandwidthHz: pmResult.measurements.carsonBandwidthHz,
+      doubleFmBeta: effectivePmRad,
+      doubleFmDeltaFHz: 2 * (cfg.waveform === 'sine' ? pmDeltaF : pmMeasuredDeltaF),
+    },
+  };
+
   const breakdowns: MetricCalculationBreakdown[] = [
     {
       id: 'avg-power',
-      measurementName: 'Average Signal Power',
+      measurementName: 'Average Transmitted Power (Constant-Envelope Proof)',
       equationLatex: String.raw`P_{\text{avg}} = \frac{1}{N R} \sum_{n=0}^{N-1} s^2[n] \approx \frac{A_c^2}{2 R}`,
+      fmEquationLatex: String.raw`P_{\text{avg,FM}} = \frac{1}{T}\int_0^T \frac{A_c^2}{R}\cos^2\!\left(2\pi f_c t + \phi_{\text{FM}}(t)\right)dt \approx \frac{A_c^2}{2R}`,
+      pmEquationLatex: String.raw`P_{\text{avg,PM}} = \frac{1}{T}\int_0^T \frac{A_c^2}{R}\cos^2\!\left(2\pi f_c t + k_p m(t)\right)dt \approx \frac{A_c^2}{2R}`,
       variables: [
-        { symbol: 's[n]', meaning: 'Discrete-time modulated carrier voltage sample', unit: 'V' },
-        { symbol: 'N', meaning: 'Number of samples in the observation window', unit: 'samples' },
-        { symbol: 'R', meaning: 'Normalized load resistance', unit: 'Ω' },
         { symbol: 'A_c', meaning: 'Constant carrier amplitude', unit: 'V' },
+        { symbol: 'R', meaning: 'Normalized load resistance', unit: 'Ω' },
+        { symbol: 'N', meaning: 'Samples in simulation window', unit: 'samples' },
+        { symbol: 'f_s', meaning: 'Shared sampling rate', unit: 'Hz' },
       ],
       liveValuesUsed: [
         { label: 'Ac', value: `${Ac.toFixed(2)} V` },
@@ -209,151 +297,125 @@ export function runAngleModulationLab(cfg: AngleLabConfig): AngleLabResult {
         { label: 'N', value: `${sharedN}` },
         { label: 'fs', value: `${sharedFs} Hz` },
       ],
-      substitutionLatex: String.raw`P_{\text{avg}} = \frac{1}{${sharedN} \cdot ${R.toFixed(2)}} \sum_{n=0}^{${sharedN - 1}} s^2[n] \approx \frac{${Ac.toFixed(2)}^2}{2 \cdot ${R.toFixed(2)}} = ${theoPowerW.toFixed(4)}\text{ W}`,
+      substitutionLatex: String.raw`P_{\text{avg}} \approx \frac{${Ac.toFixed(2)}^2}{2 \cdot ${R.toFixed(2)}} = ${theoPowerW.toFixed(4)}\text{ W}`,
+      fmSubstitutionLatex: String.raw`P_{\text{avg,FM}} = \frac{(${Ac.toFixed(2)}\text{ V})^2}{2(${R.toFixed(2)}\;\Omega)} = ${theoPowerW.toFixed(4)}\text{ W} \quad (\text{sim: } ${fmPowerW.toFixed(4)}\text{ W})`,
+      pmSubstitutionLatex: String.raw`P_{\text{avg,PM}} = \frac{(${Ac.toFixed(2)}\text{ V})^2}{2(${R.toFixed(2)}\;\Omega)} = ${theoPowerW.toFixed(4)}\text{ W} \quad (\text{sim: } ${pmPowerW.toFixed(4)}\text{ W})`,
       fmResultText: `${fmPowerW.toFixed(4)} W`,
       pmResultText: `${pmPowerW.toFixed(4)} W`,
       activeResultText: `${activePowerW.toFixed(4)} W`,
       beginnerExplanation:
-        'Both FM and PM keep the carrier height fixed at Ac while only shifting its angle, so average transmitted power stays constant near Ac² / (2R) regardless of modulation index.',
+        'Because angle modulation only twists the carrier phase θ(t) while holding the envelope fixed at Ac, both FM and PM deliver identical constant power Ac²/(2R) regardless of modulation index or message frequency.',
     },
     {
       id: 'inst-freq',
-      measurementName: 'Instantaneous Frequency',
+      measurementName: 'Instantaneous Phase Deviation & Instantaneous Frequency',
       equationLatex:
         cfg.activeMode === 'fm'
-          ? String.raw`f_i(t) = f_c + k_f\,m(t)`
-          : String.raw`f_i(t) = f_c + \frac{k_p}{2\pi}\frac{dm(t)}{dt}`,
+          ? String.raw`\phi_{\text{FM}}(t) = 2\pi k_f \int_0^t m(\tau)\,d\tau, \qquad f_{i,\text{FM}}(t) = f_c + k_f\,m(t)`
+          : String.raw`\phi_{\text{PM}}(t) = k_p\,m(t), \qquad f_{i,\text{PM}}(t) = f_c + \frac{k_p}{2\pi}\frac{dm(t)}{dt}`,
+      fmEquationLatex: String.raw`\theta_{\text{FM}}(t) = 2\pi f_c t + 2\pi k_f \int_0^t m(\tau)\,d\tau, \quad f_{i,\text{FM}}(t) = f_c + k_f\,m(t)`,
+      pmEquationLatex: String.raw`\theta_{\text{PM}}(t) = 2\pi f_c t + k_p\,m(t), \quad f_{i,\text{PM}}(t) = f_c + \frac{k_p}{2\pi}\frac{dm(t)}{dt}`,
       variables: [
         { symbol: 'f_c', meaning: 'Unmodulated carrier center frequency', unit: 'Hz' },
-        { symbol: 'm(t)', meaning: 'Baseband message signal', unit: 'V' },
-        {
-          symbol: cfg.activeMode === 'fm' ? 'k_f' : 'k_p',
-          meaning: cfg.activeMode === 'fm' ? 'FM frequency sensitivity' : 'PM phase sensitivity',
-          unit: cfg.activeMode === 'fm' ? 'Hz/V' : 'rad/V',
-        },
-        { symbol: 'f_i(t)', meaning: 'Carrier frequency at instant t', unit: 'Hz' },
+        { symbol: 'A_m', meaning: 'Peak message amplitude', unit: 'V' },
+        { symbol: 'k_f', meaning: 'FM frequency sensitivity', unit: 'Hz/V' },
+        { symbol: 'k_p', meaning: 'PM phase sensitivity', unit: 'rad/V' },
       ],
       liveValuesUsed: [
         { label: 'fc', value: `${fc.toFixed(0)} Hz` },
         { label: 'Am', value: `${Am.toFixed(2)} V` },
-        { label: 'fm', value: `${fm.toFixed(0)} Hz` },
-        {
-          label: cfg.activeMode === 'fm' ? 'kf' : 'kp',
-          value: cfg.activeMode === 'fm' ? `${kfHzPerV.toFixed(1)} Hz/V` : `${kpRadPerV.toFixed(2)} rad/V`,
-        },
+        { label: 'kf (FM)', value: `${kfHzPerV.toFixed(1)} Hz/V` },
+        { label: 'kp (PM)', value: `${kpRadPerV.toFixed(2)} rad/V` },
       ],
       substitutionLatex:
         cfg.activeMode === 'fm'
-          ? String.raw`f_{i,\max} = ${fc.toFixed(0)} + (${kfHzPerV.toFixed(1)})(${Am.toFixed(2)}) = ${fmPeakInstFreq.toFixed(1)}\text{ Hz}`
-          : String.raw`f_{i,\max} \approx ${fc.toFixed(0)} + \frac{${kpRadPerV.toFixed(2)}}{2\pi}\max\left|\frac{dm}{dt}\right| = ${pmPeakInstFreq.toFixed(1)}\text{ Hz}`,
-      fmResultText: `Peak ${fmPeakInstFreq.toFixed(1)} Hz (fc ± ${fmMeasuredDeltaF.toFixed(1)} Hz)`,
-      pmResultText: `Peak ${pmPeakInstFreq.toFixed(1)} Hz (fc ± ${pmMeasuredDeltaF.toFixed(1)} Hz)`,
+          ? String.raw`f_{i,\max} = ${fc.toFixed(0)} + (${kfHzPerV.toFixed(1)})(${Am.toFixed(2)}) = ${(fc + fmDeltaF).toFixed(1)}\text{ Hz}`
+          : String.raw`f_{i,\max} \approx ${fc.toFixed(0)} + (${kpRadPerV.toFixed(2)})(${Am.toFixed(2)})(${fm.toFixed(0)}) = ${(fc + pmDeltaF).toFixed(1)}\text{ Hz}`,
+      fmSubstitutionLatex: String.raw`\begin{aligned} k_f &= \frac{\Delta f_{\text{FM}}}{A_m} = \frac{${fmDeltaF.toFixed(1)}\text{ Hz}}{${Am.toFixed(2)}\text{ V}} = ${kfHzPerV.toFixed(1)}\text{ Hz/V} \\ f_{i,\text{FM}}(t) &\in \left[${(fc - fmDeltaF).toFixed(1)},\; ${(fc + fmDeltaF).toFixed(1)}\right]\text{ Hz} \quad (\text{sim peak: } ${fmPeakInstFreq.toFixed(1)}\text{ Hz}) \end{aligned}`,
+      pmSubstitutionLatex:
+        cfg.waveform === 'sine'
+          ? String.raw`\begin{aligned} k_p &= \frac{\Delta\phi_{\text{PM}}}{A_m} = \frac{${effectivePmRad.toFixed(2)}\text{ rad}}{${Am.toFixed(2)}\text{ V}} = ${kpRadPerV.toFixed(2)}\text{ rad/V} \\ f_{i,\text{PM}}(t) &= ${fc.toFixed(0)} - (${kpRadPerV.toFixed(2)})(${Am.toFixed(2)})(${fm.toFixed(0)})\sin(2\pi f_m t) \in \left[${(fc - pmDeltaF).toFixed(1)},\; ${(fc + pmDeltaF).toFixed(1)}\right]\text{ Hz} \end{aligned}`
+          : String.raw`\begin{aligned} k_p &= \frac{${effectivePmRad.toFixed(2)}\text{ rad}}{${Am.toFixed(2)}\text{ V}} = ${kpRadPerV.toFixed(2)}\text{ rad/V} \\ f_{i,\text{PM},\max} &= ${fc.toFixed(0)} + \frac{${kpRadPerV.toFixed(2)}}{2\pi}\max\left|\frac{dm}{dt}\right| = ${pmPeakInstFreq.toFixed(1)}\text{ Hz} \end{aligned}`,
+      fmResultText: `[${fmMinInstFreq.toFixed(1)}, ${fmPeakInstFreq.toFixed(1)}] Hz`,
+      pmResultText: `[${pmMinInstFreq.toFixed(1)}, ${pmPeakInstFreq.toFixed(1)}] Hz`,
       activeResultText:
         cfg.activeMode === 'fm'
           ? `Peak ${fmPeakInstFreq.toFixed(1)} Hz`
           : `Peak ${pmPeakInstFreq.toFixed(1)} Hz`,
       beginnerExplanation:
-        'FM moves the carrier frequency directly with message height m(t), whereas PM shifts the carrier frequency proportionally to how fast m(t) changes (its slope dm/dt).',
+        'Carrier frequency fc sets the center around which instantaneous frequency swings. FM shifts frequency directly in proportion to message height m(t), whereas PM shifts frequency in proportion to the time derivative (slope) dm(t)/dt.',
     },
     {
       id: 'freq-dev',
-      measurementName: 'Peak Frequency Deviation',
+      measurementName: 'Peak Frequency Deviation (Δf) & Phase Deviation (Δφ)',
       equationLatex:
         cfg.activeMode === 'fm'
-          ? String.raw`\Delta f_{\text{FM}} = k_f A_m = \beta f_m`
-          : String.raw`\Delta f_{\text{PM}} = \frac{k_p}{2\pi}\max\left|\frac{dm(t)}{dt}\right| \xrightarrow{\text{sine}} \Delta\theta \cdot f_m`,
+          ? String.raw`\Delta f_{\text{FM}} = k_f A_m = \beta_{\text{FM}} f_m`
+          : String.raw`\Delta f_{\text{PM}} = \frac{k_p}{2\pi}\max\left|\frac{dm(t)}{dt}\right| \xrightarrow{\text{sine}} \Delta\phi_{\text{PM}}\, f_m`,
+      fmEquationLatex: String.raw`\Delta f_{\text{FM}} = k_f A_m, \qquad \Delta\phi_{\text{FM}} = \beta_{\text{FM}} = \frac{\Delta f_{\text{FM}}}{f_m}`,
+      pmEquationLatex: String.raw`\Delta\phi_{\text{PM}} = k_p A_m, \qquad \Delta f_{\text{PM}} = \frac{k_p}{2\pi}\max\left|\frac{dm}{dt}\right| \xrightarrow{\text{sine}} \Delta\phi_{\text{PM}} f_m`,
       variables: [
-        { symbol: '\\Delta f', meaning: 'Maximum excursion away from fc', unit: 'Hz' },
-        { symbol: 'A_m', meaning: 'Peak message amplitude', unit: 'V' },
+        { symbol: '\\Delta f', meaning: 'Peak frequency excursion around fc', unit: 'Hz' },
+        { symbol: '\\Delta\\phi', meaning: 'Peak phase excursion around 2πfct', unit: 'rad' },
+        { symbol: 'A_m', meaning: 'Message amplitude', unit: 'V' },
         { symbol: 'f_m', meaning: 'Message frequency', unit: 'Hz' },
-        {
-          symbol: cfg.activeMode === 'fm' ? '\\beta' : '\\Delta\\theta',
-          meaning: cfg.activeMode === 'fm' ? 'FM modulation index' : 'PM peak phase deviation',
-          unit: 'rad',
-        },
       ],
       liveValuesUsed: [
         { label: 'fm', value: `${fm.toFixed(0)} Hz` },
         { label: 'Am', value: `${Am.toFixed(2)} V` },
-        {
-          label: cfg.activeMode === 'fm' ? 'β' : 'Δθ',
-          value:
-            cfg.activeMode === 'fm'
-              ? `${cfg.fmBeta.toFixed(2)} rad`
-              : `${cfg.pmDeviationRad.toFixed(2)} rad`,
-        },
+        { label: 'β (FM)', value: `${cfg.fmBeta.toFixed(2)} rad` },
+        { label: 'Δφ (PM)', value: `${effectivePmRad.toFixed(2)} rad` },
       ],
       substitutionLatex:
         cfg.activeMode === 'fm'
-          ? String.raw`\Delta f_{\text{FM}} = (${cfg.fmBeta.toFixed(2)})(${fm.toFixed(0)}) = ${fmDeltaF.toFixed(1)}\text{ Hz}`
-          : cfg.waveform === 'sine'
-            ? String.raw`\Delta f_{\text{PM}} = (${cfg.pmDeviationRad.toFixed(2)})(${fm.toFixed(0)}) = ${pmDeltaF.toFixed(1)}\text{ Hz}`
-            : String.raw`\Delta f_{\text{PM,meas}} = \max|f_i(t) - ${fc.toFixed(0)}| = ${pmMeasuredDeltaF.toFixed(1)}\text{ Hz}`,
-      fmResultText: `${fmMeasuredDeltaF.toFixed(1)} Hz`,
-      pmResultText: `${pmMeasuredDeltaF.toFixed(1)} Hz`,
+          ? String.raw`\Delta f_{\text{FM}} = (${cfg.fmBeta.toFixed(2)})(${fm.toFixed(0)}\text{ Hz}) = ${fmDeltaF.toFixed(1)}\text{ Hz}`
+          : String.raw`\Delta f_{\text{PM}} = (${effectivePmRad.toFixed(2)})(${fm.toFixed(0)}\text{ Hz}) = ${pmDeltaF.toFixed(1)}\text{ Hz}`,
+      fmSubstitutionLatex: String.raw`\begin{aligned} \Delta f_{\text{FM}} &= k_f A_m = (${kfHzPerV.toFixed(1)}\text{ Hz/V})(${Am.toFixed(2)}\text{ V}) = ${fmDeltaF.toFixed(1)}\text{ Hz} \\ \Delta\phi_{\text{FM}} &= \frac{\Delta f_{\text{FM}}}{f_m} = \frac{${fmDeltaF.toFixed(1)}\text{ Hz}}{${fm.toFixed(0)}\text{ Hz}} = ${cfg.fmBeta.toFixed(2)}\text{ rad} \end{aligned}`,
+      pmSubstitutionLatex:
+        cfg.waveform === 'sine'
+          ? String.raw`\begin{aligned} \Delta\phi_{\text{PM}} &= k_p A_m = (${kpRadPerV.toFixed(2)}\text{ rad/V})(${Am.toFixed(2)}\text{ V}) = ${effectivePmRad.toFixed(2)}\text{ rad} \\ \Delta f_{\text{PM}} &= \Delta\phi_{\text{PM}} \cdot f_m = (${effectivePmRad.toFixed(2)}\text{ rad})(${fm.toFixed(0)}\text{ Hz}) = ${pmDeltaF.toFixed(1)}\text{ Hz} \end{aligned}`
+          : String.raw`\begin{aligned} \Delta\phi_{\text{PM}} &= k_p A_m = (${kpRadPerV.toFixed(2)}\text{ rad/V})(${Am.toFixed(2)}\text{ V}) = ${effectivePmRad.toFixed(2)}\text{ rad} \\ \Delta f_{\text{PM,meas}} &= \max|f_i(t) - ${fc.toFixed(0)}| = ${pmMeasuredDeltaF.toFixed(1)}\text{ Hz} \end{aligned}`,
+      fmResultText: `Δf = ${fmDeltaF.toFixed(1)} Hz · Δφ = ${cfg.fmBeta.toFixed(2)} rad`,
+      pmResultText: `Δf = ${(cfg.waveform === 'sine' ? pmDeltaF : pmMeasuredDeltaF).toFixed(1)} Hz · Δφ = ${effectivePmRad.toFixed(2)} rad`,
       activeResultText: `${activeDeltaF.toFixed(1)} Hz`,
       beginnerExplanation:
-        'Frequency deviation tells us how wide the carrier swings above and below fc. For FM it depends on message amplitude; for PM it rises whenever message frequency fm or slope increases.',
+        'For a single sine wave at matched modulation index (β_FM = Δφ_PM), FM and PM produce the exact same peak frequency deviation Δf = β·fm. However, if message frequency fm doubles at fixed hardware sensitivities (kf, kp), FM keeps Δf fixed while PM doubles Δf.',
     },
     {
       id: 'mod-index',
-      measurementName: 'Modulation Index (β vs. Δθ) & Carson Bandwidth',
+      measurementName: 'Modulation Index (β_FM vs. β_PM) & Carson Bandwidth',
       equationLatex:
         cfg.activeMode === 'fm'
-          ? String.raw`\beta_{\text{FM}} = \frac{\Delta f}{f_m},\quad B_{\text{FM}} \approx 2(\beta + 1)f_m`
-          : String.raw`\Delta\theta_{\text{PM}} = k_p A_m,\quad B_{\text{PM}} \approx 2(\Delta\theta + 1)f_m`,
+          ? String.raw`\beta_{\text{FM}} = \frac{\Delta f_{\text{FM}}}{f_m}, \qquad B_{T,\text{FM}} = 2(\beta_{\text{FM}} + 1)f_m`
+          : String.raw`\beta_{\text{PM}} = \Delta\phi = k_p A_m, \qquad B_{T,\text{PM}} = 2(\beta_{\text{PM}} + 1)f_m`,
+      fmEquationLatex: String.raw`\beta_{\text{FM}} = \frac{\Delta f_{\text{FM}}}{f_m} = \frac{k_f A_m}{f_m}, \qquad B_{T,\text{FM}} = 2(\Delta f_{\text{FM}} + f_m) = 2(\beta_{\text{FM}} + 1)f_m`,
+      pmEquationLatex: String.raw`\beta_{\text{PM}} = \Delta\phi = k_p A_m, \qquad B_{T,\text{PM}} = 2(\Delta f_{\text{PM}} + f_m) = 2(\beta_{\text{PM}} + 1)f_m`,
       variables: [
-        { symbol: '\\beta', meaning: 'FM modulation index (peak phase swing)', unit: 'rad' },
-        { symbol: '\\Delta\\theta', meaning: 'PM peak phase deviation', unit: 'rad' },
-        { symbol: 'B', meaning: 'Carson 98% power bandwidth', unit: 'Hz' },
+        { symbol: '\\beta_{\\text{FM}}', meaning: 'FM modulation index (ratio Δf / fm)', unit: 'rad' },
+        { symbol: '\\beta_{\\text{PM}}', meaning: 'PM modulation index (equal to peak phase deviation Δφ)', unit: 'rad' },
+        { symbol: 'B_T', meaning: 'Carson approximate 98% occupied bandwidth', unit: 'Hz' },
         { symbol: 'f_m', meaning: 'Message frequency', unit: 'Hz' },
       ],
       liveValuesUsed: [
-        { label: 'β (FM)', value: `${cfg.fmBeta.toFixed(2)} rad` },
-        { label: 'Δθ (PM)', value: `${cfg.pmDeviationRad.toFixed(2)} rad` },
+        { label: 'β_FM', value: `${cfg.fmBeta.toFixed(2)} rad` },
+        { label: 'β_PM = Δφ', value: `${effectivePmRad.toFixed(2)} rad` },
         { label: 'fm', value: `${fm.toFixed(0)} Hz` },
+        { label: 'fc', value: `${fc.toFixed(0)} Hz` },
       ],
       substitutionLatex:
         cfg.activeMode === 'fm'
-          ? String.raw`\beta = \frac{${fmDeltaF.toFixed(1)}}{${fm.toFixed(0)}} = ${cfg.fmBeta.toFixed(2)},\quad B_{\text{FM}} = 2(${cfg.fmBeta.toFixed(2)} + 1)(${fm.toFixed(0)}) = ${fmResult.measurements.carsonBandwidthHz.toFixed(1)}\text{ Hz}`
-          : String.raw`\Delta\theta = (${kpRadPerV.toFixed(2)})(${Am.toFixed(2)}) = ${cfg.pmDeviationRad.toFixed(2)},\quad B_{\text{PM}} = 2(${cfg.pmDeviationRad.toFixed(2)} + 1)(${fm.toFixed(0)}) = ${pmResult.measurements.carsonBandwidthHz.toFixed(1)}\text{ Hz}`,
-      fmResultText: `β = ${cfg.fmBeta.toFixed(2)} rad · BW = ${fmResult.measurements.carsonBandwidthHz.toFixed(1)} Hz`,
-      pmResultText: `Δθ = ${cfg.pmDeviationRad.toFixed(2)} rad · BW = ${pmResult.measurements.carsonBandwidthHz.toFixed(1)} Hz`,
+          ? String.raw`\beta_{\text{FM}} = \frac{${fmDeltaF.toFixed(1)}}{${fm.toFixed(0)}} = ${cfg.fmBeta.toFixed(2)}, \quad B_{T,\text{FM}} = 2(${cfg.fmBeta.toFixed(2)} + 1)(${fm.toFixed(0)}) = ${fmResult.measurements.carsonBandwidthHz.toFixed(1)}\text{ Hz}`
+          : String.raw`\beta_{\text{PM}} = ${effectivePmRad.toFixed(2)}, \quad B_{T,\text{PM}} = 2(${effectivePmRad.toFixed(2)} + 1)(${fm.toFixed(0)}) = ${pmResult.measurements.carsonBandwidthHz.toFixed(1)}\text{ Hz}`,
+      fmSubstitutionLatex: String.raw`\begin{aligned} \beta_{\text{FM}} &= \frac{${fmDeltaF.toFixed(1)}\text{ Hz}}{${fm.toFixed(0)}\text{ Hz}} = ${cfg.fmBeta.toFixed(2)}\text{ rad} \\ B_{T,\text{FM}} &= 2(${fmDeltaF.toFixed(1)} + ${fm.toFixed(0)}) = 2(${cfg.fmBeta.toFixed(2)} + 1)(${fm.toFixed(0)}) = ${fmResult.measurements.carsonBandwidthHz.toFixed(1)}\text{ Hz} \end{aligned}`,
+      pmSubstitutionLatex: String.raw`\begin{aligned} \beta_{\text{PM}} &= \Delta\phi = (${kpRadPerV.toFixed(2)}\text{ rad/V})(${Am.toFixed(2)}\text{ V}) = ${effectivePmRad.toFixed(2)}\text{ rad} \\ B_{T,\text{PM}} &= 2(${pmDeltaF.toFixed(1)} + ${fm.toFixed(0)}) = 2(${effectivePmRad.toFixed(2)} + 1)(${fm.toFixed(0)}) = ${pmResult.measurements.carsonBandwidthHz.toFixed(1)}\text{ Hz} \end{aligned}`,
+      fmResultText: `β_FM = ${cfg.fmBeta.toFixed(2)} rad · BT = ${fmResult.measurements.carsonBandwidthHz.toFixed(1)} Hz`,
+      pmResultText: `β_PM = ${effectivePmRad.toFixed(2)} rad · BT = ${pmResult.measurements.carsonBandwidthHz.toFixed(1)} Hz`,
       activeResultText:
         cfg.activeMode === 'fm'
-          ? `β = ${cfg.fmBeta.toFixed(2)} rad · BW = ${fmResult.measurements.carsonBandwidthHz.toFixed(1)} Hz`
-          : `Δθ = ${cfg.pmDeviationRad.toFixed(2)} rad · BW = ${pmResult.measurements.carsonBandwidthHz.toFixed(1)} Hz`,
+          ? `β_FM = ${cfg.fmBeta.toFixed(2)} rad · BT = ${fmResult.measurements.carsonBandwidthHz.toFixed(1)} Hz`
+          : `β_PM = ${effectivePmRad.toFixed(2)} rad · BT = ${pmResult.measurements.carsonBandwidthHz.toFixed(1)} Hz`,
       beginnerExplanation:
-        'A larger modulation index spreads signal energy into more sidebands around the carrier, trading extra radio bandwidth for much cleaner noise rejection at the receiver.',
-    },
-    {
-      id: 'snr',
-      measurementName: 'Signal-to-Noise Ratio (SNR & SNR in dB)',
-      equationLatex: String.raw`\text{SNR}_{\text{linear}} = \frac{P_{\text{rx}}}{P_{\text{noise}}},\quad \text{SNR}_{\text{dB}} = 10\log_{10}\!\left(\frac{P_{\text{rx}}}{P_{\text{noise}}}\right)`,
-      variables: [
-        { symbol: 'P_{\\text{rx}}', meaning: 'Received signal power before noise', unit: 'W' },
-        { symbol: 'P_{\\text{noise}}', meaning: 'Measured channel AWGN noise power', unit: 'W' },
-        { symbol: '\\text{SNR}_{\\text{dB}}', meaning: 'Channel SNR in decibels', unit: 'dB' },
-      ],
-      liveValuesUsed: [
-        { label: 'AWGN', value: cfg.awgnEnabled ? `Enabled (${cfg.channelSnrDb} dB target)` : 'Disabled' },
-        { label: 'Prx', value: `${activeResult.measurements.rxSignalPowerW.toFixed(4)} W` },
-        { label: 'Pnoise', value: `${activeResult.measurements.noisePowerW.toExponential(2)} W` },
-      ],
-      substitutionLatex: cfg.awgnEnabled
-        ? String.raw`\text{SNR}_{\text{dB}} = 10\log_{10}\!\left(\frac{${activeResult.measurements.rxSignalPowerW.toFixed(4)}}{${activeResult.measurements.noisePowerW.toExponential(2)}}\right) = ${activeResult.measurements.preDetectionSnrDb.toFixed(2)}\text{ dB}`
-        : String.raw`\text{AWGN Disabled} \implies P_{\text{noise}} = 0\text{ W},\quad \text{Post-Det SINAD} = ${activeResult.measurements.outputSinadDb.toFixed(1)}\text{ dB}`,
-      fmResultText: cfg.awgnEnabled
-        ? `Ch ${fmResult.measurements.preDetectionSnrDb.toFixed(1)} dB (${fmSnrLinear.toFixed(1)}×) · Out SINAD ${fmResult.measurements.outputSinadDb.toFixed(1)} dB`
-        : `Noiseless · Out SINAD ${fmResult.measurements.outputSinadDb.toFixed(1)} dB`,
-      pmResultText: cfg.awgnEnabled
-        ? `Ch ${pmResult.measurements.preDetectionSnrDb.toFixed(1)} dB (${pmSnrLinear.toFixed(1)}×) · Out SINAD ${pmResult.measurements.outputSinadDb.toFixed(1)} dB`
-        : `Noiseless · Out SINAD ${pmResult.measurements.outputSinadDb.toFixed(1)} dB`,
-      activeResultText: cfg.awgnEnabled
-        ? `Ch ${activeResult.measurements.preDetectionSnrDb.toFixed(1)} dB · Out SINAD ${activeResult.measurements.outputSinadDb.toFixed(1)} dB`
-        : `Noiseless · Out SINAD ${activeResult.measurements.outputSinadDb.toFixed(1)} dB`,
-      beginnerExplanation:
-        'Under identical RF carrier power and noise, pre-detection channel SNR is identical for FM and PM, while post-detection output SINAD shows how effectively each demodulator suppresses channel noise.',
+        'Notice that carrier frequency fc shifts the spectrum center without changing Δf, β, or BT. Meanwhile, increasing β_FM or Δφ_PM spreads power into more sidebands around fc and widens Carson bandwidth BT.',
     },
   ];
 
@@ -372,6 +434,7 @@ export function runAngleModulationLab(cfg: AngleLabConfig): AngleLabResult {
     fmTwoSidedFft,
     pmTwoSidedFft,
     activeSingleSidedFft,
+    identicalConditions,
     breakdowns,
   };
 }

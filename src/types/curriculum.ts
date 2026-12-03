@@ -99,6 +99,7 @@ export interface TopicSimulationLink {
     | 'am-family-compare'
     | 'lo-phase-error'
     | 'angle-fundamentals'
+    | 'bessel-carson-lab'
     | 'fm-modulation'
     | 'pm-modulation'
     | 'awgn-snr'

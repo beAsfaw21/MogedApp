@@ -3,29 +3,55 @@ import { applyIdealLowPassFilter, fftInPlace } from './fourier';
 import { computeAnalyticAndComplexEnvelope } from './hilbert';
 
 /**
- * Computes Bessel function of the first kind J_n(x) using power series expansion.
- * Accurate for FM modulation indices in communications (0 <= beta <= 20).
+ * Computes Bessel function of the first kind J_n(x) for integer order n.
+ * Uses Miller's downward recurrence with Neumann normalization so J_n(x) stays
+ * accurate to near machine precision even for large modulation indices (beta >= 10)
+ * and high sideband orders.
  */
 export function besselJ(n: number, x: number): number {
-  const absN = Math.abs(Math.round(n));
-  let sum = 0;
-  let term = Math.pow(x / 2, absN) / factorial(absN);
-  for (let k = 0; k < 45; k++) {
-    sum += term;
-    const denom = (k + 1) * (k + 1 + absN);
-    term *= -(x * x) / (4 * denom);
-    if (Math.abs(term) < 1e-14) break;
-  }
-  if (n < 0 && absN % 2 !== 0) {
-    return -sum;
-  }
-  return sum;
-}
+  const order = Math.round(n);
+  const absN = Math.abs(order);
+  const absX = Math.abs(x);
 
-function factorial(n: number): number {
-  let res = 1;
-  for (let i = 2; i <= n; i++) res *= i;
-  return res;
+  if (absX < 1e-15) {
+    return absN === 0 ? 1 : 0;
+  }
+
+  // Starting order well above both absN and absX so downward recurrence converges cleanly
+  const mStart = Math.max(absN + 30, Math.ceil(absX * 2.2) + 30);
+  const jVals = new Float64Array(mStart + 2);
+  jVals[mStart] = 1e-30;
+  jVals[mStart + 1] = 0;
+
+  let rescale = 1;
+  for (let k = mStart; k >= 1; k--) {
+    let next = (2 * k * jVals[k]) / absX - jVals[k + 1];
+    if (Math.abs(next) > 1e100) {
+      const factor = 1e-100;
+      for (let i = k; i <= mStart; i++) {
+        jVals[i] *= factor;
+      }
+      next *= factor;
+      rescale *= factor;
+    }
+    jVals[k - 1] = next;
+  }
+  void rescale;
+
+  // Normalize via J_0(x) + 2 * sum_{m=1}^{inf} J_{2m}(x) = 1
+  let norm = jVals[0];
+  for (let k = 2; k <= mStart; k += 2) {
+    norm += 2 * jVals[k];
+  }
+
+  let result = jVals[absN] / norm;
+
+  // Symmetry: J_{-n}(x) = (-1)^n J_n(x) and J_n(-x) = (-1)^n J_n(x)
+  const signFlip =
+    ((order < 0 && absN % 2 !== 0) ? -1 : 1) *
+    ((x < 0 && absN % 2 !== 0) ? -1 : 1);
+
+  return result * signFlip;
 }
 
 /**

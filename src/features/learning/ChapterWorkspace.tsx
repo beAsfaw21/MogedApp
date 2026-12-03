@@ -18,6 +18,7 @@ import { IQPhasorPlot } from '../../components/visualizations/IQPhasorPlot';
 import { TradeoffComparisonModule } from '../../components/tradeoffs/TradeoffComparisonModule';
 import { AmComparisonLabPanel } from '../../components/lab/AmComparisonLabPanel';
 import { AngleModulationPanel } from '../../components/lab/AngleModulationPanel';
+import { BesselCarsonLabPanel } from '../../components/lab/BesselCarsonLabPanel';
 import { FourierSeriesLabPanel } from '../../components/lab/FourierSeriesLabPanel';
 import { FourierTransformPulsePanel } from '../../components/lab/FourierTransformPulsePanel';
 import { HilbertTransformLabPanel } from '../../components/lab/HilbertTransformLabPanel';
@@ -335,7 +336,8 @@ function TopicRenderer({
       topic.id === 'ch2-topic-1' ||
       topic.id === 'ch2-topic-2' ||
       topic.id === 'ch2-topic-3' ||
-      topic.id === 'ch2-topic-4'
+      topic.id === 'ch2-topic-4' ||
+      topic.id === 'ch4-topic-2'
     ) {
       return [];
     }
@@ -563,7 +565,8 @@ function TopicRenderer({
     simData.preset === 'fourier-transform-pulse' ||
     simData.preset === 'hilbert-transform-lab' ||
     simData.preset === 'am-family-compare' ||
-    simData.preset === 'angle-fundamentals';
+    simData.preset === 'angle-fundamentals' ||
+    simData.preset === 'bessel-carson-lab';
 
   const maxSpectrumDisplayHz =
     simData.cfg.txRx.modulation === 'baseband'
@@ -810,6 +813,7 @@ function TopicRenderer({
               {simData.preset === 'angle-fundamentals' && (
                 <AngleModulationPanel activeMode={angleMode} onModeChange={setAngleMode} />
               )}
+              {simData.preset === 'bessel-carson-lab' && <BesselCarsonLabPanel />}
             </div>
           ) : (
             <>

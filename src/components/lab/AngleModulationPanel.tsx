@@ -28,7 +28,6 @@ export function AngleModulationPanel({
     ...createDefaultAngleLabConfig(),
     activeMode: controlledMode ?? initialMode,
   }));
-  const [fftViewMode, setFftViewMode] = useState<'two-sided' | 'single-sided'>('two-sided');
 
   useEffect(() => {
     if (controlledMode && controlledMode !== cfg.activeMode) {
@@ -55,13 +54,6 @@ export function AngleModulationPanel({
     }));
   }, [result.activeResult.samples, cfg.carrierAmpV, cfg.carrierFreqHz]);
 
-  // Frequency display range centered cleanly around +/- fc
-  const bw = result.activeResult.measurements.carsonBandwidthHz;
-  const specSpanHz = Math.min(
-    result.nyquistLimitHz,
-    Math.max(1200, Math.ceil((cfg.carrierFreqHz + bw * 0.9) / 200) * 200)
-  );
-
   // Instantaneous Phase & Frequency SVG Geometry
   const iw = 520;
   const ih = 180;
@@ -86,41 +78,9 @@ export function AngleModulationPanel({
   ) * 1.15;
   const toPhaseDevY = (rad: number) => ipT + ipH / 2 - (rad / maxAbsPhase) * (ipH / 2);
 
-  // Verified FFT Spectrum SVG Geometry
-  const fw = 540;
-  const fh = 195;
-  const fpL = 48;
-  const fpR = 16;
-  const fpT = 16;
-  const fpB = 26;
-  const fpW = fw - fpL - fpR;
-  const fpH = fh - fpT - fpB;
-
-  const fftPoints = useMemo(() => {
-    if (fftViewMode === 'two-sided') {
-      return result.activeTwoSidedFft.freqs
-        .map((f, i) => ({
-          freqHz: f,
-          magLinear: result.activeTwoSidedFft.magLinear[i],
-          magDb: result.activeTwoSidedFft.magDb[i],
-          phaseDeg: result.activeTwoSidedFft.phaseDeg[i],
-        }))
-        .filter((p) => Math.abs(p.freqHz) <= specSpanHz);
-    }
-    return result.activeSingleSidedFft.filter((p) => p.freqHz <= specSpanHz);
-  }, [fftViewMode, result, specSpanHz]);
-
-  const fMinPlot = fftViewMode === 'two-sided' ? -specSpanHz : 0;
-  const toFX = (f: number) => fpL + ((f - fMinPlot) / Math.max(1, specSpanHz - fMinPlot)) * fpW;
-  const toFDbY = (db: number) => {
-    const c = Math.max(-70, Math.min(5, db));
-    return fpT + ((5 - c) / 75) * fpH;
-  };
-  const toFPhaseY = (deg: number) => fpT + ((180 - deg) / 360) * fpH;
-
   return (
     <div className="space-y-6">
-      {/* FM vs PM Mode Selector + Strictly Exclusive Active Equation */}
+      {/* FM vs PM Mode Selector + Active Signal Equation */}
       <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -128,7 +88,7 @@ export function AngleModulationPanel({
               Active Angle Modulation Mode Equation
             </div>
             <p className="mt-0.5 text-[11px] text-slate-400">
-              Only the currently selected modulation equation is shown below.
+              Switch between FM and PM to inspect the time-domain wave, phase deviation, and instantaneous frequency.
             </p>
           </div>
           <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#0b1120] p-1">
@@ -160,19 +120,19 @@ export function AngleModulationPanel({
         <div className="mt-3 overflow-x-auto rounded bg-[#050811] px-4 py-3">
           {cfg.activeMode === 'fm' ? (
             <MathFormula
-              latex={String.raw`\begin{gathered} s_{\text{FM}}(t) = A_c\cos\!\left(2\pi f_c t + 2\pi k_f \int_0^t m(\tau)\,d\tau\right) \\[4pt] f_i(t) = f_c + k_f\,m(t), \qquad \beta = \frac{\Delta f}{f_m} \end{gathered}`}
+              latex={String.raw`\begin{gathered} s_{\text{FM}}(t) = A_c\cos\!\left(2\pi f_c t + 2\pi k_f \int_0^t m(\tau)\,d\tau\right) \\[4pt] f_i(t) = f_c + k_f\,m(t), \qquad \beta_{\text{FM}} = \frac{\Delta f_{\text{FM}}}{f_m} \end{gathered}`}
               displayMode
             />
           ) : (
             <MathFormula
-              latex={String.raw`\begin{gathered} s_{\text{PM}}(t) = A_c\cos\!\left(2\pi f_c t + k_p\,m(t)\right) \\[4pt] \theta_{\text{dev}}(t) = k_p\,m(t), \qquad f_i(t) = f_c + \frac{k_p}{2\pi}\frac{dm(t)}{dt} \end{gathered}`}
+              latex={String.raw`\begin{gathered} s_{\text{PM}}(t) = A_c\cos\!\left(2\pi f_c t + k_p\,m(t)\right) \\[4pt] \theta_{\text{dev}}(t) = k_p\,m(t), \qquad f_i(t) = f_c + \frac{k_p}{2\pi}\frac{dm(t)}{dt}, \qquad \beta_{\text{PM}} = \Delta\phi = k_p A_m \end{gathered}`}
               displayMode
             />
           )}
         </div>
       </div>
 
-      {/* Interactive Controls with Manual Carrier Frequency (fc) */}
+      {/* Interactive Controls (Shared Identical Physical Conditions) */}
       <div className="grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-3">
           <label htmlFor="angle-waveform-select" className="block text-xs font-medium text-slate-200">
@@ -192,16 +152,22 @@ export function AngleModulationPanel({
           <label className="mt-3 inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
             <input
               type="checkbox"
-              checked={cfg.awgnEnabled}
-              onChange={(e) => setCfg((prev) => ({ ...prev, awgnEnabled: e.target.checked }))}
+              checked={cfg.lockIdenticalModulation}
+              onChange={(e) =>
+                setCfg((prev) => ({
+                  ...prev,
+                  lockIdenticalModulation: e.target.checked,
+                  pmDeviationRad: e.target.checked ? prev.fmBeta : prev.pmDeviationRad,
+                }))
+              }
               className="h-4 w-4 rounded border-slate-700 accent-cyan-400"
             />
-            <span>Enable Channel AWGN</span>
+            <span>Match β_FM = Δφ_PM under identical conditions</span>
           </label>
         </div>
 
         <ParameterSlider
-          label="Manual Carrier Frequency (fc)"
+          label="Carrier Frequency (fc)"
           value={cfg.carrierFreqHz}
           min={280}
           max={2400}
@@ -210,7 +176,7 @@ export function AngleModulationPanel({
           unit="Hz"
           precision={0}
           showNumericInput
-          hint="Shifts ±fc spectrum cleanly; fs auto-scales above Nyquist."
+          hint="Shifts carrier center frequency fc without altering Δf or β."
           onChange={(v) => setCfg((prev) => ({ ...prev, carrierFreqHz: v }))}
         />
 
@@ -238,21 +204,44 @@ export function AngleModulationPanel({
           onChange={(v) => setCfg((prev) => ({ ...prev, messageAmpV: v }))}
         />
 
-        {cfg.activeMode === 'fm' ? (
+        <ParameterSlider
+          label="Carrier Amplitude (Ac)"
+          value={cfg.carrierAmpV}
+          min={0.5}
+          max={3.0}
+          step={0.25}
+          defaultValue={1.0}
+          unit="V"
+          precision={2}
+          onChange={(v) => setCfg((prev) => ({ ...prev, carrierAmpV: v }))}
+        />
+
+        {cfg.activeMode === 'fm' || cfg.lockIdenticalModulation ? (
           <ParameterSlider
-            label="FM Modulation Index (β)"
+            label={
+              cfg.lockIdenticalModulation
+                ? 'Matched Modulation Index (β_FM = Δφ_PM)'
+                : 'FM Modulation Index (β_FM)'
+            }
             value={cfg.fmBeta}
             min={0.3}
             max={6.0}
             step={0.1}
             defaultValue={2.5}
+            unit="rad"
             precision={1}
             hint={`Peak deviation Δf = β·fm = ${(cfg.fmBeta * cfg.messageFreqHz).toFixed(0)} Hz`}
-            onChange={(v) => setCfg((prev) => ({ ...prev, fmBeta: v }))}
+            onChange={(v) =>
+              setCfg((prev) => ({
+                ...prev,
+                fmBeta: v,
+                pmDeviationRad: prev.lockIdenticalModulation ? v : prev.pmDeviationRad,
+              }))
+            }
           />
         ) : (
           <ParameterSlider
-            label="PM Peak Phase Deviation (Δθ)"
+            label="PM Peak Phase Deviation (Δφ = β_PM)"
             value={cfg.pmDeviationRad}
             min={0.3}
             max={6.0}
@@ -260,22 +249,10 @@ export function AngleModulationPanel({
             defaultValue={2.5}
             unit="rad"
             precision={1}
-            hint="Directly scales carrier phase shift kp·m(t)."
+            hint={`Sine-tone Δf_PM = Δφ·fm = ${(cfg.pmDeviationRad * cfg.messageFreqHz).toFixed(0)} Hz`}
             onChange={(v) => setCfg((prev) => ({ ...prev, pmDeviationRad: v }))}
           />
         )}
-
-        <ParameterSlider
-          label="Channel SNR"
-          value={cfg.channelSnrDb}
-          min={2}
-          max={30}
-          step={1}
-          defaultValue={18}
-          unit="dB"
-          precision={0}
-          onChange={(v) => setCfg((prev) => ({ ...prev, channelSnrDb: v }))}
-        />
       </div>
 
       {/* Time-Domain Waveform & Recovered Signal */}
@@ -286,7 +263,7 @@ export function AngleModulationPanel({
               {cfg.activeMode === 'fm' ? 'FM' : 'PM'} Transmitted Wave s(t), Baseband m(t), and Demodulated m̂(t)
             </h3>
             <span className="font-mono text-xs text-slate-400 tabular-nums">
-              Constant Envelope Ac = {cfg.carrierAmpV.toFixed(1)} V · fc = {cfg.carrierFreqHz} Hz
+              Constant Envelope Ac = {cfg.carrierAmpV.toFixed(2)} V · fc = {cfg.carrierFreqHz} Hz
             </span>
           </div>
           <div className="mt-3">
@@ -361,135 +338,12 @@ export function AngleModulationPanel({
         </div>
       </div>
 
-      {/* Verified FFT Frequency-Domain Panel (Magnitude & Phase + Sampling/Nyquist/Hann Verification) */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-semibold text-white">
-              Verified FFT Spectrum (Magnitude &amp; Phase)
-            </h3>
-            <p className="mt-0.5 font-mono text-[11px] text-slate-400 tabular-nums">
-              fs = {result.effectiveSampleRateHz} Hz · Nyquist = {result.nyquistLimitHz} Hz · N = {result.effectiveSampleCount} · Δf = {result.freqResolutionHz.toFixed(1)} Hz · Window: {cfg.useHannWindow ? 'Hann (coherent gain 0.5×)' : 'Rectangular'}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer mr-2">
-              <input
-                type="checkbox"
-                checked={cfg.useHannWindow}
-                onChange={(e) => setCfg((prev) => ({ ...prev, useHannWindow: e.target.checked }))}
-                className="h-3.5 w-3.5 rounded border-slate-700 accent-cyan-400"
-              />
-              <span>Hann Window</span>
-            </label>
-            <div className="flex rounded-md border border-slate-800 bg-[#0b1120] p-0.5 text-xs">
-              <button
-                type="button"
-                onClick={() => setFftViewMode('two-sided')}
-                className={`rounded px-2.5 py-1 cursor-pointer ${
-                  fftViewMode === 'two-sided' ? 'bg-cyan-500 text-slate-950 font-semibold' : 'text-slate-300'
-                }`}
-              >
-                Two-Sided (±f)
-              </button>
-              <button
-                type="button"
-                onClick={() => setFftViewMode('single-sided')}
-                className={`rounded px-2.5 py-1 cursor-pointer ${
-                  fftViewMode === 'single-sided' ? 'bg-cyan-500 text-slate-950 font-semibold' : 'text-slate-300'
-                }`}
-              >
-                Single-Sided (+f)
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div>
-            <div className="text-xs font-medium text-cyan-300">
-              Magnitude Spectrum (dBV vs. Hz)
-            </div>
-            <svg viewBox={`0 0 ${fw} ${fh}`} className="mt-2 h-48 w-full rounded border border-slate-800 bg-[#060913]" role="img" aria-label="Angle modulation FFT magnitude spectrum">
-              {[-60, -40, -20, 0].map((db) => (
-                <g key={db}>
-                  <line x1={fpL} y1={toFDbY(db)} x2={fw - fpR} y2={toFDbY(db)} stroke="rgba(148,163,184,0.12)" />
-                  <text x={fpL - 6} y={toFDbY(db) + 3} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                    {db}
-                  </text>
-                </g>
-              ))}
-              {fftViewMode === 'two-sided' && (
-                <line x1={toFX(0)} y1={fpT} x2={toFX(0)} y2={fh - fpB} stroke="rgba(148,163,184,0.25)" strokeDasharray="3 3" />
-              )}
-              <text x={toFX(fMinPlot)} y={fh - 8} textAnchor="start" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                {fMinPlot} Hz
-              </text>
-              {fftViewMode === 'two-sided' && (
-                <text x={toFX(0)} y={fh - 8} textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                  0 Hz
-                </text>
-              )}
-              <text x={toFX(specSpanHz)} y={fh - 8} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                {specSpanHz} Hz
-              </text>
-              <path
-                d={fftPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${toFX(p.freqHz).toFixed(1)} ${toFDbY(p.magDb).toFixed(1)}`).join(' ')}
-                fill="none"
-                stroke="#06b6d4"
-                strokeWidth="1.75"
-              />
-            </svg>
-          </div>
-
-          <div>
-            <div className="text-xs font-medium text-violet-300">
-              Phase Spectrum ∠S(f) (Degrees, masked below −40 dB peak)
-            </div>
-            <svg viewBox={`0 0 ${fw} ${fh}`} className="mt-2 h-48 w-full rounded border border-slate-800 bg-[#060913]" role="img" aria-label="Angle modulation FFT phase spectrum">
-              {[-180, -90, 0, 90, 180].map((deg) => (
-                <g key={deg}>
-                  <line x1={fpL} y1={toFPhaseY(deg)} x2={fw - fpR} y2={toFPhaseY(deg)} stroke={deg === 0 ? 'rgba(148,163,184,0.25)' : 'rgba(148,163,184,0.1)'} />
-                  <text x={fpL - 6} y={toFPhaseY(deg) + 3} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                    {deg}°
-                  </text>
-                </g>
-              ))}
-              {fftViewMode === 'two-sided' && (
-                <line x1={toFX(0)} y1={fpT} x2={toFX(0)} y2={fh - fpB} stroke="rgba(148,163,184,0.25)" strokeDasharray="3 3" />
-              )}
-              <text x={toFX(fMinPlot)} y={fh - 8} textAnchor="start" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                {fMinPlot} Hz
-              </text>
-              <text x={toFX(specSpanHz)} y={fh - 8} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                {specSpanHz} Hz
-              </text>
-              {fftPoints.map((p) =>
-                p.phaseDeg !== null ? (
-                  <circle
-                    key={p.freqHz}
-                    cx={toFX(p.freqHz)}
-                    cy={toFPhaseY(p.phaseDeg)}
-                    r="2"
-                    fill="#a78bfa"
-                  />
-                ) : null
-              )}
-            </svg>
-          </div>
-        </div>
-
-        <p className="text-[11px] text-slate-400">
-          Spectral Leakage Note: Applying a Hann window tapers finite-record discontinuities to suppress sidelobe leakage across sideband bins, preserving accurate ±fc and sideband amplitudes with Δf = {result.freqResolutionHz.toFixed(1)} Hz bin spacing.
-        </p>
-      </div>
-
-      {/* Test Methods Under Identical Conditions (All 5 Metrics x 7 Required Items) */}
+      {/* Test Methods Under Identical Conditions (No Verified FFT Spectrum, No SNR in Part 1) */}
       {showIdenticalComparison && (
         <PowerQualityBreakdownPanel
           activeMode={cfg.activeMode}
           breakdowns={result.breakdowns}
+          identicalConditions={result.identicalConditions}
         />
       )}
     </div>

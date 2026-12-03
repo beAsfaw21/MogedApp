@@ -136,7 +136,14 @@ test('all published chapters 1-4 include complete topics matching topicTitles', 
       } else {
         assert.ok(topic.knowledgeCheck.length >= 1, `${topic.id} missing knowledgeCheck`);
       }
-      assert.ok(topic.simulation, `${topic.id} missing simulation`);
+      if (topic.id === 'ch4-topic-2' || topic.id === 'ch4-topic-4') {
+        assert.equal(topic.simulation, undefined, `${topic.id} simulation should be removed`);
+      } else {
+        assert.ok(topic.simulation, `${topic.id} missing simulation`);
+        if (topic.id === 'ch3-topic-2') {
+          assert.equal(topic.simulation.presetMode, 'bessel-carson-lab');
+        }
+      }
     }
   }
 });
