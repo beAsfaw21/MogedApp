@@ -205,7 +205,7 @@ export interface EngineeringApplication {
     waveform: 'sine' | 'square' | 'triangle' | 'pulse';
     frequencyHz: number;
     dutyCycle?: number;
-    modulation: 'baseband' | 'am' | 'dsb-sc' | 'ssb-usb' | 'ssb-lsb' | 'fm' | 'pm';
+    modulation: 'baseband' | 'am' | 'dsb-sc' | 'ssb-usb' | 'ssb-lsb' | 'vsb' | 'fm' | 'pm';
     demodulation: 'none' | 'envelope' | 'coherent' | 'quadrature-fm' | 'phase-pm';
     amModulationIndex?: number;
     fmBeta?: number;
@@ -218,20 +218,155 @@ export interface EngineeringApplication {
   };
 }
 
+export type FormulaCategory =
+  | 'signals'
+  | 'fourier'
+  | 'hilbert'
+  | 'amplitude-modulation'
+  | 'angle-modulation'
+  | 'noise';
+
+export type GlossaryCategory =
+  | FormulaCategory
+  | 'digital-systems';
+
+export interface ResourceLessonTarget {
+  chapterId: string;
+  topicId?: string;
+  sectionId: string;
+  label: string;
+}
+
+export type ResourceLabTarget =
+  | {
+      mode: 'experiment';
+      experimentId: ApplicationExperimentId;
+      label: string;
+      description: string;
+      experimentOverrides?: Record<string, unknown>;
+    }
+  | {
+      mode: 'general-lab';
+      presetKey: string;
+      label: string;
+      description: string;
+      labPreset: NonNullable<EngineeringApplication['labPreset']> & {
+        localOscPhaseErrorDeg?: number;
+        harmonicsCount?: number;
+        initialTab?: 'source' | 'txrx' | 'channel' | 'all';
+      };
+    };
+
+export interface ResourceRelatedLinks {
+  formulaIds?: string[];
+  glossaryIds?: string[];
+  lessonTarget?: ResourceLessonTarget;
+  labTarget?: ResourceLabTarget;
+  tradeoffId?: string;
+  applicationId?: string;
+}
+
+export interface FormulaVariableItem {
+  symbol: string;
+  meaning: string;
+  unit?: string;
+}
+
+export interface FormulaWorkedExampleItem {
+  title: string;
+  given: string[];
+  steps: string[];
+  finalResult: string;
+}
+
+export interface FormulaExplorerInput {
+  id: string;
+  label: string;
+  symbol: string;
+  unit: string;
+  min: number;
+  max: number;
+  step: number;
+  defaultValue: number;
+  description?: string;
+}
+
+export interface FormulaExplorerOutput {
+  label: string;
+  value: string;
+  unit?: string;
+  highlight?: boolean;
+  statusNote?: string;
+  statusTone?: 'nominal' | 'warning' | 'danger';
+}
+
+export interface FormulaExplorerModel {
+  id: string;
+  summary: string;
+  inputs: FormulaExplorerInput[];
+  compute: (values: Record<string, number>) => {
+    outputs: FormulaExplorerOutput[];
+    interpretation: string;
+  };
+}
+
 export interface FormulaReferenceItem {
   id: string;
   chapterId: string;
+  topicId: string;
+  sectionId: string;
   title: string;
-  category: 'signals' | 'fourier' | 'hilbert' | 'amplitude-modulation' | 'angle-modulation' | 'noise';
+  category: FormulaCategory;
   latex: string;
+  plainText: string;
   notes: string;
+  physicalMeaning: string;
+  variables: FormulaVariableItem[];
+  assumptions: string[];
+  practicalApplication: string;
+  workedExample: FormulaWorkedExampleItem;
+  commonMistakes: string[];
+  lessonTarget: ResourceLessonTarget;
+  labTarget: ResourceLabTarget;
+  related: ResourceRelatedLinks;
+  explorerId?: string;
+  externalRefIds?: string[];
 }
 
 export interface GlossaryTerm {
   id: string;
   term: string;
+  abbreviation?: string;
   symbol?: string;
+  category: GlossaryCategory;
   chapterId: string;
+  topicId?: string;
+  sectionId: string;
   definition: string;
+  whyItMatters: string;
   formulaLatex?: string;
+  relatedTermIds: string[];
+  lessonTarget: ResourceLessonTarget;
+  labTarget: ResourceLabTarget;
+  related: ResourceRelatedLinks;
 }
+
+export type ExternalLibraryCategory =
+  | 'textbooks'
+  | 'standards'
+  | 'signal-processing'
+  | 'mathematics'
+  | 'simulation-docs'
+  | 'oer';
+
+export interface ExternalLibraryResource {
+  id: string;
+  title: string;
+  category: ExternalLibraryCategory;
+  source: string;
+  accessLabel: string;
+  description: string;
+  url: string;
+  topics: string[];
+}
+

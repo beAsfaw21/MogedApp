@@ -48,12 +48,17 @@ import type {
 export interface ExternalLabPresetPayload {
   nonce: number;
   sourceAppTitle: string;
-  preset: NonNullable<EngineeringApplication['labPreset']>;
+  preset: NonNullable<EngineeringApplication['labPreset']> & {
+    localOscPhaseErrorDeg?: number;
+    harmonicsCount?: number;
+    initialTab?: ControlTab;
+  };
 }
 
 interface InteractiveLabViewProps {
   externalPreset?: ExternalLabPresetPayload | null;
   activeExperimentId?: ApplicationExperimentId | null;
+  experimentParamOverrides?: Record<string, unknown> | null;
   unknownExperimentId?: string | null;
   experimentLaunchNonce?: number;
   onSelectExperiment?: (id: ApplicationExperimentId) => void;
@@ -225,6 +230,7 @@ function createInitialExperimentParams(): ExperimentParamsById {
 export function InteractiveLabView({
   externalPreset,
   activeExperimentId = null,
+  experimentParamOverrides = null,
   unknownExperimentId = null,
   experimentLaunchNonce = 0,
   onSelectExperiment,
@@ -234,19 +240,33 @@ export function InteractiveLabView({
   onNavigate,
 }: InteractiveLabViewProps) {
   const [experimentParamsById, setExperimentParamsById] = useState<ExperimentParamsById>(
-    () => createInitialExperimentParams()
+    () => {
+      const base = createInitialExperimentParams();
+      if (activeExperimentId && experimentParamOverrides) {
+        return {
+          ...base,
+          [activeExperimentId]: {
+            ...base[activeExperimentId],
+            ...experimentParamOverrides,
+          },
+        };
+      }
+      return base;
+    }
   );
   const [isAdvancedMode, setIsAdvancedMode] = useState(false);
 
   useEffect(() => {
-    if (!activeExperimentId || experimentLaunchNonce === 0) return;
+    if (!activeExperimentId) return;
+    if (experimentLaunchNonce === 0 && !experimentParamOverrides) return;
     setExperimentParamsById((prev) => ({
       ...prev,
       [activeExperimentId]: {
         ...APPLICATION_EXPERIMENT_REGISTRY[activeExperimentId].defaultParams,
+        ...(experimentParamOverrides ?? {}),
       },
     }));
-  }, [activeExperimentId, experimentLaunchNonce]);
+  }, [activeExperimentId, experimentLaunchNonce, experimentParamOverrides]);
 
   const [config, setConfig] = useState<SimulationConfig>(() =>
     createDefaultSimulationConfig()
@@ -270,11 +290,15 @@ export function InteractiveLabView({
     next.source.waveform = p.waveform;
     next.source.frequencyHz = p.frequencyHz;
     if (p.dutyCycle !== undefined) next.source.dutyCycle = p.dutyCycle;
+    if (p.harmonicsCount !== undefined) next.source.harmonicsCount = p.harmonicsCount;
     next.txRx.modulation = p.modulation;
     next.txRx.demodulation = p.demodulation;
     if (p.amModulationIndex !== undefined) next.txRx.amModulationIndex = p.amModulationIndex;
     if (p.fmBeta !== undefined) next.txRx.fmBeta = p.fmBeta;
     if (p.pmDeviationRad !== undefined) next.txRx.pmDeviationRad = p.pmDeviationRad;
+    if (p.localOscPhaseErrorDeg !== undefined) {
+      next.txRx.localOscPhaseErrorDeg = p.localOscPhaseErrorDeg;
+    }
     if (p.carrierFrequencyHz !== undefined) next.txRx.carrierFrequencyHz = p.carrierFrequencyHz;
     if (p.attenuationDb !== undefined) next.channel.attenuationDb = p.attenuationDb;
     next.channel.awgnEnabled = p.awgnEnabled;
@@ -285,12 +309,14 @@ export function InteractiveLabView({
     setActivePreset('custom');
     setLoadedFromApp(externalPreset.sourceAppTitle);
     setGuide({ title: p.title, description: p.guide });
-    setActiveTab('txrx');
+    setActiveTab(p.initialTab ?? 'txrx');
 
     if (p.modulation === 'baseband') {
-      setVisibleTraces(['message', 'received', 'fourierApprox']);
+      setVisibleTraces(['message', 'fourierApprox']);
     } else if (p.modulation === 'am') {
       setVisibleTraces(['transmitted', 'envelope', 'demodulated']);
+    } else if (p.awgnEnabled) {
+      setVisibleTraces(['received', 'message', 'demodulated']);
     } else {
       setVisibleTraces(['message', 'demodulated', 'transmitted']);
     }

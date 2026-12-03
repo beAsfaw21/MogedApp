@@ -35,9 +35,11 @@ import type { SimulationConfig, WaveformType } from '../../types/simulation';
 interface ChapterWorkspaceProps {
   chapterId: string;
   initialTopicId?: string;
+  initialSectionId?: string;
+  sectionFocusNonce?: number;
   onNavigate: (
     route: AppRoute,
-    options?: { chapterId?: string; topicId?: string; tradeoffId?: string }
+    options?: { chapterId?: string; topicId?: string; sectionId?: string; tradeoffId?: string }
   ) => void;
   completedTopicIds: string[];
   onToggleTopicComplete: (topicId: string) => void;
@@ -46,6 +48,8 @@ interface ChapterWorkspaceProps {
 export function ChapterWorkspace({
   chapterId,
   initialTopicId,
+  initialSectionId,
+  sectionFocusNonce = 0,
   onNavigate,
   completedTopicIds,
   onToggleTopicComplete,
@@ -55,6 +59,7 @@ export function ChapterWorkspace({
   const [activeTopicId, setActiveTopicId] = useState<string>(
     initialTopicId || chapter?.topics[0]?.id || ''
   );
+  const [highlightedPlannedId, setHighlightedPlannedId] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialTopicId && chapter?.topics.some((t) => t.id === initialTopicId)) {
@@ -65,6 +70,25 @@ export function ChapterWorkspace({
       setActiveTopicId('');
     }
   }, [chapterId, initialTopicId, chapter]);
+
+  useEffect(() => {
+    if (!chapter || (chapter.status !== 'planned' && chapter.topics.length > 0)) return;
+    if (!initialSectionId) return;
+    const t = window.setTimeout(() => {
+      const el = document.getElementById(initialSectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setHighlightedPlannedId(initialSectionId);
+      }
+    }, 90);
+    const clear = window.setTimeout(() => {
+      setHighlightedPlannedId((curr) => (curr === initialSectionId ? null : curr));
+    }, 2800);
+    return () => {
+      window.clearTimeout(t);
+      window.clearTimeout(clear);
+    };
+  }, [chapter, initialSectionId, sectionFocusNonce]);
 
   const activeTopic: TopicModule | undefined = useMemo(() => {
     if (!chapter || chapter.topics.length === 0) return undefined;
@@ -112,7 +136,14 @@ export function ChapterWorkspace({
           <p className="mt-4 text-sm leading-relaxed text-slate-300">{chapter.description}</p>
 
           <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <div className="rounded-lg border border-slate-800 bg-[#070b16] p-5">
+            <div
+              id="planned-syllabus"
+              className={`rounded-lg border bg-[#070b16] p-5 transition-all duration-500 ${
+                highlightedPlannedId === 'planned-syllabus'
+                  ? 'border-cyan-400 ring-2 ring-cyan-400/70'
+                  : 'border-slate-800'
+              }`}
+            >
               <h2 className="font-display text-base font-semibold text-white">Planned Topic Outline</h2>
               <ul className="mt-3 space-y-2 text-sm text-slate-300">
                 {chapter.topicTitles.map((t, i) => (
@@ -122,7 +153,14 @@ export function ChapterWorkspace({
                 ))}
               </ul>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#070b16] p-5">
+            <div
+              id="planned-objectives"
+              className={`rounded-lg border bg-[#070b16] p-5 transition-all duration-500 ${
+                highlightedPlannedId === 'planned-objectives'
+                  ? 'border-cyan-400 ring-2 ring-cyan-400/70'
+                  : 'border-slate-800'
+              }`}
+            >
               <h2 className="font-display text-base font-semibold text-white">Learning Objectives &amp; Prerequisites</h2>
               <ul className="mt-3 space-y-2 text-sm text-slate-300">
                 {chapter.objectives.map((obj) => (
@@ -232,6 +270,8 @@ export function ChapterWorkspace({
           <main className="min-w-0 space-y-8 lg:col-span-9">
             <TopicRenderer
               topic={activeTopic}
+              initialSectionId={initialSectionId}
+              sectionFocusNonce={sectionFocusNonce}
               isCompleted={completedTopicIds.includes(activeTopic.id)}
               onToggleComplete={() => onToggleTopicComplete(activeTopic.id)}
               onOpenInTradeoffLab={(tradeoffId) => onNavigate('tradeoffs', { tradeoffId })}
@@ -272,6 +312,8 @@ export function ChapterWorkspace({
 
 interface TopicRendererProps {
   topic: TopicModule;
+  initialSectionId?: string;
+  sectionFocusNonce?: number;
   isCompleted: boolean;
   onToggleComplete: () => void;
   onOpenInTradeoffLab: (tradeoffId: string) => void;
@@ -279,10 +321,13 @@ interface TopicRendererProps {
 
 function TopicRenderer({
   topic,
+  initialSectionId,
+  sectionFocusNonce = 0,
   isCompleted,
   onToggleComplete,
   onOpenInTradeoffLab,
 }: TopicRendererProps) {
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [quizSelection, setQuizSelection] = useState<Record<string, number>>({});
   const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
   const topicComparisons = useMemo(() => {
@@ -352,11 +397,41 @@ function TopicRenderer({
     setDemodOverride(
       topic.simulation?.defaultParams.demodulationScheme === 'coherent' ? 'coherent' : 'envelope'
     );
-    setAngleMode(defaultMod === 'pm' ? 'pm' : 'fm');
+    setAngleMode(
+      initialSectionId === 'eq-pm-waveform'
+        ? 'pm'
+        : initialSectionId === 'eq-fm-waveform'
+          ? 'fm'
+          : defaultMod === 'pm'
+            ? 'pm'
+            : 'fm'
+    );
     setQuizSelection({});
     setRevealedHints({});
     setActiveCmpIndex(0);
-  }, [topic.id]);
+  }, [topic.id, initialSectionId]);
+
+  useEffect(() => {
+    if (!initialSectionId) return;
+    if (topic.id === 'ch3-topic-1') {
+      if (initialSectionId === 'eq-pm-waveform') setAngleMode('pm');
+      if (initialSectionId === 'eq-fm-waveform') setAngleMode('fm');
+    }
+    const scrollTimer = window.setTimeout(() => {
+      const target = document.getElementById(initialSectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setHighlightedId(initialSectionId);
+      }
+    }, 90);
+    const clearTimer = window.setTimeout(() => {
+      setHighlightedId((curr) => (curr === initialSectionId ? null : curr));
+    }, 2800);
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [topic.id, initialSectionId, sectionFocusNonce]);
 
   const simData = useMemo(() => {
     const cfg: SimulationConfig = createDefaultSimulationConfig();
@@ -501,10 +576,18 @@ function TopicRenderer({
           )
         );
 
+  const getHighlightClass = (id: string) =>
+    highlightedId === id
+      ? 'border-cyan-400 ring-2 ring-cyan-400/75 shadow-[0_0_24px_rgba(34,211,238,0.16)]'
+      : 'border-slate-800';
+
   return (
     <div className="space-y-8">
       {/* 1. Introduction & Metadata */}
-      <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
+      <section
+        id="section-overview"
+        className={`rounded-xl border bg-[#0b1120] p-6 sm:p-8 transition-all duration-500 ${getHighlightClass('section-overview')}`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
             <span className="font-mono text-cyan-400">Topic {topic.order}</span>
@@ -559,7 +642,10 @@ function TopicRenderer({
       </section>
 
       {/* 4 & 5. Concept Explorer & Theory */}
-      <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
+      <section
+        id="section-concepts"
+        className={`rounded-xl border bg-[#0b1120] p-6 sm:p-8 transition-all duration-500 ${getHighlightClass('section-concepts')}`}
+      >
         <h2 className="font-display text-xl font-bold text-white">Concept Explorer &amp; Theory</h2>
         <div className="mt-4 space-y-4 text-sm leading-relaxed text-slate-300 sm:text-base">
           {topic.theoryParagraphs.map((p, i) => (
@@ -571,7 +657,8 @@ function TopicRenderer({
           {topic.concepts.map((concept) => (
             <div
               key={concept.id}
-              className="rounded-lg border border-slate-800 bg-[#070b16] p-5"
+              id={concept.id}
+              className={`rounded-lg border bg-[#070b16] p-5 transition-all duration-500 ${getHighlightClass(concept.id)}`}
             >
               <h3 className="font-display text-base font-semibold text-cyan-300">
                 {concept.title}
@@ -598,7 +685,10 @@ function TopicRenderer({
       </section>
 
       {/* 6 & 7. Mathematical Equations & Derivations */}
-      <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
+      <section
+        id="section-equations"
+        className={`rounded-xl border bg-[#0b1120] p-6 sm:p-8 transition-all duration-500 ${getHighlightClass('section-equations')}`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold text-white">
             Mathematical Equations &amp; Derivations
@@ -638,7 +728,11 @@ function TopicRenderer({
 
         <div className="mt-5 space-y-5">
           {displayedEquations.map((eq) => (
-            <div key={eq.id} className="rounded-lg border border-slate-800 bg-[#070b16] p-5">
+            <div
+              key={eq.id}
+              id={eq.id}
+              className={`rounded-lg border bg-[#070b16] p-5 transition-all duration-500 ${getHighlightClass(eq.id)}`}
+            >
               <div className="text-sm font-semibold text-white">{eq.name}</div>
               <div className="my-3 overflow-x-auto rounded-md bg-[#050811] px-4 py-3">
                 <MathFormula latex={eq.latex} displayMode />
@@ -660,22 +754,33 @@ function TopicRenderer({
         </div>
 
         {displayedDerivations.length > 0 && (
-          <div className="mt-6 border-t border-slate-800 pt-6">
+          <div id="section-derivations" className="mt-6 border-t border-slate-800 pt-6">
             <h3 className="font-display text-base font-semibold text-white">
               Step-by-Step Derivation
             </h3>
             <div className="mt-4 space-y-4">
-              {displayedDerivations.map((step) => (
-                <div key={step.stepNumber} className="rounded-lg border border-slate-800/80 bg-[#070b16] p-4">
-                  <div className="text-xs font-mono text-cyan-400">
-                    Step {step.stepNumber} · {step.title}
+              {displayedDerivations.map((step) => {
+                const stepDomId = `${topic.id}-step-${step.stepNumber}`;
+                return (
+                  <div
+                    key={step.stepNumber}
+                    id={stepDomId}
+                    className={`rounded-lg border bg-[#070b16] p-4 transition-all duration-500 ${
+                      highlightedId === stepDomId
+                        ? 'border-cyan-400 ring-2 ring-cyan-400/75 shadow-[0_0_24px_rgba(34,211,238,0.16)]'
+                        : 'border-slate-800/80'
+                    }`}
+                  >
+                    <div className="text-xs font-mono text-cyan-400">
+                      Step {step.stepNumber} · {step.title}
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{step.explanation}</p>
+                    <div className="mt-2 overflow-x-auto rounded bg-[#050811] px-3 py-2">
+                      <MathFormula latex={step.latex} displayMode />
+                    </div>
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{step.explanation}</p>
-                  <div className="mt-2 overflow-x-auto rounded bg-[#050811] px-3 py-2">
-                    <MathFormula latex={step.latex} displayMode />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -683,7 +788,10 @@ function TopicRenderer({
 
       {/* 8, 9, 10. Visual Explanation & Interactive Topic Simulation */}
       {topic.simulation && (
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
+        <section
+          id="section-simulation"
+          className={`rounded-xl border bg-[#0b1120] p-6 sm:p-8 transition-all duration-500 ${getHighlightClass('section-simulation')}`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-xl font-bold text-white">
