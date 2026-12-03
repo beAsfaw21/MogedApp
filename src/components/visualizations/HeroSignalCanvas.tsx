@@ -85,7 +85,7 @@ export function HeroSignalCanvas() {
         ctx.clearRect(0, 0, w, h);
 
         // Subtle oscilloscope grid
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
         ctx.lineWidth = 1;
         const cols = 8;
         const rows = 4;
@@ -105,7 +105,7 @@ export function HeroSignalCanvas() {
         }
 
         // Zero centerline
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
         ctx.beginPath();
         ctx.moveTo(0, h / 2);
         ctx.lineTo(w, h / 2);
@@ -116,11 +116,11 @@ export function HeroSignalCanvas() {
         const sampleLen = Math.max(1, samples.length - 1);
         const startIdx = Math.max(0, Math.floor(phaseOffsetRef.current));
         const maxY = preset === 'am' ? Math.max(2.2, 1 + paramValue) : 1.7;
-        const yScale = (h * 0.4) / maxY;
+        const yScale = (h * 0.36) / maxY;
 
         // Primary modulated or Fourier waveform
         ctx.strokeStyle = '#06b6d4';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.1;
         ctx.beginPath();
         for (let i = 0; i < windowLen; i++) {
           const idx = ((startIdx + i) % sampleLen + sampleLen) % sampleLen;
@@ -133,21 +133,16 @@ export function HeroSignalCanvas() {
         }
         ctx.stroke();
 
-        // Secondary reference curve (Envelope for AM, Message for FM, Ideal Square for Gibbs)
+        // Secondary reference curve
         ctx.strokeStyle = preset === 'am' ? '#a78bfa' : '#38bdf8';
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.75;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
         for (let i = 0; i < windowLen; i++) {
           const idx = ((startIdx + i) % sampleLen + sampleLen) % sampleLen;
           const s = samples[idx];
           const x = (i / (windowLen - 1)) * w;
-          const val =
-            preset === 'am'
-              ? s.envelope
-              : preset === 'fm'
-              ? s.message
-              : s.message;
+          const val = preset === 'am' ? s.envelope : s.message;
           const y = h / 2 - val * yScale;
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
@@ -169,10 +164,31 @@ export function HeroSignalCanvas() {
 
   const sliderMeta =
     preset === 'am'
-      ? { label: 'Modulation Index (μ)', min: 0.2, max: 1.5, step: 0.05, unit: '' }
+      ? {
+          label: 'AM Modulation Index (μ)',
+          hint: 'Raise μ above 1.0 to see the envelope invert and distort.',
+          min: 0.2,
+          max: 1.5,
+          step: 0.05,
+          unit: '',
+        }
       : preset === 'fm'
-      ? { label: 'Modulation Index (β)', min: 0.5, max: 6.0, step: 0.1, unit: '' }
-      : { label: 'Harmonic Terms (N)', min: 1, max: 25, step: 1, unit: 'terms' };
+      ? {
+          label: 'FM Modulation Index (β)',
+          hint: 'Higher β spreads signal energy into wider frequency sidebands.',
+          min: 0.5,
+          max: 6.0,
+          step: 0.1,
+          unit: '',
+        }
+      : {
+          label: 'Fourier Sine Harmonics (N)',
+          hint: 'Add more sine waves to sharpen the square edge and see corner overshoot.',
+          min: 1,
+          max: 25,
+          step: 1,
+          unit: 'waves',
+        };
 
   const spectrumBars = useMemo(() => {
     return simResult.spectrum.slice(0, 128).filter((_, idx) => idx % 2 === 0).slice(0, 44);
@@ -180,12 +196,12 @@ export function HeroSignalCanvas() {
 
   return (
     <div
-      className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 shadow-2xl"
+      className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 sm:p-6 shadow-2xl"
       data-testid="hero-signal-visualizer"
     >
       {/* Interactive Preset Tabs + Play/Pause */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
-        <div className="flex items-center gap-1 rounded-lg bg-slate-900 p-1" role="tablist" aria-label="Hero simulation presets">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-900 p-1" role="tablist" aria-label="Interactive signal examples">
           {[
             { id: 'am', label: 'AM Envelope' },
             { id: 'fm', label: 'FM Carrier' },
@@ -197,7 +213,7 @@ export function HeroSignalCanvas() {
               role="tab"
               aria-selected={preset === tab.id}
               onClick={() => handlePresetChange(tab.id as HeroPreset)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[36px] rounded-md px-3 py-1.5 text-[15px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 preset === tab.id
                   ? 'bg-cyan-500 text-slate-950 font-semibold'
                   : 'text-slate-300 hover:text-white'
@@ -212,22 +228,22 @@ export function HeroSignalCanvas() {
           type="button"
           onClick={() => setIsPlaying((p) => !p)}
           aria-label={isPlaying ? 'Pause live waveform' : 'Play live waveform'}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-cyan-500/60 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3.5 py-1.5 text-[15px] font-medium text-slate-200 hover:border-cyan-500/60 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
-          {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+          {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           <span>{isPlaying ? 'Pause' : 'Play'}</span>
         </button>
       </div>
 
       {/* Signal Flow Chain (Tx -> Channel -> Rx) */}
-      <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-slate-800/70 bg-[#070b16] px-3 py-2 text-xs text-slate-400">
-        <span className="font-mono text-slate-200">m(t) Source</span>
+      <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-slate-800/70 bg-[#070b16] px-3.5 py-2.5 text-[14px] text-slate-300">
+        <span className="font-mono text-slate-200">Message m(t)</span>
         <span className="h-px flex-1 bg-gradient-to-r from-cyan-500/60 to-blue-500/60" aria-hidden="true" />
-        <span className="font-mono text-cyan-300">
-          {preset === 'am' ? 'AM Modulator' : preset === 'fm' ? 'FM VCO' : 'Fourier Sum'}
+        <span className="font-mono text-cyan-300 font-medium">
+          {preset === 'am' ? 'AM Modulator' : preset === 'fm' ? 'FM Modulator' : 'Fourier Sum'}
         </span>
         <span className="h-px flex-1 bg-gradient-to-r from-blue-500/60 to-violet-500/60" aria-hidden="true" />
-        <span className="font-mono text-slate-200">Spectrum &amp; Rx</span>
+        <span className="font-mono text-slate-200">Live Spectrum</span>
       </div>
 
       {/* Main Oscilloscope Canvas */}
@@ -237,21 +253,21 @@ export function HeroSignalCanvas() {
           className="h-full w-full block"
           aria-label="Live interactive signal waveform oscilloscope"
         />
-        <div className="pointer-events-none absolute top-2.5 left-3 flex items-center gap-4 text-[11px] font-mono">
-          <span className="text-cyan-400">
-            ― {preset === 'gibbs' ? 'Fourier Partial Sum' : 'Transmitted s(t)'}
+        <div className="pointer-events-none absolute top-2.5 left-3 flex flex-wrap items-center gap-4 text-[13px] font-mono bg-[#060913]/80 px-2 py-0.5 rounded">
+          <span className="text-cyan-300">
+            ― {preset === 'gibbs' ? 'Fourier Sum' : 'Transmitted s(t)'}
           </span>
-          <span className={preset === 'am' ? 'text-violet-400' : 'text-sky-400'}>
-            -- {preset === 'am' ? 'Envelope |z(t)|' : preset === 'fm' ? 'Message m(t)' : 'Ideal Square'}
+          <span className={preset === 'am' ? 'text-violet-300' : 'text-sky-300'}>
+            -- {preset === 'am' ? 'Envelope |z(t)|' : preset === 'fm' ? 'Message m(t)' : 'Target Square'}
           </span>
         </div>
       </div>
 
       {/* Live FFT Spectrum Mini-Bars */}
-      <div className="mt-3 rounded-lg border border-slate-800/70 bg-[#060913] px-3 pt-2 pb-2">
-        <div className="mb-1.5 flex items-center justify-between text-[11px] font-mono text-slate-400">
-          <span>FFT Magnitude Spectrum (0 – 1.4 kHz)</span>
-          <span>Peak: {simResult.measurements.dominantTxFreqHz.toFixed(0)} Hz</span>
+      <div className="mt-3 rounded-lg border border-slate-800/70 bg-[#060913] px-3.5 pt-2.5 pb-2.5">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[14px] font-mono text-slate-300">
+          <span>Frequency Spectrum (0 – 1.4 kHz)</span>
+          <span className="text-cyan-300">Strongest: {simResult.measurements.dominantTxFreqHz.toFixed(0)} Hz</span>
         </div>
         <div className="flex h-12 items-end gap-[2px]">
           {spectrumBars.map((bin, idx) => {
@@ -270,15 +286,16 @@ export function HeroSignalCanvas() {
       {/* Parameter Slider & Live Measurements */}
       <div className="mt-4 space-y-4">
         <div>
-          <div className="mb-1.5 flex items-center justify-between text-xs">
-            <label htmlFor="hero-param-slider" className="font-medium text-slate-300">
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <label htmlFor="hero-param-slider" className="moged-control font-medium text-slate-200">
               {sliderMeta.label}
             </label>
-            <span className="font-mono font-semibold text-cyan-300 tabular-nums">
+            <span className="font-mono text-[15px] font-semibold text-cyan-300 tabular-nums">
               {preset === 'gibbs' ? Math.round(paramValue) : paramValue.toFixed(2)}{' '}
               {sliderMeta.unit}
             </span>
           </div>
+          <p className="mb-2 moged-support text-slate-400">{sliderMeta.hint}</p>
           <input
             id="hero-param-slider"
             type="range"
@@ -291,37 +308,37 @@ export function HeroSignalCanvas() {
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-3 border-t border-slate-800/80 pt-3">
+        <div className="grid grid-cols-3 gap-3 border-t border-slate-800/80 pt-3.5">
           <div>
-            <div className="text-[11px] text-slate-400">Carson BW</div>
-            <div className="font-mono text-sm font-semibold text-slate-100 tabular-nums">
+            <div className="moged-support text-slate-400">Bandwidth</div>
+            <div className="font-mono text-base font-semibold text-slate-100 tabular-nums">
               {simResult.measurements.carsonBandwidthHz.toFixed(0)} Hz
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-400">Tx Power</div>
-            <div className="font-mono text-sm font-semibold text-slate-100 tabular-nums">
+            <div className="moged-support text-slate-400">Signal Power</div>
+            <div className="font-mono text-base font-semibold text-slate-100 tabular-nums">
               {simResult.measurements.txPowerW.toFixed(3)} W
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-400">
-              {preset === 'am' ? 'State' : preset === 'fm' ? 'FM Regime' : 'Convergence'}
+            <div className="moged-support text-slate-400">
+              {preset === 'am' ? 'Condition' : preset === 'fm' ? 'FM Mode' : 'Waves'}
             </div>
             <div
-              className={`font-mono text-sm font-semibold ${
+              className={`font-mono text-base font-semibold ${
                 simResult.measurements.isOverModulated ? 'text-amber-400' : 'text-emerald-400'
               }`}
             >
               {preset === 'am'
                 ? simResult.measurements.isOverModulated
                   ? 'Over-Mod'
-                  : 'Linear'
+                  : 'Clean'
                 : preset === 'fm'
                 ? paramValue >= 1
                   ? 'Wideband'
                   : 'Narrowband'
-                : `${Math.round(paramValue)} Harmonics`}
+                : `${Math.round(paramValue)} waves`}
             </div>
           </div>
         </div>

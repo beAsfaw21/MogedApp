@@ -32,17 +32,17 @@ export function ChaptersDirectory({
           key={subj.id}
           className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8"
         >
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center gap-2 moged-support text-slate-400">
             <span className="font-mono text-cyan-400">{subj.code}</span>
             <span aria-hidden="true">·</span>
             <span>{subj.department}</span>
             <span aria-hidden="true">·</span>
             <span>{subj.chapterIds.length} Chapters</span>
           </div>
-          <h1 className="mt-2 font-display text-3xl font-bold text-white">
+          <h1 className="mt-2 moged-page-title text-white">
             {subj.title}
           </h1>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
+          <p className="mt-3 max-w-3xl moged-lead text-slate-300">
             {subj.description}
           </p>
         </div>
@@ -50,20 +50,20 @@ export function ChaptersDirectory({
 
       {/* Filter Bar */}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <h2 className="font-display text-xl font-semibold text-white">
-          Curriculum Modules
+        <h2 className="moged-section-title text-white">
+          Course Chapters
         </h2>
         <div className="inline-flex items-center gap-1 rounded-lg bg-slate-900 p-1">
           {[
-            { id: 'all', label: 'All' },
-            { id: 'published', label: 'Published' },
+            { id: 'all', label: 'All Chapters' },
+            { id: 'published', label: 'Available Now' },
             { id: 'planned', label: 'Planned' },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id as 'all' | ContentStatus)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[38px] rounded-md px-3.5 py-1.5 text-[14px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 filter === tab.id
                   ? 'bg-cyan-500 text-slate-950 font-semibold'
                   : 'text-slate-300 hover:text-white'
@@ -90,46 +90,44 @@ export function ChaptersDirectory({
             >
               <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                 <div className="max-w-3xl">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                  <div className="flex flex-wrap items-center gap-2 moged-support text-slate-400">
                     <span className="font-mono font-semibold text-cyan-400">
                       Chapter {chapter.number}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className={isPublished ? 'text-emerald-400' : 'text-amber-300'}>
-                      {isPublished ? 'Published' : 'Planned'}
+                      {isPublished ? 'Available' : 'Planned'}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className="capitalize">{chapter.difficulty}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>v{chapter.version}</span>
+                    <span className="capitalize">{chapter.difficulty} level</span>
                     {chapter.topics.length > 0 && (
                       <>
                         <span aria-hidden="true">·</span>
                         <span className="font-mono tabular-nums">
-                          {completedInChapter}/{chapter.topics.length} completed
+                          {completedInChapter} of {chapter.topics.length} topics done
                         </span>
                       </>
                     )}
                   </div>
 
-                  <h3 className="mt-2 font-display text-2xl font-bold text-white">
+                  <h3 className="mt-2 moged-subsection-title text-white">
                     {chapter.title}
                   </h3>
-                  <p className="mt-1 text-sm text-slate-400">{chapter.subtitle}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                  <p className="mt-1 moged-support text-slate-400">{chapter.subtitle}</p>
+                  <p className="mt-3 moged-body text-slate-300">
                     {chapter.description}
                   </p>
 
                   {/* Topics quick links */}
-                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
                     {chapter.topicTitles.map((title, idx) => {
                       const topicObj = chapter.topics[idx];
                       return (
                         <div
                           key={title}
-                          className="flex items-center gap-2 text-xs text-slate-300"
+                          className="flex items-center gap-2 moged-support text-slate-300"
                         >
-                          <BookOpen className="h-3.5 w-3.5 shrink-0 text-cyan-400" aria-hidden="true" />
+                          <BookOpen className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
                           {topicObj ? (
                             <button
                               type="button"
@@ -158,13 +156,13 @@ export function ChaptersDirectory({
                   <button
                     type="button"
                     onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
-                    className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2.5 moged-control font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       isPublished
                         ? 'bg-cyan-500 text-slate-950 hover:bg-cyan-400'
                         : 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-600'
                     }`}
                   >
-                    <span>{isPublished ? 'Open Chapter' : 'View Planned Syllabus'}</span>
+                    <span>{isPublished ? 'Open Chapter' : 'View Planned Topics'}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>

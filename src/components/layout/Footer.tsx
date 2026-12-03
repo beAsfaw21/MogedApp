@@ -10,22 +10,22 @@ export function Footer({ onNavigate }: FooterProps) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
-            <div className="font-display text-lg font-bold tracking-tight text-white">
+            <div className="font-display text-xl font-bold tracking-tight text-white">
               MogedLab <span className="font-normal text-cyan-400">(ሞገድ)</span>
             </div>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
-              ሞገድ means wave. An interactive Electrical and Computer Engineering platform built to help students understand the theory, visualize the science, and verify communication systems through real numerical simulation.
+            <p className="mt-3 max-w-lg moged-body text-slate-400">
+              ሞገድ means &ldquo;wave.&rdquo; MogedLab helps engineering students learn signal and communication theory in clear English, see waveforms update live, and test real communication systems step by step.
             </p>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-slate-200">Platform</h3>
-            <ul className="mt-3 space-y-2 text-sm text-slate-400">
+            <h3 className="font-display text-base font-semibold text-slate-200">Learning Tools</h3>
+            <ul className="mt-3 space-y-2.5 text-[15px] text-slate-400">
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('chapters')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="hover:text-cyan-300 transition-colors cursor-pointer text-left"
                 >
                   Digital Communications Chapters
                 </button>
@@ -34,7 +34,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('laboratory')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="hover:text-cyan-300 transition-colors cursor-pointer text-left"
                 >
                   Interactive Laboratory
                 </button>
@@ -43,7 +43,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('media-lab')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="hover:text-cyan-300 transition-colors cursor-pointer text-left"
                 >
                   Real-World Media Lab
                 </button>
@@ -52,7 +52,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('tradeoffs')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="hover:text-cyan-300 transition-colors cursor-pointer text-left"
                 >
                   Engineering Trade-off Lab
                 </button>
@@ -61,7 +61,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('applications')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="hover:text-cyan-300 transition-colors cursor-pointer text-left"
                 >
                   Engineering Applications
                 </button>
@@ -70,51 +70,51 @@ export function Footer({ onNavigate }: FooterProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('assessments')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="hover:text-cyan-300 transition-colors cursor-pointer text-left"
                 >
-                  Chapter Assessments
+                  Chapter Quizzes &amp; Review
                 </button>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-slate-200">Architecture &amp; Docs</h3>
-            <ul className="mt-3 space-y-2 text-sm text-slate-400">
+            <h3 className="font-display text-base font-semibold text-slate-200">Reference &amp; Docs</h3>
+            <ul className="mt-3 space-y-2.5 text-[15px] text-slate-400">
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('resources')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="hover:text-cyan-300 transition-colors cursor-pointer text-left"
                 >
-                  Formula Reference &amp; Glossary
+                  Formulas, Glossary &amp; Library
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('architecture')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="hover:text-cyan-300 transition-colors cursor-pointer text-left"
                 >
-                  Expansion &amp; AI Integration Guide
+                  System Architecture &amp; Expansion
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('architecture')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="hover:text-cyan-300 transition-colors cursor-pointer text-left"
                 >
-                  Free-Tier Deployment &amp; Cost Notes
+                  Free Browser-Based Setup
                 </button>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-slate-800/70 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-slate-800/70 pt-6 moged-support text-slate-400 sm:flex-row sm:items-center sm:justify-between">
           <p>MogedLab (ሞገድ) — Interactive Engineering Learning &amp; Simulation Platform.</p>
-          <p>Local-first scientific computation in TypeScript · No paid external services required.</p>
+          <p>Runs locally in your browser with accurate math and zero paid external services.</p>
         </div>
       </div>
     </footer>

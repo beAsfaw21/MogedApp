@@ -8,7 +8,7 @@ export const digitalCommunicationsSubject: SubjectModule = {
   department: 'Electrical & Computer Engineering',
   status: 'published',
   description:
-    'Core undergraduate and graduate foundations covering deterministic signal analysis, linear and angle modulation, stochastic noise performance, and modern digital wireless systems.',
+    'Core university communications course covering signal analysis, analog and angle modulation, channel noise performance, and modern wireless systems.',
   chapterIds: [
     'dc-ch1',
     'dc-ch2',
