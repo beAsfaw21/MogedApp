@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { runWirelessMimoSimulation } from '../../../simulation-engine/experiments/wirelessMimoEngine';
 import type { WirelessMimoExperimentParams } from '../../../types/experiments';
 import { IqScatterSvgPlot, MultiTraceSvgPlot } from '../ExperimentCharts';
-import { ParameterSlider } from '../../ui/ParameterSlider';
 
 interface WirelessMimoExperimentPanelProps {
   params: WirelessMimoExperimentParams;
@@ -27,19 +26,16 @@ export function WirelessMimoExperimentPanel({
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
+      {/* Left Controls */}
       <aside className="min-w-0 lg:col-span-4 space-y-4">
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4">
-          <div>
-            <h2 className="moged-card-title text-cyan-300">
-              5G Massive MIMO &amp; OFDM Controls
-            </h2>
-            <p className="mt-1 moged-support text-slate-400">
-              Aim a multi-antenna beam toward a phone and test how Orthogonal Frequency-Division Multiplexing (OFDM) handles echoes.
-            </p>
-          </div>
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4 text-xs">
+          <h2 className="font-display text-sm font-semibold text-cyan-300">
+            5G Massive MIMO &amp; OFDM Controls
+          </h2>
 
-          <div className="space-y-2">
-            <div className="moged-control font-medium text-slate-200">5G Frequency Band</div>
+          {/* Carrier Band */}
+          <div className="space-y-1.5">
+            <div className="font-medium text-slate-300">Operating Band</div>
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
@@ -51,9 +47,9 @@ export function WirelessMimoExperimentPanel({
                   key={b.val}
                   type="button"
                   onClick={() => handleBandSwitch(b.val)}
-                  className={`min-h-[42px] rounded-lg border px-3 py-2 text-[14px] font-medium cursor-pointer transition-colors ${
+                  className={`rounded-lg border px-3 py-2 font-medium cursor-pointer ${
                     params.carrierBandGhz === b.val
-                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-200'
+                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-300'
                       : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
                   }`}
                 >
@@ -63,19 +59,18 @@ export function WirelessMimoExperimentPanel({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <div className="moged-control font-medium text-slate-200">
-              Linear Antenna Elements (ULA Size N)
-            </div>
+          {/* Antenna Elements */}
+          <div className="space-y-1.5">
+            <div className="font-medium text-slate-300">ULA Antenna Elements (N)</div>
             <div className="grid grid-cols-5 gap-1.5">
               {([4, 8, 16, 32, 64] as const).map((cnt) => (
                 <button
                   key={cnt}
                   type="button"
                   onClick={() => onChange({ ...params, antennaCount: cnt })}
-                  className={`min-h-[40px] rounded-lg border py-1.5 font-mono text-[14px] font-semibold cursor-pointer transition-colors ${
+                  className={`rounded-lg border py-1.5 font-mono font-semibold cursor-pointer ${
                     params.antennaCount === cnt
-                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-200'
+                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-300'
                       : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
                   }`}
                 >
@@ -83,43 +78,34 @@ export function WirelessMimoExperimentPanel({
                 </button>
               ))}
             </div>
-            <p className="moged-support text-slate-400">
-              More antennas in a Uniform Linear Array (ULA) create a narrower, stronger beam.
-            </p>
           </div>
 
-          <ParameterSlider
-            label="Beam Aim Angle (θ_steer)"
+          {/* Steering vs User Angle */}
+          <SliderRow
+            id="mimo-steer"
+            label="Beam Steering Angle (θ_steer)"
             value={params.steeringAngleDeg}
-            displayValue={`${params.steeringAngleDeg}°`}
-            unit="°"
             min={-60}
             max={60}
             step={1}
-            defaultValue={15}
-            description="Direction where the base station focuses its radio beam."
-            higherEffect="Rotates the beam toward positive angles on the right."
-            lowerEffect="Rotates the beam toward negative angles on the left."
+            unit="°"
             onChange={(v) => onChange({ ...params, steeringAngleDeg: v })}
           />
 
-          <ParameterSlider
-            label="Phone / User Angle (θ_user)"
+          <SliderRow
+            id="mimo-user"
+            label="User Equipment Angle (θ_user)"
             value={params.userAngleDeg}
-            displayValue={`${params.userAngleDeg}°`}
-            unit="°"
             min={-60}
             max={60}
             step={1}
-            defaultValue={15}
-            description="Actual physical angle of the user's phone relative to the tower."
-            higherEffect="Moves the user away from the beam if steering angle is not updated."
-            lowerEffect="Moves the user toward negative angles; match θ_steer to maximize gain."
+            unit="°"
             onChange={(v) => onChange({ ...params, userAngleDeg: v })}
           />
 
-          <div className="space-y-2">
-            <div className="moged-control font-medium text-slate-200">Subcarrier Modulation Format</div>
+          {/* Modulation Order */}
+          <div className="space-y-1.5">
+            <div className="font-medium text-slate-300">OFDM Subcarrier Modulation</div>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
@@ -132,9 +118,9 @@ export function WirelessMimoExperimentPanel({
                   key={m.id}
                   type="button"
                   onClick={() => onChange({ ...params, modulation: m.id })}
-                  className={`min-h-[40px] rounded-lg border py-1.5 font-mono text-[14px] font-medium cursor-pointer transition-colors ${
+                  className={`rounded-lg border py-1.5 font-mono font-medium cursor-pointer ${
                     params.modulation === m.id
-                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-200'
+                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-300'
                       : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
                   }`}
                 >
@@ -144,28 +130,24 @@ export function WirelessMimoExperimentPanel({
             </div>
           </div>
 
-          <ParameterSlider
+          <SliderRow
+            id="mimo-delay"
             label="Multipath Delay Spread (τ_rms)"
             value={params.delaySpreadNs}
-            displayValue={`${params.delaySpreadNs} ns`}
-            unit="ns"
             min={20}
             max={400}
             step={10}
-            defaultValue={120}
-            description="Time gap between direct waves and echoes bouncing off buildings."
-            higherEffect="Creates deeper dips across frequency subcarriers (selective fading)."
-            lowerEffect="Makes the channel flatter and more uniform across subcarriers."
+            unit="ns"
             onChange={(v) => onChange({ ...params, delaySpreadNs: v })}
           />
 
-          <div className="flex items-start justify-between gap-3 rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-3">
+          <div className="flex items-start justify-between gap-3 border-t border-slate-800 pt-3">
             <div>
-              <label htmlFor="mimo-eq" className="moged-control font-medium text-slate-200 cursor-pointer">
-                1-Tap Subcarrier Equalizer
+              <label htmlFor="mimo-eq" className="font-medium text-slate-200">
+                1-Tap OFDM Subcarrier Equalization
               </label>
-              <p className="mt-1 moged-support text-slate-400">
-                Corrects each OFDM frequency bin Y[k] by dividing out the estimated echo channel H[k].
+              <p className="mt-0.5 text-[11px] text-slate-400">
+                Divides each subcarrier Y[k] by estimated multipath channel H[k].
               </p>
             </div>
             <input
@@ -175,23 +157,23 @@ export function WirelessMimoExperimentPanel({
               onChange={(e) =>
                 onChange({ ...params, ofdmEqualizationEnabled: e.target.checked })
               }
-              className="mt-1 h-5 w-5 shrink-0 accent-cyan-400 cursor-pointer"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-cyan-500 cursor-pointer"
             />
           </div>
 
           {isAdvancedMode && (
-            <div className="space-y-4 border-t border-slate-800 pt-4">
-              <div className="space-y-2">
-                <div className="moged-control font-medium text-slate-200">Channel Bandwidth</div>
+            <div className="space-y-4 border-t border-slate-800 pt-3">
+              <div className="space-y-1.5">
+                <div className="font-medium text-slate-300">Channel Bandwidth</div>
                 <div className="grid grid-cols-3 gap-2">
                   {([100, 200, 400] as const).map((bw) => (
                     <button
                       key={bw}
                       type="button"
                       onClick={() => onChange({ ...params, bandwidthMhz: bw })}
-                      className={`min-h-[40px] rounded-lg border py-1.5 font-mono text-[14px] cursor-pointer transition-colors ${
+                      className={`rounded-lg border py-1.5 font-mono text-xs cursor-pointer ${
                         params.bandwidthMhz === bw
-                          ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-200'
+                          ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-300'
                           : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
                       }`}
                     >
@@ -201,18 +183,14 @@ export function WirelessMimoExperimentPanel({
                 </div>
               </div>
 
-              <ParameterSlider
-                label="Base Single-Antenna SNR"
+              <SliderRow
+                id="mimo-snr"
+                label="Base Omni Channel SNR"
                 value={params.channelSnrDb}
-                displayValue={`${params.channelSnrDb} dB`}
-                unit="dB"
                 min={2}
                 max={30}
                 step={1}
-                defaultValue={14}
-                description="Channel Signal-to-Noise Ratio before adding multi-antenna beamforming gain."
-                higherEffect="Reduces constellation scatter and enables reliable 64-QAM."
-                lowerEffect="Increases noise errors unless a large antenna array compensates."
+                unit="dB"
                 onChange={(v) => onChange({ ...params, channelSnrDb: v })}
               />
             </div>
@@ -220,19 +198,15 @@ export function WirelessMimoExperimentPanel({
         </section>
       </aside>
 
+      {/* Right Displays & Telemetry */}
       <div className="min-w-0 lg:col-span-8 space-y-5">
         <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="moged-subsection-title text-white">
-                Beamforming Gain &amp; 5G Link Results
-              </h2>
-              <p className="mt-0.5 moged-support text-slate-400">
-                Directional signal boost, pointing accuracy, and estimated data speed.
-              </p>
-            </div>
-            <span className="font-mono text-[14px] text-cyan-300">
-              {params.carrierBandGhz} GHz · {params.antennaCount}-Antenna Array · {params.bandwidthMhz} MHz
+            <h2 className="font-display text-base font-semibold text-white">
+              Beamforming Gain &amp; OFDM Link Telemetry
+            </h2>
+            <span className="font-mono text-xs text-cyan-400">
+              {params.carrierBandGhz} GHz · {params.antennaCount}T ULA · {params.bandwidthMhz} MHz
             </span>
           </div>
 
@@ -243,7 +217,7 @@ export function WirelessMimoExperimentPanel({
               accent={sim.beamGainDb >= 0 ? 'text-emerald-300' : 'text-rose-400'}
             />
             <MetricCard
-              label="Aiming Error"
+              label="Pointing Error"
               value={`${sim.pointingErrorDeg}°`}
               accent={sim.pointingErrorDeg <= 6 ? 'text-cyan-300' : 'text-amber-300'}
             />
@@ -253,7 +227,7 @@ export function WirelessMimoExperimentPanel({
               accent="text-cyan-300"
             />
             <MetricCard
-              label="Error Vector (EVM)"
+              label="EVM"
               value={`${sim.evmPct.toFixed(1)}%`}
               accent={sim.evmPct < 15 ? 'text-emerald-300' : 'text-amber-300'}
             />
@@ -263,7 +237,7 @@ export function WirelessMimoExperimentPanel({
               accent={sim.measuredBer < 0.01 ? 'text-emerald-300' : 'text-rose-400'}
             />
             <MetricCard
-              label="Estimated Speed"
+              label="Est. Throughput"
               value={`${sim.throughputMbps.toFixed(0)} Mbps`}
               accent="text-white"
             />
@@ -271,45 +245,41 @@ export function WirelessMimoExperimentPanel({
         </section>
 
         <MultiTraceSvgPlot
-          title="Antenna Array Beam Pattern (Signal Gain vs. Angle)"
-          subtitle={`Beam aimed at ${params.steeringAngleDeg}° · Phone located at ${params.userAngleDeg}° (λ/2 element spacing)`}
+          title="ULA Phased-Array Angular Beam Pattern (dB)"
+          subtitle={`Steering at ${params.steeringAngleDeg}° · User at ${params.userAngleDeg}° (Half-wavelength λ/2 array factor)`}
           series={[
             {
-              label: 'Array Gain (dB)',
+              label: 'Normalized Array Gain (dB)',
               color: '#22d3ee',
               values: sim.arrayFactorPattern.map((p) => p.gainDb),
             },
           ]}
-          yUnit="dB"
           minY={-35}
           maxY={2}
           xLeftLabel="-90°"
-          xMidLabel="0° Straight Ahead"
+          xMidLabel="0° Boresight"
           xRightLabel="+90°"
           ariaLabel="Massive MIMO ULA antenna beam pattern"
-          observationNote="Switch between 4 and 64 antennas to see how adding more antennas focuses energy into a sharper main beam."
         />
 
         <div className="grid gap-5 md:grid-cols-12">
           <div className="min-w-0 md:col-span-7">
             <MultiTraceSvgPlot
-              title="Multipath Frequency Channel |H(k)| Across Subcarriers"
-              subtitle={`Flat-fading span (coherence bandwidth) ≈ ${sim.coherenceBandwidthMhz.toFixed(1)} MHz across 64 subcarriers`}
+              title="Multipath Frequency-Selective Channel |H(k)| (dB)"
+              subtitle={`Coherence BW ≈ ${sim.coherenceBandwidthMhz.toFixed(1)} MHz across 64 OFDM subcarriers`}
               series={[
                 {
-                  label: 'Subcarrier Gain |H(k)|',
+                  label: 'Subcarrier Channel Gain |H(k)|',
                   color: '#fbbf24',
                   values: sim.ofdmSubcarriers.map((s) => s.channelGainDb),
                 },
               ]}
-              yUnit="dB"
               minY={-25}
               maxY={6}
               xLeftLabel="Subcarrier 0"
               xMidLabel="Subcarrier 32"
               xRightLabel="Subcarrier 63"
               ariaLabel="OFDM multipath subcarrier channel response"
-              observationNote="Increase delay spread to create deeper notches where building echoes cancel out specific frequencies."
             />
           </div>
 
@@ -318,19 +288,61 @@ export function WirelessMimoExperimentPanel({
               title={`${params.modulation.toUpperCase()} OFDM Constellation`}
               subtitle={
                 params.ofdmEqualizationEnabled
-                  ? 'Cyan: equalized symbols · Gray: raw distorted symbols'
-                  : 'Equalizer OFF: multipath phase shifts spin and blur symbols'
+                  ? 'Cyan: 1-tap equalized · Gray: unequalized H[k]·X[k]'
+                  : 'Equalizer OFF: multipath phase rotation smears constellation'
               }
               points={sim.rxConstellation}
               secondaryPoints={
                 params.ofdmEqualizationEnabled ? sim.rawUnequalizedConstellation : undefined
               }
               ariaLabel="OFDM QAM constellation"
-              observationNote="Notice how turning on the 1-tap equalizer snaps rotated gray dots back onto clean cyan grid points."
             />
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function SliderRow({
+  id,
+  label,
+  value,
+  min,
+  max,
+  step,
+  unit,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between">
+        <label htmlFor={id} className="text-slate-300">
+          {label}
+        </label>
+        <span className="font-mono font-semibold text-cyan-300 tabular-nums">
+          {Number.isInteger(step) ? value : value.toFixed(2)} {unit}
+        </span>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full accent-cyan-400 cursor-pointer"
+      />
     </div>
   );
 }
@@ -345,9 +357,9 @@ function MetricCard({
   accent?: string;
 }) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
-      <div className="text-[14px] text-slate-400">{label}</div>
-      <div className={`mt-1 font-mono text-lg font-bold tabular-nums whitespace-nowrap ${accent}`}>{value}</div>
+    <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+      <div className="text-[11px] text-slate-400">{label}</div>
+      <div className={`mt-1 font-mono text-base font-bold tabular-nums whitespace-nowrap ${accent}`}>{value}</div>
     </div>
   );
 }

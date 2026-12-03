@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { runOpticalFiberSimulation } from '../../../simulation-engine/experiments/opticalFiberEngine';
 import type { OpticalExperimentParams } from '../../../types/experiments';
 import { IqScatterSvgPlot, MultiTraceSvgPlot } from '../ExperimentCharts';
-import { ParameterSlider } from '../../ui/ParameterSlider';
 
 interface OpticalExperimentPanelProps {
   params: OpticalExperimentParams;
@@ -29,18 +28,13 @@ export function OpticalExperimentPanel({
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       <aside className="min-w-0 lg:col-span-4 space-y-4">
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4">
-          <div>
-            <h2 className="moged-card-title text-cyan-300">
-              Optical Fiber Link &amp; DSP Controls
-            </h2>
-            <p className="mt-1 moged-support text-slate-400">
-              Change fiber distance, laser wavelength, and Digital Signal Processing (DSP) recovery to inspect light-pulse spreading and noise.
-            </p>
-          </div>
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4 text-xs">
+          <h2 className="font-display text-sm font-semibold text-cyan-300">
+            Optical Fiber Span &amp; Coherent DSP
+          </h2>
 
-          <div className="space-y-2">
-            <div className="moged-control font-medium text-slate-200">Laser Wavelength Window</div>
+          <div className="space-y-1.5">
+            <div className="font-medium text-slate-300">Laser Wavelength Window</div>
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
@@ -52,9 +46,9 @@ export function OpticalExperimentPanel({
                   key={w.wl}
                   type="button"
                   onClick={() => handleWavelengthSwitch(w.wl)}
-                  className={`min-h-[42px] rounded-lg border px-3 py-2 text-[14px] font-medium cursor-pointer transition-colors ${
+                  className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer ${
                     params.wavelengthNm === w.wl
-                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-200'
+                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-300'
                       : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
                   }`}
                 >
@@ -62,27 +56,24 @@ export function OpticalExperimentPanel({
                 </button>
               ))}
             </div>
-            <p className="moged-support text-slate-400">
-              1550 nm has lower light loss over long distances, while 1310 nm has very little color spreading (dispersion).
-            </p>
           </div>
 
-          <div className="space-y-2">
-            <div className="moged-control font-medium text-slate-200">Coherent I/Q Modulation</div>
+          <div className="space-y-1.5">
+            <div className="font-medium text-slate-300">Coherent I/Q Format</div>
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
-                  { id: 'qpsk', label: 'QPSK (2 bits/sym)' },
-                  { id: '16qam', label: '16-QAM (4 bits/sym)' },
+                  { id: 'qpsk', label: 'DP-QPSK (2 b/sym)' },
+                  { id: '16qam', label: '16-QAM (4 b/sym)' },
                 ] as const
               ).map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => onChange({ ...params, modulation: m.id })}
-                  className={`min-h-[42px] rounded-lg border px-3 py-2 text-[14px] font-medium cursor-pointer transition-colors ${
+                  className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer ${
                     params.modulation === m.id
-                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-200'
+                      ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-300'
                       : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
                   }`}
                 >
@@ -92,45 +83,32 @@ export function OpticalExperimentPanel({
             </div>
           </div>
 
-          <ParameterSlider
+          <OpticalSlider
+            id="opt-len"
             label="Fiber Span Length (L)"
             value={params.fiberLengthKm}
-            displayValue={`${params.fiberLengthKm} km`}
-            unit="km"
             min={10}
             max={160}
             step={5}
-            defaultValue={80}
-            description="Total length of glass fiber cable between the transmitter and receiver."
-            higherEffect="Increases total signal loss, amplifier noise, and pulse spreading."
-            lowerEffect="Keeps optical pulses sharper with higher signal-to-noise quality."
+            unit="km"
             onChange={(v) => onChange({ ...params, fiberLengthKm: v })}
           />
 
-          <ParameterSlider
+          <OpticalSlider
+            id="opt-baud"
             label="Symbol Rate"
             value={params.symbolRateGbaud}
-            displayValue={`${params.symbolRateGbaud} GBaud`}
-            unit="GBaud"
             min={32}
             max={128}
             step={8}
-            defaultValue={64}
-            description="How many billion light symbols are transmitted per second."
-            higherEffect="Boosts data rate, but shorter symbols are much more sensitive to pulse spreading."
-            lowerEffect="Makes pulses wider in time so dispersion causes less overlap."
+            unit="GBaud"
             onChange={(v) => onChange({ ...params, symbolRateGbaud: v })}
           />
 
-          <div className="flex items-start justify-between gap-3 rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-3">
-            <div>
-              <label htmlFor="opt-cdc-toggle" className="moged-control font-medium text-slate-200 cursor-pointer">
-                DSP Chromatic Dispersion Recovery
-              </label>
-              <p className="mt-1 moged-support text-slate-400">
-                Applies an inverse digital filter in the receiver to undo light-pulse spreading caused by glass fiber.
-              </p>
-            </div>
+          <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2.5">
+            <label htmlFor="opt-cdc-toggle" className="font-medium text-slate-200 cursor-pointer">
+              DSP Chromatic Dispersion Comp.
+            </label>
             <input
               id="opt-cdc-toggle"
               type="checkbox"
@@ -138,66 +116,50 @@ export function OpticalExperimentPanel({
               onChange={(e) =>
                 onChange({ ...params, cdCompensationEnabled: e.target.checked })
               }
-              className="mt-1 h-5 w-5 shrink-0 accent-cyan-400 cursor-pointer"
+              className="h-4 w-4 accent-cyan-400 cursor-pointer"
             />
           </div>
 
           {isAdvancedMode && (
-            <div className="space-y-4 border-t border-slate-800 pt-4">
-              <ParameterSlider
-                label="Fiber Loss (α)"
+            <div className="space-y-4 border-t border-slate-800 pt-3">
+              <OpticalSlider
+                id="opt-atten"
+                label="Fiber Attenuation (α)"
                 value={params.attenuationDbPerKm}
-                displayValue={`${params.attenuationDbPerKm.toFixed(2)} dB/km`}
-                unit="dB/km"
                 min={0.16}
                 max={0.45}
                 step={0.01}
-                defaultValue={0.2}
-                description="How much optical power is lost per kilometer of fiber."
-                higherEffect="Lowers the Optical Signal-to-Noise Ratio (OSNR) and increases bit errors."
-                lowerEffect="Preserves stronger signal power at the receiver."
+                unit="dB/km"
                 onChange={(v) => onChange({ ...params, attenuationDbPerKm: v })}
               />
-              <ParameterSlider
+              <OpticalSlider
+                id="opt-disp"
                 label="Dispersion Parameter (D)"
                 value={params.dispersionPsPerNmKm}
-                displayValue={`${params.dispersionPsPerNmKm} ps/nm·km`}
-                unit="ps/nm·km"
                 min={0}
                 max={20}
                 step={1}
-                defaultValue={17}
-                description="Measures how strongly different light wavelengths travel at slightly different speeds."
-                higherEffect="Broadens light pulses faster over distance, increasing Inter-Symbol Interference (ISI)."
-                lowerEffect="Keeps pulses tight even without digital compensation."
+                unit="ps/nm·km"
                 onChange={(v) => onChange({ ...params, dispersionPsPerNmKm: v })}
               />
-              <ParameterSlider
-                label="Optical Amplifier (EDFA) Noise Figure"
+              <OpticalSlider
+                id="opt-edfa"
+                label="EDFA Noise Figure"
                 value={params.edfaNoiseFigureDb}
-                displayValue={`${params.edfaNoiseFigureDb.toFixed(1)} dB`}
-                unit="dB"
                 min={3.5}
                 max={8.5}
                 step={0.5}
-                defaultValue={5.0}
-                description="Extra spontaneous light noise added by the Erbium-Doped Fiber Amplifier (EDFA)."
-                higherEffect="Raises the noise floor and scatters I/Q constellation points."
-                lowerEffect="Delivers a cleaner amplified signal and lower bit error rate."
+                unit="dB"
                 onChange={(v) => onChange({ ...params, edfaNoiseFigureDb: v })}
               />
-              <ParameterSlider
-                label="Laser Phase Noise (Linewidth)"
+              <OpticalSlider
+                id="opt-lw"
+                label="Laser Linewidth (Phase Noise)"
                 value={params.laserLinewidthKhz}
-                displayValue={`${params.laserLinewidthKhz} kHz`}
-                unit="kHz"
                 min={0}
                 max={500}
                 step={25}
-                defaultValue={100}
-                description="Small random frequency wobble in the transmitter laser."
-                higherEffect="Spins constellation dots in a circle around the origin."
-                lowerEffect="Keeps phase tightly locked on each ideal symbol."
+                unit="kHz"
                 onChange={(v) => onChange({ ...params, laserLinewidthKhz: v })}
               />
             </div>
@@ -206,29 +168,24 @@ export function OpticalExperimentPanel({
       </aside>
 
       <div className="min-w-0 lg:col-span-8 space-y-5">
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4">
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="moged-subsection-title text-white">
-                Optical Link Quality, Pulse Spreading &amp; Error Results
-              </h2>
-              <p className="mt-0.5 moged-support text-slate-400">
-                Real-time Optical Signal-to-Noise Ratio (OSNR), Error Vector Magnitude (EVM), and Bit Error Rate (BER).
-              </p>
-            </div>
-            <span className="font-mono text-[14px] text-cyan-300">
-              λ = {params.wavelengthNm} nm · {sim.bitRateGbps} Gbps (Single-Polarization Model)
+            <h2 className="font-display text-base font-semibold text-white">
+              Optical Link OSNR, Chromatic Dispersion &amp; BER Telemetry
+            </h2>
+            <span className="font-mono text-xs text-cyan-400">
+              λ = {params.wavelengthNm} nm · {sim.bitRateGbps} Gbps (Single-Pol Educational Model)
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <OpticalMetric label="Optical SNR (0.1 nm)" value={`${sim.osnrDb.toFixed(1)} dB`} accent="text-cyan-300" />
-            <OpticalMetric label="Total Fiber Loss" value={`${sim.totalAttenuationDb.toFixed(1)} dB`} />
-            <OpticalMetric label="Total Dispersion" value={`${sim.chromaticDispersionPsPerNm.toFixed(0)} ps/nm`} accent="text-amber-300" />
-            <OpticalMetric label="Pulse Broadening" value={`${sim.pulseBroadeningFactor.toFixed(2)}×`} />
-            <OpticalMetric label="Error Vector (EVM)" value={`${sim.evmPct.toFixed(1)}%`} />
+            <OpticalMetric label="OSNR (0.1 nm)" value={`${sim.osnrDb.toFixed(1)} dB`} accent="text-cyan-300" />
+            <OpticalMetric label="Span Loss" value={`${sim.totalAttenuationDb.toFixed(1)} dB`} />
+            <OpticalMetric label="Accum. CD" value={`${sim.chromaticDispersionPsPerNm.toFixed(0)} ps/nm`} accent="text-amber-300" />
+            <OpticalMetric label="Pulse Broaden" value={`${sim.pulseBroadeningFactor.toFixed(2)}×`} />
+            <OpticalMetric label="EVM" value={`${sim.evmPct.toFixed(1)}%`} />
             <OpticalMetric
-              label="Measured Bit Errors (BER)"
+              label="Measured BER"
               value={sim.measuredBer.toExponential(2)}
               accent={sim.measuredBer < 0.01 ? 'text-emerald-300' : 'text-rose-400'}
             />
@@ -241,23 +198,22 @@ export function OpticalExperimentPanel({
               title="Coherent Optical I/Q Constellation"
               subtitle={
                 params.cdCompensationEnabled
-                  ? 'Gray dots: before recovery · Cyan: after DSP dispersion filter'
-                  : 'DSP recovery OFF: phase rotation and pulse overlap smear the symbols'
+                  ? 'Gray dots: raw dispersed · Cyan: after DSP CD equalizer'
+                  : 'Dispersion compensation OFF: severe phase spin & ISI'
               }
               points={sim.rxConstellation}
               secondaryPoints={params.cdCompensationEnabled ? sim.rawDispersedConstellation : undefined}
               ariaLabel="Optical coherent I/Q constellation"
-              observationNote="Compare 16-QAM vs QPSK at 80 km: tighter dot clusters mean fewer bit errors."
             />
           </div>
 
           <div className="min-w-0 md:col-span-7">
             <MultiTraceSvgPlot
-              title="Pulse Spreading vs. Digital Recovery"
-              subtitle="Light pulse shape before fiber transmission, after spreading, and after DSP cleanup"
+              title="Chromatic Dispersion Pulse Broadening vs. DSP Recovery"
+              subtitle="Normalized optical envelope before and after chromatic dispersion"
               series={[
-                { label: 'Sent Light Pulse', color: '#22d3ee', values: sim.pulseBroadeningTrace.map((p) => p.txPulse) },
-                { label: 'Spread Output', color: '#fbbf24', values: sim.pulseBroadeningTrace.map((p) => p.dispersedPulse) },
+                { label: 'Tx Optical Pulse', color: '#22d3ee', values: sim.pulseBroadeningTrace.map((p) => p.txPulse) },
+                { label: 'Dispersed Output', color: '#fbbf24', values: sim.pulseBroadeningTrace.map((p) => p.dispersedPulse) },
                 { label: 'DSP Equalized', color: '#34d399', values: sim.pulseBroadeningTrace.map((p) => p.equalizedPulse) },
               ]}
               minY={0}
@@ -266,28 +222,68 @@ export function OpticalExperimentPanel({
               xMidLabel="0 ps"
               xRightLabel="+32 ps"
               ariaLabel="Optical dispersion pulse broadening"
-              observationNote="At 1550 nm, the amber pulse widens and overlaps neighbors until the green DSP filter restores its sharp shape."
             />
           </div>
         </div>
 
         <MultiTraceSvgPlot
-          title="Transmitted vs. Amplified Received Optical Spectrum"
-          subtitle="Baseband optical power around the laser wavelength showing amplifier noise floor"
+          title="Transmitted vs. Amplified Received Optical Spectrum (dB)"
+          subtitle="Baseband optical spectral envelope centered on carrier wavelength"
           series={[
-            { label: 'Transmitted Laser', color: '#22d3ee', values: sim.spectrumComparison.map((p) => p.txDb) },
-            { label: 'Received + Amplifier Noise', color: '#fbbf24', values: sim.spectrumComparison.map((p) => p.rxDb) },
+            { label: 'Tx Laser Envelope', color: '#22d3ee', values: sim.spectrumComparison.map((p) => p.txDb) },
+            { label: 'Rx + EDFA ASE Floor', color: '#fbbf24', values: sim.spectrumComparison.map((p) => p.rxDb) },
           ]}
-          yUnit="dB"
           minY={-45}
           maxY={5}
           xLeftLabel={`-${Math.round(params.symbolRateGbaud * 1.4)} GHz`}
           xMidLabel={`${params.wavelengthNm} nm`}
           xRightLabel={`+${Math.round(params.symbolRateGbaud * 1.4)} GHz`}
           ariaLabel="Optical fiber spectrum comparison"
-          observationNote="Increasing fiber length raises the amber amplifier noise floor relative to the cyan signal peak."
         />
       </div>
+    </div>
+  );
+}
+
+function OpticalSlider({
+  id,
+  label,
+  value,
+  min,
+  max,
+  step,
+  unit,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between">
+        <label htmlFor={id} className="text-slate-300">
+          {label}
+        </label>
+        <span className="font-mono font-semibold text-cyan-300 tabular-nums">
+          {step < 1 ? value.toFixed(2) : value} {unit}
+        </span>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full accent-cyan-400 cursor-pointer"
+      />
     </div>
   );
 }
@@ -302,9 +298,9 @@ function OpticalMetric({
   accent?: string;
 }) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
-      <div className="text-[14px] text-slate-400">{label}</div>
-      <div className={`mt-1 font-mono text-lg font-bold tabular-nums whitespace-nowrap ${accent}`}>{value}</div>
+    <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+      <div className="text-[11px] text-slate-400">{label}</div>
+      <div className={`mt-1 font-mono text-base font-bold tabular-nums whitespace-nowrap ${accent}`}>{value}</div>
     </div>
   );
 }

@@ -53,6 +53,29 @@ export function createDefaultSimulationConfig(): SimulationConfig {
 }
 
 /**
+ * Ensures sampleRateHz and sampleCount scale cleanly as matched powers of 2
+ * whenever carrierFrequencyHz + occupied bandwidth approaches the Nyquist limit,
+ * keeping frequency resolution df = sampleRateHz / sampleCount constant.
+ */
+export function ensureAdequateSampling(config: SimulationConfig): SimulationConfig {
+  if (config.txRx.modulation === 'baseband') return config;
+  const bw = computeBandwidthBounds(config.txRx, config.source.frequencyHz);
+  const requiredNyquist = bw.endHz * 2.4;
+  let fs = config.sampleRateHz;
+  let n = config.sampleCount;
+  while (fs / 2 < requiredNyquist && fs < 131072) {
+    fs *= 2;
+    n *= 2;
+  }
+  if (fs === config.sampleRateHz && n === config.sampleCount) return config;
+  return {
+    ...config,
+    sampleRateHz: fs,
+    sampleCount: n,
+  };
+}
+
+/**
  * Executes the complete scientific communications simulation pipeline:
  * Source -> Transmitter -> Channel (Attenuation, Multipath, AWGN, LPF) -> Receiver -> Displays & Metrics
  */
@@ -70,6 +93,38 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
   }
 
   const transmitted = modulateSignalCalibrated(message, config);
+
+  // Instantaneous phase deviation (rad) and instantaneous frequency f_i(t) (Hz)
+  const instPhaseRad = new Array<number>(sampleCount).fill(0);
+  const instFreqHz = new Array<number>(sampleCount).fill(txRx.carrierFrequencyHz);
+  const normRef = Math.max(0.1, source.amplitude);
+  if (txRx.modulation === 'fm') {
+    const deltaF = txRx.fmBeta * source.frequencyHz;
+    let phaseInt = 0;
+    for (let i = 0; i < sampleCount; i++) {
+      const mNorm = message[i] / normRef;
+      if (i > 0) {
+        const prevNorm = message[i - 1] / normRef;
+        phaseInt += 0.5 * (mNorm + prevNorm) * dt;
+      }
+      instPhaseRad[i] = 2 * Math.PI * deltaF * phaseInt;
+      instFreqHz[i] = txRx.carrierFrequencyHz + deltaF * mNorm;
+    }
+  } else if (txRx.modulation === 'pm') {
+    for (let i = 0; i < sampleCount; i++) {
+      const mNorm = message[i] / normRef;
+      instPhaseRad[i] = txRx.pmDeviationRad * mNorm;
+      const dMdt =
+        i > 0 && i < sampleCount - 1
+          ? (message[i + 1] - message[i - 1]) / (2 * dt * normRef)
+          : i === 0 && sampleCount > 1
+            ? (message[1] - message[0]) / (dt * normRef)
+            : sampleCount > 1
+              ? (message[sampleCount - 1] - message[sampleCount - 2]) / (dt * normRef)
+              : 0;
+      instFreqHz[i] = txRx.carrierFrequencyHz + (txRx.pmDeviationRad / (2 * Math.PI)) * dMdt;
+    }
+  }
 
   // Channel Stage 1: Attenuation & Optional Multipath Echo
   const attenGain = Math.pow(10, -channel.attenuationDb / 20);
@@ -146,6 +201,8 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
       demodulated: demodulated[i],
       envelope: analyticSource.envelope[i],
       hilbert: analyticSource.hilbert[i],
+      instPhaseRad: instPhaseRad[i],
+      instFreqHz: instFreqHz[i],
     };
   }
 
@@ -276,6 +333,9 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
       isOverModulated: txRx.modulation === 'am' && txRx.amModulationIndex > 1.0,
       nyquistWarning,
       dominantTxFreqHz: spectrum[peakBinIdx]?.freqHz ?? 0,
+      effectiveSampleRateHz: sampleRateHz,
+      nyquistLimitHz: sampleRateHz / 2,
+      freqResolutionHz: sampleRateHz / sampleCount,
     },
   };
 }

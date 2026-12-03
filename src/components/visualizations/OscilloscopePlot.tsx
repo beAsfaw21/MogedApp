@@ -17,12 +17,12 @@ interface TraceStyle {
 }
 
 export const TRACE_CATALOG: TraceStyle[] = [
-  { key: 'transmitted', label: 'Tx Signal s(t)', color: '#06b6d4' },
-  { key: 'received', label: 'Rx Signal r(t)', color: '#60a5fa' },
-  { key: 'message', label: 'Original Message m(t)', color: '#34d399' },
-  { key: 'demodulated', label: 'Recovered Output', color: '#f59e0b' },
+  { key: 'transmitted', label: 'Tx s(t)', color: '#06b6d4' },
+  { key: 'received', label: 'Rx r(t)', color: '#60a5fa' },
+  { key: 'message', label: 'Message m(t)', color: '#34d399' },
+  { key: 'demodulated', label: 'Demodulated', color: '#f59e0b' },
   { key: 'envelope', label: 'Envelope |z(t)|', color: '#a78bfa', dashed: true },
-  { key: 'fourierApprox', label: 'Fourier Sum', color: '#f472b6', dashed: true },
+  { key: 'fourierApprox', label: 'Fourier N-Sum', color: '#f472b6', dashed: true },
 ];
 
 interface OscilloscopePlotProps {
@@ -30,7 +30,6 @@ interface OscilloscopePlotProps {
   visibleTraces: TraceKey[];
   windowCycles?: number;
   heightClass?: string;
-  observationNote?: string;
 }
 
 export function OscilloscopePlot({
@@ -38,7 +37,6 @@ export function OscilloscopePlot({
   visibleTraces,
   windowCycles = 320,
   heightClass = 'h-72',
-  observationNote,
 }: OscilloscopePlotProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [hoverInfo, setHoverInfo] = useState<{
@@ -66,12 +64,12 @@ export function OscilloscopePlot({
     ctx.scale(dpr, dpr);
     const w = rect.width;
     const h = rect.height;
-    const padLeft = 64;
-    const padRight = 18;
-    const padTop = 20;
-    const padBottom = 34;
-    const plotW = Math.max(40, w - padLeft - padRight);
-    const plotH = Math.max(40, h - padTop - padBottom);
+    const padLeft = 44;
+    const padRight = 14;
+    const padTop = 16;
+    const padBottom = 26;
+    const plotW = w - padLeft - padRight;
+    const plotH = h - padTop - padBottom;
 
     ctx.clearRect(0, 0, w, h);
 
@@ -87,7 +85,7 @@ export function OscilloscopePlot({
     maxAbs *= 1.15;
 
     // Gridlines
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
     ctx.lineWidth = 1;
     for (let c = 0; c <= 8; c++) {
       const x = padLeft + (plotW / 8) * c;
@@ -106,35 +104,35 @@ export function OscilloscopePlot({
 
     // Zero axis
     const zeroY = padTop + plotH / 2;
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
     ctx.beginPath();
     ctx.moveTo(padLeft, zeroY);
     ctx.lineTo(padLeft + plotW, zeroY);
     ctx.stroke();
 
-    // Axis labels (13px-14px high contrast)
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '13px "IBM Plex Mono", monospace';
+    // Axis labels
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px "IBM Plex Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText(`+${maxAbs.toFixed(1)} V`, padLeft - 8, padTop + 12);
-    ctx.fillText('0 V', padLeft - 8, zeroY + 4);
-    ctx.fillText(`-${maxAbs.toFixed(1)} V`, padLeft - 8, padTop + plotH);
+    ctx.fillText(`+${maxAbs.toFixed(1)}V`, padLeft - 6, padTop + 10);
+    ctx.fillText('0V', padLeft - 6, zeroY + 4);
+    ctx.fillText(`-${maxAbs.toFixed(1)}V`, padLeft - 6, padTop + plotH);
 
     const endMs = (samples[sliceCount - 1]?.t ?? 0) * 1000;
     ctx.textAlign = 'left';
-    ctx.fillText('0 ms', padLeft, h - 10);
+    ctx.fillText('0 ms', padLeft, h - 7);
     ctx.textAlign = 'center';
-    ctx.fillText(`Time: ${(endMs / 2).toFixed(1)} ms`, padLeft + plotW / 2, h - 10);
+    ctx.fillText(`${(endMs / 2).toFixed(1)} ms`, padLeft + plotW / 2, h - 7);
     ctx.textAlign = 'right';
-    ctx.fillText(`${endMs.toFixed(1)} ms`, padLeft + plotW, h - 10);
+    ctx.fillText(`${endMs.toFixed(1)} ms`, padLeft + plotW, h - 7);
 
     // Draw each visible trace
     const denom = Math.max(1, sliceCount - 1);
     for (const trace of TRACE_CATALOG) {
       if (!visibleTraces.includes(trace.key)) continue;
       ctx.strokeStyle = trace.color;
-      ctx.lineWidth = trace.key === 'transmitted' ? 2.0 : 1.85;
-      ctx.setLineDash(trace.dashed ? [6, 4] : []);
+      ctx.lineWidth = trace.key === 'transmitted' ? 1.8 : 1.6;
+      ctx.setLineDash(trace.dashed ? [5, 4] : []);
       ctx.beginPath();
       for (let i = 0; i < sliceCount; i++) {
         const x = padLeft + (i / denom) * plotW;
@@ -151,7 +149,7 @@ export function OscilloscopePlot({
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const relX = (e.clientX - rect.left - 64) / Math.max(1, rect.width - 82);
+    const relX = (e.clientX - rect.left - 44) / Math.max(1, rect.width - 58);
     if (relX < 0 || relX > 1 || sliceCount === 0) {
       setHoverInfo(null);
       return;
@@ -170,41 +168,28 @@ export function OscilloscopePlot({
   };
 
   return (
-    <div className="space-y-2">
-      <div
-        className={`relative w-full ${heightClass} cursor-crosshair select-none rounded-lg border border-slate-800 bg-[#060913]`}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => setHoverInfo(null)}
-      >
-        <canvas
-          ref={canvasRef}
-          className="block h-full w-full"
-          aria-label="Time-domain oscilloscope waveform plot showing voltage in Volts versus time in milliseconds"
-        />
-        {hoverInfo && (
-          <>
-            <div
-              className="pointer-events-none absolute top-4 bottom-8 w-px bg-cyan-400/60"
-              style={{ left: `${hoverInfo.xPct}%` }}
-            />
-            <div className="pointer-events-none absolute top-2.5 right-3 rounded-lg border border-slate-700/90 bg-[#0b1120]/95 px-3 py-2 font-mono text-[13px] text-slate-200 shadow-lg">
-              <div className="mb-1 text-slate-300 font-semibold">
-                Time = {hoverInfo.tMs.toFixed(2)} ms
+    <div
+      className={`relative w-full ${heightClass} cursor-crosshair select-none rounded-lg border border-slate-800 bg-[#060913]`}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setHoverInfo(null)}
+    >
+      <canvas ref={canvasRef} className="block h-full w-full" aria-label="Time-domain oscilloscope plot" />
+      {hoverInfo && (
+        <>
+          <div
+            className="pointer-events-none absolute top-4 bottom-6 w-px bg-cyan-400/50"
+            style={{ left: `${hoverInfo.xPct}%` }}
+          />
+          <div className="pointer-events-none absolute top-2 right-3 rounded-md border border-slate-700/80 bg-[#0b1120]/95 px-2.5 py-1.5 font-mono text-[11px] text-slate-200 shadow-lg">
+            <div className="text-slate-400">t = {hoverInfo.tMs.toFixed(2)} ms</div>
+            {hoverInfo.values.map((v) => (
+              <div key={v.label} className="flex items-center justify-between gap-3">
+                <span style={{ color: v.color }}>{v.label}</span>
+                <span className="tabular-nums">{v.value.toFixed(3)} V</span>
               </div>
-              {hoverInfo.values.map((v) => (
-                <div key={v.label} className="flex items-center justify-between gap-4">
-                  <span style={{ color: v.color }}>{v.label}</span>
-                  <span className="tabular-nums font-medium">{v.value.toFixed(3)} V</span>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-      {observationNote && (
-        <p className="moged-support text-slate-400">
-          <span className="font-semibold text-cyan-300">What to look for:</span> {observationNote}
-        </p>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

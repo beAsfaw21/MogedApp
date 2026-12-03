@@ -106,13 +106,14 @@ test('all engineering applications include valid signal chain steps and working 
   }
 });
 
-test('all published chapters 1-4 include 4 complete topics matching topicTitles', () => {
+test('all published chapters 1-4 include complete topics matching topicTitles', () => {
   const published = getChaptersByStatus('published');
   assert.equal(published.length, 4);
 
   const seenTopicIds = new Set<string>();
   for (const ch of published) {
-    assert.equal(ch.topics.length, 4, `${ch.id} should have 4 full topics`);
+    const expectedCount = ch.id === 'dc-ch2' ? 5 : 4;
+    assert.equal(ch.topics.length, expectedCount, `${ch.id} should have ${expectedCount} full topics`);
     assert.equal(ch.topics.length, ch.topicTitles.length, `${ch.id} topicTitles mismatch`);
     for (const topic of ch.topics) {
       assert.ok(!seenTopicIds.has(topic.id), `Duplicate topic id ${topic.id}`);
@@ -133,7 +134,15 @@ test('all Engineering Trade-off Lab comparisons link to valid chapters/topics an
   );
 
   const tradeoffs = getAllTradeoffs();
-  assert.equal(tradeoffs.length, 11);
+  assert.equal(tradeoffs.length, 12);
+
+  // Verify Chapter 1 has zero FM/PM simulation presets
+  const ch1 = getChapterById('dc-ch1');
+  assert.ok(ch1);
+  for (const t of ch1.topics) {
+    assert.notEqual(t.simulation?.defaultParams.modulationScheme, 'fm');
+    assert.notEqual(t.simulation?.defaultParams.modulationScheme, 'pm');
+  }
 
   const seenIds = new Set<string>();
   const validTopicIds = new Set(

@@ -8,40 +8,40 @@ export const engineeringApplications: EngineeringApplication[] = [
     domain: 'Satellite Communications',
     imageUrl: '/src/assets/images/app_satellite_comms_1796219333851.jpg',
     summary:
-      'Long-distance Ka-band and S-band radio links that connect orbiting spacecraft to ground dishes across huge signal loss and thermal noise.',
+      'Long-haul Ka-band and S-band links connecting orbital spacecraft and ground stations under extreme path loss and thermal noise.',
     relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4', 'dc-ch5'],
-    keyConcepts: ['Constant-amplitude angle modulation', 'Link budget Signal-to-Noise Ratio (SNR)', 'Power vs. bandwidth trade-off'],
+    keyConcepts: ['Constant-envelope angle modulation', 'Link budget SNR', 'Power-bandwidth trade-off'],
     typicalParameters: [
       { label: 'Carrier Band', value: '2.2 – 32 GHz' },
       { label: 'Free-Space Path Loss', value: '190 – 220 dB' },
       { label: 'Receiver Noise Temp', value: '20 – 75 K' },
     ],
     engineeringChallenge:
-      'Spacecraft amplifiers distort signals if the wave height changes. Engineers use constant-amplitude modulation so full amplifier power stays clean.',
+      'Onboard traveling-wave tube amplifiers saturate easily, requiring constant-envelope modulation so amplitude nonlinearities do not distort the spectrum.',
     systemRole:
-      'Pairs Frequency Modulation (FM) or Phase Modulation (PM) with ultra-cold ground receivers so weak space signals stay readable above noise.',
+      'Combines narrowband/wideband phase and frequency modulation with low-noise cryogenic front ends to maintain positive post-detection SNR.',
     signalChainSteps: [
       {
-        stage: '1. Sensor Message',
-        detail: 'Low-rate spacecraft sensor measurements are sent as steady sine subcarriers.',
+        stage: '1. Telemetry Source',
+        detail: 'Low-rate spacecraft sensor waveforms encoded as clean sinusoidal subcarriers.',
       },
       {
-        stage: '2. Constant-Amplitude Tx',
-        detail: 'Wideband FM (β = 3.2) keeps the wave amplitude flat so the satellite amplifier runs at peak efficiency.',
+        stage: '2. Constant-Envelope Tx',
+        detail: 'Wideband FM (β = 3.2) keeps instantaneous amplitude flat so high-efficiency TWT amplifiers run near saturation.',
       },
       {
         stage: '3. Deep-Space Channel',
-        detail: 'Models heavy distance loss (6 dB scaled) and strong thermal noise (8 dB SNR).',
+        detail: 'High path attenuation (6 dB scaled) and low pre-detection thermal AWGN (8 dB SNR).',
       },
       {
         stage: '4. FM Quadrature Rx',
-        detail: 'The receiver turns frequency swings back into the message, trading extra bandwidth for cleaner output SNR.',
+        detail: 'Frequency discrimination extracts positive post-detection SNR gain by trading wider Carson bandwidth for noise immunity.',
       },
     ],
     labPreset: {
       title: 'Satellite Wideband FM Telemetry',
       guide:
-        'Notice how constant-amplitude FM (β = 3.2) forms a steady circle on the I/Q plot and recovers a cleaner signal even with an 8 dB noisy channel.',
+        'Observe how constant-envelope FM (β = 3.2) maintains a flat I/Q circle and achieves higher post-detection SNR than the 8 dB noisy channel through frequency-deviation processing gain.',
       waveform: 'sine',
       frequencyHz: 40,
       modulation: 'fm',
@@ -61,40 +61,40 @@ export const engineeringApplications: EngineeringApplication[] = [
     domain: 'Radar Engineering',
     imageUrl: '/src/assets/images/app_radar_array_1796219334729.jpg',
     summary:
-      'Electronically steered radar pulses and frequency-sweeping chirps that measure target distance, speed, and direction at the same time.',
+      'Electromagnetically steered pulse trains and linear-FM chirps resolving target range, radial velocity, and azimuth simultaneously.',
     relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4'],
     keyConcepts: ['Rectangular pulse spectrum', 'Time-bandwidth product', 'Matched filter SNR'],
     typicalParameters: [
       { label: 'Pulse Width τ', value: '0.5 – 20 μs' },
-      { label: 'Pulse Rate (PRF)', value: '1 – 50 kHz' },
+      { label: 'PRF', value: '1 – 50 kHz' },
       { label: 'Range Resolution', value: 'c τ / 2' },
     ],
     engineeringChallenge:
-      'Short pulses measure distance sharply, but carry less energy. Frequency-sweeping chirps (pulse compression) solve both problems together.',
+      'Short pulses improve range resolution but reduce average transmitted energy per pulse unless pulse compression (FM chirp) is applied.',
     systemRole:
-      'Uses Fourier pulse duality, complex I/Q processing to measure Doppler speed shifts, and noise thresholding to spot weak echoes.',
+      'Uses Fourier pulse-width duality, analytic I/Q baseband processing for Doppler shift extraction, and AWGN detection thresholding.',
     signalChainSteps: [
       {
         stage: '1. Narrow Radar Pulse',
-        detail: 'A 15% duty-cycle rectangular pulse train models short, sharp range gating.',
+        detail: '15% duty-cycle rectangular pulse train models high range-resolution gating.',
       },
       {
-        stage: '2. Baseband Pulse Shape',
-        detail: 'Looking directly at the pulse highlights how fast edges spread energy across frequencies.',
+        stage: '2. Baseband / Chirp Envelope',
+        detail: 'Direct baseband pulse analysis highlights harmonic roll-off and Gibbs edge behavior.',
       },
       {
         stage: '3. Target Echo Channel',
-        detail: 'Returning radar echoes pass through thermal noise (18 dB SNR) before detection.',
+        detail: 'Return echoes encounter thermal noise (18 dB SNR) before matched thresholding.',
       },
       {
-        stage: '4. Sinc Spectrum View',
-        detail: 'Short time pulses create a wide sinc-shaped pattern of frequency lines on the FFT spectrum.',
+        stage: '4. Spectral Sinc Inspection',
+        detail: 'Narrow time pulses produce wide sinc spectral harmonics across the FFT analyzer.',
       },
     ],
     labPreset: {
       title: 'Pulse-Doppler Narrow Pulse Spectrum',
       guide:
-        'See time-frequency duality in action: a narrow 15% pulse in time spreads across many frequency lines following a sinc curve.',
+        'Notice time-frequency duality: a narrow 15% duty-cycle rectangular pulse spreads energy across dozens of spectral harmonics with classic sinc envelope nulls.',
       waveform: 'pulse',
       frequencyHz: 48,
       dutyCycle: 0.15,
@@ -114,40 +114,40 @@ export const engineeringApplications: EngineeringApplication[] = [
     domain: 'Optical Communications',
     imageUrl: '/src/assets/images/app_optical_fiber_1796219335527.jpg',
     summary:
-      'High-speed undersea and city fiber cables that encode data onto both the brightness and phase of 1550 nm infrared laser light.',
+      'Terabit-scale transoceanic and metro optical backbones modulating amplitude and phase onto 1550 nm infrared laser carriers.',
     relatedChapterIds: ['dc-ch1', 'dc-ch2', 'dc-ch4', 'dc-ch5'],
-    keyConcepts: ['Complex I/Q modulation', 'Suppressed-carrier efficiency', 'Optical SNR & dispersion'],
+    keyConcepts: ['Complex I/Q modulation', 'Optical carrier suppression', 'OSNR & dispersion'],
     typicalParameters: [
       { label: 'Wavelength', value: '1550 nm (~193 THz)' },
-      { label: 'Fiber Loss', value: '0.2 dB / km' },
+      { label: 'Fiber Attenuation', value: '0.2 dB / km' },
       { label: 'Symbol Rate', value: '64 – 128 GBaud' },
     ],
     engineeringChallenge:
-      'Different light colors travel at slightly different speeds in glass (dispersion), blurring pulses until digital signal processing (DSP) reverses it.',
+      'Chromatic dispersion and amplifier spontaneous emission noise blur neighboring pulses unless coherent I/Q DSP equalization is used.',
     systemRole:
-      'Controls laser light waves using I/Q complex envelopes and fast frequency-domain filters to undo glass blur.',
+      'Treats laser optical fields directly via dual-polarization I/Q complex envelopes and high-speed FFT channel compensation.',
     signalChainSteps: [
       {
-        stage: '1. Zero-DC Baseband',
-        detail: 'A balanced message signal avoids wasting laser power on an empty carrier.',
+        stage: '1. High-Speed Baseband',
+        detail: 'Zero-DC message waveform eliminates wasted optical carrier power.',
       },
       {
         stage: '2. Suppressed-Carrier Tx',
-        detail: 'Double-Sideband Suppressed-Carrier (DSB-SC) puts 100% of light power into the message sidebands.',
+        detail: 'DSB-SC modulation puts 100% of optical power into information sidebands around fc.',
       },
       {
-        stage: '3. Fiber Span & Amplifier Noise',
-        detail: 'Models 4 dB fiber loss plus 22 dB optical SNR from optical amplifiers.',
+        stage: '3. Fiber Span & ASE Noise',
+        detail: '4 dB fiber attenuation combined with 22 dB optical SNR from EDFA amplification.',
       },
       {
-        stage: '4. Coherent Laser Rx',
-        detail: 'A locked local laser recovers m(t); try changing Phase Sync Error to see signal fading.',
+        stage: '4. Coherent Homodyne Rx',
+        detail: 'Phase-locked local laser oscillator recovers m(t); try tuning LO Phase Error to see cos(Δφ) fading.',
       },
     ],
     labPreset: {
       title: 'Coherent Optical Suppressed-Carrier Link',
       guide:
-        'DSB-SC puts 100% of power into the sidebands (η = 100%). Adjust the receiver Phase Sync Error slider to see how phase mismatch weakens recovery by cos(Δφ).',
+        'DSB-SC places 100% of power in the sidebands (η = 100%). Try adjusting LO Phase Sync Error in Tx & Rx to observe how laser phase drift attenuates coherent recovery by cos(Δφ).',
       waveform: 'sine',
       frequencyHz: 48,
       modulation: 'dsb-sc',
@@ -166,40 +166,40 @@ export const engineeringApplications: EngineeringApplication[] = [
     domain: 'Mobile & Wireless Networks',
     imageUrl: '/src/assets/images/app_wireless_mimo_1796219334876.jpg',
     summary:
-      'Modern cellular towers that aim narrow radio beams toward phones across crowded city streets using OFDM and QAM.',
+      'High-capacity cellular base stations shaping directional beams across dense urban multipath channels using OFDM and QAM.',
     relatedChapterIds: ['dc-ch1', 'dc-ch4', 'dc-ch5', 'dc-ch7'],
-    keyConcepts: ['Multipath echoes', 'Orthogonal OFDM subcarriers', 'I/Q antenna beamforming'],
+    keyConcepts: ['Multipath delay spread', 'Orthogonal subcarriers', 'I/Q beamforming'],
     typicalParameters: [
       { label: 'Sub-6 & mmWave', value: '3.5 GHz / 28 GHz' },
-      { label: 'Channel Width', value: '100 – 400 MHz' },
-      { label: 'Antennas', value: '64T64R MIMO' },
+      { label: 'Channel Bandwidth', value: '100 – 400 MHz' },
+      { label: 'Antenna Elements', value: '64T64R MIMO' },
     ],
     engineeringChallenge:
-      'Signals bounce off buildings and arrive at slightly different times, creating echoes and deep notches across wide radio bands.',
+      'Reflections off buildings create frequency-selective fading and inter-symbol interference across wide broadband channels.',
     systemRole:
-      'Uses I/Q phase weights to steer antenna beams and splits data across many narrow OFDM subcarriers so echoes are easy to cancel.',
+      'Relies on I/Q complex baseband weights for phase-steered beamforming and FFT-based OFDM subcarriers to flatten multipath distortion.',
     signalChainSteps: [
       {
-        stage: '1. Wideband Message',
-        detail: 'A faster 64 Hz test tone represents wider signal frequency spread.',
+        stage: '1. Broadband Baseband',
+        detail: 'Higher baseband tone (64 Hz) models wider signal occupancy.',
       },
       {
         stage: '2. Phase Modulation Tx',
-        detail: 'Phase Modulation (PM, 1.8 rad) stores information inside the carrier angle.',
+        detail: 'PM (kp·Am = 1.8 rad) encodes data in instantaneous carrier phase for angle stability.',
       },
       {
-        stage: '3. City Echo Channel',
-        detail: 'Delayed echoes plus 16 dB noise create frequency dips where waves cancel out.',
+        stage: '3. Urban Multipath Channel',
+        detail: 'Delayed reflected echo + 16 dB AWGN models constructive/destructive fading across the spectrum.',
       },
       {
-        stage: '4. Phase Receiver',
-        detail: 'Tracks carrier phase changes while showing multipath notches in the FFT spectrum.',
+        stage: '4. Unwrapped Phase Rx',
+        detail: 'Phase discriminator tracks angle variations while multipath notches appear on the FFT spectrum.',
       },
     ],
     labPreset: {
       title: 'Urban Multipath Phase-Modulated Link',
       guide:
-        'Look at the frequency dips caused by Multipath Echo on the spectrum plot and check how they affect Output SINAD.',
+        'Observe the frequency-selective spectral notches caused by Multipath Echo alongside phase-discriminator demodulation and Output SINAD impact.',
       waveform: 'sine',
       frequencyHz: 64,
       modulation: 'pm',
@@ -218,40 +218,40 @@ export const engineeringApplications: EngineeringApplication[] = [
     title: 'AM / FM Broadcast & Aviation Radio',
     domain: 'Radio Broadcasting',
     summary:
-      'Classic broadcast radio systems comparing low-cost AM envelope receivers with wider, static-resistant Wideband FM (WBFM) stereo radio.',
+      'Legacy and resilient analog broadcast architectures balancing receiver simplicity (AM envelope) against high-fidelity noise immunity (WBFM).',
     relatedChapterIds: ['dc-ch2', 'dc-ch3', 'dc-ch4'],
-    keyConcepts: ['Modulation index limits', 'Envelope vs. FM detection', 'Carson bandwidth rule'],
+    keyConcepts: ['Modulation index limits', 'Envelope vs. PLL discriminator', 'Carson bandwidth'],
     typicalParameters: [
-      { label: 'AM Channel Width', value: '9 – 10 kHz' },
-      { label: 'FM Channel Width', value: '200 kHz' },
-      { label: 'FM Frequency Swing', value: '±75 kHz' },
+      { label: 'AM Channel Spacing', value: '9 – 10 kHz' },
+      { label: 'FM Channel Spacing', value: '200 kHz' },
+      { label: 'FM Peak Deviation', value: '±75 kHz' },
     ],
     engineeringChallenge:
-      'AM stations must squeeze inside narrow 10 kHz channels without distorting, while FM stations use 200 kHz channels to block background static.',
+      'AM channels must fit tight 10 kHz allocations without over-modulation splatter, while FM needs pre-emphasis/de-emphasis to tame quadratic noise.',
     systemRole:
-      'Shows the everyday engineering trade-off between saving spectrum (AM/SSB) and getting cleaner audio in noise (FM).',
+      'Demonstrates the classic engineering trade-off between spectral compactness (AM/SSB) and SNR processing gain (FM).',
     signalChainSteps: [
       {
         stage: '1. Audio Tone Source',
-        detail: 'A clean 40 Hz tone models voice or music sent to the radio transmitter.',
+        detail: '40 Hz audio tone modulates the RF carrier cleanly.',
       },
       {
-        stage: '2. Standard AM Tx',
-        detail: 'Modulation index μ = 0.85 keeps the wave envelope positive so simple receivers work cleanly.',
+        stage: '2. Conventional AM Tx',
+        detail: 'Modulation index μ = 0.85 maintains non-negative envelope without phase reversal.',
       },
       {
-        stage: '3. Radio Airwaves',
-        detail: 'A 22 dB channel gives clear sound; lower SNR or raise μ past 1.0 to hear problems.',
+        stage: '3. Broadcast Propagation',
+        detail: '22 dB channel SNR provides crisp reception; try lowering SNR or pushing μ > 1.0.',
       },
       {
-        stage: '4. Envelope Detector Rx',
-        detail: 'Follows the wave outline |z(t)|; compare Carrier Power vs. Sideband Power in the readouts.',
+        stage: '4. Diode Envelope Rx',
+        detail: 'Simple envelope detection tracks |z(t)|; compare Carrier Power vs. Sideband Power below.',
       },
     ],
     labPreset: {
       title: 'AM Broadcast Envelope Detection',
       guide:
-        'Compare Carrier Power vs. Sideband Power in the measurements: even at μ = 0.85, over 73% of power sits in the carrier. Push μ above 1.0 to see distortion appear.',
+        'Compare Carrier Power vs. Sideband Power in the measurements panel (even at μ = 0.85, over 73% of power remains in the unmodulated carrier). Push μ > 1.0 to see envelope-reversal SINAD collapse.',
       waveform: 'sine',
       frequencyHz: 40,
       modulation: 'am',
@@ -270,40 +270,40 @@ export const engineeringApplications: EngineeringApplication[] = [
     title: 'Software-Defined Radio (SDR) Platforms',
     domain: 'Digital Communication Systems',
     summary:
-      'Flexible radios where tuning, filtering, Hilbert I/Q splitting, and demodulation run inside software instead of fixed hardware circuits.',
+      'Programmable RF front ends where modulation, filtering, Hilbert splitting, and spectral analysis execute in real-time software.',
     relatedChapterIds: ['dc-ch1', 'dc-ch2', 'dc-ch3', 'dc-ch4'],
-    keyConcepts: ['Analytic I/Q signals', 'Digital down-conversion', 'Real-time FFT'],
+    keyConcepts: ['Analytic I/Q architecture', 'Digital down-conversion', 'Real-time FFT'],
     typicalParameters: [
       { label: 'Tuning Range', value: '70 MHz – 6 GHz' },
       { label: 'ADC Resolution', value: '12 – 16 bits' },
       { label: 'Baseband Bandwidth', value: '20 – 160 MHz' },
     ],
     engineeringChallenge:
-      'Keeping the I and Q channels balanced in gain and phase so mirror-image interference does not leak into the signal.',
+      'Minimizing I/Q amplitude imbalance and local oscillator DC leakage before signals enter digital demodulators.',
     systemRole:
-      'Brings every modulation type from Chapters 1–4 together inside one programmable digital signal processing pipeline.',
+      'Unifies every modulation scheme studied in Chapters 1–4 inside a single programmable complex-baseband pipeline.',
     signalChainSteps: [
       {
         stage: '1. Analytic Baseband',
-        detail: 'Software computes both m(t) and its 90°-shifted Hilbert partner m̂(t).',
+        detail: 'DSP computes m(t) and its 90° Hilbert transform m̂(t) simultaneously.',
       },
       {
-        stage: '2. Single-Sideband Tx',
-        detail: 's(t) = m(t)cos(ωct) − m̂(t)sin(ωct) cancels out both the carrier and the lower sideband.',
+        stage: '2. Phasing SSB-USB Tx',
+        detail: 's(t) = m(t)cos(ωct) − m̂(t)sin(ωct) cancels the lower sideband and carrier completely.',
       },
       {
-        stage: '3. Narrow Channel',
-        detail: 'Uses only half the radio bandwidth of AM or DSB-SC ([fc, fc + fm]).',
+        stage: '3. Spectral Channel',
+        detail: 'Occupies only half the bandwidth of AM/DSB-SC ([fc, fc + fm]).',
       },
       {
         stage: '4. Coherent SDR Rx',
-        detail: 'Software I/Q mixing recovers the audio cleanly with 100% power efficiency.',
+        detail: 'Quadrature down-conversion recovers baseband with 100% power efficiency.',
       },
     ],
     labPreset: {
       title: 'SDR Hilbert-Phasing SSB-USB Transceiver',
       guide:
-        'Check the FFT spectrum to confirm only the Upper Sideband (fc + fm) remains, cutting needed radio bandwidth in half.',
+        'Verify on the FFT spectrum that only the Upper Sideband (fc + fm) appears while both the carrier and Lower Sideband (fc − fm) are suppressed—cutting bandwidth in half.',
       waveform: 'sine',
       frequencyHz: 64,
       modulation: 'ssb-usb',

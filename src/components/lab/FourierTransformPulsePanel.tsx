@@ -1,0 +1,452 @@
+import { useMemo, useState } from 'react';
+import {
+  runFourierTransformPulseLab,
+  type SinglePulseType,
+} from '../../simulation-engine/fourierTransformPulse';
+import { MathFormula } from '../ui/MathFormula';
+import { ParameterSlider } from '../ui/ParameterSlider';
+
+export function FourierTransformPulsePanel() {
+  const [pulseType, setPulseType] = useState<SinglePulseType>('rect');
+  const [amplitude, setAmplitude] = useState<number>(2.0);
+  const [widthMs, setWidthMs] = useState<number>(4.0);
+  const [shiftMs, setShiftMs] = useState<number>(0.0);
+  const [maxFreqHz, setMaxFreqHz] = useState<number>(1000);
+  const [resolutionPoints, setResolutionPoints] = useState<number>(321);
+  const [hoverFreqHz, setHoverFreqHz] = useState<number | null>(null);
+
+  const result = useMemo(
+    () =>
+      runFourierTransformPulseLab({
+        pulseType,
+        amplitude,
+        widthMs,
+        shiftMs,
+        maxFreqHz,
+        resolutionPoints,
+      }),
+    [pulseType, amplitude, widthMs, shiftMs, maxFreqHz, resolutionPoints]
+  );
+
+  const hoveredPoint = useMemo(() => {
+    if (hoverFreqHz === null || result.spectrum.length === 0) return null;
+    return result.spectrum.reduce((best, curr) =>
+      Math.abs(curr.freqHz - hoverFreqHz) < Math.abs(best.freqHz - hoverFreqHz) ? curr : best
+    );
+  }, [hoverFreqHz, result.spectrum]);
+
+  // 1. Time Pulse Geometry
+  const tw = 640;
+  const th = 175;
+  const tpL = 48;
+  const tpR = 16;
+  const tpT = 16;
+  const tpB = 26;
+  const tMin = result.timeSamples[0]?.tMs ?? -20;
+  const tMax = result.timeSamples[result.timeSamples.length - 1]?.tMs ?? 20;
+  const toTX = (tMs: number) => tpL + ((tMs - tMin) / Math.max(1e-6, tMax - tMin)) * (tw - tpL - tpR);
+  const toTY = (v: number) => tpT + (th - tpT - tpB) - (v / (amplitude * 1.2)) * (th - tpT - tpB);
+  const pulsePath = useMemo(
+    () =>
+      result.timeSamples
+        .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toTX(p.tMs).toFixed(1)} ${toTY(p.amplitudeV).toFixed(1)}`)
+        .join(' '),
+    [result.timeSamples, amplitude, tMin, tMax]
+  );
+
+  // Frequency Spectra Geometry
+  const fw = 520;
+  const fh = 185;
+  const fpL = 54;
+  const fpR = 16;
+  const fpT = 16;
+  const fpB = 26;
+  const fpW = fw - fpL - fpR;
+  const fpH = fh - fpT - fpB;
+
+  const peakMag = Math.max(1e-6, result.dcValue * 1.12);
+  const toFX = (f: number) => fpL + ((f + maxFreqHz) / (2 * maxFreqHz)) * fpW;
+  const toSignedY = (val: number) => fpT + fpH / 2 - (val / peakMag) * (fpH / 2);
+  const toMagY = (mag: number) => fpT + fpH - (mag / peakMag) * fpH;
+  const toPhaseY = (deg: number) => fpT + ((180 - deg) / 360) * fpH;
+
+  const rePath = useMemo(
+    () =>
+      result.spectrum
+        .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toFX(p.freqHz).toFixed(1)} ${toSignedY(p.real).toFixed(1)}`)
+        .join(' '),
+    [result.spectrum, maxFreqHz, peakMag]
+  );
+  const imPath = useMemo(
+    () =>
+      result.spectrum
+        .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toFX(p.freqHz).toFixed(1)} ${toSignedY(p.imag).toFixed(1)}`)
+        .join(' '),
+    [result.spectrum, maxFreqHz, peakMag]
+  );
+  const magPath = useMemo(
+    () =>
+      result.spectrum
+        .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toFX(p.freqHz).toFixed(1)} ${toMagY(p.magnitude).toFixed(1)}`)
+        .join(' '),
+    [result.spectrum, maxFreqHz, peakMag]
+  );
+
+  const handleSpecHover = (e: React.MouseEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const xSvg = ((e.clientX - rect.left) / rect.width) * fw;
+    const f = -maxFreqHz + ((xSvg - fpL) / fpW) * (2 * maxFreqHz);
+    setHoverFreqHz(Math.max(-maxFreqHz, Math.min(maxFreqHz, f)));
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Continuous Fourier Transform Pulse Equation */}
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+        <div className="text-xs font-semibold text-cyan-300">
+          Non-Periodic Single Pulse Continuous Fourier Transform (Continuous Spectrum Density)
+        </div>
+        <div className="mt-2 overflow-x-auto rounded bg-[#050811] px-4 py-2.5">
+          <MathFormula
+            latex={
+              pulseType === 'rect'
+                ? String.raw`\begin{gathered} X(f) = \int_{-\infty}^{\infty} x(t)\,e^{-j2\pi f t}\,dt = A\tau\,\operatorname{sinc}(f\tau)\,e^{-j2\pi f t_0} \\[4pt] \text{First Spectral Null: } f_{\text{null}} = \frac{1}{\tau} \end{gathered}`
+                : String.raw`\begin{gathered} X(f) = \int_{-\infty}^{\infty} x(t)\,e^{-j2\pi f t}\,dt = \frac{A\tau}{2}\,\operatorname{sinc}^2\!\left(\frac{f\tau}{2}\right)e^{-j2\pi f t_0} \\[4pt] \text{First Spectral Null: } f_{\text{null}} = \frac{2}{\tau} \end{gathered}`
+            }
+            displayMode
+          />
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div className="grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-3">
+          <label htmlFor="cft-pulse-type" className="block text-xs font-medium text-slate-200">
+            Single Non-Periodic Pulse Shape
+          </label>
+          <select
+            id="cft-pulse-type"
+            value={pulseType}
+            onChange={(e) => setPulseType(e.target.value as SinglePulseType)}
+            className="mt-2 w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-xs text-slate-100"
+          >
+            <option value="rect">Rectangular Pulse Π((t−t₀)/τ)</option>
+            <option value="triangle">Triangular Pulse Λ((t−t₀)/τ)</option>
+          </select>
+          <p className="mt-2 text-[11px] text-slate-400">
+            Non-periodic energy signal: spectrum is continuous across all frequencies (no discrete c_n lines).
+          </p>
+        </div>
+
+        <ParameterSlider
+          label="Pulse Amplitude (A)"
+          value={amplitude}
+          min={0.5}
+          max={5.0}
+          step={0.5}
+          defaultValue={2.0}
+          unit="V"
+          precision={1}
+          onChange={setAmplitude}
+        />
+
+        <ParameterSlider
+          label="Pulse Width (τ)"
+          value={widthMs}
+          min={1.0}
+          max={12.0}
+          step={0.5}
+          defaultValue={4.0}
+          unit="ms"
+          precision={1}
+          hint="Wider pulse τ compresses main lobe (f_null shrinks) — time-bandwidth reciprocity."
+          onChange={setWidthMs}
+        />
+
+        <ParameterSlider
+          label="Time Shift (t₀)"
+          value={shiftMs}
+          min={-6.0}
+          max={6.0}
+          step={0.5}
+          defaultValue={0.0}
+          unit="ms"
+          precision={1}
+          hint="Shifts Re{X(f)}, Im{X(f)}, and Phase ∠X(f) without changing Magnitude |X(f)|."
+          onChange={setShiftMs}
+        />
+
+        <ParameterSlider
+          label="Frequency Span (±f_max)"
+          value={maxFreqHz}
+          min={400}
+          max={2500}
+          step={100}
+          defaultValue={1000}
+          unit="Hz"
+          precision={0}
+          onChange={setMaxFreqHz}
+        />
+
+        <ParameterSlider
+          label="Curve Resolution"
+          value={resolutionPoints}
+          min={121}
+          max={601}
+          step={40}
+          defaultValue={321}
+          unit="pts"
+          precision={0}
+          onChange={setResolutionPoints}
+        />
+      </div>
+
+      {/* 5 Required Visualizations */}
+      {/* 1. Original Single Pulse x(t) */}
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-white">
+            1. Original Non-Periodic Time Pulse x(t)
+          </h3>
+          <span className="font-mono text-xs text-cyan-300 tabular-nums">
+            τ = {widthMs.toFixed(1)} ms · t₀ = {shiftMs.toFixed(1)} ms
+          </span>
+        </div>
+        <svg
+          viewBox={`0 0 ${tw} ${th}`}
+          className="mt-3 h-44 w-full rounded border border-slate-800 bg-[#060913]"
+          role="img"
+          aria-label="Single non-periodic pulse in the time domain"
+        >
+          {[0, 0.5, 1].map((frac) => {
+            const v = frac * amplitude;
+            const y = toTY(v);
+            return (
+              <g key={frac}>
+                <line x1={tpL} y1={y} x2={tw - tpR} y2={y} stroke="rgba(148,163,184,0.12)" />
+                <text x={tpL - 6} y={y + 3} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                  {v.toFixed(1)}V
+                </text>
+              </g>
+            );
+          })}
+          <line x1={toTX(0)} y1={tpT} x2={toTX(0)} y2={th - tpB} stroke="rgba(148,163,184,0.25)" strokeDasharray="3 3" />
+          {[tMin, tMin / 2, 0, tMax / 2, tMax].map((t, idx) => (
+            <text
+              key={`${t}-${idx}`}
+              x={toTX(t)}
+              y={th - 8}
+              textAnchor={idx === 0 ? 'start' : idx === 4 ? 'end' : 'middle'}
+              fill="#94a3b8"
+              fontSize="10"
+              fontFamily="IBM Plex Mono, monospace"
+            >
+              {t.toFixed(1)} ms
+            </text>
+          ))}
+          <path d={pulsePath} fill="none" stroke="#34d399" strokeWidth="2.2" />
+        </svg>
+      </div>
+
+      {/* 2 & 3. Real Part Re{X(f)} and Imaginary Part Im{X(f)} */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+          <h3 className="text-sm font-semibold text-white">2. Real Part Re{'{X(f)}'}</h3>
+          <p className="text-[11px] text-slate-400">
+            Even function of frequency; equals X(f) directly when time shift t₀ = 0.
+          </p>
+          <svg
+            viewBox={`0 0 ${fw} ${fh}`}
+            onMouseMove={handleSpecHover}
+            onMouseLeave={() => setHoverFreqHz(null)}
+            className="mt-2.5 h-44 w-full cursor-crosshair rounded border border-slate-800 bg-[#060913]"
+            role="img"
+            aria-label="Real part of Continuous Fourier Transform"
+          >
+            <line x1={fpL} y1={toSignedY(0)} x2={fw - fpR} y2={toSignedY(0)} stroke="rgba(148,163,184,0.25)" />
+            <line x1={toFX(0)} y1={fpT} x2={toFX(0)} y2={fh - fpB} stroke="rgba(148,163,184,0.2)" strokeDasharray="3 3" />
+            <text x={fpL - 6} y={fpT + 10} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              +{(peakMag * 1000).toFixed(1)}m
+            </text>
+            <text x={fpL - 6} y={toSignedY(0) + 3} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              0
+            </text>
+            <text x={fpL - 6} y={fh - fpB} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              -{(peakMag * 1000).toFixed(1)}m
+            </text>
+            {[-maxFreqHz, 0, maxFreqHz].map((f, idx) => (
+              <text key={f} x={toFX(f)} y={fh - 8} textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'} fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                {f} Hz
+              </text>
+            ))}
+            <path d={rePath} fill="none" stroke="#22d3ee" strokeWidth="2" />
+            {hoveredPoint && (
+              <line x1={toFX(hoveredPoint.freqHz)} y1={fpT} x2={toFX(hoveredPoint.freqHz)} y2={fh - fpB} stroke="rgba(251,191,36,0.6)" />
+            )}
+          </svg>
+        </div>
+
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+          <h3 className="text-sm font-semibold text-white">3. Imaginary Part Im{'{X(f)}'}</h3>
+          <p className="text-[11px] text-slate-400">
+            Zero when pulse is centered (t₀ = 0); oscillates with sin(2πft₀) as pulse shifts in time.
+          </p>
+          <svg
+            viewBox={`0 0 ${fw} ${fh}`}
+            onMouseMove={handleSpecHover}
+            onMouseLeave={() => setHoverFreqHz(null)}
+            className="mt-2.5 h-44 w-full cursor-crosshair rounded border border-slate-800 bg-[#060913]"
+            role="img"
+            aria-label="Imaginary part of Continuous Fourier Transform"
+          >
+            <line x1={fpL} y1={toSignedY(0)} x2={fw - fpR} y2={toSignedY(0)} stroke="rgba(148,163,184,0.25)" />
+            <line x1={toFX(0)} y1={fpT} x2={toFX(0)} y2={fh - fpB} stroke="rgba(148,163,184,0.2)" strokeDasharray="3 3" />
+            <text x={fpL - 6} y={fpT + 10} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              +{(peakMag * 1000).toFixed(1)}m
+            </text>
+            <text x={fpL - 6} y={toSignedY(0) + 3} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              0
+            </text>
+            <text x={fpL - 6} y={fh - fpB} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              -{(peakMag * 1000).toFixed(1)}m
+            </text>
+            {[-maxFreqHz, 0, maxFreqHz].map((f, idx) => (
+              <text key={f} x={toFX(f)} y={fh - 8} textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'} fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                {f} Hz
+              </text>
+            ))}
+            <path d={imPath} fill="none" stroke="#f472b6" strokeWidth="2" />
+            {hoveredPoint && (
+              <line x1={toFX(hoveredPoint.freqHz)} y1={fpT} x2={toFX(hoveredPoint.freqHz)} y2={fh - fpB} stroke="rgba(251,191,36,0.6)" />
+            )}
+          </svg>
+        </div>
+
+        {/* 4. Magnitude |X(f)| */}
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-white">4. Magnitude Spectrum |X(f)|</h3>
+            <span className="font-mono text-[11px] text-emerald-300 tabular-nums">
+              1st Null ±{result.firstNullHz.toFixed(0)} Hz
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-400">
+            Time-shift invariant! Notice |X(f)| stays unchanged when t₀ changes, but widens when τ narrows.
+          </p>
+          <svg
+            viewBox={`0 0 ${fw} ${fh}`}
+            onMouseMove={handleSpecHover}
+            onMouseLeave={() => setHoverFreqHz(null)}
+            className="mt-2.5 h-44 w-full cursor-crosshair rounded border border-slate-800 bg-[#060913]"
+            role="img"
+            aria-label="Continuous Fourier Transform magnitude spectrum"
+          >
+            <line x1={fpL} y1={toMagY(0)} x2={fw - fpR} y2={toMagY(0)} stroke="rgba(148,163,184,0.25)" />
+            <line x1={toFX(0)} y1={fpT} x2={toFX(0)} y2={fh - fpB} stroke="rgba(148,163,184,0.2)" strokeDasharray="3 3" />
+            {result.firstNullHz <= maxFreqHz && (
+              <>
+                <line x1={toFX(result.firstNullHz)} y1={fpT} x2={toFX(result.firstNullHz)} y2={fh - fpB} stroke="rgba(52,211,153,0.4)" strokeDasharray="3 3" />
+                <line x1={toFX(-result.firstNullHz)} y1={fpT} x2={toFX(-result.firstNullHz)} y2={fh - fpB} stroke="rgba(52,211,153,0.4)" strokeDasharray="3 3" />
+              </>
+            )}
+            <text x={fpL - 6} y={fpT + 10} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              {(peakMag * 1000).toFixed(1)}m
+            </text>
+            <text x={fpL - 6} y={toMagY(0)} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              0
+            </text>
+            {[-maxFreqHz, 0, maxFreqHz].map((f, idx) => (
+              <text key={f} x={toFX(f)} y={fh - 8} textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'} fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                {f} Hz
+              </text>
+            ))}
+            <path d={magPath} fill="none" stroke="#34d399" strokeWidth="2.1" />
+            {hoveredPoint && (
+              <line x1={toFX(hoveredPoint.freqHz)} y1={fpT} x2={toFX(hoveredPoint.freqHz)} y2={fh - fpB} stroke="rgba(251,191,36,0.6)" />
+            )}
+          </svg>
+        </div>
+
+        {/* 5. Phase ∠X(f) */}
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-white">5. Phase Spectrum ∠X(f)</h3>
+            <span className="font-mono text-[11px] text-amber-300">Null-masked</span>
+          </div>
+          <p className="text-[11px] text-slate-400">
+            Jumps by 180° at sinc zero-crossings; tilts linearly with −2πft₀ when pulse is shifted.
+          </p>
+          <svg
+            viewBox={`0 0 ${fw} ${fh}`}
+            onMouseMove={handleSpecHover}
+            onMouseLeave={() => setHoverFreqHz(null)}
+            className="mt-2.5 h-44 w-full cursor-crosshair rounded border border-slate-800 bg-[#060913]"
+            role="img"
+            aria-label="Continuous Fourier Transform phase spectrum"
+          >
+            {[-180, 0, 180].map((deg) => (
+              <g key={deg}>
+                <line x1={fpL} y1={toPhaseY(deg)} x2={fw - fpR} y2={toPhaseY(deg)} stroke={deg === 0 ? 'rgba(148,163,184,0.25)' : 'rgba(148,163,184,0.1)'} />
+                <text x={fpL - 6} y={toPhaseY(deg) + 3} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                  {deg}°
+                </text>
+              </g>
+            ))}
+            <line x1={toFX(0)} y1={fpT} x2={toFX(0)} y2={fh - fpB} stroke="rgba(148,163,184,0.2)" strokeDasharray="3 3" />
+            {[-maxFreqHz, 0, maxFreqHz].map((f, idx) => (
+              <text key={f} x={toFX(f)} y={fh - 8} textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'} fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                {f} Hz
+              </text>
+            ))}
+            {result.spectrum.map((pt) =>
+              pt.phaseDeg !== null ? (
+                <circle
+                  key={pt.freqHz}
+                  cx={toFX(pt.freqHz)}
+                  cy={toPhaseY(pt.phaseDeg)}
+                  r="1.8"
+                  fill="#a78bfa"
+                />
+              ) : null
+            )}
+            {hoveredPoint && (
+              <line x1={toFX(hoveredPoint.freqHz)} y1={fpT} x2={toFX(hoveredPoint.freqHz)} y2={fh - fpB} stroke="rgba(251,191,36,0.6)" />
+            )}
+          </svg>
+        </div>
+      </div>
+
+      {/* Live Readouts & Width-Bandwidth Reciprocity */}
+      <div className="grid gap-3 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-4">
+        <div>
+          <div className="text-[11px] text-slate-400">DC Spectral Peak X(0)</div>
+          <div className="font-mono text-sm font-semibold text-white tabular-nums">
+            {(result.dcValue * 1000).toFixed(2)} mV·s
+          </div>
+        </div>
+        <div>
+          <div className="text-[11px] text-slate-400">First Null Bandwidth</div>
+          <div className="font-mono text-sm font-semibold text-cyan-300 tabular-nums">
+            ±{result.firstNullHz.toFixed(1)} Hz
+          </div>
+        </div>
+        <div>
+          <div className="text-[11px] text-slate-400">Pulse Energy (Parseval)</div>
+          <div className="font-mono text-sm font-semibold text-emerald-400 tabular-nums">
+            {(result.totalEnergyJ * 1000).toFixed(2)} mJ
+          </div>
+        </div>
+        <div>
+          <div className="text-[11px] text-slate-400">Hovered Spectrum Sample</div>
+          <div className="font-mono text-xs font-semibold text-amber-300 tabular-nums">
+            {hoveredPoint
+              ? `${hoveredPoint.freqHz.toFixed(0)} Hz · |X|=${(hoveredPoint.magnitude * 1000).toFixed(2)}m · ∠=${
+                  hoveredPoint.phaseDeg !== null ? `${hoveredPoint.phaseDeg.toFixed(0)}°` : 'Null'
+                }`
+              : 'Hover any spectrum plot'}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import type { SimulationConfig, TxRxConfig } from '../types/simulation';
-import { applyIdealLowPassFilter } from './fourier';
+import { applyIdealLowPassFilter, fftInPlace } from './fourier';
 import { computeAnalyticAndComplexEnvelope } from './hilbert';
 
 /**
@@ -58,6 +58,14 @@ export function computeBandwidthBounds(
         startHz: Math.max(0, fc - messageFreqHz),
         endHz: fc,
       };
+    case 'vsb': {
+      const fv = 0.25 * messageFreqHz;
+      return {
+        bandwidthHz: messageFreqHz + fv,
+        startHz: Math.max(0, fc - fv),
+        endHz: fc + messageFreqHz,
+      };
+    }
     case 'fm': {
       const bw = 2 * (txRx.fmBeta + 1) * messageFreqHz;
       return {
@@ -85,8 +93,52 @@ export function computeCarsonBandwidth(
 }
 
 /**
+ * Applies a complementary vestigial sideband shaping filter H_vsb(f) around +/- fc
+ * satisfying H(fc + f) + H(fc - f) = 1 over the vestigial band |f| <= fv
+ * while passing the full upper sideband and attenuating the lower sideband beyond fv.
+ * Note: VSB passband scaling multiplies by 2 so coherent demodulation recovers 100% amplitude.
+ */
+function applyVsbVestigialFilter(
+  dsbSignal: readonly number[],
+  sampleRateHz: number,
+  carrierFreqHz: number,
+  vestigialHz: number
+): number[] {
+  const n = dsbSignal.length;
+  const re = new Float64Array(n);
+  const im = new Float64Array(n);
+  for (let i = 0; i < n; i++) re[i] = dsbSignal[i];
+
+  fftInPlace(re, im, false);
+  const df = sampleRateHz / n;
+  const fv = Math.max(1, vestigialHz);
+
+  for (let k = 0; k < n; k++) {
+    const absFreq = k <= n / 2 ? k * df : (n - k) * df;
+    const offset = absFreq - carrierFreqHz;
+
+    let h = 0;
+    if (offset >= fv) {
+      h = 1.0;
+    } else if (offset <= -fv) {
+      h = 0.0;
+    } else {
+      // Raised-cosine / linear odd-symmetric vestigial transition around fc
+      h = 0.5 * (1 + Math.sin((Math.PI * offset) / (2 * fv)));
+    }
+    // Scale by 2 in passband so coherent 2*cos(wc*t) LPF demodulation yields exact unit message gain
+    const gain = 2 * h;
+    re[k] *= gain;
+    im[k] *= gain;
+  }
+
+  fftInPlace(re, im, true);
+  return Array.from(re);
+}
+
+/**
  * Exact modulator taking messageFreqHz so FM modulation index beta = delta_f / f_m is calibrated,
- * and SSB-USB / SSB-LSB use the Hilbert transform of the baseband message.
+ * SSB-USB / SSB-LSB use the Hilbert transform, and VSB uses a complementary vestigial filter.
  */
 export function modulateSignalCalibrated(
   message: readonly number[],
@@ -128,6 +180,7 @@ export function modulateSignalCalibrated(
           Math.cos(wcT);
         break;
       case 'dsb-sc':
+      case 'vsb':
         out[i] = txRx.carrierAmplitude * mNorm * Math.cos(wcT);
         break;
       case 'ssb-usb': {
@@ -160,6 +213,11 @@ export function modulateSignalCalibrated(
           Math.cos(wcT + txRx.pmDeviationRad * mNorm);
         break;
     }
+  }
+
+  if (txRx.modulation === 'vsb') {
+    const vestigialHz = Math.max(8, 0.25 * source.frequencyHz);
+    return applyVsbVestigialFilter(out, sampleRateHz, txRx.carrierFrequencyHz, vestigialHz);
   }
 
   return out;

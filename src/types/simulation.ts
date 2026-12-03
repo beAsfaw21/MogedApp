@@ -6,6 +6,7 @@ export type ModulationScheme =
   | 'dsb-sc'
   | 'ssb-usb'
   | 'ssb-lsb'
+  | 'vsb'
   | 'fm'
   | 'pm';
 
@@ -67,6 +68,8 @@ export interface TimeSample {
   demodulated: number; // m_hat(t)
   envelope: number; // |z(t)| analytic envelope
   hilbert: number; // Hilbert transform m_hat_hilbert(t)
+  instPhaseRad?: number; // Instantaneous phase deviation or unwrapped phase (rad)
+  instFreqHz?: number; // Instantaneous frequency f_i(t) (Hz)
 }
 
 export interface SpectrumBin {
@@ -75,6 +78,7 @@ export interface SpectrumBin {
   txMagDb: number;
   rxMagDb: number;
   txMagLinear: number;
+  txPhaseDeg?: number | null;
 }
 
 export interface IQSample {
@@ -103,6 +107,9 @@ export interface SignalMeasurements {
   isOverModulated: boolean;
   nyquistWarning: boolean;
   dominantTxFreqHz: number;
+  effectiveSampleRateHz?: number;
+  nyquistLimitHz?: number;
+  freqResolutionHz?: number;
 }
 
 export interface SimulationResult {

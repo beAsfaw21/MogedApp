@@ -4,7 +4,7 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
   {
     id: 'cmp-ch3-fm-vs-pm',
     chapterId: 'dc-ch3',
-    topicIds: ['ch3-topic-1'],
+    topicIds: ['ch3-topic-1', 'ch3-topic-fm', 'ch3-topic-pm'],
     title: 'FM vs. PM (Frequency Modulation vs. Phase Modulation)',
     subtitle:
       'Comparing frequency swing as pitch fm changes, noise resistance, and digital phase compatibility',

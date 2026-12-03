@@ -5,7 +5,6 @@ import type {
   SatelliteExperimentParams,
   SatelliteModulation,
 } from '../../../types/experiments';
-import { ParameterSlider } from '../../ui/ParameterSlider';
 import { IqScatterSvgPlot, MultiTraceSvgPlot } from '../ExperimentCharts';
 
 interface SatelliteExperimentPanelProps {
@@ -22,22 +21,22 @@ const MODULATION_OPTIONS: Array<{
   {
     id: 'fm',
     label: 'Wideband FM',
-    rationale: 'Keeps wave height steady so spacecraft power amplifiers run efficiently, while trading wider spectrum for strong noise resistance.',
+    rationale: 'Constant envelope for saturated TWTAs + wideband SNR processing gain.',
   },
   {
     id: 'pm',
-    label: 'Phase Mod (PM)',
-    rationale: 'Common deep-space telemetry format that carries data directly in carrier phase angles.',
+    label: 'Phase Modulation (PM)',
+    rationale: 'Standard deep-space residual-carrier / phase telemetry modulation.',
   },
   {
     id: 'bpsk',
     label: 'BPSK (Digital)',
-    rationale: 'Binary Phase Shift Keying sends 1 bit per symbol and survives very weak space signals.',
+    rationale: 'Maximum digital noise immunity at very low link Eb/N0.',
   },
   {
     id: 'qpsk',
     label: 'QPSK (Digital)',
-    rationale: 'Quadrature Phase Shift Keying sends 2 bits per symbol, doubling speed while keeping constant wave height.',
+    rationale: 'Doubles spectral efficiency vs. BPSK while maintaining constant envelope.',
   },
 ];
 
@@ -62,14 +61,14 @@ export function SatelliteExperimentPanel({
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Left Controls */}
       <aside className="min-w-0 lg:col-span-4 space-y-4">
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4">
-          <h2 className="moged-card-title text-cyan-300">
-            Satellite Link Settings
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4 text-xs">
+          <h2 className="font-display text-sm font-semibold text-cyan-300">
+            Satellite Link Configuration
           </h2>
 
           {/* Band Selector */}
-          <div className="space-y-2">
-            <div className="moged-control font-medium text-slate-200">Radio Frequency Band</div>
+          <div className="space-y-1.5">
+            <div className="font-medium text-slate-300">Frequency Band</div>
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
@@ -81,7 +80,7 @@ export function SatelliteExperimentPanel({
                   key={b.id}
                   type="button"
                   onClick={() => handleBandSwitch(b.id)}
-                  className={`min-h-[42px] rounded-lg border px-3 py-2 text-[15px] font-medium cursor-pointer ${
+                  className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer ${
                     params.band === b.id
                       ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-300'
                       : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
@@ -94,15 +93,15 @@ export function SatelliteExperimentPanel({
           </div>
 
           {/* Modulation Selector */}
-          <div className="space-y-2">
-            <div className="moged-control font-medium text-slate-200">Modulation Type</div>
+          <div className="space-y-1.5">
+            <div className="font-medium text-slate-300">Modulation Mode</div>
             <div className="grid grid-cols-2 gap-2">
               {MODULATION_OPTIONS.map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => onChange({ ...params, modulation: m.id })}
-                  className={`min-h-[42px] rounded-lg border px-3 py-2 text-left text-[15px] font-medium cursor-pointer ${
+                  className={`rounded-lg border px-3 py-2 text-left text-xs font-medium cursor-pointer ${
                     params.modulation === m.id
                       ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-300'
                       : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
@@ -113,111 +112,91 @@ export function SatelliteExperimentPanel({
               ))}
             </div>
             {selectedModInfo && (
-              <p className="rounded-lg border border-slate-800 bg-[#070b16] p-3 moged-support text-slate-300">
+              <p className="rounded-md border border-slate-800 bg-[#070b16] p-2.5 text-[11px] text-slate-400">
                 {selectedModInfo.rationale}
               </p>
             )}
           </div>
 
-          <ParameterSlider
-            label="Distance to Satellite (Slant Range)"
+          {/* Slant Range */}
+          <SliderRow
+            id="sat-range"
+            label="Slant Range (Orbit Distance)"
             value={params.slantRangeKm}
-            displayValue={`${params.slantRangeKm.toLocaleString()} km`}
             min={500}
             max={36000}
             step={250}
             unit="km"
-            defaultValue={1200}
-            description="Straight-line distance from the spacecraft to the ground dish."
-            higherEffect="Increases free-space path loss and shrinks received power and link margin."
-            lowerEffect="Brings the satellite closer (Low Earth Orbit), raising received SNR."
             onChange={(v) => onChange({ ...params, slantRangeKm: v })}
           />
 
-          <ParameterSlider
-            label="Satellite Transmit Power"
+          {/* Tx Power */}
+          <SliderRow
+            id="sat-txpower"
+            label="Spacecraft Tx Power"
             value={params.txPowerDbw}
-            displayValue={`${params.txPowerDbw} dBW`}
             min={0}
             max={32}
             step={1}
             unit="dBW"
-            defaultValue={12}
-            description="RF output power sent by the spacecraft amplifier."
-            higherEffect="Raises EIRP and gives the ground link a stronger safety margin."
-            lowerEffect="Reduces received power; weak links may fall below noise threshold."
             onChange={(v) => onChange({ ...params, txPowerDbw: v })}
           />
 
-          <ParameterSlider
-            label="Ground Dish Antenna Gain"
+          {/* Rx Dish Gain */}
+          <SliderRow
+            id="sat-rxgain"
+            label="Ground Dish Gain (Rx)"
             value={params.rxAntennaGainDbi}
-            displayValue={`${params.rxAntennaGainDbi} dBi`}
             min={16}
             max={58}
             step={1}
             unit="dBi"
-            defaultValue={34}
-            description="Focus power of the ground-station parabolic dish."
-            higherEffect="Collects more weak space signal energy and raises link margin."
-            lowerEffect="Models a smaller dish with lower signal gain."
             onChange={(v) => onChange({ ...params, rxAntennaGainDbi: v })}
           />
 
           {(params.modulation === 'fm' || params.modulation === 'pm') && (
-            <ParameterSlider
+            <SliderRow
+              id="sat-beta"
               label="Angle Modulation Index (β)"
               value={params.fmBeta}
-              displayValue={params.fmBeta.toFixed(1)}
               min={0.6}
               max={5.0}
               step={0.2}
-              unit="rad"
-              defaultValue={2.8}
-              description="Controls how far frequency or phase shifts with the message."
-              higherEffect="Boosts recovered signal quality above threshold, while widening RF bandwidth."
-              lowerEffect="Keeps channel bandwidth tighter."
+              unit=""
               onChange={(v) => onChange({ ...params, fmBeta: v })}
             />
           )}
 
           {isAdvancedMode && (
-            <div className="space-y-4 border-t border-slate-800 pt-4">
-              <ParameterSlider
+            <div className="space-y-4 border-t border-slate-800 pt-3">
+              <SliderRow
+                id="sat-fc"
                 label="Exact Carrier Frequency"
                 value={params.carrierFreqGHz}
-                displayValue={`${params.carrierFreqGHz.toFixed(2)} GHz`}
                 min={params.band === 's-band' ? 2.0 : 26.0}
                 max={params.band === 's-band' ? 2.5 : 32.0}
                 step={0.05}
                 unit="GHz"
-                description="Fine carrier tuning within the active satellite band."
                 onChange={(v) => onChange({ ...params, carrierFreqGHz: v })}
               />
-              <ParameterSlider
-                label="Receiver Noise Temperature (Tsys)"
+              <SliderRow
+                id="sat-tnoise"
+                label="Cryogenic Rx Noise Temp (Tsys)"
                 value={params.noiseTempK}
-                displayValue={`${params.noiseTempK} K`}
                 min={20}
                 max={290}
                 step={5}
                 unit="K"
-                defaultValue={110}
-                description="Effective thermal noise level of the cooled ground receiver (N0 = kB·Tsys)."
-                higherEffect="Adds more thermal noise floor, reducing pre-detection SNR."
-                lowerEffect="Simulates cryogenic cooling, cutting receiver noise power."
                 onChange={(v) => onChange({ ...params, noiseTempK: v })}
               />
-              <ParameterSlider
-                label="IF Channel Bandwidth"
+              <SliderRow
+                id="sat-bw"
+                label="Channel Bandwidth"
                 value={params.channelBandwidthKhz}
-                displayValue={`${params.channelBandwidthKhz} kHz`}
                 min={20}
                 max={500}
                 step={10}
                 unit="kHz"
-                defaultValue={180}
-                description="Width of the receiver filter admitted before demodulation."
                 onChange={(v) => onChange({ ...params, channelBandwidthKhz: v })}
               />
             </div>
@@ -227,23 +206,24 @@ export function SatelliteExperimentPanel({
 
       {/* Right Displays & Link Budget Telemetry */}
       <div className="min-w-0 lg:col-span-8 space-y-5">
+        {/* Link Budget Summary Grid */}
         <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="moged-card-title text-white">
-              Space-to-Ground Link Budget &amp; Signal Quality
+            <h2 className="font-display text-base font-semibold text-white">
+              Spacecraft-to-Ground Link Budget &amp; Quality
             </h2>
-            <span className="font-mono moged-support text-cyan-300">
+            <span className="font-mono text-xs text-cyan-400">
               {params.band.toUpperCase()} · {params.carrierFreqGHz.toFixed(2)} GHz · {params.modulation.toUpperCase()}
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <MetricCard label="Free-Space Path Loss" value={`${sim.fsplDb.toFixed(1)} dB`} accent="text-amber-300" />
-            <MetricCard label="Transmit EIRP" value={`${sim.eirpDbw.toFixed(1)} dBW`} />
-            <MetricCard label="Received Power" value={`${sim.receivedPowerDbw.toFixed(1)} dBW`} />
-            <MetricCard label="RF Channel SNR (Pre-Det)" value={`${sim.preDetectionSnrDb.toFixed(1)} dB`} accent="text-cyan-300" />
+            <MetricCard label="EIRP" value={`${sim.eirpDbw.toFixed(1)} dBW`} />
+            <MetricCard label="Rx Power" value={`${sim.receivedPowerDbw.toFixed(1)} dBW`} />
+            <MetricCard label="Pre-Det SNR" value={`${sim.preDetectionSnrDb.toFixed(1)} dB`} accent="text-cyan-300" />
             <MetricCard
-              label={sim.digitalBer !== null ? 'Bit Error Rate (BER)' : 'Recovered SNR (Post-Det)'}
+              label={sim.digitalBer !== null ? 'Uncoded BER' : 'Post-Det SNR'}
               value={
                 sim.digitalBer !== null
                   ? sim.digitalBer.toExponential(2)
@@ -252,38 +232,36 @@ export function SatelliteExperimentPanel({
               accent="text-emerald-300"
             />
             <MetricCard
-              label="Safety Margin"
+              label="Link Margin"
               value={`${sim.linkMarginDb >= 0 ? '+' : ''}${sim.linkMarginDb.toFixed(1)} dB`}
               accent={sim.linkMarginDb >= 0 ? 'text-emerald-400' : 'text-rose-400'}
             />
           </div>
         </section>
 
+        {/* Waveforms */}
         <MultiTraceSvgPlot
-          title="Transmitted, Noisy Received & Recovered Telemetry Signals"
-          subtitle="Live baseband and passband waves driven by the link budget SNR above"
+          title="Transmitted vs. Noisy Received & Recovered Telemetry Signal"
+          subtitle="Scaled DSP passband waveform driven directly by the computed Pre-Detection SNR"
           series={[
-            { label: 'Noisy Received r(t)', color: '#94a3b8', values: sim.waveformPreview.map((p) => p.rx) },
-            { label: 'Transmitted s(t)', color: '#22d3ee', values: sim.waveformPreview.map((p) => p.tx) },
+            { label: 'Rx r(t) + Thermal Noise', color: '#94a3b8', values: sim.waveformPreview.map((p) => p.rx) },
+            { label: 'Tx s(t)', color: '#22d3ee', values: sim.waveformPreview.map((p) => p.tx) },
             { label: 'Recovered Output', color: '#34d399', values: sim.waveformPreview.map((p) => p.recovered) },
           ]}
-          yUnit="V"
           xLeftLabel="0 ms"
           xRightLabel="31 ms"
           ariaLabel="Satellite telemetry waveforms"
-          observationNote="Push Slant Range toward geostationary orbit (36,000 km) to see Link Margin drop and noise cover r(t)."
         />
 
         <div className="grid gap-5 md:grid-cols-12">
           <div className="min-w-0 md:col-span-7">
             <MultiTraceSvgPlot
-              title="Radio Carrier & Sideband Spectrum (dB)"
-              subtitle={`Channel Width ~ ${sim.occupiedBandwidthKhz.toFixed(0)} kHz · Carrier-to-Noise Density C/N0 = ${sim.cn0DbHz.toFixed(1)} dB-Hz`}
+              title="RF Carrier & Sideband Spectrum (dB)"
+              subtitle={`Occupied Channel BW ~ ${sim.occupiedBandwidthKhz.toFixed(0)} kHz · C/N0 = ${sim.cn0DbHz.toFixed(1)} dB-Hz`}
               series={[
-                { label: 'Transmitted Spectrum', color: '#22d3ee', values: sim.spectrumPreview.map((b) => b.txDb) },
-                { label: 'Received + Thermal Noise', color: '#fbbf24', values: sim.spectrumPreview.map((b) => b.rxDb) },
+                { label: 'Tx Spectrum', color: '#22d3ee', values: sim.spectrumPreview.map((b) => b.txDb) },
+                { label: 'Rx + Noise', color: '#fbbf24', values: sim.spectrumPreview.map((b) => b.rxDb) },
               ]}
-              yUnit="dB"
               minY={-65}
               maxY={5}
               xLeftLabel="0 Hz"
@@ -295,11 +273,11 @@ export function SatelliteExperimentPanel({
 
           <div className="min-w-0 md:col-span-5">
             <IqScatterSvgPlot
-              title="Baseband I/Q Signal Map"
+              title="Complex Baseband I/Q"
               subtitle={
                 params.modulation === 'fm' || params.modulation === 'pm'
-                  ? 'Steady circle keeps satellite amplifiers efficient'
-                  : 'Digital phase constellation points'
+                  ? 'Constant-envelope circle protects saturated TWTA'
+                  : 'Coherent antipodal/quadrature constellation points'
               }
               points={sim.iqConstellation}
               ariaLabel="Satellite I/Q plot"
@@ -307,6 +285,49 @@ export function SatelliteExperimentPanel({
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function SliderRow({
+  id,
+  label,
+  value,
+  min,
+  max,
+  step,
+  unit,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between">
+        <label htmlFor={id} className="text-slate-300">
+          {label}
+        </label>
+        <span className="font-mono font-semibold text-cyan-300 tabular-nums">
+          {Number.isInteger(step) ? value : value.toFixed(2)} {unit}
+        </span>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full accent-cyan-400 cursor-pointer"
+      />
     </div>
   );
 }
@@ -321,9 +342,9 @@ function MetricCard({
   accent?: string;
 }) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
-      <div className="moged-support text-slate-400">{label}</div>
-      <div className={`mt-1 font-mono text-lg font-bold tabular-nums whitespace-nowrap ${accent}`}>{value}</div>
+    <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
+      <div className="text-[11px] text-slate-400">{label}</div>
+      <div className={`mt-1 font-mono text-base font-bold tabular-nums whitespace-nowrap ${accent}`}>{value}</div>
     </div>
   );
 }
