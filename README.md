@@ -53,7 +53,7 @@ Rather than simply presenting equations and theoretical explanations, MogedLab a
 
 **Development Philosophy:** Modular, expandable, simulation-driven, and AI-ready.
 
-The word ሞገድ (Moged) means _wave_, reflecting the project's initial focus on signals and communication systems.
+The word ሞገድ (Moged) means *wave*, reflecting the project's initial focus on signals and communication systems.
 
 MogedLab is designed to bridge the gap between theoretical engineering education and practical engineering understanding.
 
