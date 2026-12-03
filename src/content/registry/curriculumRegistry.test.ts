@@ -121,7 +121,13 @@ test('all published chapters 1-4 include complete topics matching topicTitles', 
       assert.ok(topic.equations.length >= 1, `${topic.id} missing equations`);
       assert.ok(topic.derivations.length >= 1, `${topic.id} missing derivations`);
       assert.ok(topic.workedExamples.length >= 1, `${topic.id} missing workedExamples`);
-      if (topic.id === 'ch1-topic-2' || topic.id === 'ch1-topic-3') {
+      if (
+        topic.id === 'ch1-topic-2' ||
+        topic.id === 'ch1-topic-3' ||
+        topic.id === 'ch3-topic-2' ||
+        topic.id === 'ch4-topic-1' ||
+        topic.id === 'ch4-topic-4'
+      ) {
         assert.equal(topic.misconceptions.length, 0, `${topic.id} misconceptions should be removed`);
         assert.equal(topic.exercises.length, 0, `${topic.id} exercises should be removed`);
         assert.equal(topic.knowledgeCheck.length, 0, `${topic.id} knowledgeCheck should be removed`);
@@ -144,9 +150,12 @@ test('all Engineering Trade-off Lab comparisons link to valid chapters/topics an
   const tradeoffs = getAllTradeoffs();
   assert.equal(tradeoffs.length, 12);
 
-  // Verify Chapter 1 Part 2 and Part 3 have zero linked comparison sections and zero FM/PM presets
+  // Verify Chapter 1 Part 2/3, Chapter 3 Part 2, and Chapter 4 Part 1/4 have zero linked comparison sections and zero FM/PM presets in Ch 1
   assert.equal(getTradeoffsByTopicId('ch1-topic-2').length, 0);
   assert.equal(getTradeoffsByTopicId('ch1-topic-3').length, 0);
+  assert.equal(getTradeoffsByTopicId('ch3-topic-2').length, 0);
+  assert.equal(getTradeoffsByTopicId('ch4-topic-1').length, 0);
+  assert.equal(getTradeoffsByTopicId('ch4-topic-4').length, 0);
 
   const ch1 = getChapterById('dc-ch1');
   assert.ok(ch1);

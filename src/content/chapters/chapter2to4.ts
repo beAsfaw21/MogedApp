@@ -1164,44 +1164,11 @@ export const chapter3Angle: ChapterModule = {
           finalAnswer: 'β = 5.0, Carson Bandwidth BT = 180 kHz.',
         },
       ],
-      misconceptions: [
-        {
-          id: 'misc-ch3-1',
-          myth: 'FM always occupies strictly twice the peak frequency deviation (2 Δf).',
-          reality: 'Even when Δf is small (narrowband FM), sidebands still span at least 2 fm; Carson’s rule includes both 2(Δf + fm).',
-          engineeringConsequence: 'Underestimating bandwidth by omitting +2fm causes severe adjacent-channel interference and sideband clipping.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch3-1',
-          prompt: 'If message amplitude is doubled while message frequency fm stays constant, how do β and Carson bandwidth change in FM vs. PM?',
-          hint: 'In FM, Δf ∝ Am; in PM, Δθ ∝ Am and Δf = kp Am fm.',
-          solutionSummary: 'Both FM and PM double β / Δθ when Am doubles, increasing BT.',
-          difficulty: 'intermediate',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch3-1',
-          chapterId: 'dc-ch3',
-          topicId: 'ch3-topic-2',
-          type: 'numerical',
-          prompt: 'An FM signal has Δf = 40 kHz and modulating tone fm = 10 kHz. What is its Carson bandwidth BT?',
-          options: ['50 kHz', '80 kHz', '100 kHz', '120 kHz'],
-          correctIndex: 2,
-          explanation: 'BT = 2(Δf + fm) = 2(40 + 10) = 100 kHz.',
-          difficulty: 'foundational',
-        },
-      ],
-      summary: [
-        'Bessel functions Jn(β) govern FM sideband weights.',
-        'At β ≈ 2.405, the carrier line vanishes (J0 = 0).',
-        'Carson’s rule estimates occupied bandwidth BT = 2(β + 1)fm.',
-      ],
-      references: [
-        { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
-      ],
+      misconceptions: [],
+      exercises: [],
+      knowledgeCheck: [],
+      summary: [],
+      references: [],
     },
     {
       id: 'ch3-topic-3',
@@ -1688,44 +1655,11 @@ export const chapter4Noise: ChapterModule = {
           finalAnswer: 'N = 4.0 × 10⁻¹⁴ W (-104 dBm).',
         },
       ],
-      misconceptions: [
-        {
-          id: 'misc-ch4-1a',
-          myth: 'White Gaussian noise depends on the signal amplitude or carrier frequency.',
-          reality: 'AWGN is independent of the transmitted waveform and maintains uniform density across frequency; only signal-to-noise ratio depends on transmit power.',
-          engineeringConsequence: 'Improving SNR requires either increasing received power, narrowing bandwidth, or lowering receiver noise figure.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch4-1a',
-          prompt: 'How many decibels does receiver noise power change if bandwidth increases from 25 kHz to 200 kHz?',
-          hint: 'Compute 10 log10(B2 / B1).',
-          solutionSummary: '8× wider bandwidth raises admitted noise power by 10 log10(8) = +9.03 dB.',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch4-1a',
-          chapterId: 'dc-ch4',
-          topicId: 'ch4-topic-1',
-          type: 'numerical',
-          prompt: 'At room temperature (N0 = -174 dBm/Hz), what is the thermal noise floor of an ideal 1 MHz receiver channel?',
-          options: ['-174 dBm', '-114 dBm', '-104 dBm', '-84 dBm'],
-          correctIndex: 1,
-          explanation: '-174 dBm/Hz + 10 log10(10⁶ Hz) = -174 + 60 = -114 dBm.',
-          difficulty: 'foundational',
-        },
-      ],
-      summary: [
-        'AWGN has constant spectral density N0/2 and Gaussian amplitude statistics.',
-        'Filtered noise power equals N = N0 B.',
-        'Narrowband noise splits cleanly into independent quadrature components nI and nQ.',
-      ],
-      references: [
-        { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
-      ],
+      misconceptions: [],
+      exercises: [],
+      knowledgeCheck: [],
+      summary: [],
+      references: [],
     },
     {
       id: 'ch4-topic-2',
@@ -2165,50 +2099,11 @@ export const chapter4Noise: ChapterModule = {
           finalAnswer: 'De-emphasis improves output SNR by +13.2 dB.',
         },
       ],
-      misconceptions: [
-        {
-          id: 'misc-ch4-4',
-          myth: 'Pre-emphasis and de-emphasis alter the tone quality of the final music signal.',
-          reality: 'Because H_pe(f) × H_de(f) = 1 across the audio band, the recovered message retains flat frequency response while only channel noise experiences de-emphasis attenuation.',
-          engineeringConsequence: 'Mismatched time constants (e.g., playing a 75 μs US broadcast on a 50 μs European receiver) causes audible treble imbalance.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch4-4',
-          prompt: 'A satellite link has benchmark baseband SNR γ = 24 dB (251 linear) and requires Pre-Detection SNR ≥ 11 dB (12.6 linear). What is the maximum FM index β before hitting threshold?',
-          hint: 'Solve γ / (2(β + 1)) ≥ 12.6.',
-          solutionSummary: '2(β + 1) ≤ 251 / 12.6 = 19.9 → β_max ≈ 8.96.',
-          difficulty: 'intermediate',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch4-4',
-          chapterId: 'dc-ch4',
-          topicId: 'ch4-topic-4',
-          type: 'conceptual',
-          prompt: 'Why do commercial FM radio systems boost treble frequencies at the transmitter (pre-emphasis) and attenuate them at the receiver (de-emphasis)?',
-          options: [
-            'To convert FM signals into Conventional AM',
-            'To counteract FM’s parabolic f² high-frequency noise spectrum without distorting audio balance',
-            'To reduce Carson bandwidth below 2 fm',
-            'To eliminate the local oscillator at the transmitter',
-          ],
-          correctIndex: 1,
-          explanation: 'Pre-emphasis and de-emphasis cancel across the signal path (H_pe · H_de = 1), while de-emphasis cuts high-frequency f² demodulator noise by ~13 dB.',
-          difficulty: 'intermediate',
-        },
-      ],
-      summary: [
-        'Pre-emphasis/de-emphasis exploits high-frequency f² FM noise shaping for ~13 dB extra SNR.',
-        'Widening β too far lowers pre-detection SNR below the ~10 dB threshold.',
-        'Chapters 1–4 lay the physical foundation for digital modulation and matched filtering in Chapters 5–7.',
-      ],
-      references: [
-        { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
-        { title: 'Modern Digital and Analog Communication Systems', authorOrSource: 'B. P. Lathi & Zhi Ding' },
-      ],
+      misconceptions: [],
+      exercises: [],
+      knowledgeCheck: [],
+      summary: [],
+      references: [],
     },
   ],
 };

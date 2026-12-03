@@ -163,7 +163,7 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
   {
     id: 'cmp-ch3-nbfm-vs-wbfm',
     chapterId: 'dc-ch3',
-    topicIds: ['ch3-topic-2', 'ch3-topic-3'],
+    topicIds: ['ch3-topic-3'],
     title: 'Narrowband FM (NBFM) vs. Wideband FM (WBFM)',
     subtitle:
       'Comparing tight channel packing (2fm vs. Carson BT), Armstrong transmitter hardware, and noise suppression',
@@ -465,7 +465,7 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
   {
     id: 'cmp-ch4-pre-vs-post-snr',
     chapterId: 'dc-ch4',
-    topicIds: ['ch4-topic-1', 'ch4-topic-2'],
+    topicIds: ['ch4-topic-2'],
     title: 'Pre-Detection SNR vs. Post-Detection SNR',
     subtitle:
       'Why wider RF filters show lower pre-detection SNR yet detectors can still produce cleaner output SNR',
@@ -621,7 +621,7 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
   {
     id: 'cmp-ch4-schemes-awgn',
     chapterId: 'dc-ch4',
-    topicIds: ['ch4-topic-3', 'ch4-topic-4'],
+    topicIds: ['ch4-topic-3'],
     title: 'Modulation Schemes Under Equivalent AWGN Conditions',
     subtitle:
       'Master comparison of Conventional AM, DSB-SC, SSB, and Wideband FM for power, bandwidth, and noise resistance',
