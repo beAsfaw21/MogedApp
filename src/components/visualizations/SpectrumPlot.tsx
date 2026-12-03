@@ -20,7 +20,7 @@ export function SpectrumPlot({
   bandwidthEndHz,
   maxDisplayFreqHz = 1600,
   showRx = true,
-  heightClass = 'h-64',
+  heightClass = 'h-72 sm:h-80',
 }: SpectrumPlotProps) {
   const [hoverBin, setHoverBin] = useState<SpectrumBin | null>(null);
 
@@ -29,12 +29,12 @@ export function SpectrumPlot({
     [spectrum, maxDisplayFreqHz]
   );
 
-  const width = 640;
-  const height = 220;
-  const padL = 44;
-  const padR = 16;
-  const padT = 16;
-  const padB = 28;
+  const width = 660;
+  const height = 240;
+  const padL = 48;
+  const padR = 18;
+  const padT = 18;
+  const padB = 34;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
   const minDb = -70;
@@ -118,11 +118,11 @@ export function SpectrumPlot({
               strokeWidth="1"
             />
             <text
-              x={padL - 6}
-              y={toY(db) + 3}
+              x={padL - 8}
+              y={toY(db) + 4}
               textAnchor="end"
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="12"
               fontFamily="IBM Plex Mono, monospace"
             >
               {db}
@@ -143,10 +143,10 @@ export function SpectrumPlot({
             />
             <text
               x={toX(f)}
-              y={height - 8}
+              y={height - 10}
               textAnchor={idx === 0 ? 'start' : idx === freqTicks.length - 1 ? 'end' : 'middle'}
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="12"
               fontFamily="IBM Plex Mono, monospace"
             >
               {f} Hz
@@ -210,7 +210,7 @@ export function SpectrumPlot({
       </svg>
 
       {hoverBin && (
-        <div className="pointer-events-none absolute top-2 right-3 rounded-md border border-slate-700/80 bg-[#0b1120]/95 px-2.5 py-1.5 font-mono text-[11px] text-slate-200 shadow-lg">
+        <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-slate-700/80 bg-[#0b1120]/95 px-3 py-2 font-mono text-sm text-slate-200 shadow-lg">
           <div className="text-slate-400">f = {hoverBin.freqHz.toFixed(0)} Hz</div>
           <div className="text-cyan-300 tabular-nums">Tx: {hoverBin.txMagDb.toFixed(1)} dBV</div>
           {showRx && (

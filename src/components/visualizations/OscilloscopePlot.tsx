@@ -36,7 +36,7 @@ export function OscilloscopePlot({
   samples,
   visibleTraces,
   windowCycles = 320,
-  heightClass = 'h-72',
+  heightClass = 'h-72 sm:h-80',
 }: OscilloscopePlotProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [hoverInfo, setHoverInfo] = useState<{
@@ -64,10 +64,10 @@ export function OscilloscopePlot({
     ctx.scale(dpr, dpr);
     const w = rect.width;
     const h = rect.height;
-    const padLeft = 44;
-    const padRight = 14;
-    const padTop = 16;
-    const padBottom = 26;
+    const padLeft = 52;
+    const padRight = 16;
+    const padTop = 18;
+    const padBottom = 30;
     const plotW = w - padLeft - padRight;
     const plotH = h - padTop - padBottom;
 
@@ -112,19 +112,19 @@ export function OscilloscopePlot({
 
     // Axis labels
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '11px "IBM Plex Mono", monospace';
+    ctx.font = '12px "IBM Plex Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText(`+${maxAbs.toFixed(1)}V`, padLeft - 6, padTop + 10);
-    ctx.fillText('0V', padLeft - 6, zeroY + 4);
-    ctx.fillText(`-${maxAbs.toFixed(1)}V`, padLeft - 6, padTop + plotH);
+    ctx.fillText(`+${maxAbs.toFixed(1)}V`, padLeft - 7, padTop + 10);
+    ctx.fillText('0V', padLeft - 7, zeroY + 4);
+    ctx.fillText(`-${maxAbs.toFixed(1)}V`, padLeft - 7, padTop + plotH);
 
     const endMs = (samples[sliceCount - 1]?.t ?? 0) * 1000;
     ctx.textAlign = 'left';
-    ctx.fillText('0 ms', padLeft, h - 7);
+    ctx.fillText('0 ms', padLeft, h - 8);
     ctx.textAlign = 'center';
-    ctx.fillText(`${(endMs / 2).toFixed(1)} ms`, padLeft + plotW / 2, h - 7);
+    ctx.fillText(`${(endMs / 2).toFixed(1)} ms`, padLeft + plotW / 2, h - 8);
     ctx.textAlign = 'right';
-    ctx.fillText(`${endMs.toFixed(1)} ms`, padLeft + plotW, h - 7);
+    ctx.fillText(`${endMs.toFixed(1)} ms`, padLeft + plotW, h - 8);
 
     // Draw each visible trace
     const denom = Math.max(1, sliceCount - 1);
@@ -149,7 +149,7 @@ export function OscilloscopePlot({
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const relX = (e.clientX - rect.left - 44) / Math.max(1, rect.width - 58);
+    const relX = (e.clientX - rect.left - 52) / Math.max(1, rect.width - 68);
     if (relX < 0 || relX > 1 || sliceCount === 0) {
       setHoverInfo(null);
       return;
@@ -169,7 +169,7 @@ export function OscilloscopePlot({
 
   return (
     <div
-      className={`relative w-full ${heightClass} cursor-crosshair select-none rounded-lg border border-slate-800 bg-[#060913]`}
+      className={`relative w-full ${heightClass} cursor-crosshair select-none rounded-xl border border-slate-800 bg-[#060913]`}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoverInfo(null)}
     >
@@ -177,13 +177,13 @@ export function OscilloscopePlot({
       {hoverInfo && (
         <>
           <div
-            className="pointer-events-none absolute top-4 bottom-6 w-px bg-cyan-400/50"
+            className="pointer-events-none absolute top-4 bottom-7 w-px bg-cyan-400/50"
             style={{ left: `${hoverInfo.xPct}%` }}
           />
-          <div className="pointer-events-none absolute top-2 right-3 rounded-md border border-slate-700/80 bg-[#0b1120]/95 px-2.5 py-1.5 font-mono text-[11px] text-slate-200 shadow-lg">
+          <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-slate-700/80 bg-[#0b1120]/95 px-3 py-2 font-mono text-sm text-slate-200 shadow-lg">
             <div className="text-slate-400">t = {hoverInfo.tMs.toFixed(2)} ms</div>
             {hoverInfo.values.map((v) => (
-              <div key={v.label} className="flex items-center justify-between gap-3">
+              <div key={v.label} className="flex items-center justify-between gap-4">
                 <span style={{ color: v.color }}>{v.label}</span>
                 <span className="tabular-nums">{v.value.toFixed(3)} V</span>
               </div>

@@ -366,6 +366,7 @@ export interface ExternalLibraryResource {
   category: ExternalLibraryCategory;
   source: string;
   accessLabel: string;
+  relevantChapterOrTopic: string;
   description: string;
   url: string;
   topics: string[];

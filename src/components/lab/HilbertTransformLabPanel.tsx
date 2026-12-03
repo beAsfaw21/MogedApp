@@ -26,11 +26,11 @@ export function HilbertTransformLabPanel() {
 
   // Time-domain geometry
   const tw = 680;
-  const th = 225;
-  const tpL = 48;
+  const th = 235;
+  const tpL = 56;
   const tpR = 16;
   const tpT = 18;
-  const tpB = 28;
+  const tpB = 32;
   const tpW = tw - tpL - tpR;
   const tpH = th - tpT - tpB;
 
@@ -76,11 +76,11 @@ export function HilbertTransformLabPanel() {
 
   // Two-sided Frequency Spectrum geometry
   const fw = 540;
-  const fh = 205;
-  const fpL = 48;
+  const fh = 218;
+  const fpL = 56;
   const fpR = 16;
   const fpT = 18;
-  const fpB = 28;
+  const fpB = 32;
   const fpW = fw - fpL - fpR;
   const fpH = fh - fpT - fpB;
   const fSpan = result.maxFreqDisplayHz;
@@ -97,11 +97,11 @@ export function HilbertTransformLabPanel() {
   return (
     <div className="space-y-6">
       {/* Hilbert Equation */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
-        <div className="text-xs font-semibold text-cyan-300">
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+        <div className="text-sm font-semibold text-cyan-300">
           Hilbert Transform Transfer Function (−90° Positive Frequencies, +90° Negative Frequencies)
         </div>
-        <div className="mt-2 overflow-x-auto rounded bg-[#050811] px-4 py-2.5">
+        <div className="mt-2.5 overflow-x-auto rounded bg-[#050811] px-4 py-3">
           <MathFormula
             latex={String.raw`\hat{X}(f) = -j\,\operatorname{sgn}(f)\,X(f) = \begin{cases} |X(f)|\,e^{j(\angle X(f) - 90^\circ)}, & f > 0 \\ 0, & f = 0 \\ |X(f)|\,e^{j(\angle X(f) + 90^\circ)}, & f < 0 \end{cases}`}
             displayMode
@@ -110,23 +110,23 @@ export function HilbertTransformLabPanel() {
       </div>
 
       {/* Controls */}
-      <div className="grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-3">
-          <label htmlFor="hilbert-waveform-select" className="block text-xs font-medium text-slate-200">
+      <div className="grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-4">
+          <label htmlFor="hilbert-waveform-select" className="block text-[15px] font-medium text-slate-200">
             Input Waveform (4 Canonical Test Cases)
           </label>
           <select
             id="hilbert-waveform-select"
             value={waveform}
             onChange={(e) => setWaveform(e.target.value as HilbertWaveformChoice)}
-            className="mt-2 w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-xs text-slate-100"
+            className="mt-2 min-h-[42px] w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
           >
             <option value="sine">1. Sinusoidal cos(2πf₀t)</option>
             <option value="triangle">2. Triangle Wave (Periodic)</option>
             <option value="single-rect-pulse">3. Single Rectangular Pulse</option>
             <option value="periodic-square">4. Periodic Square Wave</option>
           </select>
-          <label className="mt-3 inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
             <input
               type="checkbox"
               checked={showEnvelope}
@@ -179,12 +179,12 @@ export function HilbertTransformLabPanel() {
       </div>
 
       {/* Time-Domain Overlay */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-base sm:text-lg font-semibold text-white">
             Time-Domain Comparison: Original x(t) vs. Hilbert Transform x̂(t)
           </h3>
-          <div className="flex flex-wrap items-center gap-4 text-xs">
+          <div className="flex flex-wrap items-center gap-4 text-sm">
             <span className="inline-flex items-center gap-1.5 text-emerald-300">
               <span className="h-0.5 w-4 bg-emerald-400" aria-hidden="true" /> Original x(t)
             </span>
@@ -201,7 +201,7 @@ export function HilbertTransformLabPanel() {
 
         <svg
           viewBox={`0 0 ${tw} ${th}`}
-          className="mt-3 h-56 w-full rounded border border-slate-800 bg-[#060913]"
+          className="mt-3 h-64 sm:h-72 w-full rounded border border-slate-800 bg-[#060913]"
           role="img"
           aria-label="Time-domain comparison of original signal and its Hilbert transform"
         >
@@ -217,7 +217,7 @@ export function HilbertTransformLabPanel() {
                   y2={y}
                   stroke={frac === 0 ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.1)'}
                 />
-                <text x={tpL - 6} y={y + 3} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                <text x={tpL - 6} y={y + 4} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
                   {val.toFixed(1)}V
                 </text>
               </g>
@@ -227,10 +227,10 @@ export function HilbertTransformLabPanel() {
             <text
               key={`${t}-${idx}`}
               x={toTX(t)}
-              y={th - 8}
+              y={th - 9}
               textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'}
               fill="#94a3b8"
-              fontSize="10"
+              fontSize="12"
               fontFamily="IBM Plex Mono, monospace"
             >
               {t.toFixed(1)} ms
@@ -246,34 +246,34 @@ export function HilbertTransformLabPanel() {
 
       {/* Frequency-Domain Comparison: Two-Sided Magnitude & Phase */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-base sm:text-lg font-semibold text-white">
               Two-Sided Magnitude: |X(f)| vs. |X̂(f)|
             </h3>
-            <span className="font-mono text-[11px] text-cyan-300 tabular-nums">
+            <span className="font-mono text-xs sm:text-[13px] text-cyan-300 tabular-nums">
               df = {(result.sampleRateHz / result.fftSize).toFixed(0)} Hz
             </span>
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-400">
+          <p className="mt-1 text-[13px] sm:text-sm text-slate-400">
             All non-DC frequency magnitudes stay identical (|X̂(f)| = |X(f)|), while DC (f = 0 Hz) is zeroed.
           </p>
           <svg
             viewBox={`0 0 ${fw} ${fh}`}
-            className="mt-2.5 h-52 w-full rounded border border-slate-800 bg-[#060913]"
+            className="mt-3 h-60 sm:h-64 w-full rounded border border-slate-800 bg-[#060913]"
             role="img"
             aria-label="Original versus Hilbert transformed two-sided magnitude spectrum"
           >
             <line x1={fpL} y1={toFMagY(0)} x2={fw - fpR} y2={toFMagY(0)} stroke="rgba(148,163,184,0.25)" />
             <line x1={toFX(0)} y1={fpT} x2={toFX(0)} y2={fh - fpB} stroke="rgba(148,163,184,0.25)" strokeDasharray="3 3" />
-            <text x={fpL - 6} y={fpT + 10} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+            <text x={fpL - 6} y={fpT + 10} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
               {maxSpecMag.toFixed(2)}
             </text>
-            <text x={fpL - 6} y={toFMagY(0)} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+            <text x={fpL - 6} y={toFMagY(0)} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
               0
             </text>
             {[-fSpan, 0, fSpan].map((f, idx) => (
-              <text key={f} x={toFX(f)} y={fh - 8} textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'} fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              <text key={f} x={toFX(f)} y={fh - 9} textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'} fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
                 {f} Hz
               </text>
             ))}
@@ -294,43 +294,43 @@ export function HilbertTransformLabPanel() {
           </svg>
         </div>
 
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-base sm:text-lg font-semibold text-white">
               Two-Sided Phase: ∠X(f) vs. ∠X̂(f)
             </h3>
-            <span className="font-mono text-[11px] text-amber-300">−90° (f&gt;0) / +90° (f&lt;0)</span>
+            <span className="font-mono text-xs sm:text-[13px] text-amber-300">−90° (f&gt;0) / +90° (f&lt;0)</span>
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-400">
+          <p className="mt-1 text-[13px] sm:text-sm text-slate-400">
             Green dots = Original ∠X(f); Cyan dots = Hilbert ∠X̂(f) shifted by ∓90°.
           </p>
           <svg
             viewBox={`0 0 ${fw} ${fh}`}
-            className="mt-2.5 h-52 w-full rounded border border-slate-800 bg-[#060913]"
+            className="mt-3 h-60 sm:h-64 w-full rounded border border-slate-800 bg-[#060913]"
             role="img"
             aria-label="Original versus Hilbert transformed two-sided phase spectrum"
           >
             {[-180, -90, 0, 90, 180].map((deg) => (
               <g key={deg}>
                 <line x1={fpL} y1={toFPhaseY(deg)} x2={fw - fpR} y2={toFPhaseY(deg)} stroke={deg === 0 ? 'rgba(148,163,184,0.25)' : 'rgba(148,163,184,0.1)'} />
-                <text x={fpL - 6} y={toFPhaseY(deg) + 3} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                <text x={fpL - 6} y={toFPhaseY(deg) + 4} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
                   {deg}°
                 </text>
               </g>
             ))}
             <line x1={toFX(0)} y1={fpT} x2={toFX(0)} y2={fh - fpB} stroke="rgba(148,163,184,0.25)" strokeDasharray="3 3" />
             {[-fSpan, 0, fSpan].map((f, idx) => (
-              <text key={f} x={toFX(f)} y={fh - 8} textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'} fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              <text key={f} x={toFX(f)} y={fh - 9} textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'} fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
                 {f} Hz
               </text>
             ))}
             {result.spectrum.map((s) => (
               <g key={s.freqHz}>
                 {s.origPhaseDeg !== null && (
-                  <circle cx={toFX(s.freqHz)} cy={toFPhaseY(s.origPhaseDeg)} r="2.6" fill="#34d399" />
+                  <circle cx={toFX(s.freqHz)} cy={toFPhaseY(s.origPhaseDeg)} r="2.8" fill="#34d399" />
                 )}
                 {s.hilbertPhaseDeg !== null && (
-                  <circle cx={toFX(s.freqHz)} cy={toFPhaseY(s.hilbertPhaseDeg)} r="2.2" fill="#22d3ee" />
+                  <circle cx={toFX(s.freqHz)} cy={toFPhaseY(s.hilbertPhaseDeg)} r="2.3" fill="#22d3ee" />
                 )}
               </g>
             ))}
@@ -340,19 +340,19 @@ export function HilbertTransformLabPanel() {
 
       {/* Physical Behavior & Finite-Window FFT Limitation Explanation */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
-          <div className="text-xs font-semibold text-cyan-300">
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-5">
+          <div className="text-sm font-semibold text-cyan-300">
             Why Does the Waveform Change Shape?
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+          <p className="mt-2 text-[15px] leading-relaxed text-slate-300">
             {result.waveformBehaviorSummary}
           </p>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
-          <div className="text-xs font-semibold text-amber-300">
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-5">
+          <div className="text-sm font-semibold text-amber-300">
             Finite-Window FFT &amp; Discontinuity Ringing
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+          <p className="mt-2 text-[15px] leading-relaxed text-slate-300">
             {result.numericalLimitationNote}
           </p>
         </div>

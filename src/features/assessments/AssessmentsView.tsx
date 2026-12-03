@@ -72,24 +72,24 @@ export function AssessmentsView() {
   ).length;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-4 border-b border-slate-800 pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-white">
+    <div className="moged-container py-8 sm:py-10">
+      <div className="flex flex-col gap-5 border-b border-slate-800 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-3xl">
+          <h1 className="font-display text-[30px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-white">
             Chapter Assessments
           </h1>
-          <p className="mt-2 text-sm text-slate-300">
+          <p className="mt-2.5 text-base sm:text-[18px] leading-[1.7] text-slate-300">
             Test conceptual understanding and numerical problem-solving with immediate feedback and step-by-step explanations.
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="rounded-lg border border-slate-800 bg-[#0b1120] px-4 py-2 font-mono text-xs">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="rounded-lg border border-slate-800 bg-[#0b1120] px-4 py-2.5 font-mono text-sm">
             <span className="text-slate-400">Score: </span>
             <span className="font-bold text-cyan-300 tabular-nums">
               {correctCount} / {questions.length}
             </span>
-            <span className="ml-2 text-slate-500 tabular-nums">
+            <span className="ml-2 text-slate-400 tabular-nums">
               ({answeredCount} answered)
             </span>
           </div>
@@ -97,20 +97,20 @@ export function AssessmentsView() {
           <button
             type="button"
             onClick={() => setAnswers({})}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 hover:border-slate-600 cursor-pointer"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 hover:border-slate-600 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>
           </button>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="mt-6 flex flex-wrap items-center gap-1 rounded-lg bg-slate-900 p-1 w-fit">
+      <div className="mt-6 flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-900 p-1.5 w-fit max-w-full">
         <button
           type="button"
           onClick={() => setChapterFilter('all')}
-          className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+          className={`min-h-[42px] rounded-md px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             chapterFilter === 'all'
               ? 'bg-cyan-500 text-slate-950 font-semibold'
               : 'text-slate-300 hover:text-white'
@@ -123,7 +123,7 @@ export function AssessmentsView() {
             key={ch.id}
             type="button"
             onClick={() => setChapterFilter(ch.id)}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[42px] rounded-md px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               chapterFilter === ch.id
                 ? 'bg-cyan-500 text-slate-950 font-semibold'
                 : 'text-slate-300 hover:text-white'
@@ -135,7 +135,7 @@ export function AssessmentsView() {
       </div>
 
       {/* Question Cards */}
-      <div className="mt-8 space-y-6">
+      <div className="mt-8 grid gap-6 xl:grid-cols-2">
         {questions.map((q, idx) => {
           const picked = answers[q.id];
           const hasAnswered = picked !== undefined;
@@ -144,9 +144,9 @@ export function AssessmentsView() {
           return (
             <article
               key={q.id}
-              className="rounded-xl border border-slate-800 bg-[#0b1120] p-6"
+              className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-7"
             >
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
                 <span className="font-mono text-cyan-400">Question {idx + 1}</span>
                 <span aria-hidden="true">·</span>
                 <span className="capitalize">{q.type.replace('-', ' ')}</span>
@@ -154,17 +154,17 @@ export function AssessmentsView() {
                 <span className="capitalize">{q.difficulty}</span>
               </div>
 
-              <h2 className="mt-2 text-base font-medium leading-relaxed text-white">
+              <h2 className="mt-2.5 text-lg sm:text-xl font-medium leading-relaxed text-white">
                 {q.prompt}
               </h2>
 
               {q.equationLatex && (
-                <div className="mt-3 rounded-lg bg-[#060913] px-4 py-2">
+                <div className="mt-3.5 overflow-x-auto rounded-lg bg-[#060913] px-4 py-2.5">
                   <MathFormula latex={q.equationLatex} displayMode />
                 </div>
               )}
 
-              <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 {q.options.map((opt, optIdx) => {
                   const isSelected = picked === optIdx;
                   let style =
@@ -184,7 +184,7 @@ export function AssessmentsView() {
                       onClick={() =>
                         setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                       }
-                      className={`rounded-lg border px-4 py-3 text-left text-xs font-medium transition-colors cursor-pointer ${style}`}
+                      className={`min-h-[48px] rounded-lg border px-4 py-3 text-left text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${style}`}
                     >
                       {opt}
                     </button>
@@ -194,7 +194,7 @@ export function AssessmentsView() {
 
               {hasAnswered && (
                 <div
-                  className={`mt-4 flex items-start gap-2 rounded-lg border px-4 py-3 text-xs leading-relaxed ${
+                  className={`mt-5 flex items-start gap-2.5 rounded-lg border px-4 py-3.5 text-sm sm:text-[15px] leading-relaxed ${
                     isCorrect
                       ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-200'
                       : 'border-amber-500/30 bg-amber-500/5 text-amber-200'

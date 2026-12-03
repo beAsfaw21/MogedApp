@@ -118,12 +118,12 @@ export function RealMediaTradeoffPanel({
 
   if (!audioAsset && !videoAsset) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 text-center space-y-2">
-        <Scale className="mx-auto h-7 w-7 text-cyan-400" aria-hidden="true" />
-        <h3 className="font-display text-base font-semibold text-white">
+      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-8 text-center space-y-3">
+        <Scale className="mx-auto h-8 w-8 text-cyan-400" aria-hidden="true" />
+        <h3 className="font-display text-xl font-semibold text-white">
           Upload Real Audio or Video to Run Experiments A–E
         </h3>
-        <p className="mx-auto max-w-xl text-xs leading-relaxed text-slate-400">
+        <p className="mx-auto max-w-2xl text-[15px] sm:text-base leading-relaxed text-slate-300">
           Real-media trade-off experiments process your uploaded clip under matched channel conditions so you can hear and see bandwidth limits, carrier power waste, FM noise immunity, digital constellation BER, and video PSNR/SSIM trade-offs directly.
         </p>
       </div>
@@ -132,16 +132,16 @@ export function RealMediaTradeoffPanel({
 
   return (
     <section
-      className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 sm:p-6 space-y-5"
+      className="rounded-2xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8 space-y-6"
       aria-label="Real-media engineering trade-off experiments"
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-cyan-400">
-            <FlaskConical className="h-4 w-4" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-medium text-cyan-400">
+            <FlaskConical className="h-4.5 w-4.5" aria-hidden="true" />
             <span>Controlled Experiments on Your Uploaded Media</span>
           </div>
-          <h2 className="mt-1 font-display text-xl font-bold text-white">
+          <h2 className="mt-1.5 font-display text-2xl sm:text-[26px] font-bold text-white">
             {showingVideoExp
               ? 'Experiment E: Video Bitrate, Reliability & Quality Trade-off'
               : 'Experiments A–D: Real-Audio Engineering Trade-off Lab'}
@@ -149,7 +149,7 @@ export function RealMediaTradeoffPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 rounded-lg border border-slate-800 bg-[#070b16] px-3 py-1.5 text-xs text-slate-300">
+          <label className="flex items-center gap-2.5 rounded-xl border border-slate-800 bg-[#070b16] px-4 py-2 text-sm sm:text-[15px] text-slate-200">
             <span>Test Channel SNR:</span>
             <input
               type="range"
@@ -159,7 +159,7 @@ export function RealMediaTradeoffPanel({
               value={experimentSnrDb}
               onChange={(e) => setExperimentSnrDb(Number(e.target.value))}
               aria-label="Experiment channel SNR in dB"
-              className="w-24 accent-cyan-400 cursor-pointer"
+              className="w-28 accent-cyan-400 cursor-pointer"
             />
             <span className="font-mono font-semibold text-cyan-300 tabular-nums">
               {experimentSnrDb} dB
@@ -169,9 +169,9 @@ export function RealMediaTradeoffPanel({
           <button
             type="button"
             onClick={handleRunExperiment}
-            className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-cyan-500 px-5 py-2.5 text-[15px] font-semibold text-slate-950 hover:bg-cyan-400 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <PlayCircle className="h-4 w-4" aria-hidden="true" />
+            <PlayCircle className="h-4.5 w-4.5" aria-hidden="true" />
             <span>{showingVideoExp ? 'Run Experiment E' : 'Run Selected Experiment'}</span>
           </button>
         </div>
@@ -179,7 +179,7 @@ export function RealMediaTradeoffPanel({
 
       {/* Audio Experiment Selector */}
       {!showingVideoExp && (
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {AUDIO_EXPERIMENTS.map((exp) => {
             const active = selectedAudioExp === exp.id;
             return (
@@ -187,14 +187,14 @@ export function RealMediaTradeoffPanel({
                 key={exp.id}
                 type="button"
                 onClick={() => setSelectedAudioExp(exp.id)}
-                className={`rounded-lg border p-3 text-left transition-colors cursor-pointer ${
+                className={`rounded-xl border p-4 text-left transition-colors cursor-pointer ${
                   active
                     ? 'border-cyan-500/70 bg-cyan-500/10 text-white'
                     : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
                 }`}
               >
-                <div className="text-xs font-semibold text-cyan-300">{exp.shortLabel}</div>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{exp.description}</p>
+                <div className="text-[15px] font-semibold text-cyan-300">{exp.shortLabel}</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{exp.description}</p>
               </button>
             );
           })}
@@ -203,8 +203,8 @@ export function RealMediaTradeoffPanel({
 
       {/* Results Comparison Cards + Structured Engineering Decision Matrix */}
       {report && (
-        <div className="space-y-5 border-t border-slate-800 pt-5">
-          <h3 className="font-display text-base font-bold text-white">{report.title}</h3>
+        <div className="space-y-6 border-t border-slate-800 pt-6">
+          <h3 className="font-display text-xl font-bold text-white">{report.title}</h3>
 
           <div className={`grid gap-4 ${report.runs.length === 2 ? 'md:grid-cols-2' : report.runs.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
             {report.runs.map((run, idx) => {
@@ -212,17 +212,17 @@ export function RealMediaTradeoffPanel({
               return (
                 <div
                   key={run.label}
-                  className="flex flex-col justify-between rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-3"
+                  className="flex flex-col justify-between rounded-xl border border-slate-800 bg-[#070b16] p-5 space-y-3.5"
                 >
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     <div>
-                      <div className="text-sm font-semibold text-white">{run.label}</div>
-                      <div className="text-[11px] text-slate-400">{run.subtitle}</div>
+                      <div className="text-base font-semibold text-white">{run.label}</div>
+                      <div className="mt-0.5 text-sm text-slate-400">{run.subtitle}</div>
                     </div>
 
                     {run.videoSampleFrame && <SampleFrameCanvas frame={run.videoSampleFrame} />}
 
-                    <dl className="space-y-1.5 border-t border-slate-800/80 pt-2.5 text-xs">
+                    <dl className="space-y-2 border-t border-slate-800/80 pt-3 text-sm">
                       {Object.entries(run.metrics).map(([k, v]) => (
                         <div key={k} className="flex items-center justify-between gap-2">
                           <dt className="text-slate-400">{k}</dt>
@@ -234,7 +234,7 @@ export function RealMediaTradeoffPanel({
 
                   {audioUrl && (
                     <div className="pt-2">
-                      <audio controls src={audioUrl} aria-label={`${run.label} recovered audio`} className="w-full h-9" />
+                      <audio controls src={audioUrl} aria-label={`${run.label} recovered audio`} className="w-full" />
                     </div>
                   )}
                 </div>
@@ -242,30 +242,30 @@ export function RealMediaTradeoffPanel({
             })}
           </div>
 
-          <div className="grid gap-3 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+          <div className="grid gap-4 rounded-xl border border-slate-800 bg-[#070b16] p-5 sm:grid-cols-2 lg:grid-cols-3 text-sm sm:text-[15px]">
             <div>
               <div className="font-semibold text-cyan-300">What Changed</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.whatChanged}</p>
+              <p className="mt-1.5 leading-relaxed text-slate-200">{report.analysis.whatChanged}</p>
             </div>
             <div>
-              <div className="font-semibold text-slate-200">Controlled Constants</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.whatRemainedConstant}</p>
+              <div className="font-semibold text-slate-100">Controlled Constants</div>
+              <p className="mt-1.5 leading-relaxed text-slate-200">{report.analysis.whatRemainedConstant}</p>
             </div>
             <div>
               <div className="font-semibold text-emerald-300">What Improved</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.whatImproved}</p>
+              <p className="mt-1.5 leading-relaxed text-slate-200">{report.analysis.whatImproved}</p>
             </div>
             <div>
               <div className="font-semibold text-amber-300">What Deteriorated</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.whatDeteriorated}</p>
+              <p className="mt-1.5 leading-relaxed text-slate-200">{report.analysis.whatDeteriorated}</p>
             </div>
             <div>
-              <div className="font-semibold text-slate-200">Underlying Physics &amp; DSP</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.whyItHappened}</p>
+              <div className="font-semibold text-slate-100">Underlying Physics &amp; DSP</div>
+              <p className="mt-1.5 leading-relaxed text-slate-200">{report.analysis.whyItHappened}</p>
             </div>
             <div>
               <div className="font-semibold text-cyan-300">When an Engineer Chooses Each</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.engineerChoice}</p>
+              <p className="mt-1.5 leading-relaxed text-slate-200">{report.analysis.engineerChoice}</p>
             </div>
           </div>
         </div>

@@ -63,23 +63,23 @@ export function AmComparisonLabPanel() {
   return (
     <div className="space-y-6">
       {/* Shared Controls */}
-      <div className="grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-3">
-          <label htmlFor="am-cmp-waveform" className="block text-xs font-medium text-slate-200">
+      <div className="grid gap-4 rounded-xl border border-slate-800 bg-[#070b16] p-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rounded-xl border border-slate-800/90 bg-[#0b1120] p-4">
+          <label htmlFor="am-cmp-waveform" className="block text-[15px] font-medium text-slate-100">
             Shared Baseband Message m(t)
           </label>
           <select
             id="am-cmp-waveform"
             value={waveform}
             onChange={(e) => setWaveform(e.target.value as WaveformType)}
-            className="mt-2 w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-xs text-slate-100"
+            className="mt-2.5 w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
           >
             <option value="sine">Sinusoidal Tone</option>
             <option value="triangle">Triangle Wave</option>
             <option value="square">Square Wave</option>
             <option value="pulse">Pulse Train</option>
           </select>
-          <label className="mt-3 inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
             <input
               type="checkbox"
               checked={awgnEnabled}
@@ -142,17 +142,17 @@ export function AmComparisonLabPanel() {
       </div>
 
       {/* Synchronized Live Metrics Across All 4 AM Schemes */}
-      <div className="overflow-x-auto rounded-lg border border-slate-800">
-        <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+      <div className="overflow-x-auto rounded-xl border border-slate-800">
+        <table className="w-full min-w-[720px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-800 bg-[#070b16] text-slate-300 whitespace-nowrap">
-              <th className="px-4 py-3 font-semibold">AM Technique</th>
-              <th className="px-4 py-3 font-semibold">Bandwidth Rule</th>
-              <th className="px-4 py-3 font-semibold">Occupied BW</th>
-              <th className="px-4 py-3 font-semibold">Carrier Power</th>
-              <th className="px-4 py-3 font-semibold">Sideband Power</th>
-              <th className="px-4 py-3 font-semibold">Power Eff. (η)</th>
-              <th className="px-4 py-3 font-semibold text-emerald-400">Output SINAD</th>
+            <tr className="border-b border-slate-800 bg-[#070b16] text-slate-200 whitespace-nowrap">
+              <th className="px-4 py-3.5 font-semibold">AM Technique</th>
+              <th className="px-4 py-3.5 font-semibold">Bandwidth Rule</th>
+              <th className="px-4 py-3.5 font-semibold">Occupied BW</th>
+              <th className="px-4 py-3.5 font-semibold">Carrier Power</th>
+              <th className="px-4 py-3.5 font-semibold">Sideband Power</th>
+              <th className="px-4 py-3.5 font-semibold">Power Eff. (η)</th>
+              <th className="px-4 py-3.5 font-semibold text-emerald-400">Output SINAD</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/80 bg-[#090f1d] font-mono tabular-nums">
@@ -166,18 +166,18 @@ export function AmComparisonLabPanel() {
                     selected ? 'bg-cyan-500/10 text-white' : 'text-slate-300 hover:bg-slate-800/40'
                   }`}
                 >
-                  <td className="px-4 py-2.5 font-sans font-semibold text-white">
-                    <span className="inline-flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: meta.color }} aria-hidden="true" />
+                  <td className="px-4 py-3 font-sans font-semibold text-white">
+                    <span className="inline-flex items-center gap-2.5">
+                      <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: meta.color }} aria-hidden="true" />
                       <span>{meta.name}</span>
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-cyan-300">{meta.bwRule}</td>
-                  <td className="px-4 py-2.5">{result.measurements.carsonBandwidthHz.toFixed(0)} Hz</td>
-                  <td className="px-4 py-2.5">{result.measurements.carrierPowerW.toFixed(3)} W</td>
-                  <td className="px-4 py-2.5">{result.measurements.sidebandPowerW.toFixed(3)} W</td>
-                  <td className="px-4 py-2.5">{result.measurements.modulationEfficiencyPct.toFixed(1)}%</td>
-                  <td className="px-4 py-2.5 text-emerald-400">
+                  <td className="px-4 py-3 text-cyan-300">{meta.bwRule}</td>
+                  <td className="px-4 py-3">{result.measurements.carsonBandwidthHz.toFixed(0)} Hz</td>
+                  <td className="px-4 py-3">{result.measurements.carrierPowerW.toFixed(3)} W</td>
+                  <td className="px-4 py-3">{result.measurements.sidebandPowerW.toFixed(3)} W</td>
+                  <td className="px-4 py-3">{result.measurements.modulationEfficiencyPct.toFixed(1)}%</td>
+                  <td className="px-4 py-3 text-emerald-400">
                     {result.measurements.outputSinadDb.toFixed(1)} dB
                   </td>
                 </tr>
@@ -190,16 +190,16 @@ export function AmComparisonLabPanel() {
       {/* Scheme Selector + Live Time & Spectrum Plots */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs font-semibold text-slate-300">
+          <div className="text-[15px] font-semibold text-slate-200">
             Inspect Live Waveform &amp; Passband Spectrum:
           </div>
-          <div className="flex flex-wrap gap-1.5 rounded-lg border border-slate-800 bg-[#070b16] p-1">
+          <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-800 bg-[#070b16] p-1">
             {AM_SCHEMES.map((m) => (
               <button
                 key={m.scheme}
                 type="button"
                 onClick={() => setInspectedScheme(m.scheme)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                   inspectedScheme === m.scheme
                     ? 'bg-cyan-500 text-slate-950 font-semibold'
                     : 'text-slate-300 hover:text-white'
@@ -211,7 +211,7 @@ export function AmComparisonLabPanel() {
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2">
           <OscilloscopePlot
             samples={activeRun.result.samples}
             visibleTraces={
@@ -219,7 +219,7 @@ export function AmComparisonLabPanel() {
                 ? ['transmitted', 'envelope', 'demodulated']
                 : ['transmitted', 'message', 'demodulated']
             }
-            heightClass="h-60"
+            heightClass="h-68 sm:h-76"
           />
           <SpectrumPlot
             spectrum={activeRun.result.spectrum}
@@ -228,7 +228,7 @@ export function AmComparisonLabPanel() {
             bandwidthStartHz={activeRun.result.measurements.bandwidthStartHz}
             bandwidthEndHz={activeRun.result.measurements.bandwidthEndHz}
             maxDisplayFreqHz={maxSpecFreq}
-            heightClass="h-60"
+            heightClass="h-68 sm:h-76"
           />
         </div>
       </div>

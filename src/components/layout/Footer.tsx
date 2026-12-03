@@ -6,21 +6,21 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="border-t border-slate-800/80 bg-[#050811] py-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <footer className="border-t border-slate-800/80 bg-[#050811] py-14">
+      <div className="moged-container">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
-            <div className="font-display text-lg font-bold tracking-tight text-white">
+            <div className="font-display text-xl font-bold tracking-tight text-white">
               MogedLab <span className="font-normal text-cyan-400">(ሞገድ)</span>
             </div>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-400">
               ሞገድ means wave. An interactive Electrical and Computer Engineering platform built to help students understand the theory, visualize the science, and verify communication systems through real numerical simulation.
             </p>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-slate-200">Platform</h3>
-            <ul className="mt-3 space-y-2 text-sm text-slate-400">
+            <h3 className="font-display text-base font-semibold text-slate-200">Platform</h3>
+            <ul className="mt-3.5 space-y-2.5 text-[15px] text-slate-400">
               <li>
                 <button
                   type="button"
@@ -79,15 +79,15 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold text-slate-200">Architecture &amp; Docs</h3>
-            <ul className="mt-3 space-y-2 text-sm text-slate-400">
+            <h3 className="font-display text-base font-semibold text-slate-200">Reference &amp; Docs</h3>
+            <ul className="mt-3.5 space-y-2.5 text-[15px] text-slate-400">
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('resources')}
                   className="hover:text-cyan-300 transition-colors cursor-pointer"
                 >
-                  Formula Reference &amp; Glossary
+                  Reference Library &amp; Equation Sheet
                 </button>
               </li>
               <li>
@@ -112,9 +112,8 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-slate-800/70 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 border-t border-slate-800/70 pt-6 text-sm text-slate-500">
           <p>MogedLab (ሞገድ) — Interactive Engineering Learning &amp; Simulation Platform.</p>
-          <p>Local-first scientific computation in TypeScript · No paid external services required.</p>
         </div>
       </div>
     </footer>

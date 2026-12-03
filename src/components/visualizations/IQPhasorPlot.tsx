@@ -5,7 +5,7 @@ interface IQPhasorPlotProps {
   heightClass?: string;
 }
 
-export function IQPhasorPlot({ trajectory, heightClass = 'h-64' }: IQPhasorPlotProps) {
+export function IQPhasorPlot({ trajectory, heightClass = 'h-72 sm:h-80' }: IQPhasorPlotProps) {
   const size = 240;
   const cx = size / 2;
   const cy = size / 2;
@@ -29,7 +29,7 @@ export function IQPhasorPlot({ trajectory, heightClass = 'h-64' }: IQPhasorPlotP
     .join(' ');
 
   return (
-    <div className={`relative flex items-center justify-center rounded-lg border border-slate-800 bg-[#060913] p-2 ${heightClass}`}>
+    <div className={`relative flex items-center justify-center rounded-xl border border-slate-800 bg-[#060913] p-3 ${heightClass}`}>
       <svg viewBox={`0 0 ${size} ${size}`} className="h-full max-h-full w-auto" role="img" aria-label="I/Q Complex Envelope Phasor Diagram">
         {/* Reference Circles */}
         <circle cx={cx} cy={cy} r={scale * 0.5} fill="none" stroke="rgba(148,163,184,0.12)" strokeDasharray="3 3" />
@@ -39,10 +39,10 @@ export function IQPhasorPlot({ trajectory, heightClass = 'h-64' }: IQPhasorPlotP
         <line x1={12} y1={cy} x2={size - 12} y2={cy} stroke="rgba(148,163,184,0.22)" />
         <line x1={cx} y1={12} x2={cx} y2={size - 12} stroke="rgba(148,163,184,0.22)" />
 
-        <text x={size - 14} y={cy - 6} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+        <text x={size - 14} y={cy - 8} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
           I(t)
         </text>
-        <text x={cx + 6} y={20} fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+        <text x={cx + 8} y={22} fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
           Q(t)
         </text>
 

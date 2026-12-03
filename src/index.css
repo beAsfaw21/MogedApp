@@ -14,6 +14,18 @@
     color-scheme: dark;
   }
 
+  body {
+    font-size: 16px;
+    line-height: 1.65;
+    overflow-x: clip;
+  }
+
+  @media (min-width: 768px) {
+    body {
+      font-size: 17px;
+    }
+  }
+
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
@@ -22,6 +34,40 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+}
+
+.moged-container {
+  width: 100%;
+  max-width: 1560px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .moged-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .moged-container {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .moged-container {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+.moged-prose {
+  max-width: 72ch;
 }
 
 .tabular-nums {
@@ -36,7 +82,7 @@
 input[type="range"].moged-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 6px;
+  height: 7px;
   border-radius: 999px;
   background: #1e293b;
   outline: none;
@@ -46,8 +92,8 @@ input[type="range"].moged-slider {
 input[type="range"].moged-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 999px;
   background: #06b6d4;
   border: 2px solid #060913;
@@ -61,25 +107,46 @@ input[type="range"].moged-slider::-webkit-slider-thumb:hover {
 }
 
 input[type="range"].moged-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 999px;
   background: #06b6d4;
   border: 2px solid #060913;
   cursor: pointer;
 }
 
-/* KaTeX dark-theme adjustments */
+@media (pointer: coarse) {
+  input[type="range"].moged-slider {
+    height: 8px;
+  }
+  input[type="range"].moged-slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+  input[type="range"].moged-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* KaTeX dark-theme adjustments & readability */
 .katex-display {
-  margin: 0.75rem 0;
+  margin: 0.85rem 0;
+  max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.25rem 0;
+  padding: 0.35rem 0.25rem;
 }
 
 .katex {
-  font-size: 1.04em;
+  font-size: 1.12em;
   color: #e2e8f0;
+}
+
+@media (min-width: 768px) {
+  .katex {
+    font-size: 1.2em;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

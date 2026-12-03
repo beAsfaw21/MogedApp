@@ -81,21 +81,21 @@ export function AngleModulationPanel({
   return (
     <div className="space-y-6">
       {/* FM vs PM Mode Selector + Active Signal Equation */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+      <div className="rounded-xl border border-slate-800 bg-[#070b16] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-semibold text-cyan-300">
+            <div className="text-base font-semibold text-cyan-300">
               Active Angle Modulation Mode Equation
             </div>
-            <p className="mt-0.5 text-[11px] text-slate-400">
+            <p className="mt-1 text-sm text-slate-300">
               Switch between FM and PM to inspect the time-domain wave, phase deviation, and instantaneous frequency.
             </p>
           </div>
-          <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#0b1120] p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1">
             <button
               type="button"
               onClick={() => handleModeSwitch('fm')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 cfg.activeMode === 'fm'
                   ? 'bg-cyan-500 text-slate-950 font-semibold'
                   : 'text-slate-300 hover:text-white'
@@ -106,7 +106,7 @@ export function AngleModulationPanel({
             <button
               type="button"
               onClick={() => handleModeSwitch('pm')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 cfg.activeMode === 'pm'
                   ? 'bg-violet-500 text-white font-semibold'
                   : 'text-slate-300 hover:text-white'
@@ -117,7 +117,7 @@ export function AngleModulationPanel({
           </div>
         </div>
 
-        <div className="mt-3 overflow-x-auto rounded bg-[#050811] px-4 py-3">
+        <div className="mt-4 overflow-x-auto rounded-lg bg-[#050811] px-4 py-3">
           {cfg.activeMode === 'fm' ? (
             <MathFormula
               latex={String.raw`\begin{gathered} s_{\text{FM}}(t) = A_c\cos\!\left(2\pi f_c t + 2\pi k_f \int_0^t m(\tau)\,d\tau\right) \\[4pt] f_i(t) = f_c + k_f\,m(t), \qquad \beta_{\text{FM}} = \frac{\Delta f_{\text{FM}}}{f_m} \end{gathered}`}
@@ -133,23 +133,23 @@ export function AngleModulationPanel({
       </div>
 
       {/* Interactive Controls (Shared Identical Physical Conditions) */}
-      <div className="grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-3">
-          <label htmlFor="angle-waveform-select" className="block text-xs font-medium text-slate-200">
+      <div className="grid gap-4 rounded-xl border border-slate-800 bg-[#070b16] p-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rounded-xl border border-slate-800/90 bg-[#0b1120] p-4">
+          <label htmlFor="angle-waveform-select" className="block text-[15px] font-medium text-slate-100">
             Message Waveform m(t)
           </label>
           <select
             id="angle-waveform-select"
             value={cfg.waveform}
             onChange={(e) => setCfg((prev) => ({ ...prev, waveform: e.target.value as WaveformType }))}
-            className="mt-2 w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-xs text-slate-100"
+            className="mt-2.5 w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
           >
             <option value="sine">Sinusoidal Tone</option>
             <option value="triangle">Triangle Wave</option>
             <option value="square">Square Wave</option>
             <option value="pulse">Rectangular Pulse Train</option>
           </select>
-          <label className="mt-3 inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
             <input
               type="checkbox"
               checked={cfg.lockIdenticalModulation}
@@ -256,82 +256,82 @@ export function AngleModulationPanel({
       </div>
 
       {/* Time-Domain Waveform & Recovered Signal */}
-      <div className="space-y-4">
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
+      <div className="space-y-5">
+        <div className="rounded-xl border border-slate-800 bg-[#070b16] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-base sm:text-lg font-semibold text-white">
               {cfg.activeMode === 'fm' ? 'FM' : 'PM'} Transmitted Wave s(t), Baseband m(t), and Demodulated m̂(t)
             </h3>
-            <span className="font-mono text-xs text-slate-400 tabular-nums">
+            <span className="font-mono text-sm text-slate-300 tabular-nums">
               Constant Envelope Ac = {cfg.carrierAmpV.toFixed(2)} V · fc = {cfg.carrierFreqHz} Hz
             </span>
           </div>
-          <div className="mt-3">
+          <div className="mt-3.5">
             <OscilloscopePlot
               samples={result.activeResult.samples}
               visibleTraces={['transmitted', 'message', 'demodulated']}
               windowCycles={Math.min(480, Math.round(result.effectiveSampleRateHz * 0.035))}
-              heightClass="h-60"
+              heightClass="h-68 sm:h-76"
             />
           </div>
         </div>
 
         {/* Instantaneous Phase Deviation & Instantaneous Frequency Plots */}
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
-            <h3 className="text-xs font-semibold text-white">
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="rounded-xl border border-slate-800 bg-[#070b16] p-5">
+            <h3 className="text-base font-semibold text-white">
               Instantaneous Phase Deviation θ_dev(t) (rad)
             </h3>
-            <p className="mt-0.5 text-[11px] text-slate-400">
+            <p className="mt-1 text-sm text-slate-300">
               {cfg.activeMode === 'fm'
                 ? 'In FM, phase deviation follows the integral of m(t).'
                 : 'In PM, phase deviation directly mirrors m(t).'}
             </p>
-            <svg viewBox={`0 0 ${iw} ${ih}`} className="mt-2 h-44 w-full rounded border border-slate-800 bg-[#060913]" role="img" aria-label="Instantaneous phase deviation plot">
+            <svg viewBox={`0 0 ${iw} ${ih}`} className="mt-3 h-52 w-full rounded-lg border border-slate-800 bg-[#060913]" role="img" aria-label="Instantaneous phase deviation plot">
               <line x1={ipL} y1={toPhaseDevY(0)} x2={iw - ipR} y2={toPhaseDevY(0)} stroke="rgba(148,163,184,0.25)" />
-              <text x={ipL - 6} y={ipT + 10} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              <text x={ipL - 6} y={ipT + 10} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
                 +{maxAbsPhase.toFixed(1)}
               </text>
-              <text x={ipL - 6} y={toPhaseDevY(0) + 3} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              <text x={ipL - 6} y={toPhaseDevY(0) + 4} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
                 0
               </text>
-              <text x={ipL - 6} y={ih - ipB} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              <text x={ipL - 6} y={ih - ipB} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
                 -{maxAbsPhase.toFixed(1)}
               </text>
               <path
                 d={carrierWavePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${toIX(p.tMs).toFixed(1)} ${toPhaseDevY(p.instPhaseRad).toFixed(1)}`).join(' ')}
                 fill="none"
                 stroke="#a78bfa"
-                strokeWidth="2"
+                strokeWidth="2.2"
               />
             </svg>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4">
-            <h3 className="text-xs font-semibold text-white">
+          <div className="rounded-xl border border-slate-800 bg-[#070b16] p-5">
+            <h3 className="text-base font-semibold text-white">
               Instantaneous Frequency f_i(t) (Hz)
             </h3>
-            <p className="mt-0.5 text-[11px] text-slate-400">
+            <p className="mt-1 text-sm text-slate-300">
               {cfg.activeMode === 'fm'
                 ? 'In FM, f_i(t) tracks m(t) directly around fc.'
                 : 'In PM, f_i(t) responds to the slope dm(t)/dt.'}
             </p>
-            <svg viewBox={`0 0 ${iw} ${ih}`} className="mt-2 h-44 w-full rounded border border-slate-800 bg-[#060913]" role="img" aria-label="Instantaneous frequency plot">
+            <svg viewBox={`0 0 ${iw} ${ih}`} className="mt-3 h-52 w-full rounded-lg border border-slate-800 bg-[#060913]" role="img" aria-label="Instantaneous frequency plot">
               <line x1={ipL} y1={toIfY(cfg.carrierFreqHz)} x2={iw - ipR} y2={toIfY(cfg.carrierFreqHz)} stroke="rgba(148,163,184,0.25)" strokeDasharray="3 3" />
-              <text x={ipL - 6} y={ipT + 10} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              <text x={ipL - 6} y={ipT + 10} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
                 {maxIf.toFixed(0)}Hz
               </text>
-              <text x={ipL - 6} y={toIfY(cfg.carrierFreqHz) + 3} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              <text x={ipL - 6} y={toIfY(cfg.carrierFreqHz) + 4} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
                 fc
               </text>
-              <text x={ipL - 6} y={ih - ipB} textAnchor="end" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+              <text x={ipL - 6} y={ih - ipB} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
                 {minIf.toFixed(0)}Hz
               </text>
               <path
                 d={carrierWavePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${toIX(p.tMs).toFixed(1)} ${toIfY(p.instFreqHz).toFixed(1)}`).join(' ')}
                 fill="none"
                 stroke="#22d3ee"
-                strokeWidth="2"
+                strokeWidth="2.2"
               />
             </svg>
           </div>

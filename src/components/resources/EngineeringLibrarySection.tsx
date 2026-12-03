@@ -34,26 +34,26 @@ export function EngineeringLibrarySection({
     <section
       id="engineering-library-section"
       aria-labelledby="engineering-library-heading"
-      className="mt-14 border-t border-slate-800 pt-10"
+      className="mt-10"
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-cyan-400">
-            <Library className="h-4 w-4" aria-hidden="true" />
-            <span>Engineering Reference Library</span>
+          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-medium text-cyan-400">
+            <Library className="h-4.5 w-4.5" aria-hidden="true" />
+            <span>Section 1 · Reference Library</span>
           </div>
-          <h2 id="engineering-library-heading" className="mt-1 font-display text-2xl font-bold text-white">
-            Trusted Open Textbooks, Standards &amp; Technical Documentation
+          <h2 id="engineering-library-heading" className="mt-1.5 font-display text-2xl sm:text-[32px] font-bold tracking-tight text-white">
+            Curated Open Textbooks, Standards &amp; Engineering Documentation
           </h2>
-          <p className="mt-1.5 max-w-3xl text-sm text-slate-400">
-            Curated, freely accessible university lectures, open-source DSP documentation, and standards portals for deeper study beyond the interactive simulator.
+          <p className="mt-2 max-w-3xl text-base sm:text-[17px] leading-relaxed text-slate-300">
+            Verified, freely accessible engineering textbooks, university lecture series, and standards portals organized by their matching MogedLab chapter and topic.
           </p>
         </div>
       </div>
 
       {/* Category Filter Buttons */}
       <div
-        className="mt-5 flex flex-wrap items-center gap-1 rounded-lg bg-slate-900 p-1 w-fit max-w-full"
+        className="mt-6 flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-900 p-1.5 w-fit max-w-full"
         role="group"
         aria-label="Filter reference library by category"
       >
@@ -62,7 +62,7 @@ export function EngineeringLibrarySection({
             key={cat.id}
             type="button"
             onClick={() => setSelectedCategory(cat.id)}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === cat.id
                 ? 'bg-cyan-500 text-slate-950 font-semibold'
                 : 'text-slate-300 hover:text-white'
@@ -74,48 +74,53 @@ export function EngineeringLibrarySection({
       </div>
 
       {/* Resource Grid */}
-      <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {filteredResources.map((res) => (
           <article
             key={res.id}
-            className="flex flex-col justify-between rounded-xl border border-slate-800 bg-[#0b1120] p-5 transition-colors hover:border-slate-700"
+            className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0b1120] p-6 transition-colors hover:border-slate-700"
           >
             <div>
-              <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-                <span className="font-mono text-cyan-400">{res.source}</span>
+              <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
+                <span className="font-mono font-medium text-cyan-400">{res.source}</span>
                 <span aria-hidden="true">·</span>
                 <span>{res.accessLabel}</span>
               </div>
 
-              <h3 className="mt-2 font-display text-base font-semibold text-white leading-snug">
+              <h3 className="mt-2.5 font-display text-xl font-semibold text-white leading-snug">
                 {res.title}
               </h3>
 
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">
+              <div className="mt-2.5 rounded-lg border border-slate-800/80 bg-[#070b16] px-3 py-2 text-sm text-cyan-300">
+                <span className="text-slate-400">Relevant Topic: </span>
+                <span className="font-medium">{res.relevantChapterOrTopic}</span>
+              </div>
+
+              <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-slate-300">
                 {res.description}
               </p>
 
-              <div className="mt-3 text-[11px] text-slate-400">
+              <div className="mt-3.5 text-sm text-slate-400">
                 Topics: {res.topics.join(' · ')}
               </div>
             </div>
 
-            <div className="mt-4 border-t border-slate-800/80 pt-3">
+            <div className="mt-5 border-t border-slate-800/80 pt-4">
               <a
                 href={res.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-300 hover:text-cyan-200"
+                className="inline-flex items-center gap-2 text-[15px] font-semibold text-cyan-300 hover:text-cyan-200"
               >
-                <span>Open Resource</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Open External Resource</span>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
           </article>
         ))}
 
         {filteredResources.length === 0 && (
-          <div className="col-span-full rounded-xl border border-slate-800 bg-[#0b1120] p-8 text-center text-sm text-slate-400">
+          <div className="col-span-full rounded-2xl border border-slate-800 bg-[#0b1120] p-8 text-center text-base text-slate-400">
             No reference materials match the current filter and search query.
           </div>
         )}

@@ -42,24 +42,24 @@ export function ApplicationsView({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div className="moged-container py-8 sm:py-10">
       <div className="flex flex-col gap-6 border-b border-slate-800 pb-8 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-3xl">
-          <h1 className="font-display text-3xl font-bold text-white">
+        <div className="max-w-4xl">
+          <h1 className="font-display text-[30px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-white">
             Engineering Applications
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+          <p className="mt-3 text-base sm:text-[18px] leading-[1.7] text-slate-300">
             Explore how Fourier transforms, analytic I/Q envelopes, linear/angle modulation, and AWGN link budgets operate inside real aerospace, optical, radar, and cellular hardware. Launch any system directly in the Interactive Laboratory with its calibrated link model.
           </p>
         </div>
-        <div className="text-xs font-mono text-slate-400">
+        <div className="text-sm font-mono text-slate-400 shrink-0 tabular-nums">
           Showing {filteredApplications.length} of {engineeringApplications.length} systems
         </div>
       </div>
 
       {/* Chapter / Domain Filter Tabs */}
       <div
-        className="mt-6 flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-900 p-1 w-fit max-w-full"
+        className="mt-6 flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-900 p-1.5 w-fit max-w-full"
         role="tablist"
         aria-label="Filter applications by chapter"
       >
@@ -72,7 +72,7 @@ export function ApplicationsView({
               role="tab"
               aria-selected={active}
               onClick={() => setSelectedChapterFilter(f.id)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[42px] rounded-md px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
                   ? 'bg-cyan-500 text-slate-950 font-semibold'
                   : 'text-slate-300 hover:text-white'
@@ -84,7 +84,7 @@ export function ApplicationsView({
         })}
       </div>
 
-      <div className="mt-8 grid gap-8 md:grid-cols-2">
+      <div className="mt-8 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
         {filteredApplications.map((app) => {
           const isChainOpen = Boolean(expandedChainIds[app.id]);
           const linkedExp = app.experimentId
@@ -108,51 +108,51 @@ export function ApplicationsView({
                 )}
                 <div className="p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-xs font-medium text-cyan-400">{app.domain}</div>
+                    <div className="text-sm font-medium text-cyan-400">{app.domain}</div>
                     {linkedExp ? (
-                      <div className="font-mono text-[11px] text-slate-400">
+                      <div className="font-mono text-xs text-slate-400">
                         Lab: {linkedExp.experimentTitle}
                       </div>
                     ) : (
                       app.labPreset && (
-                        <div className="font-mono text-[11px] text-slate-400">
+                        <div className="font-mono text-xs text-slate-400">
                           {app.labPreset.modulation.toUpperCase()} · {app.labPreset.demodulation}
                         </div>
                       )
                     )}
                   </div>
 
-                  <h2 className="mt-1.5 font-display text-xl font-bold text-white">
+                  <h2 className="mt-2 font-display text-xl sm:text-[22px] font-bold text-white leading-snug">
                     {app.title}
                   </h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
+                  <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-slate-300">
                     {app.summary}
                   </p>
 
                   {/* Unboxed middot-separated concepts */}
-                  <div className="mt-3 text-xs text-slate-400">
+                  <div className="mt-3.5 text-sm text-slate-400">
                     {app.keyConcepts.join(' · ')}
                   </div>
 
                   <div className="mt-5 grid grid-cols-3 gap-3 border-y border-slate-800/80 py-4">
                     {app.typicalParameters.map((param) => (
                       <div key={param.label}>
-                        <div className="text-[11px] text-slate-400">{param.label}</div>
-                        <div className="mt-0.5 font-mono text-xs font-semibold text-white tabular-nums">
+                        <div className="text-xs text-slate-400">{param.label}</div>
+                        <div className="mt-1 font-mono text-sm font-semibold text-white tabular-nums">
                           {param.value}
                         </div>
                       </div>
                     ))}
                   </div>
 
-                  <div className="mt-4 space-y-3 text-xs leading-relaxed">
+                  <div className="mt-4 space-y-3 text-sm leading-relaxed">
                     <div>
                       <span className="font-semibold text-slate-200">Engineering Challenge: </span>
-                      <span className="text-slate-400">{app.engineeringChallenge}</span>
+                      <span className="text-slate-300">{app.engineeringChallenge}</span>
                     </div>
                     <div>
                       <span className="font-semibold text-slate-200">Theoretical Link: </span>
-                      <span className="text-slate-400">{app.systemRole}</span>
+                      <span className="text-slate-300">{app.systemRole}</span>
                     </div>
                   </div>
 
@@ -163,10 +163,10 @@ export function ApplicationsView({
                         type="button"
                         onClick={() => toggleChain(app.id)}
                         aria-expanded={isChainOpen}
-                        className="flex w-full items-center justify-between text-left text-xs font-semibold text-slate-200 hover:text-cyan-300 cursor-pointer"
+                        className="flex min-h-[40px] w-full items-center justify-between text-left text-sm font-semibold text-slate-200 hover:text-cyan-300 cursor-pointer"
                       >
-                        <span className="inline-flex items-center gap-1.5">
-                          <Cpu className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-2">
+                          <Cpu className="h-4 w-4 text-cyan-400" aria-hidden="true" />
                           <span>Signal Chain &amp; DSP Architecture (4 Stages)</span>
                         </span>
                         {isChainOpen ? (
@@ -177,16 +177,16 @@ export function ApplicationsView({
                       </button>
 
                       {isChainOpen && (
-                        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                           {app.signalChainSteps.map((step) => (
                             <div
                               key={step.stage}
-                              className="rounded-lg border border-slate-800 bg-[#070b16] p-3"
+                              className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5"
                             >
-                              <div className="font-mono text-[11px] font-semibold text-cyan-300">
+                              <div className="font-mono text-xs font-semibold text-cyan-300">
                                 {step.stage}
                               </div>
-                              <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-300">
                                 {step.detail}
                               </p>
                             </div>
@@ -199,7 +199,7 @@ export function ApplicationsView({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 bg-[#070b16] px-6 py-4">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center gap-2.5 text-sm text-slate-400">
                   <span>Chapters:</span>
                   {app.relatedChapterIds.map((chId) => {
                     const ch = getChapterById(chId);
@@ -209,7 +209,7 @@ export function ApplicationsView({
                         key={chId}
                         type="button"
                         onClick={() => onNavigate('chapter-detail', { chapterId: chId })}
-                        className="font-mono text-cyan-400 hover:text-cyan-300 hover:underline cursor-pointer"
+                        className="min-h-[36px] px-1 font-mono text-cyan-400 hover:text-cyan-300 hover:underline cursor-pointer"
                       >
                         Ch {ch.number}
                       </button>
@@ -226,11 +226,11 @@ export function ApplicationsView({
                       ? `Simulate ${app.title} in ${linkedExp.experimentTitle}`
                       : `Simulate ${app.title} in Laboratory`
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3.5 py-2 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500 hover:text-slate-950 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-sm font-semibold text-cyan-300 transition-colors hover:bg-cyan-500 hover:text-slate-950 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                  <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                   <span>Simulate in Laboratory</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </article>
