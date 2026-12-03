@@ -56,17 +56,17 @@ export function runAudioTradeoffExperiment(
       title: 'Experiment A: Channel Bandwidth vs. Recovered Audio Quality',
       runs,
       analysis: {
-        whatChanged: 'Channel passband cutoff stepped from 1.1 kHz to 2.4 kHz and 4.8 kHz.',
+        whatChanged: 'The channel frequency limit stepped from 1.1 kHz to 2.4 kHz and 4.8 kHz.',
         whatRemainedConstant:
-          'Your exact uploaded audio, DSB-SC modulation, transmitter power, and channel SNR remained identical.',
+          'Your audio clip, Double-Sideband Suppressed-Carrier (DSB-SC) modulation, transmit power, and noise level stayed the same.',
         whatImproved:
-          'Wider bandwidth preserved upper speech/music harmonics, boosting spectral correlation and output SINAD.',
+          'Wider bandwidth kept high voice and music tones intact, raising both frequency match and output SINAD.',
         whatDeteriorated:
-          'At 1.1 kHz, high-frequency consonants and musical brilliance were stripped away, sounding muffled.',
+          'At 1.1 kHz, sharp speech sounds and bright treble details were cut off, making the sound muffled.',
         whyItHappened:
-          'Bandlimiting acts as a frequency-domain brick-wall low-pass filter on the recovered audio spectrum.',
+          'Limiting channel width acts like a sharp low-pass filter that chops off frequencies above the cutoff.',
         engineerChoice:
-          'Use ~2.4–3.4 kHz for intelligible voice dispatch; allocate >= 4.8 kHz when preserving musical timbre.',
+          'Use about 2.4–3.4 kHz for clear speech calls; use 4.8 kHz or higher when natural music quality matters.',
       },
     };
   }
@@ -106,19 +106,19 @@ export function runAudioTradeoffExperiment(
       title: `Experiment B: Noise Immunity Comparison at ${testSnr} dB SNR`,
       runs,
       analysis: {
-        whatChanged: `Modulation architecture varied across AM, DSB-SC, SSB-USB, and FM at ${testSnr} dB SNR.`,
+        whatChanged: `Modulation switched across AM, DSB-SC, SSB-USB, and Wideband FM at ${testSnr} dB SNR.`,
         whatRemainedConstant:
-          'Identical uploaded audio recording, channel attenuation, AWGN seed, and total RF SNR.',
+          'The same audio clip, signal loss, random noise pattern, and channel SNR were used in every run.',
         whatImproved:
-          'Suppressed-carrier (DSB-SC/SSB) and Wideband FM avoid wasting transmitter power in an unmodulated carrier.',
+          'Suppressed-carrier modes (DSB-SC and SSB-USB) and Wideband FM do not waste power on an empty carrier wave.',
         whatDeteriorated:
-          'Wideband FM expands occupied RF bandwidth sharply via Carson’s rule and suffers click noise if pushed below ~10 dB threshold.',
+          'Wideband FM uses much more radio bandwidth (Carson’s rule) and breaks down with noisy clicks if SNR falls below about 10 dB.',
         whyItHappened:
-          'AM allocates >66% of transmitted power to the carrier; FM trades wide RF bandwidth for frequency-domain noise suppression above threshold.',
+          'AM spends over two-thirds of its power on the carrier, whereas FM trades extra bandwidth for strong noise reduction.',
         engineerChoice:
           testSnr >= 14
-            ? 'Choose Wideband FM for maximum audio fidelity when spectrum is plentiful; choose SSB when spectrum is tight.'
-            : 'Below ~12 dB SNR, DSB-SC/SSB stay linear without FM threshold collapse.',
+            ? 'Pick Wideband FM for crisp audio when plenty of bandwidth is free; pick SSB when spectrum is tight.'
+            : 'Below ~12 dB SNR, DSB-SC and SSB stay steady without sudden FM threshold breakdown.',
       },
     };
   }
@@ -154,17 +154,17 @@ export function runAudioTradeoffExperiment(
       title: 'Experiment C: Transmitter Power Efficiency (AM vs. DSB-SC)',
       runs,
       analysis: {
-        whatChanged: 'Carrier presence switched between Conventional AM (μ=0.75) and DSB-SC.',
+        whatChanged: 'Switched between Standard AM (μ=0.75) with a carrier and DSB-SC without a carrier.',
         whatRemainedConstant:
-          'Uploaded audio waveform, 2W occupied bandwidth, and channel SNR.',
+          'The same uploaded audio, 2W occupied bandwidth, and channel SNR.',
         whatImproved:
-          'DSB-SC devotes 100% of RF power to information sidebands, raising output SINAD significantly at equal SNR.',
+          'DSB-SC puts 100% of transmit power into the message sidebands, giving much cleaner output SINAD at the same total power.',
         whatDeteriorated:
-          'DSB-SC loses envelope-detector simplicity and requires a phase-synchronized local oscillator at the receiver.',
+          'DSB-SC cannot use a simple envelope detector; the receiver needs a phase-locked local oscillator.',
         whyItHappened:
-          'Conventional AM transmits Ac cos(wc t) regardless of whether the audio carries speech or silence.',
+          'Standard AM keeps sending the carrier wave Ac cos(wc t) all the time, even during silent pauses.',
         engineerChoice:
-          'Choose AM for ultra-cheap broadcast receivers; choose DSB-SC for battery/power-limited point-to-point transmitters.',
+          'Use AM when you want very cheap broadcast receivers; use DSB-SC to save battery power on point-to-point transmitters.',
       },
     };
   }
@@ -202,17 +202,17 @@ export function runAudioTradeoffExperiment(
     title: `Experiment D: Digital Audio Reliability at ${testSnr} dB Channel SNR`,
     runs,
     analysis: {
-      whatChanged: 'Constellation order scaled from BPSK (2 pts) to QPSK (4 pts) and 16-QAM (16 pts).',
+      whatChanged: 'Digital constellation size stepped from BPSK (2 points) to QPSK (4 points) and 16-QAM (16 points).',
       whatRemainedConstant:
-        `Identical 8-bit PCM audio payload (${(runs[0].metrics['Bit Rate'])}) and ${testSnr} dB AWGN channel.`,
+        `The same 8-bit PCM audio stream (${runs[0].metrics['Bit Rate']}) and ${testSnr} dB noise channel.`,
       whatImproved:
-        'Higher-order constellations pack more bits per symbol, cutting required RF symbol bandwidth by 2× (QPSK) and 4× (16-QAM).',
+        'Larger constellations pack more bits per symbol, cutting symbol bandwidth in half (QPSK) or to one-quarter (16-QAM).',
       whatDeteriorated:
-        'Closer constellation spacing under equal Es=1 causes sharply higher BER and audible PCM bit-flip clicks at low SNR.',
+        'Packing 16 points closer together at the same transmit energy causes more bit errors and sharp audio clicks when SNR is low.',
       whyItHappened:
-        '16-QAM decision boundaries lie much closer together than BPSK antipodal ±1 symbols under identical noise power.',
+        'Noise pushes symbols across decision lines much more easily in crowded 16-QAM than in wide-spaced BPSK.',
       engineerChoice:
-        'Use BPSK/QPSK for noisy low-SNR links; step up to 16-QAM only when SNR exceeds ~15 dB and bandwidth is scarce.',
+        'Use BPSK or QPSK on noisy links; switch to 16-QAM only when SNR is above ~15 dB and bandwidth is limited.',
     },
   };
 }
@@ -281,17 +281,17 @@ export function runVideoTradeoffExperiment(
     title: `Experiment E: Video Bitrate, Reliability & Quality at ${snrDb} dB SNR`,
     runs,
     analysis: {
-      whatChanged: 'DCT compression quality (Q), digital modulation (BPSK/QPSK/16-QAM), and packet loss rate varied.',
+      whatChanged: 'Video compression quality (Q), modulation (BPSK, QPSK, 16-QAM), and packet loss rate were varied.',
       whatRemainedConstant:
-        `Your uploaded video frames (${video.analysisWidth}×${video.analysisHeight}) and ${snrDb} dB AWGN channel.`,
+        `Your uploaded video frames (${video.analysisWidth}×${video.analysisHeight}) and ${snrDb} dB channel SNR.`,
       whatImproved:
-        'Raising Q reduces DCT blockiness in error-free packets, while BPSK keeps bit errors minimal.',
+        'Higher Q reduces blocky compression when packets arrive intact, while BPSK keeps bit errors very low.',
       whatDeteriorated:
-        'At moderate SNR, 16-QAM + packet drops inject severe DCT macroblock corruption and stale concealed slices, dropping PSNR/SSIM.',
+        'At moderate SNR, 16-QAM plus packet drops corrupt 2D-DCT blocks and freeze slices, lowering PSNR and SSIM scores.',
       whyItHappened:
-        'Video quality depends jointly on source compression distortion AND channel BER/packet loss—high source bitrate fails if the channel cannot carry it reliably.',
+        'Final video quality depends on both compression detail and link reliability—high bitrates fail if the channel drops bits.',
       engineerChoice:
-        'Adaptive streaming (ABR) intentionally lowers bitrate and selects QPSK/BPSK when channel SNR or packet loss degrades.',
+        'Adaptive streaming lowers bitrate and steps down to QPSK or BPSK whenever wireless signal quality weakens.',
     },
   };
 }

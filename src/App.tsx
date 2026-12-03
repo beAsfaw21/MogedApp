@@ -19,99 +19,21 @@ import { ChapterWorkspace } from './features/learning/ChapterWorkspace';
 import { MediaLabView, type SharedUploadedMediaState } from './features/media-lab/MediaLabView';
 import { ResourcesView } from './features/resources/ResourcesView';
 import { TradeoffLabView } from './features/tradeoffs/TradeoffLabView';
-import type { EngineeringApplication } from './types/curriculum';
+import type {
+  EngineeringApplication,
+  GeneralSignalLabPresetId,
+} from './types/curriculum';
 import type { ApplicationExperimentId } from './types/experiments';
+import {
+  buildUrlForNavigation,
+  parseUrlLocation,
+  type AppNavigationOptions,
+  type ParsedUrlState,
+  type ResourceHubTab,
+} from './utils/navigation';
 
 const STORAGE_COMPLETED_KEY = 'mogedlab_completed_topics_v1';
 const STORAGE_RECENT_KEY = 'mogedlab_recent_topic_v1';
-
-const PATH_TO_ROUTE: Record<string, AppRoute> = {
-  '/': 'home',
-  '/chapters': 'chapters',
-  '/chapter-detail': 'chapter-detail',
-  '/laboratory': 'laboratory',
-  '/media-lab': 'media-lab',
-  '/tradeoffs': 'tradeoffs',
-  '/applications': 'applications',
-  '/resources': 'resources',
-  '/assessments': 'assessments',
-  '/architecture': 'architecture',
-};
-
-interface ParsedUrlState {
-  route: AppRoute;
-  experimentId: ApplicationExperimentId | null;
-  unknownExperimentId: string | null;
-  chapterId?: string;
-  topicId?: string;
-  tradeoffId?: string;
-}
-
-function parseUrlLocation(): ParsedUrlState {
-  if (typeof window === 'undefined') {
-    return { route: 'home', experimentId: null, unknownExperimentId: null };
-  }
-
-  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
-  const params = new URLSearchParams(window.location.search);
-
-  let route: AppRoute = PATH_TO_ROUTE[pathname] ?? 'home';
-  const queryRoute = params.get('route') as AppRoute | null;
-  if (queryRoute && Object.values(PATH_TO_ROUTE).includes(queryRoute)) {
-    route = queryRoute;
-  }
-
-  const expParam = params.get('experiment');
-  if (params.get('autostart') === '1' || expParam !== null) {
-    route = 'laboratory';
-  }
-
-  let experimentId: ApplicationExperimentId | null = null;
-  let unknownExperimentId: string | null = null;
-
-  if (route === 'laboratory' && expParam) {
-    if (isValidExperimentId(expParam)) {
-      experimentId = expParam;
-    } else {
-      unknownExperimentId = expParam;
-    }
-  }
-
-  return {
-    route,
-    experimentId,
-    unknownExperimentId,
-    chapterId: params.get('chapter') ?? undefined,
-    topicId: params.get('topic') ?? undefined,
-    tradeoffId: params.get('tradeoff') ?? undefined,
-  };
-}
-
-function buildUrlForNavigation(
-  route: AppRoute,
-  options?: {
-    chapterId?: string;
-    topicId?: string;
-    tradeoffId?: string;
-    experimentId?: ApplicationExperimentId | null;
-  }
-): string {
-  if (route === 'home') return '/';
-  if (route === 'laboratory') {
-    return options?.experimentId
-      ? `/laboratory?experiment=${encodeURIComponent(options.experimentId)}`
-      : '/laboratory';
-  }
-  if (route === 'chapter-detail' && options?.chapterId) {
-    const p = new URLSearchParams({ chapter: options.chapterId });
-    if (options.topicId) p.set('topic', options.topicId);
-    return `/chapter-detail?${p.toString()}`;
-  }
-  if (route === 'tradeoffs' && options?.tradeoffId) {
-    return `/tradeoffs?tradeoff=${encodeURIComponent(options.tradeoffId)}`;
-  }
-  return `/${route}`;
-}
 
 export default function App() {
   const [initialUrlState] = useState<ParsedUrlState>(() => parseUrlLocation());
@@ -125,15 +47,38 @@ export default function App() {
   );
   const [experimentLaunchNonce, setExperimentLaunchNonce] = useState<number>(0);
 
+  const [labPresetId, setLabPresetId] = useState<GeneralSignalLabPresetId | undefined>(
+    initialUrlState.presetId
+  );
+  const [launchedResourceId, setLaunchedResourceId] = useState<string | null>(
+    initialUrlState.resourceId ?? null
+  );
+  const [resourceLaunchNonce, setResourceLaunchNonce] = useState<number>(0);
+
   const [selectedChapterId, setSelectedChapterId] = useState<string>(
     initialUrlState.chapterId ?? 'dc-ch1'
   );
   const [selectedTopicId, setSelectedTopicId] = useState<string | undefined>(
     initialUrlState.topicId
   );
+  const [targetSectionId, setTargetSectionId] = useState<string | undefined>(
+    initialUrlState.sectionId
+  );
+  const [sectionHighlightNonce, setSectionHighlightNonce] = useState<number>(0);
+
   const [selectedTradeoffId, setSelectedTradeoffId] = useState<string | undefined>(
     initialUrlState.tradeoffId
   );
+  const [resourceTab, setResourceTab] = useState<ResourceHubTab>(
+    initialUrlState.resourceTab ?? 'equations'
+  );
+  const [selectedFormulaId, setSelectedFormulaId] = useState<string | undefined>(
+    initialUrlState.formulaId
+  );
+  const [selectedGlossaryId, setSelectedGlossaryId] = useState<string | undefined>(
+    initialUrlState.glossaryId
+  );
+
   const [externalLabPreset, setExternalLabPreset] =
     useState<ExternalLabPresetPayload | null>(null);
   const [sharedMedia, setSharedMedia] = useState<SharedUploadedMediaState>({
@@ -176,23 +121,27 @@ export default function App() {
       setActiveRoute(parsed.route);
       setActiveExperimentId(parsed.experimentId);
       setUnknownExperimentId(parsed.unknownExperimentId);
+      setLabPresetId(parsed.presetId);
+      setLaunchedResourceId(parsed.resourceId ?? null);
+      if (parsed.resourceId || parsed.presetId) {
+        setResourceLaunchNonce((n) => n + 1);
+      }
       if (parsed.chapterId) setSelectedChapterId(parsed.chapterId);
       setSelectedTopicId(parsed.topicId);
+      setTargetSectionId(parsed.sectionId);
+      if (parsed.sectionId) {
+        setSectionHighlightNonce((n) => n + 1);
+      }
       if (parsed.tradeoffId) setSelectedTradeoffId(parsed.tradeoffId);
+      if (parsed.resourceTab) setResourceTab(parsed.resourceTab);
+      setSelectedFormulaId(parsed.formulaId);
+      setSelectedGlossaryId(parsed.glossaryId);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const handleNavigate = (
-    route: AppRoute,
-    options?: {
-      chapterId?: string;
-      topicId?: string;
-      tradeoffId?: string;
-      experimentId?: ApplicationExperimentId | null;
-    }
-  ) => {
+  const handleNavigate = (route: AppRoute, options?: AppNavigationOptions) => {
     if (options?.chapterId) {
       setSelectedChapterId(options.chapterId);
       const ch = getChapterById(options.chapterId);
@@ -209,14 +158,43 @@ export default function App() {
       }
     }
     setSelectedTopicId(options?.topicId);
+    setTargetSectionId(options?.sectionId);
+    if (options?.sectionId) {
+      setSectionHighlightNonce((n) => n + 1);
+    }
+
     if (options?.tradeoffId) {
       setSelectedTradeoffId(options.tradeoffId);
+    }
+
+    if (route === 'resources') {
+      if (options?.resourceTab) {
+        setResourceTab(options.resourceTab);
+      } else if (options?.formulaId) {
+        setResourceTab('explorer');
+      } else if (options?.glossaryId) {
+        setResourceTab('glossary');
+      }
+      setSelectedFormulaId(options?.formulaId);
+      setSelectedGlossaryId(options?.glossaryId);
     }
 
     const nextExperimentId =
       route === 'laboratory' ? (options?.experimentId ?? null) : null;
     setActiveExperimentId(nextExperimentId);
     setUnknownExperimentId(null);
+
+    if (route === 'laboratory') {
+      setLabPresetId(options?.presetId);
+      setLaunchedResourceId(options?.resourceId ?? null);
+      if (options?.resourceId || options?.presetId) {
+        setResourceLaunchNonce((n) => n + 1);
+      }
+    } else {
+      setLabPresetId(undefined);
+      setLaunchedResourceId(null);
+    }
+
     setActiveRoute(route);
 
     const targetUrl = buildUrlForNavigation(route, {
@@ -230,7 +208,9 @@ export default function App() {
       }
     }
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!options?.sectionId && !(route === 'resources' && (options?.formulaId || options?.glossaryId))) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleSimulateApplication = (app: EngineeringApplication) => {
@@ -284,6 +264,8 @@ export default function App() {
           <ChapterWorkspace
             chapterId={selectedChapterId}
             initialTopicId={selectedTopicId}
+            targetSectionId={targetSectionId}
+            highlightNonce={sectionHighlightNonce}
             onNavigate={handleNavigate}
             completedTopicIds={completedTopicIds}
             onToggleTopicComplete={handleToggleTopicComplete}
@@ -295,6 +277,9 @@ export default function App() {
             activeExperimentId={activeExperimentId}
             unknownExperimentId={unknownExperimentId}
             experimentLaunchNonce={experimentLaunchNonce}
+            initialPresetId={labPresetId}
+            launchedResourceId={launchedResourceId}
+            resourceLaunchNonce={resourceLaunchNonce}
             onSelectExperiment={handleSelectExperiment}
             onExitExperiment={() => handleNavigate('laboratory', { experimentId: null })}
             onBackToApplications={() => handleNavigate('applications')}
@@ -322,7 +307,14 @@ export default function App() {
             onSimulateApplication={handleSimulateApplication}
           />
         )}
-        {activeRoute === 'resources' && <ResourcesView />}
+        {activeRoute === 'resources' && (
+          <ResourcesView
+            onNavigate={handleNavigate}
+            activeTab={resourceTab}
+            selectedFormulaId={selectedFormulaId}
+            selectedGlossaryId={selectedGlossaryId}
+          />
+        )}
         {activeRoute === 'assessments' && <AssessmentsView />}
         {activeRoute === 'architecture' && (
           <ArchitectureDocsView onNavigate={handleNavigate} />

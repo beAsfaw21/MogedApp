@@ -218,22 +218,22 @@ Its future purpose is to support contextual explanations, mathematical guidance,
 
 MogedLab follows a TypeScript-first development approach.
 
-| Category | Technology |
-|---|---|
-| Frontend | React |
-| Language | TypeScript |
-| Build Tool | Vite |
-| Styling | Tailwind CSS |
-| Animation | Motion |
-| Icons | Lucide React |
-| Scientific Visualization | Plotly.js |
-| Mathematical Rendering | KaTeX |
-| Scientific Computation | TypeScript |
-| Graphics | SVG and Canvas |
-| Intensive Computation | Web Workers |
-| Backend (future) | Node.js and Express |
-| Database (future) | PostgreSQL |
-| ORM (future) | Drizzle ORM |
+| Category                             | Technology           |
+| ------------------------------------ | -------------------- |
+| Frontend                             | React                |
+| Language                             | TypeScript           |
+| Build Tool                           | Vite                 |
+| Styling                              | Tailwind CSS         |
+| Animation                            | Motion               |
+| Icons                                | Lucide React         |
+| Scientific Visualization             | Plotly.js            |
+| Mathematical Rendering               | KaTeX                |
+| Scientific Computation               | TypeScript           |
+| Graphics                             | SVG and Canvas       |
+| Intensive Computation                | Web Workers          |
+| Backend (future)                     | Node.js and Express  |
+| Database (future)                    | PostgreSQL           |
+| ORM (future)                         | Drizzle ORM          |
 | Scientific Backend (optional future) | Python, NumPy, SciPy |
 
 ### Technology Principles
@@ -431,17 +431,17 @@ Not every engineering topic requires the same visualization.
 
 For example:
 
-| Topic | Suitable Interactive Experience |
-|---|---|
-| Sinusoidal Signals | Signal generator |
-| Fourier Series | Harmonic reconstruction |
-| Gibbs Phenomenon | Discontinuity visualization |
-| Amplitude Modulation | AM modulator |
-| Frequency Modulation | FM modulator |
-| Hilbert Transform | Analytic signal explorer |
-| AWGN | Noise generator |
-| SNR | Signal-to-noise analyzer |
-| QAM | Constellation diagram |
+| Topic                | Suitable Interactive Experience |
+| -------------------- | ------------------------------- |
+| Sinusoidal Signals   | Signal generator                |
+| Fourier Series       | Harmonic reconstruction         |
+| Gibbs Phenomenon     | Discontinuity visualization     |
+| Amplitude Modulation | AM modulator                    |
+| Frequency Modulation | FM modulator                    |
+| Hilbert Transform    | Analytic signal explorer        |
+| AWGN                 | Noise generator                 |
+| SNR                  | Signal-to-noise analyzer        |
+| QAM                  | Constellation diagram           |
 
 The architecture should allow individual topics to reference specialized simulation modules.
 
@@ -1197,15 +1197,15 @@ Every numerical result must have an identifiable unit or mathematical convention
 
 Examples:
 
-| Quantity | Unit |
-|---|---|
-| Frequency | Hz |
-| Time | s |
+| Quantity  | Unit                  |
+| --------- | --------------------- |
+| Frequency | Hz                    |
+| Time      | s                     |
 | Amplitude | V or normalized units |
-| Power | W or normalized power |
-| Bandwidth | Hz |
-| Phase | rad or degrees |
-| SNR | dB or linear ratio |
+| Power     | W or normalized power |
+| Bandwidth | Hz                    |
+| Phase     | rad or degrees        |
+| SNR       | dB or linear ratio    |
 
 ## 16.4 Simulation Transparency
 
@@ -1451,15 +1451,15 @@ MogedLab should prioritize free-tier-friendly infrastructure.
 
 Potential hosting options include:
 
-| Service | Potential Purpose |
-|---|---|
-| Vercel | Frontend hosting |
-| Netlify | Frontend hosting |
-| Cloudflare Pages | Static frontend hosting |
-| Render | Backend hosting |
-| Neon | PostgreSQL hosting |
-| Supabase | PostgreSQL and future backend services |
-| GitHub | Source control and collaboration |
+| Service          | Potential Purpose                      |
+| ---------------- | -------------------------------------- |
+| Vercel           | Frontend hosting                       |
+| Netlify          | Frontend hosting                       |
+| Cloudflare Pages | Static frontend hosting                |
+| Render           | Backend hosting                        |
+| Neon             | PostgreSQL hosting                     |
+| Supabase         | PostgreSQL and future backend services |
+| GitHub           | Source control and collaboration       |
 
 These are possible options, not mandatory dependencies.
 
@@ -1575,4 +1575,16 @@ That is the experience MogedLab aims to deliver.
 
 **MogedLab (ሞገድ)**
 
-*Explore. Visualize. Experiment. Understand.*
+_Explore. Visualize. Experiment. Understand._
+
+View your app in AI Studio: https://ai.studio/apps/7cb06302-fb8b-429c-ac5e-1ed239eab2a6
+
+## Run Locally
+
+**Prerequisites:** Node.js
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

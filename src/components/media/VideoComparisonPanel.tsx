@@ -163,14 +163,14 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       {/* Header + Unified Playback Controls */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-cyan-400">
+          <div className="flex items-center gap-2 moged-support font-semibold text-cyan-400">
             <Film className="h-4 w-4" aria-hidden="true" />
             <span>
               Digital {m.modulation.toUpperCase()} Video Link ({m.resolutionWidth}×{m.resolutionHeight} · {m.frameCount} frames)
             </span>
           </div>
-          <h2 className="mt-1 font-display text-xl font-bold text-white">
-            Synchronized Frame &amp; Quality Comparison
+          <h2 className="mt-1 moged-section-title text-white">
+            Side-by-Side Video Frame &amp; Quality Check
           </h2>
         </div>
 
@@ -178,10 +178,10 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           <button
             type="button"
             onClick={() => setIsPlaying((p) => !p)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 cursor-pointer"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 moged-control font-semibold text-slate-950 hover:bg-cyan-400 cursor-pointer"
           >
-            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            <span>{isPlaying ? 'Pause Playback' : 'Play Synchronized'}</span>
+            {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            <span>{isPlaying ? 'Pause Video' : 'Play Synchronized'}</span>
           </button>
           <button
             type="button"
@@ -190,7 +190,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               setFrameIdx((prev) => Math.max(0, prev - 1));
             }}
             aria-label="Previous video frame"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 text-slate-200 hover:border-cyan-500/50 cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -201,7 +201,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               setFrameIdx((prev) => Math.min(frameCount - 1, prev + 1));
             }}
             aria-label="Next video frame"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 text-slate-200 hover:border-cyan-500/50 cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -213,17 +213,17 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               if (recAudioRef.current) recAudioRef.current.currentTime = 0;
             }}
             aria-label="Reset video playback to start"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 text-slate-200 hover:border-cyan-500/50 cursor-pointer"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-4 w-4" />
           </button>
         </div>
       </div>
 
       {/* Three-Up Frame Comparison: Original vs Recovered vs Error Map */}
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3 space-y-2">
-          <div className="flex items-center justify-between text-xs">
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-[14px]">
             <span className="font-semibold text-cyan-300">Original Frame</span>
             <span className="font-mono text-slate-400">
               #{(safeFrameIdx + 1).toString().padStart(2, '0')} · {(activeMetric?.timestampSec ?? 0).toFixed(2)}s
@@ -236,9 +236,9 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           />
         </div>
 
-        <div className="rounded-lg border border-emerald-500/30 bg-[#070b16] p-3 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-emerald-300">Recovered Decoded Frame</span>
+        <div className="rounded-lg border border-emerald-500/30 bg-[#070b16] p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-[14px]">
+            <span className="font-semibold text-emerald-300">Recovered Frame</span>
             <span className="font-mono text-emerald-400">
               PSNR {(activeMetric?.psnrDb ?? 0).toFixed(1)} dB
             </span>
@@ -250,9 +250,9 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           />
         </div>
 
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-amber-300">Amplified Pixel Error Map</span>
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-[14px]">
+            <span className="font-semibold text-amber-300">Pixel Error Heatmap</span>
             <span className="font-mono text-slate-400">
               SSIM {(activeMetric?.ssim ?? 0).toFixed(3)}
             </span>
@@ -266,13 +266,13 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       </div>
 
       {/* Frame Timeline Scrubber */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <label htmlFor="video-frame-scrubber" className="font-medium text-slate-300">
-            Frame Timeline Scrubber (Frame {safeFrameIdx + 1} of {frameCount})
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
+          <label htmlFor="video-frame-scrubber" className="font-medium text-slate-200">
+            Jump to Frame (Frame {safeFrameIdx + 1} of {frameCount})
           </label>
-          <span className="font-mono text-slate-400">
-            Packets Lost: {activeMetric?.packetsLost ?? 0}/{activeMetric?.packetsTotal ?? 0} · Frame Bit Errors: {activeMetric?.bitErrors ?? 0}
+          <span className="font-mono text-slate-300">
+            Lost Packets: {activeMetric?.packetsLost ?? 0}/{activeMetric?.packetsTotal ?? 0} · Frame Bit Errors: {activeMetric?.bitErrors ?? 0}
           </span>
         </div>
         <input
@@ -285,44 +285,44 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             setIsPlaying(false);
             setFrameIdx(Number(e.target.value));
           }}
-          className="w-full accent-cyan-400 cursor-pointer"
+          className="moged-slider w-full"
         />
       </div>
 
       {/* Quantitative Video Quality Metrics */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
-          <div className="text-[11px] text-slate-400">Mean PSNR</div>
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
+          <div className="text-[13px] text-slate-400">Average PSNR</div>
           <div className="mt-1 font-mono text-lg font-bold text-emerald-300 tabular-nums">
             {m.meanPsnrDb.toFixed(2)} dB
           </div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
-          <div className="text-[11px] text-slate-400">Mean SSIM</div>
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
+          <div className="text-[13px] text-slate-400">Average SSIM</div>
           <div className="mt-1 font-mono text-lg font-bold text-cyan-300 tabular-nums">
             {m.meanSsim.toFixed(3)}
           </div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
-          <div className="text-[11px] text-slate-400">Measured BER</div>
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
+          <div className="text-[13px] text-slate-400">Measured BER</div>
           <div className="mt-1 font-mono text-lg font-bold text-amber-300 tabular-nums">
             {m.measuredBer.toExponential(2)}
           </div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
-          <div className="text-[11px] text-slate-400">Packet Loss</div>
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
+          <div className="text-[13px] text-slate-400">Packet Loss</div>
           <div className="mt-1 font-mono text-lg font-bold text-white tabular-nums">
             {m.packetLossPct.toFixed(1)}%
           </div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
-          <div className="text-[11px] text-slate-400">Total Bitrate</div>
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
+          <div className="text-[13px] text-slate-400">Total Bitrate</div>
           <div className="mt-1 font-mono text-lg font-bold text-white tabular-nums">
             {m.totalBitRateKbps.toFixed(1)} kbps
           </div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3">
-          <div className="text-[11px] text-slate-400">Corrupted Frames</div>
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
+          <div className="text-[13px] text-slate-400">Damaged Frames</div>
           <div className="mt-1 font-mono text-lg font-bold text-white tabular-nums">
             {m.corruptedFramesCount} / {m.frameCount}
           </div>
@@ -332,15 +332,15 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       {/* Synchronized Audio Track Players (if embedded audio exists) */}
       {recoveredAudioUrl && originalAudioUrl && (
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 space-y-2">
-            <div className="text-xs font-semibold text-cyan-300">
-              Original Embedded Audio Track
+          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-2">
+            <div className="text-[14px] font-semibold text-cyan-300">
+              Original Video Sound Track
             </div>
             <audio controls src={originalAudioUrl} aria-label="Original video audio track" className="w-full" />
           </div>
-          <div className="rounded-lg border border-emerald-500/30 bg-[#070b16] p-3.5 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-emerald-300">Recovered Audio Stream</span>
+          <div className="rounded-lg border border-emerald-500/30 bg-[#070b16] p-4 space-y-2">
+            <div className="flex items-center justify-between text-[14px]">
+              <span className="font-semibold text-emerald-300">Recovered Sound Track</span>
               <span className="font-mono text-emerald-400">
                 SINAD {m.audioSinadDb !== null ? `${m.audioSinadDb.toFixed(1)} dB` : '—'}
               </span>
@@ -358,17 +358,30 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
 
       {/* Per-Frame PSNR Chart + Engineering Analysis */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-6 rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-white">Per-Frame PSNR Stability (dB)</span>
-            <span className="font-mono text-slate-400">Min {m.minPsnrDb.toFixed(1)} dB</span>
+        <div className="lg:col-span-6 rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
+            <span className="font-semibold text-white">Frame-by-Frame PSNR Quality (dB)</span>
+            <span className="font-mono text-slate-300">Lowest: {m.minPsnrDb.toFixed(1)} dB</span>
           </div>
-          <svg viewBox="0 0 600 110" className="w-full rounded bg-[#050811] border border-slate-800/80" aria-label="Per-frame PSNR plot">
-            <line x1="0" y1="35" x2="600" y2="35" stroke="#1e293b" strokeDasharray="3 3" />
-            <line x1="0" y1="75" x2="600" y2="75" stroke="#1e293b" strokeDasharray="3 3" />
-            {psnrSvgPath && <path d={psnrSvgPath} fill="none" stroke="#22d3ee" strokeWidth="2" />}
+          <svg viewBox="0 0 600 132" className="w-full rounded bg-[#050811] border border-slate-800/80" aria-label="Per-frame PSNR plot">
+            <line x1="56" y1="14" x2="588" y2="14" stroke="#1e293b" strokeDasharray="3 3" />
+            <line x1="56" y1="57" x2="588" y2="57" stroke="#1e293b" strokeDasharray="3 3" />
+            <line x1="56" y1="100" x2="588" y2="100" stroke="#334155" />
+            <line x1="56" y1="10" x2="56" y2="100" stroke="#334155" />
+            <text x="50" y="18" textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="monospace">50 dB</text>
+            <text x="50" y="61" textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="monospace">30 dB</text>
+            <text x="50" y="102" textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="monospace">10 dB</text>
+            <g transform="translate(56,0) scale(0.885,0.92)">
+              {psnrSvgPath && <path d={psnrSvgPath} fill="none" stroke="#22d3ee" strokeWidth="2.1" />}
+            </g>
+            <text x="56" y="122" fill="#94a3b8" fontSize="12" fontFamily="monospace">Frame 1</text>
+            <text x="322" y="122" textAnchor="middle" fill="#cbd5e1" fontSize="12">Video Timeline</text>
+            <text x="588" y="122" textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="monospace">Frame {frameCount}</text>
           </svg>
-          <ul className="pt-2 space-y-1 text-[11px] text-slate-400">
+          <p className="moged-support text-slate-400">
+            <strong className="text-slate-200">What to look for:</strong> Higher Peak Signal-to-Noise Ratio (PSNR) means a sharper image. Sudden downward dips mark frames hit by lost packets or bit errors.
+          </p>
+          <ul className="pt-1 space-y-1.5 text-[13px] leading-relaxed text-slate-400">
             {result.assumptions.map((a) => (
               <li key={a}>• {a}</li>
             ))}
@@ -376,21 +389,21 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
         </div>
 
         <div className="lg:col-span-6 rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-cyan-300">
+          <div className="flex items-center gap-2 moged-control font-semibold text-cyan-300">
             <HelpCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Video Transmission Analysis</span>
+            <span>Understanding Your Video Results</span>
           </div>
-          <div className="space-y-2 text-xs leading-relaxed text-slate-300">
-            <div className="rounded-md border border-slate-800/80 bg-[#0b1120] p-3">
-              <div className="font-semibold text-white">Why are macroblock artifacts or frame freezes visible?</div>
-              <p className="mt-1">
-                Each frame is partitioned into 8×8 YCbCr DCT blocks and transmitted as macroblock-row packets. Lost packets trigger temporal error concealment (copying slices from the prior decoded frame), while channel bit errors corrupt quantized DCT coefficients.
+          <div className="space-y-3 moged-support text-slate-300">
+            <div className="rounded-md border border-slate-800/80 bg-[#0b1120] p-3.5">
+              <div className="text-[15px] font-semibold text-white">Why do blocky glitches or frozen slices appear?</div>
+              <p className="mt-1.5">
+                Each video frame is split into 8×8 pixel blocks using YCbCr brightness/color separation and a 2D Discrete Cosine Transform (2D-DCT), then grouped into row packets. If a packet drops, the decoder copies that missing slice from the previous frame; if bits flip, blocky patterns appear.
               </p>
             </div>
-            <div className="rounded-md border border-slate-800/80 bg-[#0b1120] p-3">
-              <div className="font-semibold text-white">Why can&apos;t video frames use analog AM audio modulation directly?</div>
-              <p className="mt-1">
-                Real-world video spans megabits per second of 2D spatial/temporal pixels. Modern networks compress pixels via 2D-DCT and transmit packetized bitstreams over digital constellations like QPSK and 16-QAM—not raw analog amplitude envelopes.
+            <div className="rounded-md border border-slate-800/80 bg-[#0b1120] p-3.5">
+              <div className="text-[15px] font-semibold text-white">Why do video clips use digital modulation instead of analog AM?</div>
+              <p className="mt-1.5">
+                Video carries far more data than audio every second. Compressing frames with 2D-DCT and sending packetized bits using Quadrature Phase Shift Keying (QPSK) or 16-QAM fits much more picture detail into a limited wireless channel.
               </p>
             </div>
           </div>

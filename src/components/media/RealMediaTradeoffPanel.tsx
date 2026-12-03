@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FlaskConical, PlayCircle, Scale } from 'lucide-react';
+import { ParameterSlider } from '../ui/ParameterSlider';
 import { createWavObjectUrl } from '../../services/media/browserMediaDecoder';
 import {
   runAudioTradeoffExperiment,
@@ -27,22 +28,22 @@ const AUDIO_EXPERIMENTS: Array<{
   {
     id: 'exp-a-bw-vs-quality',
     shortLabel: 'Exp A · Bandwidth vs Quality',
-    description: 'Compares 1.1 kHz, 2.4 kHz, and 4.8 kHz passband limits on your uploaded audio.',
+    description: 'Tests 1.1 kHz, 2.4 kHz, and 4.8 kHz frequency limits on your uploaded audio.',
   },
   {
     id: 'exp-b-noise-immunity',
-    shortLabel: 'Exp B · Noise Immunity',
-    description: 'Compares AM, DSB-SC, SSB-USB, and Wideband FM at matched channel SNR.',
+    shortLabel: 'Exp B · Noise Protection',
+    description: 'Compares AM, DSB-SC, SSB-USB, and Wideband FM at the same channel noise level.',
   },
   {
     id: 'exp-c-power-efficiency',
     shortLabel: 'Exp C · Power Efficiency',
-    description: 'Quantifies carrier waste in Conventional AM vs. 100% sideband power in DSB-SC.',
+    description: 'Shows how much power standard AM spends on its carrier vs. 100% sideband power in DSB-SC.',
   },
   {
     id: 'exp-d-digital-reliability',
     shortLabel: 'Exp D · BPSK vs QPSK vs 16-QAM',
-    description: 'Measures real BER and PCM bit-flip distortion across digital constellations.',
+    description: 'Measures real Bit Error Rate (BER) and sound glitches across digital constellations.',
   },
 ];
 
@@ -118,13 +119,13 @@ export function RealMediaTradeoffPanel({
 
   if (!audioAsset && !videoAsset) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 text-center space-y-2">
-        <Scale className="mx-auto h-7 w-7 text-cyan-400" aria-hidden="true" />
-        <h3 className="font-display text-base font-semibold text-white">
-          Upload Real Audio or Video to Run Experiments A–E
+      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 text-center space-y-2.5">
+        <Scale className="mx-auto h-8 w-8 text-cyan-400" aria-hidden="true" />
+        <h3 className="moged-card-title text-white">
+          Upload Audio or Video to Run Controlled Experiments (A–E)
         </h3>
-        <p className="mx-auto max-w-xl text-xs leading-relaxed text-slate-400">
-          Real-media trade-off experiments process your uploaded clip under matched channel conditions so you can hear and see bandwidth limits, carrier power waste, FM noise immunity, digital constellation BER, and video PSNR/SSIM trade-offs directly.
+        <p className="mx-auto max-w-2xl moged-body text-slate-300">
+          These guided experiments test your own clip under matched channel settings so you can hear and see bandwidth limits, carrier power waste, FM noise resistance, digital Bit Error Rate (BER), and video quality trade-offs side by side.
         </p>
       </div>
     );
@@ -135,41 +136,42 @@ export function RealMediaTradeoffPanel({
       className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 sm:p-6 space-y-5"
       aria-label="Real-media engineering trade-off experiments"
     >
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-cyan-400">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 moged-support font-semibold text-cyan-400">
             <FlaskConical className="h-4 w-4" aria-hidden="true" />
-            <span>Controlled Experiments on Your Uploaded Media</span>
+            <span>Controlled Experiments on Your Uploaded Clip</span>
           </div>
-          <h2 className="mt-1 font-display text-xl font-bold text-white">
+          <h2 className="mt-1 moged-section-title text-white">
             {showingVideoExp
               ? 'Experiment E: Video Bitrate, Reliability & Quality Trade-off'
               : 'Experiments A–D: Real-Audio Engineering Trade-off Lab'}
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 rounded-lg border border-slate-800 bg-[#070b16] px-3 py-1.5 text-xs text-slate-300">
-            <span>Test Channel SNR:</span>
-            <input
-              type="range"
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="w-full sm:w-72">
+            <ParameterSlider
+              label="Test Channel SNR"
+              value={experimentSnrDb}
+              displayValue={`${experimentSnrDb} dB`}
+              unit="dB"
               min={2}
               max={26}
               step={1}
-              value={experimentSnrDb}
-              onChange={(e) => setExperimentSnrDb(Number(e.target.value))}
-              aria-label="Experiment channel SNR in dB"
-              className="w-24 accent-cyan-400 cursor-pointer"
+              defaultValue={11}
+              compact
+              description="Sets the same background noise strength for every comparison run."
+              higherEffect="Cleaner channel with fewer noise hiss or bit errors."
+              lowerEffect="Stronger noise that quickly exposes weak links."
+              onChange={setExperimentSnrDb}
             />
-            <span className="font-mono font-semibold text-cyan-300 tabular-nums">
-              {experimentSnrDb} dB
-            </span>
-          </label>
+          </div>
 
           <button
             type="button"
             onClick={handleRunExperiment}
-            className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-cyan-500 px-5 py-2.5 moged-control font-semibold text-slate-950 hover:bg-cyan-400 cursor-pointer shrink-0"
           >
             <PlayCircle className="h-4 w-4" aria-hidden="true" />
             <span>{showingVideoExp ? 'Run Experiment E' : 'Run Selected Experiment'}</span>
@@ -179,7 +181,7 @@ export function RealMediaTradeoffPanel({
 
       {/* Audio Experiment Selector */}
       {!showingVideoExp && (
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {AUDIO_EXPERIMENTS.map((exp) => {
             const active = selectedAudioExp === exp.id;
             return (
@@ -187,14 +189,14 @@ export function RealMediaTradeoffPanel({
                 key={exp.id}
                 type="button"
                 onClick={() => setSelectedAudioExp(exp.id)}
-                className={`rounded-lg border p-3 text-left transition-colors cursor-pointer ${
+                className={`min-h-[88px] rounded-lg border p-3.5 text-left transition-colors cursor-pointer ${
                   active
                     ? 'border-cyan-500/70 bg-cyan-500/10 text-white'
                     : 'border-slate-800 bg-[#070b16] text-slate-300 hover:border-slate-700'
                 }`}
               >
-                <div className="text-xs font-semibold text-cyan-300">{exp.shortLabel}</div>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{exp.description}</p>
+                <div className="text-[15px] font-semibold text-cyan-300">{exp.shortLabel}</div>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-slate-300">{exp.description}</p>
               </button>
             );
           })}
@@ -204,7 +206,7 @@ export function RealMediaTradeoffPanel({
       {/* Results Comparison Cards + Structured Engineering Decision Matrix */}
       {report && (
         <div className="space-y-5 border-t border-slate-800 pt-5">
-          <h3 className="font-display text-base font-bold text-white">{report.title}</h3>
+          <h3 className="moged-subsection-title text-white">{report.title}</h3>
 
           <div className={`grid gap-4 ${report.runs.length === 2 ? 'md:grid-cols-2' : report.runs.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
             {report.runs.map((run, idx) => {
@@ -216,13 +218,13 @@ export function RealMediaTradeoffPanel({
                 >
                   <div className="space-y-2.5">
                     <div>
-                      <div className="text-sm font-semibold text-white">{run.label}</div>
-                      <div className="text-[11px] text-slate-400">{run.subtitle}</div>
+                      <div className="text-[16px] font-semibold text-white">{run.label}</div>
+                      <div className="text-[13px] text-slate-400">{run.subtitle}</div>
                     </div>
 
                     {run.videoSampleFrame && <SampleFrameCanvas frame={run.videoSampleFrame} />}
 
-                    <dl className="space-y-1.5 border-t border-slate-800/80 pt-2.5 text-xs">
+                    <dl className="space-y-2 border-t border-slate-800/80 pt-3 text-[14px]">
                       {Object.entries(run.metrics).map(([k, v]) => (
                         <div key={k} className="flex items-center justify-between gap-2">
                           <dt className="text-slate-400">{k}</dt>
@@ -234,7 +236,7 @@ export function RealMediaTradeoffPanel({
 
                   {audioUrl && (
                     <div className="pt-2">
-                      <audio controls src={audioUrl} aria-label={`${run.label} recovered audio`} className="w-full h-9" />
+                      <audio controls src={audioUrl} aria-label={`${run.label} recovered audio`} className="w-full h-10" />
                     </div>
                   )}
                 </div>
@@ -242,30 +244,30 @@ export function RealMediaTradeoffPanel({
             })}
           </div>
 
-          <div className="grid gap-3 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+          <div className="grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-2 lg:grid-cols-3 moged-support">
             <div>
               <div className="font-semibold text-cyan-300">What Changed</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.whatChanged}</p>
+              <p className="mt-1 text-slate-300">{report.analysis.whatChanged}</p>
             </div>
             <div>
-              <div className="font-semibold text-slate-200">Controlled Constants</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.whatRemainedConstant}</p>
+              <div className="font-semibold text-slate-200">Kept the Same</div>
+              <p className="mt-1 text-slate-300">{report.analysis.whatRemainedConstant}</p>
             </div>
             <div>
               <div className="font-semibold text-emerald-300">What Improved</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.whatImproved}</p>
+              <p className="mt-1 text-slate-300">{report.analysis.whatImproved}</p>
             </div>
             <div>
-              <div className="font-semibold text-amber-300">What Deteriorated</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.whatDeteriorated}</p>
+              <div className="font-semibold text-amber-300">What Got Worse</div>
+              <p className="mt-1 text-slate-300">{report.analysis.whatDeteriorated}</p>
             </div>
             <div>
-              <div className="font-semibold text-slate-200">Underlying Physics &amp; DSP</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.whyItHappened}</p>
+              <div className="font-semibold text-slate-200">Why It Happened</div>
+              <p className="mt-1 text-slate-300">{report.analysis.whyItHappened}</p>
             </div>
             <div>
-              <div className="font-semibold text-cyan-300">When an Engineer Chooses Each</div>
-              <p className="mt-1 leading-relaxed text-slate-300">{report.analysis.engineerChoice}</p>
+              <div className="font-semibold text-cyan-300">When to Choose Each</div>
+              <p className="mt-1 text-slate-300">{report.analysis.engineerChoice}</p>
             </div>
           </div>
         </div>
