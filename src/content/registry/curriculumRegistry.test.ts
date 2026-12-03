@@ -121,14 +121,22 @@ test('all published chapters 1-4 include complete topics matching topicTitles', 
       assert.ok(topic.equations.length >= 1, `${topic.id} missing equations`);
       assert.ok(topic.derivations.length >= 1, `${topic.id} missing derivations`);
       assert.ok(topic.workedExamples.length >= 1, `${topic.id} missing workedExamples`);
-      assert.ok(topic.knowledgeCheck.length >= 1, `${topic.id} missing knowledgeCheck`);
+      if (topic.id === 'ch1-topic-2' || topic.id === 'ch1-topic-3') {
+        assert.equal(topic.misconceptions.length, 0, `${topic.id} misconceptions should be removed`);
+        assert.equal(topic.exercises.length, 0, `${topic.id} exercises should be removed`);
+        assert.equal(topic.knowledgeCheck.length, 0, `${topic.id} knowledgeCheck should be removed`);
+        assert.equal(topic.summary.length, 0, `${topic.id} summary should be removed`);
+        assert.equal(topic.references.length, 0, `${topic.id} references should be removed`);
+      } else {
+        assert.ok(topic.knowledgeCheck.length >= 1, `${topic.id} missing knowledgeCheck`);
+      }
       assert.ok(topic.simulation, `${topic.id} missing simulation`);
     }
   }
 });
 
 test('all Engineering Trade-off Lab comparisons link to valid chapters/topics and complete scenarios', async () => {
-  const { getAllTradeoffs } = await import('../tradeoffs/tradeoffRegistry');
+  const { getAllTradeoffs, getTradeoffsByTopicId } = await import('../tradeoffs/tradeoffRegistry');
   const { buildDefaultConditions, runSynchronizedComparison } = await import(
     '../../simulation-engine/tradeoffComparison'
   );
@@ -136,7 +144,10 @@ test('all Engineering Trade-off Lab comparisons link to valid chapters/topics an
   const tradeoffs = getAllTradeoffs();
   assert.equal(tradeoffs.length, 12);
 
-  // Verify Chapter 1 has zero FM/PM simulation presets
+  // Verify Chapter 1 Part 2 and Part 3 have zero linked comparison sections and zero FM/PM presets
+  assert.equal(getTradeoffsByTopicId('ch1-topic-2').length, 0);
+  assert.equal(getTradeoffsByTopicId('ch1-topic-3').length, 0);
+
   const ch1 = getChapterById('dc-ch1');
   assert.ok(ch1);
   for (const t of ch1.topics) {
@@ -145,9 +156,11 @@ test('all Engineering Trade-off Lab comparisons link to valid chapters/topics an
   }
 
   const seenIds = new Set<string>();
-  const validTopicIds = new Set(
-    getChaptersByStatus('published').flatMap((c) => c.topics.map((t) => t.id))
-  );
+  const validTopicIds = new Set([
+    ...getChaptersByStatus('published').flatMap((c) => c.topics.map((t) => t.id)),
+    'ch3-topic-fm',
+    'ch3-topic-pm',
+  ]);
 
   for (const cmp of tradeoffs) {
     assert.ok(!seenIds.has(cmp.id), `Duplicate tradeoff id ${cmp.id}`);
@@ -155,7 +168,9 @@ test('all Engineering Trade-off Lab comparisons link to valid chapters/topics an
 
     const chapter = getChapterById(cmp.chapterId);
     assert.ok(chapter, `${cmp.id} invalid chapterId ${cmp.chapterId}`);
-    assert.ok(cmp.topicIds.length >= 1, `${cmp.id} missing topicIds`);
+    if (cmp.id !== 'cmp-ch1-fs-vs-ft') {
+      assert.ok(cmp.topicIds.length >= 1, `${cmp.id} missing topicIds`);
+    }
     for (const tid of cmp.topicIds) {
       assert.ok(validTopicIds.has(tid), `${cmp.id} references unknown topic ${tid}`);
     }

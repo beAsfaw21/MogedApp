@@ -490,10 +490,6 @@ function TopicRenderer({
     simData.preset === 'am-family-compare' ||
     simData.preset === 'angle-fundamentals';
 
-  const hideMisconceptionsAndExercises =
-    topic.id === 'ch1-topic-2' || topic.id === 'ch1-topic-3';
-  const hideEverythingBelowComparisons = topic.id === 'ch1-topic-3';
-
   const maxSpectrumDisplayHz =
     simData.cfg.txRx.modulation === 'baseband'
       ? undefined
@@ -1098,8 +1094,9 @@ function TopicRenderer({
       )}
 
       {/* 13 & 14. Common Misconceptions & Exercises */}
-      {!hideMisconceptionsAndExercises && (
+      {(topic.misconceptions.length > 0 || topic.exercises.length > 0) && (
       <section className="grid gap-6 md:grid-cols-2">
+        {topic.misconceptions.length > 0 && (
         <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-6">
           <h2 className="font-display text-lg font-bold text-white">Common Misconceptions</h2>
           <div className="mt-4 space-y-4">
@@ -1112,7 +1109,9 @@ function TopicRenderer({
             ))}
           </div>
         </div>
+        )}
 
+        {topic.exercises.length > 0 && (
         <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-6">
           <h2 className="font-display text-lg font-bold text-white">Practice Exercises</h2>
           <div className="mt-4 space-y-4">
@@ -1142,11 +1141,12 @@ function TopicRenderer({
             })}
           </div>
         </div>
+        )}
       </section>
       )}
 
       {/* 15. Knowledge Check */}
-      {!hideEverythingBelowComparisons && topic.knowledgeCheck.length > 0 && (
+      {topic.knowledgeCheck.length > 0 && (
         <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
           <div className="flex items-center gap-2">
             <HelpCircle className="h-5 w-5 text-cyan-400" aria-hidden="true" />
@@ -1207,7 +1207,7 @@ function TopicRenderer({
       )}
 
       {/* 16. Summary & References */}
-      {!hideEverythingBelowComparisons && (
+      {(topic.summary.length > 0 || topic.references.length > 0) && (
       <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6">
         <h2 className="font-display text-lg font-bold text-white">Topic Summary &amp; References</h2>
         <ul className="mt-3 space-y-1.5 text-sm text-slate-300">

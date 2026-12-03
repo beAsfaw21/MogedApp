@@ -344,49 +344,11 @@ export const chapter1Signals: ChapterModule = {
           finalAnswer: '93.31% of total power is captured by the 1st, 3rd, and 5th harmonics.',
         },
       ],
-      misconceptions: [
-        {
-          id: 'misc-ch1-2',
-          myth: 'Adding more Fourier terms N eventually eliminates the overshoot peak at a square-wave step.',
-          reality: 'The peak overshoot never vanishes—it stabilizes at ~8.95% of the jump size (Gibbs phenomenon) and only narrows in duration.',
-          engineeringConsequence: 'Brick-wall low-pass filters in communication receivers inevitably introduce ringing on sharp pulse edges.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch1-2',
-          prompt: 'Verify why a symmetric triangle wave has 1/n² harmonic amplitude decay compared to 1/n for a square wave.',
-          hint: 'A triangle wave is the integral of a square wave; integration multiplies Fourier coefficients by 1/(j 2π n f0).',
-          solutionSummary: 'Integrating a 1/n spectrum yields 1/n², concentrating 98.6% of triangle power in the fundamental alone.',
-          difficulty: 'intermediate',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch1-2',
-          chapterId: 'dc-ch1',
-          topicId: 'ch1-topic-2',
-          type: 'conceptual',
-          prompt: 'As the number of harmonics N increases toward infinity in a truncated Fourier series of an ideal square wave, what happens to the Gibbs overshoot peak?',
-          options: [
-            'It shrinks smoothly to 0%',
-            'It grows linearly with N',
-            'It remains at ~8.95% of the step jump while narrowing in width',
-            'It shifts to the midpoint of the flat top',
-          ],
-          correctIndex: 2,
-          explanation: 'Gibbs phenomenon causes an irreducible ~8.95% step overshoot whose width scales inversely with N.',
-          difficulty: 'intermediate',
-        },
-      ],
-      summary: [
-        'Fourier series decomposes periodic signals into discrete harmonic frequencies n f0.',
-        'Parseval’s theorem connects time-domain power to squared harmonic magnitudes.',
-        'Gibbs ringing demonstrates the fundamental trade-off between sharp edges and spectral truncation.',
-      ],
-      references: [
-        { title: 'Signals and Systems (2nd Ed.)', authorOrSource: 'Alan V. Oppenheim & Alan S. Willsky' },
-      ],
+      misconceptions: [],
+      exercises: [],
+      knowledgeCheck: [],
+      summary: [],
+      references: [],
     },
     {
       id: 'ch1-topic-3',
@@ -501,44 +463,11 @@ export const chapter1Signals: ChapterModule = {
           finalAnswer: '500 kHz baseband null bandwidth.',
         },
       ],
-      misconceptions: [
-        {
-          id: 'misc-ch1-3',
-          myth: 'A finite-duration signal can also be strictly bandlimited in frequency.',
-          reality: 'No non-zero signal can be simultaneously time-limited and strictly bandlimited; narrowing time inevitably widens spectral tails.',
-          engineeringConsequence: 'Practical digital systems use raised-cosine pulse shaping instead of rectangular pulses to control out-of-band interference.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch1-3',
-          prompt: 'If a bit duration is reduced from 1 ms to 250 μs, by what factor does the null bandwidth increase?',
-          hint: 'Use B = 1/τ.',
-          solutionSummary: 'Bandwidth increases by a factor of 4 (from 1 kHz to 4 kHz).',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch1-3',
-          chapterId: 'dc-ch1',
-          topicId: 'ch1-topic-3',
-          type: 'numerical',
-          prompt: 'A baseband rectangular pulse has duration τ = 0.5 ms. Where does the first spectral null occur?',
-          options: ['500 Hz', '1 kHz', '2 kHz', '4 kHz'],
-          correctIndex: 2,
-          explanation: 'The first null of sinc(fτ) occurs at f = 1/τ = 1 / 0.0005 s = 2000 Hz = 2 kHz.',
-          difficulty: 'foundational',
-        },
-      ],
-      summary: [
-        'Fourier transform generalizes spectral decomposition to aperiodic energy signals.',
-        'Time compression causes frequency expansion (B ∝ 1/τ).',
-        'Modulation shifts baseband spectra up to ±fc via the frequency-shift property.',
-      ],
-      references: [
-        { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
-      ],
+      misconceptions: [],
+      exercises: [],
+      knowledgeCheck: [],
+      summary: [],
+      references: [],
     },
     {
       id: 'ch1-topic-4',

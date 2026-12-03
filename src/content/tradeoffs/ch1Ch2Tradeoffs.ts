@@ -4,7 +4,7 @@ export const chapters1And2Tradeoffs: EngineeringComparisonModule[] = [
   {
     id: 'cmp-ch1-time-vs-freq',
     chapterId: 'dc-ch1',
-    topicIds: ['ch1-topic-1', 'ch1-topic-3'],
+    topicIds: ['ch1-topic-1'],
     title: 'Time-Domain vs. Frequency-Domain Signal Analysis',
     subtitle:
       'Evaluating temporal fidelity, peak voltage ratings, harmonic roll-off, and spectral mask compliance',
@@ -164,7 +164,7 @@ export const chapters1And2Tradeoffs: EngineeringComparisonModule[] = [
   {
     id: 'cmp-ch1-fs-vs-ft',
     chapterId: 'dc-ch1',
-    topicIds: ['ch1-topic-2'],
+    topicIds: [],
     title: 'Fourier Series vs. Fourier Transform (Convergence & Signal Class)',
     subtitle:
       'Comparing discrete harmonic line synthesis (Square vs. Triangle 1/n vs. 1/n² decay) and continuous transforms',
