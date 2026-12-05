@@ -44,7 +44,7 @@ Instead of simply reading what a system does, learners can experiment with how a
 ## ✨ Explore MogedLab
 
 <p align="center">
-  <a href="https://moged-app.vercel.app/media-lab">
+  <a href="https://moged-app.vercel.app/">
     <strong>ENTER THE INTERACTIVE LEARNING ENVIRONMENT →</strong>
   </a>
 </p>
