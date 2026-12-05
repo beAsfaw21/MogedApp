@@ -286,7 +286,7 @@ We welcome suggestions, educational feedback, and contributions that can improve
 
 | Resource | Access |
 |---|---|
-| 🌐 Live Platform | [Open MogedLab](https://moged-app.vercel.app/media-lab) |
+| 🌐 Live Platform | [Open MogedLab](https://moged-app.vercel.app/) |
 | 💻 Source Code | [GitHub Repository](https://github.com/beAsfaw21/MogedApp) |
 | ✨ AI Studio | [Google AI Studio Project](https://ai.studio/apps/4d6ea7ab-f092-40eb-8190-fc7eb9f0475e) |
 
