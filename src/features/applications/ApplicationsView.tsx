@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp, Cpu, SlidersHorizontal } from 'lucide-react';
+import { BeginnerApplicationsView } from '../../components/applications/BeginnerApplicationsView';
 import type { AppRoute } from '../../components/layout/Navbar';
 import { ResilientImage } from '../../components/ui/ResilientImage';
 import { engineeringApplications } from '../../content/applications';
@@ -9,6 +10,8 @@ import {
 } from '../../content/experiments/experimentRegistry';
 import { getChapterById } from '../../content/registry/curriculumRegistry';
 import type { EngineeringApplication } from '../../types/curriculum';
+
+type ApplicationsViewMode = 'beginner' | 'advanced';
 
 interface ApplicationsViewProps {
   onNavigate: (route: AppRoute, options?: { chapterId?: string }) => void;
@@ -27,6 +30,7 @@ export function ApplicationsView({
   onNavigate,
   onSimulateApplication,
 }: ApplicationsViewProps) {
+  const [viewMode, setViewMode] = useState<ApplicationsViewMode>('beginner');
   const [selectedChapterFilter, setSelectedChapterFilter] = useState<string>('all');
   const [expandedChainIds, setExpandedChainIds] = useState<Record<string, boolean>>({});
 
@@ -49,11 +53,47 @@ export function ApplicationsView({
             Engineering Applications
           </h1>
           <p className="mt-3 text-base sm:text-[18px] leading-[1.7] text-slate-300">
-            Explore how Fourier transforms, analytic I/Q envelopes, linear/angle modulation, and AWGN link budgets operate inside real aerospace, optical, radar, and cellular hardware. Launch any system directly in the Interactive Laboratory with its calibrated link model.
+            {viewMode === 'beginner'
+              ? 'Discover how everyday technologies—satellites, radar, fiber internet, mobile networks, radio, and SDR—carry signals from place to place, why engineers start with intuitive methods, and how to test each one in the laboratory.'
+              : 'Explore how Fourier transforms, analytic I/Q envelopes, linear/angle modulation, and AWGN link budgets operate inside real aerospace, optical, radar, and cellular hardware. Launch any system directly in the Interactive Laboratory with its calibrated link model.'}
           </p>
         </div>
-        <div className="text-sm font-mono text-slate-400 shrink-0 tabular-nums">
-          Showing {filteredApplications.length} of {engineeringApplications.length} systems
+
+        <div className="flex flex-col items-start gap-3 lg:items-end shrink-0">
+          {/* Beginner / Advanced Learning Mode Toggle */}
+          <div
+            className="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-1"
+            role="group"
+            aria-label="Application explanation level"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('beginner')}
+              aria-pressed={viewMode === 'beginner'}
+              className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                viewMode === 'beginner'
+                  ? 'bg-cyan-500 text-slate-950'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              Beginner Level
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('advanced')}
+              aria-pressed={viewMode === 'advanced'}
+              className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                viewMode === 'advanced'
+                  ? 'bg-cyan-500 text-slate-950'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              Advanced Level
+            </button>
+          </div>
+          <div className="text-sm font-mono text-slate-400 tabular-nums">
+            Showing {filteredApplications.length} of {engineeringApplications.length} systems
+          </div>
         </div>
       </div>
 
@@ -84,8 +124,15 @@ export function ApplicationsView({
         })}
       </div>
 
-      <div className="mt-8 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
-        {filteredApplications.map((app) => {
+      {viewMode === 'beginner' ? (
+        <BeginnerApplicationsView
+          applications={filteredApplications}
+          onNavigate={onNavigate}
+          onSimulateApplication={onSimulateApplication}
+        />
+      ) : (
+        <div className="mt-8 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+          {filteredApplications.map((app) => {
           const isChainOpen = Boolean(expandedChainIds[app.id]);
           const linkedExp = app.experimentId
             ? getExperimentById(app.experimentId)
@@ -236,7 +283,8 @@ export function ApplicationsView({
             </article>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
