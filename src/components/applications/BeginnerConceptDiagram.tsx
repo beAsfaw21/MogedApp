@@ -1,0 +1,398 @@
+interface BeginnerConceptDiagramProps {
+  applicationId: string;
+  slantRangeKm?: number;
+  targetRangeKm?: number;
+  fiberLengthKm?: number;
+  antennaCount?: number;
+  amModulationIndex?: number;
+  adcBits?: number;
+}
+
+export function BeginnerConceptDiagram({
+  applicationId,
+  slantRangeKm = 2400,
+  targetRangeKm = 18,
+  fiberLengthKm = 80,
+  antennaCount = 16,
+  amModulationIndex = 0.85,
+  adcBits = 12,
+}: BeginnerConceptDiagramProps) {
+  if (applicationId === 'app-satellite-comms') {
+    const orbitLabel =
+      slantRangeKm > 20000
+        ? 'GEO-scale distance'
+        : slantRangeKm <= 1350
+          ? 'Near overhead pass'
+          : 'Diagonal pass (~21° elev)';
+
+    return (
+      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+            Visual Geometry · Altitude vs. Slant Range
+          </span>
+          <span className="font-mono text-xs text-slate-300 tabular-nums">
+            d = {slantRangeKm.toLocaleString()} km ({orbitLabel})
+          </span>
+        </div>
+        <svg
+          viewBox="0 0 540 205"
+          className="w-full h-auto"
+          role="img"
+          aria-label="Diagram showing Earth curvature, straight-down satellite altitude h, and longer diagonal slant range d to a ground dish"
+        >
+          {/* Space background */}
+          <rect x="0" y="0" width="540" height="205" rx="8" fill="#070b16" />
+          {/* Curved Earth */}
+          <path
+            d="M 20 195 Q 270 115 520 195 L 520 205 L 20 205 Z"
+            fill="#0f172a"
+            stroke="#334155"
+            strokeWidth="1.5"
+          />
+          <text x="270" y="186" textAnchor="middle" fill="#94a3b8" fontSize="11">
+            Earth&apos;s Curved Surface (Radius R_E ≈ 6,371 km)
+          </text>
+
+          {/* Ground dish on left */}
+          <path d="M 88 164 L 106 164 L 97 148 Z" fill="#64748b" />
+          <path
+            d="M 88 139 Q 99 151 111 144"
+            fill="none"
+            stroke="#22d3ee"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <text x="97" y="179" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="600">
+            Ground Dish
+          </text>
+
+          {/* Satellite on upper right */}
+          <rect x="404" y="28" width="24" height="16" rx="3" fill="#22d3ee" />
+          <rect x="380" y="31" width="20" height="10" rx="1.5" fill="#38bdf8" opacity="0.7" />
+          <rect x="432" y="31" width="20" height="10" rx="1.5" fill="#38bdf8" opacity="0.7" />
+          <text x="416" y="19" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="600">
+            Orbiting Satellite
+          </text>
+
+          {/* Straight-down Altitude h */}
+          <line
+            x1="416"
+            y1="48"
+            x2="416"
+            y2="165"
+            stroke="#94a3b8"
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+          />
+          <text x="424" y="110" fill="#cbd5e1" fontSize="11">
+            Altitude h
+          </text>
+          <text x="424" y="124" fill="#94a3b8" fontSize="10">
+            (straight down)
+          </text>
+
+          {/* Diagonal Slant Range d */}
+          <line
+            x1="104"
+            y1="143"
+            x2="404"
+            y2="40"
+            stroke="#06b6d4"
+            strokeWidth="2.5"
+          />
+          <text
+            x="248"
+            y="82"
+            textAnchor="middle"
+            fill="#67e8f9"
+            fontSize="12"
+            fontWeight="700"
+            transform="rotate(-19 248 82)"
+          >
+            Slant Range d = {slantRangeKm.toLocaleString()} km (longer diagonal path)
+          </text>
+
+          {/* Local horizon line & elevation angle */}
+          <line
+            x1="104"
+            y1="143"
+            x2="215"
+            y2="143"
+            stroke="#475569"
+            strokeWidth="1.2"
+            strokeDasharray="3 3"
+          />
+          <path
+            d="M 150 143 A 46 46 0 0 0 144 129"
+            fill="none"
+            stroke="#fbbf24"
+            strokeWidth="1.8"
+          />
+          <text x="160" y="137" fill="#fcd34d" fontSize="10">
+            Elevation ε
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (applicationId === 'app-radar-systems') {
+    return (
+      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+            Visual Geometry · Round-Trip Echo Timing
+          </span>
+          <span className="font-mono text-xs text-slate-300 tabular-nums">
+            Target R = {targetRangeKm} km
+          </span>
+        </div>
+        <svg
+          viewBox="0 0 540 165"
+          className="w-full h-auto"
+          role="img"
+          aria-label="Diagram showing radar pulse traveling to target and returning as an echo in total time t, so distance is c times t divided by 2"
+        >
+          <rect x="0" y="0" width="540" height="165" rx="8" fill="#070b16" />
+          {/* Radar Station */}
+          <rect x="34" y="92" width="38" height="36" rx="4" fill="#1e293b" stroke="#475569" />
+          <path d="M 48 92 Q 66 70 76 92" fill="none" stroke="#22d3ee" strokeWidth="2.5" />
+          <text x="53" y="145" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="600">
+            Radar Dish
+          </text>
+
+          {/* Target Airplane */}
+          <polygon points="452,66 490,74 452,82 460,74" fill="#38bdf8" />
+          <text x="468" y="102" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="600">
+            Target ({targetRangeKm} km)
+          </text>
+
+          {/* Outgoing pulse */}
+          <line x1="88" y1="62" x2="438" y2="62" stroke="#22d3ee" strokeWidth="2.2" />
+          <polygon points="438,62 428,57 428,67" fill="#22d3ee" />
+          <text x="263" y="52" textAnchor="middle" fill="#67e8f9" fontSize="11">
+            1. Outgoing pulse travels distance R (half of total time t)
+          </text>
+
+          {/* Returning echo */}
+          <line
+            x1="438"
+            y1="92"
+            x2="88"
+            y2="92"
+            stroke="#fbbf24"
+            strokeWidth="2.2"
+            strokeDasharray="5 3"
+          />
+          <polygon points="88,92 98,87 98,97" fill="#fbbf24" />
+          <text x="263" y="112" textAnchor="middle" fill="#fcd34d" fontSize="11">
+            2. Echo bounces back distance R → R = (c × t) ÷ 2
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (applicationId === 'app-optical-fiber') {
+    return (
+      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+            Visual Concept · Light Dimming Along Glass Fiber
+          </span>
+          <span className="font-mono text-xs text-slate-300 tabular-nums">
+            Span L = {fiberLengthKm} km
+          </span>
+        </div>
+        <svg
+          viewBox="0 0 540 160"
+          className="w-full h-auto"
+          role="img"
+          aria-label="Diagram showing laser power launching at 0 dBm, dimming gradually along the glass fiber span, and entering the optical receiver"
+        >
+          <rect x="0" y="0" width="540" height="160" rx="8" fill="#070b16" />
+          {/* Fiber core */}
+          <rect x="85" y="68" width="350" height="22" rx="11" fill="#0f172a" stroke="#334155" />
+          {/* Decreasing light beam intensity */}
+          <line x1="92" y1="79" x2="210" y2="79" stroke="#22d3ee" strokeWidth="5" opacity="0.95" />
+          <line x1="210" y1="79" x2="330" y2="79" stroke="#22d3ee" strokeWidth="3.5" opacity="0.55" />
+          <line x1="330" y1="79" x2="428" y2="79" stroke="#22d3ee" strokeWidth="2" opacity="0.3" />
+
+          <rect x="24" y="60" width="56" height="38" rx="6" fill="#0e7490" />
+          <text x="52" y="83" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="600">
+            Laser
+          </text>
+          <text x="52" y="116" textAnchor="middle" fill="#94a3b8" fontSize="10">
+            0 dBm
+          </text>
+
+          <rect x="442" y="60" width="74" height="38" rx="6" fill="#1e293b" stroke="#475569" />
+          <text x="479" y="83" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="600">
+            Receiver
+          </text>
+          <text x="479" y="116" textAnchor="middle" fill="#94a3b8" fontSize="10">
+            Boost &amp; Read
+          </text>
+
+          <text x="260" y="45" textAnchor="middle" fill="#67e8f9" fontSize="11">
+            Total Fiber Loss = Attenuation (dB/km) × {fiberLengthKm} km
+          </text>
+          <text x="260" y="135" textAnchor="middle" fill="#cbd5e1" fontSize="11">
+            Longer span dims the light beam → lowers Optical Signal-to-Noise Ratio (OSNR)
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (applicationId === 'app-wireless-mimo') {
+    return (
+      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+            Visual Concept · Focused Array Beam &amp; Building Echoes
+          </span>
+          <span className="font-mono text-xs text-slate-300 tabular-nums">
+            {antennaCount} Antennas
+          </span>
+        </div>
+        <svg
+          viewBox="0 0 540 165"
+          className="w-full h-auto"
+          role="img"
+          aria-label="Diagram showing cell tower focusing a directional beam toward a phone while a building reflects a delayed multipath echo"
+        >
+          <rect x="0" y="0" width="540" height="165" rx="8" fill="#070b16" />
+          {/* Tower */}
+          <line x1="60" y1="35" x2="48" y2="140" stroke="#64748b" strokeWidth="2.5" />
+          <line x1="60" y1="35" x2="72" y2="140" stroke="#64748b" strokeWidth="2.5" />
+          <rect x="46" y="26" width="28" height="14" rx="2" fill="#22d3ee" />
+          <text x="60" y="154" textAnchor="middle" fill="#e2e8f0" fontSize="11">
+            {antennaCount}-Ant Tower
+          </text>
+
+          {/* Focused Beam */}
+          <polygon points="74,33 438,85 438,118" fill="#06b6d4" opacity="0.22" />
+          <line x1="74" y1="33" x2="438" y2="102" stroke="#22d3ee" strokeWidth="2.2" />
+          <text x="255" y="57" textAnchor="middle" fill="#67e8f9" fontSize="11">
+            Focused Array Beam (+10·log10({antennaCount}) dB gain)
+          </text>
+
+          {/* Building & Multipath */}
+          <rect x="235" y="108" width="48" height="44" fill="#1e293b" stroke="#475569" />
+          <text x="259" y="134" textAnchor="middle" fill="#94a3b8" fontSize="10">
+            Building
+          </text>
+          <polyline
+            points="74,38 235,112 438,105"
+            fill="none"
+            stroke="#fbbf24"
+            strokeWidth="1.6"
+            strokeDasharray="4 4"
+          />
+          <text x="342" y="146" textAnchor="middle" fill="#fcd34d" fontSize="10">
+            Delayed Multipath Echo (τ_rms)
+          </text>
+
+          {/* Phone */}
+          <rect x="444" y="86" width="22" height="36" rx="4" fill="#38bdf8" />
+          <text x="455" y="138" textAnchor="middle" fill="#e2e8f0" fontSize="11">
+            Phone
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (applicationId === 'app-am-fm-broadcast') {
+    const overMod = amModulationIndex > 1;
+    return (
+      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+            Visual Concept · AM Envelope Height vs. FM Constant Height
+          </span>
+          <span className="font-mono text-xs text-slate-300 tabular-nums">
+            AM μ = {amModulationIndex.toFixed(2)} {overMod ? '(Over-modulated!)' : '(Clean envelope)'}
+          </span>
+        </div>
+        <svg
+          viewBox="0 0 540 145"
+          className="w-full h-auto"
+          role="img"
+          aria-label="Comparison diagram showing AM changing carrier wave height while FM keeps height constant and varies wave spacing"
+        >
+          <rect x="0" y="0" width="540" height="145" rx="8" fill="#070b16" />
+          <text x="20" y="26" fill="#67e8f9" fontSize="11" fontWeight="600">
+            AM: Audio controls outer wave height (μ = Am / Ac)
+          </text>
+          <path
+            d="M 20 55 Q 80 28 140 55 T 260 55"
+            fill="none"
+            stroke={overMod ? '#fb7185' : '#22d3ee'}
+            strokeWidth="2"
+          />
+          <path
+            d="M 20 55 Q 80 82 140 55 T 260 55"
+            fill="none"
+            stroke={overMod ? '#fb7185' : '#22d3ee'}
+            strokeWidth="2"
+            strokeDasharray="3 3"
+          />
+          <text x="20" y="108" fill="#34d399" fontSize="11" fontWeight="600">
+            FM: Wave height stays constant; spacing squeezes &amp; stretches
+          </text>
+          <path
+            d="M 285 75 Q 295 45 305 75 T 325 75 T 340 75 T 350 75 T 360 75 T 370 75 T 388 75 T 412 75 T 440 75 T 465 75 T 485 75 T 505 75"
+            fill="none"
+            stroke="#34d399"
+            strokeWidth="2.2"
+          />
+          <line x1="285" y1="59" x2="515" y2="59" stroke="#334155" strokeDasharray="3 3" />
+          <line x1="285" y1="91" x2="515" y2="91" stroke="#334155" strokeDasharray="3 3" />
+        </svg>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+          Visual Concept · Analog Wave to Digital Steps (ADC)
+        </span>
+        <span className="font-mono text-xs text-slate-300 tabular-nums">
+          {adcBits}-bit ADC ({Math.pow(2, adcBits).toLocaleString()} steps)
+        </span>
+      </div>
+      <svg
+        viewBox="0 0 540 150"
+        className="w-full h-auto"
+        role="img"
+        aria-label="Diagram showing a smooth incoming radio wave being snapped into discrete stair-steps by an Analog-to-Digital Converter"
+      >
+        <rect x="0" y="0" width="540" height="150" rx="8" fill="#070b16" />
+        <path
+          d="M 30 95 C 90 25, 160 25, 220 95 C 280 140, 350 140, 410 75"
+          fill="none"
+          stroke="#64748b"
+          strokeWidth="2"
+          strokeDasharray="4 4"
+        />
+        <polyline
+          points="30,95 60,95 60,65 95,65 95,45 140,45 140,65 180,65 180,95 220,95 220,115 265,115 265,125 320,125 320,110 365,110 365,85 410,85"
+          fill="none"
+          stroke="#22d3ee"
+          strokeWidth="2.4"
+        />
+        <text x="270" y="25" textAnchor="middle" fill="#67e8f9" fontSize="11">
+          Dashed = Smooth Radio Wave · Solid Cyan = {adcBits}-bit Quantized Steps
+        </text>
+        <text x="270" y="140" textAnchor="middle" fill="#cbd5e1" fontSize="11">
+          More bits = smaller stair-steps = lower digital rounding noise (SQNR = 6.02·N + 1.76 dB)
+        </text>
+      </svg>
+    </div>
+  );
+}

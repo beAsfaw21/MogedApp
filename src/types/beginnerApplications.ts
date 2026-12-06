@@ -3,6 +3,30 @@ export interface BeginnerGlossaryTerm {
   plainDefinition: string;
 }
 
+export type ParameterSourceType =
+  | 'Equipment Specification'
+  | 'Scenario or Geometry'
+  | 'Measured Signal'
+  | 'Calculated Value';
+
+export interface BeginnerParameterGuide {
+  id: string;
+  fullName: string;
+  abbreviation?: string;
+  unit: string;
+  simpleMeaning: string;
+  whyItMatters: string;
+  sourceType: ParameterSourceType;
+  howObtained: string;
+  formulaLatex?: string;
+  formulaVariables?: Array<{ symbol: string; meaning: string; unit: string }>;
+  numericalExampleSteps: string[];
+  numericalExampleResult: string;
+  effectIfIncreased: string;
+  effectIfDecreased: string;
+  simulationEffect: string;
+}
+
 export interface BeginnerRealWorldUse {
   place: string;
   explanation: string;
@@ -53,6 +77,9 @@ export interface BeginnerApplicationGuide {
   flowNodes: SignalFlowNode[];
   componentsIntro: string;
   components: BeginnerSystemComponent[];
+  parameterGuidesIntro: string;
+  parameterGuides: BeginnerParameterGuide[];
+  sandboxIntro: string;
   recommendedMethod: RecommendedStartingMethod;
   explorePrompt: string;
   learnMoreResources: [BeginnerLearningResource, BeginnerLearningResource];

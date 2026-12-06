@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { AppRoute } from '../layout/Navbar';
 import { ResilientImage } from '../ui/ResilientImage';
+import { BeginnerParameterExplorer } from './BeginnerParameterExplorer';
 import { SignalFlowDiagram } from './SignalFlowDiagram';
 import { getBeginnerGuideByApplicationId } from '../../content/beginnerApplications';
 import {
@@ -417,6 +418,16 @@ export function BeginnerApplicationsView({
             </div>
           )}
         </div>
+
+        {/* 4B. Parameter Explanations, Units, Sources, Formulas & Live Sandbox */}
+        <BeginnerParameterExplorer
+          key={activeApp.id}
+          application={activeApp}
+          parameterGuides={activeGuide.parameterGuides}
+          parameterGuidesIntro={activeGuide.parameterGuidesIntro}
+          sandboxIntro={activeGuide.sandboxIntro}
+          onSimulateApplication={onSimulateApplication}
+        />
 
         {/* 5. Recommended Starting Method & 6. Why This Method? (Always Prominently Visible) */}
         <div className="mt-10 border-t border-slate-800/80 pt-8 space-y-6">
