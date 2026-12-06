@@ -26,12 +26,12 @@ export function BeginnerConceptDiagram({
           : 'Diagonal pass (~21° elev)';
 
     return (
-      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
             Visual Geometry · Altitude vs. Slant Range
           </span>
-          <span className="font-mono text-xs text-slate-300 tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-slate-300 tabular-nums">
             d = {slantRangeKm.toLocaleString()} km ({orbitLabel})
           </span>
         </div>
@@ -50,7 +50,7 @@ export function BeginnerConceptDiagram({
             stroke="#334155"
             strokeWidth="1.5"
           />
-          <text x="270" y="186" textAnchor="middle" fill="#94a3b8" fontSize="11">
+          <text x="270" y="187" textAnchor="middle" fill="#cbd5e1" fontSize="12">
             Earth&apos;s Curved Surface (Radius R_E ≈ 6,371 km)
           </text>
 
@@ -63,7 +63,7 @@ export function BeginnerConceptDiagram({
             strokeWidth="2.5"
             strokeLinecap="round"
           />
-          <text x="97" y="179" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="600">
+          <text x="97" y="180" textAnchor="middle" fill="#f1f5f9" fontSize="12" fontWeight="600">
             Ground Dish
           </text>
 
@@ -71,7 +71,7 @@ export function BeginnerConceptDiagram({
           <rect x="404" y="28" width="24" height="16" rx="3" fill="#22d3ee" />
           <rect x="380" y="31" width="20" height="10" rx="1.5" fill="#38bdf8" opacity="0.7" />
           <rect x="432" y="31" width="20" height="10" rx="1.5" fill="#38bdf8" opacity="0.7" />
-          <text x="416" y="19" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="600">
+          <text x="416" y="19" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="600">
             Orbiting Satellite
           </text>
 
@@ -85,10 +85,10 @@ export function BeginnerConceptDiagram({
             strokeWidth="1.5"
             strokeDasharray="4 4"
           />
-          <text x="424" y="110" fill="#cbd5e1" fontSize="11">
+          <text x="424" y="109" fill="#e2e8f0" fontSize="12" fontWeight="600">
             Altitude h
           </text>
-          <text x="424" y="124" fill="#94a3b8" fontSize="10">
+          <text x="424" y="124" fill="#cbd5e1" fontSize="11">
             (straight down)
           </text>
 
@@ -103,12 +103,12 @@ export function BeginnerConceptDiagram({
           />
           <text
             x="248"
-            y="82"
+            y="81"
             textAnchor="middle"
             fill="#67e8f9"
-            fontSize="12"
+            fontSize="12.5"
             fontWeight="700"
-            transform="rotate(-19 248 82)"
+            transform="rotate(-19 248 81)"
           >
             Slant Range d = {slantRangeKm.toLocaleString()} km (longer diagonal path)
           </text>
@@ -129,7 +129,7 @@ export function BeginnerConceptDiagram({
             stroke="#fbbf24"
             strokeWidth="1.8"
           />
-          <text x="160" y="137" fill="#fcd34d" fontSize="10">
+          <text x="160" y="137" fill="#fcd34d" fontSize="11.5" fontWeight="600">
             Elevation ε
           </text>
         </svg>
@@ -139,12 +139,12 @@ export function BeginnerConceptDiagram({
 
   if (applicationId === 'app-radar-systems') {
     return (
-      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
             Visual Geometry · Round-Trip Echo Timing
           </span>
-          <span className="font-mono text-xs text-slate-300 tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-slate-300 tabular-nums">
             Target R = {targetRangeKm} km
           </span>
         </div>
@@ -158,20 +158,20 @@ export function BeginnerConceptDiagram({
           {/* Radar Station */}
           <rect x="34" y="92" width="38" height="36" rx="4" fill="#1e293b" stroke="#475569" />
           <path d="M 48 92 Q 66 70 76 92" fill="none" stroke="#22d3ee" strokeWidth="2.5" />
-          <text x="53" y="145" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="600">
+          <text x="53" y="146" textAnchor="middle" fill="#f1f5f9" fontSize="12" fontWeight="600">
             Radar Dish
           </text>
 
           {/* Target Airplane */}
           <polygon points="452,66 490,74 452,82 460,74" fill="#38bdf8" />
-          <text x="468" y="102" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="600">
+          <text x="464" y="104" textAnchor="middle" fill="#f1f5f9" fontSize="12" fontWeight="600">
             Target ({targetRangeKm} km)
           </text>
 
           {/* Outgoing pulse */}
-          <line x1="88" y1="62" x2="438" y2="62" stroke="#22d3ee" strokeWidth="2.2" />
+          <line x1="88" y1="62" x2="438" y2="62" stroke="#22d3ee" strokeWidth="2.4" />
           <polygon points="438,62 428,57 428,67" fill="#22d3ee" />
-          <text x="263" y="52" textAnchor="middle" fill="#67e8f9" fontSize="11">
+          <text x="263" y="50" textAnchor="middle" fill="#67e8f9" fontSize="12" fontWeight="600">
             1. Outgoing pulse travels distance R (half of total time t)
           </text>
 
@@ -182,11 +182,11 @@ export function BeginnerConceptDiagram({
             x2="88"
             y2="92"
             stroke="#fbbf24"
-            strokeWidth="2.2"
+            strokeWidth="2.4"
             strokeDasharray="5 3"
           />
           <polygon points="88,92 98,87 98,97" fill="#fbbf24" />
-          <text x="263" y="112" textAnchor="middle" fill="#fcd34d" fontSize="11">
+          <text x="263" y="114" textAnchor="middle" fill="#fcd34d" fontSize="12" fontWeight="600">
             2. Echo bounces back distance R → R = (c × t) ÷ 2
           </text>
         </svg>
@@ -196,12 +196,12 @@ export function BeginnerConceptDiagram({
 
   if (applicationId === 'app-optical-fiber') {
     return (
-      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
             Visual Concept · Light Dimming Along Glass Fiber
           </span>
-          <span className="font-mono text-xs text-slate-300 tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-slate-300 tabular-nums">
             Span L = {fiberLengthKm} km
           </span>
         </div>
@@ -219,26 +219,26 @@ export function BeginnerConceptDiagram({
           <line x1="210" y1="79" x2="330" y2="79" stroke="#22d3ee" strokeWidth="3.5" opacity="0.55" />
           <line x1="330" y1="79" x2="428" y2="79" stroke="#22d3ee" strokeWidth="2" opacity="0.3" />
 
-          <rect x="24" y="60" width="56" height="38" rx="6" fill="#0e7490" />
-          <text x="52" y="83" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="600">
+          <rect x="20" y="60" width="60" height="38" rx="6" fill="#0e7490" />
+          <text x="50" y="83" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="600">
             Laser
           </text>
-          <text x="52" y="116" textAnchor="middle" fill="#94a3b8" fontSize="10">
+          <text x="50" y="116" textAnchor="middle" fill="#cbd5e1" fontSize="11.5">
             0 dBm
           </text>
 
-          <rect x="442" y="60" width="74" height="38" rx="6" fill="#1e293b" stroke="#475569" />
-          <text x="479" y="83" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="600">
+          <rect x="442" y="60" width="78" height="38" rx="6" fill="#1e293b" stroke="#475569" />
+          <text x="481" y="83" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="600">
             Receiver
           </text>
-          <text x="479" y="116" textAnchor="middle" fill="#94a3b8" fontSize="10">
+          <text x="481" y="116" textAnchor="middle" fill="#cbd5e1" fontSize="11.5">
             Boost &amp; Read
           </text>
 
-          <text x="260" y="45" textAnchor="middle" fill="#67e8f9" fontSize="11">
+          <text x="260" y="44" textAnchor="middle" fill="#67e8f9" fontSize="12" fontWeight="600">
             Total Fiber Loss = Attenuation (dB/km) × {fiberLengthKm} km
           </text>
-          <text x="260" y="135" textAnchor="middle" fill="#cbd5e1" fontSize="11">
+          <text x="260" y="138" textAnchor="middle" fill="#e2e8f0" fontSize="12">
             Longer span dims the light beam → lowers Optical Signal-to-Noise Ratio (OSNR)
           </text>
         </svg>
@@ -248,12 +248,12 @@ export function BeginnerConceptDiagram({
 
   if (applicationId === 'app-wireless-mimo') {
     return (
-      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
             Visual Concept · Focused Array Beam &amp; Building Echoes
           </span>
-          <span className="font-mono text-xs text-slate-300 tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-slate-300 tabular-nums">
             {antennaCount} Antennas
           </span>
         </div>
@@ -268,36 +268,36 @@ export function BeginnerConceptDiagram({
           <line x1="60" y1="35" x2="48" y2="140" stroke="#64748b" strokeWidth="2.5" />
           <line x1="60" y1="35" x2="72" y2="140" stroke="#64748b" strokeWidth="2.5" />
           <rect x="46" y="26" width="28" height="14" rx="2" fill="#22d3ee" />
-          <text x="60" y="154" textAnchor="middle" fill="#e2e8f0" fontSize="11">
+          <text x="60" y="155" textAnchor="middle" fill="#f1f5f9" fontSize="11.5" fontWeight="600">
             {antennaCount}-Ant Tower
           </text>
 
           {/* Focused Beam */}
           <polygon points="74,33 438,85 438,118" fill="#06b6d4" opacity="0.22" />
-          <line x1="74" y1="33" x2="438" y2="102" stroke="#22d3ee" strokeWidth="2.2" />
-          <text x="255" y="57" textAnchor="middle" fill="#67e8f9" fontSize="11">
+          <line x1="74" y1="33" x2="438" y2="102" stroke="#22d3ee" strokeWidth="2.4" />
+          <text x="255" y="54" textAnchor="middle" fill="#67e8f9" fontSize="12" fontWeight="600">
             Focused Array Beam (+10·log10({antennaCount}) dB gain)
           </text>
 
           {/* Building & Multipath */}
-          <rect x="235" y="108" width="48" height="44" fill="#1e293b" stroke="#475569" />
-          <text x="259" y="134" textAnchor="middle" fill="#94a3b8" fontSize="10">
+          <rect x="230" y="106" width="58" height="44" fill="#1e293b" stroke="#475569" />
+          <text x="259" y="132" textAnchor="middle" fill="#cbd5e1" fontSize="11.5">
             Building
           </text>
           <polyline
-            points="74,38 235,112 438,105"
+            points="74,38 230,112 438,105"
             fill="none"
             stroke="#fbbf24"
-            strokeWidth="1.6"
+            strokeWidth="1.8"
             strokeDasharray="4 4"
           />
-          <text x="342" y="146" textAnchor="middle" fill="#fcd34d" fontSize="10">
+          <text x="354" y="148" textAnchor="middle" fill="#fcd34d" fontSize="11.5" fontWeight="600">
             Delayed Multipath Echo (τ_rms)
           </text>
 
           {/* Phone */}
           <rect x="444" y="86" width="22" height="36" rx="4" fill="#38bdf8" />
-          <text x="455" y="138" textAnchor="middle" fill="#e2e8f0" fontSize="11">
+          <text x="455" y="138" textAnchor="middle" fill="#f1f5f9" fontSize="12" fontWeight="600">
             Phone
           </text>
         </svg>
@@ -308,12 +308,12 @@ export function BeginnerConceptDiagram({
   if (applicationId === 'app-am-fm-broadcast') {
     const overMod = amModulationIndex > 1;
     return (
-      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
             Visual Concept · AM Envelope Height vs. FM Constant Height
           </span>
-          <span className="font-mono text-xs text-slate-300 tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-slate-300 tabular-nums">
             AM μ = {amModulationIndex.toFixed(2)} {overMod ? '(Over-modulated!)' : '(Clean envelope)'}
           </span>
         </div>
@@ -324,30 +324,30 @@ export function BeginnerConceptDiagram({
           aria-label="Comparison diagram showing AM changing carrier wave height while FM keeps height constant and varies wave spacing"
         >
           <rect x="0" y="0" width="540" height="145" rx="8" fill="#070b16" />
-          <text x="20" y="26" fill="#67e8f9" fontSize="11" fontWeight="600">
+          <text x="20" y="27" fill="#67e8f9" fontSize="12" fontWeight="600">
             AM: Audio controls outer wave height (μ = Am / Ac)
           </text>
           <path
-            d="M 20 55 Q 80 28 140 55 T 260 55"
+            d="M 20 58 Q 80 30 140 58 T 260 58"
             fill="none"
             stroke={overMod ? '#fb7185' : '#22d3ee'}
-            strokeWidth="2"
+            strokeWidth="2.2"
           />
           <path
-            d="M 20 55 Q 80 82 140 55 T 260 55"
+            d="M 20 58 Q 80 86 140 58 T 260 58"
             fill="none"
             stroke={overMod ? '#fb7185' : '#22d3ee'}
-            strokeWidth="2"
+            strokeWidth="2.2"
             strokeDasharray="3 3"
           />
-          <text x="20" y="108" fill="#34d399" fontSize="11" fontWeight="600">
+          <text x="20" y="114" fill="#34d399" fontSize="12" fontWeight="600">
             FM: Wave height stays constant; spacing squeezes &amp; stretches
           </text>
           <path
             d="M 285 75 Q 295 45 305 75 T 325 75 T 340 75 T 350 75 T 360 75 T 370 75 T 388 75 T 412 75 T 440 75 T 465 75 T 485 75 T 505 75"
             fill="none"
             stroke="#34d399"
-            strokeWidth="2.2"
+            strokeWidth="2.4"
           />
           <line x1="285" y1="59" x2="515" y2="59" stroke="#334155" strokeDasharray="3 3" />
           <line x1="285" y1="91" x2="515" y2="91" stroke="#334155" strokeDasharray="3 3" />
@@ -357,12 +357,12 @@ export function BeginnerConceptDiagram({
   }
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+    <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
           Visual Concept · Analog Wave to Digital Steps (ADC)
         </span>
-        <span className="font-mono text-xs text-slate-300 tabular-nums">
+        <span className="font-mono text-xs sm:text-sm text-slate-300 tabular-nums">
           {adcBits}-bit ADC ({Math.pow(2, adcBits).toLocaleString()} steps)
         </span>
       </div>
@@ -377,19 +377,19 @@ export function BeginnerConceptDiagram({
           d="M 30 95 C 90 25, 160 25, 220 95 C 280 140, 350 140, 410 75"
           fill="none"
           stroke="#64748b"
-          strokeWidth="2"
+          strokeWidth="2.2"
           strokeDasharray="4 4"
         />
         <polyline
           points="30,95 60,95 60,65 95,65 95,45 140,45 140,65 180,65 180,95 220,95 220,115 265,115 265,125 320,125 320,110 365,110 365,85 410,85"
           fill="none"
           stroke="#22d3ee"
-          strokeWidth="2.4"
+          strokeWidth="2.6"
         />
-        <text x="270" y="25" textAnchor="middle" fill="#67e8f9" fontSize="11">
+        <text x="270" y="25" textAnchor="middle" fill="#67e8f9" fontSize="12" fontWeight="600">
           Dashed = Smooth Radio Wave · Solid Cyan = {adcBits}-bit Quantized Steps
         </text>
-        <text x="270" y="140" textAnchor="middle" fill="#cbd5e1" fontSize="11">
+        <text x="270" y="140" textAnchor="middle" fill="#e2e8f0" fontSize="11.5">
           More bits = smaller stair-steps = lower digital rounding noise (SQNR = 6.02·N + 1.76 dB)
         </text>
       </svg>
