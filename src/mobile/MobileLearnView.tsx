@@ -58,7 +58,6 @@ interface MobileLearnViewProps {
   onNavigate: NavigateFn;
 }
 
-type ChapterFilter = 'all' | 'published' | 'planned';
 type LessonTab = 'simulate' | 'read' | 'math' | 'check';
 type MobileChartTab = 'time' | 'spectrum' | 'iq';
 
@@ -172,56 +171,21 @@ export function MobileLearnView({
   onToggleTopicComplete,
   onNavigate,
 }: MobileLearnViewProps) {
-  const [filter, setFilter] = useState<ChapterFilter>('all');
   const chapters = useMemo(() => getAllChapters(), []);
-
-  const filteredChapters = useMemo(() => {
-    if (filter === 'all') return chapters;
-    return chapters.filter((c) => c.status === filter);
-  }, [chapters, filter]);
+  const availableChapters = useMemo(
+    () => chapters.filter((c) => c.status === 'published'),
+    [chapters]
+  );
 
   if (mode === 'directory') {
-    const publishedCount = chapters.filter((c) => c.status === 'published').length;
-    const plannedCount = chapters.filter((c) => c.status === 'planned').length;
-
     return (
       <div className="space-y-3.5">
-        <h1 className="font-display text-[26px] font-bold leading-[1.18] tracking-tight text-white px-0.5">
+        <h1 className="font-display text-[25px] font-bold leading-[1.18] tracking-tight text-white px-0.5">
           Course Chapters
         </h1>
 
-        {/* Filter Bar */}
-        <div
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-xl border border-slate-800 bg-[#0b1120] p-1"
-          role="group"
-          aria-label="Filter chapters"
-        >
-          {(
-            [
-              { id: 'all', label: `All (${chapters.length})` },
-              { id: 'published', label: `Published (${publishedCount})` },
-              { id: 'planned', label: `Planned (${plannedCount})` },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setFilter(item.id)}
-              className={`min-h-[44px] flex-1 rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                filter === item.id
-                  ? 'bg-cyan-500 text-slate-950'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Compact Chapter Cards */}
         <div className="space-y-2.5">
-          {filteredChapters.map((ch) => {
-            const isPublished = ch.status === 'published';
+          {availableChapters.map((ch) => {
             const doneTopics = ch.topics.filter((t) =>
               completedTopicIds.includes(t.id)
             ).length;
@@ -230,36 +194,26 @@ export function MobileLearnView({
                 key={ch.id}
                 type="button"
                 onClick={() => onNavigate('chapter-detail', { chapterId: ch.id })}
-                className="flex w-full flex-col gap-1.5 rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 text-left transition-colors hover:border-cyan-500/50 cursor-pointer"
+                className="flex w-full flex-col gap-1.5 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 text-left transition-colors hover:border-cyan-500/50 active:border-cyan-400 cursor-pointer"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-mono">
+                <div className="flex items-center justify-between gap-2 text-xs font-mono">
                   <span className="font-semibold text-cyan-400">
                     Chapter {ch.number}
                   </span>
-                  <span
-                    className={
-                      isPublished ? 'text-emerald-400' : 'text-amber-300'
-                    }
-                  >
-                    {isPublished
-                      ? `${doneTopics}/${ch.topics.length} completed`
-                      : `Planned · ${ch.milestone}`}
+                  <span className="text-slate-300 tabular-nums">
+                    {doneTopics}/{ch.topics.length} completed
                   </span>
                 </div>
 
                 <div className="font-display text-[18px] font-bold leading-snug text-white">
                   {ch.title}
                 </div>
-                <p className="text-[15px] leading-relaxed text-slate-300">
+                <p className="text-[14px] leading-relaxed text-slate-300">
                   {ch.subtitle}
                 </p>
 
                 <div className="mt-1 flex items-center justify-between border-t border-slate-800/80 pt-2.5 text-sm font-semibold text-cyan-300">
-                  <span>
-                    {isPublished
-                      ? `${ch.topics.length} interactive topics`
-                      : `${ch.topicTitles.length} planned topics`}
-                  </span>
+                  <span>{ch.topics.length} interactive topics</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </div>
               </button>
