@@ -6,7 +6,15 @@ import {
 import { MathFormula } from '../ui/MathFormula';
 import { ParameterSlider } from '../ui/ParameterSlider';
 
-export function FourierTransformPulsePanel() {
+export interface FourierTransformPulsePanelProps {
+  compactMobileMode?: boolean;
+  onOpenMaths?: () => void;
+}
+
+export function FourierTransformPulsePanel({
+  compactMobileMode = false,
+  onOpenMaths,
+}: FourierTransformPulsePanelProps = {}) {
   const [pulseType, setPulseType] = useState<SinglePulseType>('rect');
   const [amplitude, setAmplitude] = useState<number>(2.0);
   const [widthMs, setWidthMs] = useState<number>(4.0);
@@ -15,6 +23,7 @@ export function FourierTransformPulsePanel() {
   const [resolutionPoints, setResolutionPoints] = useState<number>(321);
   const [hoverFreqHz, setHoverFreqHz] = useState<number | null>(null);
   const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
+  const [presetTier, setPresetTier] = useState<'basic' | 'intermediate' | 'custom'>('basic');
 
   const result = useMemo(
     () =>
@@ -100,42 +109,177 @@ export function FourierTransformPulsePanel() {
     setHoverFreqHz(Math.max(-maxFreqHz, Math.min(maxFreqHz, f)));
   };
 
+  const applyPreset = (tier: 'basic' | 'intermediate' | 'custom') => {
+    setPresetTier(tier);
+    if (tier === 'basic') {
+      setPulseType('rect');
+      setAmplitude(2.0);
+      setWidthMs(4.0);
+      setShiftMs(0.0);
+      setMaxFreqHz(1000);
+      setMobileControlsOpen(false);
+    } else if (tier === 'intermediate') {
+      setPulseType('rect');
+      setAmplitude(2.0);
+      setWidthMs(2.0);
+      setShiftMs(2.0);
+      setMaxFreqHz(1200);
+      setMobileControlsOpen(false);
+    } else {
+      setMobileControlsOpen(true);
+    }
+  };
+
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Continuous Fourier Transform Pulse Equation */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
-        <div className="text-sm font-semibold text-cyan-300">
-          Non-Periodic Single Pulse Continuous Fourier Transform (Continuous Spectrum Density)
+      {/* Continuous Fourier Transform Pulse Equation (hidden on mobile Simulate to avoid formula duplication) */}
+      {!compactMobileMode && (
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
+          <div className="text-sm font-semibold text-cyan-300">
+            Non-Periodic Single Pulse Continuous Fourier Transform (Continuous Spectrum Density)
+          </div>
+          <div className="mt-2.5 min-w-0 rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
+            <MathFormula
+              latex={
+                pulseType === 'rect'
+                  ? String.raw`\begin{gathered} X(f) = \int_{-\infty}^{\infty} x(t)\,e^{-j2\pi f t}\,dt = A\tau\,\operatorname{sinc}(f\tau)\,e^{-j2\pi f t_0} \\[4pt] \text{First Spectral Null: } f_{\text{null}} = \frac{1}{\tau} \end{gathered}`
+                  : String.raw`\begin{gathered} X(f) = \int_{-\infty}^{\infty} x(t)\,e^{-j2\pi f t}\,dt = \frac{A\tau}{2}\,\operatorname{sinc}^2\!\left(\frac{f\tau}{2}\right)e^{-j2\pi f t_0} \\[4pt] \text{First Spectral Null: } f_{\text{null}} = \frac{2}{\tau} \end{gathered}`
+              }
+              displayMode
+            />
+          </div>
         </div>
-        <div className="mt-2.5 min-w-0 rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
-          <MathFormula
-            latex={
-              pulseType === 'rect'
-                ? String.raw`\begin{gathered} X(f) = \int_{-\infty}^{\infty} x(t)\,e^{-j2\pi f t}\,dt = A\tau\,\operatorname{sinc}(f\tau)\,e^{-j2\pi f t_0} \\[4pt] \text{First Spectral Null: } f_{\text{null}} = \frac{1}{\tau} \end{gathered}`
-                : String.raw`\begin{gathered} X(f) = \int_{-\infty}^{\infty} x(t)\,e^{-j2\pi f t}\,dt = \frac{A\tau}{2}\,\operatorname{sinc}^2\!\left(\frac{f\tau}{2}\right)e^{-j2\pi f t_0} \\[4pt] \text{First Spectral Null: } f_{\text{null}} = \frac{2}{\tau} \end{gathered}`
-            }
-            displayMode
-          />
-        </div>
-      </div>
+      )}
 
       {/* Controls */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
-        <button
-          type="button"
-          onClick={() => setMobileControlsOpen((v) => !v)}
-          aria-expanded={mobileControlsOpen}
-          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 sm:hidden cursor-pointer"
-        >
-          <span className="truncate">
-            Parameters: {pulseType} · A={amplitude.toFixed(1)}V · τ={widthMs.toFixed(1)}ms · t₀={shiftMs.toFixed(1)}ms
-          </span>
-          <span className="shrink-0 font-mono text-xs text-slate-400">
-            {mobileControlsOpen ? 'Hide' : 'Tune'}
-          </span>
-        </button>
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-3.5">
+        {compactMobileMode ? (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-300">Preset Level</span>
+              {onOpenMaths && (
+                <button
+                  type="button"
+                  onClick={onOpenMaths}
+                  className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                >
+                  See formula in Maths →
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1" role="group" aria-label="Simulation preset level">
+              {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => applyPreset(tier)}
+                  className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                    presetTier === tier ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {tier}
+                </button>
+              ))}
+            </div>
 
-        <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3`}>
+            <div className="space-y-3">
+              <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-3.5">
+                <label htmlFor="cft-pulse-type" className="block text-sm font-medium text-slate-100">
+                  Pulse Shape
+                </label>
+                <select
+                  id="cft-pulse-type"
+                  value={pulseType}
+                  onChange={(e) => setPulseType(e.target.value as SinglePulseType)}
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+                >
+                  <option value="rect">Rectangular Pulse</option>
+                  <option value="triangle">Triangular Pulse</option>
+                </select>
+              </div>
+
+              <ParameterSlider
+                label="Pulse Width (τ)"
+                value={widthMs}
+                min={1.0}
+                max={12.0}
+                step={0.5}
+                defaultValue={4.0}
+                unit="ms"
+                precision={1}
+                hint="Narrowing τ widens the frequency lobe; widening τ compresses bandwidth."
+                onChange={setWidthMs}
+              />
+            </div>
+
+            {(presetTier === 'custom' || mobileControlsOpen) && (
+              <div className="space-y-3 pt-1">
+                <ParameterSlider
+                  label="Time Shift (t₀)"
+                  value={shiftMs}
+                  min={-6.0}
+                  max={6.0}
+                  step={0.5}
+                  defaultValue={0.0}
+                  unit="ms"
+                  precision={1}
+                  hint="Shifts phase slope without changing magnitude |X(f)|."
+                  onChange={setShiftMs}
+                />
+                <ParameterSlider
+                  label="Pulse Amplitude (A)"
+                  value={amplitude}
+                  min={0.5}
+                  max={5.0}
+                  step={0.5}
+                  defaultValue={2.0}
+                  unit="V"
+                  precision={1}
+                  onChange={setAmplitude}
+                />
+                <ParameterSlider
+                  label="Frequency Span (±f_max)"
+                  value={maxFreqHz}
+                  min={400}
+                  max={2500}
+                  step={100}
+                  defaultValue={1000}
+                  unit="Hz"
+                  precision={0}
+                  onChange={setMaxFreqHz}
+                />
+              </div>
+            )}
+
+            {presetTier !== 'custom' && (
+              <button
+                type="button"
+                onClick={() => setMobileControlsOpen((v) => !v)}
+                aria-expanded={mobileControlsOpen}
+                className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
+              >
+                <span>Advanced settings (Time Shift, Amplitude, Span)</span>
+                <span className="font-mono text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setMobileControlsOpen((v) => !v)}
+              aria-expanded={mobileControlsOpen}
+              className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 sm:hidden cursor-pointer"
+            >
+              <span className="truncate">
+                Parameters: {pulseType} · A={amplitude.toFixed(1)}V · τ={widthMs.toFixed(1)}ms · t₀={shiftMs.toFixed(1)}ms
+              </span>
+              <span className="shrink-0 font-mono text-xs text-slate-400">
+                {mobileControlsOpen ? 'Hide' : 'Tune'}
+              </span>
+            </button>
+
+            <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3`}>
           <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-4">
             <label htmlFor="cft-pulse-type" className="block text-[15px] font-medium text-slate-200">
               Single Non-Periodic Pulse Shape
@@ -215,7 +359,9 @@ export function FourierTransformPulsePanel() {
             precision={0}
             onChange={setResolutionPoints}
           />
-        </div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* 5 Required Visualizations */}

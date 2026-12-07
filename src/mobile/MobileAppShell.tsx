@@ -16,7 +16,7 @@ interface MobileAppShellProps {
 const ROUTE_SECTION_LABELS: Record<AppRoute, string> = {
   home: 'Signals & Systems',
   chapters: 'Curriculum',
-  'chapter-detail': 'Lesson Reader',
+  'chapter-detail': 'Chapter Lab',
   laboratory: 'Signal Lab',
   applications: 'Applications',
   'media-lab': 'Media Lab',

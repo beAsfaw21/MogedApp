@@ -6,7 +6,15 @@ import {
 import { MathFormula } from '../ui/MathFormula';
 import { ParameterSlider } from '../ui/ParameterSlider';
 
-export function HilbertTransformLabPanel() {
+export interface HilbertTransformLabPanelProps {
+  compactMobileMode?: boolean;
+  onOpenMaths?: () => void;
+}
+
+export function HilbertTransformLabPanel({
+  compactMobileMode = false,
+  onOpenMaths,
+}: HilbertTransformLabPanelProps = {}) {
   const [waveform, setWaveform] = useState<HilbertWaveformChoice>('sine');
   const [amplitude, setAmplitude] = useState<number>(1.0);
   const [frequencyHz, setFrequencyHz] = useState<number>(48);
@@ -14,6 +22,7 @@ export function HilbertTransformLabPanel() {
   const [showEnvelope, setShowEnvelope] = useState<boolean>(true);
   const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
   const [mobileNotesOpen, setMobileNotesOpen] = useState<boolean>(false);
+  const [presetTier, setPresetTier] = useState<'basic' | 'intermediate' | 'custom'>('basic');
 
   const result = useMemo(
     () =>
@@ -96,38 +105,174 @@ export function HilbertTransformLabPanel() {
   const toFMagY = (m: number) => fpT + fpH - (m / maxSpecMag) * fpH;
   const toFPhaseY = (deg: number) => fpT + ((180 - deg) / 360) * fpH;
 
+  const applyPreset = (tier: 'basic' | 'intermediate' | 'custom') => {
+    setPresetTier(tier);
+    if (tier === 'basic') {
+      setWaveform('sine');
+      setAmplitude(1.0);
+      setFrequencyHz(48);
+      setShowEnvelope(true);
+      setMobileControlsOpen(false);
+    } else if (tier === 'intermediate') {
+      setWaveform('periodic-square');
+      setAmplitude(1.0);
+      setFrequencyHz(48);
+      setShowEnvelope(true);
+      setMobileControlsOpen(false);
+    } else {
+      setMobileControlsOpen(true);
+    }
+  };
+
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Hilbert Equation */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
-        <div className="text-sm font-semibold text-cyan-300">
-          Hilbert Transform Transfer Function (−90° Positive Frequencies, +90° Negative Frequencies)
+      {/* Hilbert Equation (hidden on mobile Simulate to avoid duplicating Maths) */}
+      {!compactMobileMode && (
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
+          <div className="text-sm font-semibold text-cyan-300">
+            Hilbert Transform Transfer Function (−90° Positive Frequencies, +90° Negative Frequencies)
+          </div>
+          <div className="mt-2.5 min-w-0 rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
+            <MathFormula
+              latex={String.raw`\hat{X}(f) = -j\,\operatorname{sgn}(f)\,X(f) = \begin{cases} |X(f)|\,e^{j(\angle X(f) - 90^\circ)}, & f > 0 \\ 0, & f = 0 \\ |X(f)|\,e^{j(\angle X(f) + 90^\circ)}, & f < 0 \end{cases}`}
+              displayMode
+            />
+          </div>
         </div>
-        <div className="mt-2.5 min-w-0 rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
-          <MathFormula
-            latex={String.raw`\hat{X}(f) = -j\,\operatorname{sgn}(f)\,X(f) = \begin{cases} |X(f)|\,e^{j(\angle X(f) - 90^\circ)}, & f > 0 \\ 0, & f = 0 \\ |X(f)|\,e^{j(\angle X(f) + 90^\circ)}, & f < 0 \end{cases}`}
-            displayMode
-          />
-        </div>
-      </div>
+      )}
 
       {/* Controls */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
-        <button
-          type="button"
-          onClick={() => setMobileControlsOpen((v) => !v)}
-          aria-expanded={mobileControlsOpen}
-          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 sm:hidden cursor-pointer"
-        >
-          <span className="truncate">
-            Parameters: {waveform} · A={amplitude.toFixed(1)}V · {waveform === 'single-rect-pulse' ? `τ=${pulseWidthMs}ms` : `f₀=${frequencyHz}Hz`}
-          </span>
-          <span className="shrink-0 font-mono text-xs text-slate-400">
-            {mobileControlsOpen ? 'Hide' : 'Tune'}
-          </span>
-        </button>
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-3.5">
+        {compactMobileMode ? (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-300">Preset Level</span>
+              {onOpenMaths && (
+                <button
+                  type="button"
+                  onClick={onOpenMaths}
+                  className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                >
+                  See formula in Maths →
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1" role="group" aria-label="Simulation preset level">
+              {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => applyPreset(tier)}
+                  className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                    presetTier === tier ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {tier}
+                </button>
+              ))}
+            </div>
 
-        <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3`}>
+            <div className="space-y-3">
+              <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-3.5">
+                <label htmlFor="hilbert-waveform-select" className="block text-sm font-medium text-slate-100">
+                  Input Signal
+                </label>
+                <select
+                  id="hilbert-waveform-select"
+                  value={waveform}
+                  onChange={(e) => setWaveform(e.target.value as HilbertWaveformChoice)}
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+                >
+                  <option value="sine">Cosine Wave (shifts 90° to Sine)</option>
+                  <option value="triangle">Triangle Wave</option>
+                  <option value="single-rect-pulse">Single Rectangular Pulse</option>
+                  <option value="periodic-square">Periodic Square Wave</option>
+                </select>
+              </div>
+
+              {waveform === 'single-rect-pulse' ? (
+                <ParameterSlider
+                  label="Pulse Width (τ)"
+                  value={pulseWidthMs}
+                  min={8}
+                  max={60}
+                  step={4}
+                  defaultValue={20}
+                  unit="ms"
+                  precision={0}
+                  hint="Wider pulse widens the flat plateau before edge spikes."
+                  onChange={setPulseWidthMs}
+                />
+              ) : (
+                <ParameterSlider
+                  label="Signal Frequency (f₀)"
+                  value={frequencyHz}
+                  min={16}
+                  max={128}
+                  step={8}
+                  defaultValue={48}
+                  unit="Hz"
+                  precision={0}
+                  hint="Increase f₀ to compress cycles; both x(t) and its 90°-shifted Hilbert wave speed up."
+                  onChange={setFrequencyHz}
+                />
+              )}
+            </div>
+
+            {(presetTier === 'custom' || mobileControlsOpen) && (
+              <div className="space-y-3 pt-1">
+                <ParameterSlider
+                  label="Amplitude (A)"
+                  value={amplitude}
+                  min={0.5}
+                  max={4.0}
+                  step={0.5}
+                  defaultValue={1.0}
+                  unit="V"
+                  precision={1}
+                  onChange={setAmplitude}
+                />
+                <label className="flex min-h-[44px] items-center gap-2.5 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-sm text-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showEnvelope}
+                    onChange={(e) => setShowEnvelope(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-700 accent-cyan-400"
+                  />
+                  <span>Show Analytic Envelope |z(t)|</span>
+                </label>
+              </div>
+            )}
+
+            {presetTier !== 'custom' && (
+              <button
+                type="button"
+                onClick={() => setMobileControlsOpen((v) => !v)}
+                aria-expanded={mobileControlsOpen}
+                className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
+              >
+                <span>Advanced settings (Amplitude, Envelope overlay)</span>
+                <span className="font-mono text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setMobileControlsOpen((v) => !v)}
+              aria-expanded={mobileControlsOpen}
+              className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 sm:hidden cursor-pointer"
+            >
+              <span className="truncate">
+                Parameters: {waveform} · A={amplitude.toFixed(1)}V · {waveform === 'single-rect-pulse' ? `τ=${pulseWidthMs}ms` : `f₀=${frequencyHz}Hz`}
+              </span>
+              <span className="shrink-0 font-mono text-xs text-slate-400">
+                {mobileControlsOpen ? 'Hide' : 'Tune'}
+              </span>
+            </button>
+
+            <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3`}>
           <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-4">
             <label htmlFor="hilbert-waveform-select" className="block text-[15px] font-medium text-slate-200">
               Input Waveform (4 Canonical Test Cases)
@@ -193,7 +338,9 @@ export function HilbertTransformLabPanel() {
               onChange={setFrequencyHz}
             />
           )}
-        </div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Time-Domain Overlay */}

@@ -7,7 +7,15 @@ import type { WaveformType } from '../../types/simulation';
 import { MathFormula } from '../ui/MathFormula';
 import { ParameterSlider } from '../ui/ParameterSlider';
 
-export function FourierSeriesLabPanel() {
+export interface FourierSeriesLabPanelProps {
+  compactMobileMode?: boolean;
+  onOpenMaths?: () => void;
+}
+
+export function FourierSeriesLabPanel({
+  compactMobileMode = false,
+  onOpenMaths,
+}: FourierSeriesLabPanelProps = {}) {
   const [waveform, setWaveform] = useState<WaveformType>('square');
   const [amplitude, setAmplitude] = useState<number>(1.0);
   const [fundamentalFreqHz, setFundamentalFreqHz] = useState<number>(50);
@@ -16,6 +24,7 @@ export function FourierSeriesLabPanel() {
   const [hoveredN, setHoveredN] = useState<number | null>(null);
   const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
   const [mobileTableOpen, setMobileTableOpen] = useState<boolean>(false);
+  const [presetTier, setPresetTier] = useState<'basic' | 'intermediate' | 'custom'>('basic');
 
   const result = useMemo(
     () =>
@@ -93,38 +102,179 @@ export function FourierSeriesLabPanel() {
   const toMagY = (mag: number) => sPadT + sPlotH - (mag / maxMag) * sPlotH;
   const toPhaseY = (deg: number) => sPadT + ((180 - deg) / 360) * sPlotH;
 
+  const applyPreset = (tier: 'basic' | 'intermediate' | 'custom') => {
+    setPresetTier(tier);
+    if (tier === 'basic') {
+      setWaveform('square');
+      setAmplitude(1.0);
+      setFundamentalFreqHz(50);
+      setHarmonicsCount(5);
+      setMobileControlsOpen(false);
+    } else if (tier === 'intermediate') {
+      setWaveform('pulse');
+      setAmplitude(1.5);
+      setFundamentalFreqHz(60);
+      setDutyCycle(0.25);
+      setHarmonicsCount(15);
+      setMobileControlsOpen(false);
+    } else {
+      setMobileControlsOpen(true);
+    }
+  };
+
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Complex Exponential Equations */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
-        <div className="text-sm font-semibold text-cyan-300">
-          Complex Exponential Fourier Series (Two-Sided Frequency Representation)
+      {/* Complex Exponential Equations (hidden on mobile chapter Simulate tab to avoid duplicating Maths) */}
+      {!compactMobileMode && (
+        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
+          <div className="text-sm font-semibold text-cyan-300">
+            Complex Exponential Fourier Series (Two-Sided Frequency Representation)
+          </div>
+          <div className="mt-2.5 min-w-0 rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
+            <MathFormula
+              latex={String.raw`\begin{gathered} x(t)=\sum_{n=-\infty}^{\infty} c_n\,e^{j n \omega_0 t}, \qquad c_n = \frac{1}{T_0}\int_{0}^{T_0} x(t)\,e^{-j n \omega_0 t}\,dt \\[4pt] |c_n|=\sqrt{\operatorname{Re}\{c_n\}^2+\operatorname{Im}\{c_n\}^2}, \qquad \angle c_n=\operatorname{atan2}\!\left(\operatorname{Im}\{c_n\},\operatorname{Re}\{c_n\}\right) \end{gathered}`}
+              displayMode
+            />
+          </div>
         </div>
-        <div className="mt-2.5 min-w-0 rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
-          <MathFormula
-            latex={String.raw`\begin{gathered} x(t)=\sum_{n=-\infty}^{\infty} c_n\,e^{j n \omega_0 t}, \qquad c_n = \frac{1}{T_0}\int_{0}^{T_0} x(t)\,e^{-j n \omega_0 t}\,dt \\[4pt] |c_n|=\sqrt{\operatorname{Re}\{c_n\}^2+\operatorname{Im}\{c_n\}^2}, \qquad \angle c_n=\operatorname{atan2}\!\left(\operatorname{Im}\{c_n\},\operatorname{Re}\{c_n\}\right) \end{gathered}`}
-            displayMode
-          />
-        </div>
-      </div>
+      )}
 
-      {/* Controls */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
-        <button
-          type="button"
-          onClick={() => setMobileControlsOpen((v) => !v)}
-          aria-expanded={mobileControlsOpen}
-          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 sm:hidden cursor-pointer"
-        >
-          <span className="truncate">
-            Parameters: {waveform} · f₀={fundamentalFreqHz} Hz · N={harmonicsCount}
-          </span>
-          <span className="shrink-0 font-mono text-xs text-slate-400">
-            {mobileControlsOpen ? 'Hide' : 'Tune'}
-          </span>
-        </button>
+      {/* Beginner Presets + Core Controls */}
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-3.5">
+        {compactMobileMode ? (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-300">Preset Level</span>
+              {onOpenMaths && (
+                <button
+                  type="button"
+                  onClick={onOpenMaths}
+                  className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                >
+                  See formula in Maths →
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1" role="group" aria-label="Simulation preset level">
+              {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => applyPreset(tier)}
+                  className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                    presetTier === tier ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {tier}
+                </button>
+              ))}
+            </div>
 
-        <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2`}>
+            <div className="space-y-3">
+              <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-3.5">
+                <label htmlFor="fs-waveform-select" className="block text-sm font-medium text-slate-100">
+                  Signal Shape
+                </label>
+                <select
+                  id="fs-waveform-select"
+                  value={waveform}
+                  onChange={(e) => setWaveform(e.target.value as WaveformType)}
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+                >
+                  <option value="square">Square Wave (sharp edges)</option>
+                  <option value="triangle">Triangle Wave (smoother slopes)</option>
+                  <option value="sine">Pure Sinusoid (1 frequency)</option>
+                  <option value="pulse">Rectangular Pulse Train</option>
+                </select>
+                <p className="mt-1.5 text-xs text-slate-400">
+                  Sharper edges need more high-frequency harmonics to rebuild cleanly.
+                </p>
+              </div>
+
+              <ParameterSlider
+                label="Harmonics Added (N)"
+                value={harmonicsCount}
+                min={1}
+                max={21}
+                step={1}
+                defaultValue={7}
+                precision={0}
+                hint="Increase N to sharpen corners and narrow Gibbs ringing; decrease N for a smoother wave."
+                onChange={setHarmonicsCount}
+              />
+            </div>
+
+            {(presetTier === 'custom' || mobileControlsOpen) && (
+              <div className="space-y-3 pt-1">
+                <ParameterSlider
+                  label="Fundamental Frequency (f₀)"
+                  value={fundamentalFreqHz}
+                  min={10}
+                  max={200}
+                  step={5}
+                  defaultValue={50}
+                  unit="Hz"
+                  precision={0}
+                  hint={`Higher f₀ packs more cycles per second (T₀ = ${result.periodMs.toFixed(1)} ms).`}
+                  onChange={setFundamentalFreqHz}
+                />
+                <ParameterSlider
+                  label="Amplitude (A)"
+                  value={amplitude}
+                  min={0.5}
+                  max={5.0}
+                  step={0.5}
+                  defaultValue={1.0}
+                  unit="V"
+                  precision={1}
+                  hint="Scales peak wave height without changing harmonic percentages."
+                  onChange={setAmplitude}
+                />
+                {waveform === 'pulse' && (
+                  <ParameterSlider
+                    label="Pulse Duty Cycle (d)"
+                    value={dutyCycle}
+                    min={0.1}
+                    max={0.9}
+                    step={0.05}
+                    defaultValue={0.35}
+                    precision={2}
+                    hint="Wider pulses concentrate power into fewer low harmonics."
+                    onChange={setDutyCycle}
+                  />
+                )}
+              </div>
+            )}
+
+            {presetTier !== 'custom' && (
+              <button
+                type="button"
+                onClick={() => setMobileControlsOpen((v) => !v)}
+                aria-expanded={mobileControlsOpen}
+                className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
+              >
+                <span>Advanced settings (Frequency, Amplitude{waveform === 'pulse' ? ', Duty Cycle' : ''})</span>
+                <span className="font-mono text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setMobileControlsOpen((v) => !v)}
+              aria-expanded={mobileControlsOpen}
+              className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 sm:hidden cursor-pointer"
+            >
+              <span className="truncate">
+                Parameters: {waveform} · f₀={fundamentalFreqHz} Hz · N={harmonicsCount}
+              </span>
+              <span className="shrink-0 font-mono text-xs text-slate-400">
+                {mobileControlsOpen ? 'Hide' : 'Tune'}
+              </span>
+            </button>
+
+            <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2`}>
           <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-4">
             <label htmlFor="fs-waveform-select" className="block text-[15px] font-medium text-slate-200">
               Periodic Waveform
@@ -199,7 +349,9 @@ export function FourierSeriesLabPanel() {
               />
             </div>
           )}
-        </div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Time-Domain Reconstruction Overlay */}

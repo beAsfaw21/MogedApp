@@ -276,12 +276,21 @@ function BesselStemChart({
   );
 }
 
-export function BesselCarsonLabPanel() {
+export interface BesselCarsonLabPanelProps {
+  compactMobileMode?: boolean;
+  onOpenMaths?: () => void;
+}
+
+export function BesselCarsonLabPanel({
+  compactMobileMode = false,
+  onOpenMaths,
+}: BesselCarsonLabPanelProps = {}) {
   const [cfg, setCfg] = useState<BesselCarsonConfig>(() => createDefaultBesselCarsonConfig());
   const [viewMode, setViewMode] = useState<'compare' | 'fm' | 'pm'>('compare');
   const [showTableOrderCap, setShowTableOrderCap] = useState<number>(12);
   const [mobileSlidersOpen, setMobileSlidersOpen] = useState<boolean>(false);
   const [mobileContributionsOpen, setMobileContributionsOpen] = useState<boolean>(false);
+  const [presetTier, setPresetTier] = useState<'basic' | 'intermediate' | 'custom'>('basic');
 
   const result = useMemo(() => runBesselCarsonLab(cfg), [cfg]);
 
@@ -312,19 +321,84 @@ export function BesselCarsonLabPanel() {
     }));
   };
 
+  const applyPreset = (tier: 'basic' | 'intermediate' | 'custom') => {
+    setPresetTier(tier);
+    if (tier === 'basic') {
+      setCfg((prev) => ({
+        ...prev,
+        beta: 1.0,
+        pmDeltaPhiRad: 1.0,
+        messageFreqHz: 5000,
+        specifiedBandwidthHz: 20000,
+        couplingMode: 'synchronized',
+      }));
+      setMobileSlidersOpen(false);
+    } else if (tier === 'intermediate') {
+      setCfg((prev) => ({
+        ...prev,
+        beta: 2.405,
+        pmDeltaPhiRad: 2.405,
+        messageFreqHz: 5000,
+        specifiedBandwidthHz: 34050,
+        couplingMode: 'synchronized',
+      }));
+      setMobileSlidersOpen(false);
+    } else {
+      setMobileSlidersOpen(true);
+    }
+  };
+
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* 1. Modulation-Index Sweep & Mode Controls */}
       <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="font-display text-base font-bold text-white sm:text-lg">
-              Modulation-Index Sweep (β) &amp; Bandwidth Power Explorer
-            </h3>
-            <p className="mt-1 hidden text-sm text-slate-400 sm:block">
-              Select preset β values or sweep continuously to observe Jn(β) sideband growth, carrier nulls, Carson’s Rule, and power capture inside your chosen bandwidth.
-            </p>
+        {compactMobileMode ? (
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-300">Preset Level</span>
+            {onOpenMaths && (
+              <button
+                type="button"
+                onClick={onOpenMaths}
+                className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+              >
+                See Bessel &amp; Carson formulas in Maths →
+              </button>
+            )}
           </div>
+        ) : null}
+
+        {compactMobileMode && (
+          <div
+            className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1"
+            role="group"
+            aria-label="Simulation preset level"
+          >
+            {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
+              <button
+                key={tier}
+                type="button"
+                onClick={() => applyPreset(tier)}
+                className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                  presetTier === tier ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {tier}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {!compactMobileMode && (
+            <div className="min-w-0">
+              <h3 className="font-display text-base font-bold text-white sm:text-lg">
+                Modulation-Index Sweep (β) &amp; Bandwidth Power Explorer
+              </h3>
+              <p className="mt-1 hidden text-sm text-slate-400 sm:block">
+                Select preset β values or sweep continuously to observe Jn(β) sideband growth, carrier nulls, Carson’s Rule, and power capture inside your chosen bandwidth.
+              </p>
+            </div>
+          )}
 
           <div className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-slate-800 bg-[#0b1120] p-1 text-sm sm:flex-wrap">
             <button
@@ -399,142 +473,258 @@ export function BesselCarsonLabPanel() {
           </button>
         </div>
 
-        {/* Mobile Toggle for Full Parameter Sliders */}
-        <button
-          type="button"
-          onClick={() => setMobileSlidersOpen((v) => !v)}
-          aria-expanded={mobileSlidersOpen}
-          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 md:hidden cursor-pointer"
-        >
-          <span className="truncate">
-            Adjust Parameters (β={cfg.beta.toFixed(2)}, fm={formatFreqHz(cfg.messageFreqHz)}, B_spec={formatFreqHz(cfg.specifiedBandwidthHz)})
-          </span>
-          <span className="shrink-0 font-mono text-xs text-slate-400">
-            {mobileSlidersOpen ? 'Hide' : 'Tune'}
-          </span>
-        </button>
+        {compactMobileMode ? (
+          <>
+            {/* Primary Beginner Sliders Immediately Visible */}
+            <div className="space-y-3">
+              <ParameterSlider
+                label={
+                  cfg.couplingMode === 'fixed-sensitivity'
+                    ? 'Reference β at fm,ref'
+                    : 'Modulation Index (β)'
+                }
+                value={cfg.beta}
+                min={0.2}
+                max={12.0}
+                step={0.05}
+                defaultValue={2.0}
+                precision={2}
+                hint={`Higher β spreads carrier power into more sidebands (J₀(β) = ${result.fm.pairRows[0]?.besselJn.toFixed(3) ?? '0'}).`}
+                onChange={handleBetaSelect}
+              />
 
-        {/* Sliders Grid */}
-        <div className={`${mobileSlidersOpen ? 'grid' : 'hidden'} gap-4 sm:grid-cols-2 lg:grid-cols-3 md:grid`}>
-          <ParameterSlider
-            label={
-              cfg.couplingMode === 'fixed-sensitivity'
-                ? 'Reference β at fm,ref'
-                : 'FM Modulation Index (β_FM)'
-            }
-            value={cfg.beta}
-            min={0.2}
-            max={12.0}
-            step={0.05}
-            defaultValue={2.0}
-            precision={2}
-            showNumericInput
-            hint={`J₀(β) = ${result.fm.pairRows[0]?.besselJn.toFixed(4) ?? '0'}`}
-            onChange={handleBetaSelect}
-          />
-
-          <ParameterSlider
-            label="Message Frequency (fm)"
-            value={cfg.messageFreqHz}
-            min={1000}
-            max={20000}
-            step={500}
-            defaultValue={5000}
-            unit="Hz"
-            precision={0}
-            showNumericInput
-            hint={`Sideband spacing = ${formatFreqHz(cfg.messageFreqHz)}`}
-            onChange={(v) => setCfg((prev) => ({ ...prev, messageFreqHz: v }))}
-          />
-
-          <ParameterSlider
-            label="Specified Filter Bandwidth (B_spec)"
-            value={cfg.specifiedBandwidthHz}
-            min={0}
-            max={maxBandwidthControlHz}
-            step={1000}
-            defaultValue={30000}
-            unit="Hz"
-            precision={0}
-            showNumericInput
-            hint={`Includes |n| ≤ ${result.fm.selectedMaxOrder} around fc`}
-            onChange={(v) => setCfg((prev) => ({ ...prev, specifiedBandwidthHz: v }))}
-          />
-
-          <ParameterSlider
-            label="Carrier Frequency (fc)"
-            value={cfg.carrierFreqHz}
-            min={100000}
-            max={500000}
-            step={10000}
-            defaultValue={200000}
-            unit="Hz"
-            precision={0}
-            onChange={(v) => setCfg((prev) => ({ ...prev, carrierFreqHz: v }))}
-          />
-
-          <ParameterSlider
-            label="Carrier Amplitude (Ac)"
-            value={cfg.carrierAmpV}
-            min={0.5}
-            max={5.0}
-            step={0.25}
-            defaultValue={1.0}
-            unit="V"
-            precision={2}
-            hint={`Total power P = Ac²/(2R) = ${result.fm.totalPowerW.toFixed(3)} W (R = 1 Ω)`}
-            onChange={(v) => setCfg((prev) => ({ ...prev, carrierAmpV: v }))}
-          />
-
-          <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-4 flex flex-col justify-between">
-            <div>
-              <label htmlFor="bessel-coupling-select" className="block text-[15px] font-medium text-slate-200">
-                FM vs. PM Parameter Coupling
-              </label>
-              <select
-                id="bessel-coupling-select"
-                value={cfg.couplingMode}
-                onChange={(e) => {
-                  const mode = e.target.value as BesselCouplingMode;
-                  setCfg((prev) => ({
-                    ...prev,
-                    couplingMode: mode,
-                    referenceFmHz: prev.messageFreqHz,
-                    pmDeltaPhiRad: mode === 'synchronized' ? prev.beta : prev.pmDeltaPhiRad,
-                  }));
-                }}
-                className="mt-2 min-h-[42px] w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
-              >
-                <option value="synchronized">Synchronized (β_FM = β_PM = Δφ)</option>
-                <option value="fixed-sensitivity">Fixed kf, kp (observe fm scaling)</option>
-                <option value="independent">Independent PM Δφ</option>
-              </select>
+              <ParameterSlider
+                label="Filter Bandwidth (B_spec)"
+                value={cfg.specifiedBandwidthHz}
+                min={0}
+                max={maxBandwidthControlHz}
+                step={1000}
+                defaultValue={30000}
+                unit="Hz"
+                precision={0}
+                hint={`Passes sidebands up to order |n| ≤ ${result.fm.selectedMaxOrder} around fc.`}
+                onChange={(v) => setCfg((prev) => ({ ...prev, specifiedBandwidthHz: v }))}
+              />
             </div>
-            {cfg.couplingMode === 'independent' ? (
-              <div className="mt-3">
-                <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-violet-300">PM Δφ (rad)</span>
-                  <span className="font-mono text-violet-200">{cfg.pmDeltaPhiRad.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.2}
-                  max={12}
-                  step={0.05}
-                  value={cfg.pmDeltaPhiRad}
-                  onChange={(e) => setCfg((prev) => ({ ...prev, pmDeltaPhiRad: Number(e.target.value) }))}
-                  className="moged-slider mt-1.5 w-full"
+
+            {(presetTier === 'custom' || mobileSlidersOpen) && (
+              <div className="space-y-3 pt-1">
+                <ParameterSlider
+                  label="Message Frequency (fm)"
+                  value={cfg.messageFreqHz}
+                  min={1000}
+                  max={20000}
+                  step={500}
+                  defaultValue={5000}
+                  unit="Hz"
+                  precision={0}
+                  hint={`Sideband spacing = ${formatFreqHz(cfg.messageFreqHz)}`}
+                  onChange={(v) => setCfg((prev) => ({ ...prev, messageFreqHz: v }))}
                 />
+
+                <ParameterSlider
+                  label="Carrier Frequency (fc)"
+                  value={cfg.carrierFreqHz}
+                  min={100000}
+                  max={500000}
+                  step={10000}
+                  defaultValue={200000}
+                  unit="Hz"
+                  precision={0}
+                  onChange={(v) => setCfg((prev) => ({ ...prev, carrierFreqHz: v }))}
+                />
+
+                <ParameterSlider
+                  label="Carrier Amplitude (Ac)"
+                  value={cfg.carrierAmpV}
+                  min={0.5}
+                  max={5.0}
+                  step={0.25}
+                  defaultValue={1.0}
+                  unit="V"
+                  precision={2}
+                  hint={`Total power P = ${result.fm.totalPowerW.toFixed(3)} W`}
+                  onChange={(v) => setCfg((prev) => ({ ...prev, carrierAmpV: v }))}
+                />
+
+                <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-3.5">
+                  <label htmlFor="bessel-coupling-select-mobile" className="block text-sm font-medium text-slate-200">
+                    FM vs. PM Parameter Coupling
+                  </label>
+                  <select
+                    id="bessel-coupling-select-mobile"
+                    value={cfg.couplingMode}
+                    onChange={(e) => {
+                      const mode = e.target.value as BesselCouplingMode;
+                      setCfg((prev) => ({
+                        ...prev,
+                        couplingMode: mode,
+                        referenceFmHz: prev.messageFreqHz,
+                        pmDeltaPhiRad: mode === 'synchronized' ? prev.beta : prev.pmDeltaPhiRad,
+                      }));
+                    }}
+                    className="mt-2 min-h-[44px] w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+                  >
+                    <option value="synchronized">Synchronized (β_FM = β_PM = Δφ)</option>
+                    <option value="fixed-sensitivity">Fixed kf, kp (observe fm scaling)</option>
+                    <option value="independent">Independent PM Δφ</option>
+                  </select>
+                </div>
               </div>
-            ) : (
-              <p className="mt-2.5 text-[13px] leading-relaxed text-slate-400">
-                {cfg.couplingMode === 'synchronized'
-                  ? 'FM and PM share identical β and fm for direct spectral comparison.'
-                  : `Anchored at fm,ref = ${formatFreqHz(cfg.referenceFmHz)}: changing fm scales β_FM inversely while Δφ_PM stays fixed.`}
-              </p>
             )}
-          </div>
-        </div>
+
+            {presetTier !== 'custom' && (
+              <button
+                type="button"
+                onClick={() => setMobileSlidersOpen((v) => !v)}
+                aria-expanded={mobileSlidersOpen}
+                className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
+              >
+                <span>Advanced settings (fm, fc, Ac, Coupling)</span>
+                <span className="font-mono text-cyan-400">{mobileSlidersOpen ? 'Hide' : 'Show'}</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            {/* Mobile Toggle for Full Parameter Sliders */}
+            <button
+              type="button"
+              onClick={() => setMobileSlidersOpen((v) => !v)}
+              aria-expanded={mobileSlidersOpen}
+              className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 md:hidden cursor-pointer"
+            >
+              <span className="truncate">
+                Adjust Parameters (β={cfg.beta.toFixed(2)}, fm={formatFreqHz(cfg.messageFreqHz)}, B_spec={formatFreqHz(cfg.specifiedBandwidthHz)})
+              </span>
+              <span className="shrink-0 font-mono text-xs text-slate-400">
+                {mobileSlidersOpen ? 'Hide' : 'Tune'}
+              </span>
+            </button>
+
+            {/* Sliders Grid */}
+            <div className={`${mobileSlidersOpen ? 'grid' : 'hidden'} gap-4 sm:grid-cols-2 lg:grid-cols-3 md:grid`}>
+              <ParameterSlider
+                label={
+                  cfg.couplingMode === 'fixed-sensitivity'
+                    ? 'Reference β at fm,ref'
+                    : 'FM Modulation Index (β_FM)'
+                }
+                value={cfg.beta}
+                min={0.2}
+                max={12.0}
+                step={0.05}
+                defaultValue={2.0}
+                precision={2}
+                showNumericInput
+                hint={`J₀(β) = ${result.fm.pairRows[0]?.besselJn.toFixed(4) ?? '0'}`}
+                onChange={handleBetaSelect}
+              />
+
+              <ParameterSlider
+                label="Message Frequency (fm)"
+                value={cfg.messageFreqHz}
+                min={1000}
+                max={20000}
+                step={500}
+                defaultValue={5000}
+                unit="Hz"
+                precision={0}
+                showNumericInput
+                hint={`Sideband spacing = ${formatFreqHz(cfg.messageFreqHz)}`}
+                onChange={(v) => setCfg((prev) => ({ ...prev, messageFreqHz: v }))}
+              />
+
+              <ParameterSlider
+                label="Specified Filter Bandwidth (B_spec)"
+                value={cfg.specifiedBandwidthHz}
+                min={0}
+                max={maxBandwidthControlHz}
+                step={1000}
+                defaultValue={30000}
+                unit="Hz"
+                precision={0}
+                showNumericInput
+                hint={`Includes |n| ≤ ${result.fm.selectedMaxOrder} around fc`}
+                onChange={(v) => setCfg((prev) => ({ ...prev, specifiedBandwidthHz: v }))}
+              />
+
+              <ParameterSlider
+                label="Carrier Frequency (fc)"
+                value={cfg.carrierFreqHz}
+                min={100000}
+                max={500000}
+                step={10000}
+                defaultValue={200000}
+                unit="Hz"
+                precision={0}
+                onChange={(v) => setCfg((prev) => ({ ...prev, carrierFreqHz: v }))}
+              />
+
+              <ParameterSlider
+                label="Carrier Amplitude (Ac)"
+                value={cfg.carrierAmpV}
+                min={0.5}
+                max={5.0}
+                step={0.25}
+                defaultValue={1.0}
+                unit="V"
+                precision={2}
+                hint={`Total power P = Ac²/(2R) = ${result.fm.totalPowerW.toFixed(3)} W (R = 1 Ω)`}
+                onChange={(v) => setCfg((prev) => ({ ...prev, carrierAmpV: v }))}
+              />
+
+              <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-4 flex flex-col justify-between">
+                <div>
+                  <label htmlFor="bessel-coupling-select" className="block text-[15px] font-medium text-slate-200">
+                    FM vs. PM Parameter Coupling
+                  </label>
+                  <select
+                    id="bessel-coupling-select"
+                    value={cfg.couplingMode}
+                    onChange={(e) => {
+                      const mode = e.target.value as BesselCouplingMode;
+                      setCfg((prev) => ({
+                        ...prev,
+                        couplingMode: mode,
+                        referenceFmHz: prev.messageFreqHz,
+                        pmDeltaPhiRad: mode === 'synchronized' ? prev.beta : prev.pmDeltaPhiRad,
+                      }));
+                    }}
+                    className="mt-2 min-h-[42px] w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+                  >
+                    <option value="synchronized">Synchronized (β_FM = β_PM = Δφ)</option>
+                    <option value="fixed-sensitivity">Fixed kf, kp (observe fm scaling)</option>
+                    <option value="independent">Independent PM Δφ</option>
+                  </select>
+                </div>
+                {cfg.couplingMode === 'independent' ? (
+                  <div className="mt-3">
+                    <div className="flex justify-between text-xs sm:text-sm">
+                      <span className="text-violet-300">PM Δφ (rad)</span>
+                      <span className="font-mono text-violet-200">{cfg.pmDeltaPhiRad.toFixed(2)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.2}
+                      max={12}
+                      step={0.05}
+                      value={cfg.pmDeltaPhiRad}
+                      onChange={(e) => setCfg((prev) => ({ ...prev, pmDeltaPhiRad: Number(e.target.value) }))}
+                      className="moged-slider mt-1.5 w-full"
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-2.5 text-[13px] leading-relaxed text-slate-400">
+                    {cfg.couplingMode === 'synchronized'
+                      ? 'FM and PM share identical β and fm for direct spectral comparison.'
+                      : `Anchored at fm,ref = ${formatFreqHz(cfg.referenceFmHz)}: changing fm scales β_FM inversely while Δφ_PM stays fixed.`}
+                  </p>
+                )}
+              </div>
+            </div>
+          </>
+        )}
 
         {/* Quick Specified-Bandwidth Snap Buttons */}
         <div className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar border-t border-slate-800/80 pt-3 pb-0.5 sm:flex-wrap sm:pb-0">
@@ -609,11 +799,29 @@ export function BesselCarsonLabPanel() {
             <h4 className="font-display text-base font-bold text-white sm:text-lg">
               FM vs. PM Power Distribution &amp; Carson’s Rule Comparison
             </h4>
-            <p className="mt-1 text-sm text-slate-400">
-              Exact power sum computed from <MathFormula latex="P_n = P_{\text{total}} J_n^2(\beta)" className="text-slate-200" /> inside{' '}
-              <MathFormula latex="|n| f_m \le B_{\text{spec}}/2" className="text-emerald-300" /> versus Carson’s prediction{' '}
-              <MathFormula latex="B_T = 2(\Delta f + f_m)" className="text-amber-300" />.
-            </p>
+            {compactMobileMode ? (
+              <p className="mt-1 text-xs sm:text-sm text-slate-400">
+                Compare how much signal power fits inside your filter bandwidth (B_spec) versus Carson’s 98% rule.
+                {onOpenMaths && (
+                  <>
+                    {' '}
+                    <button
+                      type="button"
+                      onClick={onOpenMaths}
+                      className="font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                    >
+                      See formulas in Maths →
+                    </button>
+                  </>
+                )}
+              </p>
+            ) : (
+              <p className="mt-1 text-sm text-slate-400">
+                Exact power sum computed from <MathFormula latex="P_n = P_{\text{total}} J_n^2(\beta)" className="text-slate-200" /> inside{' '}
+                <MathFormula latex="|n| f_m \le B_{\text{spec}}/2" className="text-emerald-300" /> versus Carson’s prediction{' '}
+                <MathFormula latex="B_T = 2(\Delta f + f_m)" className="text-amber-300" />.
+              </p>
+            )}
           </div>
         </div>
 

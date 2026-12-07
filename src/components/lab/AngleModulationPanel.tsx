@@ -16,6 +16,8 @@ interface AngleModulationPanelProps {
   activeMode?: AngleMode;
   onModeChange?: (mode: AngleMode) => void;
   showIdenticalComparison?: boolean;
+  compactMobileMode?: boolean;
+  onOpenMaths?: () => void;
 }
 
 export function AngleModulationPanel({
@@ -23,11 +25,15 @@ export function AngleModulationPanel({
   activeMode: controlledMode,
   onModeChange,
   showIdenticalComparison = true,
+  compactMobileMode = false,
+  onOpenMaths,
 }: AngleModulationPanelProps) {
   const [cfg, setCfg] = useState<AngleLabConfig>(() => ({
     ...createDefaultAngleLabConfig(),
     activeMode: controlledMode ?? initialMode,
   }));
+  const [presetTier, setPresetTier] = useState<'basic' | 'intermediate' | 'custom'>('basic');
+  const [mobileAdvancedOpen, setMobileAdvancedOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (controlledMode && controlledMode !== cfg.activeMode) {
@@ -38,6 +44,39 @@ export function AngleModulationPanel({
   const handleModeSwitch = (mode: AngleMode) => {
     setCfg((prev) => ({ ...prev, activeMode: mode }));
     onModeChange?.(mode);
+  };
+
+  const applyPreset = (tier: 'basic' | 'intermediate' | 'custom') => {
+    setPresetTier(tier);
+    if (tier === 'basic') {
+      setCfg((prev) => ({
+        ...prev,
+        waveform: 'sine',
+        messageFreqHz: 40,
+        carrierFreqHz: 640,
+        messageAmpV: 1.0,
+        carrierAmpV: 1.0,
+        fmBeta: 1.5,
+        pmDeviationRad: 1.5,
+        lockIdenticalModulation: true,
+      }));
+      setMobileAdvancedOpen(false);
+    } else if (tier === 'intermediate') {
+      setCfg((prev) => ({
+        ...prev,
+        waveform: 'triangle',
+        messageFreqHz: 64,
+        carrierFreqHz: 640,
+        messageAmpV: 1.0,
+        carrierAmpV: 1.0,
+        fmBeta: 4.0,
+        pmDeviationRad: 4.0,
+        lockIdenticalModulation: true,
+      }));
+      setMobileAdvancedOpen(false);
+    } else {
+      setMobileAdvancedOpen(true);
+    }
   };
 
   const result = useMemo(() => runAngleModulationLab(cfg), [cfg]);
@@ -78,182 +117,349 @@ export function AngleModulationPanel({
   ) * 1.15;
   const toPhaseDevY = (rad: number) => ipT + ipH / 2 - (rad / maxAbsPhase) * (ipH / 2);
 
+  const modulationIndexSlider =
+    cfg.activeMode === 'fm' || cfg.lockIdenticalModulation ? (
+      <ParameterSlider
+        label={
+          compactMobileMode
+            ? cfg.activeMode === 'fm'
+              ? 'FM Modulation Index (β)'
+              : 'PM Phase Swing (Δφ)'
+            : cfg.lockIdenticalModulation
+              ? 'Matched Modulation Index (β_FM = Δφ_PM)'
+              : 'FM Modulation Index (β_FM)'
+        }
+        value={cfg.fmBeta}
+        min={0.3}
+        max={6.0}
+        step={0.1}
+        defaultValue={2.5}
+        unit="rad"
+        precision={1}
+        hint={`Peak frequency swing Δf = ${(cfg.fmBeta * cfg.messageFreqHz).toFixed(0)} Hz`}
+        onChange={(v) =>
+          setCfg((prev) => ({
+            ...prev,
+            fmBeta: v,
+            pmDeviationRad: prev.lockIdenticalModulation ? v : prev.pmDeviationRad,
+          }))
+        }
+      />
+    ) : (
+      <ParameterSlider
+        label="PM Peak Phase Deviation (Δφ = β_PM)"
+        value={cfg.pmDeviationRad}
+        min={0.3}
+        max={6.0}
+        step={0.1}
+        defaultValue={2.5}
+        unit="rad"
+        precision={1}
+        hint={`Sine-tone Δf_PM = Δφ·fm = ${(cfg.pmDeviationRad * cfg.messageFreqHz).toFixed(0)} Hz`}
+        onChange={(v) => setCfg((prev) => ({ ...prev, pmDeviationRad: v }))}
+      />
+    );
+
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* FM vs PM Mode Selector + Active Signal Equation */}
-      <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-sm sm:text-base font-semibold text-cyan-300">
-              Active Angle Modulation Mode Equation
-            </div>
-            <p className="mt-1 text-xs sm:text-sm text-slate-300">
-              Switch between FM and PM to inspect the time-domain wave, phase deviation, and instantaneous frequency.
-            </p>
+      {compactMobileMode ? (
+        <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-300">Mode &amp; Presets</span>
+            {onOpenMaths && (
+              <button
+                type="button"
+                onClick={onOpenMaths}
+                className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+              >
+                See {cfg.activeMode.toUpperCase()} equations in Maths →
+              </button>
+            )}
           </div>
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full rounded-xl border border-slate-800 bg-[#0b1120] p-1">
+
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1">
             <button
               type="button"
               onClick={() => handleModeSwitch('fm')}
-              className={`min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                cfg.activeMode === 'fm'
-                  ? 'bg-cyan-500 text-slate-950 font-semibold'
-                  : 'text-slate-300 hover:text-white'
+              className={`min-h-[42px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                cfg.activeMode === 'fm' ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
               }`}
             >
-              Frequency Modulation (FM)
+              FM (Frequency)
             </button>
             <button
               type="button"
               onClick={() => handleModeSwitch('pm')}
-              className={`min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                cfg.activeMode === 'pm'
-                  ? 'bg-violet-500 text-white font-semibold'
-                  : 'text-slate-300 hover:text-white'
+              className={`min-h-[42px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                cfg.activeMode === 'pm' ? 'bg-violet-500 text-white' : 'text-slate-300 hover:text-white'
               }`}
             >
-              Phase Modulation (PM)
+              PM (Phase)
             </button>
           </div>
-        </div>
 
-        <div className="mt-4 overflow-x-auto rounded-lg bg-[#050811] px-4 py-3">
-          {cfg.activeMode === 'fm' ? (
-            <MathFormula
-              latex={String.raw`\begin{gathered} s_{\text{FM}}(t) = A_c\cos\!\left(2\pi f_c t + 2\pi k_f \int_0^t m(\tau)\,d\tau\right) \\[4pt] f_i(t) = f_c + k_f\,m(t), \qquad \beta_{\text{FM}} = \frac{\Delta f_{\text{FM}}}{f_m} \end{gathered}`}
-              displayMode
+          <div
+            className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1"
+            role="group"
+            aria-label="Simulation preset level"
+          >
+            {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
+              <button
+                key={tier}
+                type="button"
+                onClick={() => applyPreset(tier)}
+                className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                  presetTier === tier ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {tier}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-3">
+            {modulationIndexSlider}
+            <ParameterSlider
+              label="Message Frequency (fm)"
+              value={cfg.messageFreqHz}
+              min={16}
+              max={120}
+              step={8}
+              defaultValue={40}
+              unit="Hz"
+              precision={0}
+              hint="Higher fm speeds up message swings; in PM it also increases peak frequency shift."
+              onChange={(v) => setCfg((prev) => ({ ...prev, messageFreqHz: v }))}
             />
-          ) : (
-            <MathFormula
-              latex={String.raw`\begin{gathered} s_{\text{PM}}(t) = A_c\cos\!\left(2\pi f_c t + k_p\,m(t)\right) \\[4pt] \theta_{\text{dev}}(t) = k_p\,m(t), \qquad f_i(t) = f_c + \frac{k_p}{2\pi}\frac{dm(t)}{dt}, \qquad \beta_{\text{PM}} = \Delta\phi = k_p A_m \end{gathered}`}
-              displayMode
-            />
+          </div>
+
+          {(presetTier === 'custom' || mobileAdvancedOpen) && (
+            <div className="space-y-3 pt-1">
+              <div className="rounded-xl border border-slate-800/90 bg-[#0b1120] p-3.5">
+                <label htmlFor="angle-waveform-select" className="block text-sm font-medium text-slate-100">
+                  Message Waveform m(t)
+                </label>
+                <select
+                  id="angle-waveform-select"
+                  value={cfg.waveform}
+                  onChange={(e) => setCfg((prev) => ({ ...prev, waveform: e.target.value as WaveformType }))}
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+                >
+                  <option value="sine">Sinusoidal Tone</option>
+                  <option value="triangle">Triangle Wave</option>
+                  <option value="square">Square Wave</option>
+                  <option value="pulse">Rectangular Pulse Train</option>
+                </select>
+                <label className="mt-3 inline-flex min-h-[40px] items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cfg.lockIdenticalModulation}
+                    onChange={(e) =>
+                      setCfg((prev) => ({
+                        ...prev,
+                        lockIdenticalModulation: e.target.checked,
+                        pmDeviationRad: e.target.checked ? prev.fmBeta : prev.pmDeviationRad,
+                      }))
+                    }
+                    className="h-4 w-4 rounded border-slate-700 accent-cyan-400"
+                  />
+                  <span>Match β_FM = Δφ_PM for fair FM vs PM comparison</span>
+                </label>
+              </div>
+
+              <ParameterSlider
+                label="Carrier Frequency (fc)"
+                value={cfg.carrierFreqHz}
+                min={280}
+                max={2400}
+                step={40}
+                defaultValue={640}
+                unit="Hz"
+                precision={0}
+                hint="Shifts carrier center frequency fc without altering Δf or β."
+                onChange={(v) => setCfg((prev) => ({ ...prev, carrierFreqHz: v }))}
+              />
+
+              <ParameterSlider
+                label="Message Amplitude (Am)"
+                value={cfg.messageAmpV}
+                min={0.5}
+                max={3.0}
+                step={0.25}
+                defaultValue={1.0}
+                unit="V"
+                precision={2}
+                onChange={(v) => setCfg((prev) => ({ ...prev, messageAmpV: v }))}
+              />
+
+              <ParameterSlider
+                label="Carrier Amplitude (Ac)"
+                value={cfg.carrierAmpV}
+                min={0.5}
+                max={3.0}
+                step={0.25}
+                defaultValue={1.0}
+                unit="V"
+                precision={2}
+                onChange={(v) => setCfg((prev) => ({ ...prev, carrierAmpV: v }))}
+              />
+            </div>
+          )}
+
+          {presetTier !== 'custom' && (
+            <button
+              type="button"
+              onClick={() => setMobileAdvancedOpen((v) => !v)}
+              aria-expanded={mobileAdvancedOpen}
+              className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
+            >
+              <span>Advanced settings (Waveform, fc, Am, Ac)</span>
+              <span className="font-mono text-cyan-400">{mobileAdvancedOpen ? 'Hide' : 'Show'}</span>
+            </button>
           )}
         </div>
-      </div>
+      ) : (
+        <>
+          {/* FM vs PM Mode Selector + Active Signal Equation */}
+          <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-sm sm:text-base font-semibold text-cyan-300">
+                  Active Angle Modulation Mode Equation
+                </div>
+                <p className="mt-1 text-xs sm:text-sm text-slate-300">
+                  Switch between FM and PM to inspect the time-domain wave, phase deviation, and instantaneous frequency.
+                </p>
+              </div>
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full rounded-xl border border-slate-800 bg-[#0b1120] p-1">
+                <button
+                  type="button"
+                  onClick={() => handleModeSwitch('fm')}
+                  className={`min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    cfg.activeMode === 'fm'
+                      ? 'bg-cyan-500 text-slate-950 font-semibold'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Frequency Modulation (FM)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleModeSwitch('pm')}
+                  className={`min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    cfg.activeMode === 'pm'
+                      ? 'bg-violet-500 text-white font-semibold'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Phase Modulation (PM)
+                </button>
+              </div>
+            </div>
 
-      {/* Interactive Controls (Shared Identical Physical Conditions) */}
-      <div className="grid gap-4 rounded-xl border border-slate-800 bg-[#070b16] p-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-xl border border-slate-800/90 bg-[#0b1120] p-4">
-          <label htmlFor="angle-waveform-select" className="block text-[15px] font-medium text-slate-100">
-            Message Waveform m(t)
-          </label>
-          <select
-            id="angle-waveform-select"
-            value={cfg.waveform}
-            onChange={(e) => setCfg((prev) => ({ ...prev, waveform: e.target.value as WaveformType }))}
-            className="mt-2.5 w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
-          >
-            <option value="sine">Sinusoidal Tone</option>
-            <option value="triangle">Triangle Wave</option>
-            <option value="square">Square Wave</option>
-            <option value="pulse">Rectangular Pulse Train</option>
-          </select>
-          <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={cfg.lockIdenticalModulation}
-              onChange={(e) =>
-                setCfg((prev) => ({
-                  ...prev,
-                  lockIdenticalModulation: e.target.checked,
-                  pmDeviationRad: e.target.checked ? prev.fmBeta : prev.pmDeviationRad,
-                }))
-              }
-              className="h-4 w-4 rounded border-slate-700 accent-cyan-400"
+            <div className="mt-4 overflow-x-auto rounded-lg bg-[#050811] px-4 py-3">
+              {cfg.activeMode === 'fm' ? (
+                <MathFormula
+                  latex={String.raw`\begin{gathered} s_{\text{FM}}(t) = A_c\cos\!\left(2\pi f_c t + 2\pi k_f \int_0^t m(\tau)\,d\tau\right) \\[4pt] f_i(t) = f_c + k_f\,m(t), \qquad \beta_{\text{FM}} = \frac{\Delta f_{\text{FM}}}{f_m} \end{gathered}`}
+                  displayMode
+                />
+              ) : (
+                <MathFormula
+                  latex={String.raw`\begin{gathered} s_{\text{PM}}(t) = A_c\cos\!\left(2\pi f_c t + k_p\,m(t)\right) \\[4pt] \theta_{\text{dev}}(t) = k_p\,m(t), \qquad f_i(t) = f_c + \frac{k_p}{2\pi}\frac{dm(t)}{dt}, \qquad \beta_{\text{PM}} = \Delta\phi = k_p A_m \end{gathered}`}
+                  displayMode
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Interactive Controls (Shared Identical Physical Conditions) */}
+          <div className="grid gap-4 rounded-xl border border-slate-800 bg-[#070b16] p-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="rounded-xl border border-slate-800/90 bg-[#0b1120] p-4">
+              <label htmlFor="angle-waveform-select" className="block text-[15px] font-medium text-slate-100">
+                Message Waveform m(t)
+              </label>
+              <select
+                id="angle-waveform-select"
+                value={cfg.waveform}
+                onChange={(e) => setCfg((prev) => ({ ...prev, waveform: e.target.value as WaveformType }))}
+                className="mt-2.5 w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+              >
+                <option value="sine">Sinusoidal Tone</option>
+                <option value="triangle">Triangle Wave</option>
+                <option value="square">Square Wave</option>
+                <option value="pulse">Rectangular Pulse Train</option>
+              </select>
+              <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cfg.lockIdenticalModulation}
+                  onChange={(e) =>
+                    setCfg((prev) => ({
+                      ...prev,
+                      lockIdenticalModulation: e.target.checked,
+                      pmDeviationRad: e.target.checked ? prev.fmBeta : prev.pmDeviationRad,
+                    }))
+                  }
+                  className="h-4 w-4 rounded border-slate-700 accent-cyan-400"
+                />
+                <span>Match β_FM = Δφ_PM under identical conditions</span>
+              </label>
+            </div>
+
+            <ParameterSlider
+              label="Carrier Frequency (fc)"
+              value={cfg.carrierFreqHz}
+              min={280}
+              max={2400}
+              step={40}
+              defaultValue={640}
+              unit="Hz"
+              precision={0}
+              showNumericInput
+              hint="Shifts carrier center frequency fc without altering Δf or β."
+              onChange={(v) => setCfg((prev) => ({ ...prev, carrierFreqHz: v }))}
             />
-            <span>Match β_FM = Δφ_PM under identical conditions</span>
-          </label>
-        </div>
 
-        <ParameterSlider
-          label="Carrier Frequency (fc)"
-          value={cfg.carrierFreqHz}
-          min={280}
-          max={2400}
-          step={40}
-          defaultValue={640}
-          unit="Hz"
-          precision={0}
-          showNumericInput
-          hint="Shifts carrier center frequency fc without altering Δf or β."
-          onChange={(v) => setCfg((prev) => ({ ...prev, carrierFreqHz: v }))}
-        />
+            <ParameterSlider
+              label="Message Frequency (fm)"
+              value={cfg.messageFreqHz}
+              min={16}
+              max={120}
+              step={8}
+              defaultValue={40}
+              unit="Hz"
+              precision={0}
+              onChange={(v) => setCfg((prev) => ({ ...prev, messageFreqHz: v }))}
+            />
 
-        <ParameterSlider
-          label="Message Frequency (fm)"
-          value={cfg.messageFreqHz}
-          min={16}
-          max={120}
-          step={8}
-          defaultValue={40}
-          unit="Hz"
-          precision={0}
-          onChange={(v) => setCfg((prev) => ({ ...prev, messageFreqHz: v }))}
-        />
+            <ParameterSlider
+              label="Message Amplitude (Am)"
+              value={cfg.messageAmpV}
+              min={0.5}
+              max={3.0}
+              step={0.25}
+              defaultValue={1.0}
+              unit="V"
+              precision={2}
+              onChange={(v) => setCfg((prev) => ({ ...prev, messageAmpV: v }))}
+            />
 
-        <ParameterSlider
-          label="Message Amplitude (Am)"
-          value={cfg.messageAmpV}
-          min={0.5}
-          max={3.0}
-          step={0.25}
-          defaultValue={1.0}
-          unit="V"
-          precision={2}
-          onChange={(v) => setCfg((prev) => ({ ...prev, messageAmpV: v }))}
-        />
+            <ParameterSlider
+              label="Carrier Amplitude (Ac)"
+              value={cfg.carrierAmpV}
+              min={0.5}
+              max={3.0}
+              step={0.25}
+              defaultValue={1.0}
+              unit="V"
+              precision={2}
+              onChange={(v) => setCfg((prev) => ({ ...prev, carrierAmpV: v }))}
+            />
 
-        <ParameterSlider
-          label="Carrier Amplitude (Ac)"
-          value={cfg.carrierAmpV}
-          min={0.5}
-          max={3.0}
-          step={0.25}
-          defaultValue={1.0}
-          unit="V"
-          precision={2}
-          onChange={(v) => setCfg((prev) => ({ ...prev, carrierAmpV: v }))}
-        />
-
-        {cfg.activeMode === 'fm' || cfg.lockIdenticalModulation ? (
-          <ParameterSlider
-            label={
-              cfg.lockIdenticalModulation
-                ? 'Matched Modulation Index (β_FM = Δφ_PM)'
-                : 'FM Modulation Index (β_FM)'
-            }
-            value={cfg.fmBeta}
-            min={0.3}
-            max={6.0}
-            step={0.1}
-            defaultValue={2.5}
-            unit="rad"
-            precision={1}
-            hint={`Peak deviation Δf = β·fm = ${(cfg.fmBeta * cfg.messageFreqHz).toFixed(0)} Hz`}
-            onChange={(v) =>
-              setCfg((prev) => ({
-                ...prev,
-                fmBeta: v,
-                pmDeviationRad: prev.lockIdenticalModulation ? v : prev.pmDeviationRad,
-              }))
-            }
-          />
-        ) : (
-          <ParameterSlider
-            label="PM Peak Phase Deviation (Δφ = β_PM)"
-            value={cfg.pmDeviationRad}
-            min={0.3}
-            max={6.0}
-            step={0.1}
-            defaultValue={2.5}
-            unit="rad"
-            precision={1}
-            hint={`Sine-tone Δf_PM = Δφ·fm = ${(cfg.pmDeviationRad * cfg.messageFreqHz).toFixed(0)} Hz`}
-            onChange={(v) => setCfg((prev) => ({ ...prev, pmDeviationRad: v }))}
-          />
-        )}
-      </div>
+            {modulationIndexSlider}
+          </div>
+        </>
+      )}
 
       {/* Time-Domain Waveform & Recovered Signal */}
       <div className="space-y-4 sm:space-y-5">
