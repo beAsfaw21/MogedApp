@@ -73,23 +73,23 @@ export function AssessmentsView() {
 
   return (
     <div className="moged-container py-5 sm:py-10">
-      <div className="flex flex-col gap-4 sm:gap-5 border-b border-slate-200 dark:border-slate-800 pb-4 sm:pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 sm:gap-5 border-b border-[#d8e1ed] dark:border-slate-800 pb-4 sm:pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-3xl min-w-0">
-          <h1 className="font-display text-[24px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-slate-900 dark:text-white">
+          <h1 className="font-display text-[24px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-[#17243a] dark:text-white">
             Chapter Assessments
           </h1>
-          <p className="mt-2 sm:mt-2.5 text-[15px] sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-slate-600 dark:text-slate-300">
+          <p className="mt-2 sm:mt-2.5 text-[15px] sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-[#344763] dark:text-slate-300">
             Test conceptual understanding and numerical problem-solving with immediate feedback and step-by-step explanations.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-          <div className="rounded-lg border border-slate-200 bg-white shadow-2xs dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] px-3.5 py-2.5 font-mono text-xs sm:text-sm">
-            <span className="text-slate-500 dark:text-slate-400">Score: </span>
-            <span className="font-bold text-cyan-700 dark:text-cyan-300 tabular-nums">
+          <div className="rounded-lg border ml-card px-3.5 py-2.5 font-mono text-xs sm:text-sm">
+            <span className="text-[#52647b] dark:text-slate-400">Score: </span>
+            <span className="font-bold text-[#066d78] dark:text-cyan-300 tabular-nums">
               {correctCount} / {questions.length}
             </span>
-            <span className="ml-2 text-slate-500 dark:text-slate-400 tabular-nums">
+            <span className="ml-2 text-[#52647b] dark:text-slate-400 tabular-nums">
               ({answeredCount} answered)
             </span>
           </div>
@@ -97,7 +97,7 @@ export function AssessmentsView() {
           <button
             type="button"
             onClick={() => setAnswers({})}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border ml-card border-[#c2cfe0] px-4 py-2 text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 cursor-pointer whitespace-nowrap shrink-0"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>
@@ -106,14 +106,14 @@ export function AssessmentsView() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="mt-4 sm:mt-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full rounded-lg border border-slate-200 bg-slate-100 dark:border-transparent dark:bg-slate-900 p-1.5 sm:w-fit sm:flex-wrap">
+      <div className="mt-4 sm:mt-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full rounded-lg border ml-panel dark:border-transparent dark:bg-slate-900 p-1.5 sm:w-fit sm:flex-wrap">
         <button
           type="button"
           onClick={() => setChapterFilter('all')}
           className={`min-h-[44px] sm:min-h-[40px] rounded-md px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             chapterFilter === 'all'
-              ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950 font-semibold'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+              ? 'ml-btn-primary font-semibold'
+              : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
           }`}
         >
           All Chapters
@@ -125,8 +125,8 @@ export function AssessmentsView() {
             onClick={() => setChapterFilter(ch.id)}
             className={`min-h-[44px] sm:min-h-[40px] rounded-md px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               chapterFilter === ch.id
-                ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950 font-semibold'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                ? 'ml-btn-primary font-semibold'
+                : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
             }`}
           >
             Chapter {ch.number}
@@ -144,22 +144,22 @@ export function AssessmentsView() {
           return (
             <article
               key={q.id}
-              className="rounded-xl border border-slate-200 bg-white shadow-2xs dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] p-4 sm:p-7 min-w-0"
+              className="rounded-xl border ml-card p-4 sm:p-7 min-w-0"
             >
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                <span className="font-mono text-cyan-700 dark:text-cyan-400">Question {idx + 1}</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-slate-400">
+                <span className="font-mono text-[#066d78] dark:text-cyan-400">Question {idx + 1}</span>
                 <span aria-hidden="true">·</span>
                 <span className="capitalize">{q.type.replace('-', ' ')}</span>
                 <span aria-hidden="true">·</span>
                 <span className="capitalize">{q.difficulty}</span>
               </div>
 
-              <h2 className="mt-2 sm:mt-2.5 text-base sm:text-xl font-medium leading-relaxed text-slate-900 dark:text-white">
+              <h2 className="mt-2 sm:mt-2.5 text-base sm:text-xl font-medium leading-relaxed text-[#17243a] dark:text-white">
                 <MathText text={q.prompt} />
               </h2>
 
               {q.equationLatex && (
-                <div className="mt-3 sm:mt-3.5 overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 dark:border-transparent dark:bg-[#060913] px-3 sm:px-4 py-2.5">
+                <div className="mt-3 sm:mt-3.5 overflow-x-auto rounded-lg border ml-plot dark:border-transparent px-3 sm:px-4 py-2.5">
                   <MathFormula latex={q.equationLatex} displayMode />
                 </div>
               )}
@@ -168,7 +168,7 @@ export function AssessmentsView() {
                 {q.options.map((opt, optIdx) => {
                   const isSelected = picked === optIdx;
                   let style =
-                    'border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-400 dark:border-slate-800 dark:bg-[#070b16] dark:text-slate-200 dark:hover:border-slate-600';
+                    'ml-panel text-[#243652] hover:border-[#087f8c]/50 dark:text-slate-200 dark:hover:border-slate-600';
                   if (hasAnswered) {
                     if (optIdx === q.correctIndex) {
                       style = 'border-emerald-600/60 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-200';

@@ -28,26 +28,26 @@ export function SdrExperimentPanel({
           type="button"
           onClick={() => setMobileControlsOpen((v) => !v)}
           aria-expanded={mobileControlsOpen}
-          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-left text-sm font-semibold text-cyan-700 shadow-2xs dark:border-slate-700 dark:bg-[#0b1120] dark:text-cyan-300 dark:shadow-none lg:hidden cursor-pointer"
+          className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-left text-sm font-semibold text-[var(--ml-accent-text)] lg:hidden cursor-pointer"
         >
           <span className="inline-flex min-w-0 items-center gap-2">
-            <Sliders className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
+            <Sliders className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
             <span className="truncate">Adjust SDR ({params.modulation.toUpperCase()} · {params.adcBits}-bit ADC)</span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-slate-600 dark:text-slate-300">
+          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[var(--ml-text-muted)]">
             <span>{mobileControlsOpen ? 'Hide' : 'Controls'}</span>
             {mobileControlsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </span>
         </button>
 
-        <section className={`${mobileControlsOpen ? 'block' : 'hidden'} lg:block rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4 text-[15px] shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none`}>
-          <h2 className="font-display text-base sm:text-lg font-semibold text-cyan-700 dark:text-cyan-300">
+        <section className={`${mobileControlsOpen ? 'block' : 'hidden'} lg:block ml-card rounded-xl border p-4 sm:p-5 space-y-4 text-[15px]`}>
+          <h2 className="font-display text-base sm:text-lg font-semibold text-[var(--ml-accent-text)]">
             SDR Front-End &amp; DSP Pipeline
           </h2>
 
           {/* Modulation Mode */}
           <div className="space-y-2">
-            <div className="font-medium text-slate-800 dark:text-slate-200">RF Waveform Mode</div>
+            <div className="font-medium text-[var(--ml-text-secondary)]">RF Waveform Mode</div>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
@@ -64,8 +64,8 @@ export function SdrExperimentPanel({
                   onClick={() => onChange({ ...params, modulation: m.id })}
                   className={`min-h-[40px] rounded-lg border py-2 font-mono text-xs sm:text-[13px] font-medium cursor-pointer ${
                     params.modulation === m.id
-                      ? 'border-cyan-600/60 bg-cyan-50 text-cyan-800 dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#070b16] dark:text-slate-300 dark:hover:border-slate-700'
+                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
+                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
                   }`}
                 >
                   {m.label}
@@ -76,7 +76,7 @@ export function SdrExperimentPanel({
 
           {/* ADC Resolution */}
           <div className="space-y-2">
-            <div className="font-medium text-slate-800 dark:text-slate-200">ADC Quantization Resolution</div>
+            <div className="font-medium text-[var(--ml-text-secondary)]">ADC Quantization Resolution</div>
             <div className="grid grid-cols-5 gap-1.5">
               {([4, 6, 8, 12, 16] as const).map((bits) => (
                 <button
@@ -85,8 +85,8 @@ export function SdrExperimentPanel({
                   onClick={() => onChange({ ...params, adcBits: bits })}
                   className={`min-h-[40px] rounded-lg border py-2 font-mono text-xs sm:text-sm font-semibold cursor-pointer ${
                     params.adcBits === bits
-                      ? 'border-cyan-600/60 bg-cyan-50 text-cyan-800 dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#070b16] dark:text-slate-300 dark:hover:border-slate-700'
+                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
+                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
                   }`}
                 >
                   {bits}b
@@ -139,12 +139,12 @@ export function SdrExperimentPanel({
             onChange={(v) => onChange({ ...params, iqPhaseImbalanceDeg: v })}
           />
 
-          <div className="flex items-start justify-between gap-3 border-t border-slate-200 dark:border-slate-800 pt-3.5">
+          <div className="flex items-start justify-between gap-3 border-t border-[#d8e1ed] dark:border-slate-800 pt-3.5">
             <div>
-              <label htmlFor="sdr-hilb" className="font-medium text-slate-800 dark:text-slate-200">
+              <label htmlFor="sdr-hilb" className="font-medium text-[#17243a] dark:text-slate-200">
                 Hilbert Analytic Conversion
               </label>
-              <p className="mt-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+              <p className="mt-1 text-[13px] leading-relaxed text-[#344763] dark:text-slate-400">
                 Uses analytic z(t) = r(t) + j·H&#123;r(t)&#125; to suppress negative-frequency image.
               </p>
             </div>
@@ -153,14 +153,14 @@ export function SdrExperimentPanel({
               type="checkbox"
               checked={params.hilbertEnabled}
               onChange={(e) => onChange({ ...params, hilbertEnabled: e.target.checked })}
-              className="mt-1 h-4 w-4 shrink-0 accent-cyan-600 dark:accent-cyan-500 cursor-pointer"
+              className="mt-1 h-4 w-4 shrink-0 accent-[#087f8c] dark:accent-cyan-500 cursor-pointer"
             />
           </div>
 
           {isAdvancedMode && (
-            <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-3.5">
+            <div className="space-y-4 border-t border-[var(--ml-border)] pt-3.5">
               <div className="space-y-2">
-                <div className="font-medium text-slate-800 dark:text-slate-200">DSP Sample Rate</div>
+                <div className="font-medium text-[var(--ml-text-secondary)]">DSP Sample Rate</div>
                 <div className="grid grid-cols-3 gap-2">
                   {([4096, 8192, 16384] as const).map((fs) => (
                     <button
@@ -169,8 +169,8 @@ export function SdrExperimentPanel({
                       onClick={() => onChange({ ...params, sampleRateKsps: fs })}
                       className={`min-h-[40px] rounded-lg border py-2 font-mono text-xs sm:text-[13px] cursor-pointer ${
                         params.sampleRateKsps === fs
-                          ? 'border-cyan-600/60 bg-cyan-50 text-cyan-800 dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#070b16] dark:text-slate-300 dark:hover:border-slate-700'
+                          ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
+                          : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
                       }`}
                     >
                       {(fs / 1024).toFixed(0)}k sps
@@ -196,12 +196,12 @@ export function SdrExperimentPanel({
 
       {/* Right Displays & Telemetry */}
       <div className="min-w-0 lg:col-span-8 space-y-4 sm:space-y-5">
-        <section className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-6 space-y-3.5 sm:space-y-4 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none">
+        <section className="ml-card rounded-xl border p-3.5 sm:p-6 space-y-3.5 sm:space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">
+            <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--ml-text-primary)]">
               ADC Quantization, I/Q Balance &amp; Demodulator Telemetry
             </h2>
-            <span className="font-mono text-xs sm:text-sm text-cyan-700 dark:text-cyan-400">
+            <span className="font-mono text-xs sm:text-sm text-[var(--ml-accent-text)]">
               LO {params.tuningFreqMhz} MHz · {params.adcBits}-bit ADC · {params.modulation.toUpperCase()}
             </span>
           </div>
@@ -211,7 +211,7 @@ export function SdrExperimentPanel({
             <MetricCard
               label="Measured SQNR"
               value={`${sim.measuredSqnrDb.toFixed(1)} dB`}
-              accent="text-cyan-700 dark:text-cyan-300"
+              accent="text-[var(--ml-accent-text)]"
             />
             <MetricCard
               label="Image Rejection"
@@ -318,10 +318,10 @@ function SliderRow({
   return (
     <div className="space-y-1.5">
       <div className="flex justify-between text-[15px]">
-        <label htmlFor={id} className="font-medium text-slate-800 dark:text-slate-200">
+        <label htmlFor={id} className="font-medium text-[var(--ml-text-secondary)]">
           {label}
         </label>
-        <span className="font-mono font-semibold text-cyan-700 dark:text-cyan-300 tabular-nums">
+        <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
           {Number.isInteger(step) ? value : value.toFixed(2)} {unit}
         </span>
       </div>
@@ -342,15 +342,15 @@ function SliderRow({
 function MetricCard({
   label,
   value,
-  accent = 'text-slate-900 dark:text-white',
+  accent = 'text-[var(--ml-text-primary)]',
 }: {
   label: string;
   value: string;
   accent?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:p-3.5 dark:border-slate-800 dark:bg-[#070b16]">
-      <div className="truncate text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-400">{label}</div>
+    <div className="ml-panel min-w-0 rounded-lg border p-3 sm:p-3.5">
+      <div className="truncate text-xs sm:text-[13px] font-medium text-[var(--ml-text-muted)]">{label}</div>
       <div className={`mt-1 truncate font-mono text-base sm:text-xl font-bold tabular-nums ${accent}`}>{value}</div>
     </div>
   );

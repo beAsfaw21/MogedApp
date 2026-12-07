@@ -46,7 +46,7 @@ export function MathFormula({ latex, displayMode = false, className = '' }: Math
 
   if (!html) {
     return (
-      <code className={`font-mono text-sm text-cyan-700 dark:text-cyan-300 break-words ${className}`}>
+      <code className={`font-mono text-sm text-[#066d78] dark:text-cyan-300 break-words ${className}`}>
         {latex}
       </code>
     );
@@ -69,7 +69,7 @@ export function MathFormula({ latex, displayMode = false, className = '' }: Math
         dangerouslySetInnerHTML={{ __html: html }}
       />
       {isOverflowing && (
-        <span className="mt-1 flex md:hidden items-center justify-end gap-1 font-mono text-[11px] text-cyan-700/80 dark:text-cyan-400/80 select-none">
+        <span className="mt-1 flex md:hidden items-center justify-end gap-1 font-mono text-[11px] text-[#066d78]/85 dark:text-cyan-400/80 select-none">
           <span>Swipe equation horizontally</span>
           <span aria-hidden="true">&rarr;</span>
         </span>

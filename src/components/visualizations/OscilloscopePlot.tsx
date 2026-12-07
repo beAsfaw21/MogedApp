@@ -184,7 +184,7 @@ export function OscilloscopePlot({
 
   return (
     <div
-      className={`relative w-full ${heightClass} cursor-crosshair select-none rounded-xl border border-slate-200 bg-[#f8fafd] dark:border-slate-800 dark:bg-[#060913]`}
+      className={`relative w-full ${heightClass} cursor-crosshair select-none rounded-xl border ml-plot`}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoverInfo(null)}
     >
@@ -192,11 +192,11 @@ export function OscilloscopePlot({
       {hoverInfo && (
         <>
           <div
-            className="pointer-events-none absolute top-4 bottom-7 w-px bg-sky-600/50 dark:bg-cyan-400/50"
+            className="pointer-events-none absolute top-4 bottom-7 w-px bg-[#087f8c]/55 dark:bg-cyan-400/50"
             style={{ left: `${hoverInfo.xPct}%` }}
           />
-          <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border border-slate-200 bg-white/95 px-3 py-2 font-mono text-xs sm:text-sm text-slate-800 shadow-lg dark:border-slate-700/80 dark:bg-[#0b1120]/95 dark:text-slate-200">
-            <div className="text-slate-500 dark:text-slate-400">t = {hoverInfo.tMs.toFixed(2)} ms</div>
+          <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border ml-card px-3 py-2 font-mono text-xs sm:text-sm text-[var(--ml-text-primary)] shadow-lg dark:border-slate-700/80 dark:bg-[#0b1120]/95 dark:text-slate-200">
+            <div className="text-[var(--ml-text-muted)]">t = {hoverInfo.tMs.toFixed(2)} ms</div>
             {hoverInfo.values.map((v) => (
               <div key={v.label} className="flex items-center justify-between gap-4">
                 <span style={{ color: v.color }}>{v.label}</span>

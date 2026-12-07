@@ -13,12 +13,12 @@ export function ApplicationHeroVisual({
 }: ApplicationHeroVisualProps) {
   const palette = useChartTheme();
   const isLight = palette.mode === 'light';
-  const backdrop = isLight ? '#eef3fa' : '#070b16';
+  const backdrop = isLight ? '#edf3fa' : '#070b16';
   const cardBg = isLight ? '#ffffff' : '#0b1120';
-  const cardStroke = isLight ? '#cbd5e1' : '#1e293b';
-  const accentText = isLight ? '#0369a1' : '#67e8f9';
-  const towerStroke = isLight ? '#475569' : '#64748b';
-  const waterfallTrack = isLight ? '#e2e8f0' : '#0f172a';
+  const cardStroke = isLight ? '#d8e1ed' : '#1e293b';
+  const accentText = isLight ? '#066d78' : '#67e8f9';
+  const towerStroke = isLight ? '#52647b' : '#64748b';
+  const waterfallTrack = isLight ? '#d8e1ed' : '#0f172a';
 
   if (application.imageUrl) {
     return (
@@ -39,7 +39,7 @@ export function ApplicationHeroVisual({
 
   if (application.id === 'app-am-fm-broadcast') {
     return (
-      <div className={`relative overflow-hidden bg-[#eef3fa] dark:bg-[#070b16] ${className}`}>
+      <div className={`relative overflow-hidden bg-[#edf3fa] dark:bg-[#070b16] ${className}`}>
         <svg
           viewBox="0 0 640 360"
           className="h-full w-full"
@@ -109,7 +109,7 @@ export function ApplicationHeroVisual({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#eef3fa] dark:bg-[#070b16] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#edf3fa] dark:bg-[#070b16] ${className}`}>
       <svg
         viewBox="0 0 640 360"
         className="h-full w-full"

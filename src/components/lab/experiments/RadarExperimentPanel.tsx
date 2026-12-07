@@ -27,25 +27,25 @@ export function RadarExperimentPanel({
           type="button"
           onClick={() => setMobileControlsOpen((v) => !v)}
           aria-expanded={mobileControlsOpen}
-          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-left text-sm font-semibold text-cyan-700 shadow-2xs dark:border-slate-700 dark:bg-[#0b1120] dark:text-cyan-300 dark:shadow-none lg:hidden cursor-pointer"
+          className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-left text-sm font-semibold text-[var(--ml-accent-text)] lg:hidden cursor-pointer"
         >
           <span className="inline-flex min-w-0 items-center gap-2">
-            <Sliders className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
+            <Sliders className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
             <span className="truncate">Adjust Radar (R={params.targetRangeKm}km · v={params.targetVelocityMps}m/s)</span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-slate-600 dark:text-slate-300">
+          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[var(--ml-text-muted)]">
             <span>{mobileControlsOpen ? 'Hide' : 'Controls'}</span>
             {mobileControlsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </span>
         </button>
 
-        <section className={`${mobileControlsOpen ? 'block' : 'hidden'} lg:block rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4 text-[15px] shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none`}>
-          <h2 className="font-display text-base sm:text-lg font-semibold text-cyan-700 dark:text-cyan-300">
+        <section className={`${mobileControlsOpen ? 'block' : 'hidden'} lg:block ml-card rounded-xl border p-4 sm:p-5 space-y-4 text-[15px]`}>
+          <h2 className="font-display text-base sm:text-lg font-semibold text-[var(--ml-accent-text)]">
             Radar Waveform &amp; Target Controls
           </h2>
 
-          <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 dark:border-slate-800 dark:bg-[#070b16]">
-            <label htmlFor="radar-comp-toggle" className="text-[15px] font-medium text-slate-800 dark:text-slate-200 cursor-pointer">
+          <div className="ml-panel flex items-center justify-between rounded-lg border px-3.5 py-3">
+            <label htmlFor="radar-comp-toggle" className="text-[15px] font-medium text-[var(--ml-text-secondary)] cursor-pointer">
               LFM Chirp Pulse Compression
             </label>
             <input
@@ -55,7 +55,7 @@ export function RadarExperimentPanel({
               onChange={(e) =>
                 onChange({ ...params, pulseCompressionEnabled: e.target.checked })
               }
-              className="h-4 w-4 accent-cyan-600 dark:accent-cyan-400 cursor-pointer"
+              className="h-4 w-4 accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
             />
           </div>
 
@@ -106,7 +106,7 @@ export function RadarExperimentPanel({
           )}
 
           {isAdvancedMode && (
-            <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-3">
+            <div className="space-y-4 border-t border-[#d8e1ed] dark:border-slate-800 pt-3">
               <RadarSlider
                 id="radar-tau"
                 label="Pulse Width (τ)"
@@ -143,18 +143,18 @@ export function RadarExperimentPanel({
       </aside>
 
       <div className="min-w-0 lg:col-span-8 space-y-4 sm:space-y-5">
-        <section className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-6 space-y-3.5 sm:space-y-4 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none">
+        <section className="ml-card rounded-xl border p-3.5 sm:p-6 space-y-3.5 sm:space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">
+            <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--ml-text-primary)]">
               Range Resolution, Pulse Compression &amp; Doppler Telemetry
             </h2>
-            <span className="font-mono text-xs sm:text-sm text-cyan-700 dark:text-cyan-400">
+            <span className="font-mono text-xs sm:text-sm text-[var(--ml-accent-text)]">
               BT = {sim.timeBandwidthProduct.toFixed(0)} · Gain +{sim.compressionGainDb.toFixed(1)} dB
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <RadarMetric label="Detected Range" value={`${sim.estimatedRangeKm.toFixed(1)} km`} accent="text-cyan-700 dark:text-cyan-300" />
+            <RadarMetric label="Detected Range" value={`${sim.estimatedRangeKm.toFixed(1)} km`} accent="text-[var(--ml-accent-text)]" />
             <RadarMetric label="Range Resolution" value={`${sim.effectiveRangeResM.toFixed(1)} m`} accent="text-emerald-700 dark:text-emerald-300" />
             <RadarMetric label="Uncomp. Res." value={`${sim.uncompressedRangeResM.toFixed(0)} m`} />
             <RadarMetric label="Doppler Shift (fd)" value={`${(sim.dopplerShiftHz / 1000).toFixed(2)} kHz`} accent="text-amber-700 dark:text-amber-300" />
@@ -233,10 +233,10 @@ function RadarSlider({
   return (
     <div className="space-y-1.5">
       <div className="flex justify-between text-[15px]">
-        <label htmlFor={id} className="font-medium text-slate-800 dark:text-slate-200">
+        <label htmlFor={id} className="font-medium text-[var(--ml-text-secondary)]">
           {label}
         </label>
-        <span className="font-mono font-semibold text-cyan-700 dark:text-cyan-300 tabular-nums">
+        <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
           {Number.isInteger(step) ? value : value.toFixed(1)} {unit}
         </span>
       </div>
@@ -257,15 +257,15 @@ function RadarSlider({
 function RadarMetric({
   label,
   value,
-  accent = 'text-slate-900 dark:text-white',
+  accent = 'text-[var(--ml-text-primary)]',
 }: {
   label: string;
   value: string;
   accent?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:p-3.5 dark:border-slate-800 dark:bg-[#070b16]">
-      <div className="truncate text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-400">{label}</div>
+    <div className="ml-panel min-w-0 rounded-lg border p-3 sm:p-3.5">
+      <div className="truncate text-xs sm:text-[13px] font-medium text-[var(--ml-text-muted)]">{label}</div>
       <div className={`mt-1 truncate font-mono text-base sm:text-xl font-bold tabular-nums ${accent}`}>{value}</div>
     </div>
   );

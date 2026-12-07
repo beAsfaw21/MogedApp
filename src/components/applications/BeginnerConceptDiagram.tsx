@@ -21,10 +21,10 @@ export function BeginnerConceptDiagram({
 }: BeginnerConceptDiagramProps) {
   const palette = useChartTheme();
   const isLight = palette.mode === 'light';
-  const canvasBg = isLight ? '#eef3fa' : '#070b16';
-  const earthFill = isLight ? '#dce7f3' : '#0f172a';
+  const canvasBg = isLight ? '#edf3fa' : '#070b16';
+  const earthFill = isLight ? '#dce7f4' : '#0f172a';
   const boxFill = isLight ? '#ffffff' : '#1e293b';
-  const boxStroke = isLight ? '#94a3b8' : '#475569';
+  const boxStroke = isLight ? '#c2cfe0' : '#475569';
   const primaryText = palette.textPrimary;
   const mutedText = palette.textSecondary;
   const cyanLabel = palette.traceCyanLabel;
@@ -40,12 +40,12 @@ export function BeginnerConceptDiagram({
           : 'Diagonal pass (~21° elev)';
 
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 min-w-0 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none">
+      <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
             Visual Geometry · Altitude vs. Slant Range
           </span>
-          <span className="font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-slate-300 tabular-nums">
             d = {slantRangeKm.toLocaleString()} km ({orbitLabel})
           </span>
         </div>
@@ -153,12 +153,12 @@ export function BeginnerConceptDiagram({
 
   if (applicationId === 'app-radar-systems') {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 min-w-0 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none">
+      <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
             Visual Geometry · Round-Trip Echo Timing
           </span>
-          <span className="font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-slate-300 tabular-nums">
             Target R = {targetRangeKm} km
           </span>
         </div>
@@ -210,12 +210,12 @@ export function BeginnerConceptDiagram({
 
   if (applicationId === 'app-optical-fiber') {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 min-w-0 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none">
+      <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
             Visual Concept · Light Dimming Along Glass Fiber
           </span>
-          <span className="font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-slate-300 tabular-nums">
             Span L = {fiberLengthKm} km
           </span>
         </div>
@@ -233,7 +233,7 @@ export function BeginnerConceptDiagram({
           <line x1="210" y1="79" x2="330" y2="79" stroke={palette.tracePrimary} strokeWidth="3.5" opacity="0.55" />
           <line x1="330" y1="79" x2="428" y2="79" stroke={palette.tracePrimary} strokeWidth="2" opacity="0.3" />
 
-          <rect x="20" y="60" width="60" height="38" rx="6" fill={isLight ? '#0369a1' : '#0e7490'} />
+          <rect x="20" y="60" width="60" height="38" rx="6" fill={isLight ? '#087f8c' : '#0e7490'} />
           <text x="50" y="83" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="600">
             Laser
           </text>
@@ -262,12 +262,12 @@ export function BeginnerConceptDiagram({
 
   if (applicationId === 'app-wireless-mimo') {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 min-w-0 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none">
+      <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
             Visual Concept · Focused Array Beam &amp; Building Echoes
           </span>
-          <span className="font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-slate-300 tabular-nums">
             {antennaCount} Antennas
           </span>
         </div>
@@ -322,12 +322,12 @@ export function BeginnerConceptDiagram({
   if (applicationId === 'app-am-fm-broadcast') {
     const overMod = amModulationIndex > 1;
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 min-w-0 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none">
+      <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
             Visual Concept · AM Envelope Height vs. FM Constant Height
           </span>
-          <span className="font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-slate-300 tabular-nums">
             AM μ = {amModulationIndex.toFixed(2)} {overMod ? '(Over-modulated!)' : '(Clean envelope)'}
           </span>
         </div>
@@ -371,12 +371,12 @@ export function BeginnerConceptDiagram({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 min-w-0 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none">
+    <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+        <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
           Visual Concept · Analog Wave to Digital Steps (ADC)
         </span>
-        <span className="font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 tabular-nums">
+        <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-slate-300 tabular-nums">
           {adcBits}-bit ADC ({Math.pow(2, adcBits).toLocaleString()} steps)
         </span>
       </div>

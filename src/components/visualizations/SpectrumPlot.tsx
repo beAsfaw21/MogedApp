@@ -88,7 +88,7 @@ export function SpectrumPlot({
 
   return (
     <div
-      className={`relative w-full ${heightClass} rounded-lg border border-slate-200 bg-[#f8fafd] p-2 dark:border-slate-800 dark:bg-[#060913]`}
+      className={`relative w-full ${heightClass} rounded-lg border ml-plot p-2`}
     >
       <svg
         viewBox={`0 0 ${width} ${height}`}
@@ -212,11 +212,11 @@ export function SpectrumPlot({
       </svg>
 
       {hoverBin && (
-        <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border border-slate-200 bg-white/95 px-3 py-2 font-mono text-xs sm:text-sm text-slate-800 shadow-lg dark:border-slate-700/80 dark:bg-[#0b1120]/95 dark:text-slate-200">
-          <div className="text-slate-500 dark:text-slate-400">f = {hoverBin.freqHz.toFixed(0)} Hz</div>
-          <div className="text-sky-700 dark:text-cyan-300 tabular-nums">Tx: {hoverBin.txMagDb.toFixed(1)} dBV</div>
+        <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border ml-card px-3 py-2 font-mono text-xs sm:text-sm text-[var(--ml-text-primary)] shadow-lg dark:border-slate-700/80 dark:bg-[#0b1120]/95 dark:text-slate-200">
+          <div className="text-[var(--ml-text-muted)]">f = {hoverBin.freqHz.toFixed(0)} Hz</div>
+          <div className="text-[var(--ml-accent-text)] tabular-nums">Tx: {hoverBin.txMagDb.toFixed(1)} dBV</div>
           {showRx && (
-            <div className="text-blue-700 dark:text-blue-400 tabular-nums">Rx: {hoverBin.rxMagDb.toFixed(1)} dBV</div>
+            <div className="text-[var(--ml-indigo-text)] dark:text-blue-400 tabular-nums">Rx: {hoverBin.rxMagDb.toFixed(1)} dBV</div>
           )}
         </div>
       )}

@@ -124,7 +124,7 @@ export function MobileExploreView({
         className="relative flex items-center justify-between gap-3 px-0.5"
       >
         <div className="min-w-0">
-          <h1 className="font-display text-[24px] font-bold leading-[1.18] tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-display text-[24px] font-bold leading-[1.18] tracking-tight text-[#17243a] dark:text-white">
             {EXPLORE_SECTION_TITLES[activeSection]}
           </h1>
         </div>
@@ -137,8 +137,8 @@ export function MobileExploreView({
           aria-label="Explore sections menu"
           className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
             menuOpen
-              ? 'border-cyan-600/60 bg-cyan-50 text-cyan-800 dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-              : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:text-slate-200 dark:hover:border-slate-700 dark:hover:text-white dark:shadow-none'
+              ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
+              : 'ml-card text-[#243652] hover:border-[#c2cfe0] hover:text-[#17243a] dark:text-slate-200 dark:hover:border-slate-700 dark:hover:text-white'
           }`}
         >
           {menuOpen ? (
@@ -152,7 +152,7 @@ export function MobileExploreView({
           <div
             role="menu"
             aria-label="Explore destinations"
-            className="absolute right-0 top-full z-30 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10 dark:border-slate-700/90 dark:bg-[#0b1120] dark:shadow-2xl dark:shadow-black/70"
+            className="ml-card absolute right-0 top-full z-30 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-xl border border-[#c2cfe0] p-1.5 shadow-xl shadow-[#17243a]/10 dark:border-slate-700/90 dark:shadow-2xl dark:shadow-black/70"
           >
             {EXPLORE_MENU_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -169,8 +169,8 @@ export function MobileExploreView({
                   }}
                   className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800/70 dark:hover:text-white'
+                      ? 'bg-[#e3f4f6] text-[#066d78] dark:bg-cyan-500/15 dark:text-cyan-300'
+                      : 'text-[#243652] hover:bg-[#edf3fa] hover:text-[#17243a] dark:text-slate-200 dark:hover:bg-slate-800/70 dark:hover:text-white'
                   }`}
                 >
                   <span className="inline-flex items-center gap-2.5 min-w-0">
@@ -178,7 +178,7 @@ export function MobileExploreView({
                     <span className="truncate">{item.label}</span>
                   </span>
                   {isSelected && (
-                    <Check className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
+                    <Check className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-300" aria-hidden="true" />
                   )}
                 </button>
               );
@@ -259,8 +259,8 @@ function MobileApplicationsPanel({
               }}
               className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                 active
-                  ? 'border-cyan-700 bg-cyan-700 text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
-                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#0b1120] dark:text-slate-300'
+                  ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
+                  : 'ml-card text-[#243652] dark:text-slate-300'
               }`}
             >
               {SHORT_APP_LABELS[app.id] ?? app.title}
@@ -270,26 +270,26 @@ function MobileApplicationsPanel({
       </div>
 
       {/* Hero Summary & Simulation Launch */}
-      <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none">
+      <article className="ml-card overflow-hidden rounded-2xl border">
         <ApplicationHeroVisual
           application={activeApp}
-          className="aspect-[16/9] w-full border-b border-slate-200 dark:border-slate-800/80"
+          className="aspect-[16/9] w-full border-b border-[#d8e1ed] dark:border-slate-800/80"
         />
         <div className="p-4 space-y-3">
-          <div className="font-mono text-xs uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+          <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
             {activeApp.domain}
           </div>
-          <h2 className="font-display text-[23px] font-bold text-slate-900 dark:text-white leading-[1.2] tracking-tight">
+          <h2 className="font-display text-[23px] font-bold text-[#17243a] dark:text-white leading-[1.2] tracking-tight">
             {activeApp.title}
           </h2>
-          <p className="text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">
+          <p className="text-[15px] leading-relaxed text-[#344763] dark:text-slate-200">
             {guide ? guide.friendlyTagline : activeApp.summary}
           </p>
 
           <button
             type="button"
             onClick={() => onSimulateApplication(activeApp)}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-500 px-4 py-2.5 text-base font-semibold dark:text-slate-950 dark:hover:bg-cyan-400 cursor-pointer"
+            className="ml-btn-primary flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-base font-semibold cursor-pointer"
           >
             <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Simulate in Laboratory</span>
@@ -300,12 +300,12 @@ function MobileApplicationsPanel({
 
       {/* Unified Overview & How the System Works */}
       {guide && (
-        <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-4">
+        <section className="ml-card rounded-2xl border p-4 space-y-4">
           <div className="space-y-2.5">
-            <h3 className="font-display text-[19px] font-bold leading-snug text-slate-900 dark:text-white">
+            <h3 className="font-display text-[19px] font-bold leading-snug text-[#17243a] dark:text-white">
               How It Works
             </h3>
-            <div className="space-y-2.5 text-[15px] text-slate-700 dark:text-slate-200 leading-relaxed">
+            <div className="space-y-2.5 text-[15px] text-[#344763] dark:text-slate-200 leading-relaxed">
               {guide.whatIsIt.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
@@ -321,9 +321,9 @@ function MobileApplicationsPanel({
             {guide.howItWorksSteps.map((step, i) => (
               <li
                 key={i}
-                className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-3.5 text-[15px] leading-relaxed text-slate-700 dark:text-slate-200"
+                className="ml-panel flex items-start gap-3 rounded-xl border p-3.5 text-[15px] leading-relaxed text-[#243652] dark:text-slate-200"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 font-mono text-sm font-bold dark:text-cyan-300">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#e3f4f6] text-[#066d78] dark:bg-cyan-500/15 font-mono text-sm font-bold dark:text-cyan-300">
                   {i + 1}
                 </span>
                 <span>{step}</span>
@@ -336,7 +336,7 @@ function MobileApplicationsPanel({
             type="button"
             onClick={() => setShowTermsAndUses((v) => !v)}
             aria-expanded={showTermsAndUses}
-            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 text-cyan-700 dark:border-slate-800 dark:bg-[#070b16] px-3.5 py-2 text-left text-sm font-semibold dark:text-cyan-300 cursor-pointer"
+            className="ml-panel flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
           >
             <span>
               Real-Life Uses &amp; Key Terms ({guide.realWorldUses.length + guide.helpfulTerms.length})
@@ -349,26 +349,26 @@ function MobileApplicationsPanel({
           </button>
 
           {showTermsAndUses && (
-            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-3.5">
+            <div className="ml-panel space-y-3 rounded-xl border p-3.5">
               <div className="space-y-2.5">
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Real-Life Uses</div>
+                <div className="text-sm font-semibold text-[#17243a] dark:text-white">Real-Life Uses</div>
                 {guide.realWorldUses.map((u) => (
-                  <div key={u.place} className="rounded-lg border border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#0b1120] p-3">
-                    <div className="text-[15px] font-semibold text-slate-900 dark:text-white">{u.place}</div>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  <div key={u.place} className="ml-card rounded-lg border p-3 dark:border-slate-800/80">
+                    <div className="text-[15px] font-semibold text-[#17243a] dark:text-white">{u.place}</div>
+                    <p className="mt-1 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
                       {u.explanation}
                     </p>
                   </div>
                 ))}
               </div>
-              <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2.5">
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Key Term Definitions</div>
+              <div className="border-t border-[#d8e1ed] dark:border-slate-800 pt-3 space-y-2.5">
+                <div className="text-sm font-semibold text-[#17243a] dark:text-white">Key Term Definitions</div>
                 {guide.helpfulTerms.map((term) => (
                   <div key={term.term}>
-                    <div className="text-[15px] font-semibold text-cyan-700 dark:text-cyan-300">
+                    <div className="text-[15px] font-semibold text-[#066d78] dark:text-cyan-300">
                       {term.term}
                     </div>
-                    <p className="mt-0.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    <p className="mt-0.5 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
                       {term.plainDefinition}
                     </p>
                   </div>
@@ -382,7 +382,7 @@ function MobileApplicationsPanel({
             type="button"
             onClick={() => setShowHardwareParts((v) => !v)}
             aria-expanded={showHardwareParts}
-            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 text-cyan-700 dark:border-slate-800 dark:bg-[#070b16] px-3.5 py-2 text-left text-sm font-semibold dark:text-cyan-300 cursor-pointer"
+            className="ml-panel flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
           >
             <span>Key Hardware Parts ({guide.components.length})</span>
             {showHardwareParts ? (
@@ -393,16 +393,16 @@ function MobileApplicationsPanel({
           </button>
 
           {showHardwareParts && (
-            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-3.5">
+            <div className="ml-panel space-y-2.5 rounded-xl border p-3.5">
               {guide.components.map((comp) => (
                 <div
                   key={comp.name}
-                  className="rounded-lg border border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#0b1120] p-3"
+                  className="ml-card rounded-lg border p-3 dark:border-slate-800/80"
                 >
-                  <div className="text-[15px] font-semibold text-cyan-700 dark:text-cyan-300">
+                  <div className="text-[15px] font-semibold text-[#066d78] dark:text-cyan-300">
                     {comp.name}
                   </div>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  <p className="mt-1 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
                     {comp.plainRole}
                   </p>
                 </div>
@@ -414,20 +414,20 @@ function MobileApplicationsPanel({
 
       {/* Recommended Communication Method */}
       {guide && (
-        <section className="rounded-2xl border border-cyan-500/40 bg-white shadow-2xs dark:border-cyan-500/35 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-2.5">
-          <div className="font-mono text-xs uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+        <section className="ml-card rounded-2xl border border-[#087f8c]/40 p-4 space-y-2.5 dark:border-cyan-500/35">
+          <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
             Recommended Communication Method
           </div>
-          <h3 className="font-display text-[19px] font-bold leading-snug text-slate-900 dark:text-white">
+          <h3 className="font-display text-[19px] font-bold leading-snug text-[#17243a] dark:text-white">
             {guide.recommendedMethod.methodName}
           </h3>
-          <p className="text-[15px] text-slate-700 dark:text-slate-200 leading-relaxed">
+          <p className="text-[15px] text-[#344763] dark:text-slate-200 leading-relaxed">
             {guide.recommendedMethod.whySuitableForBeginners}
           </p>
-          <div className="pt-1 space-y-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <div className="pt-1 space-y-2 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
             {guide.recommendedMethod.whatToObserveInSimulation.map((obs) => (
               <div key={obs} className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
                 <span>{obs}</span>
               </div>
             ))}
@@ -436,15 +436,15 @@ function MobileApplicationsPanel({
       )}
 
       {/* Technical Parameters, Units & Interactive Calculator (Expandable) */}
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-3">
+      <section className="ml-card rounded-2xl border p-4 space-y-3">
         <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5">
           {activeApp.typicalParameters.map((p) => (
             <div
               key={p.label}
-              className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800/80 dark:bg-[#070b16] p-3"
+              className="ml-panel min-w-0 rounded-xl border p-3 dark:border-slate-800/80"
             >
-              <div className="text-xs text-slate-500 dark:text-slate-400">{p.label}</div>
-              <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 dark:text-white">
+              <div className="text-xs text-[#52647b] dark:text-slate-400">{p.label}</div>
+              <div className="mt-0.5 font-mono text-sm font-semibold text-[#17243a] dark:text-white">
                 {p.value}
               </div>
             </div>
@@ -457,7 +457,7 @@ function MobileApplicationsPanel({
               type="button"
               onClick={() => setShowParametersExplorer((v) => !v)}
               aria-expanded={showParametersExplorer}
-              className="flex min-h-[46px] w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 text-cyan-700 dark:border-slate-800 dark:bg-[#070b16] px-3.5 py-2 text-left text-sm font-semibold dark:text-cyan-300 cursor-pointer"
+              className="ml-panel flex min-h-[46px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
             >
               <span>Parameter Formulas &amp; Live Calculator ({guide.parameterGuides.length})</span>
               {showParametersExplorer ? (
@@ -485,52 +485,52 @@ function MobileApplicationsPanel({
       </section>
 
       {/* Expandable Detailed Engineering Challenge & 4-Stage Signal Chain */}
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-3">
+      <section className="ml-card rounded-2xl border p-4 space-y-3">
         <button
           type="button"
           onClick={() => setShowArchitectureDetails((v) => !v)}
           aria-expanded={showArchitectureDetails}
           className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
         >
-          <span className="inline-flex items-center gap-2 font-display text-[17px] font-bold text-slate-900 dark:text-white">
-            <Cpu className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2 font-display text-[17px] font-bold text-[#17243a] dark:text-white">
+            <Cpu className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
             <span>Technical Architecture &amp; Signal Chain</span>
           </span>
           {showArchitectureDetails ? (
-            <ChevronUp className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+            <ChevronUp className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
           ) : (
-            <ChevronDown className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
           )}
         </button>
 
         {showArchitectureDetails && (
-          <div className="space-y-3.5 border-t border-slate-200 dark:border-slate-800 pt-3 leading-relaxed">
+          <div className="space-y-3.5 border-t border-[#d8e1ed] dark:border-slate-800 pt-3 leading-relaxed">
             <div>
-              <h4 className="font-display text-[17px] font-bold text-slate-900 dark:text-white">
+              <h4 className="font-display text-[17px] font-bold text-[#17243a] dark:text-white">
                 Engineering Challenge
               </h4>
-              <p className="mt-1 text-[15px] text-slate-600 dark:text-slate-300">
+              <p className="mt-1 text-[15px] text-[#344763] dark:text-slate-300">
                 {activeApp.engineeringChallenge}
               </p>
             </div>
-            <div className="border-t border-slate-200 dark:border-slate-800 pt-3">
-              <h4 className="font-display text-[17px] font-bold text-slate-900 dark:text-white">
+            <div className="border-t border-[#d8e1ed] dark:border-slate-800 pt-3">
+              <h4 className="font-display text-[17px] font-bold text-[#17243a] dark:text-white">
                 System Architecture Role
               </h4>
-              <p className="mt-1 text-[15px] text-slate-600 dark:text-slate-300">{activeApp.systemRole}</p>
+              <p className="mt-1 text-[15px] text-[#344763] dark:text-slate-300">{activeApp.systemRole}</p>
             </div>
             {activeApp.signalChainSteps && (
-              <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2.5">
-                <h4 className="font-display text-[17px] font-bold text-cyan-700 dark:text-cyan-300">
+              <div className="border-t border-[#d8e1ed] dark:border-slate-800 pt-3 space-y-2.5">
+                <h4 className="font-display text-[17px] font-bold text-[#066d78] dark:text-cyan-300">
                   4-Stage Signal Chain
                 </h4>
                 {activeApp.signalChainSteps.map((s) => (
                   <div
                     key={s.stage}
-                    className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-3.5"
+                    className="ml-panel rounded-xl border p-3.5"
                   >
-                    <div className="text-[16px] font-semibold text-slate-900 dark:text-white">{s.stage}</div>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    <div className="text-[16px] font-semibold text-[#17243a] dark:text-white">{s.stage}</div>
+                    <p className="mt-1 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
                       {s.detail}
                     </p>
                   </div>
@@ -542,8 +542,8 @@ function MobileApplicationsPanel({
       </section>
 
       {/* Related Chapters & Educational Resources */}
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-3">
-        <h3 className="font-display text-[19px] font-bold leading-snug text-slate-900 dark:text-white">
+      <section className="ml-card rounded-2xl border p-4 space-y-3">
+        <h3 className="font-display text-[19px] font-bold leading-snug text-[#17243a] dark:text-white">
           Related Chapters &amp; Resources
         </h3>
         <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2.5">
@@ -555,7 +555,7 @@ function MobileApplicationsPanel({
                 key={chId}
                 type="button"
                 onClick={() => onNavigate('chapter-detail', { chapterId: chId })}
-                className="flex min-h-[48px] items-center rounded-xl border border-slate-200 bg-slate-50 text-cyan-700 hover:border-cyan-600/50 dark:border-slate-800 dark:bg-[#070b16] px-3.5 py-2.5 text-left text-[15px] font-semibold leading-snug dark:text-cyan-300 cursor-pointer"
+                className="ml-panel flex min-h-[48px] items-center rounded-xl border px-3.5 py-2.5 text-left text-[15px] font-semibold leading-snug text-[#066d78] hover:border-[#087f8c]/50 dark:text-cyan-300 cursor-pointer"
               >
                 Ch {ch.number} · {ch.title}
               </button>
@@ -571,17 +571,17 @@ function MobileApplicationsPanel({
                 href={res.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-cyan-600/50 dark:border-slate-800 dark:bg-[#070b16] p-3.5"
+                className="ml-panel flex items-start justify-between gap-3 rounded-xl border p-3.5 hover:border-[#087f8c]/50"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="font-mono text-xs text-cyan-700 dark:text-cyan-400">
+                  <div className="font-mono text-xs text-[#066d78] dark:text-cyan-400">
                     {res.actionLabel} · {res.provider}
                   </div>
-                  <div className="mt-1 text-[16px] font-semibold leading-snug text-slate-900 dark:text-white">
+                  <div className="mt-1 text-[16px] font-semibold leading-snug text-[#17243a] dark:text-white">
                     {res.title}
                   </div>
                 </div>
-                <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+                <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
               </a>
             ))}
           </div>
@@ -615,7 +615,7 @@ function MobileReferenceLibraryPanel() {
     <div className="space-y-4">
       <div className="relative">
         <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#52647b] dark:text-slate-400"
           aria-hidden="true"
         />
         <input
@@ -624,14 +624,14 @@ function MobileReferenceLibraryPanel() {
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search textbooks, courses, standards..."
           aria-label="Search reference library"
-          className="min-h-[46px] w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-cyan-600 dark:border-slate-700 dark:bg-[#0b1120] py-2 pr-10 pl-10 text-base dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-500 focus:outline-none"
+          className="min-h-[46px] w-full rounded-xl border border-[#c2cfe0] bg-white py-2 pr-10 pl-10 text-base text-[#17243a] placeholder:text-[#52647b] focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-500"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
             aria-label="Clear search"
-            className="absolute top-1/2 right-1 -translate-y-1/2 flex h-10 w-10 items-center justify-center text-slate-400 cursor-pointer"
+            className="absolute top-1/2 right-1 -translate-y-1/2 flex h-10 w-10 items-center justify-center text-[#52647b] dark:text-slate-400 cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -646,8 +646,8 @@ function MobileReferenceLibraryPanel() {
             onClick={() => setLibraryCategory(cat.id)}
             className={`min-h-[44px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               libraryCategory === cat.id
-                ? 'border-cyan-600/60 bg-cyan-50 text-cyan-800 dark:border-cyan-500 dark:bg-cyan-500/15 dark:text-cyan-300'
-                : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#0b1120] dark:text-slate-300'
+                ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-cyan-500 dark:bg-cyan-500/15 dark:text-cyan-300'
+                : 'ml-card text-[#243652] dark:text-slate-300'
             }`}
           >
             {cat.label}
@@ -656,7 +656,7 @@ function MobileReferenceLibraryPanel() {
       </div>
 
       {filteredLibrary.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-5 text-center text-sm text-slate-600 dark:text-slate-300">
+        <div className="ml-card rounded-2xl border p-5 text-center text-sm text-[#344763] dark:text-slate-300">
           No reference materials match your search. Try clearing filters.
         </div>
       ) : (
@@ -664,24 +664,24 @@ function MobileReferenceLibraryPanel() {
           {filteredLibrary.map((res) => (
             <article
               key={res.id}
-              className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-2.5"
+              className="ml-card rounded-2xl border p-4 space-y-2.5"
             >
-              <div className="flex flex-wrap items-center gap-2 text-sm font-mono text-cyan-700 dark:text-cyan-400">
+              <div className="flex flex-wrap items-center gap-2 text-sm font-mono text-[#066d78] dark:text-cyan-400">
                 <span>{res.source}</span>
-                <span className="text-slate-400 dark:text-slate-500">·</span>
-                <span className="text-slate-500 dark:text-slate-400">{res.accessLabel}</span>
+                <span className="text-[#52647b] dark:text-slate-500">·</span>
+                <span className="text-[#52647b] dark:text-slate-400">{res.accessLabel}</span>
               </div>
-              <h2 className="font-display text-[19px] font-bold text-slate-900 dark:text-white leading-snug">
+              <h2 className="font-display text-[19px] font-bold text-[#17243a] dark:text-white leading-snug">
                 {res.title}
               </h2>
-              <p className="text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+              <p className="text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                 {res.description}
               </p>
               <a
                 href={res.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-cyan-700 dark:text-cyan-300"
+                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#066d78] dark:text-cyan-300"
               >
                 <span>Open External Resource</span>
                 <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -726,14 +726,14 @@ function MobileTradeoffsPanel({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-1">
+      <div className="ml-panel grid grid-cols-2 gap-1 rounded-xl border p-1">
         <button
           type="button"
           onClick={() => setLabMode('curriculum')}
           className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
             labMode === 'curriculum'
-              ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950'
-              : 'text-slate-600 dark:text-slate-300'
+              ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+              : 'text-[#344763] dark:text-slate-300'
           }`}
         >
           Architecture ({allTradeoffs.length})
@@ -743,8 +743,8 @@ function MobileTradeoffsPanel({
           onClick={() => setLabMode('real-media')}
           className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
             labMode === 'real-media'
-              ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950'
-              : 'text-slate-600 dark:text-slate-300'
+              ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+              : 'text-[#344763] dark:text-slate-300'
           }`}
         >
           Real-Media (A–E)
@@ -754,14 +754,14 @@ function MobileTradeoffsPanel({
       {labMode === 'real-media' ? (
         <div className="space-y-3.5">
           {!hasSharedMedia && (
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-3">
-              <p className="text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+            <div className="ml-card rounded-2xl border p-4 space-y-3">
+              <p className="text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                 Upload audio or video in Media Lab to test Experiments A–E on your clip.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('media-lab')}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-500 px-4 text-sm font-semibold dark:text-slate-950 cursor-pointer"
+                className="ml-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm font-semibold cursor-pointer"
               >
                 <span>Open Media Lab</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -787,11 +787,11 @@ function MobileTradeoffsPanel({
                   onClick={() => setActiveId(cmp.id)}
                   className={`flex min-h-[54px] min-w-[185px] max-w-[265px] flex-col justify-center rounded-xl border px-3.5 py-2 text-left shrink-0 cursor-pointer ${
                     selected
-                      ? 'border-cyan-600 bg-cyan-50 text-slate-900 dark:border-cyan-500 dark:bg-cyan-500/15 dark:text-white'
-                      : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#0b1120] dark:text-slate-300'
+                      ? 'border-[#087f8c] bg-[#e3f4f6] text-[#17243a] dark:border-cyan-500 dark:bg-cyan-500/15 dark:text-white'
+                      : 'ml-card text-[#243652] dark:text-slate-300'
                   }`}
                 >
-                  <div className="font-mono text-xs text-cyan-700 dark:text-cyan-400">
+                  <div className="font-mono text-xs text-[#066d78] dark:text-cyan-400">
                     Ch {ch?.number ?? '—'}
                   </div>
                   <div className="mt-0.5 text-sm font-semibold leading-snug whitespace-normal">

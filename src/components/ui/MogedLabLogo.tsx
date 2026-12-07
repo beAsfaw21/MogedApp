@@ -31,18 +31,18 @@ export function MogedLabLogoMark({ size = 'md', className = '' }: MogedLabLogoMa
 
   return (
     <span
-      className={`relative flex shrink-0 items-center justify-center border border-cyan-600/30 bg-white shadow-xs transition-colors group-hover:border-cyan-600/60 dark:border-cyan-400/35 dark:bg-[#0b1326] dark:shadow-inner dark:shadow-cyan-500/15 dark:group-hover:border-cyan-400/65 ${dims.box} ${className}`}
+      className={`relative flex shrink-0 items-center justify-center border border-[#087f8c]/35 bg-white shadow-[0_1px_4px_rgba(23,36,58,0.08)] transition-colors group-hover:border-[#087f8c]/70 dark:border-cyan-400/35 dark:bg-[#0b1326] dark:shadow-inner dark:shadow-cyan-500/15 dark:group-hover:border-cyan-400/65 ${dims.box} ${className}`}
     >
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className={`${dims.icon} text-slate-400/40 dark:text-slate-400/25`}
+        className={`${dims.icon} text-[#52647b]/40 dark:text-slate-400/25`}
       >
         <defs>
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#0284c7" />
-            <stop offset="50%" stopColor="#06b6d4" />
-            <stop offset="100%" stopColor="#6366f1" />
+            <stop offset="0%" stopColor="#087f8c" />
+            <stop offset="50%" stopColor="#0ea5b7" />
+            <stop offset="100%" stopColor="#5556b8" />
           </linearGradient>
         </defs>
         <line

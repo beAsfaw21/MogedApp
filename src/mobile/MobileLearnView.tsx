@@ -180,7 +180,7 @@ export function MobileLearnView({
   if (mode === 'directory') {
     return (
       <div className="space-y-3.5">
-        <h1 className="font-display text-[25px] font-bold leading-[1.18] tracking-tight text-slate-900 dark:text-white px-0.5">
+        <h1 className="font-display text-[25px] font-bold leading-[1.18] tracking-tight text-[#17243a] dark:text-white px-0.5">
           Course Chapters
         </h1>
 
@@ -194,25 +194,25 @@ export function MobileLearnView({
                 key={ch.id}
                 type="button"
                 onClick={() => onNavigate('chapter-detail', { chapterId: ch.id })}
-                className="flex w-full flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white shadow-2xs hover:border-cyan-600/50 active:border-cyan-700 dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 text-left transition-colors dark:hover:border-cyan-500/50 dark:active:border-cyan-400 cursor-pointer"
+                className="ml-card flex w-full flex-col gap-1.5 rounded-2xl border p-4 text-left transition-colors hover:border-[#087f8c]/50 active:border-[#087f8c] dark:hover:border-cyan-500/50 dark:active:border-cyan-400 cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                  <span className="font-semibold text-cyan-700 dark:text-cyan-400">
+                  <span className="font-semibold text-[#066d78] dark:text-cyan-400">
                     Chapter {ch.number}
                   </span>
-                  <span className="text-slate-500 dark:text-slate-300 tabular-nums">
+                  <span className="text-[#52647b] dark:text-slate-300 tabular-nums">
                     {doneTopics}/{ch.topics.length} completed
                   </span>
                 </div>
 
-                <div className="font-display text-[18px] font-bold leading-snug text-slate-900 dark:text-white">
+                <div className="font-display text-[18px] font-bold leading-snug text-[#17243a] dark:text-white">
                   {ch.title}
                 </div>
-                <p className="text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="text-[14px] leading-relaxed text-[#344763] dark:text-slate-300">
                   {ch.subtitle}
                 </p>
 
-                <div className="mt-1 flex items-center justify-between border-t border-slate-200 dark:border-slate-800/80 pt-2.5 text-sm font-semibold text-cyan-700 dark:text-cyan-300">
+                <div className="mt-1 flex items-center justify-between border-t border-[#d8e1ed] dark:border-slate-800/80 pt-2.5 text-sm font-semibold text-[#066d78] dark:text-cyan-300">
                   <span>{ch.topics.length} interactive topics</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </div>
@@ -316,12 +316,12 @@ function MobileChapterReader({
 
   if (!chapter) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-6 text-center">
-        <p className="text-base font-semibold text-slate-900 dark:text-white">Chapter Not Found</p>
+      <div className="ml-card rounded-2xl border p-6 text-center">
+        <p className="text-base font-semibold text-[#17243a] dark:text-white">Chapter Not Found</p>
         <button
           type="button"
           onClick={() => onNavigate('chapters')}
-          className="mt-4 min-h-[44px] rounded-xl bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-500 px-5 py-2.5 text-sm font-semibold dark:text-slate-950 cursor-pointer"
+          className="ml-btn-primary mt-4 min-h-[44px] rounded-xl px-5 py-2.5 text-sm font-semibold cursor-pointer"
         >
           Back to Chapters
         </button>
@@ -336,32 +336,32 @@ function MobileChapterReader({
         <button
           type="button"
           onClick={() => onNavigate('chapters')}
-          className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-cyan-700 dark:text-cyan-300 cursor-pointer"
+          className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[#066d78] dark:text-cyan-300 cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>All Chapters</span>
         </button>
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4">
+        <div className="ml-card rounded-2xl border p-4">
           <div className="text-sm font-mono font-semibold text-amber-700 dark:text-amber-300">
             Chapter {chapter.number} · Planned ({chapter.milestone})
           </div>
-          <h1 className="mt-1.5 font-display text-[24px] font-bold text-slate-900 dark:text-white leading-[1.18]">
+          <h1 className="mt-1.5 font-display text-[24px] font-bold text-[#17243a] dark:text-white leading-[1.18]">
             {chapter.title}
           </h1>
-          <p className="mt-2 text-base leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="mt-2 text-base leading-relaxed text-[#344763] dark:text-slate-300">
             {chapter.description}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-1">
+        <div className="ml-panel grid grid-cols-2 rounded-xl border p-1">
           <button
             type="button"
             onClick={() => setPlannedTab('topics')}
             className={`min-h-[44px] rounded-lg px-2 text-sm font-semibold cursor-pointer ${
               plannedTab === 'topics'
-                ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950'
-                : 'text-slate-600 dark:text-slate-300'
+                ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+                : 'text-[#344763] dark:text-slate-300'
             }`}
           >
             Topics ({chapter.topicTitles.length})
@@ -371,8 +371,8 @@ function MobileChapterReader({
             onClick={() => setPlannedTab('objectives')}
             className={`min-h-[44px] rounded-lg px-2 text-sm font-semibold cursor-pointer ${
               plannedTab === 'objectives'
-                ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950'
-                : 'text-slate-600 dark:text-slate-300'
+                ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+                : 'text-[#344763] dark:text-slate-300'
             }`}
           >
             Objectives ({chapter.objectives.length})
@@ -380,25 +380,25 @@ function MobileChapterReader({
         </div>
 
         {plannedTab === 'topics' ? (
-          <ul className="space-y-2.5 rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 text-base leading-relaxed text-slate-700 dark:text-slate-200">
+          <ul className="ml-card space-y-2.5 rounded-2xl border p-4 text-base leading-relaxed text-[#243652] dark:text-slate-200">
             {chapter.topicTitles.map((title, idx) => (
               <li key={title} className="flex items-start gap-2.5">
-                <span className="font-mono text-sm font-semibold text-cyan-700 dark:text-cyan-400 mt-0.5">{idx + 1}.</span>
+                <span className="font-mono text-sm font-semibold text-[#066d78] dark:text-cyan-400 mt-0.5">{idx + 1}.</span>
                 <span>{title}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4">
-            <ul className="space-y-3 text-base leading-relaxed text-slate-700 dark:text-slate-200">
+          <div className="ml-card space-y-3 rounded-2xl border p-4">
+            <ul className="space-y-3 text-base leading-relaxed text-[#243652] dark:text-slate-200">
               {chapter.objectives.map((obj) => (
                 <li key={obj.id}>
-                  <span className="font-mono text-sm font-semibold text-cyan-700 dark:text-cyan-400">{obj.code}: </span>
+                  <span className="font-mono text-sm font-semibold text-[#066d78] dark:text-cyan-400">{obj.code}: </span>
                   {obj.statement}
                 </li>
               ))}
             </ul>
-            <div className="border-t border-slate-200 dark:border-slate-800 pt-3 text-sm text-slate-500 dark:text-slate-400">
+            <div className="border-t border-[#d8e1ed] dark:border-slate-800 pt-3 text-sm text-[#52647b] dark:text-slate-400">
               Prerequisites: {chapter.prerequisites.join(' · ')}
             </div>
           </div>
@@ -437,11 +437,11 @@ function MobileChapterReader({
     <div className="space-y-3">
       {/* Compact Chapter Header with Top-Right Three-Line Menu */}
       {activeTopic && (
-        <header className="relative rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-3.5 space-y-2">
+        <header className="ml-card relative rounded-2xl border p-3.5 space-y-2">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-mono text-slate-500 dark:text-slate-400">
-                <span className="font-semibold text-cyan-700 dark:text-cyan-400">
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-mono text-[#52647b] dark:text-slate-400">
+                <span className="font-semibold text-[#066d78] dark:text-cyan-400">
                   Ch {chapter.number}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -451,11 +451,11 @@ function MobileChapterReader({
                 <span aria-hidden="true">·</span>
                 <span>{activeTopic.estimatedMinutes}m</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                <span className="font-semibold text-[#17243a] dark:text-slate-200">
                   {activeMenuItem.label}
                 </span>
               </div>
-              <h1 className="font-display text-[19px] font-bold leading-snug tracking-tight text-slate-900 dark:text-white break-words">
+              <h1 className="font-display text-[19px] font-bold leading-snug tracking-tight text-[#17243a] dark:text-white break-words">
                 {activeTopic.title}
               </h1>
             </div>
@@ -470,8 +470,8 @@ function MobileChapterReader({
                 aria-label="Chapter learning sections menu"
                 className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                   menuOpen
-                    ? 'border-cyan-600/60 bg-cyan-50 text-cyan-800 dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#070b16] dark:text-slate-200 dark:hover:border-slate-700 dark:hover:text-white'
+                    ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
+                    : 'ml-panel text-[#243652] hover:border-[#c2cfe0] hover:text-[#17243a] dark:text-slate-200 dark:hover:border-slate-700 dark:hover:text-white'
                 }`}
               >
                 {menuOpen ? (
@@ -486,7 +486,7 @@ function MobileChapterReader({
                 <nav
                   id="mobile-chapter-section-menu"
                   aria-label="Chapter learning sections"
-                  className="absolute right-0 top-full z-50 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white/98 p-1.5 shadow-xl shadow-slate-900/10 dark:border-slate-700/90 dark:bg-[#0b1120]/98 dark:shadow-2xl dark:shadow-black/80 backdrop-blur-md space-y-1"
+                  className="ml-card absolute right-0 top-full z-50 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[#c2cfe0] p-1.5 shadow-xl shadow-[#17243a]/10 dark:border-slate-700/90 dark:bg-[#0b1120]/98 dark:shadow-2xl dark:shadow-black/80 backdrop-blur-md space-y-1"
                 >
                   {CHAPTER_MENU_ITEMS.map((item) => {
                     const Icon = item.icon;
@@ -499,14 +499,14 @@ function MobileChapterReader({
                         aria-current={isActive ? 'page' : undefined}
                         className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors cursor-pointer ${
                           isActive
-                            ? 'bg-cyan-50 text-cyan-800 dark:bg-cyan-500/18 dark:text-cyan-200'
-                            : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70'
+                            ? 'bg-[#e3f4f6] text-[#066d78] dark:bg-cyan-500/18 dark:text-cyan-200'
+                            : 'text-[#243652] hover:bg-[#edf3fa] dark:text-slate-200 dark:hover:bg-slate-800/70'
                         }`}
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <Icon
                             className={`h-4 w-4 shrink-0 ${
-                              isActive ? 'text-cyan-700 dark:text-cyan-300' : 'text-slate-400'
+                              isActive ? 'text-[#087f8c] dark:text-cyan-300' : 'text-[#52647b] dark:text-slate-400'
                             }`}
                             aria-hidden="true"
                           />
@@ -514,7 +514,7 @@ function MobileChapterReader({
                         </span>
                         {isActive && (
                           <Check
-                            className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-300"
+                            className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-300"
                             aria-hidden="true"
                           />
                         )}
@@ -526,11 +526,11 @@ function MobileChapterReader({
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800/80 pt-1.5">
+          <div className="flex items-center justify-between gap-2 border-t border-[#d8e1ed] dark:border-slate-800/80 pt-1.5">
             <button
               type="button"
               onClick={() => onNavigate('chapters')}
-              className="inline-flex min-h-[44px] items-center gap-1.5 px-1 text-sm font-medium text-cyan-700 hover:text-cyan-800 dark:text-cyan-300 dark:hover:text-cyan-200 cursor-pointer shrink-0"
+              className="inline-flex min-h-[44px] items-center gap-1.5 px-1 text-sm font-medium text-[#066d78] hover:text-[#087f8c] dark:text-cyan-300 dark:hover:text-cyan-200 cursor-pointer shrink-0"
             >
               <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>All Chapters</span>
@@ -543,7 +543,7 @@ function MobileChapterReader({
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                 isCompleted
                   ? 'border-emerald-600/45 bg-emerald-50 text-emerald-800 dark:border-emerald-500/45 dark:bg-emerald-500/15 dark:text-emerald-300'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:text-slate-900 dark:border-slate-800 dark:bg-[#070b16] dark:text-slate-300 dark:hover:text-white'
+                  : 'ml-panel text-[#243652] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -572,14 +572,14 @@ function MobileChapterReader({
               <button
                 type="button"
                 onClick={() => handleSelectTopic(prevTopic.id)}
-                className="flex min-h-[52px] min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white shadow-2xs text-slate-800 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none px-3 py-2 text-left dark:text-slate-200 dark:hover:border-slate-700 cursor-pointer"
+                className="ml-card flex min-h-[52px] min-w-0 items-center gap-2 rounded-xl border px-3 py-2 text-left text-[#243652] hover:border-[#c2cfe0] dark:text-slate-200 dark:hover:border-slate-700 cursor-pointer"
               >
-                <ArrowLeft className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-300" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <span className="block text-[11px] font-mono text-[#52647b] dark:text-slate-400">
                     Prev Topic
                   </span>
-                  <span className="block truncate text-xs font-semibold text-slate-900 dark:text-white">
+                  <span className="block truncate text-xs font-semibold text-[#17243a] dark:text-white">
                     {prevTopic.order}. {prevTopic.title}
                   </span>
                 </span>
@@ -588,14 +588,14 @@ function MobileChapterReader({
               <button
                 type="button"
                 onClick={() => onNavigate('chapters')}
-                className="flex min-h-[52px] min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white shadow-2xs text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none px-3 py-2 text-left dark:text-slate-300 dark:hover:border-slate-700 cursor-pointer"
+                className="ml-card flex min-h-[52px] min-w-0 items-center gap-2 rounded-xl border px-3 py-2 text-left text-[#243652] hover:border-[#c2cfe0] dark:text-slate-300 dark:hover:border-slate-700 cursor-pointer"
               >
-                <ArrowLeft className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4 shrink-0 text-[#52647b] dark:text-slate-400" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <span className="block text-[11px] font-mono text-[#52647b] dark:text-slate-400">
                     Curriculum
                   </span>
-                  <span className="block truncate text-xs font-semibold text-slate-900 dark:text-white">
+                  <span className="block truncate text-xs font-semibold text-[#17243a] dark:text-white">
                     All Chapters
                   </span>
                 </span>
@@ -606,10 +606,10 @@ function MobileChapterReader({
               <button
                 type="button"
                 onClick={() => handleSelectTopic(nextTopic.id)}
-                className="flex min-h-[52px] min-w-0 items-center justify-end gap-2 rounded-xl bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-500 px-3 py-2 text-right dark:text-slate-950 dark:hover:bg-cyan-400 cursor-pointer"
+                className="ml-btn-primary flex min-h-[52px] min-w-0 items-center justify-end gap-2 rounded-xl px-3 py-2 text-right cursor-pointer"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-mono font-medium text-cyan-100 dark:text-slate-900/80">
+                  <span className="block text-[11px] font-mono font-medium text-[#e3f4f6] dark:text-slate-900/80">
                     Next Topic
                   </span>
                   <span className="block truncate text-xs font-bold text-white dark:text-slate-950">
@@ -622,10 +622,10 @@ function MobileChapterReader({
               <button
                 type="button"
                 onClick={() => onNavigate('assessments')}
-                className="flex min-h-[52px] min-w-0 items-center justify-end gap-2 rounded-xl bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-500 px-3 py-2 text-right dark:text-slate-950 dark:hover:bg-cyan-400 cursor-pointer"
+                className="ml-btn-primary flex min-h-[52px] min-w-0 items-center justify-end gap-2 rounded-xl px-3 py-2 text-right cursor-pointer"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-mono font-medium text-cyan-100 dark:text-slate-900/80">
+                  <span className="block text-[11px] font-mono font-medium text-[#e3f4f6] dark:text-slate-900/80">
                     Finish Chapter
                   </span>
                   <span className="block truncate text-xs font-bold text-white dark:text-slate-950">
@@ -864,15 +864,15 @@ function MobileTopicWorkspace({
     const p = simData.preset;
 
     const waveformSelector = (label = 'Signal Shape') => (
-      <div className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800/90 dark:bg-[#070b16] p-3.5">
-        <label htmlFor="mobile-topic-waveform" className="block text-sm font-medium text-slate-800 dark:text-slate-100">
+      <div className="ml-panel rounded-xl border p-3.5 dark:border-slate-800/90">
+        <label htmlFor="mobile-topic-waveform" className="block text-sm font-medium text-[#17243a] dark:text-slate-100">
           {label}
         </label>
         <select
           id="mobile-topic-waveform"
           value={waveform}
           onChange={(e) => setWaveform(e.target.value as WaveformType)}
-          className="mt-2 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white text-slate-900 dark:border-slate-700 dark:bg-[#0b1120] px-3 text-sm dark:text-slate-100"
+          className="mt-2 min-h-[44px] w-full rounded-lg border border-[#c2cfe0] bg-white px-3 text-sm text-[#17243a] focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-100"
         >
           <option value="sine" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Sinusoidal Tone</option>
           <option value="square" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Square Wave</option>
@@ -880,7 +880,7 @@ function MobileTopicWorkspace({
           <option value="pulse" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Rectangular Pulse</option>
         </select>
         {guide.controlHints.waveform && (
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="mt-1.5 text-xs leading-relaxed text-[#52647b] dark:text-slate-400">
             {guide.controlHints.waveform}
           </p>
         )}
@@ -1015,9 +1015,9 @@ function MobileTopicWorkspace({
     } else if (p === 'dsb-sc') {
       primaryControls = (
         <>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800/90 dark:bg-[#070b16] p-3.5 space-y-2">
-            <div className="text-sm font-medium text-slate-800 dark:text-slate-100">Receiver Detector</div>
-            <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0b1120] p-1">
+          <div className="ml-panel rounded-xl border p-3.5 space-y-2 dark:border-slate-800/90">
+            <div className="text-sm font-medium text-[#17243a] dark:text-slate-100">Receiver Detector</div>
+            <div className="ml-card grid grid-cols-2 gap-1 rounded-xl border p-1">
               {(
                 [
                   { id: 'coherent', label: 'Coherent LO' },
@@ -1030,8 +1030,8 @@ function MobileTopicWorkspace({
                   onClick={() => setDemodOverride(opt.id)}
                   className={`min-h-[44px] rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
                     demodOverride === opt.id
-                      ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                      ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+                      : 'text-[#344763] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
                   {opt.label}
@@ -1039,7 +1039,7 @@ function MobileTopicWorkspace({
               ))}
             </div>
             {guide.controlHints.demodOverride && (
-              <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              <p className="text-xs leading-relaxed text-[#52647b] dark:text-slate-400">
                 {guide.controlHints.demodOverride}
               </p>
             )}
@@ -1072,9 +1072,9 @@ function MobileTopicWorkspace({
     } else if (p === 'ssb-usb') {
       primaryControls = (
         <>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800/90 dark:bg-[#070b16] p-3.5 space-y-2">
-            <div className="text-sm font-medium text-slate-800 dark:text-slate-100">Transmitted Sideband</div>
-            <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0b1120] p-1">
+          <div className="ml-panel rounded-xl border p-3.5 space-y-2 dark:border-slate-800/90">
+            <div className="text-sm font-medium text-[#17243a] dark:text-slate-100">Transmitted Sideband</div>
+            <div className="ml-card grid grid-cols-2 gap-1 rounded-xl border p-1">
               {(
                 [
                   { id: 'ssb-usb', label: 'Upper (USB)' },
@@ -1087,8 +1087,8 @@ function MobileTopicWorkspace({
                   onClick={() => setSchemeOverride(opt.id)}
                   className={`min-h-[44px] rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
                     schemeOverride === opt.id
-                      ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                      ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+                      : 'text-[#344763] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
                   {opt.label}
@@ -1096,7 +1096,7 @@ function MobileTopicWorkspace({
               ))}
             </div>
             {guide.controlHints.schemeOverride && (
-              <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              <p className="text-xs leading-relaxed text-[#52647b] dark:text-slate-400">
                 {guide.controlHints.schemeOverride}
               </p>
             )}
@@ -1153,8 +1153,8 @@ function MobileTopicWorkspace({
     } else if (p === 'scheme-snr-compare') {
       primaryControls = (
         <>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800/90 dark:bg-[#070b16] p-3.5">
-            <label htmlFor="mobile-topic-scheme" className="block text-sm font-medium text-slate-800 dark:text-slate-100">
+          <div className="ml-panel rounded-xl border p-3.5 dark:border-slate-800/90">
+            <label htmlFor="mobile-topic-scheme" className="block text-sm font-medium text-[#17243a] dark:text-slate-100">
               Modulation Scheme
             </label>
             <select
@@ -1165,7 +1165,7 @@ function MobileTopicWorkspace({
                   e.target.value as 'am' | 'dsb-sc' | 'ssb-usb' | 'fm' | 'pm'
                 )
               }
-              className="mt-2 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white text-slate-900 dark:border-slate-700 dark:bg-[#0b1120] px-3 text-sm dark:text-slate-100"
+              className="mt-2 min-h-[44px] w-full rounded-lg border border-[#c2cfe0] bg-white px-3 text-sm text-[#17243a] focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-100"
             >
               <option value="fm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Wideband FM</option>
               <option value="pm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Phase Mod (PM)</option>
@@ -1174,7 +1174,7 @@ function MobileTopicWorkspace({
               <option value="ssb-usb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">SSB-USB</option>
             </select>
             {guide.controlHints.schemeOverride && (
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#52647b] dark:text-slate-400">
                 {guide.controlHints.schemeOverride}
               </p>
             )}
@@ -1193,15 +1193,15 @@ function MobileTopicWorkspace({
     }
 
     return (
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-3.5 space-y-3">
+      <section className="ml-card rounded-2xl border p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <span className="text-xs font-semibold text-[#52647b] dark:text-slate-300">
             Adjust Parameters
           </span>
           <button
             type="button"
             onClick={handleResetSimulation}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:text-cyan-700 dark:border-slate-800 dark:bg-[#070b16] px-3 text-xs font-semibold dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
+            className="ml-panel inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset</span>
@@ -1220,10 +1220,10 @@ function MobileTopicWorkspace({
               type="button"
               onClick={() => setAdvancedControlsOpen((v) => !v)}
               aria-expanded={advancedControlsOpen}
-              className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:text-cyan-700 dark:border-slate-800 dark:bg-[#070b16] px-3.5 text-xs font-semibold dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
+              className="ml-panel flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
             >
               <span className="truncate">Advanced parameters ({advancedSummary})</span>
-              <span className="shrink-0 font-mono text-cyan-700 dark:text-cyan-400">
+              <span className="shrink-0 font-mono text-[#066d78] dark:text-cyan-400">
                 {advancedControlsOpen ? 'Hide' : 'Show'}
               </span>
             </button>
@@ -1267,7 +1267,7 @@ function MobileTopicWorkspace({
           <div className="space-y-3">
             {/* 1. Live Signal Visualization First */}
             <div className="space-y-2.5">
-              <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-1">
+              <div className="ml-panel grid grid-cols-3 gap-1 rounded-xl border p-1">
                 {(
                   [
                     { id: 'time', label: 'Time Wave' },
@@ -1281,8 +1281,8 @@ function MobileTopicWorkspace({
                     onClick={() => setChartTab(tab.id)}
                     className={`min-h-[44px] rounded-lg px-1.5 py-1.5 text-xs min-[360px]:text-sm font-semibold whitespace-nowrap cursor-pointer ${
                       chartTab === tab.id
-                        ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                        ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+                        : 'text-[#344763] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
                     {tab.label}
@@ -1318,20 +1318,20 @@ function MobileTopicWorkspace({
 
               {/* Concise Live Readouts */}
               <div className="grid grid-cols-3 gap-2">
-                <div className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-2.5">
-                  <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">Bandwidth</div>
-                  <div className="mt-0.5 truncate font-mono text-sm font-semibold text-cyan-700 dark:text-cyan-300 tabular-nums">
+                <div className="ml-card min-w-0 rounded-xl border p-2.5">
+                  <div className="truncate text-[11px] text-[#52647b] dark:text-slate-400">Bandwidth</div>
+                  <div className="mt-0.5 truncate font-mono text-sm font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
                     {simData.result.measurements.carsonBandwidthHz.toFixed(0)} Hz
                   </div>
                 </div>
-                <div className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-2.5">
-                  <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">Tx Power</div>
-                  <div className="mt-0.5 truncate font-mono text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
+                <div className="ml-card min-w-0 rounded-xl border p-2.5">
+                  <div className="truncate text-[11px] text-[#52647b] dark:text-slate-400">Tx Power</div>
+                  <div className="mt-0.5 truncate font-mono text-sm font-semibold text-[#17243a] dark:text-white tabular-nums">
                     {simData.result.measurements.txPowerW.toFixed(2)} W
                   </div>
                 </div>
-                <div className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-2.5">
-                  <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">Output SINAD</div>
+                <div className="ml-card min-w-0 rounded-xl border p-2.5">
+                  <div className="truncate text-[11px] text-[#52647b] dark:text-slate-400">Output SINAD</div>
                   <div className="mt-0.5 truncate font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                     {simData.result.measurements.outputSinadDb.toFixed(1)} dB
                   </div>
@@ -1349,7 +1349,7 @@ function MobileTopicWorkspace({
                   ? 'border-amber-500/45 bg-amber-50 dark:bg-amber-500/8'
                   : observation.tone === 'nominal'
                   ? 'border-emerald-500/40 bg-emerald-50 dark:border-emerald-500/35 dark:bg-emerald-500/6'
-                  : 'border-cyan-500/40 bg-cyan-50 dark:border-cyan-500/35 dark:bg-cyan-500/6'
+                  : 'border-[#087f8c]/40 bg-[#e3f4f6] dark:border-cyan-500/35 dark:bg-cyan-500/6'
               }`}
             >
               <div className="flex items-center gap-2 text-xs font-mono font-semibold">
@@ -1358,7 +1358,7 @@ function MobileTopicWorkspace({
                 ) : observation.tone === 'nominal' ? (
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
                 ) : (
-                  <Info className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
+                  <Info className="h-4 w-4 shrink-0 text-[#066d78] dark:text-cyan-300" aria-hidden="true" />
                 )}
                 <span
                   className={
@@ -1366,16 +1366,16 @@ function MobileTopicWorkspace({
                       ? 'text-amber-800 dark:text-amber-300'
                       : observation.tone === 'nominal'
                       ? 'text-emerald-800 dark:text-emerald-300'
-                      : 'text-cyan-800 dark:text-cyan-300'
+                      : 'text-[#066d78] dark:text-cyan-300'
                   }
                 >
                   {observation.statusLabel}
                 </span>
               </div>
-              <div className="text-[15px] font-semibold leading-snug text-slate-900 dark:text-white">
+              <div className="text-[15px] font-semibold leading-snug text-[#17243a] dark:text-white">
                 {observation.headline}
               </div>
-              <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              <p className="text-sm leading-relaxed text-[#344763] dark:text-slate-300">
                 {observation.explanation}
               </p>
             </section>
@@ -1386,8 +1386,8 @@ function MobileTopicWorkspace({
       {/* READ SECTION — Conceptual Intuition & Real-World Context */}
       {lessonTab === 'read' && (
         <div className="space-y-4">
-          <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-3">
-            <p className="text-base leading-relaxed text-slate-700 dark:text-slate-200">
+          <section className="ml-card rounded-2xl border p-4 space-y-3">
+            <p className="text-base leading-relaxed text-[#243652] dark:text-slate-200">
               <MathText text={topic.introduction} />
             </p>
 
@@ -1395,7 +1395,7 @@ function MobileTopicWorkspace({
               type="button"
               onClick={() => setShowObjectives((v) => !v)}
               aria-expanded={showObjectives}
-              className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 text-cyan-700 dark:border-slate-800 dark:bg-[#070b16] px-3.5 py-2 text-sm font-semibold dark:text-cyan-300 cursor-pointer"
+              className="ml-panel flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
             >
               <span>
                 Objectives &amp; Prerequisites ({topic.objectives.length})
@@ -1408,21 +1408,21 @@ function MobileTopicWorkspace({
             </button>
 
             {showObjectives && (
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-3.5 text-[15px]">
+              <div className="ml-panel space-y-3 rounded-xl border p-3.5 text-[15px]">
                 <div>
-                  <div className="font-semibold text-slate-900 dark:text-white">Learning Objectives</div>
-                  <ul className="mt-1.5 space-y-2 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+                  <div className="font-semibold text-[#17243a] dark:text-white">Learning Objectives</div>
+                  <ul className="mt-1.5 space-y-2 text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                     {topic.objectives.map((obj) => (
                       <li key={obj.id}>
-                        <span className="font-mono text-sm font-semibold text-cyan-700 dark:text-cyan-400">{obj.code}:</span>{' '}
+                        <span className="font-mono text-sm font-semibold text-[#066d78] dark:text-cyan-400">{obj.code}:</span>{' '}
                         <MathText text={obj.statement} />
                       </li>
                     ))}
                   </ul>
                 </div>
-                <div className="border-t border-slate-200 dark:border-slate-800 pt-2.5">
-                  <div className="font-semibold text-slate-900 dark:text-white">Prerequisites</div>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                <div className="border-t border-[#d8e1ed] dark:border-slate-800 pt-2.5">
+                  <div className="font-semibold text-[#17243a] dark:text-white">Prerequisites</div>
+                  <p className="mt-1 text-sm text-[#344763] dark:text-slate-300">
                     {topic.prerequisites.join(' · ')}
                   </p>
                 </div>
@@ -1431,11 +1431,11 @@ function MobileTopicWorkspace({
           </section>
 
           {topic.theoryParagraphs.length > 0 && (
-            <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-3">
-              <h2 className="font-display text-[20px] font-bold leading-snug text-slate-900 dark:text-white">
+            <section className="ml-card rounded-2xl border p-4 space-y-3">
+              <h2 className="font-display text-[20px] font-bold leading-snug text-[#17243a] dark:text-white">
                 Core Theory
               </h2>
-              <div className="space-y-3 text-base leading-relaxed text-slate-700 dark:text-slate-200">
+              <div className="space-y-3 text-base leading-relaxed text-[#243652] dark:text-slate-200">
                 {topic.theoryParagraphs.map((p, idx) => (
                   <p key={idx}>
                     <MathText text={p} />
@@ -1446,7 +1446,7 @@ function MobileTopicWorkspace({
           )}
 
           <section className="space-y-2.5">
-            <h2 className="font-display text-[20px] font-bold leading-snug text-slate-900 dark:text-white px-0.5">
+            <h2 className="font-display text-[20px] font-bold leading-snug text-[#17243a] dark:text-white px-0.5">
               Key Concepts ({topic.concepts.length})
             </h2>
             {topic.concepts.map((c) => {
@@ -1454,7 +1454,7 @@ function MobileTopicWorkspace({
               return (
                 <div
                   key={c.id}
-                  className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none overflow-hidden"
+                  className="ml-card rounded-2xl border overflow-hidden"
                 >
                   <button
                     type="button"
@@ -1465,40 +1465,40 @@ function MobileTopicWorkspace({
                     className="flex min-h-[54px] w-full items-start justify-between gap-3 p-4 text-left cursor-pointer"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-[17px] font-bold leading-snug text-cyan-700 dark:text-cyan-300">
+                      <div className="text-[17px] font-bold leading-snug text-[#066d78] dark:text-cyan-300">
                         {c.title}
                       </div>
                       {!isOpen && (
-                        <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        <p className="mt-1 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
                           <MathText text={c.summary} />
                         </p>
                       )}
                     </div>
                     {isOpen ? (
-                      <ChevronUp className="mt-1 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                      <ChevronUp className="mt-1 h-4 w-4 shrink-0 text-[#52647b] dark:text-slate-400" aria-hidden="true" />
                     ) : (
-                      <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                      <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-[#52647b] dark:text-slate-400" aria-hidden="true" />
                     )}
                   </button>
 
                   {isOpen && (
-                    <div className="border-t border-slate-200 bg-slate-50 dark:border-slate-800/80 dark:bg-[#070b16] p-4 space-y-3 text-[15px]">
-                      <p className="text-base leading-relaxed text-slate-700 dark:text-slate-200">
+                    <div className="ml-panel border-t border-[#d8e1ed] dark:border-slate-800/80 p-4 space-y-3 text-[15px]">
+                      <p className="text-base leading-relaxed text-[#243652] dark:text-slate-200">
                         <MathText text={c.summary} />
                       </p>
                       <div>
-                        <div className="text-sm font-semibold text-slate-900 dark:text-white">Why it exists</div>
-                        <p className="mt-1 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+                        <div className="text-sm font-semibold text-[#17243a] dark:text-white">Why it exists</div>
+                        <p className="mt-1 text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                           <MathText text={c.whyItExists} />
                         </p>
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-slate-900 dark:text-white">How it works</div>
-                        <p className="mt-1 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+                        <div className="text-sm font-semibold text-[#17243a] dark:text-white">How it works</div>
+                        <p className="mt-1 text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                           <MathText text={c.howItWorks} />
                         </p>
                       </div>
-                      <ul className="space-y-1.5 border-t border-slate-200 dark:border-slate-800 pt-2.5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+                      <ul className="space-y-1.5 border-t border-[#d8e1ed] dark:border-slate-800 pt-2.5 text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                         {c.keyTakeaways.map((kt) => (
                           <li key={kt}>
                             • <MathText text={kt} />
@@ -1513,20 +1513,20 @@ function MobileTopicWorkspace({
           </section>
 
           {topic.practicalApplications.length > 0 && (
-            <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-2.5">
-              <h2 className="font-display text-[20px] font-bold leading-snug text-slate-900 dark:text-white">
+            <section className="ml-card rounded-2xl border p-4 space-y-2.5">
+              <h2 className="font-display text-[20px] font-bold leading-snug text-[#17243a] dark:text-white">
                 Real-World Role
               </h2>
               <div className="space-y-2.5">
                 {topic.practicalApplications.map((app) => (
                   <div
                     key={app.system}
-                    className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-3.5"
+                    className="ml-panel rounded-xl border p-3.5"
                   >
-                    <div className="text-[17px] font-semibold leading-snug text-cyan-700 dark:text-cyan-300">
+                    <div className="text-[17px] font-semibold leading-snug text-[#066d78] dark:text-cyan-300">
                       {app.system}
                     </div>
-                    <p className="mt-1 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+                    <p className="mt-1 text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                       {app.role}
                     </p>
                   </div>
@@ -1536,11 +1536,11 @@ function MobileTopicWorkspace({
           )}
 
           {topic.summary.length > 0 && (
-            <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-2">
-              <h2 className="font-display text-[18px] font-bold leading-snug text-slate-900 dark:text-white">
+            <section className="ml-card rounded-2xl border p-4 space-y-2">
+              <h2 className="font-display text-[18px] font-bold leading-snug text-[#17243a] dark:text-white">
                 Key Takeaways
               </h2>
-              <ul className="space-y-1.5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+              <ul className="space-y-1.5 text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                 {topic.summary.map((item) => (
                   <li key={item}>
                     • <MathText text={item} />
@@ -1557,14 +1557,14 @@ function MobileTopicWorkspace({
       {lessonTab === 'math' && (
         <div className="space-y-4">
           {topic.id === 'ch3-topic-1' && (
-            <div className="grid grid-cols-2 rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-1">
+            <div className="ml-panel grid grid-cols-2 rounded-xl border p-1">
               <button
                 type="button"
                 onClick={() => setAngleMode('fm')}
                 className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
                   angleMode === 'fm'
-                    ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+                    : 'text-[#344763] dark:text-slate-300'
                 }`}
               >
                 FM Equations
@@ -1574,8 +1574,8 @@ function MobileTopicWorkspace({
                 onClick={() => setAngleMode('pm')}
                 className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
                   angleMode === 'pm'
-                    ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+                    : 'text-[#344763] dark:text-slate-300'
                 }`}
               >
                 PM Equations
@@ -1587,22 +1587,22 @@ function MobileTopicWorkspace({
             {displayedEquations.map((eq) => (
               <div
                 key={eq.id}
-                className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4"
+                className="ml-card min-w-0 rounded-2xl border p-4"
               >
-                <h2 className="font-display text-[19px] font-bold leading-snug text-slate-900 dark:text-white">
+                <h2 className="font-display text-[19px] font-bold leading-snug text-[#17243a] dark:text-white">
                   {eq.name}
                 </h2>
-                <div className="my-3 min-w-0 max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800/80 dark:bg-[#050811] px-3 py-2.5">
+                <div className="ml-plot my-3 min-w-0 max-w-full overflow-x-auto rounded-xl border px-3 py-2.5 dark:border-slate-800/80 dark:bg-[#050811]">
                   <MathFormula latex={eq.latex} displayMode />
                 </div>
-                <p className="text-base leading-relaxed text-slate-700 dark:text-slate-200">
-                  <span className="font-semibold text-cyan-700 dark:text-cyan-300">Meaning: </span>
+                <p className="text-base leading-relaxed text-[#243652] dark:text-slate-200">
+                  <span className="font-semibold text-[#066d78] dark:text-cyan-300">Meaning: </span>
                   <MathText text={eq.physicalInterpretation} />
                 </p>
-                <div className="mt-3 space-y-1.5 border-t border-slate-200 dark:border-slate-800/80 pt-3 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+                <div className="mt-3 space-y-1.5 border-t border-[#d8e1ed] dark:border-slate-800/80 pt-3 text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                   {eq.variables.map((v) => (
                     <div key={v.symbol} className="min-w-0 break-words">
-                      <MathFormula latex={v.symbol} className="font-semibold text-slate-900 dark:text-white" />:{' '}
+                      <MathFormula latex={v.symbol} className="font-semibold text-[#17243a] dark:text-white" />:{' '}
                       {v.meaning}
                       {v.unit ? ` (${v.unit})` : ''}
                     </div>
@@ -1613,37 +1613,37 @@ function MobileTopicWorkspace({
           </div>
 
           {displayedDerivations.length > 0 && (
-            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4">
+            <div className="ml-card min-w-0 rounded-2xl border p-4">
               <button
                 type="button"
                 onClick={() => setShowDerivations((v) => !v)}
                 aria-expanded={showDerivations}
                 className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
               >
-                <span className="font-display text-[17px] font-bold text-slate-900 dark:text-white">
+                <span className="font-display text-[17px] font-bold text-[#17243a] dark:text-white">
                   Step-by-Step Derivation ({displayedDerivations.length} steps)
                 </span>
                 {showDerivations ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+                  <ChevronUp className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
                 ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
                 )}
               </button>
 
               {showDerivations && (
-                <div className="mt-3 space-y-3 border-t border-slate-200 dark:border-slate-800 pt-3">
+                <div className="mt-3 space-y-3 border-t border-[#d8e1ed] dark:border-slate-800 pt-3">
                   {displayedDerivations.map((step) => (
                     <div
                       key={step.stepNumber}
-                      className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-3.5"
+                      className="ml-panel min-w-0 rounded-xl border p-3.5"
                     >
-                      <div className="font-mono text-sm font-semibold text-cyan-700 dark:text-cyan-400">
+                      <div className="font-mono text-sm font-semibold text-[#066d78] dark:text-cyan-400">
                         Step {step.stepNumber} · {step.title}
                       </div>
-                      <p className="mt-1.5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+                      <p className="mt-1.5 text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                         <MathText text={step.explanation} />
                       </p>
-                      <div className="mt-2.5 min-w-0 max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#050811] px-2.5 py-2">
+                      <div className="ml-card mt-2.5 min-w-0 max-w-full overflow-x-auto rounded-lg border px-2.5 py-2 dark:border-slate-800/80 dark:bg-[#050811]">
                         <MathFormula latex={step.latex} displayMode />
                       </div>
                     </div>
@@ -1654,43 +1654,43 @@ function MobileTopicWorkspace({
           )}
 
           {topic.workedExamples.length > 0 && (
-            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4">
+            <div className="ml-card min-w-0 rounded-2xl border p-4">
               <button
                 type="button"
                 onClick={() => setShowWorkedExamples((v) => !v)}
                 aria-expanded={showWorkedExamples}
                 className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
               >
-                <span className="font-display text-[17px] font-bold text-slate-900 dark:text-white">
+                <span className="font-display text-[17px] font-bold text-[#17243a] dark:text-white">
                   Worked Numerical Examples ({topic.workedExamples.length})
                 </span>
                 {showWorkedExamples ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+                  <ChevronUp className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
                 ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
                 )}
               </button>
 
               {showWorkedExamples && (
-                <div className="mt-3 space-y-3 border-t border-slate-200 dark:border-slate-800 pt-3">
+                <div className="mt-3 space-y-3 border-t border-[#d8e1ed] dark:border-slate-800 pt-3">
                   {topic.workedExamples.map((ex) => (
                     <div
                       key={ex.id}
-                      className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-3.5 space-y-2.5 text-[15px]"
+                      className="ml-panel min-w-0 rounded-xl border p-3.5 space-y-2.5 text-[15px]"
                     >
-                      <div className="text-[17px] font-semibold leading-snug text-cyan-700 dark:text-cyan-300">
+                      <div className="text-[17px] font-semibold leading-snug text-[#066d78] dark:text-cyan-300">
                         {ex.title}
                       </div>
-                      <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+                      <p className="text-[#243652] dark:text-slate-200 leading-relaxed">
                         <MathText text={ex.problemStatement} />
                       </p>
-                      <div className="text-sm text-slate-500 dark:text-slate-400">
+                      <div className="text-sm text-[#52647b] dark:text-slate-400">
                         Given: <MathText text={ex.given.join(' · ')} />
                       </div>
                       <div className="space-y-2.5">
                         {ex.steps.map((st, idx) => (
-                          <div key={idx} className="min-w-0 rounded-lg border border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#050811] p-3">
-                            <div className="font-semibold text-slate-900 dark:text-white">
+                          <div key={idx} className="ml-card min-w-0 rounded-lg border p-3 dark:border-slate-800/80 dark:bg-[#050811]">
+                            <div className="font-semibold text-[#17243a] dark:text-white">
                               <MathText text={st.label} />
                             </div>
                             {st.mathLatex && (
@@ -1698,7 +1698,7 @@ function MobileTopicWorkspace({
                                 <MathFormula latex={st.mathLatex} displayMode />
                               </div>
                             )}
-                            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                            <p className="text-[#344763] dark:text-slate-300 leading-relaxed">
                               <MathText text={st.explanation} />
                             </p>
                           </div>
@@ -1723,17 +1723,17 @@ function MobileTopicWorkspace({
           {topic.knowledgeCheck.length === 0 &&
             topic.exercises.length === 0 &&
             topic.misconceptions.length === 0 && (
-              <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-5 space-y-3">
-                <h2 className="font-display text-[19px] font-bold text-slate-900 dark:text-white">
+              <section className="ml-card rounded-2xl border p-5 space-y-3">
+                <h2 className="font-display text-[19px] font-bold text-[#17243a] dark:text-white">
                   Chapter {chapterNumber} Assessment Ready
                 </h2>
-                <p className="text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                   This topic is tested inside the Chapter {chapterNumber} quiz alongside its companion topics.
                 </p>
                 <button
                   type="button"
                   onClick={() => onNavigate('assessments')}
-                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-500 px-4 text-sm font-semibold dark:text-slate-950 cursor-pointer"
+                  className="ml-btn-primary flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold cursor-pointer"
                 >
                   <span>Take Chapter {chapterNumber} Quiz</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1748,25 +1748,25 @@ function MobileTopicWorkspace({
             return (
               <article
                 key={q.id}
-                className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-3"
+                className="ml-card min-w-0 rounded-2xl border p-4 space-y-3"
               >
-                <div className="flex items-center gap-2 text-sm font-mono text-cyan-700 dark:text-cyan-400">
+                <div className="flex items-center gap-2 text-sm font-mono text-[#066d78] dark:text-cyan-400">
                   <span>Question {idx + 1}</span>
-                  <span className="text-slate-400 dark:text-slate-500">·</span>
-                  <span className="capitalize text-slate-500 dark:text-slate-400">{q.difficulty}</span>
+                  <span className="text-[#52647b] dark:text-slate-500">·</span>
+                  <span className="capitalize text-[#52647b] dark:text-slate-400">{q.difficulty}</span>
                 </div>
-                <h2 className="text-[17px] font-semibold leading-relaxed text-slate-900 dark:text-white">
+                <h2 className="text-[17px] font-semibold leading-relaxed text-[#17243a] dark:text-white">
                   <MathText text={q.prompt} />
                 </h2>
                 {q.equationLatex && (
-                  <div className="min-w-0 max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800/80 dark:bg-[#050811] px-3 py-2">
+                  <div className="ml-plot min-w-0 max-w-full overflow-x-auto rounded-lg border px-3 py-2 dark:border-slate-800/80 dark:bg-[#050811]">
                     <MathFormula latex={q.equationLatex} displayMode />
                   </div>
                 )}
                 <div className="space-y-2">
                   {q.options.map((opt, optIdx) => {
                     let style =
-                      'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 dark:border-slate-800 dark:bg-[#070b16] dark:text-slate-200 dark:hover:bg-slate-800/70';
+                      'ml-panel text-[#17243a] hover:bg-[#e4edf8] dark:text-slate-200 dark:hover:bg-slate-800/70';
                     if (answered) {
                       if (optIdx === q.correctIndex) {
                         style =
@@ -1813,8 +1813,8 @@ function MobileTopicWorkspace({
           })}
 
           {topic.exercises.length > 0 && (
-            <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-3">
-              <h2 className="font-display text-[20px] font-bold leading-snug text-slate-900 dark:text-white">
+            <section className="ml-card rounded-2xl border p-4 space-y-3">
+              <h2 className="font-display text-[20px] font-bold leading-snug text-[#17243a] dark:text-white">
                 Practice Exercises ({topic.exercises.length})
               </h2>
               {topic.exercises.map((ex, i) => {
@@ -1822,12 +1822,12 @@ function MobileTopicWorkspace({
                 return (
                   <div
                     key={ex.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-3.5 space-y-2.5 text-[15px]"
+                    className="ml-panel rounded-xl border p-3.5 space-y-2.5 text-[15px]"
                   >
-                    <div className="font-mono text-sm font-semibold text-cyan-700 dark:text-cyan-400">
+                    <div className="font-mono text-sm font-semibold text-[#066d78] dark:text-cyan-400">
                       Exercise {i + 1} · {ex.difficulty}
                     </div>
-                    <p className="text-base text-slate-800 dark:text-slate-200 leading-relaxed">
+                    <p className="text-base text-[#17243a] dark:text-slate-200 leading-relaxed">
                       <MathText text={ex.prompt} />
                     </p>
                     <button
@@ -1838,14 +1838,14 @@ function MobileTopicWorkspace({
                           [ex.id]: !prev[ex.id],
                         }))
                       }
-                      className="min-h-[44px] rounded-lg border border-slate-300 bg-white text-cyan-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0b1120] px-3.5 py-2 text-sm font-semibold dark:text-cyan-300 dark:hover:bg-slate-800 cursor-pointer"
+                      className="ml-card min-h-[44px] rounded-lg border border-[#c2cfe0] px-3.5 py-2 text-sm font-semibold text-[#066d78] hover:bg-[#edf3fa] dark:border-slate-700 dark:text-cyan-300 dark:hover:bg-slate-800 cursor-pointer"
                     >
                       {shown ? 'Hide Hint & Solution' : 'Show Hint & Solution'}
                     </button>
                     {shown && (
-                      <div className="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-2.5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+                      <div className="space-y-2 border-t border-[#d8e1ed] dark:border-slate-800 pt-2.5 text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                         <div>
-                          <span className="font-semibold text-slate-900 dark:text-white">Hint: </span>
+                          <span className="font-semibold text-[#17243a] dark:text-white">Hint: </span>
                           <MathText text={ex.hint} />
                         </div>
                         <div>
@@ -1861,34 +1861,34 @@ function MobileTopicWorkspace({
           )}
 
           {topic.misconceptions.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4">
+            <div className="ml-card rounded-2xl border p-4">
               <button
                 type="button"
                 onClick={() => setShowMisconceptions((v) => !v)}
                 aria-expanded={showMisconceptions}
                 className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
               >
-                <span className="font-display text-[17px] font-bold text-slate-900 dark:text-white">
+                <span className="font-display text-[17px] font-bold text-[#17243a] dark:text-white">
                   Common Misconceptions ({topic.misconceptions.length})
                 </span>
                 {showMisconceptions ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+                  <ChevronUp className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
                 ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
                 )}
               </button>
 
               {showMisconceptions && (
-                <div className="mt-3 space-y-2.5 border-t border-slate-200 dark:border-slate-800 pt-3 text-[15px] leading-relaxed">
+                <div className="mt-3 space-y-2.5 border-t border-[#d8e1ed] dark:border-slate-800 pt-3 text-[15px] leading-relaxed">
                   {topic.misconceptions.map((m) => (
                     <div
                       key={m.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-3.5 space-y-1.5"
+                      className="ml-panel rounded-xl border p-3.5 space-y-1.5"
                     >
                       <div className="font-semibold text-amber-800 dark:text-amber-300">
                         Myth: <MathText text={m.myth} />
                       </div>
-                      <div className="text-slate-700 dark:text-slate-200">
+                      <div className="text-[#243652] dark:text-slate-200">
                         <span className="font-semibold text-emerald-700 dark:text-emerald-400">Reality: </span>
                         <MathText text={m.reality} />
                       </div>

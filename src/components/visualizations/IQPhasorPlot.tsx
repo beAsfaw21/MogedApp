@@ -31,7 +31,7 @@ export function IQPhasorPlot({ trajectory, heightClass = 'h-72 sm:h-80' }: IQPha
     .join(' ');
 
   return (
-    <div className={`relative flex items-center justify-center rounded-xl border border-slate-200 bg-[#f8fafd] p-3 dark:border-slate-800 dark:bg-[#060913] ${heightClass}`}>
+    <div className={`relative flex items-center justify-center rounded-xl border ml-plot p-3 ${heightClass}`}>
       <svg viewBox={`0 0 ${size} ${size}`} className="h-full max-h-full w-auto" role="img" aria-label="I/Q Complex Envelope Phasor Diagram">
         {/* Reference Circles */}
         <circle cx={cx} cy={cy} r={scale * 0.5} fill="none" stroke={palette.grid} strokeDasharray="3 3" />

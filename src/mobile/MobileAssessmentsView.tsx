@@ -92,28 +92,28 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
         <button
           type="button"
           onClick={() => onNavigate('chapters')}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none px-3.5 text-sm font-semibold text-cyan-700 dark:text-cyan-300 cursor-pointer"
+          className="ml-card inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold text-[#066d78] hover:border-[#087f8c]/50 dark:text-cyan-300 cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Chapters</span>
         </button>
 
-        <h1 className="font-display text-[25px] font-bold leading-[1.18] tracking-tight text-slate-900 dark:text-white">
+        <h1 className="font-display text-[25px] font-bold leading-[1.18] tracking-tight text-[#17243a] dark:text-white">
           Chapter Quizzes
         </h1>
       </div>
 
-      <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4">
+      <div className="ml-card flex items-center justify-between gap-2 rounded-2xl border p-4">
         <div className="font-mono text-sm">
-          <span className="text-slate-500 dark:text-slate-400">Score: </span>
-          <span className="font-bold text-cyan-700 dark:text-cyan-300 tabular-nums">
+          <span className="text-[#52647b] dark:text-slate-400">Score: </span>
+          <span className="font-bold text-[#066d78] dark:text-cyan-300 tabular-nums">
             {correctCount}/{questions.length}
           </span>
         </div>
         <button
           type="button"
           onClick={() => setAnswers({})}
-          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#070b16] px-3.5 text-sm font-semibold dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          className="ml-panel inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#c2cfe0] px-3.5 text-sm font-semibold text-[#243652] hover:bg-[#e4edf8] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           <span>Reset</span>
@@ -126,8 +126,8 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
           onClick={() => setChapterFilter('all')}
           className={`min-h-[42px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
             chapterFilter === 'all'
-              ? 'border-cyan-700 bg-cyan-700 text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
-              : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#0b1120] dark:text-slate-300'
+              ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
+              : 'ml-card text-[#243652] dark:text-slate-300'
           }`}
         >
           All Chapters
@@ -139,8 +139,8 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
             onClick={() => setChapterFilter(ch.id)}
             className={`min-h-[42px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               chapterFilter === ch.id
-                ? 'border-cyan-700 bg-cyan-700 text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
-                : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#0b1120] dark:text-slate-300'
+                ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
+                : 'ml-card text-[#243652] dark:text-slate-300'
             }`}
           >
             Ch {ch.number}
@@ -157,25 +157,25 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
           return (
             <article
               key={q.id}
-              className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none p-4 space-y-3"
+              className="ml-card min-w-0 rounded-2xl border p-4 space-y-3"
             >
-              <div className="flex items-center gap-2 text-sm font-mono text-cyan-700 dark:text-cyan-400">
+              <div className="flex items-center gap-2 text-sm font-mono text-[#066d78] dark:text-cyan-400">
                 <span>Q{idx + 1}</span>
-                <span className="text-slate-400 dark:text-slate-500">·</span>
-                <span className="capitalize text-slate-500 dark:text-slate-400">{q.difficulty}</span>
+                <span className="text-[#52647b] dark:text-slate-500">·</span>
+                <span className="capitalize text-[#52647b] dark:text-slate-400">{q.difficulty}</span>
               </div>
-              <h2 className="text-[17px] font-semibold leading-relaxed text-slate-900 dark:text-white">
+              <h2 className="text-[17px] font-semibold leading-relaxed text-[#17243a] dark:text-white">
                 <MathText text={q.prompt} />
               </h2>
               {q.equationLatex && (
-                <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800/80 dark:bg-[#050811] px-3 py-2">
+                <div className="ml-plot min-w-0 rounded-lg border px-3 py-2 dark:border-slate-800/80 dark:bg-[#050811]">
                   <MathFormula latex={q.equationLatex} displayMode />
                 </div>
               )}
               <div className="space-y-2">
                 {q.options.map((opt, optIdx) => {
                   let style =
-                    'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 dark:border-slate-800 dark:bg-[#070b16] dark:text-slate-200 dark:hover:bg-slate-800/70';
+                    'ml-panel text-[#17243a] hover:bg-[#e4edf8] dark:text-slate-200 dark:hover:bg-slate-800/70';
                   if (answered) {
                     if (optIdx === q.correctIndex) {
                       style =
