@@ -451,7 +451,7 @@ export function MediaLabView({
   return (
     <main className="moged-container py-5 sm:py-10 lg:py-12 space-y-5 sm:space-y-8">
       {/* Header */}
-      <header className="ml-card rounded-2xl border p-4 sm:p-8 lg:p-10">
+      <header className="ml-feature-band rounded-2xl border p-4 sm:p-8 lg:p-10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-cyan-400">

@@ -132,7 +132,7 @@ export function FourierSeriesLabPanel({
                   id="fs-waveform-select"
                   value={waveform}
                   onChange={(e) => setWaveform(e.target.value as WaveformType)}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
                 >
                   <option value="square" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Square Wave (sharp edges)</option>
                   <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave (smoother slopes)</option>
@@ -234,7 +234,7 @@ export function FourierSeriesLabPanel({
               id="fs-waveform-select"
               value={waveform}
               onChange={(e) => setWaveform(e.target.value as WaveformType)}
-              className="mt-2 min-h-[42px] w-full rounded-md border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+              className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
             >
               <option value="square" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Square Wave (Odd Harmonics · 1/n)</option>
               <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave (Odd Harmonics · 1/n²)</option>

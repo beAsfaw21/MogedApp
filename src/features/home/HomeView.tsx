@@ -190,7 +190,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
   return (
     <div>
       {/* 1. Hero Section */}
-      <section className="relative overflow-hidden border-b border-[var(--ml-border)] bg-[radial-gradient(ellipse_at_top_left,_rgba(8,127,140,0.09),_transparent_54%),radial-gradient(ellipse_at_bottom_right,_rgba(85,86,184,0.08),_transparent_52%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(6,182,212,0.14),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(59,130,246,0.10),_transparent_50%)] py-6 sm:py-12 xl:py-16">
+      <section className="relative overflow-hidden border-b border-[var(--ml-border)] ml-desktop-grid-bg bg-[radial-gradient(ellipse_at_top_left,_rgba(8,127,140,0.08),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(85,86,184,0.07),_transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(6,182,212,0.14),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(59,130,246,0.10),_transparent_50%)] py-8 sm:py-12 xl:py-16">
         <div className="moged-container">
           <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Brand Identity & Action Column */}
@@ -223,7 +223,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('chapter-detail', { chapterId: 'dc-ch1' })}
-                  className="inline-flex min-h-[46px] sm:min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg ml-btn-primary px-6 py-2.5 sm:py-3 text-[15px] sm:text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-cyan-300 cursor-pointer"
+                  className="inline-flex min-h-[46px] sm:min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg ml-btn-primary px-6 py-2.5 sm:py-3 text-[15px] sm:text-base font-semibold shadow-sm dark:shadow-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-cyan-300 cursor-pointer"
                 >
                   <span>Start Learning</span>
                   <ArrowRight className="h-4.5 w-4.5" aria-hidden="true" />
@@ -318,7 +318,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               return (
                 <article
                   key={preview.route}
-                  className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-auto md:max-w-none flex-col justify-between rounded-2xl border ml-card p-4.5 sm:p-6 transition-colors hover:border-[var(--ml-border-strong)]"
+                  className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-auto md:max-w-none flex-col justify-between rounded-2xl border ml-card p-4.5 sm:p-6 transition-[border-color,transform,box-shadow] duration-200 hover:border-[#087f8c]/55 md:hover:-translate-y-0.5 dark:hover:translate-y-0 dark:hover:border-[var(--ml-border-strong)]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 sm:gap-4">
@@ -411,7 +411,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               return (
                 <article
                   key={chapter.id}
-                  className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-auto md:max-w-none flex-col justify-between rounded-2xl border ml-card p-4.5 sm:p-6 transition-colors hover:border-[var(--ml-border-strong)]"
+                  className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-auto md:max-w-none flex-col justify-between rounded-2xl border ml-card p-4.5 sm:p-6 transition-[border-color,transform] duration-200 hover:border-[#087f8c]/55 md:hover:-translate-y-0.5 dark:hover:translate-y-0 dark:hover:border-[var(--ml-border-strong)]"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">

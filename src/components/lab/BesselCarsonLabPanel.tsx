@@ -511,7 +511,7 @@ export function BesselCarsonLabPanel({
                         pmDeltaPhiRad: mode === 'synchronized' ? prev.beta : prev.pmDeltaPhiRad,
                       }));
                     }}
-                    className="mt-2 min-h-[44px] w-full rounded-md border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                    className="mt-2 min-h-[44px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
                   >
                     <option value="synchronized" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Synchronized (β_FM = β_PM = Δφ)</option>
                     <option value="fixed-sensitivity" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Fixed kf, kp (observe fm scaling)</option>
@@ -637,7 +637,7 @@ export function BesselCarsonLabPanel({
                         pmDeltaPhiRad: mode === 'synchronized' ? prev.beta : prev.pmDeltaPhiRad,
                       }));
                     }}
-                    className="mt-2 min-h-[42px] w-full rounded-md border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                    className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
                   >
                     <option value="synchronized" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Synchronized (β_FM = β_PM = Δφ)</option>
                     <option value="fixed-sensitivity" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Fixed kf, kp (observe fm scaling)</option>
@@ -945,7 +945,7 @@ export function BesselCarsonLabPanel({
                       className={`inline-block rounded px-2 py-0.5 text-xs ${
                         row.insideSelectedBw
                           ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                          : 'bg-[#edf3fa] text-[#52647b] dark:bg-slate-800 dark:text-slate-400'
+                          : 'bg-[var(--ml-bg-subtle)] text-[#52647b] dark:bg-slate-800 dark:text-slate-400'
                       }`}
                     >
                       {row.insideSelectedBw ? 'Inside' : 'Clipped'}

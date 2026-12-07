@@ -90,7 +90,7 @@ export function TradeoffLabView({
   return (
     <main className="moged-container py-5 sm:py-8 lg:py-10 space-y-5 sm:space-y-10">
       {/* Top Hero / Philosophy Header */}
-      <header className="rounded-xl border ml-card p-4 sm:p-8">
+      <header className="rounded-2xl border ml-feature-band p-4 sm:p-8">
         <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-4xl min-w-0">
             <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#066d78] dark:text-cyan-400">

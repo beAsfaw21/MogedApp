@@ -12,7 +12,7 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
     <div
       role="group"
       aria-label="Theme selection"
-      className={`inline-flex items-center rounded-xl border border-[#c2cfe0] bg-[#dbe6f7] p-0.5 dark:border-slate-800 dark:bg-[#0b1120] shrink-0 ${
+      className={`inline-flex items-center rounded-xl border border-[#c2cfe0] bg-[#dbe6f7] md:border-[#dce1e6] md:bg-[#f3f2ee] p-0.5 dark:border-slate-800 dark:bg-[#0b1120] shrink-0 ${
         compact ? 'min-h-[40px]' : 'min-h-[40px] sm:min-h-[42px]'
       }`}
     >
@@ -28,7 +28,7 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
         } ${
           theme === 'dark'
             ? 'bg-cyan-500 text-slate-950 shadow-xs'
-            : 'text-[#344763] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
+            : 'text-[#344763] hover:text-[#17243a] md:text-[#586779] md:hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
         }`}
       >
         <Moon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -46,8 +46,8 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
             : 'min-h-[36px] px-2.5 text-xs sm:text-[13px]'
         } ${
           theme === 'light'
-            ? 'bg-white text-[#066974] shadow-xs ring-1 ring-[#c2cfe0]'
-            : 'text-[#344763] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
+            ? 'bg-white text-[#087f8c] shadow-xs ring-1 ring-[#c2cfe0] md:ring-[#dce1e6]'
+            : 'text-[#344763] hover:text-[#17243a] md:text-[#586779] md:hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
         }`}
       >
         <Sun className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

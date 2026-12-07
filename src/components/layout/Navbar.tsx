@@ -91,7 +91,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
 
   return (
     <header className="relative lg:sticky lg:top-0 z-40 border-b ml-header backdrop-blur-md">
-      <div className="moged-container flex h-13 sm:h-14 lg:h-[4.5rem] items-center justify-between gap-4 lg:gap-6">
+      <div className="moged-container flex h-14 lg:h-[4.5rem] items-center justify-between gap-4 lg:gap-8">
         {/* Zone 1: Official MogedLab Logo + Wordmark */}
         <button
           type="button"
@@ -105,7 +105,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
         </button>
 
         {/* Zone 2: Clean single-line text nav links (Desktop lg+) */}
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-6" aria-label="Primary navigation">
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-7" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => {
             const active = isNavActive(item.route);
             return (
@@ -116,8 +116,8 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
                 aria-current={active ? 'page' : undefined}
                 className={`relative py-1.5 text-sm xl:text-[15px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#087f8c] dark:focus-visible:outline-cyan-500 ${
                   active
-                    ? 'font-semibold text-[#066974] dark:text-cyan-300'
-                    : 'font-medium text-[#243652] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
+                    ? 'font-semibold text-[#087f8c] dark:text-cyan-300'
+                    : 'font-medium text-[#586779] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -133,22 +133,22 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
         </nav>
 
         {/* Zone 3: Theme Switcher + 1 primary action */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-3 sm:gap-3.5 shrink-0">
           <ThemeSwitcher />
           <button
             type="button"
             onClick={() => onNavigate('chapter-detail', { chapterId: 'dc-ch1' })}
-            className="inline-flex min-h-[40px] sm:min-h-[44px] items-center justify-center rounded-lg ml-btn-primary px-3.5 sm:px-4.5 py-1.5 sm:py-2.5 text-sm sm:text-[15px] font-semibold shadow-xs dark:shadow-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-cyan-500 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex min-h-[40px] sm:min-h-[42px] items-center justify-center rounded-lg ml-btn-primary px-4 sm:px-5 py-2 text-sm sm:text-[15px] font-semibold shadow-xs dark:shadow-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-cyan-500 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Start Learning
           </button>
         </div>
       </div>
 
-      {/* Subtle accent hairline matching mobile identity */}
+      {/* Dark mode accent hairline (desktop Light Mode uses clean #dce1e6 border) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#087f8c]/45 to-transparent dark:via-cyan-400/45"
+        className="pointer-events-none hidden dark:block absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-400/45 to-transparent"
       />
     </header>
   );

@@ -134,7 +134,7 @@ export function HilbertTransformLabPanel({
                   id="hilbert-waveform-select"
                   value={waveform}
                   onChange={(e) => setWaveform(e.target.value as HilbertWaveformChoice)}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
                 >
                   <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Cosine Wave (shifts 90° to Sine)</option>
                   <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave</option>
@@ -232,7 +232,7 @@ export function HilbertTransformLabPanel({
               id="hilbert-waveform-select"
               value={waveform}
               onChange={(e) => setWaveform(e.target.value as HilbertWaveformChoice)}
-              className="mt-2 min-h-[42px] w-full rounded-md border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+              className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
             >
               <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">1. Sinusoidal cos(2πf₀t)</option>
               <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">2. Triangle Wave (Periodic)</option>

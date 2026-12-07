@@ -73,7 +73,7 @@ export function AssessmentsView() {
 
   return (
     <div className="moged-container py-5 sm:py-10">
-      <div className="flex flex-col gap-4 sm:gap-5 border-b border-[#d8e1ed] dark:border-slate-800 pb-4 sm:pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="ml-feature-band rounded-2xl border p-5 sm:p-6 lg:p-8 flex flex-col gap-4 sm:gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-3xl min-w-0">
           <h1 className="font-display text-[24px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-[#17243a] dark:text-white">
             Chapter Assessments
@@ -97,7 +97,7 @@ export function AssessmentsView() {
           <button
             type="button"
             onClick={() => setAnswers({})}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border ml-card border-[#c2cfe0] px-4 py-2 text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] px-4 py-2 text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 cursor-pointer whitespace-nowrap shrink-0"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>

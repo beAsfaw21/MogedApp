@@ -774,7 +774,7 @@ export function InteractiveLabView({
         </div>
 
         {/* Active Experiment Guide + Live Math Card */}
-        <div className="ml-card mt-3.5 sm:mt-5 rounded-xl border p-3.5 sm:p-5">
+        <div className="ml-feature-band mt-3.5 sm:mt-5 rounded-xl border p-3.5 sm:p-5">
           <button
             type="button"
             onClick={() => setMobileGuideOpen((v) => !v)}
@@ -806,13 +806,13 @@ export function InteractiveLabView({
                   </span>
                 )}
               </div>
-              <p className="lg:mt-2 text-sm sm:text-[15px] leading-relaxed text-[#52647b] dark:text-slate-300">
+              <p className="lg:mt-2 text-sm sm:text-[15px] leading-relaxed text-[#2c3e55] dark:text-slate-300">
                 {guide.description}
               </p>
             </div>
 
-            <div className="ml-panel min-w-0 rounded-lg border px-3.5 sm:px-4 py-2.5 sm:py-3 lg:col-span-5">
-              <div className="text-xs sm:text-[13px] font-medium text-[#52647b] dark:text-slate-400">
+            <div className="ml-card dark:bg-[#070b16] min-w-0 rounded-lg border px-3.5 sm:px-4 py-2.5 sm:py-3 lg:col-span-5">
+              <div className="text-xs sm:text-[13px] font-medium text-[#586779] dark:text-slate-400">
                 Active Model · {activeFormula.label}
               </div>
               <div className="mt-1.5 overflow-x-auto text-sm sm:text-base text-[#066974] dark:text-cyan-200">

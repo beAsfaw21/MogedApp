@@ -41,7 +41,7 @@ export function ChaptersDirectory({
       {subjects.map((subj) => (
         <div
           key={subj.id}
-          className="rounded-2xl border ml-card p-4 sm:p-8 lg:p-10"
+          className="rounded-2xl border ml-feature-band p-4 sm:p-8 lg:p-10"
         >
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#344763] dark:text-slate-300">
             <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-400">{subj.code}</span>

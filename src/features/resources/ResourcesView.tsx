@@ -105,7 +105,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
   return (
     <div className="moged-container py-5 sm:py-10 lg:py-12">
       {/* Header + Unified Search */}
-      <header className="border-b border-[#d8e1ed] dark:border-slate-800 pb-5 sm:pb-8">
+      <header className="ml-feature-band rounded-2xl border p-4 sm:p-8">
         <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl min-w-0">
             <h1 className="font-display text-[24px] sm:text-[38px] lg:text-[42px] leading-tight font-bold tracking-tight text-[#17243a] dark:text-white">
@@ -223,7 +223,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                 id="formula-chapter-filter"
                 value={formulaChapter}
                 onChange={(e) => setFormulaChapter(e.target.value)}
-                className="min-h-[44px] w-full sm:w-auto rounded-xl border border-[#c2cfe0] bg-[#edf3fa] px-4 py-2.5 text-sm sm:text-[15px] font-medium text-[#17243a] focus:border-[#087f8c] dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-200 dark:focus:border-cyan-500 focus:outline-none cursor-pointer"
+                className="min-h-[44px] w-full sm:w-auto rounded-xl border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-4 py-2.5 text-sm sm:text-[15px] font-medium text-[#17243a] focus:border-[#087f8c] dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-200 dark:focus:border-cyan-500 focus:outline-none cursor-pointer"
               >
                 {CHAPTER_FILTERS.map((ch) => (
                   <option key={ch.id} value={ch.id} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">

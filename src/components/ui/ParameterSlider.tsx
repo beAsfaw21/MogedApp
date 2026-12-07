@@ -63,7 +63,7 @@ export function ParameterSlider({
                 step={step}
                 value={value}
                 onChange={(e) => handleNumericChange(e.target.value)}
-                className="w-22 rounded-md border border-[#c2cfe0] bg-[#edf3fa] px-2.5 py-1 text-right font-mono text-[15px] text-[#066d78] tabular-nums focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#070b16] dark:text-cyan-300 dark:focus:border-cyan-500"
+                className="w-22 rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-2.5 py-1 text-right font-mono text-[15px] text-[#066d78] tabular-nums focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#070b16] dark:text-cyan-300 dark:focus:border-cyan-500"
               />
               {unit && <span className="font-mono text-sm text-[#52647b] dark:text-slate-400">{unit}</span>}
             </div>

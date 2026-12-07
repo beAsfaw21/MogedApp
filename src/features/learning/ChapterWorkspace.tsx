@@ -360,7 +360,7 @@ function PublishedChapterBody({
                       className={`flex w-full min-h-[44px] items-start gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${
                         selected
                           ? 'bg-[#e3f4f6] text-[#066974] dark:bg-cyan-500/15 dark:text-cyan-300'
-                          : 'text-[#243652] hover:bg-[#edf3fa] hover:text-[#17243a] dark:text-slate-200 dark:hover:bg-slate-800/60 dark:hover:text-white'
+                          : 'text-[#243652] hover:bg-[var(--ml-bg-subtle)] hover:text-[#17243a] dark:text-slate-200 dark:hover:bg-slate-800/60 dark:hover:text-white'
                       }`}
                     >
                       <span className="font-mono text-[#52647b] dark:text-slate-400">{idx + 1}.</span>
@@ -780,7 +780,7 @@ function TopicRenderer({
       {/* 1. Introduction & Metadata */}
       <section
         id="section-overview"
-        className={`ml-card min-w-0 rounded-2xl border p-4 sm:p-8 transition-all duration-500 ${getHighlightClass('section-overview')}`}
+        className={`ml-feature-band min-w-0 rounded-2xl border p-4 sm:p-8 transition-all duration-500 ${getHighlightClass('section-overview')}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-slate-300">
@@ -1139,7 +1139,7 @@ function TopicRenderer({
                       id="topic-ssb-select"
                       value={schemeOverride === 'ssb-lsb' ? 'ssb-lsb' : 'ssb-usb'}
                       onChange={(e) => setSchemeOverride(e.target.value as 'ssb-usb' | 'ssb-lsb')}
-                      className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[#edf3fa] text-[#17243a] dark:border-slate-700 dark:bg-[#0b1120] px-3 py-2 text-xs dark:text-slate-100"
+                      className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#17243a] dark:border-slate-700 dark:bg-[#0b1120] px-3 py-2 text-xs dark:text-slate-100"
                     >
                       <option value="ssb-usb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Upper Sideband (fc + fm)</option>
                       <option value="ssb-lsb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Lower Sideband (fc − fm)</option>
@@ -1185,7 +1185,7 @@ function TopicRenderer({
                             e.target.value as 'am' | 'dsb-sc' | 'ssb-usb' | 'vsb' | 'fm' | 'pm'
                           )
                         }
-                        className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[#edf3fa] text-[#17243a] dark:border-slate-700 dark:bg-[#0b1120] px-2.5 py-2 text-xs dark:text-slate-100"
+                        className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#17243a] dark:border-slate-700 dark:bg-[#0b1120] px-2.5 py-2 text-xs dark:text-slate-100"
                       >
                         <option value="am" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Conventional AM</option>
                         <option value="dsb-sc" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">DSB-SC</option>
@@ -1279,7 +1279,7 @@ function TopicRenderer({
                               setCarrierFreqHz(Math.min(2400, Math.max(200, v)));
                             }
                           }}
-                          className="w-16 rounded border border-[#c2cfe0] bg-[#edf3fa] text-[#066d78] dark:border-slate-700 dark:bg-[#0b1120] px-1.5 py-0.5 text-right font-mono text-xs dark:text-cyan-300 tabular-nums"
+                          className="w-16 rounded border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#066d78] dark:border-slate-700 dark:bg-[#0b1120] px-1.5 py-0.5 text-right font-mono text-xs dark:text-cyan-300 tabular-nums"
                         />
                         <span className="font-mono text-[11px] text-[#52647b] dark:text-slate-400">Hz</span>
                       </div>

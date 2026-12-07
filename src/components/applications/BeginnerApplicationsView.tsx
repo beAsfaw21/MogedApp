@@ -349,7 +349,7 @@ export function BeginnerApplicationsView({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#d8e1ed] bg-[#edf3fa] px-6 py-4 dark:border-slate-800/80 dark:bg-[#070b16]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-6 py-4 dark:border-slate-800/80 dark:bg-[#070b16]">
                 <button
                   type="button"
                   onClick={() => handleSelectApplication(app.id, { scrollDesktopGrid: true })}
@@ -679,7 +679,7 @@ export function BeginnerApplicationsView({
 
         {/* 4. Recommended Beginner Method (Spotlight Always Visible; Deep Breakdown Expandable on Mobile) */}
         <div className="mt-5 border-t border-[#d8e1ed] dark:border-slate-800/80 pt-5 md:mt-12 md:pt-10 space-y-4 md:space-y-6">
-          <div className="rounded-2xl border border-[#087f8c]/35 bg-gradient-to-br from-[#e3f4f6] via-[#edf3fa] to-white p-4 sm:p-6 lg:p-7 dark:border-cyan-500/40 dark:from-cyan-950/35 dark:via-[#070b16] dark:to-[#070b16]">
+          <div className="rounded-2xl border border-[#087f8c]/35 bg-gradient-to-br from-[#e3f4f6] via-[var(--ml-bg-feature-band)] to-white p-4 sm:p-6 lg:p-7 dark:border-cyan-500/40 dark:from-cyan-950/35 dark:via-[#070b16] dark:to-[#070b16]">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
                 <div className="inline-flex items-center gap-2 font-mono text-[11px] sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-cyan-400">

@@ -125,7 +125,7 @@ export function FormulaExplorerSection({
             id="explorer-formula-select"
             value={formula.id}
             onChange={(e) => onSelectFormula(e.target.value)}
-            className="w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 text-sm text-[#17243a] focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-100 dark:focus:border-cyan-500 lg:w-80 cursor-pointer"
+            className="w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-100 dark:focus:border-cyan-500 lg:w-80 cursor-pointer"
           >
             {formulaReferenceItems.map((item) => (
               <option key={item.id} value={item.id} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">

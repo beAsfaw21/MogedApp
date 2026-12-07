@@ -19,6 +19,7 @@
     --ml-bg-subtle: #edf3fa;
     --ml-bg-inset: #e4edf8;
     --ml-bg-plot: #f9fbfe;
+    --ml-bg-feature-band: #edf3fa;
 
     --ml-text-primary: #17243a;
     --ml-text-secondary: #243652;
@@ -70,6 +71,7 @@
     --ml-bg-subtle: #070b16;
     --ml-bg-inset: #050811;
     --ml-bg-plot: #060913;
+    --ml-bg-feature-band: #0b1120;
 
     --ml-text-primary: #f8fafc;
     --ml-text-secondary: #e2e8f0;
@@ -106,6 +108,41 @@
     --ml-scrollbar-thumb: rgba(34, 211, 238, 0.35);
 
     color-scheme: dark;
+  }
+
+  /* Desktop Light Mode Only (>= 768px) — Warm Ivory, Crisp White, Pale Blue Feature Bands, Deep Navy Footer */
+  @media (min-width: 768px) {
+    :root:not(.dark) {
+      --ml-bg-canvas: #f3f2ee;
+      --ml-bg-section-alt: #e7eff8;
+      --ml-bg-header-start: rgba(255, 255, 255, 0.96);
+      --ml-bg-header: rgba(255, 255, 255, 0.94);
+      --ml-bg-header-end: rgba(255, 255, 255, 0.92);
+      --ml-bg-footer: #17243a;
+      --ml-bg-nav-mobile: rgba(255, 255, 255, 0.96);
+      --ml-bg-surface: #ffffff;
+      --ml-bg-subtle: #eaedeb;
+      --ml-bg-inset: #e2e6e4;
+      --ml-bg-plot: #fafbfd;
+      --ml-bg-feature-band: #e7eff8;
+
+      --ml-text-primary: #17243a;
+      --ml-text-secondary: #1e304a;
+      --ml-text-body: #2c3e55;
+      --ml-text-muted: #586779;
+
+      --ml-border: #dce1e6;
+      --ml-border-strong: #c5cdd6;
+      --ml-border-subtle: #e6eaee;
+      --ml-border-header: #dce1e6;
+      --ml-border-footer: #253652;
+
+      --ml-shadow-header: 0 1px 12px rgba(23, 36, 58, 0.05);
+      --ml-shadow-card: 0 1px 2px rgba(23, 36, 58, 0.04), 0 10px 26px -18px rgba(23, 36, 58, 0.14);
+      --ml-shadow-mobile-nav: 0 -4px 16px rgba(23, 36, 58, 0.06);
+
+      --ml-slider-track: #d4dbe2;
+    }
   }
 
   html {
@@ -190,6 +227,23 @@
   .ml-plot {
     background-color: var(--ml-bg-plot);
     border-color: var(--ml-border);
+  }
+
+  .ml-feature-band {
+    background-color: var(--ml-bg-feature-band);
+    border-color: var(--ml-border);
+    box-shadow: var(--ml-shadow-card);
+  }
+
+  .ml-desktop-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(23, 36, 58, 0.038) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23, 36, 58, 0.038) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .dark .ml-desktop-grid-bg {
+    background-image: none;
   }
 
   .ml-btn-primary {

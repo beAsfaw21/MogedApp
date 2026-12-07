@@ -259,7 +259,7 @@ export function TradeoffComparisonModule({
         <div className="mt-5 overflow-x-auto rounded-lg border border-[var(--ml-border)]">
           <table className="w-full min-w-[780px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[var(--ml-border)] bg-[#edf3fa] text-[var(--ml-text-secondary)] dark:bg-[#070b16] dark:text-slate-300">
+              <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)] dark:bg-[#070b16] dark:text-slate-300">
                 <th className="px-3.5 py-3.5 font-semibold">Parameter</th>
                 <th className="px-3.5 py-3.5 font-semibold text-[var(--ml-text-muted)]">Unit / Basis</th>
                 {comparison.methods.map((m) => (
@@ -876,7 +876,7 @@ export function TradeoffComparisonModule({
             <div className="overflow-x-auto rounded-lg border border-[var(--ml-border)]">
               <table className="w-full min-w-[820px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--ml-border)] bg-[#edf3fa] text-[var(--ml-text-secondary)] dark:bg-[#070b16] dark:text-slate-300 whitespace-nowrap">
+                  <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)] dark:bg-[#070b16] dark:text-slate-300 whitespace-nowrap">
                     <th className="px-4 py-3.5 font-semibold">Method</th>
                     <th className="px-4 py-3.5 font-semibold">Theoretical BW</th>
                     <th className="px-4 py-3.5 font-semibold">Simulated BW</th>
@@ -979,7 +979,7 @@ export function TradeoffComparisonModule({
                           </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2.5">
-                          <div className="h-2.5 overflow-hidden rounded bg-[#dce6f4] dark:bg-slate-900" title={`Bandwidth: ${bw.toFixed(0)} Hz`}>
+                          <div className="h-2.5 overflow-hidden rounded bg-[var(--ml-bg-inset)] dark:bg-slate-900" title={`Bandwidth: ${bw.toFixed(0)} Hz`}>
                             <div
                               className="h-full rounded transition-all"
                               style={{
@@ -989,7 +989,7 @@ export function TradeoffComparisonModule({
                               }}
                             />
                           </div>
-                          <div className="h-2.5 overflow-hidden rounded bg-[#dce6f4] dark:bg-slate-900" title={`SINAD: ${sinad.toFixed(1)} dB`}>
+                          <div className="h-2.5 overflow-hidden rounded bg-[var(--ml-bg-inset)] dark:bg-slate-900" title={`SINAD: ${sinad.toFixed(1)} dB`}>
                             <div
                               className="h-full rounded bg-emerald-600 dark:bg-emerald-400 transition-all"
                               style={{ width: `${sinadPct}%` }}

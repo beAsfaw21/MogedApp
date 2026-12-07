@@ -181,7 +181,7 @@ export function AngleModulationPanel({
                   id="angle-waveform-select"
                   value={cfg.waveform}
                   onChange={(e) => setCfg((prev) => ({ ...prev, waveform: e.target.value as WaveformType }))}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
                 >
                   <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Sinusoidal Tone</option>
                   <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave</option>
@@ -318,7 +318,7 @@ export function AngleModulationPanel({
                 id="angle-waveform-select"
                 value={cfg.waveform}
                 onChange={(e) => setCfg((prev) => ({ ...prev, waveform: e.target.value as WaveformType }))}
-                className="mt-2.5 w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                className="mt-2.5 w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
               >
                 <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Sinusoidal Tone</option>
                 <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave</option>
