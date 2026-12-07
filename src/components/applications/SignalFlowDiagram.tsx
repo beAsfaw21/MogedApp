@@ -14,10 +14,10 @@ export function SignalFlowDiagram({ nodes, systemTitle }: SignalFlowDiagramProps
       aria-label={`Signal flow diagram for ${systemTitle}`}
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+        <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
           Signal Journey Diagram
         </span>
-        <span className="text-sm text-[#52647b] dark:text-slate-300">
+        <span className="text-sm text-[#52647b] dark:text-[#b5bfcc]">
           Follow left to right from source to destination
         </span>
       </div>
@@ -27,19 +27,19 @@ export function SignalFlowDiagram({ nodes, systemTitle }: SignalFlowDiagramProps
         {nodes.map((node, index) => (
           <div key={node.id} className="flex flex-1 items-center gap-2 min-w-0">
             <div className="ml-card flex h-full w-full flex-col justify-between rounded-xl border px-3.5 py-3.5">
-              <div className="font-mono text-xs font-semibold text-[#066d78] dark:text-cyan-400">
+              <div className="font-mono text-xs font-semibold text-[#066d78] dark:text-[#47d3d5]">
                 Step {index + 1}
               </div>
-              <div className="mt-1.5 text-[15px] font-semibold text-[#17243a] dark:text-white leading-snug">
+              <div className="mt-1.5 text-[15px] font-semibold text-[#17243a] dark:text-[#f1f4f8] leading-snug">
                 {node.label}
               </div>
-              <div className="mt-1 text-sm text-[#52647b] dark:text-slate-300 leading-snug">
+              <div className="mt-1 text-sm text-[#52647b] dark:text-[#b5bfcc] leading-snug">
                 {node.sublabel}
               </div>
             </div>
             {index < nodes.length - 1 && (
               <ArrowRight
-                className="h-4.5 w-4.5 shrink-0 text-[#087f8c] dark:text-cyan-400"
+                className="h-4.5 w-4.5 shrink-0 text-[#087f8c] dark:text-[#47d3d5]"
                 aria-hidden="true"
               />
             )}
@@ -53,15 +53,15 @@ export function SignalFlowDiagram({ nodes, systemTitle }: SignalFlowDiagramProps
           <div key={node.id} className="flex flex-col items-center gap-2">
             <div className="ml-card w-full rounded-xl border px-4 py-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-base font-semibold text-[#17243a] dark:text-white">{node.label}</span>
-                <span className="font-mono text-xs font-semibold text-[#066d78] dark:text-cyan-400">
+                <span className="text-base font-semibold text-[#17243a] dark:text-[#f1f4f8]">{node.label}</span>
+                <span className="font-mono text-xs font-semibold text-[#066d78] dark:text-[#47d3d5]">
                   Step {index + 1}
                 </span>
               </div>
-              <div className="mt-1 text-sm text-[#52647b] dark:text-slate-300">{node.sublabel}</div>
+              <div className="mt-1 text-sm text-[#52647b] dark:text-[#b5bfcc]">{node.sublabel}</div>
             </div>
             {index < nodes.length - 1 && (
-              <ArrowDown className="h-4.5 w-4.5 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+              <ArrowDown className="h-4.5 w-4.5 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
             )}
           </div>
         ))}

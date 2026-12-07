@@ -51,7 +51,7 @@ export function ApplicationsView({
       <header className="rounded-2xl border ml-feature-band p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-4xl min-w-0">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#066d78] dark:text-cyan-400">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#066d78] dark:text-[#47d3d5]">
               <Radio className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">
                 Real-World Communication Systems · Explore. Understand. Simulate.
@@ -67,7 +67,7 @@ export function ApplicationsView({
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 sm:gap-4 border-t border-[#d8e1ed] dark:border-slate-800 pt-3 sm:pt-4 text-left lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0 shrink-0">
+          <div className="grid grid-cols-3 gap-3 sm:gap-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 sm:pt-4 text-left lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0 shrink-0">
             <div>
               <div className="font-mono text-lg sm:text-2xl font-bold text-[#17243a] dark:text-white tabular-nums">
                 {filteredApplications.length}/{engineeringApplications.length}
@@ -75,7 +75,7 @@ export function ApplicationsView({
               <div className="text-[11px] sm:text-xs text-[#52647b] dark:text-slate-400">Systems Shown</div>
             </div>
             <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-[#066d78] dark:text-cyan-400 tabular-nums">
+              <div className="font-mono text-lg sm:text-2xl font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                 6
               </div>
               <div className="text-[11px] sm:text-xs text-[#52647b] dark:text-slate-400">Guided Labs</div>
@@ -90,7 +90,7 @@ export function ApplicationsView({
         </div>
 
         {/* Bottom Control Bar: Level Toggle + Horizontally Scrollable Chapter Filters on Mobile */}
-        <div className="mt-4 sm:mt-6 flex flex-col-reverse gap-3 sm:gap-4 border-t border-[#d8e1ed] dark:border-slate-800 pt-4 sm:pt-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-4 sm:mt-6 flex flex-col-reverse gap-3 sm:gap-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-4 sm:pt-5 lg:flex-row lg:items-center lg:justify-between">
           <div
             className="flex flex-nowrap items-center gap-1.5 overflow-x-auto rounded-lg border ml-panel p-1.5 max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:w-fit md:flex-wrap"
             role="tablist"
@@ -166,11 +166,11 @@ export function ApplicationsView({
           return (
             <article
               key={app.id}
-              className="flex flex-col justify-between overflow-hidden rounded-xl border ml-card hover:border-[#b6c6db] transition-colors dark:hover:border-slate-700 min-w-0"
+              className="flex flex-col justify-between overflow-hidden rounded-xl border ml-card hover:border-[#b6c6db] transition-colors dark:hover:border-[#3e4856] min-w-0"
             >
               <div className="min-w-0">
                 {app.imageUrl && (
-                  <div className="aspect-[16/9] w-full overflow-hidden bg-[#edf3fa] dark:bg-slate-900">
+                  <div className="aspect-[16/9] w-full overflow-hidden bg-[#edf3fa] dark:bg-[#141920]">
                     <ResilientImage
                       src={app.imageUrl}
                       alt={app.title}
@@ -181,7 +181,7 @@ export function ApplicationsView({
                 )}
                 <div className="p-4 sm:p-6 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-sm font-medium text-[#066d78] dark:text-cyan-400">{app.domain}</div>
+                    <div className="text-sm font-medium text-[#066d78] dark:text-[#47d3d5]">{app.domain}</div>
                     {linkedExp ? (
                       <div className="font-mono text-xs text-[#52647b] dark:text-slate-400">
                         Lab: {linkedExp.experimentTitle}
@@ -207,7 +207,7 @@ export function ApplicationsView({
                     {app.keyConcepts.join(' · ')}
                   </div>
 
-                  <div className="mt-4 sm:mt-5 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 border-y border-[#d8e1ed] dark:border-slate-800/80 py-3.5 sm:py-4">
+                  <div className="mt-4 sm:mt-5 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 border-y border-[#d8e1ed] dark:border-[#303945] py-3.5 sm:py-4">
                     {app.typicalParameters.map((param) => (
                       <div key={param.label} className="min-w-0">
                         <div className="text-xs text-[#52647b] dark:text-slate-400 truncate">{param.label}</div>
@@ -231,15 +231,15 @@ export function ApplicationsView({
 
                   {/* Interactive Expandable Signal-Chain Breakdown */}
                   {app.signalChainSteps && app.signalChainSteps.length > 0 && (
-                    <div className="mt-4 sm:mt-5 border-t border-[#d8e1ed] dark:border-slate-800/80 pt-3.5 sm:pt-4">
+                    <div className="mt-4 sm:mt-5 border-t border-[#d8e1ed] dark:border-[#303945] pt-3.5 sm:pt-4">
                       <button
                         type="button"
                         onClick={() => toggleChain(app.id)}
                         aria-expanded={isChainOpen}
-                        className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-200 dark:hover:text-cyan-300 cursor-pointer"
+                        className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-200 dark:hover:text-[#47d3d5] cursor-pointer"
                       >
                         <span className="inline-flex items-center gap-2 min-w-0">
-                          <Cpu className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+                          <Cpu className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
                           <span className="truncate">Signal Chain &amp; DSP Architecture (4 Stages)</span>
                         </span>
                         {isChainOpen ? (
@@ -256,7 +256,7 @@ export function ApplicationsView({
                               key={step.stage}
                               className="rounded-lg border ml-panel p-3.5"
                             >
-                              <div className="font-mono text-xs font-semibold text-[#066d78] dark:text-cyan-300">
+                              <div className="font-mono text-xs font-semibold text-[#066d78] dark:text-[#47d3d5]">
                                 {step.stage}
                               </div>
                               <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#344763] dark:text-slate-300">
@@ -282,7 +282,7 @@ export function ApplicationsView({
                         key={chId}
                         type="button"
                         onClick={() => onNavigate('chapter-detail', { chapterId: chId })}
-                        className="min-h-[44px] sm:min-h-[36px] px-1.5 font-mono text-[#066d78] hover:text-[#066974] dark:text-cyan-400 dark:hover:text-cyan-300 hover:underline cursor-pointer"
+                        className="min-h-[44px] sm:min-h-[36px] px-1.5 font-mono text-[#066d78] hover:text-[#066974] dark:text-[#47d3d5] dark:hover:text-[#5fe0e2] hover:underline cursor-pointer"
                       >
                         Ch {ch.number}
                       </button>
@@ -299,7 +299,7 @@ export function ApplicationsView({
                       ? `Simulate ${app.title} in ${linkedExp.experimentTitle}`
                       : `Simulate ${app.title} in Laboratory`
                   }
-                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#087f8c]/40 bg-[#e3f4f6] px-4 py-2 text-sm font-semibold text-[#066974] transition-colors hover:bg-[#087f8c] hover:text-white dark:border-cyan-500/40 dark:bg-cyan-500/10 dark:text-cyan-300 dark:hover:bg-cyan-500 dark:hover:text-slate-950 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#087f8c]/40 bg-[#e3f4f6] px-4 py-2 text-sm font-semibold text-[#066974] transition-colors hover:bg-[#087f8c] hover:text-white dark:border-[#35c6c8]/40 dark:bg-[#35c6c8]/10 dark:text-[#47d3d5] dark:hover:bg-[#35c6c8] dark:hover:text-[#0c1218] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                   <span>Simulate in Laboratory</span>

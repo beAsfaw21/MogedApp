@@ -13,12 +13,12 @@ export function ApplicationHeroVisual({
 }: ApplicationHeroVisualProps) {
   const palette = useChartTheme();
   const isLight = palette.mode === 'light';
-  const backdrop = isLight ? '#edf3fa' : '#070b16';
-  const cardBg = isLight ? '#ffffff' : '#0b1120';
-  const cardStroke = isLight ? '#d8e1ed' : '#1e293b';
-  const accentText = isLight ? '#066d78' : '#67e8f9';
-  const towerStroke = isLight ? '#52647b' : '#64748b';
-  const waterfallTrack = isLight ? '#d8e1ed' : '#0f172a';
+  const backdrop = isLight ? '#edf3fa' : '#0d1219';
+  const cardBg = isLight ? '#ffffff' : '#1c222b';
+  const cardStroke = isLight ? '#d8e1ed' : '#303945';
+  const accentText = isLight ? '#066d78' : '#47d3d5';
+  const towerStroke = isLight ? '#52647b' : '#6b7a8c';
+  const waterfallTrack = isLight ? '#d8e1ed' : '#141920';
 
   if (application.imageUrl) {
     return (
@@ -30,7 +30,7 @@ export function ApplicationHeroVisual({
           className="h-full w-full"
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060913]/65 via-transparent to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1219]/70 via-transparent to-transparent"
           aria-hidden="true"
         />
       </div>
@@ -39,7 +39,7 @@ export function ApplicationHeroVisual({
 
   if (application.id === 'app-am-fm-broadcast') {
     return (
-      <div className={`relative overflow-hidden bg-[#edf3fa] dark:bg-[#070b16] ${className}`}>
+      <div className={`relative overflow-hidden bg-[#edf3fa] dark:bg-[#0d1219] ${className}`}>
         <svg
           viewBox="0 0 640 360"
           className="h-full w-full"
@@ -109,7 +109,7 @@ export function ApplicationHeroVisual({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#edf3fa] dark:bg-[#070b16] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#edf3fa] dark:bg-[#0d1219] ${className}`}>
       <svg
         viewBox="0 0 640 360"
         className="h-full w-full"

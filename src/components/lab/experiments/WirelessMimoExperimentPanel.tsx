@@ -69,8 +69,8 @@ export function WirelessMimoExperimentPanel({
                   onClick={() => handleBandSwitch(b.val)}
                   className={`min-h-[42px] rounded-lg border px-3 py-2 text-xs sm:text-sm font-medium cursor-pointer ${
                     params.carrierBandGhz === b.val
-                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
                   }`}
                 >
                   {b.label}
@@ -90,8 +90,8 @@ export function WirelessMimoExperimentPanel({
                   onClick={() => onChange({ ...params, antennaCount: cnt })}
                   className={`min-h-[40px] rounded-lg border py-2 font-mono text-xs sm:text-sm font-semibold cursor-pointer ${
                     params.antennaCount === cnt
-                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
                   }`}
                 >
                   {cnt}
@@ -140,8 +140,8 @@ export function WirelessMimoExperimentPanel({
                   onClick={() => onChange({ ...params, modulation: m.id })}
                   className={`min-h-[40px] rounded-lg border py-2 font-mono text-xs sm:text-sm font-medium cursor-pointer ${
                     params.modulation === m.id
-                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
                   }`}
                 >
                   {m.label}
@@ -177,7 +177,7 @@ export function WirelessMimoExperimentPanel({
               onChange={(e) =>
                 onChange({ ...params, ofdmEqualizationEnabled: e.target.checked })
               }
-              className="mt-1 h-4 w-4 shrink-0 accent-[#087f8c] dark:accent-cyan-500 cursor-pointer"
+              className="mt-1 h-4 w-4 shrink-0 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
             />
           </div>
 
@@ -193,8 +193,8 @@ export function WirelessMimoExperimentPanel({
                       onClick={() => onChange({ ...params, bandwidthMhz: bw })}
                       className={`min-h-[40px] rounded-lg border py-2 font-mono text-xs sm:text-sm cursor-pointer ${
                         params.bandwidthMhz === bw
-                          ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                          : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                          ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                          : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
                       }`}
                     >
                       {bw} MHz

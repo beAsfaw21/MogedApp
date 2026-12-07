@@ -137,8 +137,8 @@ export function MobileExploreView({
           aria-label="Explore sections menu"
           className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
             menuOpen
-              ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-              : 'ml-card text-[#243652] hover:border-[#c2cfe0] hover:text-[#17243a] dark:text-slate-200 dark:hover:border-slate-700 dark:hover:text-white'
+              ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-[#35c6c8]/70 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+              : 'ml-card text-[#243652] hover:border-[#c2cfe0] hover:text-[#17243a] dark:text-slate-200 dark:hover:border-[#3e4856] dark:hover:text-white'
           }`}
         >
           {menuOpen ? (
@@ -152,7 +152,7 @@ export function MobileExploreView({
           <div
             role="menu"
             aria-label="Explore destinations"
-            className="ml-card absolute right-0 top-full z-30 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-xl border border-[#c2cfe0] p-1.5 shadow-xl shadow-[#17243a]/10 dark:border-slate-700/90 dark:shadow-2xl dark:shadow-black/70"
+            className="ml-card absolute right-0 top-full z-30 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-xl border border-[#c2cfe0] p-1.5 shadow-xl shadow-[#17243a]/10 dark:border-[#3e4856] dark:bg-[#1c222b] dark:shadow-2xl dark:shadow-black/70"
           >
             {EXPLORE_MENU_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -169,8 +169,8 @@ export function MobileExploreView({
                   }}
                   className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#e3f4f6] text-[#066d78] dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'text-[#243652] hover:bg-[#edf3fa] hover:text-[#17243a] dark:text-slate-200 dark:hover:bg-slate-800/70 dark:hover:text-white'
+                      ? 'bg-[#e3f4f6] text-[#066d78] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                      : 'text-[#243652] hover:bg-[#edf3fa] hover:text-[#17243a] dark:text-slate-200 dark:hover:bg-[#232b35] dark:hover:text-white'
                   }`}
                 >
                   <span className="inline-flex items-center gap-2.5 min-w-0">
@@ -178,7 +178,7 @@ export function MobileExploreView({
                     <span className="truncate">{item.label}</span>
                   </span>
                   {isSelected && (
-                    <Check className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-300" aria-hidden="true" />
+                    <Check className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
                   )}
                 </button>
               );
@@ -259,7 +259,7 @@ function MobileApplicationsPanel({
               }}
               className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                 active
-                  ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
+                  ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-[#35c6c8] dark:bg-[#35c6c8] dark:text-[#0c1218]'
                   : 'ml-card text-[#243652] dark:text-slate-300'
               }`}
             >
@@ -273,10 +273,10 @@ function MobileApplicationsPanel({
       <article className="ml-card overflow-hidden rounded-2xl border">
         <ApplicationHeroVisual
           application={activeApp}
-          className="aspect-[16/9] w-full border-b border-[#d8e1ed] dark:border-slate-800/80"
+          className="aspect-[16/9] w-full border-b border-[#d8e1ed] dark:border-[#303945]"
         />
         <div className="p-4 space-y-3">
-          <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+          <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
             {activeApp.domain}
           </div>
           <h2 className="font-display text-[23px] font-bold text-[#17243a] dark:text-white leading-[1.2] tracking-tight">
@@ -323,7 +323,7 @@ function MobileApplicationsPanel({
                 key={i}
                 className="ml-panel flex items-start gap-3 rounded-xl border p-3.5 text-[15px] leading-relaxed text-[#243652] dark:text-slate-200"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#e3f4f6] text-[#066d78] dark:bg-cyan-500/15 font-mono text-sm font-bold dark:text-cyan-300">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#e3f4f6] text-[#066d78] dark:bg-[#35c6c8]/15 font-mono text-sm font-bold dark:text-[#47d3d5]">
                   {i + 1}
                 </span>
                 <span>{step}</span>
@@ -336,7 +336,7 @@ function MobileApplicationsPanel({
             type="button"
             onClick={() => setShowTermsAndUses((v) => !v)}
             aria-expanded={showTermsAndUses}
-            className="ml-panel flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
+            className="ml-panel flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
           >
             <span>
               Real-Life Uses &amp; Key Terms ({guide.realWorldUses.length + guide.helpfulTerms.length})
@@ -353,7 +353,7 @@ function MobileApplicationsPanel({
               <div className="space-y-2.5">
                 <div className="text-sm font-semibold text-[#17243a] dark:text-white">Real-Life Uses</div>
                 {guide.realWorldUses.map((u) => (
-                  <div key={u.place} className="ml-card rounded-lg border p-3 dark:border-slate-800/80">
+                  <div key={u.place} className="ml-card rounded-lg border p-3 dark:border-[#303945]">
                     <div className="text-[15px] font-semibold text-[#17243a] dark:text-white">{u.place}</div>
                     <p className="mt-1 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
                       {u.explanation}
@@ -361,11 +361,11 @@ function MobileApplicationsPanel({
                   </div>
                 ))}
               </div>
-              <div className="border-t border-[#d8e1ed] dark:border-slate-800 pt-3 space-y-2.5">
+              <div className="border-t border-[#d8e1ed] dark:border-[#303945] pt-3 space-y-2.5">
                 <div className="text-sm font-semibold text-[#17243a] dark:text-white">Key Term Definitions</div>
                 {guide.helpfulTerms.map((term) => (
                   <div key={term.term}>
-                    <div className="text-[15px] font-semibold text-[#066d78] dark:text-cyan-300">
+                    <div className="text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">
                       {term.term}
                     </div>
                     <p className="mt-0.5 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
@@ -382,7 +382,7 @@ function MobileApplicationsPanel({
             type="button"
             onClick={() => setShowHardwareParts((v) => !v)}
             aria-expanded={showHardwareParts}
-            className="ml-panel flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
+            className="ml-panel flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
           >
             <span>Key Hardware Parts ({guide.components.length})</span>
             {showHardwareParts ? (
@@ -397,9 +397,9 @@ function MobileApplicationsPanel({
               {guide.components.map((comp) => (
                 <div
                   key={comp.name}
-                  className="ml-card rounded-lg border p-3 dark:border-slate-800/80"
+                  className="ml-card rounded-lg border p-3 dark:border-[#303945]"
                 >
-                  <div className="text-[15px] font-semibold text-[#066d78] dark:text-cyan-300">
+                  <div className="text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">
                     {comp.name}
                   </div>
                   <p className="mt-1 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
@@ -414,8 +414,8 @@ function MobileApplicationsPanel({
 
       {/* Recommended Communication Method */}
       {guide && (
-        <section className="ml-card rounded-2xl border border-[#087f8c]/40 p-4 space-y-2.5 dark:border-cyan-500/35">
-          <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+        <section className="ml-card rounded-2xl border border-[#087f8c]/40 p-4 space-y-2.5 dark:border-[#35c6c8]/40">
+          <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
             Recommended Communication Method
           </div>
           <h3 className="font-display text-[19px] font-bold leading-snug text-[#17243a] dark:text-white">
@@ -427,7 +427,7 @@ function MobileApplicationsPanel({
           <div className="pt-1 space-y-2 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
             {guide.recommendedMethod.whatToObserveInSimulation.map((obs) => (
               <div key={obs} className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#35c6c8]" aria-hidden="true" />
                 <span>{obs}</span>
               </div>
             ))}
@@ -441,7 +441,7 @@ function MobileApplicationsPanel({
           {activeApp.typicalParameters.map((p) => (
             <div
               key={p.label}
-              className="ml-panel min-w-0 rounded-xl border p-3 dark:border-slate-800/80"
+              className="ml-panel min-w-0 rounded-xl border p-3 dark:border-[#303945]"
             >
               <div className="text-xs text-[#52647b] dark:text-slate-400">{p.label}</div>
               <div className="mt-0.5 font-mono text-sm font-semibold text-[#17243a] dark:text-white">
@@ -457,7 +457,7 @@ function MobileApplicationsPanel({
               type="button"
               onClick={() => setShowParametersExplorer((v) => !v)}
               aria-expanded={showParametersExplorer}
-              className="ml-panel flex min-h-[46px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
+              className="ml-panel flex min-h-[46px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
             >
               <span>Parameter Formulas &amp; Live Calculator ({guide.parameterGuides.length})</span>
               {showParametersExplorer ? (
@@ -493,18 +493,18 @@ function MobileApplicationsPanel({
           className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
         >
           <span className="inline-flex items-center gap-2 font-display text-[17px] font-bold text-[#17243a] dark:text-white">
-            <Cpu className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+            <Cpu className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
             <span>Technical Architecture &amp; Signal Chain</span>
           </span>
           {showArchitectureDetails ? (
-            <ChevronUp className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+            <ChevronUp className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
           ) : (
-            <ChevronDown className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
           )}
         </button>
 
         {showArchitectureDetails && (
-          <div className="space-y-3.5 border-t border-[#d8e1ed] dark:border-slate-800 pt-3 leading-relaxed">
+          <div className="space-y-3.5 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 leading-relaxed">
             <div>
               <h4 className="font-display text-[17px] font-bold text-[#17243a] dark:text-white">
                 Engineering Challenge
@@ -513,15 +513,15 @@ function MobileApplicationsPanel({
                 {activeApp.engineeringChallenge}
               </p>
             </div>
-            <div className="border-t border-[#d8e1ed] dark:border-slate-800 pt-3">
+            <div className="border-t border-[#d8e1ed] dark:border-[#303945] pt-3">
               <h4 className="font-display text-[17px] font-bold text-[#17243a] dark:text-white">
                 System Architecture Role
               </h4>
               <p className="mt-1 text-[15px] text-[#344763] dark:text-slate-300">{activeApp.systemRole}</p>
             </div>
             {activeApp.signalChainSteps && (
-              <div className="border-t border-[#d8e1ed] dark:border-slate-800 pt-3 space-y-2.5">
-                <h4 className="font-display text-[17px] font-bold text-[#066d78] dark:text-cyan-300">
+              <div className="border-t border-[#d8e1ed] dark:border-[#303945] pt-3 space-y-2.5">
+                <h4 className="font-display text-[17px] font-bold text-[#066d78] dark:text-[#47d3d5]">
                   4-Stage Signal Chain
                 </h4>
                 {activeApp.signalChainSteps.map((s) => (
@@ -555,7 +555,7 @@ function MobileApplicationsPanel({
                 key={chId}
                 type="button"
                 onClick={() => onNavigate('chapter-detail', { chapterId: chId })}
-                className="ml-panel flex min-h-[48px] items-center rounded-xl border px-3.5 py-2.5 text-left text-[15px] font-semibold leading-snug text-[#066d78] hover:border-[#087f8c]/50 dark:text-cyan-300 cursor-pointer"
+                className="ml-panel flex min-h-[48px] items-center rounded-xl border px-3.5 py-2.5 text-left text-[15px] font-semibold leading-snug text-[#066d78] hover:border-[#087f8c]/50 dark:text-[#47d3d5] dark:hover:border-[#35c6c8]/50 cursor-pointer"
               >
                 Ch {ch.number} · {ch.title}
               </button>
@@ -571,17 +571,17 @@ function MobileApplicationsPanel({
                 href={res.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-panel flex items-start justify-between gap-3 rounded-xl border p-3.5 hover:border-[#087f8c]/50"
+                className="ml-panel flex items-start justify-between gap-3 rounded-xl border p-3.5 hover:border-[#087f8c]/50 dark:hover:border-[#35c6c8]/50"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="font-mono text-xs text-[#066d78] dark:text-cyan-400">
+                  <div className="font-mono text-xs text-[#066d78] dark:text-[#47d3d5]">
                     {res.actionLabel} · {res.provider}
                   </div>
                   <div className="mt-1 text-[16px] font-semibold leading-snug text-[#17243a] dark:text-white">
                     {res.title}
                   </div>
                 </div>
-                <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+                <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
               </a>
             ))}
           </div>
@@ -624,7 +624,7 @@ function MobileReferenceLibraryPanel() {
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search textbooks, courses, standards..."
           aria-label="Search reference library"
-          className="min-h-[46px] w-full rounded-xl border border-[#c2cfe0] bg-white py-2 pr-10 pl-10 text-base text-[#17243a] placeholder:text-[#52647b] focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-500"
+          className="min-h-[46px] w-full rounded-xl border border-[#c2cfe0] bg-white py-2 pr-10 pl-10 text-base text-[#17243a] placeholder:text-[#52647b] focus:border-[#087f8c] focus:outline-none dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8] dark:placeholder:text-slate-500 dark:focus:border-[#35c6c8]"
         />
         {searchQuery && (
           <button
@@ -646,7 +646,7 @@ function MobileReferenceLibraryPanel() {
             onClick={() => setLibraryCategory(cat.id)}
             className={`min-h-[44px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               libraryCategory === cat.id
-                ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-cyan-500 dark:bg-cyan-500/15 dark:text-cyan-300'
+                ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
                 : 'ml-card text-[#243652] dark:text-slate-300'
             }`}
           >
@@ -666,7 +666,7 @@ function MobileReferenceLibraryPanel() {
               key={res.id}
               className="ml-card rounded-2xl border p-4 space-y-2.5"
             >
-              <div className="flex flex-wrap items-center gap-2 text-sm font-mono text-[#066d78] dark:text-cyan-400">
+              <div className="flex flex-wrap items-center gap-2 text-sm font-mono text-[#066d78] dark:text-[#47d3d5]">
                 <span>{res.source}</span>
                 <span className="text-[#52647b] dark:text-slate-500">·</span>
                 <span className="text-[#52647b] dark:text-slate-400">{res.accessLabel}</span>
@@ -681,7 +681,7 @@ function MobileReferenceLibraryPanel() {
                 href={res.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#066d78] dark:text-cyan-300"
+                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#066d78] dark:text-[#47d3d5]"
               >
                 <span>Open External Resource</span>
                 <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -732,7 +732,7 @@ function MobileTradeoffsPanel({
           onClick={() => setLabMode('curriculum')}
           className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
             labMode === 'curriculum'
-              ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+              ? 'bg-[#087f8c] text-white dark:bg-[#35c6c8] dark:text-[#0c1218]'
               : 'text-[#344763] dark:text-slate-300'
           }`}
         >
@@ -743,7 +743,7 @@ function MobileTradeoffsPanel({
           onClick={() => setLabMode('real-media')}
           className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
             labMode === 'real-media'
-              ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+              ? 'bg-[#087f8c] text-white dark:bg-[#35c6c8] dark:text-[#0c1218]'
               : 'text-[#344763] dark:text-slate-300'
           }`}
         >
@@ -787,11 +787,11 @@ function MobileTradeoffsPanel({
                   onClick={() => setActiveId(cmp.id)}
                   className={`flex min-h-[54px] min-w-[185px] max-w-[265px] flex-col justify-center rounded-xl border px-3.5 py-2 text-left shrink-0 cursor-pointer ${
                     selected
-                      ? 'border-[#087f8c] bg-[#e3f4f6] text-[#17243a] dark:border-cyan-500 dark:bg-cyan-500/15 dark:text-white'
+                      ? 'border-[#087f8c] bg-[#e3f4f6] text-[#17243a] dark:border-[#35c6c8]/70 dark:bg-[#35c6c8]/15 dark:text-[#f1f4f8]'
                       : 'ml-card text-[#243652] dark:text-slate-300'
                   }`}
                 >
-                  <div className="font-mono text-xs text-[#066d78] dark:text-cyan-400">
+                  <div className="font-mono text-xs text-[#066d78] dark:text-[#47d3d5]">
                     Ch {ch?.number ?? '—'}
                   </div>
                   <div className="mt-0.5 text-sm font-semibold leading-snug whitespace-normal">

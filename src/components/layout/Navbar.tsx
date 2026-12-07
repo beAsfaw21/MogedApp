@@ -96,11 +96,11 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#087f8c] dark:focus-visible:outline-cyan-500"
+          className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8]"
         >
           <MogedLabLogoMark size="md" />
           <span className="font-display text-lg sm:text-[21px] font-bold tracking-tight text-[var(--ml-text-primary)] transition-colors group-hover:text-[var(--ml-accent-text)]">
-            Moged<span className="text-[var(--ml-accent)] dark:text-cyan-400">Lab</span>
+            Moged<span className="text-[var(--ml-accent)] dark:text-[#47d3d5]">Lab</span>
           </span>
         </button>
 
@@ -114,16 +114,16 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
                 type="button"
                 onClick={() => onNavigate(item.route)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative py-1.5 text-sm xl:text-[15px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#087f8c] dark:focus-visible:outline-cyan-500 ${
+                className={`relative py-1.5 text-sm xl:text-[15px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] ${
                   active
-                    ? 'font-semibold text-[#087f8c] dark:text-cyan-300'
-                    : 'font-medium text-[#586779] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
+                    ? 'font-semibold text-[#087f8c] dark:text-[#47d3d5]'
+                    : 'font-medium text-[#586779] hover:text-[#17243a] dark:text-[#b5bfcc] dark:hover:text-[#f1f4f8]'
                 }`}
               >
                 {item.label}
                 {active && (
                   <span
-                    className="absolute inset-x-0 -bottom-[22px] h-[2.5px] rounded-t-full bg-[#087f8c] dark:bg-cyan-400"
+                    className="absolute inset-x-0 -bottom-[22px] h-[2.5px] rounded-t-full bg-[#087f8c] dark:bg-[#35c6c8]"
                     aria-hidden="true"
                   />
                 )}
@@ -138,7 +138,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
           <button
             type="button"
             onClick={() => onNavigate('chapter-detail', { chapterId: 'dc-ch1' })}
-            className="inline-flex min-h-[40px] sm:min-h-[42px] items-center justify-center rounded-lg ml-btn-primary px-4 sm:px-5 py-2 text-sm sm:text-[15px] font-semibold shadow-xs dark:shadow-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-cyan-500 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex min-h-[40px] sm:min-h-[42px] items-center justify-center rounded-lg ml-btn-primary px-4 sm:px-5 py-2 text-sm sm:text-[15px] font-semibold shadow-xs dark:shadow-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] whitespace-nowrap shrink-0 cursor-pointer"
           >
             Start Learning
           </button>
@@ -148,7 +148,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
       {/* Dark mode accent hairline (desktop Light Mode uses clean #dce1e6 border) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden dark:block absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-400/45 to-transparent"
+        className="pointer-events-none hidden dark:block absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#35c6c8]/22 to-transparent"
       />
     </header>
   );
@@ -274,15 +274,15 @@ export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
                     aria-current={active ? 'page' : undefined}
                     className={`flex min-h-[54px] w-full items-center gap-3.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#087f8c]/50 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/60 dark:bg-cyan-500/10 dark:text-cyan-300'
-                        : 'ml-panel text-[var(--ml-text-secondary)] hover:border-[var(--ml-border-strong)] dark:hover:text-white'
+                        ? 'border-[#087f8c]/50 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/55 dark:bg-[#35c6c8]/10 dark:text-[#47d3d5]'
+                        : 'ml-panel text-[var(--ml-text-secondary)] hover:border-[var(--ml-border-strong)] dark:hover:text-[#f1f4f8]'
                     }`}
                   >
                     <span
                       className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                         active
-                          ? 'bg-[#087f8c]/15 text-[#087f8c] dark:bg-cyan-500/20 dark:text-cyan-300'
-                          : 'bg-[var(--ml-bg-surface)] text-[var(--ml-text-muted)] dark:bg-slate-900'
+                          ? 'bg-[#087f8c]/15 text-[#087f8c] dark:bg-[#35c6c8]/18 dark:text-[#47d3d5]'
+                          : 'bg-[var(--ml-bg-surface)] text-[var(--ml-text-muted)] dark:bg-[#202833]'
                       }`}
                     >
                       <Icon className="h-4.5 w-4.5" aria-hidden="true" />

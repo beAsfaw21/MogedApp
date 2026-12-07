@@ -167,7 +167,7 @@ export function BeginnerParameterExplorer({
       {/* Subpanel A: Expandable Parameter & Equation Cards */}
       <div className="min-w-0">
         {!hideSectionNumber && (
-          <div className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+          <div className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
             5. Understand the Parameters
           </div>
         )}
@@ -186,8 +186,8 @@ export function BeginnerParameterExplorer({
                 key={param.id}
                 className={`ml-panel rounded-2xl border transition-colors min-w-0 ${
                   isOpen
-                    ? 'border-[#087f8c]/55 dark:border-cyan-500/50'
-                    : 'hover:border-[#b4c3d8] dark:hover:border-slate-700'
+                    ? 'border-[#087f8c]/55 dark:border-[#35c6c8]/50'
+                    : 'hover:border-[#b4c3d8] dark:hover:border-[#3e4856]'
                 }`}
               >
                 <button
@@ -203,12 +203,12 @@ export function BeginnerParameterExplorer({
                           {param.fullName}
                         </span>
                         {param.abbreviation && (
-                          <span className="font-mono text-xs sm:text-sm text-[#066d78] dark:text-cyan-400">
+                          <span className="font-mono text-xs sm:text-sm text-[#066d78] dark:text-[#47d3d5]">
                             ({param.abbreviation})
                           </span>
                         )}
                       </div>
-                      <span className="ml-card inline-flex md:hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-[#066d78] dark:text-cyan-300">
+                      <span className="ml-card inline-flex md:hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-[#066d78] dark:text-[#47d3d5]">
                         {isOpen ? (
                           <ChevronUp className="h-4 w-4" aria-hidden="true" />
                         ) : (
@@ -219,14 +219,14 @@ export function BeginnerParameterExplorer({
                     <p className="mt-1.5 md:hidden text-[15px] leading-relaxed text-[#52647b] dark:text-slate-300">
                       {param.simpleMeaning}
                     </p>
-                    <div className="mt-1.5 md:hidden font-mono text-xs text-[#066d78] dark:text-cyan-400">
+                    <div className="mt-1.5 md:hidden font-mono text-xs text-[#066d78] dark:text-[#47d3d5]">
                       {isOpen ? 'Hide formula & numerical example' : 'Tap for unit, formula & numerical example'}
                     </div>
                     <div className="hidden md:block mt-1 text-sm text-[#52647b] dark:text-slate-300">
                       Unit: <span className="font-mono text-[#243652] dark:text-slate-200">{param.unit}</span> · Source: {param.sourceType}
                     </div>
                   </div>
-                  <span className="ml-card hidden md:inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium text-[#066d78] dark:text-cyan-300 whitespace-nowrap shrink-0">
+                  <span className="ml-card hidden md:inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium text-[#066d78] dark:text-[#47d3d5] whitespace-nowrap shrink-0">
                     <span>{isOpen ? 'Hide Guide' : 'Read Explanation'}</span>
                     {isOpen ? (
                       <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -237,10 +237,10 @@ export function BeginnerParameterExplorer({
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-[#d8e1ed] dark:border-slate-800/80 px-4 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-5 min-w-0">
+                  <div className="border-t border-[#d8e1ed] dark:border-[#303945] px-4 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-5 min-w-0">
                     <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
                       <div className="min-w-0">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
                           What Does It Mean?
                         </div>
                         <p className="mt-1.5 text-[15px] sm:text-base leading-[1.65] sm:leading-[1.68] text-[#344763] dark:text-slate-200">
@@ -248,7 +248,7 @@ export function BeginnerParameterExplorer({
                         </p>
                       </div>
                       <div className="min-w-0">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
                           Why Does It Matter?
                         </div>
                         <p className="mt-1.5 text-[15px] sm:text-base leading-[1.65] sm:leading-[1.68] text-[#344763] dark:text-slate-200">
@@ -257,9 +257,9 @@ export function BeginnerParameterExplorer({
                       </div>
                     </div>
 
-                    <div className="grid gap-4 sm:gap-5 md:grid-cols-2 border-t border-[#d8e1ed] dark:border-slate-800/80 pt-4 sm:pt-5">
+                    <div className="grid gap-4 sm:gap-5 md:grid-cols-2 border-t border-[#d8e1ed] dark:border-[#303945] pt-4 sm:pt-5">
                       <div className="min-w-0">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
                           Measurement Unit
                         </div>
                         <p className="mt-1.5 font-mono text-[15px] sm:text-base text-[#17243a] dark:text-white">
@@ -267,7 +267,7 @@ export function BeginnerParameterExplorer({
                         </p>
                       </div>
                       <div className="min-w-0">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
                           Where Its Value Comes From ({param.sourceType})
                         </div>
                         <p className="mt-1.5 text-[15px] sm:text-base leading-[1.65] sm:leading-[1.68] text-[#344763] dark:text-slate-200">
@@ -278,10 +278,10 @@ export function BeginnerParameterExplorer({
 
                     {param.formulaLatex && (
                       <div className="ml-card rounded-xl border p-3.5 sm:p-5 space-y-3 sm:space-y-4 min-w-0">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
                           How It Is Calculated
                         </div>
-                        <div className="ml-plot min-w-0 max-w-full rounded-lg border px-3 py-2.5 sm:px-4 sm:py-3 text-base text-[#17243a] dark:text-cyan-200">
+                        <div className="ml-plot min-w-0 max-w-full rounded-lg border px-3 py-2.5 sm:px-4 sm:py-3 text-base text-[#17243a] dark:text-[#f1f4f8]">
                           <MathFormula latex={param.formulaLatex} displayMode />
                         </div>
                         {param.formulaVariables && param.formulaVariables.length > 0 && (
@@ -309,7 +309,7 @@ export function BeginnerParameterExplorer({
                                 .replace(/η/g, '\\eta');
                               return (
                                 <div key={v.symbol} className="text-[15px] leading-relaxed min-w-0 break-words">
-                                  <MathFormula latex={symbolLatex} className="font-semibold text-[#066d78] dark:text-cyan-300" />{' '}
+                                  <MathFormula latex={symbolLatex} className="font-semibold text-[#066d78] dark:text-[#47d3d5]" />{' '}
                                   <span className="text-[#344763] dark:text-slate-200">— {v.meaning}</span>{' '}
                                   <span className="font-mono text-[#52647b] dark:text-slate-400">({v.unit})</span>
                                 </div>
@@ -336,7 +336,7 @@ export function BeginnerParameterExplorer({
                       </ol>
                     </div>
 
-                    <div className="grid gap-4 sm:gap-5 md:grid-cols-3 border-t border-[#d8e1ed] dark:border-slate-800/80 pt-4 sm:pt-5 text-sm sm:text-[15px]">
+                    <div className="grid gap-4 sm:gap-5 md:grid-cols-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-4 sm:pt-5 text-sm sm:text-[15px]">
                       <div className="min-w-0">
                         <div className="font-mono text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                           When Increased ↑
@@ -354,7 +354,7 @@ export function BeginnerParameterExplorer({
                         </p>
                       </div>
                       <div className="min-w-0">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
                           In the Laboratory
                         </div>
                         <p className="mt-1.5 leading-relaxed text-[#344763] dark:text-slate-200">
@@ -371,10 +371,10 @@ export function BeginnerParameterExplorer({
       </div>
 
       {/* Subpanel B: Visual Concept Diagram + Interactive Real-Engine Sandbox */}
-      <div className="ml-panel rounded-2xl border border-[#087f8c]/35 dark:border-cyan-500/35 p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-6 min-w-0">
+      <div className="ml-panel rounded-2xl border border-[#087f8c]/35 dark:border-[#35c6c8]/35 p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-6 min-w-0">
         <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+            <div className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
               <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Interactive Calculation Sandbox · Live Lab Model</span>
             </div>
@@ -390,7 +390,7 @@ export function BeginnerParameterExplorer({
               type="button"
               onClick={() => setShowSandboxMobile((v) => !v)}
               aria-expanded={showSandboxMobile}
-              className="ml-card flex md:hidden min-h-[44px] items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
+              className="ml-card flex md:hidden min-h-[44px] items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
             >
               <span>
                 {showSandboxMobile
@@ -407,7 +407,7 @@ export function BeginnerParameterExplorer({
             <button
               type="button"
               onClick={() => onSimulateApplication(application)}
-              className="hidden md:inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#087f8c]/40 bg-[#e3f4f6] px-4 py-2.5 text-sm font-semibold text-[#066974] hover:bg-[#087f8c] hover:text-white dark:border-cyan-500/40 dark:bg-cyan-500/10 dark:text-cyan-300 dark:hover:bg-cyan-500 dark:hover:text-slate-950 whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden md:inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#087f8c]/40 bg-[#e3f4f6] px-4 py-2.5 text-sm font-semibold text-[#066974] hover:bg-[#087f8c] hover:text-white dark:border-[#35c6c8]/40 dark:bg-[#35c6c8]/10 dark:text-[#47d3d5] dark:hover:bg-[#35c6c8] dark:hover:text-[#0c1218] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               <span>Open Full Lab Plots</span>
@@ -437,7 +437,7 @@ export function BeginnerParameterExplorer({
                   <span className="font-medium text-slate-800 dark:text-slate-200">
                     Spacecraft Transmit Power
                   </span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                     {satTxPowerDbw} dBW ({satLive.txWatts.toFixed(2)} W)
                   </span>
                 </div>
@@ -458,7 +458,7 @@ export function BeginnerParameterExplorer({
                   <span className="font-medium text-slate-800 dark:text-slate-200">
                     Ground Dish Gain (Rx)
                   </span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                     {satRxGainDbi} dBi ({Math.round(satLive.rxLinear)}× focus)
                   </span>
                 </div>
@@ -479,7 +479,7 @@ export function BeginnerParameterExplorer({
                   <span className="font-medium text-slate-800 dark:text-slate-200">
                     Slant Range (Orbit Distance)
                   </span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                     {satSlantRangeKm.toLocaleString()} km
                   </span>
                 </div>
@@ -505,7 +505,7 @@ export function BeginnerParameterExplorer({
                       onClick={() => setSatSlantRangeKm(preset.v)}
                       className={`min-h-[38px] rounded-lg border px-2.5 py-1.5 text-xs font-mono cursor-pointer ${
                         satSlantRangeKm === preset.v
-                          ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-cyan-400 dark:bg-cyan-500/20 dark:text-cyan-200 font-semibold'
+                          ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
                           : 'ml-panel border text-[#243652] hover:border-[#9eb4cf] dark:text-slate-300 dark:hover:border-slate-500'
                       }`}
                     >
@@ -517,7 +517,7 @@ export function BeginnerParameterExplorer({
             </div>
 
             <div className="lg:col-span-7 ml-card rounded-xl border p-4 sm:p-5 space-y-3.5 min-w-0">
-              <div className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-cyan-400">
+              <div className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
                 Live Step-by-Step Link Budget Calculation (2.25 GHz S-Band)
               </div>
               <div className="space-y-2.5 text-sm sm:text-[15px] font-mono text-slate-800 dark:text-slate-200 tabular-nums break-words">
@@ -529,13 +529,13 @@ export function BeginnerParameterExplorer({
                 </div>
                 <div className="ml-panel rounded-lg border px-3.5 py-2.5">
                   2. EIRP = {satTxPowerDbw} dBW + 10.0 dBi (craft dish) ={' '}
-                  <span className="font-semibold text-[#066d78] dark:text-cyan-300">
+                  <span className="font-semibold text-[#066d78] dark:text-[#47d3d5]">
                     {satLive.output.eirpDbw.toFixed(1)} dBW
                   </span>
                 </div>
                 <div className="ml-panel rounded-lg border px-3.5 py-2.5">
                   3. Rx Power = {satLive.output.eirpDbw.toFixed(1)} − {satLive.output.fsplDb.toFixed(1)} − 0.5 (sky) + {satRxGainDbi} ={' '}
-                  <span className="font-semibold text-[#066d78] dark:text-cyan-300">
+                  <span className="font-semibold text-[#066d78] dark:text-[#47d3d5]">
                     {satLive.output.receivedPowerDbw.toFixed(1)} dBW
                   </span>
                 </div>
@@ -571,7 +571,7 @@ export function BeginnerParameterExplorer({
               <div>
                 <div className="flex justify-between text-sm">
                   <span className="font-medium text-slate-800 dark:text-slate-200">Target Range (km)</span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">{radRangeKm} km</span>
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">{radRangeKm} km</span>
                 </div>
                 <input
                   type="range"
@@ -587,7 +587,7 @@ export function BeginnerParameterExplorer({
               <div>
                 <div className="flex justify-between text-sm">
                   <span className="font-medium text-slate-800 dark:text-slate-200">Pulse Duration τ (μs)</span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">{radPulseUs} μs</span>
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">{radPulseUs} μs</span>
                 </div>
                 <input
                   type="range"
@@ -603,7 +603,7 @@ export function BeginnerParameterExplorer({
               <div>
                 <div className="flex justify-between text-sm">
                   <span className="font-medium text-slate-800 dark:text-slate-200">Chirp Bandwidth B (MHz)</span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">{radBwMhz} MHz</span>
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">{radBwMhz} MHz</span>
                 </div>
                 <input
                   type="range"
@@ -619,7 +619,7 @@ export function BeginnerParameterExplorer({
               <div>
                 <div className="flex justify-between text-sm">
                   <span className="font-medium text-slate-800 dark:text-slate-200">Target Speed v (m/s)</span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                     {radVelMps > 0 ? `+${radVelMps}` : radVelMps} m/s
                   </span>
                 </div>
@@ -637,17 +637,17 @@ export function BeginnerParameterExplorer({
             </div>
 
             <div className="lg:col-span-7 ml-card rounded-xl border p-4 sm:p-5 space-y-2.5 text-sm sm:text-[15px] font-mono text-[#243652] dark:text-slate-200 tabular-nums min-w-0 break-words">
-              <div className="text-[#066d78] dark:text-cyan-400 uppercase tracking-wider text-xs sm:text-sm">
+              <div className="text-[#066d78] dark:text-[#47d3d5] uppercase tracking-wider text-xs sm:text-sm">
                 Live Radar Physics Calculation (5.6 GHz C-Band)
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
-                1. Echo Travel Time t = 2R / c = <span className="text-[#066d78] dark:text-cyan-300 font-semibold">{radLive.roundTripUs.toFixed(1)} μs</span>
+                1. Echo Travel Time t = 2R / c = <span className="text-[#066d78] dark:text-[#47d3d5] font-semibold">{radLive.roundTripUs.toFixed(1)} μs</span>
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
                 2. Uncompressed Res (c·τ/2) = <span className="text-amber-700 dark:text-amber-300 font-semibold">{Math.round(radLive.output.uncompressedRangeResM)} m</span> · Compressed (c/2B) = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{radLive.output.effectiveRangeResM.toFixed(2)} m</span>
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
-                3. Doppler Shift (2·v·fc/c) = <span className="text-[#066d78] dark:text-cyan-300 font-semibold">{radLive.output.dopplerShiftHz > 0 ? `+${Math.round(radLive.output.dopplerShiftHz)}` : Math.round(radLive.output.dopplerShiftHz)} Hz</span>
+                3. Doppler Shift (2·v·fc/c) = <span className="text-[#066d78] dark:text-[#47d3d5] font-semibold">{radLive.output.dopplerShiftHz > 0 ? `+${Math.round(radLive.output.dopplerShiftHz)}` : Math.round(radLive.output.dopplerShiftHz)} Hz</span>
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
                 4. Max Unambiguous Range (3 kHz PRF) = <span className="text-slate-900 dark:text-slate-100 font-semibold">{radLive.output.unambiguousRangeKm.toFixed(1)} km</span>
@@ -668,7 +668,7 @@ export function BeginnerParameterExplorer({
                     onClick={() => setOptWaveNm(wl)}
                     className={`min-h-[42px] flex-1 rounded-lg border px-3 py-2 text-xs sm:text-sm font-mono cursor-pointer ${
                       optWaveNm === wl
-                        ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-cyan-400 dark:bg-cyan-500/20 dark:text-cyan-200 font-semibold'
+                        ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
                         : 'ml-panel border text-[#243652] dark:text-slate-300'
                     }`}
                   >
@@ -679,7 +679,7 @@ export function BeginnerParameterExplorer({
               <div>
                 <div className="flex justify-between text-sm">
                   <span className="font-medium text-slate-800 dark:text-slate-200">Fiber Length (km)</span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">{optLengthKm} km</span>
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">{optLengthKm} km</span>
                 </div>
                 <input
                   type="range"
@@ -695,7 +695,7 @@ export function BeginnerParameterExplorer({
               <div>
                 <div className="flex justify-between text-sm">
                   <span className="font-medium text-slate-800 dark:text-slate-200">Symbol Rate (GBaud)</span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">{optSymGbaud} GBaud</span>
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">{optSymGbaud} GBaud</span>
                 </div>
                 <input
                   type="range"
@@ -711,7 +711,7 @@ export function BeginnerParameterExplorer({
             </div>
 
             <div className="lg:col-span-7 ml-card rounded-xl border p-4 sm:p-5 space-y-2.5 text-sm sm:text-[15px] font-mono text-[#243652] dark:text-slate-200 tabular-nums min-w-0 break-words">
-              <div className="text-[#066d78] dark:text-cyan-400 uppercase tracking-wider text-xs sm:text-sm">
+              <div className="text-[#066d78] dark:text-[#47d3d5] uppercase tracking-wider text-xs sm:text-sm">
                 Live Optical Fiber Calculation
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
@@ -721,7 +721,7 @@ export function BeginnerParameterExplorer({
                 2. Optical SNR (OSNR) = 0 − {optLive.output.totalAttenuationDb.toFixed(1)} + 58 − 5.0 = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{optLive.output.osnrDb.toFixed(1)} dB</span>
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
-                3. Bit Rate: <span className="text-[#066d78] dark:text-cyan-300 font-semibold">{optSymGbaud} Gbps</span> (1-bit OOK) vs <span className="text-[#066d78] dark:text-cyan-300 font-semibold">{optLive.output.bitRateGbps} Gbps</span> (2-bit QPSK)
+                3. Bit Rate: <span className="text-[#066d78] dark:text-[#47d3d5] font-semibold">{optSymGbaud} Gbps</span> (1-bit OOK) vs <span className="text-[#066d78] dark:text-[#47d3d5] font-semibold">{optLive.output.bitRateGbps} Gbps</span> (2-bit QPSK)
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
                 4. Accumulated Dispersion = <span className="text-slate-900 dark:text-slate-100 font-semibold">{optLive.output.chromaticDispersionPsPerNm} ps/nm</span>
@@ -742,7 +742,7 @@ export function BeginnerParameterExplorer({
                     onClick={() => setCelBandGhz(band)}
                     className={`min-h-[42px] flex-1 rounded-lg border px-3 py-2 text-xs sm:text-sm font-mono cursor-pointer ${
                       celBandGhz === band
-                        ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-cyan-400 dark:bg-cyan-500/20 dark:text-cyan-200 font-semibold'
+                        ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
                         : 'ml-panel border text-[#243652] dark:text-slate-300'
                     }`}
                   >
@@ -762,7 +762,7 @@ export function BeginnerParameterExplorer({
                       onClick={() => setCelAntCount(n)}
                       className={`min-h-[40px] rounded-lg border text-sm font-mono cursor-pointer ${
                         celAntCount === n
-                          ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-cyan-400 dark:bg-cyan-500/20 dark:text-cyan-200 font-semibold'
+                          ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
                           : 'ml-panel border text-[#243652] dark:text-slate-300'
                       }`}
                     >
@@ -774,7 +774,7 @@ export function BeginnerParameterExplorer({
               <div>
                 <div className="flex justify-between text-sm">
                   <span className="font-medium text-slate-800 dark:text-slate-200">Multipath Delay Spread (ns)</span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">{celDelayNs} ns</span>
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">{celDelayNs} ns</span>
                 </div>
                 <input
                   type="range"
@@ -790,17 +790,17 @@ export function BeginnerParameterExplorer({
             </div>
 
             <div className="lg:col-span-7 ml-card rounded-xl border p-4 sm:p-5 space-y-2.5 text-sm sm:text-[15px] font-mono text-[#243652] dark:text-slate-200 tabular-nums min-w-0 break-words">
-              <div className="text-[#066d78] dark:text-cyan-400 uppercase tracking-wider text-xs sm:text-sm">
+              <div className="text-[#066d78] dark:text-[#47d3d5] uppercase tracking-wider text-xs sm:text-sm">
                 Live Cellular &amp; MIMO Calculation
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
                 1. Path Loss at 200 m ({celBandGhz} GHz) = <span className="text-amber-700 dark:text-amber-300 font-semibold">{celLive.fspl200m.toFixed(1)} dB</span>
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
-                2. Array Beam Gain = 10·log10({celAntCount}) = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">+{celLive.output.beamGainDb.toFixed(1)} dB</span> → Effective SNR: <span className="text-[#066d78] dark:text-cyan-300 font-semibold">{celLive.output.effectiveSnrDb.toFixed(1)} dB</span>
+                2. Array Beam Gain = 10·log10({celAntCount}) = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">+{celLive.output.beamGainDb.toFixed(1)} dB</span> → Effective SNR: <span className="text-[#066d78] dark:text-[#47d3d5] font-semibold">{celLive.output.effectiveSnrDb.toFixed(1)} dB</span>
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
-                3. Coherence Bandwidth ≈ 1 / (5·{celDelayNs} ns) = <span className="text-[#066d78] dark:text-cyan-300 font-semibold">{celLive.output.coherenceBandwidthMhz.toFixed(2)} MHz</span>
+                3. Coherence Bandwidth ≈ 1 / (5·{celDelayNs} ns) = <span className="text-[#066d78] dark:text-[#47d3d5] font-semibold">{celLive.output.coherenceBandwidthMhz.toFixed(2)} MHz</span>
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
                 4. Estimated 16-QAM Throughput = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{Math.round(celLive.output.throughputMbps)} Mbps</span>
@@ -821,7 +821,7 @@ export function BeginnerParameterExplorer({
                     onClick={() => setBrdMode(m)}
                     className={`min-h-[42px] flex-1 rounded-lg border px-3 py-2 text-xs sm:text-sm font-mono uppercase cursor-pointer ${
                       brdMode === m
-                        ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-cyan-400 dark:bg-cyan-500/20 dark:text-cyan-200 font-semibold'
+                        ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
                         : 'ml-panel border text-[#243652] dark:text-slate-300'
                     }`}
                   >
@@ -833,7 +833,7 @@ export function BeginnerParameterExplorer({
                 <div>
                   <div className="flex justify-between text-sm">
                     <span className="font-medium text-slate-800 dark:text-slate-200">AM Modulation Index (μ)</span>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">{brdAmMu.toFixed(2)}</span>
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">{brdAmMu.toFixed(2)}</span>
                   </div>
                   <input
                     type="range"
@@ -850,7 +850,7 @@ export function BeginnerParameterExplorer({
                 <div>
                   <div className="flex justify-between text-sm">
                     <span className="font-medium text-slate-800 dark:text-slate-200">FM Peak Deviation (kHz)</span>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">±{brdFmDevKhz} kHz</span>
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">±{brdFmDevKhz} kHz</span>
                   </div>
                   <input
                     type="range"
@@ -867,7 +867,7 @@ export function BeginnerParameterExplorer({
               <div>
                 <div className="flex justify-between text-sm">
                   <span className="font-medium text-slate-800 dark:text-slate-200">Channel SNR (dB)</span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">{brdSnrDb} dB</span>
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">{brdSnrDb} dB</span>
                 </div>
                 <input
                   type="range"
@@ -883,11 +883,11 @@ export function BeginnerParameterExplorer({
             </div>
 
             <div className="lg:col-span-7 ml-card rounded-xl border p-4 sm:p-5 space-y-2.5 text-sm sm:text-[15px] font-mono text-[#243652] dark:text-slate-200 tabular-nums min-w-0 break-words">
-              <div className="text-[#066d78] dark:text-cyan-400 uppercase tracking-wider text-xs sm:text-sm">
+              <div className="text-[#066d78] dark:text-[#47d3d5] uppercase tracking-wider text-xs sm:text-sm">
                 Live Broadcast Calculation ({brdMode.toUpperCase()} Mode)
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
-                1. Occupied Dial Width = <span className="text-[#066d78] dark:text-cyan-300 font-semibold">{brdLive.output.occupiedBandwidthKhz} kHz</span>
+                1. Occupied Dial Width = <span className="text-[#066d78] dark:text-[#47d3d5] font-semibold">{brdLive.output.occupiedBandwidthKhz} kHz</span>
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
                 2. Useful Sideband Power = <span className="text-amber-700 dark:text-amber-300 font-semibold">{brdLive.output.activeResult.measurements.modulationEfficiencyPct.toFixed(1)}%</span>
@@ -909,7 +909,7 @@ export function BeginnerParameterExplorer({
               <div>
                 <div className="flex justify-between text-sm mb-2">
                   <span className="font-medium text-slate-800 dark:text-slate-200">ADC Resolution (Bits)</span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                     {sdrBits} bits ({sdrLive.levels.toLocaleString()} steps)
                   </span>
                 </div>
@@ -921,7 +921,7 @@ export function BeginnerParameterExplorer({
                       onClick={() => setSdrBits(b)}
                       className={`min-h-[40px] rounded-lg border text-xs sm:text-sm font-mono cursor-pointer ${
                         sdrBits === b
-                          ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-cyan-400 dark:bg-cyan-500/20 dark:text-cyan-200 font-semibold'
+                          ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
                           : 'ml-panel border text-[#243652] dark:text-slate-300'
                       }`}
                     >
@@ -933,7 +933,7 @@ export function BeginnerParameterExplorer({
               <div>
                 <div className="flex justify-between text-sm">
                   <span className="font-medium text-slate-800 dark:text-slate-200">Filter Cutoff Ratio</span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">{sdrLpfRatio.toFixed(2)}</span>
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">{sdrLpfRatio.toFixed(2)}</span>
                 </div>
                 <input
                   type="range"
@@ -949,7 +949,7 @@ export function BeginnerParameterExplorer({
               <div>
                 <div className="flex justify-between text-sm">
                   <span className="font-medium text-slate-800 dark:text-slate-200">Channel SNR (dB)</span>
-                  <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">{sdrSnrDb} dB</span>
+                  <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">{sdrSnrDb} dB</span>
                 </div>
                 <input
                   type="range"
@@ -965,17 +965,17 @@ export function BeginnerParameterExplorer({
             </div>
 
             <div className="lg:col-span-7 ml-card rounded-xl border p-4 sm:p-5 space-y-2.5 text-sm sm:text-[15px] font-mono text-[#243652] dark:text-slate-200 tabular-nums min-w-0 break-words">
-              <div className="text-[#066d78] dark:text-cyan-400 uppercase tracking-wider text-xs sm:text-sm">
+              <div className="text-[#066d78] dark:text-[#47d3d5] uppercase tracking-wider text-xs sm:text-sm">
                 Live SDR Quantization &amp; Filter Calculation
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
                 1. Ideal ADC SQNR = 6.02({sdrBits}) + 1.76 = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{sdrLive.output.theoreticalSqnrDb.toFixed(1)} dB</span>
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
-                2. Measured Quantization SNR = <span className="text-[#066d78] dark:text-cyan-300 font-semibold">{sdrLive.output.measuredSqnrDb.toFixed(1)} dB</span>
+                2. Measured Quantization SNR = <span className="text-[#066d78] dark:text-[#47d3d5] font-semibold">{sdrLive.output.measuredSqnrDb.toFixed(1)} dB</span>
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
-                3. Software Filter Cutoff = {sdrLpfRatio.toFixed(2)} × 8,192 Hz = <span className="text-[#066d78] dark:text-cyan-300 font-semibold">{Math.round(sdrLive.output.lpfCutoffHz)} Hz</span>
+                3. Software Filter Cutoff = {sdrLpfRatio.toFixed(2)} × 8,192 Hz = <span className="text-[#066d78] dark:text-[#47d3d5] font-semibold">{Math.round(sdrLive.output.lpfCutoffHz)} Hz</span>
               </div>
               <div className="ml-panel rounded-lg border px-3.5 py-2.5">
                 4. Recovered Output SINAD = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{sdrLive.output.outputSinadDb.toFixed(1)} dB</span>

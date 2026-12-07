@@ -166,9 +166,9 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       aria-label="Video transmission comparison results"
     >
       {/* Header + Unified Playback Controls */}
-      <div className="flex flex-col gap-3.5 sm:gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#d8e1ed] pb-4 sm:pb-5 dark:border-slate-800">
+      <div className="flex flex-col gap-3.5 sm:gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#d8e1ed] pb-4 sm:pb-5 dark:border-[#303945]">
         <div>
-          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-cyan-400">
+          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-[#47d3d5]">
             <Film className="h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0" aria-hidden="true" />
             <span>
               Digital {m.modulation.toUpperCase()} Video Link · {m.resolutionWidth}×{m.resolutionHeight} · {m.frameCount} frames
@@ -195,7 +195,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               setFrameIdx((prev) => Math.max(0, prev - 1));
             }}
             aria-label="Previous video frame"
-            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg border ml-card border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-slate-700 dark:bg-transparent dark:text-slate-200 dark:hover:border-cyan-500/50 cursor-pointer"
+            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg border ml-card border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-transparent dark:text-[#b5bfcc] dark:hover:border-[#35c6c8]/60 cursor-pointer"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -206,7 +206,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               setFrameIdx((prev) => Math.min(frameCount - 1, prev + 1));
             }}
             aria-label="Next video frame"
-            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg border ml-card border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-slate-700 dark:bg-transparent dark:text-slate-200 dark:hover:border-cyan-500/50 cursor-pointer"
+            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg border ml-card border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-transparent dark:text-[#b5bfcc] dark:hover:border-[#35c6c8]/60 cursor-pointer"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -218,7 +218,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               if (recAudioRef.current) recAudioRef.current.currentTime = 0;
             }}
             aria-label="Reset video playback to start"
-            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg border ml-card border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-slate-700 dark:bg-transparent dark:text-slate-200 dark:hover:border-cyan-500/50 cursor-pointer"
+            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg border ml-card border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-transparent dark:text-[#b5bfcc] dark:hover:border-[#35c6c8]/60 cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -229,8 +229,8 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-1 md:grid md:grid-cols-3 md:gap-5 md:pb-0 md:overflow-visible">
         <div className="shrink-0 w-[84%] sm:w-[68%] snap-start md:w-auto min-w-0 rounded-xl border ml-panel p-3.5 sm:p-4 space-y-2 sm:space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-xs sm:text-[15px]">
-            <span className="font-semibold text-[#066d78] dark:text-cyan-300 truncate">Original Frame</span>
-            <span className="font-mono text-[#344763] dark:text-slate-300 tabular-nums shrink-0">
+            <span className="font-semibold text-[#066d78] dark:text-[#47d3d5] truncate">Original Frame</span>
+            <span className="font-mono text-[#344763] dark:text-[#b5bfcc] tabular-nums shrink-0">
               #{(safeFrameIdx + 1).toString().padStart(2, '0')} · {(activeMetric?.timestampSec ?? 0).toFixed(2)}s
             </span>
           </div>
@@ -241,7 +241,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           />
         </div>
 
-        <div className="shrink-0 w-[84%] sm:w-[68%] snap-start md:w-auto min-w-0 rounded-xl border border-emerald-600/35 bg-emerald-50/40 p-3.5 sm:p-4 space-y-2 sm:space-y-2.5 dark:border-emerald-500/30 dark:bg-[#070b16]">
+        <div className="shrink-0 w-[84%] sm:w-[68%] snap-start md:w-auto min-w-0 rounded-xl border border-emerald-600/35 bg-emerald-50/40 p-3.5 sm:p-4 space-y-2 sm:space-y-2.5 dark:border-emerald-500/30 dark:bg-[#141920]">
           <div className="flex items-center justify-between gap-2 text-xs sm:text-[15px]">
             <span className="font-semibold text-emerald-800 dark:text-emerald-300 truncate">Recovered Decoded Frame</span>
             <span className="font-mono text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
@@ -304,7 +304,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
         </div>
         <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
           <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Mean SSIM</div>
-          <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[#066d78] dark:text-cyan-300 tabular-nums">
+          <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
             {m.meanSsim.toFixed(3)}
           </div>
         </div>
@@ -338,12 +338,12 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       {recoveredAudioUrl && originalAudioUrl && (
         <div className="grid gap-3.5 sm:gap-4 md:grid-cols-2">
           <div className="min-w-0 rounded-xl border ml-panel p-3.5 sm:p-4 space-y-2">
-            <div className="text-xs sm:text-[15px] font-semibold text-[#066d78] dark:text-cyan-300">
+            <div className="text-xs sm:text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">
               Original Embedded Audio Track
             </div>
             <audio controls src={originalAudioUrl} aria-label="Original video audio track" className="w-full" />
           </div>
-          <div className="min-w-0 rounded-xl border border-emerald-600/35 bg-emerald-50/40 p-3.5 sm:p-4 space-y-2 dark:border-emerald-500/30 dark:bg-[#070b16]">
+          <div className="min-w-0 rounded-xl border border-emerald-600/35 bg-emerald-50/40 p-3.5 sm:p-4 space-y-2 dark:border-emerald-500/30 dark:bg-[#141920]">
             <div className="flex items-center justify-between gap-2 text-xs sm:text-[15px]">
               <span className="font-semibold text-emerald-800 dark:text-emerald-300">Recovered Audio Stream</span>
               <span className="font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">
@@ -415,7 +415,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               </p>
             </div>
           </div>
-          <ul className="md:hidden pt-1 space-y-1.5 text-xs text-[#344763] dark:text-slate-300 border-t border-[#d8e1ed] dark:border-slate-800">
+          <ul className="md:hidden pt-1 space-y-1.5 text-xs text-[#344763] dark:text-[#b5bfcc] border-t border-[#d8e1ed] dark:border-[#303945]">
             {result.assumptions.map((a) => (
               <li key={a}>• {a}</li>
             ))}

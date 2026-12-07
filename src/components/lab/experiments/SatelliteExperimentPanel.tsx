@@ -102,8 +102,8 @@ export function SatelliteExperimentPanel({
                   onClick={() => handleBandSwitch(b.id)}
                   className={`min-h-[42px] rounded-lg border px-3 py-2 text-xs sm:text-sm font-medium cursor-pointer ${
                     params.band === b.id
-                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
                   }`}
                 >
                   {b.label}
@@ -123,8 +123,8 @@ export function SatelliteExperimentPanel({
                   onClick={() => onChange({ ...params, modulation: m.id })}
                   className={`min-h-[42px] rounded-lg border px-3 py-2 text-left text-xs sm:text-sm font-medium cursor-pointer ${
                     params.modulation === m.id
-                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
                   }`}
                 >
                   {m.label}
@@ -188,7 +188,7 @@ export function SatelliteExperimentPanel({
           )}
 
           {isAdvancedMode && (
-            <div className="space-y-4 border-t border-[#d8e1ed] dark:border-slate-800 pt-3">
+            <div className="space-y-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-3">
               <SliderRow
                 id="sat-fc"
                 label="Exact Carrier Frequency"

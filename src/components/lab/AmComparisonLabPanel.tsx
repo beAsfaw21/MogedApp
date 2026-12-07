@@ -20,9 +20,9 @@ interface AmSchemeMeta {
 }
 
 const AM_SCHEMES: AmSchemeMeta[] = [
-  { scheme: 'am', name: 'Conventional AM', bwRule: '2W', color: '#22d3ee', lightColor: '#087f8c', demod: 'envelope' },
+  { scheme: 'am', name: 'Conventional AM', bwRule: '2W', color: '#35c6c8', lightColor: '#087f8c', demod: 'envelope' },
   { scheme: 'dsb-sc', name: 'DSB-SC', bwRule: '2W', color: '#34d399', lightColor: '#0f8a5f', demod: 'coherent' },
-  { scheme: 'ssb-usb', name: 'SSB-USB', bwRule: 'W', color: '#a78bfa', lightColor: '#5556b8', demod: 'coherent' },
+  { scheme: 'ssb-usb', name: 'SSB-USB', bwRule: 'W', color: '#9185f6', lightColor: '#5556b8', demod: 'coherent' },
   { scheme: 'vsb', name: 'VSB', bwRule: 'W + fᵥ', color: '#f59e0b', lightColor: '#c96a09', demod: 'coherent' },
 ];
 
@@ -127,7 +127,7 @@ export function AmComparisonLabPanel({
             <th className="px-4 py-3.5 font-semibold text-emerald-700 dark:text-emerald-400">Output SINAD</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[var(--ml-border)] bg-[var(--ml-bg-surface)] font-mono tabular-nums dark:divide-slate-800/80 dark:bg-[#090f1d]">
+        <tbody className="divide-y divide-[var(--ml-border)] bg-[var(--ml-bg-surface)] font-mono tabular-nums dark:divide-[#303945] dark:bg-[#1c222b]">
           {runs.map(({ meta, result }) => {
             const selected = meta.scheme === inspectedScheme;
             return (
@@ -136,8 +136,8 @@ export function AmComparisonLabPanel({
                 onClick={() => setInspectedScheme(meta.scheme)}
                 className={`cursor-pointer transition-colors ${
                   selected
-                    ? 'bg-[#e3f4f6] text-[var(--ml-text-primary)] dark:bg-cyan-500/10 dark:text-white'
-                    : 'text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] dark:text-slate-300 dark:hover:bg-slate-800/40'
+                    ? 'bg-[#e3f4f6] text-[var(--ml-text-primary)] dark:bg-[#35c6c8]/12 dark:text-white'
+                    : 'text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] dark:text-slate-300 dark:hover:bg-[#232b35]/60'
                 }`}
               >
                 <td className="px-4 py-3 font-sans font-semibold text-[var(--ml-text-primary)]">
@@ -216,19 +216,19 @@ export function AmComparisonLabPanel({
                   id="am-cmp-waveform-mobile"
                   value={waveform}
                   onChange={(e) => setWaveform(e.target.value as WaveformType)}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
                 >
-                  <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Sinusoidal Tone</option>
-                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave</option>
-                  <option value="square" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Square Wave</option>
-                  <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Pulse Train</option>
+                  <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Sinusoidal Tone</option>
+                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangle Wave</option>
+                  <option value="square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Square Wave</option>
+                  <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Pulse Train</option>
                 </select>
                 <label className="mt-3 inline-flex min-h-[40px] items-center gap-2.5 text-sm text-[#344763] dark:text-slate-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={awgnEnabled}
                     onChange={(e) => setAwgnEnabled(e.target.checked)}
-                    className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-slate-700 dark:accent-cyan-400"
+                    className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-[#3e4856] dark:accent-[#35c6c8]"
                   />
                   <span>Include Channel Noise (AWGN)</span>
                 </label>
@@ -266,10 +266,10 @@ export function AmComparisonLabPanel({
             type="button"
             onClick={() => setMobileControlsOpen((v) => !v)}
             aria-expanded={mobileControlsOpen}
-            className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
+            className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-[#47d3d5] cursor-pointer"
           >
             <span>Advanced settings (Waveform, fm, fc, Noise toggle)</span>
-            <span className="font-mono text-[#066d78] dark:text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
+            <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
           </button>
         </div>
 
@@ -277,7 +277,7 @@ export function AmComparisonLabPanel({
         <div className="grid grid-cols-2 gap-2.5">
           <div className="ml-card rounded-xl border p-3">
             <div className="text-xs text-[#52647b] dark:text-slate-400">Occupied Bandwidth</div>
-            <div className="mt-0.5 font-mono text-base font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+            <div className="mt-0.5 font-mono text-base font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
               {m.carsonBandwidthHz.toFixed(0)} Hz ({activeRun.meta.bwRule})
             </div>
           </div>
@@ -310,7 +310,7 @@ export function AmComparisonLabPanel({
             type="button"
             onClick={() => setMobileTableOpen((v) => !v)}
             aria-expanded={mobileTableOpen}
-            className="flex min-h-[42px] w-full items-center justify-between text-left text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
+            className="flex min-h-[42px] w-full items-center justify-between text-left text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
           >
             <span>Compare All 4 AM Schemes Side-by-Side</span>
             <span className="font-mono text-xs text-[#52647b] dark:text-slate-400">
@@ -331,7 +331,7 @@ export function AmComparisonLabPanel({
           type="button"
           onClick={() => setMobileControlsOpen((v) => !v)}
           aria-expanded={mobileControlsOpen}
-          className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] sm:hidden dark:text-cyan-300 cursor-pointer"
+          className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] sm:hidden dark:text-[#47d3d5] cursor-pointer"
         >
           <span className="truncate">
             Signal &amp; Channel: {waveform} · fc={carrierFreqHz}Hz · μ={amIndex.toFixed(2)} · SNR={snrDb}dB
@@ -350,19 +350,19 @@ export function AmComparisonLabPanel({
               id="am-cmp-waveform"
               value={waveform}
               onChange={(e) => setWaveform(e.target.value as WaveformType)}
-              className="mt-2.5 min-h-[42px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+              className="mt-2.5 min-h-[42px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
             >
-              <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Sinusoidal Tone</option>
-              <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave</option>
-              <option value="square" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Square Wave</option>
-              <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Pulse Train</option>
+              <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Sinusoidal Tone</option>
+              <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangle Wave</option>
+              <option value="square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Square Wave</option>
+              <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Pulse Train</option>
             </select>
             <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-[#344763] dark:text-slate-200 cursor-pointer">
               <input
                 type="checkbox"
                 checked={awgnEnabled}
                 onChange={(e) => setAwgnEnabled(e.target.checked)}
-                className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-slate-700 dark:accent-cyan-400"
+                className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-[#3e4856] dark:accent-[#35c6c8]"
               />
               <span>Enable Channel AWGN</span>
             </label>

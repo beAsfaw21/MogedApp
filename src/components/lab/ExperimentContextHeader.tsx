@@ -53,7 +53,7 @@ export function ExperimentContextHeader({
           <button
             type="button"
             onClick={onBackToApplications}
-            className="ml-panel inline-flex min-h-[42px] whitespace-nowrap shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs sm:text-sm font-medium text-[var(--ml-text-body)] hover:border-[#087f8c]/50 hover:text-[var(--ml-accent-text)] dark:border-slate-700 dark:text-slate-200 dark:hover:border-cyan-500/50 dark:hover:text-cyan-300 cursor-pointer"
+            className="ml-panel inline-flex min-h-[42px] whitespace-nowrap shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs sm:text-sm font-medium text-[var(--ml-text-body)] hover:border-[#087f8c]/50 hover:text-[var(--ml-accent-text)] dark:border-[#3e4856] dark:text-slate-200 dark:hover:border-[#35c6c8]/50 dark:hover:text-[#47d3d5] cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to Applications</span>
@@ -79,7 +79,7 @@ export function ExperimentContextHeader({
               className="min-w-0 max-w-full bg-transparent font-medium text-[var(--ml-accent-text)] focus:outline-none cursor-pointer"
             >
               {ALL_EXPERIMENT_DEFINITIONS.map((exp) => (
-                <option key={exp.experimentId} value={exp.experimentId} className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">
+                <option key={exp.experimentId} value={exp.experimentId} className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-[#f1f4f8]">
                   {exp.experimentTitle}
                 </option>
               ))}
@@ -96,7 +96,7 @@ export function ExperimentContextHeader({
               onClick={() => onToggleAdvancedMode(false)}
               className={`min-h-[38px] whitespace-nowrap shrink-0 rounded-md px-3 py-1 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 !isAdvancedMode
-                  ? 'bg-[#087f8c] text-white font-semibold dark:bg-cyan-500 dark:text-slate-950'
+                  ? 'bg-[#087f8c] text-white font-semibold dark:bg-[#35c6c8] dark:text-[#0c1218]'
                   : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
               }`}
             >
@@ -107,7 +107,7 @@ export function ExperimentContextHeader({
               onClick={() => onToggleAdvancedMode(true)}
               className={`min-h-[38px] whitespace-nowrap shrink-0 rounded-md px-3 py-1 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 isAdvancedMode
-                  ? 'bg-[#087f8c] text-white font-semibold dark:bg-cyan-500 dark:text-slate-950'
+                  ? 'bg-[#087f8c] text-white font-semibold dark:bg-[#35c6c8] dark:text-[#0c1218]'
                   : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
               }`}
             >
@@ -118,7 +118,7 @@ export function ExperimentContextHeader({
           <button
             type="button"
             onClick={onResetToDefaults}
-            className="ml-panel inline-flex min-h-[42px] whitespace-nowrap shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs sm:text-sm font-medium text-[var(--ml-text-body)] hover:border-[#087f8c]/50 hover:text-[var(--ml-text-primary)] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-500/50 dark:hover:text-white cursor-pointer"
+            className="ml-panel inline-flex min-h-[42px] whitespace-nowrap shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs sm:text-sm font-medium text-[var(--ml-text-body)] hover:border-[#087f8c]/50 hover:text-[var(--ml-text-primary)] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-200 dark:hover:border-[#35c6c8]/50 dark:hover:text-white cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span className="sm:hidden">Reset</span>

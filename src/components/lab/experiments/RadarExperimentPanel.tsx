@@ -55,7 +55,7 @@ export function RadarExperimentPanel({
               onChange={(e) =>
                 onChange({ ...params, pulseCompressionEnabled: e.target.checked })
               }
-              className="h-4 w-4 accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+              className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
             />
           </div>
 
@@ -106,7 +106,7 @@ export function RadarExperimentPanel({
           )}
 
           {isAdvancedMode && (
-            <div className="space-y-4 border-t border-[#d8e1ed] dark:border-slate-800 pt-3">
+            <div className="space-y-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-3">
               <RadarSlider
                 id="radar-tau"
                 label="Pulse Width (τ)"

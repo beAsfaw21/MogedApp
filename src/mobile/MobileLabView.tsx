@@ -282,7 +282,7 @@ export function MobileLabView({
               <button
                 type="button"
                 onClick={onBackToApplications}
-                className="ml-card min-h-[44px] rounded-xl border px-3.5 text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
+                className="ml-card min-h-[44px] rounded-xl border px-3.5 text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
               >
                 App Guides
               </button>
@@ -309,7 +309,7 @@ export function MobileLabView({
                 onClick={() => onSelectExperiment?.(exp.experimentId)}
                 className={`min-h-[42px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-cyan-500 dark:bg-cyan-500/15 dark:text-cyan-300'
+                    ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
                     : 'ml-card text-[#243652] dark:text-slate-300'
                 }`}
               >
@@ -323,7 +323,7 @@ export function MobileLabView({
         <div className="ml-card rounded-2xl border p-4 space-y-2.5">
           <div className="flex items-start justify-between gap-2.5">
             <div className="min-w-0">
-              <div className="font-mono text-sm text-[#066d78] dark:text-cyan-400">
+              <div className="font-mono text-sm text-[#066d78] dark:text-[#47d3d5]">
                 {activeExperiment.domain}
               </div>
               <h1 className="mt-1 font-display text-[26px] font-bold text-[#17243a] dark:text-white leading-[1.18]">
@@ -336,8 +336,8 @@ export function MobileLabView({
               onClick={() => setIsAdvancedMode((v) => !v)}
               className={`min-h-[42px] rounded-xl border px-3 py-1.5 text-sm font-semibold shrink-0 cursor-pointer ${
                 isAdvancedMode
-                  ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-cyan-500 dark:bg-cyan-500/15 dark:text-cyan-300'
-                  : 'ml-panel border-[#c2cfe0] text-[#243652] dark:border-slate-700 dark:text-slate-300'
+                  ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                  : 'ml-panel border-[#c2cfe0] text-[#243652] dark:border-[#3e4856] dark:text-slate-300'
               }`}
             >
               {isAdvancedMode ? 'Advanced' : 'Beginner'}
@@ -453,7 +453,7 @@ export function MobileLabView({
             onClick={() => applyPreset(p.id)}
             className={`min-h-[42px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               activePreset === p.id
-                ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
+                ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-[#35c6c8] dark:bg-[#35c6c8] dark:text-[#0c1218]'
                 : 'ml-card text-[#243652] dark:text-slate-300'
             }`}
           >
@@ -465,7 +465,7 @@ export function MobileLabView({
       {/* Guided Labs Quick Switcher */}
       {onSelectExperiment && (
         <label className="ml-card flex min-h-[46px] w-full items-center gap-2.5 rounded-xl border px-3.5 text-base text-[#17243a] dark:text-slate-200">
-          <Compass className="h-4 w-4 text-[#087f8c] dark:text-cyan-400 shrink-0" aria-hidden="true" />
+          <Compass className="h-4 w-4 text-[#087f8c] dark:text-[#47d3d5] shrink-0" aria-hidden="true" />
           <select
             value=""
             aria-label="Launch guided application experiment"
@@ -474,16 +474,16 @@ export function MobileLabView({
                 onSelectExperiment(e.target.value as ApplicationExperimentId);
               }
             }}
-            className="w-full bg-transparent text-base font-medium text-[#066d78] dark:text-cyan-300 focus:outline-none cursor-pointer"
+            className="w-full bg-transparent text-base font-medium text-[#066d78] dark:text-[#47d3d5] focus:outline-none cursor-pointer"
           >
-            <option value="" disabled className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">
+            <option value="" disabled className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">
               Switch to Guided System Lab (6)...
             </option>
             {ALL_EXPERIMENT_DEFINITIONS.map((exp) => (
               <option
                 key={exp.experimentId}
                 value={exp.experimentId}
-                className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100"
+                className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]"
               >
                 {exp.experimentTitle}
               </option>
@@ -528,7 +528,7 @@ export function MobileLabView({
               onClick={() => setPlotTab(tab.id)}
               className={`min-h-[42px] rounded-lg px-2 py-1.5 text-sm font-semibold transition-colors cursor-pointer ${
                 plotTab === tab.id
-                  ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+                  ? 'bg-[#087f8c] text-white dark:bg-[#35c6c8] dark:text-[#0c1218]'
                   : 'text-[#344763] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
               }`}
             >
@@ -556,7 +556,7 @@ export function MobileLabView({
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 min-h-[40px] rounded-lg border px-3 py-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-cyan-500/60 dark:bg-cyan-500/15 dark:text-cyan-200'
+                        ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066d78] dark:border-[#35c6c8]/60 dark:bg-[#35c6c8]/15 dark:text-[#5fe0e2]'
                         : 'ml-card text-[#344763] dark:text-slate-300'
                     }`}
                   >
@@ -596,7 +596,7 @@ export function MobileLabView({
         <div className="ml-card grid grid-cols-2 gap-2.5 rounded-2xl border p-3.5 text-sm">
           <div>
             <div className="text-[13px] text-[#52647b] dark:text-slate-400">Output SINAD</div>
-            <div className="font-mono text-base font-bold text-[#066d78] dark:text-cyan-300 tabular-nums">
+            <div className="font-mono text-base font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
               {Number.isFinite(result.measurements.outputSinadDb)
                 ? `${result.measurements.outputSinadDb.toFixed(1)} dB`
                 : 'Clean'}
@@ -657,16 +657,16 @@ export function MobileLabView({
                   demodulation: getRecommendedDemodulator(mod),
                 });
               }}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#c2cfe0] bg-[#edf3fa] px-2.5 text-base font-medium text-[#17243a] focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#c2cfe0] bg-[#edf3fa] px-2.5 text-base font-medium text-[#17243a] focus:border-[#087f8c] focus:outline-none dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8]"
             >
-              <option value="baseband" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Baseband</option>
-              <option value="am" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Conventional AM</option>
-              <option value="dsb-sc" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">DSB-SC</option>
-              <option value="ssb-usb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">SSB-USB</option>
-              <option value="ssb-lsb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">SSB-LSB</option>
-              <option value="vsb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">VSB</option>
-              <option value="fm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">FM (Angle)</option>
-              <option value="pm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">PM (Angle)</option>
+              <option value="baseband" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Baseband</option>
+              <option value="am" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Conventional AM</option>
+              <option value="dsb-sc" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">DSB-SC</option>
+              <option value="ssb-usb" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">SSB-USB</option>
+              <option value="ssb-lsb" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">SSB-LSB</option>
+              <option value="vsb" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">VSB</option>
+              <option value="fm" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">FM (Angle)</option>
+              <option value="pm" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">PM (Angle)</option>
             </select>
           </div>
 
@@ -683,12 +683,12 @@ export function MobileLabView({
               onChange={(e) =>
                 updateSource({ waveform: e.target.value as WaveformType })
               }
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#c2cfe0] bg-[#edf3fa] px-2.5 text-base font-medium text-[#17243a] focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#c2cfe0] bg-[#edf3fa] px-2.5 text-base font-medium text-[#17243a] focus:border-[#087f8c] focus:outline-none dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8]"
             >
-              <option value="sine" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Sine Wave</option>
-              <option value="square" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Square Wave</option>
-              <option value="triangle" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave</option>
-              <option value="pulse" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Pulse Train</option>
+              <option value="sine" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Sine Wave</option>
+              <option value="square" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Square Wave</option>
+              <option value="triangle" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Triangle Wave</option>
+              <option value="pulse" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Pulse Train</option>
             </select>
           </div>
         </div>
@@ -704,7 +704,7 @@ export function MobileLabView({
                 className={`font-mono font-semibold tabular-nums ${
                   config.txRx.amModulationIndex > 1
                     ? 'text-amber-700 dark:text-amber-300'
-                    : 'text-[#066d78] dark:text-cyan-300'
+                    : 'text-[#066d78] dark:text-[#47d3d5]'
                 }`}
               >
                 {config.txRx.amModulationIndex.toFixed(2)}
@@ -731,7 +731,7 @@ export function MobileLabView({
               <label htmlFor="mobile-lab-beta" className="text-[#243652] dark:text-slate-300">
                 FM Modulation Index (β)
               </label>
-              <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+              <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                 {config.txRx.fmBeta.toFixed(2)}
               </span>
             </div>
@@ -754,7 +754,7 @@ export function MobileLabView({
               <label htmlFor="mobile-lab-pm" className="text-[#243652] dark:text-slate-300">
                 PM Phase Deviation (rad)
               </label>
-              <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+              <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                 {config.txRx.pmDeviationRad.toFixed(2)} rad
               </span>
             </div>
@@ -782,11 +782,11 @@ export function MobileLabView({
                 onChange={(e) =>
                   updateChannel({ awgnEnabled: e.target.checked })
                 }
-                className="h-4 w-4 accent-[#087f8c] dark:accent-cyan-400"
+                className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8]"
               />
               <span>Channel AWGN Noise</span>
             </label>
-            <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+            <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
               {config.channel.awgnEnabled
                 ? `${config.channel.snrDb.toFixed(0)} dB`
                 : 'Off'}
@@ -818,7 +818,7 @@ export function MobileLabView({
           className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
         >
           <div className="min-w-0 pr-2">
-            <div className="text-base font-semibold text-[#066d78] dark:text-cyan-300">
+            <div className="text-base font-semibold text-[#066d78] dark:text-[#47d3d5]">
               {activeFormula.label}
             </div>
             <div className="text-sm text-[#52647b] dark:text-slate-400">
@@ -832,8 +832,8 @@ export function MobileLabView({
           )}
         </button>
         {formulaOpen && (
-          <div className="mt-3 space-y-3 border-t border-[#d8e1ed] dark:border-slate-800 pt-3">
-            <div className="ml-plot min-w-0 rounded-lg border px-3 py-2.5 dark:border-slate-800/80 dark:bg-[#050811]">
+          <div className="mt-3 space-y-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-3">
+            <div className="ml-plot min-w-0 rounded-lg border px-3 py-2.5 dark:border-[#303945] dark:bg-[#0d1219]">
               <MathFormula latex={activeFormula.latex} displayMode />
             </div>
             <p className="text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
@@ -857,10 +857,10 @@ export function MobileLabView({
             onClick={() => setControlsSheetOpen(false)}
             className="absolute inset-0 bg-[#17243a]/45 dark:bg-black/70 backdrop-blur-[2px] cursor-pointer"
           />
-          <div className="ml-card relative z-10 max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-[#c2cfe0] text-[#17243a] dark:border-slate-700 dark:text-slate-100 px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-4">
-            <div className="mx-auto h-1 w-10 rounded-full bg-[#c2cfe0] dark:bg-slate-700" aria-hidden="true" />
+          <div className="ml-card relative z-10 max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-[#c2cfe0] text-[#17243a] dark:border-[#3e4856] dark:text-[#f1f4f8] px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-4">
+            <div className="mx-auto h-1 w-10 rounded-full bg-[#c2cfe0] dark:bg-[#3e4856]" aria-hidden="true" />
 
-            <div className="flex items-center justify-between border-b border-[#d8e1ed] dark:border-slate-800 pb-3">
+            <div className="flex items-center justify-between border-b border-[#d8e1ed] dark:border-[#303945] pb-3">
               <h2 className="font-display text-[20px] font-bold text-[#17243a] dark:text-white">
                 Simulation Parameters
               </h2>
@@ -888,7 +888,7 @@ export function MobileLabView({
                   onClick={() => setSheetTab(tab.id)}
                   className={`min-h-[42px] rounded-lg text-sm font-semibold cursor-pointer ${
                     sheetTab === tab.id
-                      ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+                      ? 'bg-[#087f8c] text-white dark:bg-[#35c6c8] dark:text-[#0c1218]'
                       : 'text-[#344763] dark:text-slate-300'
                   }`}
                 >
@@ -902,7 +902,7 @@ export function MobileLabView({
                 <div>
                   <div className="flex justify-between">
                     <span className="text-[#344763] dark:text-slate-300">Message Frequency (fm)</span>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300">
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
                       {config.source.frequencyHz} Hz
                     </span>
                   </div>
@@ -921,7 +921,7 @@ export function MobileLabView({
                 <div>
                   <div className="flex justify-between">
                     <span className="text-[#344763] dark:text-slate-300">Message Amplitude (Am)</span>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300">
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
                       {config.source.amplitude.toFixed(1)} V
                     </span>
                   </div>
@@ -940,7 +940,7 @@ export function MobileLabView({
                 <div>
                   <div className="flex justify-between">
                     <span className="text-[#344763] dark:text-slate-300">Fourier Harmonics (N)</span>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300">
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
                       {config.source.harmonicsCount}
                     </span>
                   </div>
@@ -972,20 +972,20 @@ export function MobileLabView({
                         demodulation: e.target.value as DemodulationScheme,
                       })
                     }
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#c2cfe0] bg-[#edf3fa] px-3 text-base text-[#17243a] focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#c2cfe0] bg-[#edf3fa] px-3 text-base text-[#17243a] focus:border-[#087f8c] focus:outline-none dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8]"
                   >
-                    <option value="none" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Direct / LPF (Baseband)</option>
-                    <option value="envelope" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Envelope Detector</option>
-                    <option value="coherent" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Coherent LO Multiplier</option>
-                    <option value="quadrature-fm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Quadrature FM Discriminator</option>
-                    <option value="phase-pm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Unwrapped Phase Discriminator</option>
+                    <option value="none" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Direct / LPF (Baseband)</option>
+                    <option value="envelope" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Envelope Detector</option>
+                    <option value="coherent" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Coherent LO Multiplier</option>
+                    <option value="quadrature-fm" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Quadrature FM Discriminator</option>
+                    <option value="phase-pm" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Unwrapped Phase Discriminator</option>
                   </select>
                 </div>
 
                 <div>
                   <div className="flex justify-between">
                     <span className="text-[#344763] dark:text-slate-300">Carrier Frequency (fc)</span>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300">
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
                       {config.txRx.carrierFrequencyHz} Hz
                     </span>
                   </div>
@@ -1031,7 +1031,7 @@ export function MobileLabView({
                 <div>
                   <div className="flex justify-between">
                     <span className="text-[#344763] dark:text-slate-300">Path Attenuation</span>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300">
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
                       {config.channel.attenuationDb} dB
                     </span>
                   </div>
@@ -1056,7 +1056,7 @@ export function MobileLabView({
                     onChange={(e) =>
                       updateChannel({ multipathEnabled: e.target.checked })
                     }
-                    className="h-4 w-4 accent-[#087f8c] dark:accent-cyan-400"
+                    className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8]"
                   />
                 </label>
               </div>

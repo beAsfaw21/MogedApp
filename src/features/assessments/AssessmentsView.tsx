@@ -86,7 +86,7 @@ export function AssessmentsView() {
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
           <div className="rounded-lg border ml-card px-3.5 py-2.5 font-mono text-xs sm:text-sm">
             <span className="text-[#52647b] dark:text-slate-400">Score: </span>
-            <span className="font-bold text-[#066d78] dark:text-cyan-300 tabular-nums">
+            <span className="font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
               {correctCount} / {questions.length}
             </span>
             <span className="ml-2 text-[#52647b] dark:text-slate-400 tabular-nums">
@@ -97,7 +97,7 @@ export function AssessmentsView() {
           <button
             type="button"
             onClick={() => setAnswers({})}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] px-4 py-2 text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] px-4 py-2 text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-200 dark:hover:border-[#35c6c8]/50 cursor-pointer whitespace-nowrap shrink-0"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>
@@ -106,7 +106,7 @@ export function AssessmentsView() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="mt-4 sm:mt-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full rounded-lg border ml-panel dark:border-transparent dark:bg-slate-900 p-1.5 sm:w-fit sm:flex-wrap">
+      <div className="mt-4 sm:mt-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full rounded-lg border ml-panel dark:border-[#303945] dark:bg-[#141920] p-1.5 sm:w-fit sm:flex-wrap">
         <button
           type="button"
           onClick={() => setChapterFilter('all')}
@@ -147,7 +147,7 @@ export function AssessmentsView() {
               className="rounded-xl border ml-card p-4 sm:p-7 min-w-0"
             >
               <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-slate-400">
-                <span className="font-mono text-[#066d78] dark:text-cyan-400">Question {idx + 1}</span>
+                <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">Question {idx + 1}</span>
                 <span aria-hidden="true">·</span>
                 <span className="capitalize">{q.type.replace('-', ' ')}</span>
                 <span aria-hidden="true">·</span>

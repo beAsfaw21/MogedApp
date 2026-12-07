@@ -120,7 +120,7 @@ export function ChapterWorkspace({
         <button
           type="button"
           onClick={() => onNavigate('chapters')}
-          className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 text-sm sm:text-[15px] text-[#52647b] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
+          className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 text-sm sm:text-[15px] text-[#52647b] hover:text-[#066d78] dark:text-[#b5bfcc] dark:hover:text-[#47d3d5] cursor-pointer"
         >
           <ArrowLeft className="h-4.5 w-4.5" aria-hidden="true" />
           <span>All Chapters</span>
@@ -128,7 +128,7 @@ export function ChapterWorkspace({
 
         <div className="ml-card mt-4 sm:mt-6 rounded-2xl border p-4 sm:p-8 lg:p-10 min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-slate-300">
-            <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-400">Chapter {chapter.number}</span>
+            <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">Chapter {chapter.number}</span>
             <span aria-hidden="true">·</span>
             <span className="text-amber-700 dark:text-amber-300">Planned ({chapter.milestone})</span>
             <span aria-hidden="true">·</span>
@@ -137,7 +137,7 @@ export function ChapterWorkspace({
           <h1 className="mt-2 font-display text-[24px] sm:text-[38px] lg:text-[42px] font-bold tracking-tight text-[#17243a] dark:text-white leading-[1.12]">
             {chapter.title}
           </h1>
-          <p className="mt-1.5 sm:mt-2 text-sm sm:text-base text-[#52647b] dark:text-slate-400">{chapter.subtitle}</p>
+          <p className="mt-1.5 sm:mt-2 text-sm sm:text-base text-[#52647b] dark:text-[#8793a3]">{chapter.subtitle}</p>
           <p className="mt-3 sm:mt-4 max-w-4xl text-sm sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-[#344763] dark:text-slate-300">
             {chapter.description}
           </p>
@@ -147,8 +147,8 @@ export function ChapterWorkspace({
               id="planned-syllabus"
               className={`ml-panel min-w-0 rounded-xl border p-4 sm:p-6 transition-all duration-500 ${
                 highlightedPlannedId === 'planned-syllabus'
-                  ? 'border-[#087f8c] ring-2 ring-[#087f8c]/45 dark:border-cyan-400 dark:ring-cyan-400/70'
-                  : 'border-[#d8e1ed] dark:border-slate-800'
+                  ? 'border-[#087f8c] ring-2 ring-[#087f8c]/45 dark:border-[#35c6c8] dark:ring-[#35c6c8]/65'
+                  : 'border-[#d8e1ed] dark:border-[#303945]'
               }`}
             >
               <h2 className="font-display text-lg sm:text-xl font-semibold text-[#17243a] dark:text-white">Planned Topic Outline</h2>
@@ -164,19 +164,19 @@ export function ChapterWorkspace({
               id="planned-objectives"
               className={`ml-panel min-w-0 rounded-xl border p-4 sm:p-6 transition-all duration-500 ${
                 highlightedPlannedId === 'planned-objectives'
-                  ? 'border-[#087f8c] ring-2 ring-[#087f8c]/45 dark:border-cyan-400 dark:ring-cyan-400/70'
-                  : 'border-[#d8e1ed] dark:border-slate-800'
+                  ? 'border-[#087f8c] ring-2 ring-[#087f8c]/45 dark:border-[#35c6c8] dark:ring-[#35c6c8]/65'
+                  : 'border-[#d8e1ed] dark:border-[#303945]'
               }`}
             >
               <h2 className="font-display text-lg sm:text-xl font-semibold text-[#17243a] dark:text-white">Learning Objectives &amp; Prerequisites</h2>
               <ul className="mt-3 sm:mt-4 space-y-2 text-sm sm:text-base text-[#344763] dark:text-slate-200">
                 {chapter.objectives.map((obj) => (
                   <li key={obj.id}>
-                    <span className="font-mono text-[#066d78] dark:text-cyan-400">{obj.code}:</span> {obj.statement}
+                    <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{obj.code}:</span> {obj.statement}
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 sm:mt-5 border-t border-[#d8e1ed] dark:border-slate-800 pt-3 text-xs sm:text-sm text-[#52647b] dark:text-slate-300">
+              <div className="mt-4 sm:mt-5 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 text-xs sm:text-sm text-[#52647b] dark:text-slate-300">
                 Prerequisites: {chapter.prerequisites.join(' · ')}
               </div>
             </div>
@@ -242,18 +242,18 @@ function PublishedChapterBody({
   return (
     <div className="moged-container py-4 sm:py-8 lg:py-10">
       {/* Top Breadcrumb */}
-      <div className="mb-4 sm:mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#d8e1ed] dark:border-slate-800/80 pb-3 sm:pb-4">
+      <div className="mb-4 sm:mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#d8e1ed] dark:border-[#303945] pb-3 sm:pb-4">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-sm sm:text-[15px] min-w-0">
           <button
             type="button"
             onClick={() => onNavigate('chapters')}
-            className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-[#52647b] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer shrink-0"
+            className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-[#52647b] hover:text-[#066d78] dark:text-[#b5bfcc] dark:hover:text-[#47d3d5] cursor-pointer shrink-0"
           >
             <ArrowLeft className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
             <span>Chapters</span>
           </button>
-          <span className="text-[#8ea1ba] dark:text-slate-600" aria-hidden="true">/</span>
-          <span className="font-medium text-[#17243a] dark:text-slate-100 truncate max-w-[170px] sm:max-w-none">
+          <span className="text-[#8ea1ba] dark:text-[#8793a3]" aria-hidden="true">/</span>
+          <span className="font-medium text-[#17243a] dark:text-[#f1f4f8] truncate max-w-[170px] sm:max-w-none">
             Ch {chapter.number}: {chapter.title}
           </span>
         </div>
@@ -261,7 +261,7 @@ function PublishedChapterBody({
         <button
           type="button"
           onClick={() => onNavigate('laboratory')}
-          className="ml-card inline-flex min-h-[44px] sm:min-h-[42px] items-center gap-1.5 sm:gap-2 rounded-lg border border-[#c2cfe0] text-[#066974] hover:border-[#087f8c]/60 dark:border-slate-700 dark:bg-slate-900 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-[15px] font-medium dark:text-cyan-300 dark:hover:border-cyan-500/60 whitespace-nowrap shrink-0 cursor-pointer"
+          className="ml-card inline-flex min-h-[44px] sm:min-h-[42px] items-center gap-1.5 sm:gap-2 rounded-lg border border-[#c2cfe0] text-[#066974] hover:border-[#087f8c]/60 dark:border-[#3e4856] dark:bg-[#202833] px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-[15px] font-medium dark:text-[#47d3d5] dark:hover:border-[#35c6c8]/60 whitespace-nowrap shrink-0 cursor-pointer"
         >
           <FlaskConical className="h-4 w-4" aria-hidden="true" />
           <span className="sm:hidden">Signal Lab</span>
@@ -272,21 +272,21 @@ function PublishedChapterBody({
       {/* Mobile Compact Topic Switcher & Objectives Bar (< lg only) */}
       <div className="lg:hidden mb-4 space-y-2.5">
         <div className="ml-card rounded-xl border p-3">
-          <div className="flex items-center justify-between gap-2 text-xs text-[#52647b] dark:text-slate-400 mb-2">
-            <span className="font-mono text-[#066d78] dark:text-cyan-400">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#52647b] dark:text-[#8793a3] mb-2">
+            <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">
               Topic {activeIndex + 1} of {chapter.topics.length}
             </span>
             <button
               type="button"
               onClick={() => setShowMobileObjectives((v) => !v)}
               aria-expanded={showMobileObjectives}
-              className="ml-panel inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-1 rounded-md border text-[#243652] hover:border-[#c2cfe0] px-2.5 py-1 font-medium dark:text-slate-200 dark:hover:border-slate-700 cursor-pointer"
+              className="ml-panel inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-1 rounded-md border text-[#243652] hover:border-[#c2cfe0] px-2.5 py-1 font-medium dark:text-[#e2e8f0] dark:hover:border-[#3e4856] cursor-pointer"
             >
               <span>Objectives ({chapter.objectives.length})</span>
               {showMobileObjectives ? (
-                <ChevronUp className="h-3.5 w-3.5 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+                <ChevronUp className="h-3.5 w-3.5 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
               ) : (
-                <ChevronDown className="h-3.5 w-3.5 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -299,10 +299,10 @@ function PublishedChapterBody({
               id="mobile-topic-select"
               value={activeTopic?.id ?? ''}
               onChange={(e) => onSelectTopic(e.target.value)}
-              className="min-h-[44px] flex-1 min-w-0 rounded-lg border border-[#c2cfe0] bg-[#edf3fa] text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] px-3 py-2 text-sm font-medium dark:text-slate-100 focus:border-[#087f8c] dark:focus:border-cyan-500 focus:outline-none cursor-pointer"
+              className="min-h-[44px] flex-1 min-w-0 rounded-lg border border-[#c2cfe0] bg-[#edf3fa] text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] px-3 py-2 text-sm font-medium dark:text-[#f1f4f8] focus:border-[#087f8c] dark:focus:border-[#35c6c8] focus:outline-none cursor-pointer"
             >
               {chapter.topics.map((t, idx) => (
-                <option key={t.id} value={t.id} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">
+                <option key={t.id} value={t.id} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">
                   {idx + 1}. {t.title} {completedTopicIds.includes(t.id) ? '✓' : ''}
                 </option>
               ))}
@@ -313,7 +313,7 @@ function PublishedChapterBody({
               disabled={!prevTopic}
               onClick={() => prevTopic && onSelectTopic(prevTopic.id)}
               aria-label="Previous topic"
-              className="ml-panel inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#c2cfe0] text-[#243652] dark:border-slate-700 dark:text-slate-200 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              className="ml-panel inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#c2cfe0] text-[#243652] dark:border-[#3e4856] dark:text-[#e2e8f0] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -322,17 +322,17 @@ function PublishedChapterBody({
               disabled={!nextTopic}
               onClick={() => nextTopic && onSelectTopic(nextTopic.id)}
               aria-label="Next topic"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#087f8c]/45 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/40 dark:bg-cyan-500/10 dark:text-cyan-300 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#087f8c]/45 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/45 dark:bg-[#35c6c8]/12 dark:text-[#47d3d5] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
             >
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
           {showMobileObjectives && (
-            <ul className="mt-3 space-y-2 border-t border-[#d8e1ed] dark:border-slate-800 pt-3 text-xs sm:text-sm text-[#344763] dark:text-slate-300">
+            <ul className="mt-3 space-y-2 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 text-xs sm:text-sm text-[#344763] dark:text-slate-300">
               {chapter.objectives.map((o) => (
                 <li key={o.id} className="leading-relaxed">
-                  <span className="font-mono text-[#066d78] dark:text-cyan-400">{o.code}</span> — {o.statement}
+                  <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{o.code}</span> — {o.statement}
                 </li>
               ))}
             </ul>
@@ -359,11 +359,11 @@ function PublishedChapterBody({
                       onClick={() => onSelectTopic(topic.id)}
                       className={`flex w-full min-h-[44px] items-start gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${
                         selected
-                          ? 'bg-[#e3f4f6] text-[#066974] dark:bg-cyan-500/15 dark:text-cyan-300'
-                          : 'text-[#243652] hover:bg-[var(--ml-bg-subtle)] hover:text-[#17243a] dark:text-slate-200 dark:hover:bg-slate-800/60 dark:hover:text-white'
+                          ? 'bg-[#e3f4f6] text-[#066974] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                          : 'text-[#243652] hover:bg-[var(--ml-bg-subtle)] hover:text-[#17243a] dark:text-[#e2e8f0] dark:hover:bg-[#232b35] dark:hover:text-[#f1f4f8]'
                       }`}
                     >
-                      <span className="font-mono text-[#52647b] dark:text-slate-400">{idx + 1}.</span>
+                      <span className="font-mono text-[#52647b] dark:text-[#8793a3]">{idx + 1}.</span>
                       <span className="flex-1 leading-snug">{topic.title}</span>
                       {done && (
                         <CheckCircle2
@@ -382,7 +382,7 @@ function PublishedChapterBody({
               <ul className="mt-3 space-y-2.5">
                 {chapter.objectives.map((o) => (
                   <li key={o.id} className="leading-relaxed">
-                    <span className="font-mono text-[#066d78] dark:text-cyan-400">{o.code}</span> — {o.statement}
+                    <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{o.code}</span> — {o.statement}
                   </li>
                 ))}
               </ul>
@@ -403,12 +403,12 @@ function PublishedChapterBody({
             />
 
             {/* Topic Pagination */}
-            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-4 border-t border-[#d8e1ed] dark:border-slate-800 pt-5 sm:pt-6">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-5 sm:pt-6">
               {prevTopic ? (
                 <button
                   type="button"
                   onClick={() => onSelectTopic(prevTopic.id)}
-                  className="ml-card inline-flex min-h-[44px] items-center justify-center sm:justify-start gap-2 rounded-lg border border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] dark:text-slate-100 dark:hover:border-slate-700 cursor-pointer"
+                  className="ml-card inline-flex min-h-[44px] items-center justify-center sm:justify-start gap-2 rounded-lg border border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] dark:text-[#f1f4f8] dark:hover:border-[#3e4856] cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">Prev: {prevTopic.title}</span>
@@ -456,18 +456,18 @@ function MobileCollapsibleBlock({
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        className="ml-panel flex md:hidden min-h-[48px] w-full max-w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left transition-colors hover:border-[#c2cfe0] dark:hover:border-slate-700 cursor-pointer"
+        className="ml-panel flex md:hidden min-h-[48px] w-full max-w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left transition-colors hover:border-[#c2cfe0] dark:hover:border-[#3e4856] cursor-pointer"
       >
         <div className="min-w-0 flex-1">
           <div className="font-display text-base font-bold text-[#17243a] dark:text-white leading-snug">{title}</div>
           {subtitle && !isOpen && (
-            <div className="mt-0.5 text-xs text-[#52647b] dark:text-slate-400 truncate">{subtitle}</div>
+            <div className="mt-0.5 text-xs text-[#52647b] dark:text-[#8793a3] truncate">{subtitle}</div>
           )}
         </div>
         {isOpen ? (
-          <ChevronUp className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+          <ChevronUp className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
         ) : (
-          <ChevronDown className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
         )}
       </button>
 
@@ -772,8 +772,8 @@ function TopicRenderer({
 
   const getHighlightClass = (id: string) =>
     highlightedId === id
-      ? 'border-[#087f8c] ring-2 ring-[#087f8c]/50 shadow-[0_0_24px_rgba(8,127,140,0.14)] dark:border-cyan-400 dark:ring-cyan-400/75 dark:shadow-[0_0_24px_rgba(34,211,238,0.16)]'
-      : 'border-[#d8e1ed] dark:border-slate-800';
+      ? 'border-[#087f8c] ring-2 ring-[#087f8c]/50 shadow-[0_0_24px_rgba(8,127,140,0.14)] dark:border-[#35c6c8] dark:ring-[#35c6c8]/65 dark:shadow-[0_0_24px_rgba(53,198,200,0.14)]'
+      : 'border-[#d8e1ed] dark:border-[#303945]';
 
   return (
     <div className="min-w-0 space-y-5 sm:space-y-8">
@@ -784,7 +784,7 @@ function TopicRenderer({
       >
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-slate-300">
-            <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-400">Topic {topic.order}</span>
+            <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">Topic {topic.order}</span>
             <span aria-hidden="true">·</span>
             <span>{topic.estimatedMinutes} min study</span>
             <span className="hidden sm:inline" aria-hidden="true">·</span>
@@ -797,7 +797,7 @@ function TopicRenderer({
             className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 sm:gap-2 rounded-lg border px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               isCompleted
                 ? 'border-emerald-600/40 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-300'
-                : 'ml-panel border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600'
+                : 'ml-panel border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8] dark:hover:border-[#35c6c8]/55'
             }`}
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -813,7 +813,7 @@ function TopicRenderer({
         </p>
 
         {/* 2 & 3. Objectives & Prerequisites (collapsible on mobile, open on md+) */}
-        <div className="mt-4 sm:mt-6 border-t border-[#d8e1ed] dark:border-slate-800/80 pt-4 sm:pt-6">
+        <div className="mt-4 sm:mt-6 border-t border-[#d8e1ed] dark:border-[#303945] pt-4 sm:pt-6">
           <MobileCollapsibleBlock
             title="Learning Objectives & Prerequisites"
             subtitle={`${topic.objectives.length} objectives · ${topic.prerequisites.length} prerequisites`}
@@ -826,7 +826,7 @@ function TopicRenderer({
                 <ul className="mt-2 sm:mt-2.5 space-y-1.5 sm:space-y-2 text-sm sm:text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
                   {topic.objectives.map((obj) => (
                     <li key={obj.id}>
-                      <span className="font-mono text-[#066d78] dark:text-cyan-400">{obj.code}</span> · <MathText text={obj.statement} />
+                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{obj.code}</span> · <MathText text={obj.statement} />
                     </li>
                   ))}
                 </ul>
@@ -875,7 +875,7 @@ function TopicRenderer({
                   id={concept.id}
                   className={`ml-panel rounded-xl border p-4 sm:p-6 transition-all duration-500 ${getHighlightClass(concept.id)}`}
                 >
-                  <h3 className="font-display text-lg sm:text-xl font-semibold text-[#066974] dark:text-cyan-300">
+                  <h3 className="font-display text-lg sm:text-xl font-semibold text-[#066974] dark:text-[#47d3d5]">
                     {concept.title}
                   </h3>
                   <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#17243a] dark:text-slate-100"><MathText text={concept.summary} /></p>
@@ -889,7 +889,7 @@ function TopicRenderer({
                       <p className="mt-1 leading-relaxed text-[#52647b] dark:text-slate-300"><MathText text={concept.howItWorks} /></p>
                     </div>
                   </div>
-                  <ul className="mt-3.5 sm:mt-4 space-y-1.5 border-t border-[#d8e1ed] dark:border-slate-800/80 pt-3 text-xs sm:text-[15px] text-[#344763] dark:text-slate-300">
+                  <ul className="mt-3.5 sm:mt-4 space-y-1.5 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 text-xs sm:text-[15px] text-[#344763] dark:text-slate-300">
                     {concept.keyTakeaways.map((kt) => (
                       <li key={kt}>• <MathText text={kt} /></li>
                     ))}
@@ -913,7 +913,7 @@ function TopicRenderer({
 
           {topic.id === 'ch3-topic-1' && (
             <div
-              className="ml-panel inline-flex rounded-xl border p-1 text-xs sm:text-sm"
+              className="ml-panel inline-flex rounded-xl border dark:border-[#303945] dark:bg-[#141920] p-1 text-xs sm:text-sm"
               role="group"
               aria-label="Select active angle modulation mode for equations"
             >
@@ -923,7 +923,7 @@ function TopicRenderer({
                 className={`min-h-[44px] sm:min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 font-medium transition-colors cursor-pointer ${
                   angleMode === 'fm'
                     ? 'ml-btn-primary font-semibold'
-                    : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
+                    : 'text-[#52647b] hover:text-[#17243a] dark:text-[#b5bfcc] dark:hover:text-[#f1f4f8]'
                 }`}
               >
                 FM Equations
@@ -934,7 +934,7 @@ function TopicRenderer({
                 className={`min-h-[44px] sm:min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 font-medium transition-colors cursor-pointer ${
                   angleMode === 'pm'
                     ? 'ml-btn-primary font-semibold'
-                    : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
+                    : 'text-[#52647b] hover:text-[#17243a] dark:text-[#b5bfcc] dark:hover:text-[#f1f4f8]'
                 }`}
               >
                 PM Equations
@@ -951,11 +951,11 @@ function TopicRenderer({
               className={`ml-panel min-w-0 rounded-xl border p-4 sm:p-6 transition-all duration-500 ${getHighlightClass(eq.id)}`}
             >
               <div className="text-base sm:text-lg font-semibold text-[#17243a] dark:text-white">{eq.name}</div>
-              <div className="ml-plot my-2.5 sm:my-3.5 max-w-full overflow-x-auto rounded-lg border text-[#17243a] dark:border-transparent dark:bg-[#050811] dark:text-slate-100 px-3 sm:px-4 py-2.5 sm:py-3.5">
+              <div className="ml-plot my-2.5 sm:my-3.5 max-w-full overflow-x-auto rounded-lg border text-[#17243a] dark:border-[#303945] dark:bg-[#0d1219] dark:text-[#f1f4f8] px-3 sm:px-4 py-2.5 sm:py-3.5">
                 <MathFormula latex={eq.latex} displayMode />
               </div>
               <p className="text-sm sm:text-base leading-relaxed text-[#344763] dark:text-slate-200">
-                <span className="font-semibold text-[#066974] dark:text-cyan-300">Physical Meaning:</span>{' '}
+                <span className="font-semibold text-[#066974] dark:text-[#47d3d5]">Physical Meaning:</span>{' '}
                 {eq.physicalInterpretation}
               </p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs sm:text-[15px] text-[#344763] dark:text-slate-300">
@@ -971,7 +971,7 @@ function TopicRenderer({
         </div>
 
         {displayedDerivations.length > 0 && (
-          <div id="section-derivations" className="mt-5 sm:mt-7 border-t border-[#d8e1ed] dark:border-slate-800 pt-5 sm:pt-7">
+          <div id="section-derivations" className="mt-5 sm:mt-7 border-t border-[#d8e1ed] dark:border-[#303945] pt-5 sm:pt-7">
             <MobileCollapsibleBlock
               title={`Step-by-Step Derivation (${displayedDerivations.length} steps)`}
               subtitle="Expand proof steps & intermediate math"
@@ -990,15 +990,15 @@ function TopicRenderer({
                       id={stepDomId}
                       className={`ml-panel rounded-xl border p-4 sm:p-5 transition-all duration-500 ${
                         highlightedId === stepDomId
-                          ? 'border-[#087f8c] ring-2 ring-[#087f8c]/50 shadow-[0_0_24px_rgba(8,127,140,0.14)] dark:border-cyan-400 dark:ring-cyan-400/75 dark:shadow-[0_0_24px_rgba(34,211,238,0.16)]'
-                          : 'border-[#d8e1ed] dark:border-slate-800/80'
+                          ? 'border-[#087f8c] ring-2 ring-[#087f8c]/50 shadow-[0_0_24px_rgba(8,127,140,0.14)] dark:border-[#35c6c8] dark:ring-[#35c6c8]/65 dark:shadow-[0_0_24px_rgba(53,198,200,0.14)]'
+                          : 'border-[#d8e1ed] dark:border-[#303945]'
                       }`}
                     >
-                      <div className="text-xs sm:text-sm font-mono font-semibold text-[#066d78] dark:text-cyan-400">
+                      <div className="text-xs sm:text-sm font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
                         Step {step.stepNumber} · {step.title}
                       </div>
                       <p className="mt-1.5 sm:mt-2 text-sm sm:text-base leading-relaxed text-[#344763] dark:text-slate-200"><MathText text={step.explanation} /></p>
-                      <div className="ml-plot mt-2.5 sm:mt-3 rounded-lg border text-[#17243a] dark:border-transparent dark:bg-[#050811] dark:text-slate-100 px-3 sm:px-4 py-2.5 sm:py-3 min-w-0">
+                      <div className="ml-plot mt-2.5 sm:mt-3 rounded-lg border text-[#17243a] dark:border-[#303945] dark:bg-[#0d1219] dark:text-[#f1f4f8] px-3 sm:px-4 py-2.5 sm:py-3 min-w-0">
                         <MathFormula latex={step.latex} displayMode />
                       </div>
                     </div>
@@ -1048,12 +1048,12 @@ function TopicRenderer({
                     id="topic-waveform-select"
                     value={waveform}
                     onChange={(e) => setWaveform(e.target.value as WaveformType)}
-                className="mt-2 w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] text-[#17243a] dark:border-slate-700 dark:bg-[#0b1120] px-3 py-2 text-sm dark:text-slate-100"
+                className="mt-2 w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] px-3 py-2 text-sm dark:text-[#f1f4f8]"
               >
-                <option value="sine" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Sinusoidal</option>
-                <option value="square" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Square Wave</option>
-                <option value="triangle" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave</option>
-                <option value="pulse" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Rectangular Pulse</option>
+                <option value="sine" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Sinusoidal</option>
+                <option value="square" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Square Wave</option>
+                <option value="triangle" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Triangle Wave</option>
+                <option value="pulse" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Rectangular Pulse</option>
               </select>
             </div>
 
@@ -1062,7 +1062,7 @@ function TopicRenderer({
                 <label htmlFor="topic-freq-slider" className="font-medium text-[#243652] dark:text-slate-300">
                   Message Frequency
                 </label>
-                <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">{frequencyHz} Hz</span>
+                <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{frequencyHz} Hz</span>
               </div>
               <input
                 id="topic-freq-slider"
@@ -1082,7 +1082,7 @@ function TopicRenderer({
                       <label htmlFor="topic-harmonics-slider" className="font-medium text-[#243652] dark:text-slate-300">
                         Fourier Harmonics (N)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">{harmonicsCount}</span>
+                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{harmonicsCount}</span>
                     </div>
                     <input
                       id="topic-harmonics-slider"
@@ -1105,10 +1105,10 @@ function TopicRenderer({
                         id="topic-demod-select"
                         value={demodOverride}
                         onChange={(e) => setDemodOverride(e.target.value as 'envelope' | 'coherent')}
-                        className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[#edf3fa] text-[#17243a] dark:border-slate-700 dark:bg-[#0b1120] px-3 py-2 text-xs dark:text-slate-100"
+                        className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[#edf3fa] text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] px-3 py-2 text-xs dark:text-[#f1f4f8]"
                       >
-                        <option value="coherent" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Coherent LO (Exact Recovery)</option>
-                        <option value="envelope" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Envelope Detector (Rectified Distortion)</option>
+                        <option value="coherent" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Coherent LO (Exact Recovery)</option>
+                        <option value="envelope" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Envelope Detector (Rectified Distortion)</option>
                       </select>
                     </div>
                     <div>
@@ -1116,7 +1116,7 @@ function TopicRenderer({
                         <label htmlFor="topic-dsb-lo-slider" className="font-medium text-[#243652] dark:text-slate-300">
                           LO Phase Error (Δφ)
                         </label>
-                        <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">{loPhaseErrorDeg}°</span>
+                        <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{loPhaseErrorDeg}°</span>
                       </div>
                       <input
                         id="topic-dsb-lo-slider"
@@ -1139,16 +1139,16 @@ function TopicRenderer({
                       id="topic-ssb-select"
                       value={schemeOverride === 'ssb-lsb' ? 'ssb-lsb' : 'ssb-usb'}
                       onChange={(e) => setSchemeOverride(e.target.value as 'ssb-usb' | 'ssb-lsb')}
-                      className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#17243a] dark:border-slate-700 dark:bg-[#0b1120] px-3 py-2 text-xs dark:text-slate-100"
+                      className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] px-3 py-2 text-xs dark:text-[#f1f4f8]"
                     >
-                      <option value="ssb-usb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Upper Sideband (fc + fm)</option>
-                      <option value="ssb-lsb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Lower Sideband (fc − fm)</option>
+                      <option value="ssb-usb" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Upper Sideband (fc + fm)</option>
+                      <option value="ssb-lsb" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Lower Sideband (fc − fm)</option>
                     </select>
                   </div>
                 ) : simData.preset === 'vsb-modulation' ? (
                   <div className="ml-card rounded-md border p-2.5 text-[11px] text-[#344763] dark:text-slate-300">
-                    <div className="font-medium text-[#066974] dark:text-cyan-300">VSB Filter Condition</div>
-                    <div className="mt-1 font-mono text-[#52647b] dark:text-slate-400">
+                    <div className="font-medium text-[#066974] dark:text-[#47d3d5]">VSB Filter Condition</div>
+                    <div className="mt-1 font-mono text-[#52647b] dark:text-[#8793a3]">
                       H(fc + f) + H(fc − f) = 1
                     </div>
                   </div>
@@ -1158,7 +1158,7 @@ function TopicRenderer({
                       <label htmlFor="topic-lo-slider" className="font-medium text-[#243652] dark:text-slate-300">
                         LO Phase Sync Error (Δφ)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">{loPhaseErrorDeg}°</span>
+                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{loPhaseErrorDeg}°</span>
                     </div>
                     <input
                       id="topic-lo-slider"
@@ -1185,14 +1185,14 @@ function TopicRenderer({
                             e.target.value as 'am' | 'dsb-sc' | 'ssb-usb' | 'vsb' | 'fm' | 'pm'
                           )
                         }
-                        className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#17243a] dark:border-slate-700 dark:bg-[#0b1120] px-2.5 py-2 text-xs dark:text-slate-100"
+                        className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] px-2.5 py-2 text-xs dark:text-[#f1f4f8]"
                       >
-                        <option value="am" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Conventional AM</option>
-                        <option value="dsb-sc" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">DSB-SC</option>
-                        <option value="ssb-usb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">SSB-USB</option>
-                        <option value="vsb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">VSB</option>
-                        <option value="fm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Wideband FM</option>
-                        <option value="pm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Phase Mod (PM)</option>
+                        <option value="am" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Conventional AM</option>
+                        <option value="dsb-sc" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">DSB-SC</option>
+                        <option value="ssb-usb" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">SSB-USB</option>
+                        <option value="vsb" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">VSB</option>
+                        <option value="fm" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Wideband FM</option>
+                        <option value="pm" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Phase Mod (PM)</option>
                       </select>
                     </div>
                     <div>
@@ -1200,7 +1200,7 @@ function TopicRenderer({
                         <label htmlFor="topic-cmp-snr" className="font-medium text-[#243652] dark:text-slate-300">
                           Channel SNR
                         </label>
-                        <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">{snrDb} dB</span>
+                        <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{snrDb} dB</span>
                       </div>
                       <input
                         id="topic-cmp-snr"
@@ -1220,7 +1220,7 @@ function TopicRenderer({
                       <label htmlFor="topic-snr-slider" className="font-medium text-[#243652] dark:text-slate-300">
                         Channel SNR
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">{snrDb} dB</span>
+                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{snrDb} dB</span>
                     </div>
                     <input
                       id="topic-snr-slider"
@@ -1243,7 +1243,7 @@ function TopicRenderer({
                           ? 'Phase Deviation (kp·Am)'
                           : 'FM Index (β)'}
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">{modIndex.toFixed(2)}</span>
+                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{modIndex.toFixed(2)}</span>
                     </div>
                     <input
                       id="topic-mod-slider"
@@ -1279,9 +1279,9 @@ function TopicRenderer({
                               setCarrierFreqHz(Math.min(2400, Math.max(200, v)));
                             }
                           }}
-                          className="w-16 rounded border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#066d78] dark:border-slate-700 dark:bg-[#0b1120] px-1.5 py-0.5 text-right font-mono text-xs dark:text-cyan-300 tabular-nums"
+                          className="w-16 rounded border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#066d78] dark:border-[#3e4856] dark:bg-[#202833] px-1.5 py-0.5 text-right font-mono text-xs dark:text-[#47d3d5] tabular-nums"
                         />
-                        <span className="font-mono text-[11px] text-[#52647b] dark:text-slate-400">Hz</span>
+                        <span className="font-mono text-[11px] text-[#52647b] dark:text-[#8793a3]">Hz</span>
                       </div>
                     </div>
                     <input
@@ -1328,13 +1328,13 @@ function TopicRenderer({
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Carson / Occ. BW</div>
-                  <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums truncate">
+                  <div className="text-xs sm:text-sm text-[#52647b] dark:text-[#8793a3]">Carson / Occ. BW</div>
+                  <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums truncate">
                     {simData.result.measurements.carsonBandwidthHz.toFixed(0)} Hz
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Pre-Det SNR</div>
+                  <div className="text-xs sm:text-sm text-[#52647b] dark:text-[#8793a3]">Pre-Det SNR</div>
                   <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-[#17243a] dark:text-white tabular-nums truncate">
                     {simData.cfg.channel.awgnEnabled
                       ? `${simData.result.measurements.preDetectionSnrDb.toFixed(1)} dB`
@@ -1342,7 +1342,7 @@ function TopicRenderer({
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Output SINAD</div>
+                  <div className="text-xs sm:text-sm text-[#52647b] dark:text-[#8793a3]">Output SINAD</div>
                   <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums truncate">
                     {simData.result.measurements.outputSinadDb.toFixed(1)} dB
                   </div>
@@ -1366,7 +1366,7 @@ function TopicRenderer({
             <div className="mt-1 md:mt-4 space-y-3 sm:space-y-3.5">
               {topic.practicalApplications.map((app) => (
                 <div key={app.system} className="ml-panel min-w-0 rounded-xl border p-3.5 sm:p-4.5">
-                  <div className="text-sm sm:text-base font-semibold text-[#066974] dark:text-cyan-300">{app.system}</div>
+                  <div className="text-sm sm:text-base font-semibold text-[#066974] dark:text-[#47d3d5]">{app.system}</div>
                   <p className="mt-1 text-sm sm:text-[15px] leading-relaxed text-[#52647b] dark:text-slate-300">{app.role}</p>
                 </div>
               ))}
@@ -1390,16 +1390,16 @@ function TopicRenderer({
                   <div className="mt-3 space-y-2 text-sm sm:text-[15px] text-[#344763] dark:text-slate-200">
                     {ex.steps.map((s) => (
                       <div key={s.label} className="min-w-0">
-                        <span className="font-medium text-[#066974] dark:text-cyan-300"><MathText text={s.label} />:</span> <MathText text={s.explanation} />
+                        <span className="font-medium text-[#066974] dark:text-[#47d3d5]"><MathText text={s.label} />:</span> <MathText text={s.explanation} />
                         {s.mathLatex && (
-                          <div className="ml-plot mt-1.5 max-w-full rounded-lg border text-[#17243a] dark:border-transparent dark:bg-[#050811] dark:text-slate-100 px-3 py-2 min-w-0">
+                          <div className="ml-plot mt-1.5 max-w-full rounded-lg border text-[#17243a] dark:border-[#303945] dark:bg-[#0d1219] dark:text-[#f1f4f8] px-3 py-2 min-w-0">
                             <MathFormula latex={s.mathLatex} displayMode />
                           </div>
                         )}
                       </div>
                     ))}
                   </div>
-                  <div className="mt-3 border-t border-[#d8e1ed] dark:border-slate-800 pt-2.5 text-sm sm:text-[15px] font-semibold text-emerald-700 dark:text-emerald-400">
+                  <div className="mt-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-2.5 text-sm sm:text-[15px] font-semibold text-emerald-700 dark:text-emerald-400">
                     Answer: {ex.finalAnswer}
                   </div>
                 </div>
@@ -1424,8 +1424,8 @@ function TopicRenderer({
                   onClick={() => setActiveCmpIndex(idx)}
                   className={`min-h-[44px] sm:min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     activeCmpIndex === idx
-                      ? 'bg-[#e3f4f6] text-[#066974] dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'text-[#52647b] hover:bg-[#edf3fa] hover:text-[#17243a] dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
+                      ? 'bg-[#e3f4f6] text-[#066974] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                      : 'text-[#52647b] hover:bg-[#edf3fa] hover:text-[#17243a] dark:text-[#b5bfcc] dark:hover:bg-[#232b35] dark:hover:text-[#f1f4f8]'
                   }`}
                 >
                   {cmp.title}
@@ -1485,13 +1485,13 @@ function TopicRenderer({
                       onClick={() =>
                         setRevealedHints((prev) => ({ ...prev, [exe.id]: !prev[exe.id] }))
                       }
-                      className="mt-2.5 sm:mt-3 inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 text-xs sm:text-sm font-semibold text-[#066d78] hover:text-[#066974] dark:text-cyan-400 dark:hover:text-cyan-300 cursor-pointer"
+                      className="mt-2.5 sm:mt-3 inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 text-xs sm:text-sm font-semibold text-[#066d78] hover:text-[#066974] dark:text-[#47d3d5] dark:hover:text-[#5fe0e2] cursor-pointer"
                     >
                       <Lightbulb className="h-4 w-4" aria-hidden="true" />
                       <span>{revealed ? 'Hide Hint & Solution' : 'Reveal Hint & Solution'}</span>
                     </button>
                     {revealed && (
-                      <div className="mt-3 space-y-2 border-t border-[#d8e1ed] dark:border-slate-800 pt-3 text-[#344763] dark:text-slate-200 leading-relaxed">
+                      <div className="mt-3 space-y-2 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 text-[#344763] dark:text-slate-200 leading-relaxed">
                         <div>Hint: <MathText text={exe.hint} /></div>
                         <div className="text-emerald-700 dark:text-emerald-400">Solution: <MathText text={exe.solutionSummary} /></div>
                       </div>
@@ -1510,7 +1510,7 @@ function TopicRenderer({
       {topic.knowledgeCheck.length > 0 && (
         <section className="ml-card rounded-2xl border p-4 sm:p-8">
           <div className="flex items-center gap-2.5">
-            <HelpCircle className="h-5 w-5 sm:h-5.5 sm:w-5.5 text-[#087f8c] dark:text-cyan-400 shrink-0" aria-hidden="true" />
+            <HelpCircle className="h-5 w-5 sm:h-5.5 sm:w-5.5 text-[#087f8c] dark:text-[#47d3d5] shrink-0" aria-hidden="true" />
             <h2 className="font-display text-xl sm:text-[26px] font-bold text-[#17243a] dark:text-white">Knowledge Check</h2>
           </div>
 
@@ -1527,7 +1527,7 @@ function TopicRenderer({
                     {q.options.map((opt, idx) => {
                       const isPicked = selectedIdx === idx;
                       let btnStyle =
-                        'ml-card border text-[#243652] hover:border-[#087f8c]/55 dark:text-slate-200 dark:hover:border-slate-600';
+                        'ml-card border text-[#243652] hover:border-[#087f8c]/55 dark:text-[#e2e8f0] dark:hover:border-[#3e4856]';
                       if (answered) {
                         if (idx === q.correctIndex) {
                           btnStyle = 'border-emerald-600/60 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-200';
@@ -1582,7 +1582,7 @@ function TopicRenderer({
               <li key={s}>• <MathText text={s} /></li>
             ))}
           </ul>
-          <div className="mt-4 border-t border-[#d8e1ed] dark:border-slate-800 pt-3.5 text-xs sm:text-sm text-[#52647b] dark:text-slate-400">
+          <div className="mt-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-3.5 text-xs sm:text-sm text-[#52647b] dark:text-[#8793a3]">
             References:{' '}
             {topic.references.map((r) => `${r.title} (${r.authorOrSource})`).join(' · ')}
           </div>

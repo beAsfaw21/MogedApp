@@ -381,7 +381,7 @@ export function MobileMediaView({
                   }
                   className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                     audioConfig.mode === m.id
-                      ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
+                      ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-[#35c6c8] dark:bg-[#35c6c8] dark:text-[#0c1218]'
                       : 'ml-panel text-[#243652] dark:text-slate-200'
                   }`}
                 >
@@ -393,7 +393,7 @@ export function MobileMediaView({
             <div>
               <div className="flex justify-between text-sm">
                 <span className="text-[#344763] dark:text-slate-300">Channel AWGN SNR</span>
-                <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                   {audioConfig.channel.awgnEnabled
                     ? `${audioConfig.channel.snrDb.toFixed(1)} dB`
                     : 'Off'}
@@ -432,7 +432,7 @@ export function MobileMediaView({
                   }
                   className={`min-h-[44px] rounded-xl border px-2 text-sm font-semibold cursor-pointer ${
                     videoConfig.modulation === vm.id
-                      ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
+                      ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-[#35c6c8] dark:bg-[#35c6c8] dark:text-[#0c1218]'
                       : 'ml-panel text-[#243652] dark:text-slate-200'
                   }`}
                 >
@@ -444,7 +444,7 @@ export function MobileMediaView({
             <div>
               <div className="flex justify-between text-sm">
                 <span className="text-[#344763] dark:text-slate-300">Channel AWGN SNR</span>
-                <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                   {videoConfig.channel.snrDb.toFixed(1)} dB
                 </span>
               </div>
@@ -476,7 +476,7 @@ export function MobileMediaView({
           type="button"
           onClick={() => setShowAdvancedParams((v) => !v)}
           aria-expanded={showAdvancedParams}
-          className="ml-panel flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3.5 text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
+          className="ml-panel flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3.5 text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
         >
           <span className="inline-flex items-center gap-2">
             <Sliders className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -503,11 +503,11 @@ export function MobileMediaView({
                         basebandSampleRateHz: Number(e.target.value) as 8000 | 12000 | 16000,
                       }))
                     }
-                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 text-base text-[#066d78] focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#0b1120] dark:text-cyan-300"
+                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 text-base text-[#066d78] focus:border-[#087f8c] focus:outline-none dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#47d3d5]"
                   >
-                    <option value={8000} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">8,000 Hz</option>
-                    <option value={12000} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">12,000 Hz</option>
-                    <option value={16000} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">16,000 Hz</option>
+                    <option value={8000} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">8,000 Hz</option>
+                    <option value={12000} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">12,000 Hz</option>
+                    <option value={16000} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">16,000 Hz</option>
                   </select>
                 </div>
 
@@ -515,7 +515,7 @@ export function MobileMediaView({
                   <div>
                     <div className="flex justify-between">
                       <span>AM Index (μ)</span>
-                      <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300">
+                      <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
                         {audioConfig.amModulationIndex.toFixed(2)}
                       </span>
                     </div>
@@ -540,7 +540,7 @@ export function MobileMediaView({
                   <div>
                     <div className="flex justify-between">
                       <span>FM Index (β)</span>
-                      <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300">
+                      <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
                         {audioConfig.fmBeta.toFixed(1)}
                       </span>
                     </div>
@@ -572,11 +572,11 @@ export function MobileMediaView({
                           bitsPerSample: Number(e.target.value) as 4 | 6 | 8,
                         }))
                       }
-                      className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 text-base text-[#066d78] focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#0b1120] dark:text-cyan-300"
+                      className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 text-base text-[#066d78] focus:border-[#087f8c] focus:outline-none dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#47d3d5]"
                     >
-                      <option value={4} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">4 bits/sample</option>
-                      <option value={6} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">6 bits/sample</option>
-                      <option value={8} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">8 bits/sample</option>
+                      <option value={4} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">4 bits/sample</option>
+                      <option value={6} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">6 bits/sample</option>
+                      <option value={8} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">8 bits/sample</option>
                     </select>
                   </div>
                 )}
@@ -612,7 +612,7 @@ export function MobileMediaView({
                 <div>
                   <div className="flex justify-between">
                     <span>2D-DCT Quality (Q)</span>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300">
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
                       {videoConfig.qualityFactor}
                     </span>
                   </div>
@@ -663,13 +663,13 @@ export function MobileMediaView({
 
         {isRunningSim && (
           <div className="space-y-1.5 text-sm">
-            <div className="flex justify-between text-[#066d78] dark:text-cyan-300">
+            <div className="flex justify-between text-[#066d78] dark:text-[#47d3d5]">
               <span>{simProgressLabel || 'Processing...'}</span>
               <span className="font-mono tabular-nums">{simProgressPct}%</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[#d8e1ed] dark:bg-slate-800">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#d8e1ed] dark:bg-[#232b35]">
               <div
-                className="h-full rounded-full bg-[#087f8c] dark:bg-cyan-400 transition-all"
+                className="h-full rounded-full bg-[#087f8c] dark:bg-[#35c6c8] transition-all"
                 style={{ width: `${Math.min(100, Math.max(5, simProgressPct))}%` }}
               />
             </div>
@@ -738,7 +738,7 @@ export function MobileMediaView({
           type="button"
           onClick={() => setShowProcessGuide((v) => !v)}
           aria-expanded={showProcessGuide}
-          className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-[#066d78] dark:text-cyan-300 cursor-pointer"
+          className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
         >
           <span className="inline-flex items-center gap-2">
             <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -765,10 +765,10 @@ export function MobileMediaView({
         <button
           type="button"
           onClick={() => onNavigate('tradeoffs')}
-          className="ml-panel flex min-h-[46px] w-full items-center justify-between rounded-xl border px-3.5 text-sm font-semibold text-[#17243a] hover:bg-[#e4edf8] dark:text-slate-200 dark:hover:bg-slate-800/70 cursor-pointer"
+          className="ml-panel flex min-h-[46px] w-full items-center justify-between rounded-xl border px-3.5 text-sm font-semibold text-[#17243a] hover:bg-[#e4edf8] dark:text-slate-200 dark:hover:bg-[#232b35] cursor-pointer"
         >
           <span>Compare Schemes in Trade-off Lab</span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+          <ArrowRight className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
         </button>
       </div>
     </div>

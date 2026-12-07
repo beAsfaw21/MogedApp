@@ -49,19 +49,19 @@ export function ProcessExplanationPanel({
       aria-label="Beginner-friendly step-by-step communication process guide"
     >
       {/* Header + Stage Selector Tabs */}
-      <div className="flex flex-col gap-3.5 sm:gap-4 border-b border-[#d8e1ed] pb-4 sm:pb-6 lg:flex-row lg:items-end lg:justify-between dark:border-slate-800">
+      <div className="flex flex-col gap-3.5 sm:gap-4 border-b border-[#d8e1ed] pb-4 sm:pb-6 lg:flex-row lg:items-end lg:justify-between dark:border-[#303945]">
         <div className="max-w-3xl">
-          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-medium text-[#066d78] dark:text-cyan-400">
+          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-medium text-[#066d78] dark:text-[#47d3d5]">
             <BookOpen className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
             <span>Step-by-Step Guide · Stage {safeIdx + 1}</span>
           </div>
-          <h2 className="mt-1 sm:mt-1.5 font-display text-[20px] sm:text-[30px] font-bold tracking-tight text-[#17243a] dark:text-white">
+          <h2 className="mt-1 sm:mt-1.5 font-display text-[20px] sm:text-[30px] font-bold tracking-tight text-[#17243a] dark:text-[#f1f4f8]">
             {activeGuide.processTitle}
           </h2>
         </div>
 
         <div
-          className="ml-panel flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full rounded-xl border p-1.5 sm:flex-wrap dark:border-transparent dark:bg-slate-900"
+          className="ml-panel flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full rounded-xl border p-1.5 sm:flex-wrap dark:border-[#303945] dark:bg-[#141920]"
           role="tablist"
           aria-label="Select communication process stage explanation"
         >
@@ -90,7 +90,7 @@ export function ProcessExplanationPanel({
       {/* B. What is happening & C. Why is it needed? */}
       <div className="grid gap-3.5 sm:gap-5 lg:grid-cols-2">
         <div className="ml-panel min-w-0 rounded-xl border p-4 sm:p-6">
-          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#066d78] dark:text-cyan-300">
+          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">
             <HelpCircle className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
             <span>What Is Happening Here? (Plain English)</span>
           </div>
@@ -116,7 +116,7 @@ export function ProcessExplanationPanel({
           type="button"
           onClick={() => setMobileDetailsOpen((o) => !o)}
           aria-expanded={mobileDetailsOpen}
-          className="ml-panel flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-[#066d78] dark:border-slate-700 dark:text-cyan-300 cursor-pointer"
+          className="ml-panel flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-[#066d78] dark:border-[#3e4856] dark:text-[#47d3d5] cursor-pointer"
         >
           <span>{mobileDetailsOpen ? 'Hide Step-by-Step Guide & Equations' : 'Show Step-by-Step Guide, Equations & Examples'}</span>
           {mobileDetailsOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
@@ -128,13 +128,13 @@ export function ProcessExplanationPanel({
         <div className="grid gap-4 sm:gap-6 lg:grid-cols-12">
           <div className="ml-panel min-w-0 lg:col-span-6 rounded-xl border p-4 sm:p-6">
             <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#17243a] dark:text-white">
-              <ListOrdered className="h-4.5 w-4.5 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+              <ListOrdered className="h-4.5 w-4.5 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
               <span>How Does It Work? (Step by Step)</span>
             </div>
             <ol className="mt-3 sm:mt-4 space-y-2.5 sm:space-y-3 text-[15px] sm:text-base leading-relaxed text-[#243652] dark:text-slate-200">
               {activeGuide.howItWorksSteps.map((step, idx) => (
                 <li key={step} className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e3f4f6] font-mono text-xs sm:text-sm font-semibold text-[#066d78] dark:bg-cyan-500/15 dark:text-cyan-300">
+                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e3f4f6] font-mono text-xs sm:text-sm font-semibold text-[#066d78] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]">
                     {idx + 1}
                   </span>
                   <span>{step}</span>
@@ -145,8 +145,8 @@ export function ProcessExplanationPanel({
 
           <div className="ml-panel min-w-0 lg:col-span-6 rounded-xl border p-4 sm:p-6 flex flex-col justify-between space-y-4">
             <div>
-              <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#17243a] dark:text-white">
-                <Layers className="h-4.5 w-4.5 text-[#5556b8] dark:text-violet-400" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#17243a] dark:text-[#f1f4f8]">
+                <Layers className="h-4.5 w-4.5 text-[#5556b8] dark:text-[#a59bf8]" aria-hidden="true" />
                 <span>Visual Demonstration: Input → Processing → Output</span>
               </div>
 
@@ -159,8 +159,8 @@ export function ProcessExplanationPanel({
                     {activeGuide.visualFlow.input}
                   </p>
                 </div>
-                <div className="ml-card min-w-0 rounded-lg border border-[#087f8c]/40 p-3 sm:p-3.5 dark:border-cyan-500/30">
-                  <div className="text-xs font-mono uppercase tracking-wide text-[#066d78] dark:text-cyan-400">
+                <div className="ml-card min-w-0 rounded-lg border border-[#087f8c]/40 p-3 sm:p-3.5 dark:border-[#35c6c8]/35">
+                  <div className="text-xs font-mono uppercase tracking-wide text-[#066d78] dark:text-[#47d3d5]">
                     2. Processing
                   </div>
                   <p className="mt-1 text-sm sm:text-[15px] leading-snug text-[#17243a] dark:text-white font-medium">
@@ -178,21 +178,21 @@ export function ProcessExplanationPanel({
               </div>
             </div>
 
-            <div className="ml-card rounded-lg border p-3.5 sm:p-4 text-sm sm:text-[15px] text-[#344763] dark:border-slate-800/80 dark:text-slate-300">
-              <div className="flex items-center gap-2 font-semibold text-[#066d78] dark:text-cyan-300">
+            <div className="ml-card rounded-lg border p-3.5 sm:p-4 text-sm sm:text-[15px] text-[#344763] dark:border-[#303945] dark:text-slate-300">
+              <div className="flex items-center gap-2 font-semibold text-[#066d78] dark:text-[#47d3d5]">
                 <Activity className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Live Visual Connection</span>
               </div>
               <p className="mt-1.5 leading-relaxed">{activeGuide.visualFlow.visualCue}</p>
               {liveStage && liveStage.metrics.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2 border-t border-[#d8e1ed] pt-3 dark:border-slate-800">
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-[#d8e1ed] pt-3 dark:border-[#303945]">
                   {liveStage.metrics.map((m) => (
                     <div
                       key={m.label}
                       className="ml-panel rounded-md border px-3 py-1.5 text-xs sm:text-sm"
                     >
                       <span className="text-[#52647b] dark:text-slate-400">{m.label}: </span>
-                      <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300">{m.value}</span>
+                      <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">{m.value}</span>
                     </div>
                   ))}
                 </div>
@@ -203,7 +203,7 @@ export function ProcessExplanationPanel({
 
         {/* E. Engineering Equations & Variables Explained */}
         <div className="ml-panel rounded-xl border p-4 sm:p-6">
-          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#066d78] dark:text-cyan-300">
+          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">
             <Sigma className="h-4.5 w-4.5" aria-hidden="true" />
             <span>Key Engineering Equations &amp; Variable Meanings</span>
           </div>
@@ -221,7 +221,7 @@ export function ProcessExplanationPanel({
                 <p className="text-[15px] sm:text-base leading-relaxed text-[#243652] dark:text-slate-200">
                   {eq.plainMeaning}
                 </p>
-                <div className="ml-panel divide-y divide-[#d8e1ed] rounded-lg border dark:divide-slate-800/80">
+                <div className="ml-panel divide-y divide-[#d8e1ed] rounded-lg border dark:divide-[#303945]">
                   {eq.variables.map((v) => (
                     <div
                       key={v.symbol}
@@ -231,7 +231,7 @@ export function ProcessExplanationPanel({
                         <MathFormula latex={v.symbol} className="font-semibold text-[#17243a] dark:text-white" />
                         <span className="text-[#344763] dark:text-slate-300">{v.meaning}</span>
                       </div>
-                      <span className="font-mono text-xs sm:text-sm text-[#066d78] dark:text-cyan-400">{v.unit}</span>
+                      <span className="font-mono text-xs sm:text-sm text-[#066d78] dark:text-[#47d3d5]">{v.unit}</span>
                     </div>
                   ))}
                 </div>
@@ -255,7 +255,7 @@ export function ProcessExplanationPanel({
           </div>
 
           <div className="ml-panel min-w-0 rounded-xl border p-4 sm:p-6">
-            <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#066d78] dark:text-cyan-300">
+            <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">
               <Compass className="h-4.5 w-4.5" aria-hidden="true" />
               <span>Real-World Engineering Example</span>
             </div>

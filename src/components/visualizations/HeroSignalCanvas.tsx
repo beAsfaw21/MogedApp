@@ -182,13 +182,13 @@ export function HeroSignalCanvas() {
 
   return (
     <div
-      className="rounded-2xl border ml-card p-3.5 sm:p-6 shadow-md dark:shadow-2xl"
+      className="rounded-2xl border ml-card p-3.5 sm:p-6 shadow-md dark:shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
       data-testid="hero-signal-visualizer"
     >
       {/* Interactive Preset Tabs + Play/Pause */}
       <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-[var(--ml-border)] pb-3 sm:pb-4">
         <div
-          className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-1 max-w-full dark:border-transparent dark:bg-slate-900"
+          className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-1 max-w-full dark:border-[#303945] dark:bg-[#141920]"
           role="tablist"
           aria-label="Hero simulation presets"
         >
@@ -206,7 +206,7 @@ export function HeroSignalCanvas() {
               className={`min-h-[44px] sm:min-h-[40px] rounded-md px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 preset === tab.id
                   ? 'ml-btn-primary font-semibold'
-                  : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] dark:text-slate-300 dark:hover:text-white'
+                  : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] dark:text-[#8793a3] dark:hover:text-[#f1f4f8]'
               }`}
             >
               {tab.label}
@@ -218,7 +218,7 @@ export function HeroSignalCanvas() {
           type="button"
           onClick={() => setIsPlaying((p) => !p)}
           aria-label={isPlaying ? 'Pause live waveform' : 'Play live waveform'}
-          className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 sm:gap-2 rounded-lg border ml-panel border-[var(--ml-border-strong)] px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-[var(--ml-text-secondary)] hover:border-[#087f8c]/60 hover:text-[var(--ml-accent-text)] dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-500/60 dark:hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 sm:gap-2 rounded-lg border ml-panel border-[var(--ml-border-strong)] px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-[var(--ml-text-secondary)] hover:border-[#087f8c]/60 hover:text-[var(--ml-accent-text)] dark:border-[#303945] dark:bg-[#202833] dark:text-[#d4dce6] dark:hover:border-[#35c6c8]/55 dark:hover:text-[#47d3d5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           {isPlaying ? <Pause className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
           <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -228,11 +228,11 @@ export function HeroSignalCanvas() {
       {/* Signal Flow Chain (Tx -> Channel -> Rx) */}
       <div className="mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 rounded-lg border ml-panel px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--ml-text-muted)]">
         <span className="font-mono text-[var(--ml-text-primary)] whitespace-nowrap">m(t) Input</span>
-        <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[#087f8c]/55 to-[#5556b8]/55 dark:from-cyan-500/60 dark:to-blue-500/60" aria-hidden="true" />
+        <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[#087f8c]/55 to-[#5556b8]/55 dark:from-[#35c6c8]/45 dark:to-[#9185f6]/45" aria-hidden="true" />
         <span className="font-mono text-[var(--ml-accent-text)] whitespace-nowrap">
           {preset === 'am' ? 'AM Modulator' : preset === 'fm' ? 'FM VCO' : 'Fourier Sum'}
         </span>
-        <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[#5556b8]/55 to-violet-600/55 dark:from-blue-500/60 dark:to-violet-500/60" aria-hidden="true" />
+        <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[#5556b8]/55 to-violet-600/55 dark:from-[#9185f6]/45 dark:to-[#6fa8ff]/45" aria-hidden="true" />
         <span className="font-mono text-[var(--ml-text-primary)] whitespace-nowrap">Spectrum &amp; Output</span>
       </div>
 
@@ -244,10 +244,10 @@ export function HeroSignalCanvas() {
           aria-label="Live interactive signal waveform oscilloscope"
         />
         <div className="pointer-events-none absolute top-3 left-3.5 flex flex-wrap items-center gap-2 sm:gap-4 text-[13px] font-mono">
-          <span className="rounded border border-[var(--ml-border)] bg-white/95 px-2 py-0.5 text-[var(--ml-accent-text)] shadow-2xs dark:border-transparent dark:bg-[#060913]/85 dark:text-cyan-300 dark:shadow-none">
+          <span className="rounded border border-[var(--ml-border)] bg-white/95 px-2 py-0.5 text-[var(--ml-accent-text)] shadow-2xs dark:border-[#303945]/80 dark:bg-[#0d1219]/90 dark:text-[#47d3d5] dark:shadow-none">
             ― {preset === 'gibbs' ? 'Fourier Partial Sum' : 'Transmitted s(t)'}
           </span>
-          <span className={`rounded border border-[var(--ml-border)] bg-white/95 px-2 py-0.5 shadow-2xs dark:border-transparent dark:bg-[#060913]/85 dark:shadow-none ${preset === 'am' ? 'text-violet-700 dark:text-violet-300' : 'text-[var(--ml-indigo-text)] dark:text-sky-300'}`}>
+          <span className={`rounded border border-[var(--ml-border)] bg-white/95 px-2 py-0.5 shadow-2xs dark:border-[#303945]/80 dark:bg-[#0d1219]/90 dark:shadow-none ${preset === 'am' ? 'text-violet-700 dark:text-[#a59bf8]' : 'text-[var(--ml-indigo-text)] dark:text-[#a59bf8]'}`}>
             -- {preset === 'am' ? 'Envelope |z(t)|' : preset === 'fm' ? 'Message m(t)' : 'Ideal Square'}
           </span>
         </div>
@@ -266,7 +266,7 @@ export function HeroSignalCanvas() {
               <div
                 key={idx}
                 style={{ height: `${Math.round(norm * 100)}%` }}
-                className="flex-1 rounded-t-[1px] bg-gradient-to-t from-[#5556b8] to-[#087f8c] dark:from-blue-600/80 dark:to-cyan-400/90"
+                className="flex-1 rounded-t-[1px] bg-gradient-to-t from-[#5556b8] to-[#087f8c] dark:from-[#9185f6]/85 dark:to-[#35c6c8]/90"
               />
             );
           })}

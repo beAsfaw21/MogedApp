@@ -127,14 +127,14 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
               onChange={(e) => setGlobalSearchQuery(e.target.value)}
               placeholder="Search textbooks, equations, or variables (e.g. Carson, μ, SNR)..."
               aria-label="Search Resources"
-              className="min-h-[44px] w-full rounded-xl border ml-card border-[#c2cfe0] py-2.5 pr-11 pl-11 text-[15px] text-[#17243a] placeholder:text-[#52647b] focus:border-[#087f8c] dark:border-slate-700 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-500 focus:outline-none"
+              className="min-h-[44px] w-full rounded-xl border ml-card border-[#c2cfe0] py-2.5 pr-11 pl-11 text-[15px] text-[#17243a] placeholder:text-[#52647b] focus:border-[#087f8c] dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8] dark:placeholder:text-[#8793a3] dark:focus:border-[#35c6c8] focus:outline-none"
             />
             {globalSearchQuery && (
               <button
                 type="button"
                 onClick={() => setGlobalSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute top-1/2 right-1 -translate-y-1/2 flex h-[40px] w-[40px] items-center justify-center rounded text-[#52647b] hover:text-[#17243a] dark:text-slate-400 dark:hover:text-white cursor-pointer"
+                className="absolute top-1/2 right-1 -translate-y-1/2 flex h-[40px] w-[40px] items-center justify-center rounded text-[#52647b] hover:text-[#17243a] dark:text-[#8793a3] dark:hover:text-[#f1f4f8] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -150,20 +150,20 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
           <button
             type="button"
             onClick={() => jumpToSection('engineering-library-section')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border ml-card px-4 py-2 font-medium text-[#243652] transition-colors hover:border-[#087f8c]/50 hover:text-[#17243a] dark:text-slate-200 dark:hover:border-cyan-500/50 dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border ml-card px-4 py-2 font-medium text-[#243652] transition-colors hover:border-[#087f8c]/50 hover:text-[#17243a] dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/50 dark:hover:text-[#f1f4f8] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Library className="h-4 w-4 text-[#087f8c] dark:text-cyan-400 shrink-0" aria-hidden="true" />
+            <Library className="h-4 w-4 text-[#087f8c] dark:text-[#47d3d5] shrink-0" aria-hidden="true" />
             <span>Reference Library</span>
           </button>
 
           <button
             type="button"
             onClick={() => jumpToSection('equation-sheet-section')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border ml-card px-4 py-2 font-medium text-[#243652] transition-colors hover:border-[#087f8c]/50 hover:text-[#17243a] dark:text-slate-200 dark:hover:border-cyan-500/50 dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border ml-card px-4 py-2 font-medium text-[#243652] transition-colors hover:border-[#087f8c]/50 hover:text-[#17243a] dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/50 dark:hover:text-[#f1f4f8] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Sigma className="h-4 w-4 text-[#087f8c] dark:text-cyan-400 shrink-0" aria-hidden="true" />
+            <Sigma className="h-4 w-4 text-[#087f8c] dark:text-[#47d3d5] shrink-0" aria-hidden="true" />
             <span>Core Equation Sheet</span>
-            <span className="font-mono text-[#066d78] dark:text-cyan-400 tabular-nums">
+            <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
               {filteredFormulas.length}
             </span>
           </button>
@@ -177,11 +177,11 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
       <section
         id="equation-sheet-section"
         aria-labelledby="equation-sheet-heading"
-        className="mt-8 sm:mt-14 border-t border-[#d8e1ed] dark:border-slate-800 pt-7 sm:pt-10"
+        className="mt-8 sm:mt-14 border-t border-[#d8e1ed] dark:border-[#303945] pt-7 sm:pt-10"
       >
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-cyan-400">
+            <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-[#47d3d5]">
               <Sigma className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
               <span>Section 2 · Core Equation Sheet</span>
             </div>
@@ -195,7 +195,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
 
           <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 w-full xl:w-auto min-w-0">
             <div
-              className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full rounded-xl border ml-panel dark:border-transparent dark:bg-slate-900 p-1.5 sm:flex-wrap"
+              className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full rounded-xl border ml-panel dark:border-[#303945] dark:bg-[#141920] p-1.5 sm:flex-wrap"
               role="group"
               aria-label="Filter formulas by topic category"
             >
@@ -207,7 +207,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                   className={`min-h-[44px] sm:min-h-[38px] rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     formulaCategory === tab.id
                       ? 'ml-btn-primary font-semibold'
-                      : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
+                      : 'text-[#52647b] hover:text-[#17243a] dark:text-[#b5bfcc] dark:hover:text-[#f1f4f8]'
                   }`}
                 >
                   {tab.label}
@@ -223,10 +223,10 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                 id="formula-chapter-filter"
                 value={formulaChapter}
                 onChange={(e) => setFormulaChapter(e.target.value)}
-                className="min-h-[44px] w-full sm:w-auto rounded-xl border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-4 py-2.5 text-sm sm:text-[15px] font-medium text-[#17243a] focus:border-[#087f8c] dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-200 dark:focus:border-cyan-500 focus:outline-none cursor-pointer"
+                className="min-h-[44px] w-full sm:w-auto rounded-xl border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-4 py-2.5 text-sm sm:text-[15px] font-medium text-[#17243a] focus:border-[#087f8c] dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8] dark:focus:border-[#35c6c8] focus:outline-none cursor-pointer"
               >
                 {CHAPTER_FILTERS.map((ch) => (
-                  <option key={ch.id} value={ch.id} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">
+                  <option key={ch.id} value={ch.id} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">
                     {ch.label}
                   </option>
                 ))}
@@ -250,8 +250,8 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-slate-400">
-                        <span className="font-mono font-medium text-[#066d78] dark:text-cyan-400">
+                      <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-[#8793a3]">
+                        <span className="font-mono font-medium text-[#066d78] dark:text-[#47d3d5]">
                           {item.lessonTarget.label}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -266,7 +266,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                       type="button"
                       onClick={() => toggleFormulaExpanded(item.id)}
                       aria-expanded={isExpanded}
-                      className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-lg border ml-panel border-[#c2cfe0] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 hover:text-[#17243a] dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-lg border ml-panel border-[#c2cfe0] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 hover:text-[#17243a] dark:border-[#3e4856] dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/50 dark:hover:text-[#f1f4f8] whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span className="hidden md:inline">
                         {isExpanded ? 'Hide Examples & Tips' : 'Examples & Tips'}
@@ -294,8 +294,8 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                   {/* Variables & Conditions: Always visible on md+, toggled via card Details button on mobile */}
                   <div className={isExpanded ? 'block' : 'hidden md:block'}>
                     <div className="mt-4">
-                      <h4 className="text-sm font-semibold text-[#066d78] dark:text-cyan-300">Variables &amp; Units</h4>
-                      <div className="mt-2 divide-y divide-[#d8e1ed] dark:divide-slate-800/80 rounded-xl border ml-panel">
+                      <h4 className="text-sm font-semibold text-[#066d78] dark:text-[#47d3d5]">Variables &amp; Units</h4>
+                      <div className="mt-2 divide-y divide-[#d8e1ed] dark:divide-[#303945] rounded-xl border ml-panel">
                         {item.variables.map((v) => (
                           <div
                             key={v.symbol}
@@ -305,7 +305,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                               <MathFormula latex={v.symbol} className="font-semibold text-[#17243a] dark:text-white" />
                               <span className="text-[#344763] dark:text-slate-300">{v.meaning}</span>
                             </div>
-                            <span className="font-mono text-xs sm:text-sm text-[#066d78] dark:text-cyan-400">
+                            <span className="font-mono text-xs sm:text-sm text-[#066d78] dark:text-[#47d3d5]">
                               {v.unit || 'dimensionless'}
                             </span>
                           </div>
@@ -330,12 +330,12 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                     <button
                       type="button"
                       onClick={() => handleCopyFormula(item.id, 'latex', item.latex)}
-                      className="inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border ml-panel border-[#c2cfe0] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-600 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border ml-panel border-[#c2cfe0] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/50 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {copiedLatex ? (
                         <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                       ) : (
-                        <Copy className="h-4 w-4 text-[#52647b] dark:text-slate-400" aria-hidden="true" />
+                        <Copy className="h-4 w-4 text-[#52647b] dark:text-[#8793a3]" aria-hidden="true" />
                       )}
                       <span>{copiedLatex ? 'Copied LaTeX' : 'Copy LaTeX'}</span>
                     </button>
@@ -343,12 +343,12 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                     <button
                       type="button"
                       onClick={() => handleCopyFormula(item.id, 'text', item.plainText)}
-                      className="inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border ml-panel border-[#c2cfe0] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-600 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border ml-panel border-[#c2cfe0] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/50 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {copiedText ? (
                         <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                       ) : (
-                        <Copy className="h-4 w-4 text-[#52647b] dark:text-slate-400" aria-hidden="true" />
+                        <Copy className="h-4 w-4 text-[#52647b] dark:text-[#8793a3]" aria-hidden="true" />
                       )}
                       <span>{copiedText ? 'Copied Text' : 'Copy Text'}</span>
                     </button>
@@ -356,7 +356,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                     <button
                       type="button"
                       onClick={() => openLessonTarget(onNavigate, item.lessonTarget)}
-                      className="inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border ml-card border-[#c2cfe0] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-[#066d78] hover:border-[#087f8c]/60 dark:border-slate-700 dark:bg-slate-900 dark:text-cyan-300 dark:hover:border-cyan-500/60 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex min-h-[44px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-lg border ml-card border-[#c2cfe0] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-[#066d78] hover:border-[#087f8c]/60 dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#47d3d5] dark:hover:border-[#35c6c8]/60 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <BookOpen className="h-4 w-4" aria-hidden="true" />
                       <span>Open Lesson</span>
@@ -374,7 +374,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
 
                   {/* Expanded Worked Example, Practical Use & Mistakes */}
                   {isExpanded && (
-                    <div className="mt-5 space-y-4 border-t border-[#d8e1ed] dark:border-slate-800 pt-4 text-[15px]">
+                    <div className="mt-5 space-y-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-4 text-[15px]">
                       <div className="rounded-xl border ml-panel p-4">
                         <h4 className="font-semibold text-[#17243a] dark:text-white">Practical Engineering Use</h4>
                         <p className="mt-1.5 leading-relaxed text-[#344763] dark:text-slate-300">
@@ -383,16 +383,16 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                       </div>
 
                       <div className="rounded-xl border ml-panel p-4">
-                        <h4 className="font-semibold text-[#066d78] dark:text-cyan-300">
+                        <h4 className="font-semibold text-[#066d78] dark:text-[#47d3d5]">
                           Worked Example · {item.workedExample.title}
                         </h4>
-                        <div className="mt-2 text-[#52647b] dark:text-slate-400">
+                        <div className="mt-2 text-[#52647b] dark:text-[#8793a3]">
                           Given: {item.workedExample.given.join(' · ')}
                         </div>
                         <ol className="mt-2.5 space-y-1.5 leading-relaxed text-[#243652] dark:text-slate-200">
                           {item.workedExample.steps.map((step, idx) => (
                             <li key={step}>
-                              <span className="font-mono text-[#066d78] dark:text-cyan-400">{idx + 1}.</span> <MathText text={step} />
+                              <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{idx + 1}.</span> <MathText text={step} />
                             </li>
                           ))}
                         </ol>
@@ -420,7 +420,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
 
           {filteredFormulas.length === 0 && (
             <div className="col-span-full rounded-2xl border ml-card p-8 text-center">
-              <p className="text-base text-[#52647b] dark:text-slate-400">
+              <p className="text-base text-[#52647b] dark:text-[#8793a3]">
                 No equations match the current category, chapter, and search filters.
               </p>
               <button
@@ -430,7 +430,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                   setFormulaChapter('all');
                   setGlobalSearchQuery('');
                 }}
-                className="mt-4 rounded-xl border ml-panel border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-[#066d78] hover:border-[#087f8c]/60 dark:border-slate-700 dark:text-cyan-300 dark:hover:border-cyan-500/60 cursor-pointer"
+                className="mt-4 rounded-xl border ml-panel border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-[#066d78] hover:border-[#087f8c]/60 dark:border-[#3e4856] dark:text-[#47d3d5] dark:hover:border-[#35c6c8]/60 cursor-pointer"
               >
                 Reset equation filters
               </button>

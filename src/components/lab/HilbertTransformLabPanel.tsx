@@ -109,7 +109,7 @@ export function HilbertTransformLabPanel({
       {/* Hilbert Equation (hidden on mobile Simulate to avoid duplicating Maths) */}
       {!compactMobileMode && (
         <div className="ml-panel rounded-lg border p-3.5 sm:p-5">
-          <div className="text-sm font-semibold text-[#066d78] dark:text-cyan-300">
+          <div className="text-sm font-semibold text-[#066d78] dark:text-[#47d3d5]">
             Hilbert Transform Transfer Function (−90° Positive Frequencies, +90° Negative Frequencies)
           </div>
           <div className="ml-plot mt-2.5 min-w-0 rounded border px-3 sm:px-4 py-2.5 sm:py-3">
@@ -134,12 +134,12 @@ export function HilbertTransformLabPanel({
                   id="hilbert-waveform-select"
                   value={waveform}
                   onChange={(e) => setWaveform(e.target.value as HilbertWaveformChoice)}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
                 >
-                  <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Cosine Wave (shifts 90° to Sine)</option>
-                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave</option>
-                  <option value="single-rect-pulse" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Single Rectangular Pulse</option>
-                  <option value="periodic-square" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Periodic Square Wave</option>
+                  <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Cosine Wave (shifts 90° to Sine)</option>
+                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangle Wave</option>
+                  <option value="single-rect-pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Single Rectangular Pulse</option>
+                  <option value="periodic-square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Periodic Square Wave</option>
                 </select>
               </div>
 
@@ -190,7 +190,7 @@ export function HilbertTransformLabPanel({
                     type="checkbox"
                     checked={showEnvelope}
                     onChange={(e) => setShowEnvelope(e.target.checked)}
-                    className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-slate-700 dark:accent-cyan-400"
+                    className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-[#3e4856] dark:accent-[#35c6c8]"
                   />
                   <span>Show Analytic Envelope |z(t)|</span>
                 </label>
@@ -201,10 +201,10 @@ export function HilbertTransformLabPanel({
               type="button"
               onClick={() => setMobileControlsOpen((v) => !v)}
               aria-expanded={mobileControlsOpen}
-              className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
+              className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-[#47d3d5] cursor-pointer"
             >
               <span>Advanced settings (Amplitude, Envelope overlay)</span>
-              <span className="font-mono text-[#066d78] dark:text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
+              <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
             </button>
           </>
         ) : (
@@ -213,7 +213,7 @@ export function HilbertTransformLabPanel({
               type="button"
               onClick={() => setMobileControlsOpen((v) => !v)}
               aria-expanded={mobileControlsOpen}
-              className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] sm:hidden dark:text-cyan-300 cursor-pointer"
+              className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] sm:hidden dark:text-[#47d3d5] cursor-pointer"
             >
               <span className="truncate">
                 Parameters: {waveform} · A={amplitude.toFixed(1)}V · {waveform === 'single-rect-pulse' ? `τ=${pulseWidthMs}ms` : `f₀=${frequencyHz}Hz`}
@@ -232,19 +232,19 @@ export function HilbertTransformLabPanel({
               id="hilbert-waveform-select"
               value={waveform}
               onChange={(e) => setWaveform(e.target.value as HilbertWaveformChoice)}
-              className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+              className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
             >
-              <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">1. Sinusoidal cos(2πf₀t)</option>
-              <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">2. Triangle Wave (Periodic)</option>
-              <option value="single-rect-pulse" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">3. Single Rectangular Pulse</option>
-              <option value="periodic-square" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">4. Periodic Square Wave</option>
+              <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">1. Sinusoidal cos(2πf₀t)</option>
+              <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">2. Triangle Wave (Periodic)</option>
+              <option value="single-rect-pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">3. Single Rectangular Pulse</option>
+              <option value="periodic-square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">4. Periodic Square Wave</option>
             </select>
             <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-[#344763] dark:text-slate-200 cursor-pointer">
               <input
                 type="checkbox"
                 checked={showEnvelope}
                 onChange={(e) => setShowEnvelope(e.target.checked)}
-                className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-slate-700 dark:accent-cyan-400"
+                className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-[#3e4856] dark:accent-[#35c6c8]"
               />
               <span>Overlay Envelope |z(t)| = √(x² + x̂²)</span>
             </label>
@@ -304,12 +304,12 @@ export function HilbertTransformLabPanel({
             <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
               <span className="h-0.5 w-4 bg-emerald-600 dark:bg-emerald-400" aria-hidden="true" /> Original x(t)
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[#066d78] dark:text-cyan-300">
-              <span className="h-0.5 w-4 bg-[#087f8c] dark:bg-cyan-400" aria-hidden="true" /> Hilbert x̂(t)
+            <span className="inline-flex items-center gap-1.5 text-[#066d78] dark:text-[#47d3d5]">
+              <span className="h-0.5 w-4 bg-[#087f8c] dark:bg-[#35c6c8]" aria-hidden="true" /> Hilbert x̂(t)
             </span>
             {showEnvelope && (
-              <span className="inline-flex items-center gap-1.5 text-[#4647a3] dark:text-violet-300">
-                <span className="h-0.5 w-4 border-t border-dashed border-[#5556b8] dark:border-violet-400" aria-hidden="true" /> Envelope |z(t)|
+              <span className="inline-flex items-center gap-1.5 text-[#4647a3] dark:text-[#a59bf8]">
+                <span className="h-0.5 w-4 border-t border-dashed border-[#5556b8] dark:border-[#9185f6]" aria-hidden="true" /> Envelope |z(t)|
               </span>
             )}
           </div>
@@ -460,7 +460,7 @@ export function HilbertTransformLabPanel({
           type="button"
           onClick={() => setMobileNotesOpen((v) => !v)}
           aria-expanded={mobileNotesOpen}
-          className="ml-panel flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-left text-sm font-semibold text-[#066d78] md:hidden dark:text-cyan-300 cursor-pointer"
+          className="ml-panel flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-left text-sm font-semibold text-[#066d78] md:hidden dark:text-[#47d3d5] cursor-pointer"
         >
           <span>Waveform Behavior &amp; Finite-Window FFT Notes</span>
           <span className="shrink-0 font-mono text-xs text-[#52647b] dark:text-slate-400">
@@ -470,7 +470,7 @@ export function HilbertTransformLabPanel({
 
         <div className={`${mobileNotesOpen ? 'mt-3 grid' : 'hidden'} gap-4 md:grid md:grid-cols-2`}>
           <div className="ml-panel rounded-lg border p-4 sm:p-5">
-            <div className="text-sm font-semibold text-[#066d78] dark:text-cyan-300">
+            <div className="text-sm font-semibold text-[#066d78] dark:text-[#47d3d5]">
               Why Does the Waveform Change Shape?
             </div>
             <p className="mt-2 text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">

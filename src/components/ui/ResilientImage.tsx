@@ -14,14 +14,14 @@ export function ResilientImage({ src, alt, fallbackTitle, className = '' }: Resi
   if (!src || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#edf3fa] via-[#e4edf8] to-[#dbe6f5] dark:from-slate-900 dark:via-[#0d1527] dark:to-[#111e38] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#edf3fa] via-[#e4edf8] to-[#dbe6f5] dark:from-[#1c222b] dark:via-[#141920] dark:to-[#101318] p-6 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
-        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#087f8c]/35 bg-[#e3f4f6] text-[#066d78] dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-400">
+        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#087f8c]/35 bg-[#e3f4f6] text-[#066d78] dark:border-[#35c6c8]/30 dark:bg-[#35c6c8]/10 dark:text-[#47d3d5]">
           <Radio className="h-5 w-5" aria-hidden="true" />
         </div>
-        <span className="font-display text-sm font-medium text-[#243652] dark:text-slate-300">{fallbackTitle}</span>
+        <span className="font-display text-sm font-medium text-[#243652] dark:text-[#b5bfcc]">{fallbackTitle}</span>
       </div>
     );
   }

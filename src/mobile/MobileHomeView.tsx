@@ -213,19 +213,19 @@ export function MobileHomeView({
   return (
     <div className="space-y-4">
       {/* Interactive Signal Engineering Hero */}
-      <section className="rounded-2xl border border-[var(--ml-border)] bg-gradient-to-b from-white to-[#edf3fa] shadow-[var(--ml-shadow-card)] dark:border-slate-800 dark:from-[#0d162c] dark:to-[#0a1020] dark:shadow-none p-3.5 space-y-3">
+      <section className="rounded-2xl border border-[var(--ml-border)] bg-gradient-to-b from-white to-[#edf3fa] shadow-[var(--ml-shadow-card)] dark:border-[#303945] dark:from-[#1d242e] dark:to-[#181e27] dark:shadow-none p-3.5 space-y-3">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2 text-xs font-mono">
-            <span className="font-semibold text-[var(--ml-accent-text)]">
+            <span className="font-semibold text-[var(--ml-accent-text)] dark:text-[#a59bf8]">
               Communication Systems Lab
             </span>
-            <span className="text-[var(--ml-text-muted)] dark:text-slate-300 tabular-nums">
+            <span className="text-[var(--ml-text-muted)] dark:text-[#8793a3] tabular-nums">
               {completedCount}/{totalTopics} · {progressPct}%
             </span>
           </div>
-          <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--ml-border)] dark:bg-slate-800">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--ml-border)] dark:bg-[#2a333f]">
             <div
-              className="h-full rounded-full bg-[var(--ml-accent)] transition-all duration-300"
+              className="h-full rounded-full bg-[var(--ml-accent)] dark:bg-[#35c6c8]/80 transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -237,7 +237,7 @@ export function MobileHomeView({
 
         {/* Live Signal Oscilloscope Preview */}
         <div className="rounded-xl border ml-panel p-2.5 space-y-2.5">
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#dde7f4] dark:bg-[#0b1120] p-1" role="tablist" aria-label="Signal preview mode">
+          <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#dde7f4] dark:bg-[#141920] dark:border dark:border-[#303945] p-1" role="tablist" aria-label="Signal preview mode">
             {(
               [
                 { id: 'am', label: 'AM Wave' },
@@ -254,7 +254,7 @@ export function MobileHomeView({
                 className={`min-h-[44px] rounded-md px-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   wavePreset === tab.id
                     ? 'ml-btn-primary shadow-2xs dark:shadow-none'
-                    : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] dark:text-slate-300 dark:hover:text-white'
+                    : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] dark:text-[#8793a3] dark:hover:text-[#f1f4f8]'
                 }`}
               >
                 {tab.label}
@@ -272,17 +272,17 @@ export function MobileHomeView({
               <span className="font-semibold text-[var(--ml-accent-text)]">
                 — {wavePreset === 'fourier' ? 'Partial Sum' : 's(t)'}
               </span>
-              <span className={wavePreset === 'am' ? 'font-semibold text-violet-700 dark:text-violet-300' : 'font-semibold text-[var(--ml-indigo-text)] dark:text-sky-300'}>
+              <span className={wavePreset === 'am' ? 'font-semibold text-violet-700 dark:text-[#a59bf8]' : 'font-semibold text-[var(--ml-indigo-text)] dark:text-[#a59bf8]'}>
                 -- {wavePreset === 'am' ? 'Envelope' : 'm(t)'}
               </span>
             </div>
           </div>
 
           {/* Signal Flow & Mini Spectrum Readout */}
-          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--ml-text-muted)] dark:text-slate-300">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--ml-text-muted)]">
             <div className="flex min-w-0 items-center gap-1.5 truncate">
               <span className="text-[var(--ml-text-secondary)]">m(t)</span>
-              <span aria-hidden="true" className="text-[var(--ml-accent-text)]">→</span>
+              <span aria-hidden="true" className="text-[var(--ml-text-muted)]">→</span>
               <span className="font-semibold text-[var(--ml-accent-text)] truncate">
                 {wavePreset === 'am'
                   ? 'AM Envelope'
@@ -290,7 +290,7 @@ export function MobileHomeView({
                   ? 'FM VCO'
                   : 'Harmonic Sum'}
               </span>
-              <span aria-hidden="true" className="text-[var(--ml-accent-text)]">→</span>
+              <span aria-hidden="true" className="text-[var(--ml-text-muted)]">→</span>
               <span className="text-[var(--ml-text-secondary)] tabular-nums">
                 {heroSimResult.measurements.carsonBandwidthHz.toFixed(0)} Hz
               </span>
@@ -303,7 +303,7 @@ export function MobileHomeView({
                   <div
                     key={idx}
                     style={{ height: `${Math.round(norm * 100)}%` }}
-                    className="flex-1 rounded-t-[1px] bg-[#087f8c]/85 dark:bg-cyan-400/75"
+                    className="flex-1 rounded-t-[1px] bg-[#087f8c]/85 dark:bg-gradient-to-t dark:from-[#9185f6]/75 dark:to-[#35c6c8]/85"
                   />
                 );
               })}
@@ -340,10 +340,10 @@ export function MobileHomeView({
           <button
             type="button"
             onClick={() => onNavigate('resources')}
-            className="flex min-h-[84px] flex-col justify-between rounded-xl border ml-card hover:border-[#087f8c]/55 active:border-[#087f8c] p-3 text-left transition-colors dark:hover:border-cyan-500/50 dark:active:border-cyan-400 cursor-pointer min-w-0"
+            className="flex min-h-[84px] flex-col justify-between rounded-xl border ml-card hover:border-[#087f8c]/55 active:border-[#087f8c] p-3 text-left transition-colors dark:bg-[#1e2530] dark:hover:border-[#35c6c8]/50 dark:active:border-[#35c6c8] cursor-pointer min-w-0"
           >
             <div className="flex w-full items-center justify-between gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#e3f4f6] text-[#066974] dark:bg-cyan-500/15 dark:text-cyan-300">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#e3f4f6] text-[#066974] dark:bg-[#35c6c8]/12 dark:text-[#47d3d5]">
                 <Library className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
               <ArrowUpRight className="h-4 w-4 text-[var(--ml-text-muted)]" aria-hidden="true" />
@@ -361,10 +361,10 @@ export function MobileHomeView({
           <button
             type="button"
             onClick={() => onNavigate('tradeoffs')}
-            className="flex min-h-[84px] flex-col justify-between rounded-xl border ml-card hover:border-[#5556b8]/55 active:border-[#5556b8] p-3 text-left transition-colors dark:hover:border-cyan-500/50 dark:active:border-cyan-400 cursor-pointer min-w-0"
+            className="flex min-h-[84px] flex-col justify-between rounded-xl border ml-card hover:border-[#5556b8]/55 active:border-[#5556b8] p-3 text-left transition-colors dark:bg-[#1e2530] dark:hover:border-[#9185f6]/55 dark:active:border-[#9185f6] cursor-pointer min-w-0"
           >
             <div className="flex w-full items-center justify-between gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#ececfb] text-[#4647a3] dark:bg-cyan-500/15 dark:text-cyan-300">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#ececfb] text-[#4647a3] dark:bg-[#9185f6]/14 dark:text-[#a59bf8]">
                 <Scale className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
               <ArrowUpRight className="h-4 w-4 text-[var(--ml-text-muted)]" aria-hidden="true" />
@@ -382,10 +382,10 @@ export function MobileHomeView({
           <button
             type="button"
             onClick={() => onNavigate('applications')}
-            className="flex min-h-[84px] flex-col justify-between rounded-xl border ml-card hover:border-[#087f8c]/55 active:border-[#087f8c] p-3 text-left transition-colors dark:hover:border-cyan-500/50 dark:active:border-cyan-400 cursor-pointer min-w-0"
+            className="flex min-h-[84px] flex-col justify-between rounded-xl border ml-card hover:border-[#087f8c]/55 active:border-[#087f8c] p-3 text-left transition-colors dark:bg-[#1e2530] dark:hover:border-[#35c6c8]/50 dark:active:border-[#35c6c8] cursor-pointer min-w-0"
           >
             <div className="flex w-full items-center justify-between gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#e3f4f6] text-[#066974] dark:bg-cyan-500/15 dark:text-cyan-300">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#e3f4f6] text-[#066974] dark:bg-[#35c6c8]/12 dark:text-[#47d3d5]">
                 <Compass className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
               <ArrowUpRight className="h-4 w-4 text-[var(--ml-text-muted)]" aria-hidden="true" />
@@ -403,10 +403,10 @@ export function MobileHomeView({
           <button
             type="button"
             onClick={() => onNavigate('assessments')}
-            className="flex min-h-[84px] flex-col justify-between rounded-xl border ml-card hover:border-[#5556b8]/55 active:border-[#5556b8] p-3 text-left transition-colors dark:hover:border-cyan-500/50 dark:active:border-cyan-400 cursor-pointer min-w-0"
+            className="flex min-h-[84px] flex-col justify-between rounded-xl border ml-card hover:border-[#5556b8]/55 active:border-[#5556b8] p-3 text-left transition-colors dark:bg-[#1e2530] dark:hover:border-[#9185f6]/55 dark:active:border-[#9185f6] cursor-pointer min-w-0"
           >
             <div className="flex w-full items-center justify-between gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#ececfb] text-[#4647a3] dark:bg-cyan-500/15 dark:text-cyan-300">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#ececfb] text-[#4647a3] dark:bg-[#9185f6]/14 dark:text-[#a59bf8]">
                 <ClipboardCheck className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
               <ArrowUpRight className="h-4 w-4 text-[var(--ml-text-muted)]" aria-hidden="true" />
@@ -432,7 +432,7 @@ export function MobileHomeView({
           <button
             type="button"
             onClick={() => onNavigate('chapters')}
-            className="inline-flex min-h-[44px] items-center px-1 text-sm font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-cyan-200 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center px-1 text-sm font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#6ae0e2] cursor-pointer"
           >
             All Chapters
           </button>
@@ -449,13 +449,13 @@ export function MobileHomeView({
                 key={ch.id}
                 type="button"
                 onClick={() => onNavigate('chapter-detail', { chapterId: ch.id })}
-                className="flex min-h-[62px] w-full items-center justify-between gap-3 rounded-xl border ml-card hover:border-[#087f8c]/55 px-3.5 py-3 text-left transition-colors dark:hover:border-cyan-500/50 cursor-pointer"
+                className="flex min-h-[62px] w-full items-center justify-between gap-3 rounded-xl border ml-card hover:border-[#087f8c]/55 px-3.5 py-3 text-left transition-colors dark:hover:border-[#35c6c8]/45 cursor-pointer"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--ml-accent-text)]">
                     <span>Chapter {ch.number}</span>
-                    <span className="text-[var(--ml-border-strong)] dark:text-slate-600" aria-hidden="true">·</span>
-                    <span className="text-[var(--ml-text-muted)] dark:text-slate-300 tabular-nums">
+                    <span className="text-[var(--ml-border-strong)] dark:text-[#3e4856]" aria-hidden="true">·</span>
+                    <span className="text-[var(--ml-text-muted)] dark:text-[#8793a3] tabular-nums">
                       {doneCount}/{ch.topics.length} done
                     </span>
                   </div>

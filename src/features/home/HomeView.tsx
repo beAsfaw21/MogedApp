@@ -55,7 +55,7 @@ const EXPERIENCE_PREVIEWS: Array<{
     highlights: ['Signals & Fourier Spectra', 'AM, DSB-SC & Envelope', 'Angle Modulation & AWGN'],
     actionLabel: 'Browse Chapters',
     icon: BookOpen,
-    accent: 'text-[#066d78] dark:text-cyan-400',
+    accent: 'text-[#066d78] dark:text-[#47d3d5]',
   },
   {
     route: 'laboratory',
@@ -66,7 +66,7 @@ const EXPERIENCE_PREVIEWS: Array<{
     highlights: ['Time-Domain Probe', 'Single-Sided FFT Analyzer', 'I/Q Phasor Constellation'],
     actionLabel: 'Open Signal Lab',
     icon: FlaskConical,
-    accent: 'text-sky-700 dark:text-sky-400',
+    accent: 'text-sky-700 dark:text-[#6fa8ff]',
   },
   {
     route: 'media-lab',
@@ -77,7 +77,7 @@ const EXPERIENCE_PREVIEWS: Array<{
     highlights: ['Plain-English Stage Guides', 'Side-by-Side Wave & A/B Listen', 'Live PSNR / SNR Telemetry'],
     actionLabel: 'Open Media Lab',
     icon: Headphones,
-    accent: 'text-emerald-700 dark:text-emerald-400',
+    accent: 'text-emerald-700 dark:text-[#3dd6a3]',
   },
   {
     route: 'tradeoffs',
@@ -88,7 +88,7 @@ const EXPERIENCE_PREVIEWS: Array<{
     highlights: ['AM vs DSB-SC vs FM', 'Synchronized Sweeps', 'Efficiency vs Noise Immunity'],
     actionLabel: 'Compare Schemes',
     icon: Scale,
-    accent: 'text-amber-700 dark:text-amber-400',
+    accent: 'text-amber-700 dark:text-[#f5b041]',
   },
   {
     route: 'applications',
@@ -99,7 +99,7 @@ const EXPERIENCE_PREVIEWS: Array<{
     highlights: ['Deep-Space Telemetry', 'Optical & MIMO Links', '1-Click Lab Simulation'],
     actionLabel: 'Explore Systems',
     icon: Compass,
-    accent: 'text-violet-700 dark:text-violet-400',
+    accent: 'text-violet-700 dark:text-[#a59bf8]',
   },
   {
     route: 'resources',
@@ -110,7 +110,7 @@ const EXPERIENCE_PREVIEWS: Array<{
     highlights: ['Verified OER Textbooks', 'Copyable LaTeX & Units', 'Lesson & Lab Deep Links'],
     actionLabel: 'Open Resources',
     icon: Library,
-    accent: 'text-[#066d78] dark:text-cyan-300',
+    accent: 'text-[#066d78] dark:text-[#47d3d5]',
   },
 ];
 
@@ -190,7 +190,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
   return (
     <div>
       {/* 1. Hero Section */}
-      <section className="relative overflow-hidden border-b border-[var(--ml-border)] ml-desktop-grid-bg bg-[radial-gradient(ellipse_at_top_left,_rgba(8,127,140,0.08),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(85,86,184,0.07),_transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(6,182,212,0.14),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(59,130,246,0.10),_transparent_50%)] py-8 sm:py-12 xl:py-16">
+      <section className="relative overflow-hidden border-b border-[var(--ml-border)] ml-desktop-grid-bg bg-[radial-gradient(ellipse_at_top_left,_rgba(8,127,140,0.08),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(85,86,184,0.07),_transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(53,198,200,0.08),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(145,133,246,0.07),_transparent_50%)] py-8 sm:py-12 xl:py-16">
         <div className="moged-container">
           <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Brand Identity & Action Column */}
@@ -223,7 +223,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('chapter-detail', { chapterId: 'dc-ch1' })}
-                  className="inline-flex min-h-[46px] sm:min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg ml-btn-primary px-6 py-2.5 sm:py-3 text-[15px] sm:text-base font-semibold shadow-sm dark:shadow-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-cyan-300 cursor-pointer"
+                  className="inline-flex min-h-[46px] sm:min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg ml-btn-primary px-6 py-2.5 sm:py-3 text-[15px] sm:text-base font-semibold shadow-sm dark:shadow-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] cursor-pointer"
                 >
                   <span>Start Learning</span>
                   <ArrowRight className="h-4.5 w-4.5" aria-hidden="true" />
@@ -232,7 +232,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('laboratory')}
-                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-[#087f8c]/65 hover:text-[#066974] dark:border-slate-700 dark:bg-slate-900/80 px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium dark:text-slate-100 transition-colors dark:hover:border-cyan-500/60 dark:hover:text-white cursor-pointer whitespace-nowrap"
+                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-[#087f8c]/65 hover:text-[#066974] dark:border-[#303945] dark:bg-[#202833] px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium dark:text-[#d4dce6] transition-colors dark:hover:border-[#35c6c8]/55 dark:hover:text-[#f1f4f8] cursor-pointer whitespace-nowrap"
                   >
                     <FlaskConical className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
                     <span className="sm:hidden">Signal Lab</span>
@@ -241,17 +241,17 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('media-lab')}
-                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-emerald-600/60 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-900/80 px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium dark:text-slate-100 transition-colors dark:hover:border-emerald-500/60 dark:hover:text-white cursor-pointer whitespace-nowrap"
+                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-emerald-600/60 hover:text-emerald-800 dark:border-[#303945] dark:bg-[#202833] px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium dark:text-[#d4dce6] transition-colors dark:hover:border-[#3dd6a3]/55 dark:hover:text-[#f1f4f8] cursor-pointer whitespace-nowrap"
                   >
-                    <Activity className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                    <Activity className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-emerald-700 dark:text-[#3dd6a3] shrink-0" aria-hidden="true" />
                     <span>Media Lab</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate('tradeoffs')}
-                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-[#5556b8]/65 hover:text-[#4647a3] dark:border-slate-700 dark:bg-slate-900/80 px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium dark:text-slate-100 transition-colors dark:hover:border-amber-500/60 dark:hover:text-white cursor-pointer whitespace-nowrap"
+                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-[#5556b8]/65 hover:text-[#4647a3] dark:border-[#303945] dark:bg-[#202833] px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium dark:text-[#d4dce6] transition-colors dark:hover:border-[#9185f6]/55 dark:hover:text-[#f1f4f8] cursor-pointer whitespace-nowrap"
                   >
-                    <Scale className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-[var(--ml-indigo-text)] dark:text-amber-400 shrink-0" aria-hidden="true" />
+                    <Scale className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-[var(--ml-indigo-text)] dark:text-[#a59bf8] shrink-0" aria-hidden="true" />
                     <span className="sm:hidden">Trade-offs</span>
                     <span className="hidden sm:inline">Trade-off Lab</span>
                   </button>
@@ -351,7 +351,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                     <button
                       type="button"
                       onClick={() => onNavigate(preview.route)}
-                      className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-cyan-300 transition-colors cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2] transition-colors cursor-pointer"
                     >
                       <span>{preview.actionLabel}</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -381,7 +381,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
 
             {/* Interactive Filter Tabs */}
             <div className="flex items-center justify-between gap-3 shrink-0">
-              <div className="inline-flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border ml-panel p-1 max-w-full dark:border-transparent dark:bg-slate-900" role="group" aria-label="Filter chapters by status">
+              <div className="inline-flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border ml-panel p-1 max-w-full dark:border-[#303945] dark:bg-[#1c222b]" role="group" aria-label="Filter chapters by status">
                 {[
                   { id: 'all', label: 'All Chapters' },
                   { id: 'published', label: 'Published' },
@@ -393,8 +393,8 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                     onClick={() => setChapterFilter(tab.id as 'all' | ContentStatus)}
                     className={`min-h-[44px] sm:min-h-[38px] rounded-md px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       chapterFilter === tab.id
-                        ? 'bg-white text-[var(--ml-accent-text)] shadow-2xs ring-1 ring-[var(--ml-border)] dark:bg-slate-800 dark:text-cyan-300 dark:ring-0 dark:shadow-sm'
-                        : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] dark:text-slate-300 dark:hover:text-white'
+                        ? 'bg-white text-[var(--ml-accent-text)] shadow-2xs ring-1 ring-[var(--ml-border)] dark:bg-[#2a3340] dark:text-[#47d3d5] dark:ring-[#3e4856] dark:shadow-none'
+                        : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] dark:text-[#8793a3] dark:hover:text-[#f1f4f8]'
                     }`}
                   >
                     {tab.label}
@@ -448,7 +448,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                       onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
                       className={`inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-base font-semibold transition-colors cursor-pointer ${
                         isPublished
-                          ? 'text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-cyan-300'
+                          ? 'text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2]'
                           : 'text-[var(--ml-text-secondary)] hover:text-[var(--ml-text-primary)]'
                       }`}
                     >
@@ -468,7 +468,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
         <div className="moged-container">
           <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="text-xs sm:text-[15px] font-medium text-[var(--ml-indigo-text)] dark:text-cyan-400">Interactive Simulation Workbench</p>
+              <p className="text-xs sm:text-[15px] font-medium text-[var(--ml-indigo-text)] dark:text-[#a59bf8]">Interactive Simulation Workbench</p>
               <h2 className="mt-1.5 sm:mt-2 font-display text-[22px] sm:text-[32px] font-bold tracking-tight text-[var(--ml-text-primary)]">
                 Four-Stage Signal Engineering Laboratory
               </h2>
@@ -479,7 +479,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('laboratory')}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#5556b8] hover:bg-[#4546a3] text-white dark:bg-blue-600 dark:hover:bg-blue-500 px-3 sm:px-5 py-2.5 text-xs sm:text-base font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg ml-btn-indigo px-3 sm:px-5 py-2.5 text-xs sm:text-base font-semibold transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <FlaskConical className="h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0" aria-hidden="true" />
                   <span className="sm:hidden">Signal Lab</span>
@@ -488,7 +488,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('media-lab')}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-accent-text)] hover:border-[#087f8c]/60 dark:border-slate-700 dark:bg-slate-900 px-3 sm:px-5 py-2.5 text-xs sm:text-base font-medium dark:text-cyan-300 transition-colors dark:hover:border-cyan-500/50 dark:hover:text-white cursor-pointer whitespace-nowrap"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-accent-text)] hover:border-[#087f8c]/60 dark:border-[#303945] dark:bg-[#202833] px-3 sm:px-5 py-2.5 text-xs sm:text-base font-medium dark:text-[#d4dce6] transition-colors dark:hover:border-[#35c6c8]/50 dark:hover:text-[#f1f4f8] cursor-pointer whitespace-nowrap"
                 >
                   <span>Open Media Lab</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -544,7 +544,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('applications')}
-                className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-cyan-300 cursor-pointer self-start shrink-0 whitespace-nowrap"
+                className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2] cursor-pointer self-start shrink-0 whitespace-nowrap"
               >
                 <span>Explore All 6 Systems</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -612,15 +612,15 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   <button
                     type="button"
                     onClick={() => setShowAiPayload((prev) => !prev)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border ml-panel border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-[#087f8c]/55 hover:text-[var(--ml-accent-text)] dark:border-slate-700 dark:bg-slate-900 px-3.5 sm:px-4.5 py-2 text-xs sm:text-[15px] font-medium dark:text-slate-200 dark:hover:border-cyan-500/50 dark:hover:text-cyan-300 cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border ml-panel border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-[#087f8c]/55 hover:text-[var(--ml-accent-text)] dark:border-[#303945] dark:bg-[#202833] px-3.5 sm:px-4.5 py-2 text-xs sm:text-[15px] font-medium dark:text-[#d4dce6] dark:hover:border-[#9185f6]/55 dark:hover:text-[#f1f4f8] cursor-pointer"
                   >
-                    <Cpu className="h-4 w-4 text-[var(--ml-indigo-text)] dark:text-violet-400" aria-hidden="true" />
+                    <Cpu className="h-4 w-4 text-[var(--ml-indigo-text)] dark:text-[#a59bf8]" aria-hidden="true" />
                     <span>{showAiPayload ? 'Hide Context Payload' : 'Inspect AI Context Payload'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate('architecture')}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 sm:px-4.5 py-2 text-xs sm:text-[15px] font-medium text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-cyan-300 cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 sm:px-4.5 py-2 text-xs sm:text-[15px] font-medium text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2] cursor-pointer"
                   >
                     <Layers className="h-4 w-4" aria-hidden="true" />
                     <span>Read Expansion &amp; AI Docs</span>
@@ -669,7 +669,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 <div className="mb-2 text-xs sm:text-sm font-mono text-[var(--ml-text-muted)]">
                   Sample grounded context generated by aiTutorService.buildContextPayload():
                 </div>
-                <pre className="max-h-72 overflow-auto rounded-lg border ml-panel text-[var(--ml-text-secondary)] p-3.5 sm:p-4 font-mono text-xs sm:text-sm dark:text-cyan-200">
+                <pre className="max-h-72 overflow-auto rounded-lg border ml-plot text-[var(--ml-text-secondary)] p-3.5 sm:p-4 font-mono text-xs sm:text-sm dark:text-[#b5bfcc]">
                   {JSON.stringify(sampleAiPayload, null, 2)}
                 </pre>
               </div>
@@ -694,7 +694,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('resources')}
-                className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-cyan-300 cursor-pointer self-start shrink-0 whitespace-nowrap"
+                className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2] cursor-pointer self-start shrink-0 whitespace-nowrap"
               >
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
                 <span>Reference Library &amp; Equations</span>

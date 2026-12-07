@@ -117,7 +117,7 @@ export function FourierTransformPulsePanel({
       {/* Continuous Fourier Transform Pulse Equation (hidden on mobile Simulate to avoid formula duplication) */}
       {!compactMobileMode && (
         <div className="ml-panel rounded-lg border p-3.5 sm:p-5">
-          <div className="text-sm font-semibold text-[#066d78] dark:text-cyan-300">
+          <div className="text-sm font-semibold text-[#066d78] dark:text-[#47d3d5]">
             Non-Periodic Single Pulse Continuous Fourier Transform (Continuous Spectrum Density)
           </div>
           <div className="ml-plot mt-2.5 min-w-0 rounded border px-3 sm:px-4 py-2.5 sm:py-3">
@@ -146,10 +146,10 @@ export function FourierTransformPulsePanel({
                   id="cft-pulse-type"
                   value={pulseType}
                   onChange={(e) => setPulseType(e.target.value as SinglePulseType)}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
                 >
-                  <option value="rect" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Rectangular Pulse</option>
-                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangular Pulse</option>
+                  <option value="rect" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Rectangular Pulse</option>
+                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangular Pulse</option>
                 </select>
               </div>
 
@@ -210,10 +210,10 @@ export function FourierTransformPulsePanel({
               type="button"
               onClick={() => setMobileControlsOpen((v) => !v)}
               aria-expanded={mobileControlsOpen}
-              className="ml-card flex min-h-[44px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
+              className="ml-card flex min-h-[44px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-[#47d3d5] cursor-pointer"
             >
               <span>Advanced settings (Time Shift, Amplitude, Span)</span>
-              <span className="font-mono text-[#066d78] dark:text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
+              <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
             </button>
           </>
         ) : (
@@ -222,7 +222,7 @@ export function FourierTransformPulsePanel({
               type="button"
               onClick={() => setMobileControlsOpen((v) => !v)}
               aria-expanded={mobileControlsOpen}
-              className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] sm:hidden dark:text-cyan-300 cursor-pointer"
+              className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] sm:hidden dark:text-[#47d3d5] cursor-pointer"
             >
               <span className="truncate">
                 Parameters: {pulseType} · A={amplitude.toFixed(1)}V · τ={widthMs.toFixed(1)}ms · t₀={shiftMs.toFixed(1)}ms
@@ -241,10 +241,10 @@ export function FourierTransformPulsePanel({
               id="cft-pulse-type"
               value={pulseType}
               onChange={(e) => setPulseType(e.target.value as SinglePulseType)}
-              className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+              className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
             >
-              <option value="rect" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Rectangular Pulse Π((t−t₀)/τ)</option>
-              <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangular Pulse Λ((t−t₀)/τ)</option>
+              <option value="rect" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Rectangular Pulse Π((t−t₀)/τ)</option>
+              <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangular Pulse Λ((t−t₀)/τ)</option>
             </select>
             <p className="mt-2.5 text-[13px] leading-relaxed text-[#52647b] dark:text-slate-400">
               Non-periodic energy signal: spectrum is continuous across all frequencies (no discrete c_n lines).
@@ -542,7 +542,7 @@ export function FourierTransformPulsePanel({
         </div>
         <div className="min-w-0">
           <div className="text-xs font-medium text-[#52647b] dark:text-slate-400">First Null Bandwidth</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
             ±{result.firstNullHz.toFixed(1)} Hz
           </div>
         </div>

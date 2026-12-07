@@ -31,7 +31,7 @@ export function MogedLabLogoMark({ size = 'md', className = '' }: MogedLabLogoMa
 
   return (
     <span
-      className={`relative flex shrink-0 items-center justify-center border border-[#087f8c]/35 bg-white shadow-[0_1px_4px_rgba(23,36,58,0.08)] transition-colors group-hover:border-[#087f8c]/70 dark:border-cyan-400/35 dark:bg-[#0b1326] dark:shadow-inner dark:shadow-cyan-500/15 dark:group-hover:border-cyan-400/65 ${dims.box} ${className}`}
+      className={`relative flex shrink-0 items-center justify-center border border-[#087f8c]/35 bg-white shadow-[0_1px_4px_rgba(23,36,58,0.08)] transition-colors group-hover:border-[#087f8c]/70 dark:border-[#303945] dark:bg-[#141920] dark:shadow-none dark:group-hover:border-[#35c6c8]/60 ${dims.box} ${className}`}
     >
       <svg
         aria-hidden="true"

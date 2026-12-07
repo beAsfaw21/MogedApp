@@ -107,7 +107,7 @@ export function FourierSeriesLabPanel({
       {/* Complex Exponential Equations (hidden on mobile chapter Simulate tab to avoid duplicating Maths) */}
       {!compactMobileMode && (
         <div className="ml-panel rounded-lg border p-3.5 sm:p-5">
-          <div className="text-sm font-semibold text-[#066d78] dark:text-cyan-300">
+          <div className="text-sm font-semibold text-[#066d78] dark:text-[#47d3d5]">
             Complex Exponential Fourier Series (Two-Sided Frequency Representation)
           </div>
           <div className="ml-plot mt-2.5 min-w-0 rounded border px-3 sm:px-4 py-2.5 sm:py-3">
@@ -132,12 +132,12 @@ export function FourierSeriesLabPanel({
                   id="fs-waveform-select"
                   value={waveform}
                   onChange={(e) => setWaveform(e.target.value as WaveformType)}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
                 >
-                  <option value="square" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Square Wave (sharp edges)</option>
-                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave (smoother slopes)</option>
-                  <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Pure Sinusoid (1 frequency)</option>
-                  <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Rectangular Pulse Train</option>
+                  <option value="square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Square Wave (sharp edges)</option>
+                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangle Wave (smoother slopes)</option>
+                  <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Pure Sinusoid (1 frequency)</option>
+                  <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Rectangular Pulse Train</option>
                 </select>
                 <p className="mt-1.5 text-xs text-[#52647b] dark:text-slate-400">
                   Sharper edges need more high-frequency harmonics to rebuild cleanly.
@@ -203,10 +203,10 @@ export function FourierSeriesLabPanel({
               type="button"
               onClick={() => setMobileControlsOpen((v) => !v)}
               aria-expanded={mobileControlsOpen}
-              className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
+              className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-[#47d3d5] cursor-pointer"
             >
               <span>Advanced settings (Frequency, Amplitude{waveform === 'pulse' ? ', Duty Cycle' : ''})</span>
-              <span className="font-mono text-[#066d78] dark:text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
+              <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
             </button>
           </>
         ) : (
@@ -215,7 +215,7 @@ export function FourierSeriesLabPanel({
               type="button"
               onClick={() => setMobileControlsOpen((v) => !v)}
               aria-expanded={mobileControlsOpen}
-              className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] sm:hidden dark:text-cyan-300 cursor-pointer"
+              className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] sm:hidden dark:text-[#47d3d5] cursor-pointer"
             >
               <span className="truncate">
                 Parameters: {waveform} · f₀={fundamentalFreqHz} Hz · N={harmonicsCount}
@@ -234,15 +234,15 @@ export function FourierSeriesLabPanel({
               id="fs-waveform-select"
               value={waveform}
               onChange={(e) => setWaveform(e.target.value as WaveformType)}
-              className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+              className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
             >
-              <option value="square" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Square Wave (Odd Harmonics · 1/n)</option>
-              <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave (Odd Harmonics · 1/n²)</option>
-              <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Pure Sinusoid (Two Conjugate Impulses ±f₀)</option>
-              <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Periodic Rectangular Pulse Train</option>
+              <option value="square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Square Wave (Odd Harmonics · 1/n)</option>
+              <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangle Wave (Odd Harmonics · 1/n²)</option>
+              <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Pure Sinusoid (Two Conjugate Impulses ±f₀)</option>
+              <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Periodic Rectangular Pulse Train</option>
             </select>
             <p className="mt-2.5 text-sm text-[#52647b] dark:text-slate-300">
-              Period T₀ = <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">{result.periodMs.toFixed(2)} ms</span>
+              Period T₀ = <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{result.periodMs.toFixed(2)} ms</span>
               {' · '}ω₀ = <span className="font-mono text-[#243652] dark:text-slate-200 tabular-nums">{result.omega0RadPerSec.toFixed(1)} rad/s</span>
             </p>
           </div>
@@ -320,8 +320,8 @@ export function FourierSeriesLabPanel({
             <span className="inline-flex items-center gap-1.5 text-[#344763] dark:text-slate-300">
               <span className="h-0.5 w-4 bg-slate-500 dark:bg-slate-400" aria-hidden="true" /> Original x(t)
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[#066d78] dark:text-cyan-300">
-              <span className="h-0.5 w-4 bg-[#087f8c] dark:bg-cyan-400" aria-hidden="true" /> Reconstructed x_N(t)
+            <span className="inline-flex items-center gap-1.5 text-[#066d78] dark:text-[#47d3d5]">
+              <span className="h-0.5 w-4 bg-[#087f8c] dark:bg-[#35c6c8]" aria-hidden="true" /> Reconstructed x_N(t)
             </span>
           </div>
         </div>
@@ -635,7 +635,7 @@ export function FourierSeriesLabPanel({
         </div>
         <div className="min-w-0 col-span-2 lg:col-span-1">
           <div className="text-xs font-medium text-[#52647b] dark:text-slate-400">RMS Approximation Error</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
             {result.rmsErrorV.toFixed(4)} V
           </div>
         </div>
@@ -655,16 +655,16 @@ export function FourierSeriesLabPanel({
               type="button"
               onClick={() => setMobileTableOpen((v) => !v)}
               aria-expanded={mobileTableOpen}
-              className="ml-card min-h-[40px] rounded-md border px-3 py-1.5 text-xs font-semibold text-[#066d78] md:hidden dark:text-cyan-300 cursor-pointer"
+              className="ml-card min-h-[40px] rounded-md border px-3 py-1.5 text-xs font-semibold text-[#066d78] md:hidden dark:text-[#47d3d5] cursor-pointer"
             >
               {mobileTableOpen ? 'Hide Table' : 'Show Coefficient Table'}
             </button>
           </div>
         </div>
-        <div className={`${mobileTableOpen ? 'block' : 'hidden'} md:block mt-3 max-h-72 overflow-auto rounded border border-[#d8e1ed] dark:border-slate-800`}>
+        <div className={`${mobileTableOpen ? 'block' : 'hidden'} md:block mt-3 max-h-72 overflow-auto rounded border border-[#d8e1ed] dark:border-[#303945]`}>
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-            <thead className="sticky top-0 bg-[#e4edf8] text-[#17243a] dark:bg-[#0b1120] dark:text-slate-200">
-              <tr className="border-b border-[#d8e1ed] dark:border-slate-800">
+            <thead className="sticky top-0 bg-[#e4edf8] text-[#17243a] dark:bg-[#171c24] dark:text-slate-200">
+              <tr className="border-b border-[#d8e1ed] dark:border-[#303945]">
                 <th className="px-3.5 py-2.5 font-semibold">Harmonic (n)</th>
                 <th className="px-3.5 py-2.5 font-semibold">Freq (Hz)</th>
                 <th className="px-3.5 py-2.5 font-semibold">Real Re{'{c_n}'}</th>
@@ -673,7 +673,7 @@ export function FourierSeriesLabPanel({
                 <th className="px-3.5 py-2.5 font-semibold">Phase ∠c_n</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#d8e1ed] bg-white font-mono tabular-nums dark:divide-slate-800/70 dark:bg-[#090f1d]">
+            <tbody className="divide-y divide-[#d8e1ed] bg-white font-mono tabular-nums dark:divide-[#303945] dark:bg-[#1c222b]">
               {result.coefficients
                 .filter((c) => Math.abs(c.n) <= 9)
                 .map((c) => (
@@ -683,11 +683,11 @@ export function FourierSeriesLabPanel({
                     onMouseLeave={() => setHoveredN(null)}
                     className={`transition-colors ${
                       hoveredN === c.n
-                        ? 'bg-[#e3f4f6] text-[#17243a] dark:bg-cyan-500/10 dark:text-white'
+                        ? 'bg-[#e3f4f6] text-[#17243a] dark:bg-[#35c6c8]/12 dark:text-white'
                         : 'text-[#344763] dark:text-slate-300'
                     } ${c.isZero ? 'opacity-55' : ''}`}
                   >
-                    <td className="px-3.5 py-2 font-semibold text-[#066d78] dark:text-cyan-300">n = {c.n}</td>
+                    <td className="px-3.5 py-2 font-semibold text-[#066d78] dark:text-[#47d3d5]">n = {c.n}</td>
                     <td className="px-3.5 py-2">{c.freqHz} Hz</td>
                     <td className="px-3.5 py-2">{c.real.toFixed(4)}</td>
                     <td className="px-3.5 py-2">{c.imag.toFixed(4)}</td>

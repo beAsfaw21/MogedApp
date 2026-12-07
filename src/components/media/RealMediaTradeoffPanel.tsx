@@ -63,7 +63,7 @@ function SampleFrameCanvas({ frame }: { frame: VideoFrameSample }) {
   return (
     <canvas
       ref={setCanvasEl}
-      className="w-full rounded border border-slate-800 bg-black aspect-video object-contain"
+      className="w-full rounded border border-[#303945] bg-black aspect-video object-contain"
     />
   );
 }
@@ -120,7 +120,7 @@ export function RealMediaTradeoffPanel({
   if (!audioAsset && !videoAsset) {
     return (
       <div className="ml-card rounded-2xl border p-5 sm:p-8 text-center space-y-2.5 sm:space-y-3">
-        <Scale className="mx-auto h-7 w-7 sm:h-8 sm:w-8 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+        <Scale className="mx-auto h-7 w-7 sm:h-8 sm:w-8 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
         <h3 className="font-display text-lg sm:text-xl font-semibold text-[#17243a] dark:text-white">
           Upload Real Audio or Video to Run Experiments A–E
         </h3>
@@ -138,7 +138,7 @@ export function RealMediaTradeoffPanel({
     >
       <div className="flex flex-col gap-3.5 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-cyan-400">
+          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-[#47d3d5]">
             <FlaskConical className="h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0" aria-hidden="true" />
             <span>Controlled Experiments on Your Uploaded Media</span>
           </div>
@@ -163,7 +163,7 @@ export function RealMediaTradeoffPanel({
                 aria-label="Experiment channel SNR in dB"
                 className="moged-slider w-24 sm:w-28 cursor-pointer"
               />
-              <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+              <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                 {experimentSnrDb} dB
               </span>
             </div>
@@ -192,11 +192,11 @@ export function RealMediaTradeoffPanel({
                 onClick={() => setSelectedAudioExp(exp.id)}
                 className={`shrink-0 w-[225px] snap-start sm:w-auto min-w-0 rounded-xl border p-3.5 sm:p-4 text-left transition-colors cursor-pointer ${
                   active
-                    ? 'border-[#087f8c]/70 bg-[#e3f4f6] text-[#17243a] dark:border-cyan-500/70 dark:bg-cyan-500/10 dark:text-white'
-                    : 'ml-panel text-[#243652] hover:border-[#087f8c]/40 dark:text-slate-300 dark:hover:border-slate-700'
+                    ? 'border-[#087f8c]/70 bg-[#e3f4f6] text-[#17243a] dark:border-[#35c6c8]/60 dark:bg-[#35c6c8]/12 dark:text-[#f1f4f8]'
+                    : 'ml-panel text-[#243652] hover:border-[#087f8c]/40 dark:text-[#b5bfcc] dark:hover:border-[#3e4856]'
                 }`}
               >
-                <div className="text-sm sm:text-[15px] font-semibold text-[#066d78] dark:text-cyan-300">{exp.shortLabel}</div>
+                <div className="text-sm sm:text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">{exp.shortLabel}</div>
                 <p className="mt-1 sm:mt-1.5 text-xs sm:text-sm leading-relaxed text-[#344763] dark:text-slate-300">{exp.description}</p>
               </button>
             );
@@ -206,7 +206,7 @@ export function RealMediaTradeoffPanel({
 
       {/* Results Comparison Cards + Structured Engineering Decision Matrix */}
       {report && (
-        <div className="space-y-4 sm:space-y-6 border-t border-[#d8e1ed] pt-4 sm:pt-6 dark:border-slate-800">
+        <div className="space-y-4 sm:space-y-6 border-t border-[#d8e1ed] pt-4 sm:pt-6 dark:border-[#303945]">
           <h3 className="font-display text-lg sm:text-xl font-bold text-[#17243a] dark:text-white">{report.title}</h3>
 
           <div className={`grid gap-3.5 sm:gap-4 ${report.runs.length === 2 ? 'md:grid-cols-2' : report.runs.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
@@ -225,11 +225,11 @@ export function RealMediaTradeoffPanel({
 
                     {run.videoSampleFrame && <SampleFrameCanvas frame={run.videoSampleFrame} />}
 
-                    <dl className="space-y-2 border-t border-[#d8e1ed] pt-3 text-xs sm:text-sm dark:border-slate-800/80">
+                    <dl className="space-y-2 border-t border-[#d8e1ed] pt-3 text-xs sm:text-sm dark:border-[#303945]">
                       {Object.entries(run.metrics).map(([k, v]) => (
                         <div key={k} className="flex items-center justify-between gap-2">
                           <dt className="text-[#52647b] dark:text-slate-400 truncate">{k}</dt>
-                          <dd className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums shrink-0">{v}</dd>
+                          <dd className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums shrink-0">{v}</dd>
                         </div>
                       ))}
                     </dl>
@@ -250,7 +250,7 @@ export function RealMediaTradeoffPanel({
               type="button"
               onClick={() => setMobileAnalysisOpen((o) => !o)}
               aria-expanded={mobileAnalysisOpen}
-              className="ml-panel flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-[#066d78] dark:border-slate-700 dark:text-cyan-300 cursor-pointer"
+              className="ml-panel flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-[#066d78] dark:border-[#3e4856] dark:text-[#47d3d5] cursor-pointer"
             >
               <span>{mobileAnalysisOpen ? 'Hide Engineering Decision Breakdown' : 'Show Engineering Decision Breakdown'}</span>
               {mobileAnalysisOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
@@ -259,7 +259,7 @@ export function RealMediaTradeoffPanel({
 
           <div className={`ml-panel gap-4 rounded-xl border p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-3 text-sm sm:text-[15px] ${mobileAnalysisOpen ? 'grid' : 'hidden md:grid'}`}>
             <div className="min-w-0">
-              <div className="font-semibold text-[#066d78] dark:text-cyan-300">What Changed</div>
+              <div className="font-semibold text-[#066d78] dark:text-[#47d3d5]">What Changed</div>
               <p className="mt-1 leading-relaxed text-[#243652] dark:text-slate-200">{report.analysis.whatChanged}</p>
             </div>
             <div className="min-w-0">
@@ -279,7 +279,7 @@ export function RealMediaTradeoffPanel({
               <p className="mt-1 leading-relaxed text-[#243652] dark:text-slate-200">{report.analysis.whyItHappened}</p>
             </div>
             <div className="min-w-0">
-              <div className="font-semibold text-[#066d78] dark:text-cyan-300">When an Engineer Chooses Each</div>
+              <div className="font-semibold text-[#066d78] dark:text-[#47d3d5]">When an Engineer Chooses Each</div>
               <p className="mt-1 leading-relaxed text-[#243652] dark:text-slate-200">{report.analysis.engineerChoice}</p>
             </div>
           </div>

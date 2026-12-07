@@ -237,7 +237,7 @@ function BesselStemChart({
             <div className="font-semibold text-[#17243a] dark:text-white">
               n = {hoveredLine.order > 0 ? `+${hoveredLine.order}` : hoveredLine.order} ({formatFreqHz(hoveredLine.freqHz)})
             </div>
-            <div className="text-[#066d78] dark:text-cyan-300 tabular-nums">
+            <div className="text-[#066d78] dark:text-[#47d3d5] tabular-nums">
               Jn(β) = {hoveredLine.besselJn.toFixed(4)} · |Ac·Jn| = {hoveredLine.amplitudeV.toFixed(3)} V
             </div>
             <div className="text-slate-700 dark:text-slate-300 tabular-nums">
@@ -273,7 +273,7 @@ function BesselStemChart({
         </div>
         <div className="ml-card min-w-0 rounded-lg border px-3 py-2.5">
           <div className="truncate text-xs text-[#52647b] dark:text-slate-400">Significant Sidebands</div>
-          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
             ±{summary.significantMaxOrder} ({summary.significantTotalLines} lines)
           </div>
         </div>
@@ -348,7 +348,7 @@ export function BesselCarsonLabPanel({
               onClick={() => setViewMode('compare')}
               className={`${compactMobileMode ? 'min-h-[44px]' : 'min-h-[40px]'} whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
                 viewMode === 'compare'
-                  ? 'bg-[#087f8c] text-white font-semibold dark:bg-cyan-500 dark:text-slate-950'
+                  ? 'bg-[#087f8c] text-white font-semibold dark:bg-[#35c6c8] dark:text-[#0c1218]'
                   : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
               }`}
             >
@@ -359,7 +359,7 @@ export function BesselCarsonLabPanel({
               onClick={() => setViewMode('fm')}
               className={`${compactMobileMode ? 'min-h-[44px]' : 'min-h-[40px]'} whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
                 viewMode === 'fm'
-                  ? 'bg-[#087f8c] text-white font-semibold dark:bg-cyan-500 dark:text-slate-950'
+                  ? 'bg-[#087f8c] text-white font-semibold dark:bg-[#35c6c8] dark:text-[#0c1218]'
                   : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
               }`}
             >
@@ -370,7 +370,7 @@ export function BesselCarsonLabPanel({
               onClick={() => setViewMode('pm')}
               className={`${compactMobileMode ? 'min-h-[44px]' : 'min-h-[40px]'} whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
                 viewMode === 'pm'
-                  ? 'bg-[#5556b8] text-white font-semibold dark:bg-violet-500'
+                  ? 'bg-[#5556b8] text-white font-semibold dark:bg-[#9185f6] dark:text-[#0c1218]'
                   : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
               }`}
             >
@@ -392,10 +392,10 @@ export function BesselCarsonLabPanel({
                 onClick={() => handleBetaSelect(preset)}
                 className={`${compactMobileMode ? 'min-h-[44px]' : 'min-h-[40px]'} whitespace-nowrap shrink-0 rounded-md border px-3 py-1.5 font-mono text-xs sm:text-[13px] transition-colors cursor-pointer ${
                   isSelected
-                    ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] font-semibold dark:border-cyan-400 dark:bg-cyan-500/20 dark:text-cyan-200'
+                    ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] font-semibold dark:border-[#35c6c8] dark:bg-[#35c6c8]/20 dark:text-[#47d3d5]'
                     : isNull
                       ? 'border-amber-500/50 bg-amber-50 text-amber-800 hover:border-amber-600 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:border-amber-400'
-                      : 'ml-card border text-[#243652] hover:border-[#9eb4cf] hover:text-[#17243a] dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white'
+                      : 'ml-card border text-[#243652] hover:border-[#9eb4cf] hover:text-[#17243a] dark:text-slate-300 dark:hover:border-[#3e4856] dark:hover:text-white'
                 }`}
               >
                 β = {preset}
@@ -415,7 +415,7 @@ export function BesselCarsonLabPanel({
                 specifiedBandwidthHz: 180000,
               }))
             }
-            className={`${compactMobileMode ? 'min-h-[44px]' : 'min-h-[40px]'} ml-card whitespace-nowrap shrink-0 rounded-md border px-3 py-1.5 text-xs sm:text-[13px] text-[#243652] hover:border-[#087f8c]/55 hover:text-[#066974] dark:text-slate-300 dark:hover:border-cyan-500/50 dark:hover:text-cyan-200 cursor-pointer`}
+            className={`${compactMobileMode ? 'min-h-[44px]' : 'min-h-[40px]'} ml-card whitespace-nowrap shrink-0 rounded-md border px-3 py-1.5 text-xs sm:text-[13px] text-[#243652] hover:border-[#087f8c]/55 hover:text-[#066974] dark:text-slate-300 dark:hover:border-[#35c6c8]/50 dark:hover:text-[#47d3d5] cursor-pointer`}
           >
             VHF Broadcast FM (fm = 15 kHz, β = 5)
           </button>
@@ -511,11 +511,11 @@ export function BesselCarsonLabPanel({
                         pmDeltaPhiRad: mode === 'synchronized' ? prev.beta : prev.pmDeltaPhiRad,
                       }));
                     }}
-                    className="mt-2 min-h-[44px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                    className="mt-2 min-h-[44px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
                   >
-                    <option value="synchronized" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Synchronized (β_FM = β_PM = Δφ)</option>
-                    <option value="fixed-sensitivity" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Fixed kf, kp (observe fm scaling)</option>
-                    <option value="independent" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Independent PM Δφ</option>
+                    <option value="synchronized" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Synchronized (β_FM = β_PM = Δφ)</option>
+                    <option value="fixed-sensitivity" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Fixed kf, kp (observe fm scaling)</option>
+                    <option value="independent" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Independent PM Δφ</option>
                   </select>
                 </div>
               </div>
@@ -525,10 +525,10 @@ export function BesselCarsonLabPanel({
               type="button"
               onClick={() => setMobileSlidersOpen((v) => !v)}
               aria-expanded={mobileSlidersOpen}
-              className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
+              className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-[#47d3d5] cursor-pointer"
             >
               <span>Advanced settings (fm, fc, Ac, Coupling)</span>
-              <span className="font-mono text-[#066d78] dark:text-cyan-400">{mobileSlidersOpen ? 'Hide' : 'Show'}</span>
+              <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{mobileSlidersOpen ? 'Hide' : 'Show'}</span>
             </button>
           </>
         ) : (
@@ -538,7 +538,7 @@ export function BesselCarsonLabPanel({
               type="button"
               onClick={() => setMobileSlidersOpen((v) => !v)}
               aria-expanded={mobileSlidersOpen}
-              className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] md:hidden dark:text-cyan-300 cursor-pointer"
+              className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] md:hidden dark:text-[#47d3d5] cursor-pointer"
             >
               <span className="truncate">
                 Adjust Parameters (β={cfg.beta.toFixed(2)}, fm={formatFreqHz(cfg.messageFreqHz)}, B_spec={formatFreqHz(cfg.specifiedBandwidthHz)})
@@ -637,11 +637,11 @@ export function BesselCarsonLabPanel({
                         pmDeltaPhiRad: mode === 'synchronized' ? prev.beta : prev.pmDeltaPhiRad,
                       }));
                     }}
-                    className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                    className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
                   >
-                    <option value="synchronized" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Synchronized (β_FM = β_PM = Δφ)</option>
-                    <option value="fixed-sensitivity" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Fixed kf, kp (observe fm scaling)</option>
-                    <option value="independent" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Independent PM Δφ</option>
+                    <option value="synchronized" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Synchronized (β_FM = β_PM = Δφ)</option>
+                    <option value="fixed-sensitivity" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Fixed kf, kp (observe fm scaling)</option>
+                    <option value="independent" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Independent PM Δφ</option>
                   </select>
                 </div>
                 {cfg.couplingMode === 'independent' ? (
@@ -673,7 +673,7 @@ export function BesselCarsonLabPanel({
         )}
 
         {/* Quick Specified-Bandwidth Snap Buttons */}
-        <div className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar border-t border-[#d8e1ed] pt-3 pb-0.5 sm:flex-wrap sm:pb-0 dark:border-slate-800/80">
+        <div className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar border-t border-[#d8e1ed] pt-3 pb-0.5 sm:flex-wrap sm:pb-0 dark:border-[#303945]">
           <span className="shrink-0 text-xs sm:text-sm font-medium text-[#52647b] dark:text-slate-400">Quick-Set B_spec:</span>
           <button
             type="button"
@@ -775,7 +775,7 @@ export function BesselCarsonLabPanel({
                     {s.powerInsidePct.toFixed(2)}%
                   </span>
                 </div>
-                <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-[#232b35]">
                   <div
                     className={`h-full transition-all duration-200 ${
                       s.powerInsidePct >= 98
@@ -801,20 +801,20 @@ export function BesselCarsonLabPanel({
         </div>
 
         {/* Required Comparison Table */}
-        <div className="overflow-x-auto rounded-lg border border-[#d8e1ed] dark:border-slate-800">
+        <div className="overflow-x-auto rounded-lg border border-[#d8e1ed] dark:border-[#303945]">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#e4edf8] text-[#17243a] dark:bg-[#0b1120] dark:text-slate-200">
-              <tr className="border-b border-[#d8e1ed] dark:border-slate-800">
+            <thead className="bg-[#e4edf8] text-[#17243a] dark:bg-[#171c24] dark:text-slate-200">
+              <tr className="border-b border-[#d8e1ed] dark:border-[#303945]">
                 <th className="px-3.5 sm:px-4 py-3 font-semibold">Parameter</th>
-                <th className="px-3.5 sm:px-4 py-3 text-right font-semibold text-[#066d78] dark:text-cyan-300">FM</th>
-                <th className="px-3.5 sm:px-4 py-3 text-right font-semibold text-[#4647a3] dark:text-violet-300">PM</th>
+                <th className="px-3.5 sm:px-4 py-3 text-right font-semibold text-[#066d78] dark:text-[#47d3d5]">FM</th>
+                <th className="px-3.5 sm:px-4 py-3 text-right font-semibold text-[#4647a3] dark:text-[#a59bf8]">PM</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#d8e1ed] bg-white font-mono tabular-nums dark:divide-slate-800/80 dark:bg-[#060913]">
+            <tbody className="divide-y divide-[#d8e1ed] bg-white font-mono tabular-nums dark:divide-[#303945] dark:bg-[#1c222b]">
               <tr>
                 <td className="px-3.5 sm:px-4 py-2.5 font-sans text-[#344763] dark:text-slate-300">Modulation index (β)</td>
-                <td className="px-3.5 sm:px-4 py-2.5 text-right text-[#066d78] dark:text-cyan-200">{result.fm.modIndex.toFixed(3)}</td>
-                <td className="px-3.5 sm:px-4 py-2.5 text-right text-[#4647a3] dark:text-violet-200">{result.pm.modIndex.toFixed(3)}</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-[#066d78] dark:text-[#47d3d5]">{result.fm.modIndex.toFixed(3)}</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-[#4647a3] dark:text-[#a59bf8]">{result.pm.modIndex.toFixed(3)}</td>
               </tr>
               <tr>
                 <td className="px-3.5 sm:px-4 py-2.5 font-sans text-[#344763] dark:text-slate-300">Maximum frequency deviation (Δf)</td>
@@ -894,7 +894,7 @@ export function BesselCarsonLabPanel({
               type="button"
               onClick={() => setMobileContributionsOpen((v) => !v)}
               aria-expanded={mobileContributionsOpen}
-              className="ml-card min-h-[40px] whitespace-nowrap shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold text-[#066d78] md:hidden dark:text-cyan-300 cursor-pointer"
+              className="ml-card min-h-[40px] whitespace-nowrap shrink-0 rounded-md border px-3 py-1.5 text-xs font-semibold text-[#066d78] md:hidden dark:text-[#47d3d5] cursor-pointer"
             >
               {mobileContributionsOpen ? 'Hide Table' : 'Show Sideband Table'}
             </button>
@@ -910,10 +910,10 @@ export function BesselCarsonLabPanel({
           </div>
         </div>
 
-        <div className={`${mobileContributionsOpen ? 'block' : 'hidden'} md:block overflow-x-auto rounded-lg border border-[#d8e1ed] dark:border-slate-800`}>
+        <div className={`${mobileContributionsOpen ? 'block' : 'hidden'} md:block overflow-x-auto rounded-lg border border-[#d8e1ed] dark:border-[#303945]`}>
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#e4edf8] text-[#17243a] dark:bg-[#0b1120] dark:text-slate-200">
-              <tr className="border-b border-[#d8e1ed] dark:border-slate-800">
+            <thead className="bg-[#e4edf8] text-[#17243a] dark:bg-[#171c24] dark:text-slate-200">
+              <tr className="border-b border-[#d8e1ed] dark:border-[#303945]">
                 <th className="px-3.5 py-2.5 font-semibold">Order n</th>
                 <th className="px-3.5 py-2.5 font-semibold">Frequencies (fc ± n·fm)</th>
                 <th className="px-3.5 py-2.5 text-right font-semibold">Jn(β)</th>
@@ -924,7 +924,7 @@ export function BesselCarsonLabPanel({
                 <th className="px-3.5 py-2.5 text-center font-semibold">In B_spec</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#d8e1ed] bg-white font-mono tabular-nums dark:divide-slate-800/80 dark:bg-[#060913]">
+            <tbody className="divide-y divide-[#d8e1ed] bg-white font-mono tabular-nums dark:divide-[#303945] dark:bg-[#1c222b]">
               {result.fm.pairRows.slice(0, showTableOrderCap + 1).map((row) => (
                 <tr key={row.order} className={row.isSignificant ? '' : 'opacity-55'}>
                   <td className="px-3.5 py-2 text-[#243652] dark:text-slate-200">
@@ -935,7 +935,7 @@ export function BesselCarsonLabPanel({
                       ? formatFreqHz(row.freqUpperHz)
                       : `${formatFreqHz(row.freqLowerHz)} / ${formatFreqHz(row.freqUpperHz)}`}
                   </td>
-                  <td className="px-3.5 py-2 text-right text-[#066d78] dark:text-cyan-300">{row.besselJn.toFixed(4)}</td>
+                  <td className="px-3.5 py-2 text-right text-[#066d78] dark:text-[#47d3d5]">{row.besselJn.toFixed(4)}</td>
                   <td className="px-3.5 py-2 text-right text-[#243652] dark:text-slate-200">{row.lineAmplitudeV.toFixed(4)} V</td>
                   <td className="px-3.5 py-2 text-right text-[#243652] dark:text-slate-200">{row.pairPowerW.toFixed(4)} W</td>
                   <td className="px-3.5 py-2 text-right text-[#243652] dark:text-slate-200">{row.pairPowerPct.toFixed(2)}%</td>
@@ -945,7 +945,7 @@ export function BesselCarsonLabPanel({
                       className={`inline-block rounded px-2 py-0.5 text-xs ${
                         row.insideSelectedBw
                           ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                          : 'bg-[var(--ml-bg-subtle)] text-[#52647b] dark:bg-slate-800 dark:text-slate-400'
+                          : 'bg-[var(--ml-bg-subtle)] text-[#52647b] dark:bg-[#232b35] dark:text-[#8793a3]'
                       }`}
                     >
                       {row.insideSelectedBw ? 'Inside' : 'Clipped'}

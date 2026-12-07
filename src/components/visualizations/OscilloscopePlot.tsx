@@ -18,12 +18,12 @@ export interface TraceStyle {
 }
 
 export const TRACE_CATALOG: TraceStyle[] = [
-  { key: 'transmitted', label: 'Tx s(t)', color: '#06b6d4' },
-  { key: 'received', label: 'Rx r(t)', color: '#60a5fa' },
-  { key: 'message', label: 'Message m(t)', color: '#34d399' },
-  { key: 'demodulated', label: 'Demodulated', color: '#f59e0b' },
-  { key: 'envelope', label: 'Envelope |z(t)|', color: '#a78bfa', dashed: true },
-  { key: 'fourierApprox', label: 'Fourier N-Sum', color: '#f472b6', dashed: true },
+  { key: 'transmitted', label: 'Tx s(t)', color: '#35c6c8' },
+  { key: 'received', label: 'Rx r(t)', color: '#6fa8ff' },
+  { key: 'message', label: 'Message m(t)', color: '#3dd6a3' },
+  { key: 'demodulated', label: 'Demodulated', color: '#f5b041' },
+  { key: 'envelope', label: 'Envelope |z(t)|', color: '#9185f6', dashed: true },
+  { key: 'fourierApprox', label: 'Fourier N-Sum', color: '#e879b9', dashed: true },
 ];
 
 export function getTraceCatalog(palette: ChartPalette): TraceStyle[] {
@@ -192,10 +192,10 @@ export function OscilloscopePlot({
       {hoverInfo && (
         <>
           <div
-            className="pointer-events-none absolute top-4 bottom-7 w-px bg-[#087f8c]/55 dark:bg-cyan-400/50"
+            className="pointer-events-none absolute top-4 bottom-7 w-px bg-[#087f8c]/55 dark:bg-[#35c6c8]/55"
             style={{ left: `${hoverInfo.xPct}%` }}
           />
-          <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border ml-card px-3 py-2 font-mono text-xs sm:text-sm text-[var(--ml-text-primary)] shadow-lg dark:border-slate-700/80 dark:bg-[#0b1120]/95 dark:text-slate-200">
+          <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border ml-card px-3 py-2 font-mono text-xs sm:text-sm text-[var(--ml-text-primary)] shadow-lg dark:border-[#303945] dark:bg-[#1c222b]/95 dark:text-[#f1f4f8]">
             <div className="text-[var(--ml-text-muted)]">t = {hoverInfo.tMs.toFixed(2)} ms</div>
             {hoverInfo.values.map((v) => (
               <div key={v.label} className="flex items-center justify-between gap-4">

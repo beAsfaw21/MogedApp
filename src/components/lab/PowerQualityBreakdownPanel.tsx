@@ -73,7 +73,7 @@ export function PowerQualityBreakdownPanel({
           <div
             className={`rounded-xl border p-4 ${
               activeMode === 'fm'
-                ? 'border-[#087f8c]/50 bg-[#e3f4f6] dark:border-cyan-500/45 dark:bg-cyan-500/5'
+                ? 'border-[#087f8c]/50 bg-[#e3f4f6] dark:border-[#35c6c8]/45 dark:bg-[#35c6c8]/6'
                 : 'ml-card'
             }`}
           >
@@ -81,7 +81,7 @@ export function PowerQualityBreakdownPanel({
               <span>Frequency Modulation (FM) Signal Equation</span>
               <span className="font-mono">β_FM = {ic.fm.beta.toFixed(2)} rad</span>
             </div>
-            <div className="ml-plot mt-2.5 min-w-0 rounded-lg border px-3 py-2.5 dark:border-slate-800/70 dark:bg-[#050811]">
+            <div className="ml-plot mt-2.5 min-w-0 rounded-lg border px-3 py-2.5 dark:border-[#303945] dark:bg-[#0d1219]">
               <MathFormula
                 latex={String.raw`s_{\text{FM}}(t) = A_c \cos\!\left(2\pi f_c t + 2\pi k_f \int_0^t m(\tau)\,d\tau\right)`}
                 displayMode
@@ -97,15 +97,15 @@ export function PowerQualityBreakdownPanel({
           <div
             className={`rounded-xl border p-4 ${
               activeMode === 'pm'
-                ? 'border-[#5556b8]/50 bg-[#ececfb] dark:border-violet-500/45 dark:bg-violet-500/5'
+                ? 'border-[#5556b8]/50 bg-[#ececfb] dark:border-[#9185f6]/45 dark:bg-[#9185f6]/8'
                 : 'ml-card'
             }`}
           >
-            <div className="flex items-center justify-between text-sm font-semibold text-[#4647a3] dark:text-violet-300">
+            <div className="flex items-center justify-between text-sm font-semibold text-[#4647a3] dark:text-[#a59bf8]">
               <span>Phase Modulation (PM) Signal Equation</span>
               <span className="font-mono">β_PM = Δφ = {ic.pm.beta.toFixed(2)} rad</span>
             </div>
-            <div className="ml-plot mt-2.5 min-w-0 rounded-lg border px-3 py-2.5 dark:border-slate-800/70 dark:bg-[#050811]">
+            <div className="ml-plot mt-2.5 min-w-0 rounded-lg border px-3 py-2.5 dark:border-[#303945] dark:bg-[#0d1219]">
               <MathFormula
                 latex={String.raw`s_{\text{PM}}(t) = A_c \cos\!\left(2\pi f_c t + k_p\,m(t)\right)`}
                 displayMode
@@ -165,13 +165,13 @@ export function PowerQualityBreakdownPanel({
               <div className="md:mt-3.5 grid gap-3.5 md:grid-cols-2">
                 <div className="min-w-0">
                   <div className="text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">FM Equation</div>
-                  <div className="ml-plot mt-1.5 rounded-lg border px-3 py-2.5 min-w-0 dark:border-slate-800/70 dark:bg-[#050811]">
+                  <div className="ml-plot mt-1.5 rounded-lg border px-3 py-2.5 min-w-0 dark:border-[#303945] dark:bg-[#0d1219]">
                     <MathFormula latex={item.fmEquationLatex} displayMode />
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-medium text-[#4647a3] dark:text-violet-300">PM Equation</div>
-                  <div className="ml-plot mt-1.5 rounded-lg border px-3 py-2.5 min-w-0 dark:border-slate-800/70 dark:bg-[#050811]">
+                  <div className="text-xs sm:text-sm font-medium text-[#4647a3] dark:text-[#a59bf8]">PM Equation</div>
+                  <div className="ml-plot mt-1.5 rounded-lg border px-3 py-2.5 min-w-0 dark:border-[#303945] dark:bg-[#0d1219]">
                     <MathFormula latex={item.pmEquationLatex} displayMode />
                   </div>
                 </div>
@@ -209,15 +209,15 @@ export function PowerQualityBreakdownPanel({
                   <div className="text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
                     FM Step-by-Step Calculation
                   </div>
-                  <div className="ml-plot mt-1.5 rounded-lg border px-3 py-2.5 min-w-0 dark:border-slate-800/70 dark:bg-[#050811]">
+                  <div className="ml-plot mt-1.5 rounded-lg border px-3 py-2.5 min-w-0 dark:border-[#303945] dark:bg-[#0d1219]">
                     <MathFormula latex={item.fmSubstitutionLatex} displayMode />
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-medium text-[#4647a3] dark:text-violet-300">
+                  <div className="text-xs sm:text-sm font-medium text-[#4647a3] dark:text-[#a59bf8]">
                     PM Step-by-Step Calculation
                   </div>
-                  <div className="ml-plot mt-1.5 rounded-lg border px-3 py-2.5 min-w-0 dark:border-slate-800/70 dark:bg-[#050811]">
+                  <div className="ml-plot mt-1.5 rounded-lg border px-3 py-2.5 min-w-0 dark:border-[#303945] dark:bg-[#0d1219]">
                     <MathFormula latex={item.pmSubstitutionLatex} displayMode />
                   </div>
                 </div>
@@ -228,7 +228,7 @@ export function PowerQualityBreakdownPanel({
                 <div
                   className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm ${
                     activeMode === 'fm'
-                      ? 'border-[#087f8c]/50 bg-[#e3f4f6] text-[#17243a] dark:border-cyan-500/50 dark:bg-cyan-500/10 dark:text-white'
+                      ? 'border-[#087f8c]/50 bg-[#e3f4f6] text-[#17243a] dark:border-[#35c6c8]/50 dark:bg-[#35c6c8]/10 dark:text-white'
                       : 'ml-card text-[var(--ml-text-body)]'
                   }`}
                 >
@@ -238,11 +238,11 @@ export function PowerQualityBreakdownPanel({
                 <div
                   className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm ${
                     activeMode === 'pm'
-                      ? 'border-[#5556b8]/50 bg-[#ececfb] text-[#17243a] dark:border-violet-500/50 dark:bg-violet-500/10 dark:text-white'
+                      ? 'border-[#5556b8]/50 bg-[#ececfb] text-[#17243a] dark:border-[#9185f6]/50 dark:bg-[#9185f6]/10 dark:text-white'
                       : 'ml-card text-[var(--ml-text-body)]'
                   }`}
                 >
-                  <span className="font-semibold text-[#4647a3] dark:text-violet-300">PM Calculated Value: </span>
+                  <span className="font-semibold text-[#4647a3] dark:text-[#a59bf8]">PM Calculated Value: </span>
                   <span className="font-mono tabular-nums">{item.pmResultText}</span>
                 </div>
               </div>
@@ -270,14 +270,14 @@ export function PowerQualityBreakdownPanel({
 
           <div className="mt-3.5 overflow-x-auto rounded-xl border border-[var(--ml-border)]">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#e4edf8] text-[#17243a] dark:bg-[#0b1120] dark:text-slate-200">
+              <thead className="bg-[#e4edf8] text-[#17243a] dark:bg-[#171c24] dark:text-slate-200">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Parameter / Metric</th>
                   <th className="px-4 py-3 font-semibold text-right text-[var(--ml-accent-text)]">FM</th>
-                  <th className="px-4 py-3 font-semibold text-right text-[#4647a3] dark:text-violet-300">PM</th>
+                  <th className="px-4 py-3 font-semibold text-right text-[#4647a3] dark:text-[#a59bf8]">PM</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--ml-border)] bg-white font-mono tabular-nums dark:divide-slate-800/80 dark:bg-[#060913]">
+              <tbody className="divide-y divide-[var(--ml-border)] bg-white font-mono tabular-nums dark:divide-[#303945] dark:bg-[#1c222b]">
                 <tr>
                   <td className="px-4 py-2.5 font-sans text-[var(--ml-text-body)]">Carrier Amplitude (Ac) &amp; Frequency (fc)</td>
                   <td className="px-4 py-2.5 text-right text-[var(--ml-text-primary)]">

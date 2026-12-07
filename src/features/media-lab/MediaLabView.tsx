@@ -454,7 +454,7 @@ export function MediaLabView({
       <header className="ml-feature-band rounded-2xl border p-4 sm:p-8 lg:p-10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-cyan-400">
+            <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-[#47d3d5]">
               <Radio className="h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0" aria-hidden="true" />
               <span>Real-World Media Input &amp; Communication Laboratory</span>
             </div>
@@ -469,10 +469,10 @@ export function MediaLabView({
           <button
             type="button"
             onClick={() => onNavigate('tradeoffs')}
-            className="ml-card inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#c2cfe0] px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] font-medium text-[#243652] hover:border-[#087f8c]/50 hover:text-[#17243a] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-cyan-500/50 dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer self-start"
+            className="ml-card inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#c2cfe0] px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] font-medium text-[#243652] hover:border-[#087f8c]/50 hover:text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8] dark:hover:border-[#35c6c8]/55 dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer self-start"
           >
             <span>Open Full Trade-off Lab</span>
-            <ArrowRight className="h-4 w-4 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -503,7 +503,7 @@ export function MediaLabView({
         <div className="ml-card min-w-0 lg:col-span-6 rounded-2xl border p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <Sliders className="h-5 w-5 text-[#087f8c] dark:text-cyan-400 shrink-0" aria-hidden="true" />
+              <Sliders className="h-5 w-5 text-[#087f8c] dark:text-[#47d3d5] shrink-0" aria-hidden="true" />
               <h2 className="font-display text-lg sm:text-2xl font-bold text-[#17243a] dark:text-white">
                 {mediaKind === 'audio' ? '2. Audio Modulation & Coding' : '2. Video Source Coding & Modulation'}
               </h2>
@@ -516,7 +516,7 @@ export function MediaLabView({
                   ? setAudioConfig(createDefaultAudioTransmissionConfig())
                   : setVideoConfig(createDefaultVideoTransmissionConfig())
               }
-              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[#52647b] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[#52647b] hover:text-[#066d78] dark:text-[#b5bfcc] dark:hover:text-[#47d3d5] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Reset Defaults</span>
@@ -530,28 +530,28 @@ export function MediaLabView({
                 <button
                   type="button"
                   onClick={() => applyAudioPreset('am-voice')}
-                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-slate-200 dark:hover:border-cyan-500/50 cursor-pointer"
+                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/55 cursor-pointer"
                 >
                   Preset: Over-Modulated AM
                 </button>
                 <button
                   type="button"
                   onClick={() => applyAudioPreset('dsb-clean')}
-                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-slate-200 dark:hover:border-cyan-500/50 cursor-pointer"
+                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/55 cursor-pointer"
                 >
                   Preset: Coherent DSB-SC + 20° Error
                 </button>
                 <button
                   type="button"
                   onClick={() => applyAudioPreset('fm-hifi')}
-                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-slate-200 dark:hover:border-cyan-500/50 cursor-pointer"
+                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/55 cursor-pointer"
                 >
                   Preset: Wideband FM
                 </button>
                 <button
                   type="button"
                   onClick={() => applyAudioPreset('qpsk-noisy')}
-                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-slate-200 dark:hover:border-cyan-500/50 cursor-pointer"
+                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/55 cursor-pointer"
                 >
                   Preset: Low-SNR Digital QPSK
                 </button>
@@ -568,13 +568,13 @@ export function MediaLabView({
                       onClick={() => setAudioConfig((prev) => ({ ...prev, mode: m.id }))}
                       className={`shrink-0 w-[205px] snap-start sm:w-auto min-w-0 min-h-[44px] rounded-xl border p-3 sm:p-3.5 text-left transition-colors cursor-pointer ${
                         selected
-                          ? 'border-[#087f8c]/70 bg-[#e3f4f6] text-[#17243a] dark:border-cyan-500/70 dark:bg-cyan-500/10 dark:text-white'
-                          : 'ml-panel text-[#243652] hover:border-[#c2cfe0] dark:text-slate-200 dark:hover:border-slate-700'
+                          ? 'border-[#087f8c]/70 bg-[#e3f4f6] text-[#17243a] dark:border-[#35c6c8]/70 dark:bg-[#35c6c8]/12 dark:text-[#f1f4f8]'
+                          : 'ml-panel text-[#243652] hover:border-[#c2cfe0] dark:text-[#e2e8f0] dark:hover:border-[#3e4856]'
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 text-sm sm:text-[15px] font-semibold">
                         <span className="truncate">{m.label}</span>
-                        <span className="font-mono text-[11px] sm:text-xs text-[#066d78] dark:text-cyan-400 shrink-0">{m.tag}</span>
+                        <span className="font-mono text-[11px] sm:text-xs text-[#066d78] dark:text-[#47d3d5] shrink-0">{m.tag}</span>
                       </div>
                     </button>
                   );
@@ -592,7 +592,7 @@ export function MediaLabView({
                   type="button"
                   onClick={() => setMobileModParamsOpen((o) => !o)}
                   aria-expanded={mobileModParamsOpen}
-                  className="ml-panel flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-[#066d78] dark:border-slate-700 dark:text-cyan-300 cursor-pointer"
+                  className="ml-panel flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-[#066d78] dark:border-[#3e4856] dark:text-[#47d3d5] cursor-pointer"
                 >
                   <span>{mobileModParamsOpen ? 'Hide Modulation Parameters' : 'Adjust Modulation Parameters & Rate'}</span>
                   {mobileModParamsOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
@@ -614,11 +614,11 @@ export function MediaLabView({
                         basebandSampleRateHz: Number(e.target.value) as 8000 | 12000 | 16000,
                       }))
                     }
-                    className="w-full sm:w-auto min-h-[44px] rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 font-mono text-sm text-[#066d78] dark:border-slate-700 dark:bg-[#070b16] dark:text-cyan-300 cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 font-mono text-sm text-[#066d78] dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#47d3d5] cursor-pointer"
                   >
-                    <option value={8000} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">8,000 Hz (Voice Band)</option>
-                    <option value={12000} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">12,000 Hz (Wide Speech)</option>
-                    <option value={16000} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">16,000 Hz (High Fidelity)</option>
+                    <option value={8000} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">8,000 Hz (Voice Band)</option>
+                    <option value={12000} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">12,000 Hz (Wide Speech)</option>
+                    <option value={16000} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">16,000 Hz (High Fidelity)</option>
                   </select>
                 </div>
 
@@ -630,7 +630,7 @@ export function MediaLabView({
                       </label>
                       <span
                         className={`font-mono font-semibold tabular-nums ${
-                          audioConfig.amModulationIndex > 1.0 ? 'text-amber-700 dark:text-amber-300' : 'text-[#066d78] dark:text-cyan-300'
+                          audioConfig.amModulationIndex > 1.0 ? 'text-amber-700 dark:text-amber-300' : 'text-[#066d78] dark:text-[#47d3d5]'
                         }`}
                       >
                         {audioConfig.amModulationIndex.toFixed(2)}
@@ -650,7 +650,7 @@ export function MediaLabView({
                           amModulationIndex: Number(e.target.value),
                         }))
                       }
-                      className="w-full accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+                      className="w-full accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                     />
                   </div>
                 )}
@@ -661,7 +661,7 @@ export function MediaLabView({
                       <label htmlFor="fm-beta-slider" className="text-[#243652] dark:text-slate-200 font-medium">
                         FM Modulation Index (β)
                       </label>
-                      <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                      <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                         {audioConfig.fmBeta.toFixed(1)}
                       </span>
                     </div>
@@ -675,7 +675,7 @@ export function MediaLabView({
                       onChange={(e) =>
                         setAudioConfig((prev) => ({ ...prev, fmBeta: Number(e.target.value) }))
                       }
-                      className="w-full accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+                      className="w-full accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                     />
                   </div>
                 )}
@@ -686,7 +686,7 @@ export function MediaLabView({
                       <label htmlFor="pm-dev-slider" className="text-[#243652] dark:text-slate-200 font-medium">
                         PM Peak Phase Deviation (Δφ rad)
                       </label>
-                      <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                      <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                         {audioConfig.pmDeviationRad.toFixed(2)} rad
                       </span>
                     </div>
@@ -703,7 +703,7 @@ export function MediaLabView({
                           pmDeviationRad: Number(e.target.value),
                         }))
                       }
-                      className="w-full accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+                      className="w-full accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                     />
                   </div>
                 )}
@@ -722,11 +722,11 @@ export function MediaLabView({
                           bitsPerSample: Number(e.target.value) as 4 | 6 | 8,
                         }))
                       }
-                      className="w-full sm:w-auto min-h-[44px] rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 font-mono text-sm text-[#066d78] dark:border-slate-700 dark:bg-[#070b16] dark:text-cyan-300 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 font-mono text-sm text-[#066d78] dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#47d3d5] cursor-pointer"
                     >
-                      <option value={4} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">4 bits/sample (Coarse ~26 dB SQNR)</option>
-                      <option value={6} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">6 bits/sample (~38 dB SQNR)</option>
-                      <option value={8} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">8 bits/sample (~50 dB SQNR)</option>
+                      <option value={4} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">4 bits/sample (Coarse ~26 dB SQNR)</option>
+                      <option value={6} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">6 bits/sample (~38 dB SQNR)</option>
+                      <option value={8} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">8 bits/sample (~50 dB SQNR)</option>
                     </select>
                   </div>
                 )}
@@ -753,7 +753,7 @@ export function MediaLabView({
                         txPowerScale: Number(e.target.value),
                       }))
                     }
-                    className="w-full accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+                    className="w-full accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                   />
                 </div>
               </div>
@@ -765,21 +765,21 @@ export function MediaLabView({
                 <button
                   type="button"
                   onClick={() => applyVideoPreset('bpsk-robust')}
-                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-slate-200 dark:hover:border-cyan-500/50 cursor-pointer"
+                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/55 cursor-pointer"
                 >
                   Preset: Robust BPSK Link
                 </button>
                 <button
                   type="button"
                   onClick={() => applyVideoPreset('qpsk-balanced')}
-                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-slate-200 dark:hover:border-cyan-500/50 cursor-pointer"
+                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/55 cursor-pointer"
                 >
                   Preset: Balanced QPSK
                 </button>
                 <button
                   type="button"
                   onClick={() => applyVideoPreset('qam16-fragile')}
-                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-slate-200 dark:hover:border-cyan-500/50 cursor-pointer"
+                  className="ml-panel min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#243652] hover:border-[#087f8c]/50 dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/55 cursor-pointer"
                 >
                   Preset: Fragile 16-QAM Stream
                 </button>
@@ -799,11 +799,11 @@ export function MediaLabView({
                       onClick={() => setVideoConfig((prev) => ({ ...prev, modulation: vm.id }))}
                       className={`shrink-0 w-[215px] snap-start sm:w-auto min-w-0 rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                         selected
-                          ? 'border-[#087f8c]/70 bg-[#e3f4f6] text-[#17243a] dark:border-cyan-500/70 dark:bg-cyan-500/10 dark:text-white'
-                          : 'ml-panel text-[#243652] hover:border-[#c2cfe0] dark:text-slate-200 dark:hover:border-slate-700'
+                          ? 'border-[#087f8c]/70 bg-[#e3f4f6] text-[#17243a] dark:border-[#35c6c8]/70 dark:bg-[#35c6c8]/12 dark:text-[#f1f4f8]'
+                          : 'ml-panel text-[#243652] hover:border-[#c2cfe0] dark:text-[#e2e8f0] dark:hover:border-[#3e4856]'
                       }`}
                     >
-                      <div className="text-[15px] font-semibold text-[#066d78] dark:text-cyan-300">{vm.label}</div>
+                      <div className="text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">{vm.label}</div>
                       <div className="mt-1 sm:mt-1.5 text-xs sm:text-sm leading-relaxed text-[#52647b] dark:text-slate-300">{vm.detail}</div>
                     </button>
                   );
@@ -815,7 +815,7 @@ export function MediaLabView({
                   type="button"
                   onClick={() => setMobileModParamsOpen((o) => !o)}
                   aria-expanded={mobileModParamsOpen}
-                  className="ml-panel flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-[#066d78] dark:border-slate-700 dark:text-cyan-300 cursor-pointer"
+                  className="ml-panel flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-[#066d78] dark:border-[#3e4856] dark:text-[#47d3d5] cursor-pointer"
                 >
                   <span>{mobileModParamsOpen ? 'Hide Video Coding Sliders' : 'Adjust Resolution, FPS & DCT Quality'}</span>
                   {mobileModParamsOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
@@ -837,17 +837,17 @@ export function MediaLabView({
                           resolutionTier: e.target.value as VideoTransmissionConfig['resolutionTier'],
                         }))
                       }
-                      className="w-full sm:w-auto min-h-[44px] rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 font-mono text-sm text-[#066d78] dark:border-slate-700 dark:bg-[#070b16] dark:text-cyan-300 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 py-2 font-mono text-sm text-[#066d78] dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#47d3d5] cursor-pointer"
                     >
-                      <option value="compact" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Compact (128w · Fast)</option>
-                      <option value="standard" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Standard (192w)</option>
-                      <option value="detailed" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Detailed (256w)</option>
+                      <option value="compact" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Compact (128w · Fast)</option>
+                      <option value="standard" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Standard (192w)</option>
+                      <option value="detailed" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Detailed (256w)</option>
                     </select>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                     <label htmlFor="video-fps-slider" className="text-[#243652] dark:text-slate-200 font-medium">
-                      Sample FPS: <span className="font-mono text-[#066d78] dark:text-cyan-300">{videoConfig.fps}</span>
+                      Sample FPS: <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{videoConfig.fps}</span>
                     </label>
                     <input
                       id="video-fps-slider"
@@ -859,7 +859,7 @@ export function MediaLabView({
                       onChange={(e) =>
                         setVideoConfig((prev) => ({ ...prev, fps: Number(e.target.value) }))
                       }
-                      className="w-32 accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+                      className="w-32 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                     />
                   </div>
                 </div>
@@ -869,7 +869,7 @@ export function MediaLabView({
                     <label htmlFor="video-q-slider" className="text-[#243652] dark:text-slate-200 font-medium">
                       2D-DCT Compression Quality Factor (Q)
                     </label>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                       Q = {videoConfig.qualityFactor}
                     </span>
                   </div>
@@ -886,7 +886,7 @@ export function MediaLabView({
                         qualityFactor: Number(e.target.value),
                       }))
                     }
-                    className="w-full accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+                    className="w-full accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                   />
                 </div>
               </div>
@@ -904,7 +904,7 @@ export function MediaLabView({
                   3. Channel &amp; Receiver Impairments
                 </h2>
               </div>
-              <span className="lg:hidden font-mono text-xs text-[#066d78] dark:text-cyan-300 tabular-nums shrink-0">
+              <span className="lg:hidden font-mono text-xs text-[#066d78] dark:text-[#47d3d5] tabular-nums shrink-0">
                 SNR {mediaKind === 'audio' ? audioConfig.channel.snrDb.toFixed(0) : videoConfig.channel.snrDb.toFixed(0)} dB
               </span>
             </div>
@@ -914,7 +914,7 @@ export function MediaLabView({
                 type="button"
                 onClick={() => setMobileChannelOpen((o) => !o)}
                 aria-expanded={mobileChannelOpen}
-                className="ml-panel flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-amber-700 dark:border-slate-700 dark:text-amber-300 cursor-pointer"
+                className="ml-panel flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#c2cfe0] px-4 py-2.5 text-sm font-medium text-amber-700 dark:border-[#3e4856] dark:text-amber-300 cursor-pointer"
               >
                 <span>{mobileChannelOpen ? 'Hide Channel Impairment Sliders' : 'Configure SNR, Bandwidth & Sync Errors'}</span>
                 {mobileChannelOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
@@ -937,11 +937,11 @@ export function MediaLabView({
                             channel: { ...prev.channel, awgnEnabled: e.target.checked },
                           }))
                         }
-                        className="h-4 w-4 accent-[#087f8c] dark:accent-cyan-400"
+                        className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8]"
                       />
                       <span>AWGN Channel Noise (SNR dB)</span>
                     </label>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                       {audioConfig.channel.awgnEnabled
                         ? `${audioConfig.channel.snrDb.toFixed(1)} dB`
                         : 'Noise Off'}
@@ -961,7 +961,7 @@ export function MediaLabView({
                         }))
                       }
                       aria-label="Audio channel SNR in dB"
-                      className="w-full accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+                      className="w-full accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                     />
                   )}
                 </div>
@@ -980,7 +980,7 @@ export function MediaLabView({
                               channel: { ...prev.channel, bandwidthLimitEnabled: e.target.checked },
                             }))
                           }
-                          className="h-4 w-4 accent-[#087f8c] dark:accent-cyan-400"
+                          className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8]"
                         />
                         <span>Channel Passband Limit (Baseband W)</span>
                       </label>
@@ -1004,7 +1004,7 @@ export function MediaLabView({
                           }))
                         }
                         aria-label="Channel bandwidth limit in Hz"
-                        className="w-full accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+                        className="w-full accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                       />
                     )}
                   </div>
@@ -1120,7 +1120,7 @@ export function MediaLabView({
                           channel: { ...prev.channel, attenuationDb: Number(e.target.value) },
                         }))
                       }
-                      className="w-full accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+                      className="w-full accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                     />
                   </div>
 
@@ -1135,7 +1135,7 @@ export function MediaLabView({
                             channel: { ...prev.channel, multipathEnabled: e.target.checked },
                           }))
                         }
-                        className="h-4 w-4 accent-[#087f8c] dark:accent-cyan-400"
+                        className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8]"
                       />
                       <span>Multipath Echo ({audioConfig.channel.multipathDelayMs} ms)</span>
                     </label>
@@ -1157,11 +1157,11 @@ export function MediaLabView({
                             channel: { ...prev.channel, awgnEnabled: e.target.checked },
                           }))
                         }
-                        className="h-4 w-4 accent-[#087f8c] dark:accent-cyan-400"
+                        className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8]"
                       />
                       <span>AWGN Channel SNR (dB)</span>
                     </label>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-300 tabular-nums">
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                       {videoConfig.channel.awgnEnabled
                         ? `${videoConfig.channel.snrDb.toFixed(1)} dB`
                         : 'Noise Off'}
@@ -1181,7 +1181,7 @@ export function MediaLabView({
                         }))
                       }
                       aria-label="Video channel SNR in dB"
-                      className="w-full accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+                      className="w-full accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                     />
                   )}
                 </div>
@@ -1250,7 +1250,7 @@ export function MediaLabView({
                             channel: { ...prev.channel, multipathEnabled: e.target.checked },
                           }))
                         }
-                        className="h-4 w-4 accent-[#087f8c] dark:accent-cyan-400"
+                        className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8]"
                       />
                       <span>Fading ISI Penalty</span>
                     </label>
@@ -1262,16 +1262,16 @@ export function MediaLabView({
           </div>
 
           {/* Transmit & Demodulate Action Bar */}
-          <div className="border-t border-[#d8e1ed] dark:border-slate-800 pt-5 space-y-3">
+          <div className="border-t border-[#d8e1ed] dark:border-[#303945] pt-5 space-y-3">
             {isRunningSim && (
               <div className="space-y-1.5">
-                <div className="flex justify-between text-sm text-[#066d78] dark:text-cyan-300">
+                <div className="flex justify-between text-sm text-[#066d78] dark:text-[#47d3d5]">
                   <span>{simProgressLabel || 'Simulating transmission...'}</span>
                   <span className="font-mono tabular-nums">{simProgressPct}%</span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#d8e1ed] dark:bg-slate-800">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#d8e1ed] dark:bg-[#232b35]">
                   <div
-                    className="h-full rounded-full bg-[#087f8c] dark:bg-cyan-400 transition-all duration-150"
+                    className="h-full rounded-full bg-[#087f8c] dark:bg-[#35c6c8] transition-all duration-150"
                     style={{ width: `${Math.min(100, Math.max(5, simProgressPct))}%` }}
                   />
                 </div>
@@ -1357,7 +1357,7 @@ export function MediaLabView({
       {/* Quick Educational Footer Note */}
       <div className="ml-card rounded-2xl border p-4 sm:p-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5 sm:gap-3 text-sm sm:text-[15px] text-[#344763] dark:text-slate-200">
-          <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+          <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
           <span>
             Want to compare your uploaded media side by side inside the broader Trade-off Lab curriculum? Your decoded media stays loaded while switching tabs.
           </span>
@@ -1365,7 +1365,7 @@ export function MediaLabView({
         <button
           type="button"
           onClick={() => onNavigate('tradeoffs')}
-          className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#066d78] hover:text-[#066974] dark:text-cyan-400 dark:hover:text-cyan-300 whitespace-nowrap shrink-0 cursor-pointer self-start"
+          className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#066d78] hover:text-[#066974] dark:text-[#47d3d5] dark:hover:text-[#5fe0e2] whitespace-nowrap shrink-0 cursor-pointer self-start"
         >
           <span>View in Trade-off Lab</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

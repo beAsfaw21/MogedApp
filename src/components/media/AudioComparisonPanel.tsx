@@ -203,7 +203,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
           />
         </div>
 
-        <div className="min-w-0 rounded-xl border border-emerald-600/35 bg-emerald-50/40 p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 dark:border-emerald-500/30 dark:bg-[#070b16]">
+        <div className="min-w-0 rounded-xl border border-emerald-600/35 bg-emerald-50/40 p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 dark:border-emerald-500/30 dark:bg-[#141920]">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[15px]">
             <span className="font-semibold text-emerald-800 dark:text-emerald-300">Recovered Output After Channel</span>
             <span className="font-mono text-emerald-700 dark:text-emerald-400">SINAD {m.outputSinadDb.toFixed(1)} dB</span>
@@ -230,7 +230,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
         </div>
         <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
           <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Spectral Corr</div>
-          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[#066d78] dark:text-cyan-300 tabular-nums">
+          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
             {(m.spectralCorrelation * 100).toFixed(1)}%
           </div>
         </div>
@@ -267,7 +267,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
           <>
             <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
               <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Sideband Power</div>
-              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[#066d78] dark:text-cyan-300 tabular-nums">
+              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                 {(m.sidebandPowerPct ?? 100).toFixed(1)}%
               </div>
             </div>
@@ -298,7 +298,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
             {waveformPaths.orig && (
               <path
                 d={waveformPaths.orig}
-                fill={isLight ? 'rgba(8,127,140,0.22)' : 'rgba(34,211,238,0.28)'}
+                fill={isLight ? 'rgba(8,127,140,0.22)' : 'rgba(53,198,200,0.24)'}
                 stroke={palette.tracePrimary}
                 strokeWidth="1.2"
               />
@@ -341,7 +341,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
           type="button"
           onClick={() => setMobileNotesOpen((o) => !o)}
           aria-expanded={mobileNotesOpen}
-          className="flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border ml-panel px-4 py-2.5 text-sm font-medium text-[#066d78] dark:text-cyan-300 cursor-pointer"
+          className="flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border ml-panel px-4 py-2.5 text-sm font-medium text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
         >
           <span>{mobileNotesOpen ? 'Hide Assumptions & Engineering Analysis' : 'Show Assumptions & Engineering Q&A'}</span>
           {mobileNotesOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
@@ -360,7 +360,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
         </div>
 
         <div className="min-w-0 lg:col-span-7 rounded-xl border ml-panel p-4 sm:p-5 space-y-3">
-          <div className="flex items-center gap-2 text-[15px] sm:text-base font-semibold text-[#066d78] dark:text-cyan-300">
+          <div className="flex items-center gap-2 text-[15px] sm:text-base font-semibold text-[#066d78] dark:text-[#47d3d5]">
             <HelpCircle className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
             <span>Engineering Analysis &amp; Interpretation</span>
           </div>

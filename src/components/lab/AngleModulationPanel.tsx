@@ -136,7 +136,7 @@ export function AngleModulationPanel({
               onClick={() => handleModeSwitch('fm')}
               className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 cfg.activeMode === 'fm'
-                  ? 'bg-[#087f8c] text-white dark:bg-cyan-500 dark:text-slate-950'
+                  ? 'bg-[#087f8c] text-white dark:bg-[#35c6c8] dark:text-[#0c1218]'
                   : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
               }`}
             >
@@ -147,7 +147,7 @@ export function AngleModulationPanel({
               onClick={() => handleModeSwitch('pm')}
               className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 cfg.activeMode === 'pm'
-                  ? 'bg-[#5556b8] text-white dark:bg-violet-500'
+                  ? 'bg-[#5556b8] text-white dark:bg-[#9185f6] dark:text-[#0c1218]'
                   : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
               }`}
             >
@@ -181,12 +181,12 @@ export function AngleModulationPanel({
                   id="angle-waveform-select"
                   value={cfg.waveform}
                   onChange={(e) => setCfg((prev) => ({ ...prev, waveform: e.target.value as WaveformType }))}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
                 >
-                  <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Sinusoidal Tone</option>
-                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave</option>
-                  <option value="square" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Square Wave</option>
-                  <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Rectangular Pulse Train</option>
+                  <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Sinusoidal Tone</option>
+                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangle Wave</option>
+                  <option value="square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Square Wave</option>
+                  <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Rectangular Pulse Train</option>
                 </select>
                 <label className="mt-3 inline-flex min-h-[40px] items-center gap-2.5 text-sm text-[#344763] dark:text-slate-200 cursor-pointer">
                   <input
@@ -199,7 +199,7 @@ export function AngleModulationPanel({
                         pmDeviationRad: e.target.checked ? prev.fmBeta : prev.pmDeviationRad,
                       }))
                     }
-                    className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-slate-700 dark:accent-cyan-400"
+                    className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-[#3e4856] dark:accent-[#35c6c8]"
                   />
                   <span>Match β_FM = Δφ_PM for fair FM vs PM comparison</span>
                 </label>
@@ -248,10 +248,10 @@ export function AngleModulationPanel({
             type="button"
             onClick={() => setMobileAdvancedOpen((v) => !v)}
             aria-expanded={mobileAdvancedOpen}
-            className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
+            className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-[#47d3d5] cursor-pointer"
           >
             <span>Advanced settings (Waveform, fc, Am, Ac)</span>
-            <span className="font-mono text-[#066d78] dark:text-cyan-400">{mobileAdvancedOpen ? 'Hide' : 'Show'}</span>
+            <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{mobileAdvancedOpen ? 'Hide' : 'Show'}</span>
           </button>
         </div>
       ) : (
@@ -260,7 +260,7 @@ export function AngleModulationPanel({
           <div className="ml-panel rounded-xl border p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-sm sm:text-base font-semibold text-[#066d78] dark:text-cyan-300">
+                <div className="text-sm sm:text-base font-semibold text-[#066d78] dark:text-[#47d3d5]">
                   Active Angle Modulation Mode Equation
                 </div>
                 <p className="mt-1 text-xs sm:text-sm text-[#52647b] dark:text-slate-300">
@@ -273,7 +273,7 @@ export function AngleModulationPanel({
                   onClick={() => handleModeSwitch('fm')}
                   className={`min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     cfg.activeMode === 'fm'
-                      ? 'bg-[#087f8c] text-white font-semibold dark:bg-cyan-500 dark:text-slate-950'
+                      ? 'bg-[#087f8c] text-white font-semibold dark:bg-[#35c6c8] dark:text-[#0c1218]'
                       : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
@@ -284,7 +284,7 @@ export function AngleModulationPanel({
                   onClick={() => handleModeSwitch('pm')}
                   className={`min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     cfg.activeMode === 'pm'
-                      ? 'bg-[#5556b8] text-white font-semibold dark:bg-violet-500'
+                      ? 'bg-[#5556b8] text-white font-semibold dark:bg-[#9185f6] dark:text-[#0c1218]'
                       : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
@@ -318,12 +318,12 @@ export function AngleModulationPanel({
                 id="angle-waveform-select"
                 value={cfg.waveform}
                 onChange={(e) => setCfg((prev) => ({ ...prev, waveform: e.target.value as WaveformType }))}
-                className="mt-2.5 w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
+                className="mt-2.5 w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
               >
-                <option value="sine" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Sinusoidal Tone</option>
-                <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave</option>
-                <option value="square" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Square Wave</option>
-                <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#0b1120] dark:text-slate-100">Rectangular Pulse Train</option>
+                <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Sinusoidal Tone</option>
+                <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangle Wave</option>
+                <option value="square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Square Wave</option>
+                <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Rectangular Pulse Train</option>
               </select>
               <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-[#344763] dark:text-slate-200 cursor-pointer">
                 <input
@@ -336,7 +336,7 @@ export function AngleModulationPanel({
                       pmDeviationRad: e.target.checked ? prev.fmBeta : prev.pmDeviationRad,
                     }))
                   }
-                  className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-slate-700 dark:accent-cyan-400"
+                  className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-[#3e4856] dark:accent-[#35c6c8]"
                 />
                 <span>Match β_FM = Δφ_PM under identical conditions</span>
               </label>

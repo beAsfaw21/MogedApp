@@ -128,7 +128,7 @@ export function AnimatedMediaPipeline({
           </h2>
         </div>
 
-        <div className="text-xs sm:text-sm font-mono text-[var(--ml-text-muted)] dark:text-slate-300">
+        <div className="text-xs sm:text-sm font-mono text-[var(--ml-text-muted)] dark:text-[#b5bfcc]">
           {isRunning
             ? `Running: ${activeProgressLabel || 'Processing...'} (${activeProgressPct}%)`
             : stages && stages.length > 0
@@ -154,10 +154,10 @@ export function AnimatedMediaPipeline({
               aria-pressed={isSelected}
               className={`relative shrink-0 w-[195px] snap-start sm:w-auto min-w-0 flex flex-col justify-between rounded-xl border p-3.5 sm:p-4 text-left transition-all cursor-pointer ${
                 isActiveNow
-                  ? 'border-[#087f8c] bg-[#e3f4f6] shadow-sm dark:border-cyan-400 dark:bg-cyan-500/15 dark:shadow-cyan-500/10'
+                  ? 'border-[#087f8c] bg-[#e3f4f6] shadow-sm dark:border-[#35c6c8] dark:bg-[#35c6c8]/12'
                   : isSelected
-                    ? 'border-[#087f8c]/80 bg-[#e3f4f6]/80 ring-1 ring-[#087f8c]/30 dark:border-cyan-500/80 dark:bg-[#0f172a] dark:ring-cyan-500/40'
-                    : 'ml-panel hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                    ? 'border-[#087f8c]/80 bg-[#e3f4f6]/80 ring-1 ring-[#087f8c]/30 dark:border-[#35c6c8]/70 dark:bg-[#232b35] dark:ring-[#35c6c8]/30'
+                    : 'ml-panel hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-mono">
@@ -178,7 +178,7 @@ export function AnimatedMediaPipeline({
               )}
               {idx < stageCount - 1 && (
                 <ArrowRight
-                  className="pointer-events-none hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ml-text-muted)] dark:text-slate-600 z-10"
+                  className="pointer-events-none hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ml-text-muted)] dark:text-[#8793a3] z-10"
                   aria-hidden="true"
                 />
               )}

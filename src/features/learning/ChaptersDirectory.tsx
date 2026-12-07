@@ -44,7 +44,7 @@ export function ChaptersDirectory({
           className="rounded-2xl border ml-feature-band p-4 sm:p-8 lg:p-10"
         >
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#344763] dark:text-slate-300">
-            <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-400">{subj.code}</span>
+            <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">{subj.code}</span>
             <span aria-hidden="true">·</span>
             <span>{subj.department}</span>
             <span aria-hidden="true">·</span>
@@ -64,7 +64,7 @@ export function ChaptersDirectory({
         <h2 className="font-display text-xl sm:text-[28px] font-semibold text-[#17243a] dark:text-white">
           Curriculum Modules
         </h2>
-        <div className="inline-flex items-center gap-1 rounded-xl border ml-panel dark:border-transparent dark:bg-slate-900 p-1 sm:p-1.5 overflow-x-auto no-scrollbar max-w-full">
+        <div className="inline-flex items-center gap-1 rounded-xl border ml-panel dark:border-[#303945] dark:bg-[#141920] p-1 sm:p-1.5 overflow-x-auto no-scrollbar max-w-full">
           {[
             { id: 'all', label: 'All' },
             { id: 'published', label: 'Published' },
@@ -99,12 +99,12 @@ export function ChaptersDirectory({
           return (
             <article
               key={chapter.id}
-              className="rounded-2xl border ml-card p-4 sm:p-8 transition-colors hover:border-[#b6c6db] dark:hover:border-slate-700"
+              className="rounded-2xl border ml-card p-4 sm:p-8 transition-colors hover:border-[#b6c6db] dark:hover:border-[#3e4856]"
             >
               <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0 flex-1 max-w-5xl">
                   <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#344763] dark:text-slate-300">
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-cyan-400">
+                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
                       Chapter {chapter.number}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -143,7 +143,7 @@ export function ChaptersDirectory({
                           key={title}
                           className={`${hiddenOnMobile ? 'hidden sm:flex' : 'flex'} items-center sm:items-start gap-2 text-xs sm:text-[15px] text-[#243652] dark:text-slate-200`}
                         >
-                          <BookOpen className="mt-0.5 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#087f8c] dark:text-cyan-400" aria-hidden="true" />
+                          <BookOpen className="mt-0.5 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
                           {topicObj ? (
                             <button
                               type="button"
@@ -153,7 +153,7 @@ export function ChaptersDirectory({
                                   topicId: topicObj.id,
                                 })
                               }
-                              className="inline-flex min-h-[44px] sm:min-h-0 items-center py-1 sm:py-0 text-left leading-snug hover:text-[#066d78] dark:hover:text-cyan-300 hover:underline cursor-pointer"
+                              className="inline-flex min-h-[44px] sm:min-h-0 items-center py-1 sm:py-0 text-left leading-snug hover:text-[#066d78] dark:hover:text-[#5fe0e2] hover:underline cursor-pointer"
                             >
                               {idx + 1}. {title}
                             </button>
@@ -172,7 +172,7 @@ export function ChaptersDirectory({
                       type="button"
                       onClick={() => toggleChapterTopics(chapter.id)}
                       aria-expanded={isTopicsExpanded}
-                      className="mt-1.5 sm:hidden inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#066d78] hover:text-[#066974] dark:text-cyan-400 dark:hover:text-cyan-300 cursor-pointer"
+                      className="mt-1.5 sm:hidden inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#066d78] hover:text-[#066974] dark:text-[#47d3d5] dark:hover:text-[#5fe0e2] cursor-pointer"
                     >
                       <span>
                         {isTopicsExpanded
@@ -195,7 +195,7 @@ export function ChaptersDirectory({
                     className={`inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm sm:text-[15px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isPublished
                         ? 'ml-btn-primary'
-                        : 'border ml-panel border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600'
+                        : 'border ml-panel border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8] dark:hover:border-[#35c6c8]/50'
                     }`}
                   >
                     <span>{isPublished ? 'Open Chapter' : 'View Planned Syllabus'}</span>

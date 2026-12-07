@@ -93,7 +93,7 @@ export function TradeoffLabView({
       <header className="rounded-2xl border ml-feature-band p-4 sm:p-8">
         <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-4xl min-w-0">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#066d78] dark:text-cyan-400">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#066d78] dark:text-[#47d3d5]">
               <Scale className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">Engineering Trade-off Lab · Compare. Experiment. Decide.</span>
             </div>
@@ -105,7 +105,7 @@ export function TradeoffLabView({
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 sm:gap-6 border-t border-[#d8e1ed] dark:border-slate-800 pt-3.5 sm:pt-4 text-sm lg:border-t-0 lg:pt-0 lg:text-right shrink-0">
+          <div className="grid grid-cols-3 gap-4 sm:gap-6 border-t border-[#d8e1ed] dark:border-[#303945] pt-3.5 sm:pt-4 text-sm lg:border-t-0 lg:pt-0 lg:text-right shrink-0">
             <div>
               <div className="font-mono text-lg sm:text-2xl font-bold text-[#17243a] dark:text-white tabular-nums">
                 {allTradeoffs.length}
@@ -113,18 +113,18 @@ export function TradeoffLabView({
               <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Active Modules</div>
             </div>
             <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-[#066d78] dark:text-cyan-300 tabular-nums">A–E</div>
+              <div className="font-mono text-lg sm:text-2xl font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">A–E</div>
               <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Real-Media Labs</div>
             </div>
             <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-[#4647a3] dark:text-slate-300 tabular-nums">Ch 5–7</div>
+              <div className="font-mono text-lg sm:text-2xl font-bold text-[#4647a3] dark:text-[#a59bf8] tabular-nums">Ch 5–7</div>
               <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Roadmap</div>
             </div>
           </div>
         </div>
 
         {/* Workspace Mode Switcher + Chapter Filters */}
-        <div className="mt-4 sm:mt-6 flex flex-col gap-3 sm:gap-4 border-t border-[#d8e1ed] dark:border-slate-800 pt-4 sm:pt-5 xl:flex-row xl:items-center xl:justify-between">
+        <div className="mt-4 sm:mt-6 flex flex-col gap-3 sm:gap-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-4 sm:pt-5 xl:flex-row xl:items-center xl:justify-between">
           <div
             className="flex overflow-x-auto no-scrollbar max-w-full rounded-lg border ml-panel p-1.5 sm:inline-flex sm:flex-wrap sm:self-start gap-1"
             role="group"
@@ -135,7 +135,7 @@ export function TradeoffLabView({
               onClick={() => setLabMode('curriculum')}
               className={`inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 labMode === 'curriculum'
-                  ? 'ml-btn-primary dark:bg-cyan-500/15 dark:text-cyan-300 font-semibold'
+                  ? 'ml-btn-primary dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] dark:border dark:border-[#35c6c8]/55 font-semibold'
                   : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
               }`}
             >
@@ -147,7 +147,7 @@ export function TradeoffLabView({
               onClick={() => setLabMode('real-media')}
               className={`inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 labMode === 'real-media'
-                  ? 'ml-btn-primary dark:bg-cyan-500/15 dark:text-cyan-300 font-semibold'
+                  ? 'ml-btn-primary dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] dark:border dark:border-[#35c6c8]/55 font-semibold'
                   : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
               }`}
             >
@@ -175,8 +175,8 @@ export function TradeoffLabView({
                     onClick={() => setChapterFilter(flt.id)}
                     className={`min-h-[44px] rounded-lg border px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/60 dark:bg-cyan-500/10 dark:text-cyan-300 font-semibold'
-                        : 'ml-panel text-[#344763] hover:border-[#b6c6db] hover:text-[#17243a] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-white'
+                        ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
+                        : 'ml-panel text-[#344763] hover:border-[#b6c6db] hover:text-[#17243a] dark:text-slate-300 dark:hover:border-[#3e4856] dark:hover:text-white'
                     }`}
                   >
                     {flt.label} ({count})
@@ -229,11 +229,11 @@ export function TradeoffLabView({
                     onClick={() => setActiveId(cmp.id)}
                     className={`shrink-0 w-[235px] sm:w-[260px] lg:w-full snap-start min-h-[48px] rounded-lg border px-3.5 py-2.5 sm:px-4 sm:py-3 text-left transition-colors cursor-pointer ${
                       selected
-                        ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#17243a] dark:border-cyan-500/60 dark:bg-cyan-500/10 dark:text-white'
-                        : 'ml-panel text-[#344763] hover:border-[#b6c6db] hover:text-[#17243a] dark:border-slate-800/80 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-white'
+                        ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#17243a] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/12 dark:text-[#f1f4f8]'
+                        : 'ml-panel text-[#344763] hover:border-[#b6c6db] hover:text-[#17243a] dark:border-[#303945] dark:text-slate-300 dark:hover:border-[#3e4856] dark:hover:text-white'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#066d78] dark:text-cyan-400">
+                    <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#066d78] dark:text-[#47d3d5]">
                       <span>Chapter {ch?.number ?? '—'}</span>
                       <span className="text-[#52647b] dark:text-slate-400">
                         {cmp.interactiveComparison.enabled ? 'Interactive Sim' : 'Analytical'}
@@ -262,7 +262,7 @@ export function TradeoffLabView({
                     topicId: activeComparison?.topicIds[0],
                   })
                 }
-                className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[#066d78] hover:text-[#066974] dark:text-cyan-400 dark:hover:text-cyan-300 cursor-pointer"
+                className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[#066d78] hover:text-[#066974] dark:text-[#47d3d5] dark:hover:text-[#5fe0e2] cursor-pointer"
               >
                 <span>Study Underlying Theory</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -282,7 +282,7 @@ export function TradeoffLabView({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#52647b] dark:text-slate-400">
-              <Layers className="h-4 w-4 text-[#087f8c] dark:text-cyan-400 shrink-0" aria-hidden="true" />
+              <Layers className="h-4 w-4 text-[#087f8c] dark:text-[#47d3d5] shrink-0" aria-hidden="true" />
               <span>Expandable Registry Architecture</span>
             </div>
             <h2 className="mt-1.5 font-display text-xl sm:text-[28px] font-bold text-[#17243a] dark:text-white">
@@ -296,7 +296,7 @@ export function TradeoffLabView({
             type="button"
             onClick={() => setMobileRoadmapOpen((v) => !v)}
             aria-expanded={mobileRoadmapOpen}
-            className="flex md:hidden min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border ml-panel border-[#c2cfe0] px-4 py-2 text-sm font-semibold text-[#066d78] dark:border-slate-700 dark:text-cyan-300 cursor-pointer"
+            className="flex md:hidden min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border ml-panel border-[#c2cfe0] px-4 py-2 text-sm font-semibold text-[#066d78] dark:border-[#3e4856] dark:text-[#47d3d5] cursor-pointer"
           >
             <span>{mobileRoadmapOpen ? 'Hide Chapters 5–7 Roadmap' : 'View Chapters 5–7 Roadmap (3)'}</span>
             {mobileRoadmapOpen ? (
@@ -313,7 +313,7 @@ export function TradeoffLabView({
               key={item.chapterId}
               className="rounded-lg border ml-panel p-4 sm:p-5"
             >
-              <div className="font-mono text-sm text-[#066d78] dark:text-cyan-400">Chapter {item.chapterNumber}</div>
+              <div className="font-mono text-sm text-[#066d78] dark:text-[#a59bf8]">Chapter {item.chapterNumber}</div>
               <div className="mt-1.5 font-display text-base sm:text-lg font-semibold text-[#17243a] dark:text-white">
                 {item.title}
               </div>

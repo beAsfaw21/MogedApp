@@ -68,8 +68,8 @@ export function OpticalExperimentPanel({
                   onClick={() => handleWavelengthSwitch(w.wl)}
                   className={`min-h-[42px] rounded-lg border px-3 py-2 text-xs sm:text-sm font-medium cursor-pointer ${
                     params.wavelengthNm === w.wl
-                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
                   }`}
                 >
                   {w.label}
@@ -93,8 +93,8 @@ export function OpticalExperimentPanel({
                   onClick={() => onChange({ ...params, modulation: m.id })}
                   className={`min-h-[42px] rounded-lg border px-3 py-2 text-xs sm:text-sm font-medium cursor-pointer ${
                     params.modulation === m.id
-                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
                   }`}
                 >
                   {m.label}
@@ -136,12 +136,12 @@ export function OpticalExperimentPanel({
               onChange={(e) =>
                 onChange({ ...params, cdCompensationEnabled: e.target.checked })
               }
-              className="h-4 w-4 accent-[#087f8c] dark:accent-cyan-400 cursor-pointer"
+              className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
             />
           </div>
 
           {isAdvancedMode && (
-            <div className="space-y-4 border-t border-[#d8e1ed] dark:border-slate-800 pt-3">
+            <div className="space-y-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-3">
               <OpticalSlider
                 id="opt-atten"
                 label="Fiber Attenuation (α)"

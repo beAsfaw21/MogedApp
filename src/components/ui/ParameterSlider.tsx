@@ -63,12 +63,12 @@ export function ParameterSlider({
                 step={step}
                 value={value}
                 onChange={(e) => handleNumericChange(e.target.value)}
-                className="w-22 rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-2.5 py-1 text-right font-mono text-[15px] text-[#066d78] tabular-nums focus:border-[#087f8c] focus:outline-none dark:border-slate-700 dark:bg-[#070b16] dark:text-cyan-300 dark:focus:border-cyan-500"
+                className="w-22 rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-2.5 py-1 text-right font-mono text-[15px] text-[#066d78] tabular-nums focus:border-[#087f8c] focus:outline-none dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#47d3d5] dark:focus:border-[#35c6c8]"
               />
-              {unit && <span className="font-mono text-sm text-[#52647b] dark:text-slate-400">{unit}</span>}
+              {unit && <span className="font-mono text-sm text-[#52647b] dark:text-[#8793a3]">{unit}</span>}
             </div>
           ) : (
-            <span className="font-mono font-semibold text-[#066d78] tabular-nums dark:text-cyan-300">
+            <span className="font-mono font-semibold text-[#066d78] tabular-nums dark:text-[#47d3d5]">
               {formattedVal}{unit ? ` ${unit}` : ''}
             </span>
           )}
@@ -92,7 +92,7 @@ export function ParameterSlider({
           <button
             type="button"
             onClick={() => onChange(defaultValue)}
-            className="text-[#344763] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
+            className="text-[#344763] hover:text-[#066d78] dark:text-[#b5bfcc] dark:hover:text-[#47d3d5] cursor-pointer"
           >
             Def: {defaultValue}{unit ? ` ${unit}` : ''}
           </button>

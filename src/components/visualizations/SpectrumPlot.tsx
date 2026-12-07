@@ -212,11 +212,11 @@ export function SpectrumPlot({
       </svg>
 
       {hoverBin && (
-        <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border ml-card px-3 py-2 font-mono text-xs sm:text-sm text-[var(--ml-text-primary)] shadow-lg dark:border-slate-700/80 dark:bg-[#0b1120]/95 dark:text-slate-200">
+        <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border ml-card px-3 py-2 font-mono text-xs sm:text-sm text-[var(--ml-text-primary)] shadow-lg dark:border-[#303945] dark:bg-[#1c222b]/95 dark:text-[#f1f4f8]">
           <div className="text-[var(--ml-text-muted)]">f = {hoverBin.freqHz.toFixed(0)} Hz</div>
           <div className="text-[var(--ml-accent-text)] tabular-nums">Tx: {hoverBin.txMagDb.toFixed(1)} dBV</div>
           {showRx && (
-            <div className="text-[var(--ml-indigo-text)] dark:text-blue-400 tabular-nums">Rx: {hoverBin.rxMagDb.toFixed(1)} dBV</div>
+            <div className="text-[var(--ml-indigo-text)] dark:text-[#6fa8ff] tabular-nums">Rx: {hoverBin.rxMagDb.toFixed(1)} dBV</div>
           )}
         </div>
       )}

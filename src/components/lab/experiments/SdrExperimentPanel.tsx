@@ -64,8 +64,8 @@ export function SdrExperimentPanel({
                   onClick={() => onChange({ ...params, modulation: m.id })}
                   className={`min-h-[40px] rounded-lg border py-2 font-mono text-xs sm:text-[13px] font-medium cursor-pointer ${
                     params.modulation === m.id
-                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
                   }`}
                 >
                   {m.label}
@@ -85,8 +85,8 @@ export function SdrExperimentPanel({
                   onClick={() => onChange({ ...params, adcBits: bits })}
                   className={`min-h-[40px] rounded-lg border py-2 font-mono text-xs sm:text-sm font-semibold cursor-pointer ${
                     params.adcBits === bits
-                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                      ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                      : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
                   }`}
                 >
                   {bits}b
@@ -139,7 +139,7 @@ export function SdrExperimentPanel({
             onChange={(v) => onChange({ ...params, iqPhaseImbalanceDeg: v })}
           />
 
-          <div className="flex items-start justify-between gap-3 border-t border-[#d8e1ed] dark:border-slate-800 pt-3.5">
+          <div className="flex items-start justify-between gap-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-3.5">
             <div>
               <label htmlFor="sdr-hilb" className="font-medium text-[#17243a] dark:text-slate-200">
                 Hilbert Analytic Conversion
@@ -153,7 +153,7 @@ export function SdrExperimentPanel({
               type="checkbox"
               checked={params.hilbertEnabled}
               onChange={(e) => onChange({ ...params, hilbertEnabled: e.target.checked })}
-              className="mt-1 h-4 w-4 shrink-0 accent-[#087f8c] dark:accent-cyan-500 cursor-pointer"
+              className="mt-1 h-4 w-4 shrink-0 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
             />
           </div>
 
@@ -169,8 +169,8 @@ export function SdrExperimentPanel({
                       onClick={() => onChange({ ...params, sampleRateKsps: fs })}
                       className={`min-h-[40px] rounded-lg border py-2 font-mono text-xs sm:text-[13px] cursor-pointer ${
                         params.sampleRateKsps === fs
-                          ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/70 dark:bg-cyan-500/15 dark:text-cyan-300'
-                          : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-slate-700'
+                          ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
+                          : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
                       }`}
                     >
                       {(fs / 1024).toFixed(0)}k sps

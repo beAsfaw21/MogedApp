@@ -38,7 +38,7 @@ export function EngineeringLibrarySection({
     >
       <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-cyan-400">
+          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-[#47d3d5]">
             <Library className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
             <span>Section 1 · Reference Library</span>
           </div>
@@ -53,7 +53,7 @@ export function EngineeringLibrarySection({
 
       {/* Category Filter Buttons */}
       <div
-        className="ml-panel mt-4 sm:mt-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full rounded-xl border p-1.5 dark:border-transparent dark:bg-slate-900 sm:w-fit sm:flex-wrap"
+        className="ml-panel mt-4 sm:mt-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full rounded-xl border p-1.5 dark:border-[#303945] dark:bg-[#141920] sm:w-fit sm:flex-wrap"
         role="group"
         aria-label="Filter reference library by category"
       >
@@ -78,11 +78,11 @@ export function EngineeringLibrarySection({
         {filteredResources.map((res) => (
           <article
             key={res.id}
-            className="ml-card flex flex-col justify-between rounded-2xl border p-4 sm:p-6 transition-colors hover:border-[#087f8c]/50 dark:hover:border-slate-700 min-w-0"
+            className="ml-card flex flex-col justify-between rounded-2xl border p-4 sm:p-6 transition-colors hover:border-[#087f8c]/50 dark:hover:border-[#3e4856] min-w-0"
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-slate-400">
-                <span className="font-mono font-medium text-[#066d78] dark:text-cyan-400">{res.source}</span>
+                <span className="font-mono font-medium text-[#066d78] dark:text-[#47d3d5]">{res.source}</span>
                 <span aria-hidden="true">·</span>
                 <span>{res.accessLabel}</span>
               </div>
@@ -91,7 +91,7 @@ export function EngineeringLibrarySection({
                 {res.title}
               </h3>
 
-              <div className="ml-panel mt-2.5 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#066d78] dark:border-slate-800/80 dark:text-cyan-300">
+              <div className="ml-panel mt-2.5 rounded-lg border px-3 py-2 text-xs sm:text-sm text-[#066d78] dark:border-[#303945] dark:text-[#47d3d5]">
                 <span className="text-[#52647b] dark:text-slate-400">Relevant Topic: </span>
                 <span className="font-medium">{res.relevantChapterOrTopic}</span>
               </div>
@@ -105,12 +105,12 @@ export function EngineeringLibrarySection({
               </div>
             </div>
 
-            <div className="mt-4 sm:mt-5 border-t border-[#d8e1ed] dark:border-slate-800/80 pt-3 sm:pt-4">
+            <div className="mt-4 sm:mt-5 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 sm:pt-4">
               <a
                 href={res.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#066d78] hover:text-[#087f8c] dark:text-cyan-300 dark:hover:text-cyan-200"
+                className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#066d78] hover:text-[#087f8c] dark:text-[#47d3d5] dark:hover:text-[#5fe0e2]"
               >
                 <span>Open External Resource</span>
                 <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />

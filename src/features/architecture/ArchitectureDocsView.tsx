@@ -7,7 +7,7 @@ interface ArchitectureDocsViewProps {
 export function ArchitectureDocsView({ onNavigate }: ArchitectureDocsViewProps) {
   return (
     <div className="moged-container py-5 sm:py-10">
-      <div className="border-b border-[#d8e1ed] dark:border-slate-800 pb-4 sm:pb-6">
+      <div className="border-b border-[#d8e1ed] dark:border-[#303945] pb-4 sm:pb-6">
         <h1 className="font-display text-[24px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-[#17243a] dark:text-white">
           Platform Architecture, Expansion &amp; Cost Guide
         </h1>
@@ -24,12 +24,12 @@ export function ArchitectureDocsView({ onNavigate }: ArchitectureDocsViewProps) 
               1. Adding Chapters 5–7 or a New Engineering Subject
             </h2>
             <p className="mt-2.5 sm:mt-3 text-sm sm:text-[17px] leading-[1.65] sm:leading-[1.7] text-[#344763] dark:text-slate-300">
-              Chapters are decoupled from UI components through <code className="text-[#066d78] dark:text-cyan-300 break-all sm:break-normal">src/types/curriculum.ts</code> and <code className="text-[#066d78] dark:text-cyan-300 break-all sm:break-normal">src/content/registry/curriculumRegistry.ts</code>. To publish a new chapter:
+              Chapters are decoupled from UI components through <code className="text-[#066d78] dark:text-[#47d3d5] break-all sm:break-normal">src/types/curriculum.ts</code> and <code className="text-[#066d78] dark:text-[#47d3d5] break-all sm:break-normal">src/content/registry/curriculumRegistry.ts</code>. To publish a new chapter:
             </p>
             <ol className="mt-3.5 sm:mt-4 list-decimal space-y-2 sm:space-y-2.5 pl-5 text-sm sm:text-base leading-relaxed text-[#344763] dark:text-slate-300">
-              <li>Create a typed <code className="text-[#066d78] dark:text-cyan-300">ChapterModule</code> file in <code className="text-[#066d78] dark:text-cyan-300 break-all sm:break-normal">src/content/chapters/</code> containing its learning objectives, KaTeX equations, derivations, worked examples, and knowledge checks.</li>
-              <li>Register the chapter in <code className="text-[#066d78] dark:text-cyan-300 break-all sm:break-normal">CHAPTERS_REGISTRY</code> inside <code className="text-[#066d78] dark:text-cyan-300 break-all sm:break-normal">curriculumRegistry.ts</code>.</li>
-              <li>If the chapter introduces a new mathematical domain (such as QAM constellations or matched filter BER), add a pure calculation module in <code className="text-[#066d78] dark:text-cyan-300 break-all sm:break-normal">src/simulation-engine/</code> with accompanying <code className="text-[#066d78] dark:text-cyan-300">node:test</code> unit tests.</li>
+              <li>Create a typed <code className="text-[#066d78] dark:text-[#47d3d5]">ChapterModule</code> file in <code className="text-[#066d78] dark:text-[#47d3d5] break-all sm:break-normal">src/content/chapters/</code> containing its learning objectives, KaTeX equations, derivations, worked examples, and knowledge checks.</li>
+              <li>Register the chapter in <code className="text-[#066d78] dark:text-[#47d3d5] break-all sm:break-normal">CHAPTERS_REGISTRY</code> inside <code className="text-[#066d78] dark:text-[#47d3d5] break-all sm:break-normal">curriculumRegistry.ts</code>.</li>
+              <li>If the chapter introduces a new mathematical domain (such as QAM constellations or matched filter BER), add a pure calculation module in <code className="text-[#066d78] dark:text-[#47d3d5] break-all sm:break-normal">src/simulation-engine/</code> with accompanying <code className="text-[#066d78] dark:text-[#47d3d5]">node:test</code> unit tests.</li>
             </ol>
           </section>
 
@@ -39,12 +39,12 @@ export function ArchitectureDocsView({ onNavigate }: ArchitectureDocsViewProps) 
               2. Milestone 5 AI Tutor Integration Boundary
             </h2>
             <p className="mt-2.5 sm:mt-3 text-sm sm:text-[17px] leading-[1.65] sm:leading-[1.7] text-[#344763] dark:text-slate-300">
-              Live LLM calls are intentionally deferred until Milestone 5. The <code className="text-[#066d78] dark:text-cyan-300 break-all sm:break-normal">src/services/ai/aiTutorService.ts</code> module already implements the provider-independent <code className="text-[#066d78] dark:text-cyan-300">AITutorClient</code> interface:
+              Live LLM calls are intentionally deferred until Milestone 5. The <code className="text-[#066d78] dark:text-[#47d3d5] break-all sm:break-normal">src/services/ai/aiTutorService.ts</code> module already implements the provider-independent <code className="text-[#066d78] dark:text-[#47d3d5]">AITutorClient</code> interface:
             </p>
             <ul className="mt-3.5 sm:mt-4 space-y-2 sm:space-y-2.5 text-sm sm:text-base leading-relaxed text-[#344763] dark:text-slate-300">
-              <li>• <strong className="text-[#17243a] dark:text-white">Zero Frontend Secrets:</strong> API keys never enter browser bundles; Milestone 5 routes requests through an Express <code className="text-[#066d78] dark:text-cyan-300">/api/ai-tutor</code> proxy.</li>
+              <li>• <strong className="text-[#17243a] dark:text-white">Zero Frontend Secrets:</strong> API keys never enter browser bundles; Milestone 5 routes requests through an Express <code className="text-[#066d78] dark:text-[#47d3d5]">/api/ai-tutor</code> proxy.</li>
               <li>• <strong className="text-[#17243a] dark:text-white">Grounded Context:</strong> Every request attaches active subject, chapter, topic, equation IDs, and live simulation measurements.</li>
-              <li>• <strong className="text-[#17243a] dark:text-white">Deterministic Math First:</strong> Numerical outputs are computed strictly in <code className="text-[#066d78] dark:text-cyan-300 break-all sm:break-normal">src/simulation-engine/</code>; AI explains observed results rather than fabricating calculations.</li>
+              <li>• <strong className="text-[#17243a] dark:text-white">Deterministic Math First:</strong> Numerical outputs are computed strictly in <code className="text-[#066d78] dark:text-[#47d3d5] break-all sm:break-normal">src/simulation-engine/</code>; AI explains observed results rather than fabricating calculations.</li>
             </ul>
           </section>
         </div>
@@ -61,14 +61,14 @@ export function ArchitectureDocsView({ onNavigate }: ArchitectureDocsViewProps) 
           <div className="mt-4 sm:mt-5 overflow-x-auto">
             <table className="w-full min-w-[700px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#d8e1ed] text-[#52647b] dark:border-slate-800 dark:text-slate-400">
+                <tr className="border-b border-[#d8e1ed] text-[#52647b] dark:border-[#303945] dark:text-slate-400">
                   <th className="py-3 pr-4 font-semibold">Service Layer</th>
                   <th className="py-3 pr-4 font-semibold">Free-Tier Limits &amp; Quotas</th>
                   <th className="py-3 pr-4 font-semibold">Card / Storage Limits</th>
                   <th className="py-3 font-semibold">Unexpected Charge Risk</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#d8e1ed] dark:divide-slate-800/80 text-[#344763] dark:text-slate-300">
+              <tbody className="divide-y divide-[#d8e1ed] dark:divide-[#303945] text-[#344763] dark:text-slate-300">
                 <tr>
                   <td className="py-3.5 pr-4 font-medium text-[#17243a] dark:text-white">Static Frontend + Browser DSP</td>
                   <td className="py-3.5 pr-4">Unlimited local dev; Cloudflare Pages / Vercel Hobby free static bandwidth</td>

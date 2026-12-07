@@ -188,7 +188,7 @@ export function TradeoffComparisonModule({
             <button
               type="button"
               onClick={() => onOpenInLabHub(comparison.id)}
-              className="ml-panel inline-flex min-h-[44px] items-center gap-2 self-start rounded-lg border px-4 py-2 text-sm font-medium text-[var(--ml-accent-text)] transition-colors hover:border-[#087f8c]/60 hover:text-[var(--ml-text-primary)] dark:border-slate-700 dark:hover:border-cyan-500/60 dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+              className="ml-panel inline-flex min-h-[44px] items-center gap-2 self-start rounded-lg border px-4 py-2 text-sm font-medium text-[var(--ml-accent-text)] transition-colors hover:border-[#087f8c]/60 hover:text-[var(--ml-text-primary)] dark:border-[#3e4856] dark:hover:border-[#35c6c8]/60 dark:hover:text-[#f1f4f8] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Open in Trade-off Lab</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -259,7 +259,7 @@ export function TradeoffComparisonModule({
         <div className="mt-5 overflow-x-auto rounded-lg border border-[var(--ml-border)]">
           <table className="w-full min-w-[780px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)] dark:bg-[#070b16] dark:text-slate-300">
+              <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)] dark:bg-[#171c24] dark:text-[#b5bfcc]">
                 <th className="px-3.5 py-3.5 font-semibold">Parameter</th>
                 <th className="px-3.5 py-3.5 font-semibold text-[var(--ml-text-muted)]">Unit / Basis</th>
                 {comparison.methods.map((m) => (
@@ -279,7 +279,7 @@ export function TradeoffComparisonModule({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--ml-border)] bg-white dark:divide-slate-800/80 dark:bg-[#090f1d]">
+            <tbody className="divide-y divide-[var(--ml-border)] bg-white dark:divide-[#303945] dark:bg-[#1c222b]">
               {comparison.comparisonParameters.map((row) => (
                 <tr key={row.parameter} className="align-top">
                   <td className="px-3.5 py-3.5 font-medium text-[var(--ml-text-primary)]">{row.parameter}</td>
@@ -362,7 +362,7 @@ export function TradeoffComparisonModule({
           {comparison.methods.map((method) => (
             <article
               key={method.id}
-              className="flex flex-col justify-between rounded-xl border border-[var(--ml-border)] bg-[#edf3fa] md:bg-white md:shadow-xs dark:bg-[#070b16] dark:md:bg-[#0b1120] dark:md:shadow-none p-4 sm:p-6 min-w-0"
+              className="flex flex-col justify-between rounded-xl border border-[var(--ml-border)] bg-[#edf3fa] md:bg-white md:shadow-xs dark:bg-[#141920] dark:md:bg-[#1c222b] dark:md:shadow-none p-4 sm:p-6 min-w-0"
             >
               <div>
                 <div className="flex items-center gap-2.5">
@@ -413,7 +413,7 @@ export function TradeoffComparisonModule({
                   <p className="mt-1.5 leading-relaxed text-[var(--ml-text-body)]">{method.bestUseCondition}</p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-[var(--ml-border)] bg-white dark:bg-[#070b16] p-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-[var(--ml-border)] bg-white dark:bg-[#141920] p-3.5">
                   <div>
                     <div className="font-semibold text-emerald-700 dark:text-emerald-400">What You Gain</div>
                     <ul className="mt-1.5 space-y-1 text-[var(--ml-text-body)]">
@@ -455,7 +455,7 @@ export function TradeoffComparisonModule({
             <button
               type="button"
               onClick={() => setConditions(buildDefaultConditions(ic))}
-              className="ml-panel self-start min-h-[44px] rounded-md border px-4 py-2 text-sm font-medium text-[var(--ml-text-body)] hover:border-[#087f8c]/60 hover:text-[var(--ml-text-primary)] dark:border-slate-700 dark:hover:border-cyan-500/50 dark:hover:text-white cursor-pointer whitespace-nowrap shrink-0"
+              className="ml-panel self-start min-h-[44px] rounded-md border px-4 py-2 text-sm font-medium text-[var(--ml-text-body)] hover:border-[#087f8c]/60 hover:text-[var(--ml-text-primary)] dark:border-[#3e4856] dark:hover:border-[#35c6c8]/50 dark:hover:text-[#f1f4f8] cursor-pointer whitespace-nowrap shrink-0"
             >
               Reset Defaults
             </button>
@@ -477,7 +477,7 @@ export function TradeoffComparisonModule({
                   <label htmlFor={`harmonics-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
                     Harmonic Truncation Count (N)
                   </label>
-                  <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">
+                  <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                     N = {conditions.harmonicsCount}
                   </span>
                 </div>
@@ -503,7 +503,7 @@ export function TradeoffComparisonModule({
                   <label htmlFor={`freq-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
                     Fundamental Frequency (fm)
                   </label>
-                  <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">
+                  <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                     {conditions.messageFreqHz} Hz
                   </span>
                 </div>
@@ -643,7 +643,7 @@ export function TradeoffComparisonModule({
                           onClick={() => toggleMethod(method.id)}
                           className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                             active
-                              ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-cyan-500/60 dark:bg-cyan-500/10 dark:text-white'
+                              ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/60 dark:bg-[#35c6c8]/12 dark:text-[#f1f4f8]'
                               : 'ml-card text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
                           }`}
                         >
@@ -666,7 +666,7 @@ export function TradeoffComparisonModule({
                     onChange={(e) =>
                       setConditions((prev) => ({ ...prev, awgnEnabled: e.target.checked }))
                     }
-                    className="h-4 w-4 rounded border-[var(--ml-border)] accent-[#087f8c] dark:accent-cyan-400"
+                    className="h-4 w-4 rounded border-[var(--ml-border)] accent-[#087f8c] dark:accent-[#35c6c8]"
                   />
                   <span>Enable Channel AWGN</span>
                 </label>
@@ -706,7 +706,7 @@ export function TradeoffComparisonModule({
                       </label>
                       <span
                         className={`font-mono tabular-nums ${
-                          conditions.amModulationIndex > 1 ? 'text-amber-700 dark:text-amber-300' : 'text-[#066d78] dark:text-cyan-300'
+                          conditions.amModulationIndex > 1 ? 'text-amber-700 dark:text-amber-300' : 'text-[#066d78] dark:text-[#47d3d5]'
                         }`}
                       >
                         {conditions.amModulationIndex.toFixed(2)}
@@ -737,7 +737,7 @@ export function TradeoffComparisonModule({
                       <label htmlFor={`cmp-beta-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
                         FM Modulation Index (β)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">
+                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                         {conditions.fmBeta.toFixed(2)}
                       </span>
                     </div>
@@ -762,7 +762,7 @@ export function TradeoffComparisonModule({
                       <label htmlFor={`cmp-pm-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
                         PM Phase Deviation (Δθ)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">
+                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                         {conditions.pmDeviationRad.toFixed(2)} rad
                       </span>
                     </div>
@@ -792,7 +792,7 @@ export function TradeoffComparisonModule({
                       </label>
                       <span
                         className={`font-mono tabular-nums ${
-                          conditions.loPhaseErrorDeg >= 70 ? 'text-amber-700 dark:text-amber-300' : 'text-[#066d78] dark:text-cyan-300'
+                          conditions.loPhaseErrorDeg >= 70 ? 'text-amber-700 dark:text-amber-300' : 'text-[#066d78] dark:text-[#47d3d5]'
                         }`}
                       >
                         {conditions.loPhaseErrorDeg}° (cos={Math.cos((conditions.loPhaseErrorDeg * Math.PI) / 180).toFixed(2)})
@@ -822,7 +822,7 @@ export function TradeoffComparisonModule({
                       <label htmlFor={`cmp-fm-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
                         Message Frequency (fm)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">
+                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                         {conditions.messageFreqHz} Hz
                       </span>
                     </div>
@@ -850,7 +850,7 @@ export function TradeoffComparisonModule({
                       <label htmlFor={`cmp-snr-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
                         Channel RF SNR (γ)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-cyan-300 tabular-nums">
+                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                         {conditions.awgnEnabled ? `${conditions.snrDb} dB` : 'Noise Off'}
                       </span>
                     </div>
@@ -876,7 +876,7 @@ export function TradeoffComparisonModule({
             <div className="overflow-x-auto rounded-lg border border-[var(--ml-border)]">
               <table className="w-full min-w-[820px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)] dark:bg-[#070b16] dark:text-slate-300 whitespace-nowrap">
+                  <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)] dark:bg-[#171c24] dark:text-[#b5bfcc] whitespace-nowrap">
                     <th className="px-4 py-3.5 font-semibold">Method</th>
                     <th className="px-4 py-3.5 font-semibold">Theoretical BW</th>
                     <th className="px-4 py-3.5 font-semibold">Simulated BW</th>
@@ -888,7 +888,7 @@ export function TradeoffComparisonModule({
                     <th className="px-4 py-3.5 font-semibold text-[var(--ml-accent-text)]">Theory FoM</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--ml-border)] bg-white dark:divide-slate-800/80 dark:bg-[#090f1d]">
+                <tbody className="divide-y divide-[var(--ml-border)] bg-white dark:divide-[#303945] dark:bg-[#1c222b]">
                   {syncReport.entries.map((entry) => {
                     const m = entry.result.measurements;
                     return (
@@ -979,7 +979,7 @@ export function TradeoffComparisonModule({
                           </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2.5">
-                          <div className="h-2.5 overflow-hidden rounded bg-[var(--ml-bg-inset)] dark:bg-slate-900" title={`Bandwidth: ${bw.toFixed(0)} Hz`}>
+                          <div className="h-2.5 overflow-hidden rounded bg-[var(--ml-bg-inset)] dark:bg-[#141920]" title={`Bandwidth: ${bw.toFixed(0)} Hz`}>
                             <div
                               className="h-full rounded transition-all"
                               style={{
@@ -989,7 +989,7 @@ export function TradeoffComparisonModule({
                               }}
                             />
                           </div>
-                          <div className="h-2.5 overflow-hidden rounded bg-[var(--ml-bg-inset)] dark:bg-slate-900" title={`SINAD: ${sinad.toFixed(1)} dB`}>
+                          <div className="h-2.5 overflow-hidden rounded bg-[var(--ml-bg-inset)] dark:bg-[#141920]" title={`SINAD: ${sinad.toFixed(1)} dB`}>
                             <div
                               className="h-full rounded bg-emerald-600 dark:bg-emerald-400 transition-all"
                               style={{ width: `${sinadPct}%` }}
@@ -1045,7 +1045,7 @@ export function TradeoffComparisonModule({
                       <div className="relative mt-3">
                         <svg
                           viewBox={`0 0 ${w} ${h}`}
-                          className="h-48 sm:h-60 w-full cursor-crosshair rounded border border-[#d8e1ed] dark:border-slate-800"
+                          className="h-48 sm:h-60 w-full cursor-crosshair rounded border border-[#d8e1ed] dark:border-[#303945]"
                           style={{ backgroundColor: chartTheme.plotBg }}
                           onMouseMove={(e) => {
                             const rect = e.currentTarget.getBoundingClientRect();
@@ -1155,7 +1155,7 @@ export function TradeoffComparisonModule({
                         </svg>
 
                         {hoverSweepPoint && (
-                          <div className="pointer-events-none absolute top-2 right-3 max-w-[calc(100%-1.5rem)] rounded-md border border-[#c2cfe0] bg-white/95 px-3 py-2 font-mono text-xs sm:text-sm text-[#17243a] shadow-lg dark:border-slate-700/90 dark:bg-[#0b1120]/95 dark:text-slate-200">
+                          <div className="pointer-events-none absolute top-2 right-3 max-w-[calc(100%-1.5rem)] rounded-md border border-[#c2cfe0] bg-white/95 px-3 py-2 font-mono text-xs sm:text-sm text-[#17243a] shadow-lg dark:border-[#303945] dark:bg-[#1c222b]/95 dark:text-[#f1f4f8]">
                             <div className="text-[#52647b] dark:text-slate-400">
                               Channel SNR = {hoverSweepPoint.channelSnrDb} dB
                             </div>
@@ -1214,7 +1214,7 @@ export function TradeoffComparisonModule({
                         onClick={() => setInspectedMethodId(entry.method.id)}
                         className={`min-h-[44px] rounded-md px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
-                            ? 'bg-[#e3f4f6] text-[#066974] border border-[#087f8c]/45 dark:border-transparent dark:bg-slate-800 dark:text-cyan-300'
+                            ? 'bg-[#e3f4f6] text-[#066974] border border-[#087f8c]/45 dark:border-transparent dark:bg-[#2a3340] dark:text-[#47d3d5]'
                             : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
                         }`}
                       >
@@ -1225,13 +1225,13 @@ export function TradeoffComparisonModule({
                 </div>
 
                 {syncReport.entries.length >= 2 && (
-                  <div className="ml-inset inline-flex max-w-full overflow-x-auto no-scrollbar rounded-md border p-1 text-xs sm:text-sm dark:border-transparent dark:bg-slate-900 self-start">
+                  <div className="ml-inset inline-flex max-w-full overflow-x-auto no-scrollbar rounded-md border p-1 text-xs sm:text-sm dark:border-[#303945] dark:bg-[#141920] self-start">
                     <button
                       type="button"
                       onClick={() => setSpectrumCompareMode('single')}
                       className={`min-h-[44px] sm:min-h-[38px] rounded px-3 py-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
                         spectrumCompareMode === 'single'
-                          ? 'bg-white text-[#066974] shadow-2xs dark:bg-slate-800 dark:text-cyan-300 dark:shadow-none font-medium'
+                          ? 'bg-white text-[#066974] shadow-2xs dark:bg-[#2a3340] dark:text-[#47d3d5] dark:shadow-none font-medium'
                           : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
                       }`}
                     >
@@ -1242,7 +1242,7 @@ export function TradeoffComparisonModule({
                       onClick={() => setSpectrumCompareMode('side-by-side')}
                       className={`min-h-[44px] sm:min-h-[38px] rounded px-3 py-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
                         spectrumCompareMode === 'side-by-side'
-                          ? 'bg-white text-[#066974] shadow-2xs dark:bg-slate-800 dark:text-cyan-300 dark:shadow-none font-medium'
+                          ? 'bg-white text-[#066974] shadow-2xs dark:bg-[#2a3340] dark:text-[#47d3d5] dark:shadow-none font-medium'
                           : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
                       }`}
                     >
@@ -1353,7 +1353,7 @@ export function TradeoffComparisonModule({
                     const isPicked = chosenId === opt.methodId;
                     const isTarget = opt.methodId === scenario.recommendedMethodId;
                     let cardStyle =
-                      'ml-card text-[var(--ml-text-secondary)] hover:border-[#087f8c]/50 dark:hover:border-cyan-500/50';
+                      'ml-card text-[var(--ml-text-secondary)] hover:border-[#087f8c]/50 dark:hover:border-[#35c6c8]/50';
                     if (isAnswered) {
                       if (isTarget) {
                         cardStyle = 'border-emerald-600/60 bg-emerald-50 text-emerald-950 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-100';
@@ -1405,7 +1405,7 @@ export function TradeoffComparisonModule({
                       <span className="font-semibold text-[var(--ml-text-primary)]">Engineering Justification: </span>
                       {scenario.detailedAnalysis}
                     </p>
-                    <p className="ml-card rounded-lg border text-[#066974] p-3.5 leading-relaxed dark:text-cyan-200">
+                    <p className="ml-card rounded-lg border text-[#066974] p-3.5 leading-relaxed dark:text-[#d4dce6]">
                       <span className="font-semibold text-[var(--ml-accent-text)]">
                         When Another Solution Wins:{' '}
                       </span>
