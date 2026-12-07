@@ -285,11 +285,6 @@ function MobileApplicationsPanel({
           <p className="text-[15px] leading-relaxed text-slate-200">
             {guide ? guide.friendlyTagline : activeApp.summary}
           </p>
-          {guide && activeApp.summary !== guide.friendlyTagline && (
-            <p className="text-sm leading-relaxed text-slate-300">
-              {activeApp.summary}
-            </p>
-          )}
 
           <button
             type="button"
@@ -649,7 +644,7 @@ function MobileReferenceLibraryPanel() {
             key={cat.id}
             type="button"
             onClick={() => setLibraryCategory(cat.id)}
-            className={`min-h-[42px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[44px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               libraryCategory === cat.id
                 ? 'border-cyan-500 bg-cyan-500/15 text-cyan-300'
                 : 'border-slate-800 bg-[#0b1120] text-slate-300'

@@ -132,7 +132,7 @@ export function AngleModulationPanel({
             <button
               type="button"
               onClick={() => handleModeSwitch('fm')}
-              className={`min-h-[42px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 cfg.activeMode === 'fm' ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -141,7 +141,7 @@ export function AngleModulationPanel({
             <button
               type="button"
               onClick={() => handleModeSwitch('pm')}
-              className={`min-h-[42px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 cfg.activeMode === 'pm' ? 'bg-violet-500 text-white' : 'text-slate-300 hover:text-white'
               }`}
             >

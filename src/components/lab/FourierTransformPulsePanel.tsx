@@ -204,7 +204,7 @@ export function FourierTransformPulsePanel({
               type="button"
               onClick={() => setMobileControlsOpen((v) => !v)}
               aria-expanded={mobileControlsOpen}
-              className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
             >
               <span>Advanced settings (Time Shift, Amplitude, Span)</span>
               <span className="font-mono text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>

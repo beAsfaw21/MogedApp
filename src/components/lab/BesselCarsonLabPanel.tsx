@@ -338,7 +338,7 @@ export function BesselCarsonLabPanel({
             <button
               type="button"
               onClick={() => setViewMode('compare')}
-              className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
+              className={`${compactMobileMode ? 'min-h-[44px]' : 'min-h-[40px]'} whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
                 viewMode === 'compare' ? 'bg-cyan-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -347,7 +347,7 @@ export function BesselCarsonLabPanel({
             <button
               type="button"
               onClick={() => setViewMode('fm')}
-              className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
+              className={`${compactMobileMode ? 'min-h-[44px]' : 'min-h-[40px]'} whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
                 viewMode === 'fm' ? 'bg-cyan-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -356,7 +356,7 @@ export function BesselCarsonLabPanel({
             <button
               type="button"
               onClick={() => setViewMode('pm')}
-              className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
+              className={`${compactMobileMode ? 'min-h-[44px]' : 'min-h-[40px]'} whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
                 viewMode === 'pm' ? 'bg-violet-500 text-white font-semibold' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -376,7 +376,7 @@ export function BesselCarsonLabPanel({
                 key={preset}
                 type="button"
                 onClick={() => handleBetaSelect(preset)}
-                className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-md border px-3 py-1.5 font-mono text-xs sm:text-[13px] transition-colors cursor-pointer ${
+                className={`${compactMobileMode ? 'min-h-[44px]' : 'min-h-[40px]'} whitespace-nowrap shrink-0 rounded-md border px-3 py-1.5 font-mono text-xs sm:text-[13px] transition-colors cursor-pointer ${
                   isSelected
                     ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200 font-semibold'
                     : isNull
@@ -401,7 +401,7 @@ export function BesselCarsonLabPanel({
                 specifiedBandwidthHz: 180000,
               }))
             }
-            className="min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-slate-700 bg-[#0b1120] px-3 py-1.5 text-xs sm:text-[13px] text-slate-300 hover:border-cyan-500/50 hover:text-cyan-200 cursor-pointer"
+            className={`${compactMobileMode ? 'min-h-[44px]' : 'min-h-[40px]'} whitespace-nowrap shrink-0 rounded-md border border-slate-700 bg-[#0b1120] px-3 py-1.5 text-xs sm:text-[13px] text-slate-300 hover:border-cyan-500/50 hover:text-cyan-200 cursor-pointer`}
           >
             VHF Broadcast FM (fm = 15 kHz, β = 5)
           </button>

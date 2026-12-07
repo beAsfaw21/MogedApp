@@ -315,9 +315,6 @@ export function MobileMediaView({
         <h1 className="font-display text-[24px] font-bold leading-[1.18] tracking-tight text-white">
           Media Transmission Lab
         </h1>
-        <p className="mt-1 text-sm leading-relaxed text-slate-300">
-          Transmit real audio or video clips through analog or digital modulation and AWGN noise.
-        </p>
       </div>
 
       {/* Step 1: Upload */}
@@ -365,7 +362,7 @@ export function MobileMediaView({
                 ? setAudioConfig(createDefaultAudioTransmissionConfig())
                 : setVideoConfig(createDefaultVideoTransmissionConfig())
             }
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm text-slate-300 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 px-1 text-sm text-slate-300 cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>
@@ -382,7 +379,7 @@ export function MobileMediaView({
                   onClick={() =>
                     setAudioConfig((prev) => ({ ...prev, mode: m.id }))
                   }
-                  className={`min-h-[42px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                     audioConfig.mode === m.id
                       ? 'border-cyan-500 bg-cyan-500 text-slate-950'
                       : 'border-slate-800 bg-[#070b16] text-slate-200'

@@ -67,9 +67,6 @@ export function MobileHomeView({
         <h1 className="mt-2.5 font-display text-[25px] font-bold leading-[1.18] tracking-tight text-white">
           Signal &amp; Modulation Studio
         </h1>
-        <p className="mt-1 text-[15px] leading-snug text-slate-300">
-          Experiment with live waveforms, explore core theory, and verify equations.
-        </p>
 
         <button
           type="button"
