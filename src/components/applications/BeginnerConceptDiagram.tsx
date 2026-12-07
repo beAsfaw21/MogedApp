@@ -26,7 +26,7 @@ export function BeginnerConceptDiagram({
           : 'Diagonal pass (~21° elev)';
 
     return (
-      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+    <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
             Visual Geometry · Altitude vs. Slant Range
@@ -139,7 +139,7 @@ export function BeginnerConceptDiagram({
 
   if (applicationId === 'app-radar-systems') {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+    <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
             Visual Geometry · Round-Trip Echo Timing
@@ -196,7 +196,7 @@ export function BeginnerConceptDiagram({
 
   if (applicationId === 'app-optical-fiber') {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+    <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
             Visual Concept · Light Dimming Along Glass Fiber
@@ -248,7 +248,7 @@ export function BeginnerConceptDiagram({
 
   if (applicationId === 'app-wireless-mimo') {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+    <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
             Visual Concept · Focused Array Beam &amp; Building Echoes
@@ -308,7 +308,7 @@ export function BeginnerConceptDiagram({
   if (applicationId === 'app-am-fm-broadcast') {
     const overMod = amModulationIndex > 1;
     return (
-      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+    <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
             Visual Concept · AM Envelope Height vs. FM Constant Height
@@ -357,7 +357,7 @@ export function BeginnerConceptDiagram({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5">
+    <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 min-w-0">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
           Visual Concept · Analog Wave to Digital Steps (ADC)

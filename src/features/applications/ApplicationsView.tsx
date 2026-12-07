@@ -46,51 +46,53 @@ export function ApplicationsView({
   };
 
   return (
-    <main className="moged-container py-8 sm:py-10">
-      {/* Top Hero Banner — Matches TradeoffLabView Studio Header */}
-      <header className="rounded-2xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-4xl">
-            <div className="flex items-center gap-2 text-sm font-medium text-cyan-400">
-              <Radio className="h-4 w-4" aria-hidden="true" />
-              <span>Real-World Communication Systems · Explore. Understand. Simulate.</span>
+    <main className="moged-container py-5 sm:py-8 lg:py-10">
+      {/* Top Hero Banner — Matches TradeoffLabView Studio Header on Desktop, Compact on Mobile */}
+      <header className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-6 lg:p-8">
+        <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-4xl min-w-0">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-cyan-400">
+              <Radio className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                Real-World Communication Systems · Explore. Understand. Simulate.
+              </span>
             </div>
-            <h1 className="mt-2 font-display text-[30px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-white">
+            <h1 className="mt-1.5 sm:mt-2 font-display text-[26px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-white">
               Engineering Applications
             </h1>
-            <p className="mt-3 text-base sm:text-[18px] leading-[1.7] text-slate-300">
+            <p className="mt-2 sm:mt-3 text-[15px] sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-slate-300">
               {viewMode === 'beginner'
                 ? 'Discover how everyday technologies—satellites, radar, fiber internet, mobile networks, radio, and SDR—carry signals from place to place, why engineers start with intuitive methods, and how to test each one in the laboratory.'
                 : 'Explore how Fourier transforms, analytic I/Q envelopes, linear/angle modulation, and AWGN link budgets operate inside real aerospace, optical, radar, and cellular hardware. Launch any system directly in the Interactive Laboratory with its calibrated link model.'}
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 border-t border-slate-800 pt-4 text-left lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0 shrink-0">
+          <div className="grid grid-cols-3 gap-3 sm:gap-4 border-t border-slate-800 pt-3 sm:pt-4 text-left lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0 shrink-0">
             <div>
-              <div className="font-mono text-xl sm:text-2xl font-bold text-white tabular-nums">
+              <div className="font-mono text-lg sm:text-2xl font-bold text-white tabular-nums">
                 {filteredApplications.length}/{engineeringApplications.length}
               </div>
-              <div className="text-xs text-slate-400">Systems Shown</div>
+              <div className="text-[11px] sm:text-xs text-slate-400">Systems Shown</div>
             </div>
             <div>
-              <div className="font-mono text-xl sm:text-2xl font-bold text-cyan-400 tabular-nums">
+              <div className="font-mono text-lg sm:text-2xl font-bold text-cyan-400 tabular-nums">
                 6
               </div>
-              <div className="text-xs text-slate-400">Guided Labs</div>
+              <div className="text-[11px] sm:text-xs text-slate-400">Guided Labs</div>
             </div>
             <div>
-              <div className="font-mono text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums">
+              <div className="font-mono text-lg sm:text-2xl font-bold text-emerald-400 tabular-nums">
                 12
               </div>
-              <div className="text-xs text-slate-400">Free Resources</div>
+              <div className="text-[11px] sm:text-xs text-slate-400">Free Resources</div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Control Bar: Level Toggle + Chapter Filters */}
-        <div className="mt-6 flex flex-col gap-4 border-t border-slate-800 pt-5 lg:flex-row lg:items-center lg:justify-between">
+        {/* Bottom Control Bar: Level Toggle + Horizontally Scrollable Chapter Filters on Mobile */}
+        <div className="mt-4 sm:mt-6 flex flex-col-reverse gap-3 sm:gap-4 border-t border-slate-800 pt-4 sm:pt-5 lg:flex-row lg:items-center lg:justify-between">
           <div
-            className="flex flex-wrap items-center gap-1.5 rounded-lg bg-[#070b16] p-1.5 border border-slate-800/80 w-fit max-w-full"
+            className="flex flex-nowrap items-center gap-1.5 overflow-x-auto rounded-lg bg-[#070b16] p-1.5 border border-slate-800/80 max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:w-fit md:flex-wrap"
             role="tablist"
             aria-label="Filter applications by chapter"
           >
@@ -103,7 +105,7 @@ export function ApplicationsView({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedChapterFilter(f.id)}
-                  className={`min-h-[42px] rounded-md px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[42px] rounded-md px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-cyan-500 text-slate-950 font-semibold'
                       : 'text-slate-300 hover:text-white'
@@ -116,7 +118,7 @@ export function ApplicationsView({
           </div>
 
           <div
-            className="inline-flex rounded-lg border border-slate-800 bg-[#070b16] p-1 w-fit shrink-0"
+            className="grid grid-cols-2 rounded-lg border border-slate-800 bg-[#070b16] p-1 w-full md:inline-flex md:w-fit shrink-0"
             role="group"
             aria-label="Application explanation level"
           >
@@ -124,7 +126,7 @@ export function ApplicationsView({
               type="button"
               onClick={() => setViewMode('beginner')}
               aria-pressed={viewMode === 'beginner'}
-              className={`min-h-[42px] rounded-md px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[44px] rounded-md px-3 sm:px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'beginner'
                   ? 'bg-cyan-500 text-slate-950'
                   : 'text-slate-300 hover:text-white'
@@ -136,7 +138,7 @@ export function ApplicationsView({
               type="button"
               onClick={() => setViewMode('advanced')}
               aria-pressed={viewMode === 'advanced'}
-              className={`min-h-[42px] rounded-md px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[44px] rounded-md px-3 sm:px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'advanced'
                   ? 'bg-cyan-500 text-slate-950'
                   : 'text-slate-300 hover:text-white'
