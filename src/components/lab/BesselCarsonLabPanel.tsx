@@ -288,7 +288,6 @@ export function BesselCarsonLabPanel({
   const [showTableOrderCap, setShowTableOrderCap] = useState<number>(12);
   const [mobileSlidersOpen, setMobileSlidersOpen] = useState<boolean>(false);
   const [mobileContributionsOpen, setMobileContributionsOpen] = useState<boolean>(false);
-  const [presetTier, setPresetTier] = useState<'basic' | 'intermediate' | 'custom'>('basic');
 
   const result = useMemo(() => runBesselCarsonLab(cfg), [cfg]);
 
@@ -319,58 +318,10 @@ export function BesselCarsonLabPanel({
     }));
   };
 
-  const applyPreset = (tier: 'basic' | 'intermediate' | 'custom') => {
-    setPresetTier(tier);
-    if (tier === 'basic') {
-      setCfg((prev) => ({
-        ...prev,
-        beta: 1.0,
-        pmDeltaPhiRad: 1.0,
-        messageFreqHz: 5000,
-        specifiedBandwidthHz: 20000,
-        couplingMode: 'synchronized',
-      }));
-      setMobileSlidersOpen(false);
-    } else if (tier === 'intermediate') {
-      setCfg((prev) => ({
-        ...prev,
-        beta: 2.405,
-        pmDeltaPhiRad: 2.405,
-        messageFreqHz: 5000,
-        specifiedBandwidthHz: 34050,
-        couplingMode: 'synchronized',
-      }));
-      setMobileSlidersOpen(false);
-    } else {
-      setMobileSlidersOpen(true);
-    }
-  };
-
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* 1. Modulation-Index Sweep & Mode Controls */}
       <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
-        {compactMobileMode && (
-          <div
-            className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1"
-            role="group"
-            aria-label="Simulation preset level"
-          >
-            {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
-              <button
-                key={tier}
-                type="button"
-                onClick={() => applyPreset(tier)}
-                className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold capitalize transition-colors cursor-pointer ${
-                  presetTier === tier ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                {tier}
-              </button>
-            ))}
-          </div>
-        )}
-
         <div className="flex flex-wrap items-center justify-between gap-3">
           {!compactMobileMode && (
             <div className="min-w-0">
@@ -490,7 +441,7 @@ export function BesselCarsonLabPanel({
               />
             </div>
 
-            {(presetTier === 'custom' || mobileSlidersOpen) && (
+            {mobileSlidersOpen && (
               <div className="space-y-3 pt-1">
                 <ParameterSlider
                   label="Message Frequency (fm)"
@@ -556,17 +507,15 @@ export function BesselCarsonLabPanel({
               </div>
             )}
 
-            {presetTier !== 'custom' && (
-              <button
-                type="button"
-                onClick={() => setMobileSlidersOpen((v) => !v)}
-                aria-expanded={mobileSlidersOpen}
-                className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
-              >
-                <span>Advanced settings (fm, fc, Ac, Coupling)</span>
-                <span className="font-mono text-cyan-400">{mobileSlidersOpen ? 'Hide' : 'Show'}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setMobileSlidersOpen((v) => !v)}
+              aria-expanded={mobileSlidersOpen}
+              className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
+            >
+              <span>Advanced settings (fm, fc, Ac, Coupling)</span>
+              <span className="font-mono text-cyan-400">{mobileSlidersOpen ? 'Hide' : 'Show'}</span>
+            </button>
           </>
         ) : (
           <>

@@ -40,7 +40,6 @@ export function AmComparisonLabPanel({
   const [inspectedScheme, setInspectedScheme] =
     useState<Extract<ModulationScheme, 'am' | 'dsb-sc' | 'ssb-usb' | 'vsb'>>('am');
   const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
-  const [presetTier, setPresetTier] = useState<'basic' | 'intermediate' | 'custom'>('basic');
   const [mobileTableOpen, setMobileTableOpen] = useState<boolean>(false);
 
   const runs = useMemo(() => {
@@ -68,31 +67,6 @@ export function AmComparisonLabPanel({
     activeRun.result.measurements.nyquistLimitHz ?? 4096,
     Math.max(1600, carrierFreqHz + messageFreqHz * 4)
   );
-
-  const applyPreset = (tier: 'basic' | 'intermediate' | 'custom') => {
-    setPresetTier(tier);
-    if (tier === 'basic') {
-      setWaveform('sine');
-      setMessageFreqHz(48);
-      setCarrierFreqHz(640);
-      setAmIndex(0.8);
-      setAwgnEnabled(true);
-      setSnrDb(22);
-      setInspectedScheme('am');
-      setMobileControlsOpen(false);
-    } else if (tier === 'intermediate') {
-      setWaveform('sine');
-      setMessageFreqHz(64);
-      setCarrierFreqHz(640);
-      setAmIndex(1.15);
-      setAwgnEnabled(true);
-      setSnrDb(12);
-      setInspectedScheme('ssb-usb');
-      setMobileControlsOpen(false);
-    } else {
-      setMobileControlsOpen(true);
-    }
-  };
 
   const schemeSelector = (
     <div className="flex max-w-full flex-nowrap gap-1.5 overflow-x-auto no-scrollbar rounded-xl border border-slate-800 bg-[#070b16] p-1 sm:flex-wrap">
@@ -189,25 +163,6 @@ export function AmComparisonLabPanel({
       <div className="space-y-3.5">
         {/* Preset selector */}
         <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 space-y-3">
-          <div
-            className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1"
-            role="group"
-            aria-label="Simulation preset level"
-          >
-            {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
-              <button
-                key={tier}
-                type="button"
-                onClick={() => applyPreset(tier)}
-                className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold capitalize transition-colors cursor-pointer ${
-                  presetTier === tier ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                {tier}
-              </button>
-            ))}
-          </div>
-
           <div className="space-y-1.5">
             <div className="text-xs font-semibold text-slate-300">Select AM Scheme to Inspect</div>
             {schemeSelector}
@@ -242,7 +197,7 @@ export function AmComparisonLabPanel({
             )}
           </div>
 
-          {(presetTier === 'custom' || mobileControlsOpen) && (
+          {mobileControlsOpen && (
             <div className="space-y-3 pt-1">
               <div className="rounded-xl border border-slate-800/90 bg-[#0b1120] p-3.5">
                 <label htmlFor="am-cmp-waveform-mobile" className="block text-sm font-medium text-slate-100">
@@ -298,17 +253,15 @@ export function AmComparisonLabPanel({
             </div>
           )}
 
-          {presetTier !== 'custom' && (
-            <button
-              type="button"
-              onClick={() => setMobileControlsOpen((v) => !v)}
-              aria-expanded={mobileControlsOpen}
-              className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
-            >
-              <span>Advanced settings (Waveform, fm, fc, Noise toggle)</span>
-              <span className="font-mono text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setMobileControlsOpen((v) => !v)}
+            aria-expanded={mobileControlsOpen}
+            className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
+          >
+            <span>Advanced settings (Waveform, fm, fc, Noise toggle)</span>
+            <span className="font-mono text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
+          </button>
         </div>
 
         {/* Live Metrics Summary for Selected AM Scheme */}

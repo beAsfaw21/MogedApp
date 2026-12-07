@@ -30,7 +30,6 @@ export function AngleModulationPanel({
     ...createDefaultAngleLabConfig(),
     activeMode: controlledMode ?? initialMode,
   }));
-  const [presetTier, setPresetTier] = useState<'basic' | 'intermediate' | 'custom'>('basic');
   const [mobileAdvancedOpen, setMobileAdvancedOpen] = useState<boolean>(false);
 
   useEffect(() => {
@@ -42,39 +41,6 @@ export function AngleModulationPanel({
   const handleModeSwitch = (mode: AngleMode) => {
     setCfg((prev) => ({ ...prev, activeMode: mode }));
     onModeChange?.(mode);
-  };
-
-  const applyPreset = (tier: 'basic' | 'intermediate' | 'custom') => {
-    setPresetTier(tier);
-    if (tier === 'basic') {
-      setCfg((prev) => ({
-        ...prev,
-        waveform: 'sine',
-        messageFreqHz: 40,
-        carrierFreqHz: 640,
-        messageAmpV: 1.0,
-        carrierAmpV: 1.0,
-        fmBeta: 1.5,
-        pmDeviationRad: 1.5,
-        lockIdenticalModulation: true,
-      }));
-      setMobileAdvancedOpen(false);
-    } else if (tier === 'intermediate') {
-      setCfg((prev) => ({
-        ...prev,
-        waveform: 'triangle',
-        messageFreqHz: 64,
-        carrierFreqHz: 640,
-        messageAmpV: 1.0,
-        carrierAmpV: 1.0,
-        fmBeta: 4.0,
-        pmDeviationRad: 4.0,
-        lockIdenticalModulation: true,
-      }));
-      setMobileAdvancedOpen(false);
-    } else {
-      setMobileAdvancedOpen(true);
-    }
   };
 
   const result = useMemo(() => runAngleModulationLab(cfg), [cfg]);
@@ -183,25 +149,6 @@ export function AngleModulationPanel({
             </button>
           </div>
 
-          <div
-            className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1"
-            role="group"
-            aria-label="Simulation preset level"
-          >
-            {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
-              <button
-                key={tier}
-                type="button"
-                onClick={() => applyPreset(tier)}
-                className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold capitalize transition-colors cursor-pointer ${
-                  presetTier === tier ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                {tier}
-              </button>
-            ))}
-          </div>
-
           <div className="space-y-3">
             {modulationIndexSlider}
             <ParameterSlider
@@ -218,7 +165,7 @@ export function AngleModulationPanel({
             />
           </div>
 
-          {(presetTier === 'custom' || mobileAdvancedOpen) && (
+          {mobileAdvancedOpen && (
             <div className="space-y-3 pt-1">
               <div className="rounded-xl border border-slate-800/90 bg-[#0b1120] p-3.5">
                 <label htmlFor="angle-waveform-select" className="block text-sm font-medium text-slate-100">
@@ -291,17 +238,15 @@ export function AngleModulationPanel({
             </div>
           )}
 
-          {presetTier !== 'custom' && (
-            <button
-              type="button"
-              onClick={() => setMobileAdvancedOpen((v) => !v)}
-              aria-expanded={mobileAdvancedOpen}
-              className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
-            >
-              <span>Advanced settings (Waveform, fc, Am, Ac)</span>
-              <span className="font-mono text-cyan-400">{mobileAdvancedOpen ? 'Hide' : 'Show'}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setMobileAdvancedOpen((v) => !v)}
+            aria-expanded={mobileAdvancedOpen}
+            className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
+          >
+            <span>Advanced settings (Waveform, fc, Am, Ac)</span>
+            <span className="font-mono text-cyan-400">{mobileAdvancedOpen ? 'Hide' : 'Show'}</span>
+          </button>
         </div>
       ) : (
         <>

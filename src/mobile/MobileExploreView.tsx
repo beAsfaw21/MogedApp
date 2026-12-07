@@ -1,69 +1,71 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
-  BookOpen,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Compass,
   Cpu,
   ExternalLink,
-  Play,
-  RotateCcw,
-  Sliders,
+  Library,
+  Menu,
+  Scale,
+  Search,
   SlidersHorizontal,
-  Square,
+  X,
 } from 'lucide-react';
 import { ApplicationHeroVisual } from '../components/applications/ApplicationHeroVisual';
 import { BeginnerParameterExplorer } from '../components/applications/BeginnerParameterExplorer';
 import { SignalFlowDiagram } from '../components/applications/SignalFlowDiagram';
-import { AnimatedMediaPipeline } from '../components/media/AnimatedMediaPipeline';
-import { AudioComparisonPanel } from '../components/media/AudioComparisonPanel';
-import { MediaUploadZone } from '../components/media/MediaUploadZone';
-import { ProcessExplanationPanel } from '../components/media/ProcessExplanationPanel';
-import { VideoComparisonPanel } from '../components/media/VideoComparisonPanel';
+import { RealMediaTradeoffPanel } from '../components/media/RealMediaTradeoffPanel';
+import { TradeoffComparisonModule } from '../components/tradeoffs/TradeoffComparisonModule';
 import { engineeringApplications } from '../content/applications';
 import { getBeginnerGuideByApplicationId } from '../content/beginnerApplications';
 import {
-  getAudioProcessGuides,
-  getVideoProcessGuides,
-} from '../content/mediaProcessGuides';
-import { getChapterById } from '../content/registry/curriculumRegistry';
+  EXTERNAL_LIBRARY_CATEGORIES,
+  externalLibraryResources,
+} from '../content/externalLibrary';
+import {
+  getAllChapters,
+  getChapterById,
+} from '../content/registry/curriculumRegistry';
 import type { NavigateFn } from '../content/resourceNavigation';
+import {
+  getAllTradeoffs,
+  getTradeoffById,
+} from '../content/tradeoffs/tradeoffRegistry';
 import type { SharedUploadedMediaState } from '../features/media-lab/MediaLabView';
-import {
-  decodeAudioFileInBrowser,
-  decodeVideoFileInBrowser,
-  validateMediaFileBasic,
-} from '../services/media/browserMediaDecoder';
-import {
-  executeAudioTransmissionAsync,
-  executeVideoTransmissionAsync,
-} from '../services/media/mediaWorkerClient';
-import {
-  createDefaultAudioTransmissionConfig,
-  isDigitalAudioMode,
-} from '../simulation-engine/mediaAudioDsp';
-import { createDefaultVideoTransmissionConfig } from '../simulation-engine/mediaVideoDsp';
-import type { EngineeringApplication } from '../types/curriculum';
 import type {
-  AudioProcessingMode,
-  AudioTransmissionConfig,
-  AudioTransmissionResult,
-  MediaKind,
-  UploadedMediaMetadata,
-  VideoDigitalModulation,
-  VideoTransmissionConfig,
-  VideoTransmissionResult,
-} from '../types/mediaLab';
+  EngineeringApplication,
+  ExternalLibraryCategory,
+} from '../types/curriculum';
+
+export type ExploreSectionKey = 'applications' | 'resources' | 'tradeoffs';
 
 interface MobileExploreViewProps {
-  mode: 'applications' | 'media-lab';
-  sharedMedia: SharedUploadedMediaState;
-  onUpdateSharedMedia: (next: SharedUploadedMediaState) => void;
+  activeSection: ExploreSectionKey;
+  initialTradeoffId?: string;
+  sharedMedia?: SharedUploadedMediaState;
   onSimulateApplication: (app: EngineeringApplication) => void;
   onNavigate: NavigateFn;
 }
+
+const EXPLORE_MENU_ITEMS: Array<{
+  id: ExploreSectionKey;
+  label: string;
+  icon: typeof Compass;
+}> = [
+  { id: 'applications', label: 'Applications', icon: Compass },
+  { id: 'resources', label: 'Resources', icon: Library },
+  { id: 'tradeoffs', label: 'Trade-off Lab', icon: Scale },
+];
+
+const EXPLORE_SECTION_TITLES: Record<ExploreSectionKey, string> = {
+  applications: 'Applications',
+  resources: 'Reference Library',
+  tradeoffs: 'Trade-off Lab',
+};
 
 const SHORT_APP_LABELS: Record<string, string> = {
   'app-satellite-comms': 'Satellite',
@@ -74,83 +76,136 @@ const SHORT_APP_LABELS: Record<string, string> = {
   'app-sdr-transceiver': 'SDR',
 };
 
-const AUDIO_MODES: Array<{ id: AudioProcessingMode; label: string; tag: string }> = [
-  { id: 'am', label: 'AM', tag: 'Envelope' },
-  { id: 'dsb-sc', label: 'DSB-SC', tag: 'Coherent' },
-  { id: 'ssb-usb', label: 'SSB-USB', tag: 'Half BW' },
-  { id: 'fm', label: 'FM', tag: 'Wideband' },
-  { id: 'pm', label: 'PM', tag: 'Phase' },
-  { id: 'digital-bpsk', label: 'BPSK', tag: '1 b/sym' },
-  { id: 'digital-qpsk', label: 'QPSK', tag: '2 b/sym' },
-  { id: 'digital-16qam', label: '16-QAM', tag: '4 b/sym' },
-];
-
-const VIDEO_MODS: Array<{ id: VideoDigitalModulation; label: string }> = [
-  { id: 'bpsk', label: 'BPSK (Robust)' },
-  { id: 'qpsk', label: 'QPSK (Balanced)' },
-  { id: '16qam', label: '16-QAM (Dense)' },
-];
-
 export function MobileExploreView({
-  mode,
+  activeSection,
+  initialTradeoffId,
   sharedMedia,
-  onUpdateSharedMedia,
   onSimulateApplication,
   onNavigate,
 }: MobileExploreViewProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [activeSection]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(e.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
   return (
     <div className="space-y-4">
-      {/* Top Segmented Hub Switcher */}
+      {/* Compact Explore Header + Floating 3-Line Menu */}
       <div
-        className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1"
-        role="tablist"
-        aria-label="Explore destination"
+        ref={menuContainerRef}
+        className="relative flex items-center justify-between gap-3 px-0.5"
       >
+        <div className="min-w-0">
+          <h1 className="font-display text-[24px] font-bold leading-[1.18] tracking-tight text-white">
+            {EXPLORE_SECTION_TITLES[activeSection]}
+          </h1>
+        </div>
+
         <button
           type="button"
-          role="tab"
-          aria-selected={mode === 'applications'}
-          onClick={() => onNavigate('applications')}
-          className={`min-h-[44px] rounded-lg px-3 text-sm font-semibold transition-colors cursor-pointer ${
-            mode === 'applications'
-              ? 'bg-cyan-500 text-slate-950'
-              : 'text-slate-300 hover:text-white'
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-expanded={menuOpen}
+          aria-haspopup="menu"
+          aria-label="Explore sections menu"
+          className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+            menuOpen
+              ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-300'
+              : 'border-slate-800 bg-[#0b1120] text-slate-200 hover:border-slate-700 hover:text-white'
           }`}
         >
-          Applications (6)
+          {menuOpen ? (
+            <X className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          )}
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'media-lab'}
-          onClick={() => onNavigate('media-lab')}
-          className={`min-h-[44px] rounded-lg px-3 text-sm font-semibold transition-colors cursor-pointer ${
-            mode === 'media-lab'
-              ? 'bg-cyan-500 text-slate-950'
-              : 'text-slate-300 hover:text-white'
-          }`}
-        >
-          Media Lab
-        </button>
+
+        {menuOpen && (
+          <div
+            role="menu"
+            aria-label="Explore destinations"
+            className="absolute right-0 top-full z-30 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-xl border border-slate-700/90 bg-[#0b1120] p-1.5 shadow-2xl shadow-black/70"
+          >
+            {EXPLORE_MENU_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isSelected = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={isSelected}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onNavigate(item.id);
+                  }}
+                  className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-cyan-500/15 text-cyan-300'
+                      : 'text-slate-200 hover:bg-slate-800/70 hover:text-white'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5 min-w-0">
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {isSelected && (
+                    <Check className="h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {mode === 'applications' ? (
+      {activeSection === 'applications' && (
         <MobileApplicationsPanel
           onSimulateApplication={onSimulateApplication}
           onNavigate={onNavigate}
         />
-      ) : (
-        <MobileMediaLabPanel
+      )}
+
+      {activeSection === 'resources' && <MobileReferenceLibraryPanel />}
+
+      {activeSection === 'tradeoffs' && (
+        <MobileTradeoffsPanel
+          initialTradeoffId={initialTradeoffId}
           sharedMedia={sharedMedia}
-          onUpdateSharedMedia={onUpdateSharedMedia}
           onNavigate={onNavigate}
         />
       )}
     </div>
   );
 }
-
-type BeginnerTab = 'overview' | 'flow' | 'params' | 'links';
 
 function MobileApplicationsPanel({
   onSimulateApplication,
@@ -162,9 +217,10 @@ function MobileApplicationsPanel({
   const [selectedAppId, setSelectedAppId] = useState<string>(
     engineeringApplications[0]?.id ?? 'app-satellite-comms'
   );
-  const [level, setLevel] = useState<'beginner' | 'advanced'>('beginner');
-  const [beginnerTab, setBeginnerTab] = useState<BeginnerTab>('overview');
-  const [showTerms, setShowTerms] = useState(false);
+  const [showTermsAndUses, setShowTermsAndUses] = useState(false);
+  const [showHardwareParts, setShowHardwareParts] = useState(false);
+  const [showParametersExplorer, setShowParametersExplorer] = useState(false);
+  const [showArchitectureDetails, setShowArchitectureDetails] = useState(false);
 
   const activeApp = useMemo(
     () =>
@@ -179,8 +235,8 @@ function MobileApplicationsPanel({
   if (!activeApp) return null;
 
   return (
-    <div className="space-y-3.5">
-      {/* Horizontal System Switcher */}
+    <div className="space-y-4">
+      {/* Horizontal 6-System Switcher */}
       <div
         className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
         role="tablist"
@@ -196,8 +252,10 @@ function MobileApplicationsPanel({
               aria-selected={active}
               onClick={() => {
                 setSelectedAppId(app.id);
-                setBeginnerTab('overview');
-                setShowTerms(false);
+                setShowTermsAndUses(false);
+                setShowHardwareParts(false);
+                setShowParametersExplorer(false);
+                setShowArchitectureDetails(false);
               }}
               className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                 active
@@ -211,50 +269,27 @@ function MobileApplicationsPanel({
         })}
       </div>
 
-      {/* Level Toggle */}
-      <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1">
-        <button
-          type="button"
-          onClick={() => setLevel('beginner')}
-          className={`min-h-[42px] rounded-lg text-sm font-semibold cursor-pointer ${
-            level === 'beginner'
-              ? 'bg-cyan-500/20 text-cyan-300'
-              : 'text-slate-400'
-          }`}
-        >
-          Beginner Guide
-        </button>
-        <button
-          type="button"
-          onClick={() => setLevel('advanced')}
-          className={`min-h-[42px] rounded-lg text-sm font-semibold cursor-pointer ${
-            level === 'advanced'
-              ? 'bg-cyan-500/20 text-cyan-300'
-              : 'text-slate-400'
-          }`}
-        >
-          Advanced Specs
-        </button>
-      </div>
-
-      {/* Hero Summary Card */}
+      {/* Hero Summary & Simulation Launch */}
       <article className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1120]">
         <ApplicationHeroVisual
           application={activeApp}
           className="aspect-[16/9] w-full border-b border-slate-800/80"
         />
         <div className="p-4 space-y-3">
-          <div className="font-mono text-sm uppercase tracking-wider text-cyan-400">
+          <div className="font-mono text-xs uppercase tracking-wider text-cyan-400">
             {activeApp.domain}
           </div>
-          <h1 className="font-display text-[26px] font-bold text-white leading-[1.18] tracking-tight">
+          <h2 className="font-display text-[23px] font-bold text-white leading-[1.2] tracking-tight">
             {activeApp.title}
-          </h1>
-          <p className="text-base leading-relaxed text-slate-200">
-            {level === 'beginner' && guide
-              ? guide.friendlyTagline
-              : activeApp.summary}
+          </h2>
+          <p className="text-[15px] leading-relaxed text-slate-200">
+            {guide ? guide.friendlyTagline : activeApp.summary}
           </p>
+          {guide && activeApp.summary !== guide.friendlyTagline && (
+            <p className="text-sm leading-relaxed text-slate-300">
+              {activeApp.summary}
+            </p>
+          )}
 
           <button
             type="button"
@@ -268,125 +303,78 @@ function MobileApplicationsPanel({
         </div>
       </article>
 
-      {level === 'beginner' && guide ? (
-        <div className="space-y-3.5">
-          {/* Focused Tabs within Selected Beginner Guide */}
-          <div className="grid grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1">
-            {(
-              [
-                { id: 'overview', label: 'Basics' },
-                { id: 'flow', label: 'How' },
-                { id: 'params', label: 'Params' },
-                { id: 'links', label: 'Learn' },
-              ] as const
-            ).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setBeginnerTab(t.id)}
-                className={`min-h-[42px] rounded-lg px-1 text-sm font-semibold cursor-pointer ${
-                  beginnerTab === t.id
-                    ? 'bg-cyan-500 text-slate-950'
-                    : 'text-slate-300'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+      {/* Unified Overview & How the System Works */}
+      {guide && (
+        <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-4">
+          <div className="space-y-2.5">
+            <h3 className="font-display text-[19px] font-bold leading-snug text-white">
+              How It Works
+            </h3>
+            <div className="space-y-2.5 text-[15px] text-slate-200 leading-relaxed">
+              {guide.whatIsIt.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
           </div>
 
-          {beginnerTab === 'overview' && (
-            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-4">
-              <div className="space-y-3 text-base text-slate-200 leading-relaxed">
-                {guide.whatIsIt.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
+          <SignalFlowDiagram
+            nodes={guide.flowNodes}
+            systemTitle={activeApp.title}
+          />
 
-              <button
-                type="button"
-                onClick={() => setShowTerms((v) => !v)}
-                aria-expanded={showTerms}
-                className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-sm font-semibold text-cyan-300 cursor-pointer"
+          <ol className="space-y-2.5">
+            {guide.howItWorksSteps.map((step, i) => (
+              <li
+                key={i}
+                className="flex items-start gap-3 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 text-[15px] leading-relaxed text-slate-200"
               >
-                <span>Simple Word Definitions ({guide.helpfulTerms.length})</span>
-                {showTerms ? (
-                  <ChevronUp className="h-4 w-4 shrink-0" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0" />
-                )}
-              </button>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-cyan-500/15 font-mono text-sm font-bold text-cyan-300">
+                  {i + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
 
-              {showTerms && (
-                <div className="space-y-3 rounded-xl border border-slate-800 bg-[#070b16] p-3.5">
-                  {guide.helpfulTerms.map((term) => (
-                    <div key={term.term}>
-                      <div className="text-[17px] font-semibold text-cyan-300">
-                        {term.term}
-                      </div>
-                      <p className="mt-1 text-[15px] leading-relaxed text-slate-300">
-                        {term.plainDefinition}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
+          {/* Expandable Terms & Real-Life Uses */}
+          <button
+            type="button"
+            onClick={() => setShowTermsAndUses((v) => !v)}
+            aria-expanded={showTermsAndUses}
+            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 cursor-pointer"
+          >
+            <span>
+              Real-Life Uses &amp; Key Terms ({guide.realWorldUses.length + guide.helpfulTerms.length})
+            </span>
+            {showTermsAndUses ? (
+              <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+          </button>
 
-              <div className="space-y-2.5 border-t border-slate-800 pt-3.5">
-                <h2 className="font-display text-[20px] font-bold leading-snug text-white">
-                  Real-Life Uses
-                </h2>
+          {showTermsAndUses && (
+            <div className="space-y-3 rounded-xl border border-slate-800 bg-[#070b16] p-3.5">
+              <div className="space-y-2.5">
+                <div className="text-sm font-semibold text-white">Real-Life Uses</div>
                 {guide.realWorldUses.map((u) => (
-                  <div
-                    key={u.place}
-                    className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5"
-                  >
-                    <div className="text-[17px] font-semibold leading-snug text-white">
-                      {u.place}
-                    </div>
-                    <p className="mt-1 text-[15px] leading-relaxed text-slate-300">
+                  <div key={u.place} className="rounded-lg border border-slate-800/80 bg-[#0b1120] p-3">
+                    <div className="text-[15px] font-semibold text-white">{u.place}</div>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-300">
                       {u.explanation}
                     </p>
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-
-          {beginnerTab === 'flow' && (
-            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-4">
-              <SignalFlowDiagram
-                nodes={guide.flowNodes}
-                systemTitle={activeApp.title}
-              />
-              <ol className="space-y-2.5">
-                {guide.howItWorksSteps.map((step, i) => (
-                  <li
-                    key={i}
-                    className="flex items-start gap-3 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 text-[15px] leading-relaxed text-slate-200"
-                  >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-cyan-500/15 font-mono text-sm font-bold text-cyan-300">
-                      {i + 1}
-                    </span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ol>
-
-              <div className="space-y-2.5 border-t border-slate-800 pt-3.5">
-                <h2 className="font-display text-[20px] font-bold leading-snug text-white">
-                  Key Hardware Parts
-                </h2>
-                {guide.components.map((comp) => (
-                  <div
-                    key={comp.name}
-                    className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5"
-                  >
-                    <div className="text-[17px] font-semibold leading-snug text-cyan-300">
-                      {comp.name}
+              <div className="border-t border-slate-800 pt-3 space-y-2.5">
+                <div className="text-sm font-semibold text-white">Key Term Definitions</div>
+                {guide.helpfulTerms.map((term) => (
+                  <div key={term.term}>
+                    <div className="text-[15px] font-semibold text-cyan-300">
+                      {term.term}
                     </div>
-                    <p className="mt-1 text-[15px] leading-relaxed text-slate-300">
-                      {comp.plainRole}
+                    <p className="mt-0.5 text-sm leading-relaxed text-slate-300">
+                      {term.plainDefinition}
                     </p>
                   </div>
                 ))}
@@ -394,847 +382,436 @@ function MobileApplicationsPanel({
             </div>
           )}
 
-          {beginnerTab === 'params' && (
-            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 min-w-0">
-              <BeginnerParameterExplorer
-                key={activeApp.id}
-                application={activeApp}
-                parameterGuides={guide.parameterGuides}
-                parameterGuidesIntro={guide.parameterGuidesIntro}
-                sandboxIntro={guide.sandboxIntro}
-                onSimulateApplication={onSimulateApplication}
-              />
-            </div>
-          )}
+          {/* Expandable Key Hardware Parts */}
+          <button
+            type="button"
+            onClick={() => setShowHardwareParts((v) => !v)}
+            aria-expanded={showHardwareParts}
+            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 cursor-pointer"
+          >
+            <span>Key Hardware Parts ({guide.components.length})</span>
+            {showHardwareParts ? (
+              <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+          </button>
 
-          {beginnerTab === 'links' && (
-            <div className="space-y-3.5">
-              <div className="rounded-2xl border border-cyan-500/35 bg-[#0b1120] p-4 space-y-2.5">
-                <div className="font-mono text-sm text-cyan-400">
-                  Recommended Starting Method
-                </div>
-                <h2 className="font-display text-[20px] font-bold leading-snug text-white">
-                  {guide.recommendedMethod.methodName}
-                </h2>
-                <p className="text-base text-slate-200 leading-relaxed">
-                  {guide.recommendedMethod.whySuitableForBeginners}
-                </p>
-                <div className="pt-1 space-y-2 text-[15px] leading-relaxed text-slate-300">
-                  {guide.recommendedMethod.whatToObserveInSimulation.map((obs) => (
-                    <div key={obs} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-cyan-400" />
-                      <span>{obs}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Related Chapters — never truncate chapter titles */}
-              <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
-                <h2 className="font-display text-[20px] font-bold leading-snug text-white">
-                  Related Chapters
-                </h2>
-                <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2.5">
-                  {activeApp.relatedChapterIds.map((chId) => {
-                    const ch = getChapterById(chId);
-                    if (!ch) return null;
-                    return (
-                      <button
-                        key={chId}
-                        type="button"
-                        onClick={() =>
-                          onNavigate('chapter-detail', { chapterId: chId })
-                        }
-                        className="flex min-h-[48px] items-center rounded-xl border border-slate-800 bg-[#070b16] px-3.5 py-2.5 text-left text-[15px] font-semibold leading-snug text-cyan-300 cursor-pointer"
-                      >
-                        Ch {ch.number} · {ch.title}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* External Resources — full wrapping titles */}
-              <div className="space-y-2.5">
-                {guide.learnMoreResources.map((res) => (
-                  <a
-                    key={res.url}
-                    href={res.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-start justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0b1120] p-4"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="font-mono text-sm text-cyan-400">
-                        {res.actionLabel} · {res.provider}
-                      </div>
-                      <div className="mt-1 text-[17px] font-semibold leading-snug text-white">
-                        {res.title}
-                      </div>
-                    </div>
-                    <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-cyan-400" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      ) : (
-        /* Advanced System Spec View */
-        <div className="space-y-3.5">
-          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
-            {activeApp.typicalParameters.map((p) => (
-              <div key={p.label} className="min-w-0 rounded-xl border border-slate-800/80 bg-[#070b16] p-3">
-                <div className="text-sm text-slate-400">{p.label}</div>
-                <div className="mt-0.5 font-mono text-base font-semibold text-white">
-                  {p.value}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3.5 leading-relaxed">
-            <div>
-              <h2 className="font-display text-[20px] font-bold text-white">
-                Engineering Challenge
-              </h2>
-              <p className="mt-1.5 text-base text-slate-300">
-                {activeApp.engineeringChallenge}
-              </p>
-            </div>
-            <div className="border-t border-slate-800 pt-3">
-              <h2 className="font-display text-[20px] font-bold text-white">
-                System Architecture Role
-              </h2>
-              <p className="mt-1.5 text-base text-slate-300">{activeApp.systemRole}</p>
-            </div>
-          </div>
-
-          {activeApp.signalChainSteps && (
-            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-[19px] font-bold text-cyan-300">
-                <Cpu className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span>4-Stage Signal Chain</span>
-              </div>
-              {activeApp.signalChainSteps.map((s) => (
+          {showHardwareParts && (
+            <div className="space-y-2.5 rounded-xl border border-slate-800 bg-[#070b16] p-3.5">
+              {guide.components.map((comp) => (
                 <div
-                  key={s.stage}
-                  className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5"
+                  key={comp.name}
+                  className="rounded-lg border border-slate-800/80 bg-[#0b1120] p-3"
                 >
-                  <div className="text-[17px] font-semibold text-white">{s.stage}</div>
-                  <p className="mt-1 text-[15px] leading-relaxed text-slate-300">
-                    {s.detail}
+                  <div className="text-[15px] font-semibold text-cyan-300">
+                    {comp.name}
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-300">
+                    {comp.plainRole}
                   </p>
                 </div>
               ))}
             </div>
           )}
+        </section>
+      )}
+
+      {/* Recommended Communication Method */}
+      {guide && (
+        <section className="rounded-2xl border border-cyan-500/35 bg-[#0b1120] p-4 space-y-2.5">
+          <div className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+            Recommended Communication Method
+          </div>
+          <h3 className="font-display text-[19px] font-bold leading-snug text-white">
+            {guide.recommendedMethod.methodName}
+          </h3>
+          <p className="text-[15px] text-slate-200 leading-relaxed">
+            {guide.recommendedMethod.whySuitableForBeginners}
+          </p>
+          <div className="pt-1 space-y-2 text-sm leading-relaxed text-slate-300">
+            {guide.recommendedMethod.whatToObserveInSimulation.map((obs) => (
+              <div key={obs} className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+                <span>{obs}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Technical Parameters, Units & Interactive Calculator (Expandable) */}
+      <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5">
+          {activeApp.typicalParameters.map((p) => (
+            <div
+              key={p.label}
+              className="min-w-0 rounded-xl border border-slate-800/80 bg-[#070b16] p-3"
+            >
+              <div className="text-xs text-slate-400">{p.label}</div>
+              <div className="mt-0.5 font-mono text-sm font-semibold text-white">
+                {p.value}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {guide && (
+          <>
+            <button
+              type="button"
+              onClick={() => setShowParametersExplorer((v) => !v)}
+              aria-expanded={showParametersExplorer}
+              className="flex min-h-[46px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 cursor-pointer"
+            >
+              <span>Parameter Formulas &amp; Live Calculator ({guide.parameterGuides.length})</span>
+              {showParametersExplorer ? (
+                <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+              )}
+            </button>
+
+            {showParametersExplorer && (
+              <div className="min-w-0 pt-1">
+                <BeginnerParameterExplorer
+                  key={activeApp.id}
+                  application={activeApp}
+                  parameterGuides={guide.parameterGuides}
+                  parameterGuidesIntro={guide.parameterGuidesIntro}
+                  sandboxIntro={guide.sandboxIntro}
+                  onSimulateApplication={onSimulateApplication}
+                  hideSectionNumber
+                />
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
+      {/* Expandable Detailed Engineering Challenge & 4-Stage Signal Chain */}
+      <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
+        <button
+          type="button"
+          onClick={() => setShowArchitectureDetails((v) => !v)}
+          aria-expanded={showArchitectureDetails}
+          className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
+        >
+          <span className="inline-flex items-center gap-2 font-display text-[17px] font-bold text-white">
+            <Cpu className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+            <span>Technical Architecture &amp; Signal Chain</span>
+          </span>
+          {showArchitectureDetails ? (
+            <ChevronUp className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+          )}
+        </button>
+
+        {showArchitectureDetails && (
+          <div className="space-y-3.5 border-t border-slate-800 pt-3 leading-relaxed">
+            <div>
+              <h4 className="font-display text-[17px] font-bold text-white">
+                Engineering Challenge
+              </h4>
+              <p className="mt-1 text-[15px] text-slate-300">
+                {activeApp.engineeringChallenge}
+              </p>
+            </div>
+            <div className="border-t border-slate-800 pt-3">
+              <h4 className="font-display text-[17px] font-bold text-white">
+                System Architecture Role
+              </h4>
+              <p className="mt-1 text-[15px] text-slate-300">{activeApp.systemRole}</p>
+            </div>
+            {activeApp.signalChainSteps && (
+              <div className="border-t border-slate-800 pt-3 space-y-2.5">
+                <h4 className="font-display text-[17px] font-bold text-cyan-300">
+                  4-Stage Signal Chain
+                </h4>
+                {activeApp.signalChainSteps.map((s) => (
+                  <div
+                    key={s.stage}
+                    className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5"
+                  >
+                    <div className="text-[16px] font-semibold text-white">{s.stage}</div>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-300">
+                      {s.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Related Chapters & Educational Resources */}
+      <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
+        <h3 className="font-display text-[19px] font-bold leading-snug text-white">
+          Related Chapters &amp; Resources
+        </h3>
+        <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2.5">
+          {activeApp.relatedChapterIds.map((chId) => {
+            const ch = getChapterById(chId);
+            if (!ch) return null;
+            return (
+              <button
+                key={chId}
+                type="button"
+                onClick={() => onNavigate('chapter-detail', { chapterId: chId })}
+                className="flex min-h-[48px] items-center rounded-xl border border-slate-800 bg-[#070b16] px-3.5 py-2.5 text-left text-[15px] font-semibold leading-snug text-cyan-300 cursor-pointer"
+              >
+                Ch {ch.number} · {ch.title}
+              </button>
+            );
+          })}
+        </div>
+
+        {guide && guide.learnMoreResources.length > 0 && (
+          <div className="space-y-2.5 pt-1">
+            {guide.learnMoreResources.map((res) => (
+              <a
+                key={res.url}
+                href={res.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-[#070b16] p-3.5"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="font-mono text-xs text-cyan-400">
+                    {res.actionLabel} · {res.provider}
+                  </div>
+                  <div className="mt-1 text-[16px] font-semibold leading-snug text-white">
+                    {res.title}
+                  </div>
+                </div>
+                <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function MobileReferenceLibraryPanel() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [libraryCategory, setLibraryCategory] = useState<'all' | ExternalLibraryCategory>(
+    'all'
+  );
+
+  const filteredLibrary = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return externalLibraryResources.filter((item) => {
+      if (libraryCategory !== 'all' && item.category !== libraryCategory) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.source.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.topics.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [searchQuery, libraryCategory]);
+
+  return (
+    <div className="space-y-4">
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search textbooks, courses, standards..."
+          aria-label="Search reference library"
+          className="min-h-[46px] w-full rounded-xl border border-slate-700 bg-[#0b1120] py-2 pr-10 pl-10 text-base text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            aria-label="Clear search"
+            className="absolute top-1/2 right-1 -translate-y-1/2 flex h-10 w-10 items-center justify-center text-slate-400 cursor-pointer"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        {EXTERNAL_LIBRARY_CATEGORIES.map((cat) => (
+          <button
+            key={cat.id}
+            type="button"
+            onClick={() => setLibraryCategory(cat.id)}
+            className={`min-h-[42px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+              libraryCategory === cat.id
+                ? 'border-cyan-500 bg-cyan-500/15 text-cyan-300'
+                : 'border-slate-800 bg-[#0b1120] text-slate-300'
+            }`}
+          >
+            {cat.label}
+          </button>
+        ))}
+      </div>
+
+      {filteredLibrary.length === 0 ? (
+        <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5 text-center text-sm text-slate-300">
+          No reference materials match your search. Try clearing filters.
+        </div>
+      ) : (
+        <div className="space-y-3.5">
+          {filteredLibrary.map((res) => (
+            <article
+              key={res.id}
+              className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2.5"
+            >
+              <div className="flex flex-wrap items-center gap-2 text-sm font-mono text-cyan-400">
+                <span>{res.source}</span>
+                <span className="text-slate-500">·</span>
+                <span className="text-slate-400">{res.accessLabel}</span>
+              </div>
+              <h2 className="font-display text-[19px] font-bold text-white leading-snug">
+                {res.title}
+              </h2>
+              <p className="text-[15px] leading-relaxed text-slate-300">
+                {res.description}
+              </p>
+              <a
+                href={res.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-cyan-300"
+              >
+                <span>Open External Resource</span>
+                <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+            </article>
+          ))}
         </div>
       )}
     </div>
   );
 }
 
-function MobileMediaLabPanel({
+function MobileTradeoffsPanel({
+  initialTradeoffId,
   sharedMedia,
-  onUpdateSharedMedia,
   onNavigate,
 }: {
-  sharedMedia: SharedUploadedMediaState;
-  onUpdateSharedMedia: (next: SharedUploadedMediaState) => void;
+  initialTradeoffId?: string;
+  sharedMedia?: SharedUploadedMediaState;
   onNavigate: NavigateFn;
 }) {
-  const [maxSizeMb, setMaxSizeMb] = useState(25);
-  const [isDecoding, setIsDecoding] = useState(false);
-  const [decodeProgressPct, setDecodeProgressPct] = useState(0);
-  const [decodeStatusText, setDecodeStatusText] = useState('');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const [audioConfig, setAudioConfig] = useState<AudioTransmissionConfig>(() =>
-    createDefaultAudioTransmissionConfig()
+  const allTradeoffs = useMemo(() => getAllTradeoffs(), []);
+  const chapters = useMemo(() => getAllChapters(), []);
+  const [labMode, setLabMode] = useState<'curriculum' | 'real-media'>('curriculum');
+  const [activeId, setActiveId] = useState<string>(
+    () => initialTradeoffId || allTradeoffs[0]?.id || ''
   );
-  const [videoConfig, setVideoConfig] = useState<VideoTransmissionConfig>(() =>
-    createDefaultVideoTransmissionConfig()
-  );
-
-  const [isRunningSim, setIsRunningSim] = useState(false);
-  const [simProgressPct, setSimProgressPct] = useState(0);
-  const [simProgressLabel, setSimProgressLabel] = useState('');
-  const [audioResult, setAudioResult] = useState<AudioTransmissionResult | null>(null);
-  const [videoResult, setVideoResult] = useState<VideoTransmissionResult | null>(null);
-  const [selectedStageIdx, setSelectedStageIdx] = useState(0);
-  const [showAdvancedParams, setShowAdvancedParams] = useState(false);
-  const [showProcessGuide, setShowProcessGuide] = useState(false);
-
-  const decodeAbortRef = useRef<AbortController | null>(null);
-  const simAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    return () => {
-      decodeAbortRef.current?.abort();
-      simAbortRef.current?.abort();
-    };
-  }, []);
-
-  const { mediaKind, file, metadata, audioAsset, videoAsset } = sharedMedia;
-  const isDigitalAudio = isDigitalAudioMode(audioConfig.mode);
-
-  const revokeOldUrl = (meta: UploadedMediaMetadata | null) => {
-    if (meta?.objectUrl) URL.revokeObjectURL(meta.objectUrl);
-  };
-
-  const handleMediaKindChange = (nextKind: MediaKind) => {
-    if (nextKind === mediaKind) return;
-    setErrorMessage(null);
-    setAudioResult(null);
-    setVideoResult(null);
-    setSelectedStageIdx(0);
-    revokeOldUrl(metadata);
-    onUpdateSharedMedia({
-      mediaKind: nextKind,
-      file: null,
-      metadata: null,
-      audioAsset: null,
-      videoAsset: null,
-    });
-  };
-
-  const handleFileSelected = async (selectedFile: File) => {
-    setErrorMessage(null);
-    setAudioResult(null);
-    setVideoResult(null);
-
-    const basic = validateMediaFileBasic(selectedFile, mediaKind, maxSizeMb);
-    if (!basic.ok) {
-      setErrorMessage(basic.error);
-      return;
-    }
-
-    decodeAbortRef.current?.abort();
-    const abortCtrl = new AbortController();
-    decodeAbortRef.current = abortCtrl;
-
-    setIsDecoding(true);
-    setDecodeProgressPct(8);
-    setDecodeStatusText(
-      mediaKind === 'audio' ? 'Decoding audio samples...' : 'Inspecting video clip...'
-    );
-
-    try {
-      if (mediaKind === 'audio') {
-        const decoded = await decodeAudioFileInBrowser(selectedFile, maxSizeMb);
-        if (abortCtrl.signal.aborted) {
-          URL.revokeObjectURL(decoded.metadata.objectUrl);
-          return;
-        }
-        revokeOldUrl(metadata);
-        onUpdateSharedMedia({
-          mediaKind: 'audio',
-          file: selectedFile,
-          metadata: decoded.metadata,
-          audioAsset: decoded.audio,
-          videoAsset: null,
-        });
-      } else {
-        const decoded = await decodeVideoFileInBrowser(
-          selectedFile,
-          maxSizeMb,
-          videoConfig.fps,
-          videoConfig.resolutionTier,
-          (pct, msg) => {
-            setDecodeProgressPct(pct);
-            setDecodeStatusText(msg);
-          },
-          abortCtrl.signal
-        );
-        revokeOldUrl(metadata);
-        onUpdateSharedMedia({
-          mediaKind: 'video',
-          file: selectedFile,
-          metadata: decoded.metadata,
-          audioAsset: null,
-          videoAsset: decoded.video,
-        });
+    if (initialTradeoffId) {
+      const match = getTradeoffById(initialTradeoffId);
+      if (match) {
+        setLabMode('curriculum');
+        setActiveId(match.id);
       }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to decode selected file.';
-      if (msg !== 'CANCELLED') setErrorMessage(msg);
-    } finally {
-      setIsDecoding(false);
-      setDecodeProgressPct(0);
-      setDecodeStatusText('');
     }
-  };
+  }, [initialTradeoffId]);
 
-  const handleRunAudioSimulation = async () => {
-    if (!audioAsset) return;
-    setErrorMessage(null);
-    simAbortRef.current?.abort();
-    const ctrl = new AbortController();
-    simAbortRef.current = ctrl;
-
-    setIsRunningSim(true);
-    setSimProgressPct(5);
-    setSimProgressLabel('Preparing audio baseband');
-
-    try {
-      const res = await executeAudioTransmissionAsync(
-        audioAsset.samples,
-        audioAsset.sampleRateHz,
-        audioConfig,
-        {
-          signal: ctrl.signal,
-          onProgress: (pct, label) => {
-            setSimProgressPct(pct);
-            setSimProgressLabel(label);
-          },
-        }
-      );
-      setAudioResult(res);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Audio simulation failed.';
-      if (msg !== 'CANCELLED') setErrorMessage(msg);
-    } finally {
-      setIsRunningSim(false);
-    }
-  };
-
-  const handleRunVideoSimulation = async () => {
-    if (!videoAsset) return;
-    setErrorMessage(null);
-    simAbortRef.current?.abort();
-    const ctrl = new AbortController();
-    simAbortRef.current = ctrl;
-
-    setIsRunningSim(true);
-    setSimProgressPct(4);
-    setSimProgressLabel('Preparing video frames');
-
-    try {
-      let activeVideo = videoAsset;
-      const targetW =
-        videoConfig.resolutionTier === 'compact'
-          ? 128
-          : videoConfig.resolutionTier === 'standard'
-          ? 192
-          : 256;
-      if (
-        file &&
-        (Math.abs(videoAsset.fps - videoConfig.fps) > 0.75 ||
-          videoAsset.analysisWidth !== targetW)
-      ) {
-        const reDecoded = await decodeVideoFileInBrowser(
-          file,
-          maxSizeMb,
-          videoConfig.fps,
-          videoConfig.resolutionTier,
-          (pct, msg) => {
-            setSimProgressPct(Math.round(pct * 0.3));
-            setSimProgressLabel(msg);
-          },
-          ctrl.signal
-        );
-        revokeOldUrl(metadata);
-        onUpdateSharedMedia({
-          mediaKind: 'video',
-          file,
-          metadata: reDecoded.metadata,
-          audioAsset: null,
-          videoAsset: reDecoded.video,
-        });
-        activeVideo = reDecoded.video;
-      }
-
-      const res = await executeVideoTransmissionAsync(
-        activeVideo.frames,
-        activeVideo.audio,
-        videoConfig,
-        {
-          signal: ctrl.signal,
-          onProgress: (pct, label) => {
-            setSimProgressPct(Math.max(10, pct));
-            setSimProgressLabel(label);
-          },
-        }
-      );
-      setVideoResult(res);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Video simulation failed.';
-      if (msg !== 'CANCELLED') setErrorMessage(msg);
-    } finally {
-      setIsRunningSim(false);
-    }
-  };
-
-  const processGuides =
-    mediaKind === 'audio'
-      ? getAudioProcessGuides(
-          audioConfig.mode,
-          audioConfig.basebandSampleRateHz,
-          audioConfig.bitsPerSample
-        )
-      : getVideoProcessGuides(
-          videoConfig.modulation,
-          videoConfig.fps,
-          videoConfig.qualityFactor
-        );
+  const activeComparison =
+    allTradeoffs.find((c) => c.id === activeId) ?? allTradeoffs[0];
+  const hasSharedMedia = Boolean(sharedMedia?.audioAsset || sharedMedia?.videoAsset);
 
   return (
     <div className="space-y-4">
-      {/* Step 1: Upload */}
-      <MediaUploadZone
-        mediaKind={mediaKind}
-        onMediaKindChange={handleMediaKindChange}
-        maxSizeMb={maxSizeMb}
-        onMaxSizeMbChange={setMaxSizeMb}
-        metadata={metadata}
-        isDecoding={isDecoding}
-        decodeProgressPct={decodeProgressPct}
-        decodeStatusText={decodeStatusText}
-        errorMessage={errorMessage}
-        onDismissError={() => setErrorMessage(null)}
-        onFileSelected={handleFileSelected}
-        onCancelDecoding={() => {
-          decodeAbortRef.current?.abort();
-          setIsDecoding(false);
-        }}
-        onRemoveMedia={() => {
-          simAbortRef.current?.abort();
-          setAudioResult(null);
-          setVideoResult(null);
-          revokeOldUrl(metadata);
-          onUpdateSharedMedia({
-            mediaKind,
-            file: null,
-            metadata: null,
-            audioAsset: null,
-            videoAsset: null,
-          });
-        }}
-      />
-
-      {/* Step 2: Compact Scheme & Channel Config */}
-      <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-[20px] font-bold text-white">
-            2. Link &amp; Channel Config
-          </h2>
-          <button
-            type="button"
-            onClick={() =>
-              mediaKind === 'audio'
-                ? setAudioConfig(createDefaultAudioTransmissionConfig())
-                : setVideoConfig(createDefaultVideoTransmissionConfig())
-            }
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm text-slate-300 cursor-pointer"
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <span>Reset</span>
-          </button>
-        </div>
-
-        {mediaKind === 'audio' ? (
-          <>
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-              {AUDIO_MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() =>
-                    setAudioConfig((prev) => ({ ...prev, mode: m.id }))
-                  }
-                  className={`min-h-[42px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-                    audioConfig.mode === m.id
-                      ? 'border-cyan-500 bg-cyan-500 text-slate-950'
-                      : 'border-slate-800 bg-[#070b16] text-slate-200'
-                  }`}
-                >
-                  {m.label} · {m.tag}
-                </button>
-              ))}
-            </div>
-
-            <div>
-              <div className="flex justify-between text-sm">
-                <span className="text-slate-300">Channel AWGN SNR</span>
-                <span className="font-mono text-cyan-300 tabular-nums">
-                  {audioConfig.channel.awgnEnabled
-                    ? `${audioConfig.channel.snrDb.toFixed(1)} dB`
-                    : 'Off'}
-                </span>
-              </div>
-              <input
-                type="range"
-                aria-label="Audio SNR dB"
-                min={0}
-                max={35}
-                step={0.5}
-                value={audioConfig.channel.snrDb}
-                onChange={(e) =>
-                  setAudioConfig((prev) => ({
-                    ...prev,
-                    channel: {
-                      ...prev.channel,
-                      awgnEnabled: true,
-                      snrDb: Number(e.target.value),
-                    },
-                  }))
-                }
-                className="moged-slider mt-2 w-full"
-              />
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="grid grid-cols-3 gap-1.5">
-              {VIDEO_MODS.map((vm) => (
-                <button
-                  key={vm.id}
-                  type="button"
-                  onClick={() =>
-                    setVideoConfig((prev) => ({ ...prev, modulation: vm.id }))
-                  }
-                  className={`min-h-[44px] rounded-xl border px-2 text-sm font-semibold cursor-pointer ${
-                    videoConfig.modulation === vm.id
-                      ? 'border-cyan-500 bg-cyan-500 text-slate-950'
-                      : 'border-slate-800 bg-[#070b16] text-slate-200'
-                  }`}
-                >
-                  {vm.label.split(' ')[0]}
-                </button>
-              ))}
-            </div>
-
-            <div>
-              <div className="flex justify-between text-sm">
-                <span className="text-slate-300">Channel AWGN SNR</span>
-                <span className="font-mono text-cyan-300 tabular-nums">
-                  {videoConfig.channel.snrDb.toFixed(1)} dB
-                </span>
-              </div>
-              <input
-                type="range"
-                aria-label="Video SNR dB"
-                min={0}
-                max={26}
-                step={0.5}
-                value={videoConfig.channel.snrDb}
-                onChange={(e) =>
-                  setVideoConfig((prev) => ({
-                    ...prev,
-                    channel: {
-                      ...prev.channel,
-                      awgnEnabled: true,
-                      snrDb: Number(e.target.value),
-                    },
-                  }))
-                }
-                className="moged-slider mt-2 w-full"
-              />
-            </div>
-          </>
-        )}
-
-        {/* Expandable Fine Parameters */}
+      <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1">
         <button
           type="button"
-          onClick={() => setShowAdvancedParams((v) => !v)}
-          aria-expanded={showAdvancedParams}
-          className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-sm font-semibold text-cyan-300 cursor-pointer"
+          onClick={() => setLabMode('curriculum')}
+          className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
+            labMode === 'curriculum'
+              ? 'bg-cyan-500 text-slate-950'
+              : 'text-slate-300'
+          }`}
         >
-          <span className="inline-flex items-center gap-2">
-            <Sliders className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Fine Parameters &amp; Impairments</span>
-          </span>
-          {showAdvancedParams ? (
-            <ChevronUp className="h-4 w-4 shrink-0" />
-          ) : (
-            <ChevronDown className="h-4 w-4 shrink-0" />
-          )}
+          Architecture ({allTradeoffs.length})
         </button>
-
-        {showAdvancedParams && (
-          <div className="space-y-3.5 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 text-sm">
-            {mediaKind === 'audio' ? (
-              <>
-                <div>
-                  <label className="block text-slate-300">Sample Rate</label>
-                  <select
-                    value={audioConfig.basebandSampleRateHz}
-                    onChange={(e) =>
-                      setAudioConfig((prev) => ({
-                        ...prev,
-                        basebandSampleRateHz: Number(e.target.value) as 8000 | 12000 | 16000,
-                      }))
-                    }
-                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-700 bg-[#0b1120] px-3 text-base text-cyan-300"
-                  >
-                    <option value={8000}>8,000 Hz</option>
-                    <option value={12000}>12,000 Hz</option>
-                    <option value={16000}>16,000 Hz</option>
-                  </select>
-                </div>
-
-                {audioConfig.mode === 'am' && (
-                  <div>
-                    <div className="flex justify-between">
-                      <span>AM Index (μ)</span>
-                      <span className="font-mono text-cyan-300">
-                        {audioConfig.amModulationIndex.toFixed(2)}
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min={0.2}
-                      max={1.4}
-                      step={0.05}
-                      value={audioConfig.amModulationIndex}
-                      onChange={(e) =>
-                        setAudioConfig((prev) => ({
-                          ...prev,
-                          amModulationIndex: Number(e.target.value),
-                        }))
-                      }
-                      className="moged-slider mt-2 w-full"
-                    />
-                  </div>
-                )}
-
-                {audioConfig.mode === 'fm' && (
-                  <div>
-                    <div className="flex justify-between">
-                      <span>FM Index (β)</span>
-                      <span className="font-mono text-cyan-300">
-                        {audioConfig.fmBeta.toFixed(1)}
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min={0.5}
-                      max={5.0}
-                      step={0.1}
-                      value={audioConfig.fmBeta}
-                      onChange={(e) =>
-                        setAudioConfig((prev) => ({
-                          ...prev,
-                          fmBeta: Number(e.target.value),
-                        }))
-                      }
-                      className="moged-slider mt-2 w-full"
-                    />
-                  </div>
-                )}
-
-                {isDigitalAudio && (
-                  <div>
-                    <label className="block text-slate-300">PCM Depth</label>
-                    <select
-                      value={audioConfig.bitsPerSample}
-                      onChange={(e) =>
-                        setAudioConfig((prev) => ({
-                          ...prev,
-                          bitsPerSample: Number(e.target.value) as 4 | 6 | 8,
-                        }))
-                      }
-                      className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-700 bg-[#0b1120] px-3 text-base text-cyan-300"
-                    >
-                      <option value={4}>4 bits/sample</option>
-                      <option value={6}>6 bits/sample</option>
-                      <option value={8}>8 bits/sample</option>
-                    </select>
-                  </div>
-                )}
-
-                <div>
-                  <div className="flex justify-between">
-                    <span>Phase Offset</span>
-                    <span className="font-mono text-amber-300">
-                      {audioConfig.channel.phaseOffsetDeg}°
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={-90}
-                    max={90}
-                    step={5}
-                    value={audioConfig.channel.phaseOffsetDeg}
-                    onChange={(e) =>
-                      setAudioConfig((prev) => ({
-                        ...prev,
-                        channel: {
-                          ...prev.channel,
-                          phaseOffsetDeg: Number(e.target.value),
-                        },
-                      }))
-                    }
-                    className="moged-slider mt-2 w-full"
-                  />
-                </div>
-              </>
-            ) : (
-              <>
-                <div>
-                  <div className="flex justify-between">
-                    <span>2D-DCT Quality (Q)</span>
-                    <span className="font-mono text-cyan-300">
-                      {videoConfig.qualityFactor}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={15}
-                    max={95}
-                    step={5}
-                    value={videoConfig.qualityFactor}
-                    onChange={(e) =>
-                      setVideoConfig((prev) => ({
-                        ...prev,
-                        qualityFactor: Number(e.target.value),
-                      }))
-                    }
-                    className="moged-slider mt-2 w-full"
-                  />
-                </div>
-                <div>
-                  <div className="flex justify-between">
-                    <span>Packet Drop (%)</span>
-                    <span className="font-mono text-amber-300">
-                      {videoConfig.channel.packetLossPct}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={30}
-                    step={1}
-                    value={videoConfig.channel.packetLossPct}
-                    onChange={(e) =>
-                      setVideoConfig((prev) => ({
-                        ...prev,
-                        channel: {
-                          ...prev.channel,
-                          packetLossPct: Number(e.target.value),
-                        },
-                      }))
-                    }
-                    className="moged-slider mt-2 w-full"
-                  />
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {isRunningSim && (
-          <div className="space-y-1.5 text-sm">
-            <div className="flex justify-between text-cyan-300">
-              <span>{simProgressLabel || 'Processing...'}</span>
-              <span className="font-mono tabular-nums">{simProgressPct}%</span>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-              <div
-                className="h-full rounded-full bg-cyan-400 transition-all"
-                style={{ width: `${Math.min(100, Math.max(5, simProgressPct))}%` }}
-              />
-            </div>
-          </div>
-        )}
-
-        {!(audioAsset || videoAsset) && (
-          <div className="flex items-center gap-2 text-sm text-amber-300">
-            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Upload {mediaKind} above to run DSP transmission.</span>
-          </div>
-        )}
-
-        {isRunningSim ? (
-          <button
-            type="button"
-            onClick={() => simAbortRef.current?.abort()}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-rose-500/50 bg-rose-950/40 px-4 text-base font-semibold text-rose-200 cursor-pointer"
-          >
-            <Square className="h-4 w-4" aria-hidden="true" />
-            <span>Cancel Simulation</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            disabled={mediaKind === 'audio' ? !audioAsset : !videoAsset}
-            onClick={
-              mediaKind === 'audio'
-                ? handleRunAudioSimulation
-                : handleRunVideoSimulation
-            }
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 text-base font-semibold text-slate-950 disabled:opacity-40 cursor-pointer"
-          >
-            <Play className="h-4 w-4" aria-hidden="true" />
-            <span>
-              {mediaKind === 'audio'
-                ? 'Transmit & Demodulate Audio'
-                : 'Encode & Transmit Video'}
-            </span>
-          </button>
-        )}
-      </section>
-
-      {/* Pipeline Visualization */}
-      <AnimatedMediaPipeline
-        kind={mediaKind}
-        audioStages={mediaKind === 'audio' ? audioResult?.stages : undefined}
-        videoStages={mediaKind === 'video' ? videoResult?.stages : undefined}
-        isRunning={isRunningSim}
-        activeProgressPct={simProgressPct}
-        activeProgressLabel={simProgressLabel}
-        selectedStageIdx={selectedStageIdx}
-        onSelectStageIdx={setSelectedStageIdx}
-      />
-
-      {mediaKind === 'audio' && audioResult && (
-        <AudioComparisonPanel result={audioResult} />
-      )}
-      {mediaKind === 'video' && videoResult && (
-        <VideoComparisonPanel result={videoResult} />
-      )}
-
-      {/* Collapsible Process Explanation & Trade-off Lab Link */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
         <button
           type="button"
-          onClick={() => setShowProcessGuide((v) => !v)}
-          aria-expanded={showProcessGuide}
-          className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-cyan-300 cursor-pointer"
+          onClick={() => setLabMode('real-media')}
+          className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
+            labMode === 'real-media'
+              ? 'bg-cyan-500 text-slate-950'
+              : 'text-slate-300'
+          }`}
         >
-          <span className="inline-flex items-center gap-2">
-            <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Stage-by-Stage Signal Explanation</span>
-          </span>
-          {showProcessGuide ? (
-            <ChevronUp className="h-4 w-4 shrink-0" />
-          ) : (
-            <ChevronDown className="h-4 w-4 shrink-0" />
-          )}
-        </button>
-
-        {showProcessGuide && (
-          <ProcessExplanationPanel
-            kind={mediaKind}
-            guides={processGuides}
-            selectedStageIdx={selectedStageIdx}
-            onSelectStageIdx={setSelectedStageIdx}
-            audioStages={mediaKind === 'audio' ? audioResult?.stages : undefined}
-            videoStages={mediaKind === 'video' ? videoResult?.stages : undefined}
-          />
-        )}
-
-        <button
-          type="button"
-          onClick={() => onNavigate('tradeoffs')}
-          className="flex min-h-[46px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-sm font-semibold text-slate-200 cursor-pointer"
-        >
-          <span>Compare Schemes in Trade-off Lab</span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+          Real-Media (A–E)
         </button>
       </div>
+
+      {labMode === 'real-media' ? (
+        <div className="space-y-3.5">
+          {!hasSharedMedia && (
+            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
+              <p className="text-[15px] leading-relaxed text-slate-300">
+                Upload audio or video in Media Lab to test Experiments A–E on your clip.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('media-lab')}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-cyan-500 px-4 text-sm font-semibold text-slate-950 cursor-pointer"
+              >
+                <span>Open Media Lab</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          <RealMediaTradeoffPanel
+            audioAsset={sharedMedia?.audioAsset ?? null}
+            videoAsset={sharedMedia?.videoAsset ?? null}
+            activeMediaKind={sharedMedia?.mediaKind ?? 'audio'}
+          />
+        </div>
+      ) : (
+        <div className="space-y-3.5">
+          <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            {allTradeoffs.map((cmp) => {
+              const ch = chapters.find((c) => c.id === cmp.chapterId);
+              const selected = cmp.id === activeComparison?.id;
+              return (
+                <button
+                  key={cmp.id}
+                  type="button"
+                  onClick={() => setActiveId(cmp.id)}
+                  className={`flex min-h-[54px] min-w-[185px] max-w-[265px] flex-col justify-center rounded-xl border px-3.5 py-2 text-left shrink-0 cursor-pointer ${
+                    selected
+                      ? 'border-cyan-500 bg-cyan-500/15 text-white'
+                      : 'border-slate-800 bg-[#0b1120] text-slate-300'
+                  }`}
+                >
+                  <div className="font-mono text-xs text-cyan-400">
+                    Ch {ch?.number ?? '—'}
+                  </div>
+                  <div className="mt-0.5 text-sm font-semibold leading-snug whitespace-normal">
+                    {cmp.title}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeComparison && (
+            <TradeoffComparisonModule comparison={activeComparison} />
+          )}
+        </div>
+      )}
     </div>
   );
 }

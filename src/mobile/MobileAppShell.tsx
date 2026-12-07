@@ -1,14 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { BookOpen, Compass, Home, LayoutGrid } from 'lucide-react';
+import { type ReactNode } from 'react';
+import { BookOpen, Compass, Home, PlayCircle } from 'lucide-react';
 import type { AppRoute } from '../components/layout/Navbar';
 import type { NavigateFn } from '../content/resourceNavigation';
 
-export type MobileTabKey = 'home' | 'learn' | 'explore' | 'more';
+export type MobileTabKey = 'home' | 'learn' | 'media' | 'explore';
 
 interface MobileAppShellProps {
   activeRoute: AppRoute;
-  moreHubOpen: boolean;
-  onSetMoreHubOpen: (open: boolean) => void;
   onNavigate: NavigateFn;
   children: ReactNode;
 }
@@ -18,63 +16,59 @@ const ROUTE_SECTION_LABELS: Record<AppRoute, string> = {
   chapters: 'Curriculum',
   'chapter-detail': 'Chapter Lab',
   laboratory: 'Signal Lab',
-  applications: 'Applications',
   'media-lab': 'Media Lab',
-  resources: 'Resources',
-  tradeoffs: 'Trade-offs',
+  applications: 'Explore · Applications',
+  resources: 'Explore · Library',
+  tradeoffs: 'Explore · Trade-off Lab',
   assessments: 'Quizzes',
   architecture: 'Architecture',
 };
 
-export function resolveMobileTab(activeRoute: AppRoute, moreHubOpen: boolean): MobileTabKey {
-  if (moreHubOpen) return 'more';
+export function resolveMobileTab(activeRoute: AppRoute): MobileTabKey {
   if (activeRoute === 'home') return 'home';
-  if (activeRoute === 'chapters' || activeRoute === 'chapter-detail') return 'learn';
-  if (activeRoute === 'applications' || activeRoute === 'media-lab' || activeRoute === 'laboratory') {
-    return 'explore';
+  if (
+    activeRoute === 'chapters' ||
+    activeRoute === 'chapter-detail' ||
+    activeRoute === 'assessments'
+  ) {
+    return 'learn';
   }
-  return 'more';
+  if (activeRoute === 'media-lab') return 'media';
+  return 'explore';
+}
+
+export function isExploreSubRoute(route: AppRoute): boolean {
+  return route === 'applications' || route === 'resources' || route === 'tradeoffs';
 }
 
 export function MobileAppShell({
   activeRoute,
-  moreHubOpen,
-  onSetMoreHubOpen,
   onNavigate,
   children,
 }: MobileAppShellProps) {
-  const [lastExploreRoute, setLastExploreRoute] = useState<'applications' | 'media-lab'>(
-    activeRoute === 'media-lab' ? 'media-lab' : 'applications'
-  );
-
-  useEffect(() => {
-    if (activeRoute === 'applications' || activeRoute === 'media-lab') {
-      setLastExploreRoute(activeRoute);
-    }
-  }, [activeRoute]);
-
-  const activeTab = resolveMobileTab(activeRoute, moreHubOpen);
-  const headerSubtitle = moreHubOpen ? 'More Tools' : ROUTE_SECTION_LABELS[activeRoute];
+  const activeTab = resolveMobileTab(activeRoute);
+  const headerSubtitle = ROUTE_SECTION_LABELS[activeRoute];
 
   const handleTabPress = (tab: MobileTabKey) => {
-    if (tab === 'more') {
-      onSetMoreHubOpen(true);
+    if (tab === 'home') {
+      onNavigate('home');
+      return;
+    }
+    if (tab === 'learn') {
+      onNavigate('chapters');
+      return;
+    }
+    if (tab === 'media') {
+      onNavigate('media-lab');
+      return;
+    }
+    // Explore opens Applications by default whenever entering Explore from another destination;
+    // when already inside an Explore destination (Applications / Resources / Trade-off Lab), keep it.
+    if (isExploreSubRoute(activeRoute)) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-
-    onSetMoreHubOpen(false);
-    if (tab === 'home') {
-      onNavigate('home');
-    } else if (tab === 'learn') {
-      onNavigate('chapters');
-    } else if (tab === 'explore') {
-      const target =
-        activeRoute === 'applications' || activeRoute === 'media-lab'
-          ? activeRoute
-          : lastExploreRoute;
-      onNavigate(target);
-    }
+    onNavigate('applications');
   };
 
   const tabs: Array<{
@@ -84,8 +78,8 @@ export function MobileAppShell({
   }> = [
     { key: 'home', label: 'Home', icon: Home },
     { key: 'learn', label: 'Learn', icon: BookOpen },
+    { key: 'media', label: 'Media', icon: PlayCircle },
     { key: 'explore', label: 'Explore', icon: Compass },
-    { key: 'more', label: 'More', icon: LayoutGrid },
   ];
 
   return (
@@ -95,10 +89,7 @@ export function MobileAppShell({
         <div className="mx-auto flex min-h-[48px] max-w-xl flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1">
           <button
             type="button"
-            onClick={() => {
-              onSetMoreHubOpen(false);
-              onNavigate('home');
-            }}
+            onClick={() => onNavigate('home')}
             className="inline-flex min-h-[44px] items-center font-display text-[18px] font-bold tracking-tight text-white cursor-pointer shrink-0"
           >
             MogedLab
@@ -113,7 +104,7 @@ export function MobileAppShell({
         {children}
       </main>
 
-      {/* Fixed 4-destination mobile app bottom bar */}
+      {/* Fixed 4-destination mobile app bottom bar: Home, Learn, Media, Explore */}
       <nav
         aria-label="Mobile navigation"
         className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-800/90 bg-[#070b16]/95 backdrop-blur-md pb-safe"

@@ -43,7 +43,6 @@ import type { TopicModule } from '../types/curriculum';
 import type { SimulationConfig, WaveformType } from '../types/simulation';
 import {
   getMobileSimulationGuide,
-  type BeginnerPresetTier,
   type MobileSimulationParamsState,
   type SimulationPresetMode,
 } from './mobileSimulationGuides';
@@ -725,7 +724,6 @@ function MobileTopicWorkspace({
   const guide = useMemo(() => getMobileSimulationGuide(simMeta.guideKey), [simMeta.guideKey]);
   const initialParams = useMemo(() => buildInitialParams(topic), [topic]);
 
-  const [presetTier, setPresetTier] = useState<BeginnerPresetTier>('basic');
   const [advancedControlsOpen, setAdvancedControlsOpen] = useState<boolean>(false);
   const [waveform, setWaveform] = useState<WaveformType>(initialParams.waveform);
   const [frequencyHz, setFrequencyHz] = useState<number>(initialParams.frequencyHz);
@@ -766,19 +764,7 @@ function MobileTopicWorkspace({
     if (patch.schemeOverride !== undefined) setSchemeOverride(patch.schemeOverride);
   };
 
-  const handleSelectPreset = (tier: BeginnerPresetTier) => {
-    setPresetTier(tier);
-    if (tier === 'custom') {
-      setAdvancedControlsOpen(true);
-      return;
-    }
-    const patch = guide.presets[tier].apply(initialParams);
-    applyParamPatch(patch);
-    setAdvancedControlsOpen(false);
-  };
-
   const handleResetSimulation = () => {
-    setPresetTier('basic');
     applyParamPatch(initialParams);
     setAdvancedControlsOpen(false);
   };
@@ -936,10 +922,7 @@ function MobileTopicWorkspace({
         <select
           id="mobile-topic-waveform"
           value={waveform}
-          onChange={(e) => {
-            setWaveform(e.target.value as WaveformType);
-            setPresetTier('custom');
-          }}
+          onChange={(e) => setWaveform(e.target.value as WaveformType)}
           className="mt-2 min-h-[44px] w-full rounded-lg border border-slate-700 bg-[#0b1120] px-3 text-sm text-slate-100"
         >
           <option value="sine">Sinusoidal Tone</option>
@@ -966,10 +949,7 @@ function MobileTopicWorkspace({
         unit="Hz"
         precision={0}
         hint={guide.controlHints.frequencyHz}
-        onChange={(v) => {
-          setFrequencyHz(v);
-          setPresetTier('custom');
-        }}
+        onChange={setFrequencyHz}
       />
     );
 
@@ -987,10 +967,7 @@ function MobileTopicWorkspace({
           guide.controlHints.carrierFreqHz ??
           'Shifts the radio carrier center frequency without changing the message.'
         }
-        onChange={(v) => {
-          setCarrierFreqHz(v);
-          setPresetTier('custom');
-        }}
+        onChange={setCarrierFreqHz}
       />
     );
 
@@ -1004,10 +981,7 @@ function MobileTopicWorkspace({
         defaultValue={initialParams.harmonicsCount}
         precision={0}
         hint={guide.controlHints.harmonicsCount}
-        onChange={(v) => {
-          setHarmonicsCount(v);
-          setPresetTier('custom');
-        }}
+        onChange={setHarmonicsCount}
       />
     );
 
@@ -1028,10 +1002,7 @@ function MobileTopicWorkspace({
         unit={p === 'am-modulation' ? '' : 'rad'}
         precision={2}
         hint={guide.controlHints.modIndex}
-        onChange={(v) => {
-          setModIndex(v);
-          setPresetTier('custom');
-        }}
+        onChange={setModIndex}
       />
     );
 
@@ -1046,10 +1017,7 @@ function MobileTopicWorkspace({
         unit="°"
         precision={0}
         hint={guide.controlHints.loPhaseErrorDeg}
-        onChange={(v) => {
-          setLoPhaseErrorDeg(v);
-          setPresetTier('custom');
-        }}
+        onChange={setLoPhaseErrorDeg}
       />
     );
 
@@ -1064,10 +1032,7 @@ function MobileTopicWorkspace({
         unit="dB"
         precision={0}
         hint={guide.controlHints.snrDb}
-        onChange={(v) => {
-          setSnrDb(v);
-          setPresetTier('custom');
-        }}
+        onChange={setSnrDb}
       />
     );
 
@@ -1113,10 +1078,7 @@ function MobileTopicWorkspace({
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => {
-                    setDemodOverride(opt.id);
-                    setPresetTier('custom');
-                  }}
+                  onClick={() => setDemodOverride(opt.id)}
                   className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
                     demodOverride === opt.id
                       ? 'bg-cyan-500 text-slate-950'
@@ -1173,10 +1135,7 @@ function MobileTopicWorkspace({
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => {
-                    setSchemeOverride(opt.id);
-                    setPresetTier('custom');
-                  }}
+                  onClick={() => setSchemeOverride(opt.id)}
                   className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
                     schemeOverride === opt.id
                       ? 'bg-cyan-500 text-slate-950'
@@ -1252,12 +1211,11 @@ function MobileTopicWorkspace({
             <select
               id="mobile-topic-scheme"
               value={schemeOverride}
-              onChange={(e) => {
+              onChange={(e) =>
                 setSchemeOverride(
                   e.target.value as 'am' | 'dsb-sc' | 'ssb-usb' | 'fm' | 'pm'
-                );
-                setPresetTier('custom');
-              }}
+                )
+              }
               className="mt-2 min-h-[44px] w-full rounded-lg border border-slate-700 bg-[#0b1120] px-3 text-sm text-slate-100"
             >
               <option value="fm">Wideband FM</option>
@@ -1285,8 +1243,6 @@ function MobileTopicWorkspace({
       advancedSummary = 'Message fm, waveform, carrier fc';
     }
 
-    const showAdvanced = presetTier === 'custom' || advancedControlsOpen;
-
     return (
       <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -1307,21 +1263,21 @@ function MobileTopicWorkspace({
 
         {advancedControls && (
           <>
-            {showAdvanced && <div className="space-y-3 pt-1">{advancedControls}</div>}
-
-            {presetTier !== 'custom' && (
-              <button
-                type="button"
-                onClick={() => setAdvancedControlsOpen((v) => !v)}
-                aria-expanded={advancedControlsOpen}
-                className="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
-              >
-                <span className="truncate">Advanced parameters ({advancedSummary})</span>
-                <span className="shrink-0 font-mono text-cyan-400">
-                  {advancedControlsOpen ? 'Hide' : 'Show'}
-                </span>
-              </button>
+            {advancedControlsOpen && (
+              <div className="space-y-3 pt-1">{advancedControls}</div>
             )}
+
+            <button
+              type="button"
+              onClick={() => setAdvancedControlsOpen((v) => !v)}
+              aria-expanded={advancedControlsOpen}
+              className="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
+            >
+              <span className="truncate">Advanced parameters ({advancedSummary})</span>
+              <span className="shrink-0 font-mono text-cyan-400">
+                {advancedControlsOpen ? 'Hide' : 'Show'}
+              </span>
+            </button>
           </>
         )}
       </section>
@@ -1439,28 +1395,7 @@ function MobileTopicWorkspace({
               </div>
             </div>
 
-            {/* 2. Compact Preset Selector + Essential Controls */}
-            <div
-              className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1"
-              role="group"
-              aria-label="Simulation preset level"
-            >
-              {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
-                <button
-                  key={tier}
-                  type="button"
-                  onClick={() => handleSelectPreset(tier)}
-                  className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
-                    presetTier === tier
-                      ? 'bg-cyan-500 text-slate-950'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {guide.presets[tier].label}
-                </button>
-              ))}
-            </div>
-
+            {/* 2. Essential Controls */}
             {renderStandardControls()}
 
             {/* 3. Dynamic Signal Observation */}

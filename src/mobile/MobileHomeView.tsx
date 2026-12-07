@@ -5,8 +5,8 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardCheck,
+  Library,
   Scale,
-  Sigma,
 } from 'lucide-react';
 import { getAllChapters } from '../content/registry/curriculumRegistry';
 import type { NavigateFn } from '../content/resourceNavigation';
@@ -100,16 +100,16 @@ export function MobileHomeView({
           >
             <div className="flex w-full items-center justify-between gap-2">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300">
-                <Sigma className="h-4.5 w-4.5" aria-hidden="true" />
+                <Library className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
               <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
             </div>
             <div className="mt-2 min-w-0">
               <div className="text-[16px] font-semibold leading-snug text-white">
-                Equations
+                Reference Library
               </div>
               <div className="mt-0.5 text-xs leading-snug text-slate-300">
-                Formulas &amp; Books
+                Textbooks &amp; Guides
               </div>
             </div>
           </button>

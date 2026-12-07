@@ -24,6 +24,7 @@ interface BeginnerParameterExplorerProps {
   parameterGuidesIntro: string;
   sandboxIntro: string;
   onSimulateApplication: (app: EngineeringApplication) => void;
+  hideSectionNumber?: boolean;
 }
 
 export function BeginnerParameterExplorer({
@@ -32,6 +33,7 @@ export function BeginnerParameterExplorer({
   parameterGuidesIntro,
   sandboxIntro,
   onSimulateApplication,
+  hideSectionNumber = false,
 }: BeginnerParameterExplorerProps) {
   const [openParamIds, setOpenParamIds] = useState<Record<string, boolean>>(() => {
     const isDesktopOrTablet =
@@ -164,10 +166,12 @@ export function BeginnerParameterExplorer({
     <section aria-label="Understand the Parameters" className="space-y-5 md:space-y-8 min-w-0">
       {/* Subpanel A: Expandable Parameter & Equation Cards */}
       <div className="min-w-0">
-        <div className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
-          5. Understand the Parameters
-        </div>
-        <h3 className="mt-1.5 font-display text-lg sm:text-2xl font-bold text-white">
+        {!hideSectionNumber && (
+          <div className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
+            5. Understand the Parameters
+          </div>
+        )}
+        <h3 className={`${hideSectionNumber ? '' : 'mt-1.5 '}font-display text-lg sm:text-2xl font-bold text-white`}>
           Technical Terms, Units &amp; How Values Are Calculated
         </h3>
         <p className="mt-1.5 sm:mt-2 max-w-4xl text-[15px] sm:text-base leading-[1.62] sm:leading-[1.68] text-slate-300">

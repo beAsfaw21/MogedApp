@@ -21,7 +21,6 @@ export function FourierTransformPulsePanel({
   const [resolutionPoints, setResolutionPoints] = useState<number>(321);
   const [hoverFreqHz, setHoverFreqHz] = useState<number | null>(null);
   const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
-  const [presetTier, setPresetTier] = useState<'basic' | 'intermediate' | 'custom'>('basic');
 
   const result = useMemo(
     () =>
@@ -107,27 +106,6 @@ export function FourierTransformPulsePanel({
     setHoverFreqHz(Math.max(-maxFreqHz, Math.min(maxFreqHz, f)));
   };
 
-  const applyPreset = (tier: 'basic' | 'intermediate' | 'custom') => {
-    setPresetTier(tier);
-    if (tier === 'basic') {
-      setPulseType('rect');
-      setAmplitude(2.0);
-      setWidthMs(4.0);
-      setShiftMs(0.0);
-      setMaxFreqHz(1000);
-      setMobileControlsOpen(false);
-    } else if (tier === 'intermediate') {
-      setPulseType('rect');
-      setAmplitude(2.0);
-      setWidthMs(2.0);
-      setShiftMs(2.0);
-      setMaxFreqHz(1200);
-      setMobileControlsOpen(false);
-    } else {
-      setMobileControlsOpen(true);
-    }
-  };
-
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Continuous Fourier Transform Pulse Equation (hidden on mobile Simulate to avoid formula duplication) */}
@@ -153,21 +131,6 @@ export function FourierTransformPulsePanel({
       <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-3.5">
         {compactMobileMode ? (
           <>
-            <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1" role="group" aria-label="Simulation preset level">
-              {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
-                <button
-                  key={tier}
-                  type="button"
-                  onClick={() => applyPreset(tier)}
-                  className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold capitalize transition-colors cursor-pointer ${
-                    presetTier === tier ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {tier}
-                </button>
-              ))}
-            </div>
-
             <div className="space-y-3">
               <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-3.5">
                 <label htmlFor="cft-pulse-type" className="block text-sm font-medium text-slate-100">
@@ -198,7 +161,7 @@ export function FourierTransformPulsePanel({
               />
             </div>
 
-            {(presetTier === 'custom' || mobileControlsOpen) && (
+            {mobileControlsOpen && (
               <div className="space-y-3 pt-1">
                 <ParameterSlider
                   label="Time Shift (t₀)"
@@ -237,17 +200,15 @@ export function FourierTransformPulsePanel({
               </div>
             )}
 
-            {presetTier !== 'custom' && (
-              <button
-                type="button"
-                onClick={() => setMobileControlsOpen((v) => !v)}
-                aria-expanded={mobileControlsOpen}
-                className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
-              >
-                <span>Advanced settings (Time Shift, Amplitude, Span)</span>
-                <span className="font-mono text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setMobileControlsOpen((v) => !v)}
+              aria-expanded={mobileControlsOpen}
+              className="flex min-h-[42px] w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 text-xs font-semibold text-slate-300 hover:text-cyan-300 cursor-pointer"
+            >
+              <span>Advanced settings (Time Shift, Amplitude, Span)</span>
+              <span className="font-mono text-cyan-400">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
+            </button>
           </>
         ) : (
           <>
