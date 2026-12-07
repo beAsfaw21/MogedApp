@@ -23,10 +23,11 @@ import { MathFormula } from '../../components/ui/MathFormula';
 import { IQPhasorPlot } from '../../components/visualizations/IQPhasorPlot';
 import {
   OscilloscopePlot,
-  TRACE_CATALOG,
+  getTraceCatalog,
   type TraceKey,
 } from '../../components/visualizations/OscilloscopePlot';
 import { SpectrumPlot } from '../../components/visualizations/SpectrumPlot';
+import { useChartTheme } from '../../context/ThemeContext';
 import {
   ALL_EXPERIMENT_DEFINITIONS,
   APPLICATION_EXPERIMENT_REGISTRY,
@@ -242,6 +243,9 @@ export function InteractiveLabView({
   onDismissUnknownExperiment,
   onNavigate,
 }: InteractiveLabViewProps) {
+  const chartTheme = useChartTheme();
+  const traceCatalog = useMemo(() => getTraceCatalog(chartTheme), [chartTheme]);
+
   const [experimentParamsById, setExperimentParamsById] = useState<ExperimentParamsById>(
     () => {
       const base = createInitialExperimentParams();
@@ -547,16 +551,16 @@ export function InteractiveLabView({
       {unknownExperimentId && (
         <div
           role="alert"
-          className="mb-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-5 text-sm text-amber-100 space-y-3"
+          className="mb-6 rounded-xl border border-amber-600/40 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100 space-y-3"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               <div>
-                <div className="font-semibold text-amber-200">
+                <div className="font-semibold text-amber-900 dark:text-amber-200">
                   Requested experiment &ldquo;{unknownExperimentId}&rdquo; was not found
                 </div>
-                <p className="mt-1 text-slate-300 leading-relaxed">
+                <p className="mt-1 text-slate-700 dark:text-slate-300 leading-relaxed">
                   Loaded the General Signal Engineering Laboratory instead. Select any domain-specific application experiment below or return to Applications.
                 </p>
               </div>
@@ -566,7 +570,7 @@ export function InteractiveLabView({
                 <button
                   type="button"
                   onClick={onBackToApplications}
-                  className="min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+                  className="min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-cyan-600/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-500/50 cursor-pointer"
                 >
                   Back to Applications
                 </button>
@@ -575,7 +579,7 @@ export function InteractiveLabView({
                 <button
                   type="button"
                   onClick={onDismissUnknownExperiment}
-                  className="min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-amber-500/40 px-3.5 py-2 text-sm font-medium text-amber-200 hover:bg-amber-500/20 cursor-pointer"
+                  className="min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-amber-600/40 px-3.5 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-500/40 dark:text-amber-200 dark:hover:bg-amber-500/20 cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -589,7 +593,7 @@ export function InteractiveLabView({
                 key={exp.experimentId}
                 type="button"
                 onClick={() => onSelectExperiment?.(exp.experimentId)}
-                className="min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-slate-700 bg-[#0b1120] px-3 py-2 text-sm font-medium text-cyan-300 hover:border-cyan-500/60 cursor-pointer"
+                className="min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-cyan-700 hover:border-cyan-600/60 dark:border-slate-700 dark:bg-[#0b1120] dark:text-cyan-300 dark:hover:border-cyan-500/60 cursor-pointer"
               >
                 {exp.experimentTitle}
               </button>
@@ -599,21 +603,21 @@ export function InteractiveLabView({
       )}
 
       {/* Header & Experiment Presets */}
-      <div className="border-b border-slate-800 pb-4 sm:pb-6">
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-4 sm:pb-6">
         <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <h1 className="font-display text-[24px] font-bold leading-tight text-white sm:text-[38px] lg:text-[42px]">
+            <h1 className="font-display text-[24px] font-bold leading-tight text-slate-900 dark:text-white sm:text-[38px] lg:text-[42px]">
               Interactive Signal Engineering Laboratory
             </h1>
-            <p className="mt-1.5 sm:mt-2 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-[18px]">
+            <p className="mt-1.5 sm:mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-[18px]">
               Explore time, FFT spectral, and I/Q phasor behavior step by step across Source, Transmitter, Channel, and Receiver.
             </p>
           </div>
 
           <div className="flex w-full min-w-0 flex-wrap items-center gap-2.5 lg:w-auto">
             {onSelectExperiment && (
-              <label className="inline-flex min-h-[44px] w-full max-w-full min-w-0 items-center gap-2 rounded-lg border border-slate-700 bg-[#0b1120] px-3.5 py-2 text-sm text-slate-200 sm:w-auto">
-                <Compass className="h-4 w-4 text-cyan-400 shrink-0" aria-hidden="true" />
+              <label className="inline-flex min-h-[44px] w-full max-w-full min-w-0 items-center gap-2 rounded-lg border border-slate-300 bg-white shadow-2xs dark:shadow-none px-3.5 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-[#0b1120] dark:text-slate-200 sm:w-auto">
+                <Compass className="h-4 w-4 text-cyan-700 dark:text-cyan-400 shrink-0" aria-hidden="true" />
                 <select
                   value=""
                   aria-label="Open application-specific experiment"
@@ -622,13 +626,13 @@ export function InteractiveLabView({
                       onSelectExperiment(e.target.value as ApplicationExperimentId);
                     }
                   }}
-                  className="w-full min-w-0 flex-1 truncate bg-transparent font-medium text-cyan-300 focus:outline-none cursor-pointer sm:w-auto"
+                  className="w-full min-w-0 flex-1 truncate bg-transparent font-medium text-cyan-700 dark:text-cyan-300 focus:outline-none cursor-pointer sm:w-auto"
                 >
-                  <option value="" disabled className="bg-[#0b1120]">
+                  <option value="" disabled className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">
                     Launch Application Experiment...
                   </option>
                   {ALL_EXPERIMENT_DEFINITIONS.map((exp) => (
-                    <option key={exp.experimentId} value={exp.experimentId} className="bg-[#0b1120]">
+                    <option key={exp.experimentId} value={exp.experimentId} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">
                       {exp.experimentTitle}
                     </option>
                   ))}
@@ -639,7 +643,7 @@ export function InteractiveLabView({
             <button
               type="button"
               onClick={() => applyPreset('am-linear')}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 hover:border-slate-600 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Reset Defaults</span>
@@ -648,7 +652,7 @@ export function InteractiveLabView({
         </div>
 
         {/* Presets Bar */}
-        <div className="mt-4 sm:mt-5 flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar rounded-xl bg-slate-900 p-1.5 sm:flex-wrap sm:w-fit">
+        <div className="mt-4 sm:mt-5 flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar rounded-xl border border-slate-200 bg-slate-100 dark:border-transparent dark:bg-slate-900 p-1.5 sm:flex-wrap sm:w-fit">
           {(
             [
               { id: 'am-linear', label: 'AM Linear' },
@@ -667,8 +671,8 @@ export function InteractiveLabView({
               onClick={() => applyPreset(p.id)}
               className={`min-h-[44px] sm:min-h-[40px] rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activePreset === p.id
-                  ? 'bg-cyan-500 text-slate-950 font-semibold'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950 font-semibold'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               {p.label}
@@ -686,13 +690,13 @@ export function InteractiveLabView({
             }}
             className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-left transition-colors cursor-pointer ${
               activeTab === 'source'
-                ? 'border-cyan-500/60 bg-cyan-500/10'
-                : 'border-slate-800 bg-[#0b1120] hover:border-slate-700'
+                ? 'border-cyan-600/60 bg-cyan-50 dark:border-cyan-500/60 dark:bg-cyan-500/10'
+                : 'border-slate-200 bg-white shadow-2xs hover:border-slate-300 dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] dark:hover:border-slate-700'
             }`}
           >
             <div className="min-w-0 pr-2">
-              <div className="text-xs sm:text-[13px] font-semibold text-cyan-400">1. Source m(t)</div>
-              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-slate-200">
+              <div className="text-xs sm:text-[13px] font-semibold text-cyan-700 dark:text-cyan-400">1. Source m(t)</div>
+              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-200">
                 {config.source.waveform} · {config.source.frequencyHz} Hz · {config.source.amplitude.toFixed(1)} V
               </div>
             </div>
@@ -707,18 +711,18 @@ export function InteractiveLabView({
             }}
             className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-left transition-colors cursor-pointer ${
               activeTab === 'txrx'
-                ? 'border-cyan-500/60 bg-cyan-500/10'
-                : 'border-slate-800 bg-[#0b1120] hover:border-slate-700'
+                ? 'border-cyan-600/60 bg-cyan-50 dark:border-cyan-500/60 dark:bg-cyan-500/10'
+                : 'border-slate-200 bg-white shadow-2xs hover:border-slate-300 dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] dark:hover:border-slate-700'
             }`}
           >
             <div className="min-w-0 pr-2">
-              <div className="text-xs sm:text-[13px] font-semibold text-cyan-400">2. Tx Modulator s(t)</div>
-              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-slate-200">
+              <div className="text-xs sm:text-[13px] font-semibold text-cyan-700 dark:text-cyan-400">2. Tx Modulator s(t)</div>
+              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-200">
                 {config.txRx.modulation.toUpperCase()}
                 {config.txRx.modulation !== 'baseband' ? ` · fc=${config.txRx.carrierFrequencyHz} Hz` : ' · Direct'}
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-500 shrink-0" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
           </button>
 
           <button
@@ -729,17 +733,17 @@ export function InteractiveLabView({
             }}
             className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-left transition-colors cursor-pointer ${
               activeTab === 'channel'
-                ? 'border-cyan-500/60 bg-cyan-500/10'
-                : 'border-slate-800 bg-[#0b1120] hover:border-slate-700'
+                ? 'border-cyan-600/60 bg-cyan-50 dark:border-cyan-500/60 dark:bg-cyan-500/10'
+                : 'border-slate-200 bg-white shadow-2xs hover:border-slate-300 dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] dark:hover:border-slate-700'
             }`}
           >
             <div className="min-w-0 pr-2">
-              <div className="text-xs sm:text-[13px] font-semibold text-cyan-400">3. Physical Channel</div>
-              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-slate-200">
+              <div className="text-xs sm:text-[13px] font-semibold text-cyan-700 dark:text-cyan-400">3. Physical Channel</div>
+              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-200">
                 {config.channel.awgnEnabled ? `AWGN ${config.channel.snrDb} dB` : 'Noiseless'} · Atten {config.channel.attenuationDb} dB
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-500 shrink-0" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
           </button>
 
           <button
@@ -750,19 +754,19 @@ export function InteractiveLabView({
             }}
             className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-left transition-colors cursor-pointer ${
               activeTab === 'txrx'
-                ? 'border-cyan-500/60 bg-cyan-500/10'
-                : 'border-slate-800 bg-[#0b1120] hover:border-slate-700'
+                ? 'border-cyan-600/60 bg-cyan-50 dark:border-cyan-500/60 dark:bg-cyan-500/10'
+                : 'border-slate-200 bg-white shadow-2xs hover:border-slate-300 dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] dark:hover:border-slate-700'
             }`}
           >
             <div className="min-w-0 pr-2">
-              <div className="text-xs sm:text-[13px] font-semibold text-cyan-400">4. Rx Demodulator</div>
-              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-slate-200">
+              <div className="text-xs sm:text-[13px] font-semibold text-cyan-700 dark:text-cyan-400">4. Rx Demodulator</div>
+              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-200">
                 {config.txRx.demodulation} · {config.txRx.receiverAgcEnabled ? 'AGC On' : 'AGC Off'}
               </div>
             </div>
             <CheckCircle2
               className={`h-4 w-4 shrink-0 ${
-                demodMismatch ? 'text-amber-400' : 'text-emerald-400'
+                demodMismatch ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
               }`}
               aria-hidden="true"
             />
@@ -770,7 +774,7 @@ export function InteractiveLabView({
         </div>
 
         {/* Active Experiment Guide + Live Math Card */}
-        <div className="mt-3.5 sm:mt-5 rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5">
+        <div className="mt-3.5 sm:mt-5 rounded-xl border border-slate-200 bg-white shadow-2xs dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] p-3.5 sm:p-5">
           <button
             type="button"
             onClick={() => setMobileGuideOpen((v) => !v)}
@@ -778,12 +782,12 @@ export function InteractiveLabView({
             className="flex min-h-[44px] w-full items-center justify-between gap-2 text-left lg:hidden cursor-pointer"
           >
             <div className="flex min-w-0 items-center gap-2">
-              <Sparkles className="h-4 w-4 text-cyan-400 shrink-0" aria-hidden="true" />
-              <span className="truncate font-display text-sm font-semibold text-white">
+              <Sparkles className="h-4 w-4 text-cyan-700 dark:text-cyan-400 shrink-0" aria-hidden="true" />
+              <span className="truncate font-display text-sm font-semibold text-slate-900 dark:text-white">
                 {guide.title}
               </span>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-cyan-300">
+            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-cyan-700 dark:text-cyan-300">
               <span>{mobileGuideOpen ? 'Hide' : 'Guide & Math'}</span>
               {mobileGuideOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </span>
@@ -792,26 +796,26 @@ export function InteractiveLabView({
           <div className={`${mobileGuideOpen ? 'mt-3 grid' : 'hidden'} gap-4 lg:grid lg:grid-cols-12 lg:items-center`}>
             <div className="min-w-0 lg:col-span-7">
               <div className="hidden lg:flex flex-wrap items-center gap-2">
-                <Sparkles className="h-4 w-4 text-cyan-400 shrink-0" aria-hidden="true" />
-                <span className="font-display text-base sm:text-lg font-semibold text-white">
+                <Sparkles className="h-4 w-4 text-cyan-700 dark:text-cyan-400 shrink-0" aria-hidden="true" />
+                <span className="font-display text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
                   {guide.title}
                 </span>
                 {loadedFromApp && (
-                  <span className="font-mono text-xs sm:text-[13px] text-cyan-300">
+                  <span className="font-mono text-xs sm:text-[13px] text-cyan-700 dark:text-cyan-300">
                     · Loaded from {loadedFromApp}
                   </span>
                 )}
               </div>
-              <p className="lg:mt-2 text-sm sm:text-[15px] leading-relaxed text-slate-300">
+              <p className="lg:mt-2 text-sm sm:text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
                 {guide.description}
               </p>
             </div>
 
-            <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070b16] px-3.5 sm:px-4 py-2.5 sm:py-3 lg:col-span-5">
-              <div className="text-xs sm:text-[13px] font-medium text-slate-400">
+            <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] px-3.5 sm:px-4 py-2.5 sm:py-3 lg:col-span-5">
+              <div className="text-xs sm:text-[13px] font-medium text-slate-500 dark:text-slate-400">
                 Active Model · {activeFormula.label}
               </div>
-              <div className="mt-1.5 overflow-x-auto text-sm sm:text-base text-cyan-200">
+              <div className="mt-1.5 overflow-x-auto text-sm sm:text-base text-cyan-900 dark:text-cyan-200">
                 <MathFormula latex={activeFormula.latex} />
               </div>
             </div>
@@ -827,15 +831,15 @@ export function InteractiveLabView({
             type="button"
             onClick={() => setMobileControlsOpen((v) => !v)}
             aria-expanded={mobileControlsOpen}
-            className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-slate-700 bg-[#0b1120] px-4 py-2.5 text-left text-sm font-semibold text-cyan-300 lg:hidden cursor-pointer"
+            className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white shadow-2xs dark:shadow-none px-4 py-2.5 text-left text-sm font-semibold text-cyan-700 dark:border-slate-700 dark:bg-[#0b1120] dark:text-cyan-300 lg:hidden cursor-pointer"
           >
             <span className="inline-flex min-w-0 items-center gap-2">
-              <Sliders className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+              <Sliders className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
               <span className="truncate">
                 Adjust Parameters ({config.txRx.modulation.toUpperCase()} · {config.source.waveform})
               </span>
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-slate-300">
+            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-slate-600 dark:text-slate-300">
               <span>{mobileControlsOpen ? 'Hide' : 'Controls'}</span>
               {mobileControlsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </span>
@@ -843,7 +847,7 @@ export function InteractiveLabView({
 
           <div className={`${mobileControlsOpen ? 'block' : 'hidden'} space-y-4 lg:block`}>
             {/* Control Deck Stage Selector Tabs */}
-            <div className="flex max-w-full flex-nowrap items-center justify-between gap-1 overflow-x-auto no-scrollbar rounded-xl bg-slate-900 p-1.5">
+            <div className="flex max-w-full flex-nowrap items-center justify-between gap-1 overflow-x-auto no-scrollbar rounded-xl border border-slate-200 bg-slate-100 dark:border-transparent dark:bg-slate-900 p-1.5">
               {(
                 [
                   { id: 'source', label: '1. Source' },
@@ -858,8 +862,8 @@ export function InteractiveLabView({
                   onClick={() => setActiveTab(tab.id)}
                   className={`min-h-[44px] sm:min-h-[40px] flex-1 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     activeTab === tab.id
-                      ? 'bg-cyan-500 text-slate-950 font-semibold'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950 font-semibold'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -869,25 +873,25 @@ export function InteractiveLabView({
 
           {/* Section 1: Input / Source */}
           {showSourceControls && (
-            <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5">
-              <h2 className="font-display text-base sm:text-lg font-semibold text-cyan-300">
+            <section className="rounded-xl border border-slate-200 bg-white shadow-2xs dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] p-5">
+              <h2 className="font-display text-base sm:text-lg font-semibold text-cyan-800 dark:text-cyan-300">
                 1. Input / Source Parameters
               </h2>
               <div className="mt-4 space-y-4 text-[15px]">
                 <div>
-                  <label htmlFor="lab-waveform" className="block font-medium text-slate-200">
+                  <label htmlFor="lab-waveform" className="block font-medium text-slate-700 dark:text-slate-200">
                     Signal Type
                   </label>
                   <select
                     id="lab-waveform"
                     value={config.source.waveform}
                     onChange={(e) => updateSource({ waveform: e.target.value as WaveformType })}
-                    className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+                    className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
                   >
-                    <option value="sine">Sinusoidal</option>
-                    <option value="square">Square Wave</option>
-                    <option value="triangle">Triangle Wave</option>
-                    <option value="pulse">Rectangular Pulse</option>
+                    <option value="sine" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Sinusoidal</option>
+                    <option value="square" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Square Wave</option>
+                    <option value="triangle" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Triangle Wave</option>
+                    <option value="pulse" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Rectangular Pulse</option>
                   </select>
                 </div>
 
@@ -964,14 +968,14 @@ export function InteractiveLabView({
 
           {/* Section 2: Transmitter & Receiver */}
           {showTxRxControls && (
-            <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5">
-              <h2 className="font-display text-base sm:text-lg font-semibold text-cyan-300">
+            <section className="rounded-xl border border-slate-200 bg-white shadow-2xs dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] p-5">
+              <h2 className="font-display text-base sm:text-lg font-semibold text-cyan-800 dark:text-cyan-300">
                 2. Transmitter &amp; Receiver
               </h2>
               <div className="mt-4 space-y-4 text-[15px]">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="lab-mod" className="block font-medium text-slate-200">
+                    <label htmlFor="lab-mod" className="block font-medium text-slate-700 dark:text-slate-200">
                       Modulation Scheme
                     </label>
                     <select
@@ -984,21 +988,21 @@ export function InteractiveLabView({
                           demodulation: getRecommendedDemodulator(mod),
                         });
                       }}
-                      className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+                      className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
                     >
-                      <option value="baseband">Baseband</option>
-                      <option value="am">Conventional AM</option>
-                      <option value="dsb-sc">DSB-SC</option>
-                      <option value="ssb-usb">SSB-USB (Upper)</option>
-                      <option value="ssb-lsb">SSB-LSB (Lower)</option>
-                      <option value="vsb">VSB (Vestigial Sideband)</option>
-                      <option value="fm">FM (Frequency)</option>
-                      <option value="pm">PM (Phase)</option>
+                      <option value="baseband" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Baseband</option>
+                      <option value="am" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Conventional AM</option>
+                      <option value="dsb-sc" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">DSB-SC</option>
+                      <option value="ssb-usb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">SSB-USB (Upper)</option>
+                      <option value="ssb-lsb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">SSB-LSB (Lower)</option>
+                      <option value="vsb" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">VSB (Vestigial Sideband)</option>
+                      <option value="fm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">FM (Frequency)</option>
+                      <option value="pm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">PM (Phase)</option>
                     </select>
                   </div>
 
                   <div>
-                    <label htmlFor="lab-demod" className="block font-medium text-slate-200">
+                    <label htmlFor="lab-demod" className="block font-medium text-slate-700 dark:text-slate-200">
                       Demodulator
                     </label>
                     <select
@@ -1007,13 +1011,13 @@ export function InteractiveLabView({
                       onChange={(e) =>
                         updateTxRx({ demodulation: e.target.value as DemodulationScheme })
                       }
-                      className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+                      className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#070b16] dark:text-slate-100"
                     >
-                      <option value="none">Direct / LPF</option>
-                      <option value="envelope">Envelope Detector</option>
-                      <option value="coherent">Coherent LO</option>
-                      <option value="quadrature-fm">Quadrature FM</option>
-                      <option value="phase-pm">Phase Discriminator (PM)</option>
+                      <option value="none" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Direct / LPF</option>
+                      <option value="envelope" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Envelope Detector</option>
+                      <option value="coherent" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Coherent LO</option>
+                      <option value="quadrature-fm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Quadrature FM</option>
+                      <option value="phase-pm" className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">Phase Discriminator (PM)</option>
                     </select>
                   </div>
                 </div>
@@ -1022,7 +1026,7 @@ export function InteractiveLabView({
                   <>
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <label htmlFor="lab-fc" className="font-medium text-slate-200">
+                        <label htmlFor="lab-fc" className="font-medium text-slate-700 dark:text-slate-200">
                           Carrier Frequency (fc)
                         </label>
                         <div className="flex items-center gap-1.5">
@@ -1040,9 +1044,9 @@ export function InteractiveLabView({
                                 updateTxRx({ carrierFrequencyHz: Math.min(2400, Math.max(200, v)) });
                               }
                             }}
-                            className="w-24 rounded border border-slate-700 bg-[#070b16] px-2.5 py-1 text-right font-mono text-sm text-cyan-300 tabular-nums"
+                            className="w-24 rounded border border-slate-300 bg-white px-2.5 py-1 text-right font-mono text-sm text-cyan-700 dark:border-slate-700 dark:bg-[#070b16] dark:text-cyan-300 tabular-nums"
                           />
-                          <span className="font-mono text-xs text-slate-400">Hz</span>
+                          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">Hz</span>
                         </div>
                       </div>
                       <input
@@ -1122,12 +1126,12 @@ export function InteractiveLabView({
                   />
                 )}
 
-                <div className="flex items-start justify-between gap-3 border-t border-slate-800/80 pt-3.5">
+                <div className="flex items-start justify-between gap-3 border-t border-slate-200 dark:border-slate-800/80 pt-3.5">
                   <div>
-                    <label htmlFor="lab-agc-toggle" className="font-medium text-slate-200">
+                    <label htmlFor="lab-agc-toggle" className="font-medium text-slate-700 dark:text-slate-200">
                       Receiver Automatic Gain Control (AGC)
                     </label>
-                    <p className="mt-1 text-[13px] leading-relaxed text-slate-400">
+                    <p className="mt-1 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
                       Compensates path loss so demodulated scale matches source amplitude.
                     </p>
                   </div>
@@ -1136,7 +1140,7 @@ export function InteractiveLabView({
                     type="checkbox"
                     checked={config.txRx.receiverAgcEnabled}
                     onChange={(e) => updateTxRx({ receiverAgcEnabled: e.target.checked })}
-                    className="mt-1 h-4 w-4 shrink-0 accent-cyan-500 cursor-pointer"
+                    className="mt-1 h-4 w-4 shrink-0 accent-cyan-600 dark:accent-cyan-500 cursor-pointer"
                   />
                 </div>
               </div>
@@ -1145,8 +1149,8 @@ export function InteractiveLabView({
 
           {/* Section 3: Channel */}
           {showChannelControls && (
-            <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5">
-              <h2 className="font-display text-base sm:text-lg font-semibold text-cyan-300">
+            <section className="rounded-xl border border-slate-200 bg-white shadow-2xs dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] p-5">
+              <h2 className="font-display text-base sm:text-lg font-semibold text-cyan-800 dark:text-cyan-300">
                 3. Channel Impairments
               </h2>
               <div className="mt-4 space-y-4 text-[15px]">
@@ -1162,7 +1166,7 @@ export function InteractiveLabView({
                 />
 
                 <div className="flex items-center justify-between pt-1">
-                  <label htmlFor="lab-awgn-toggle" className="font-medium text-slate-200">
+                  <label htmlFor="lab-awgn-toggle" className="font-medium text-slate-700 dark:text-slate-200">
                     Enable AWGN Noise
                   </label>
                   <input
@@ -1170,7 +1174,7 @@ export function InteractiveLabView({
                     type="checkbox"
                     checked={config.channel.awgnEnabled}
                     onChange={(e) => updateChannel({ awgnEnabled: e.target.checked })}
-                    className="h-4 w-4 accent-cyan-500 cursor-pointer"
+                    className="h-4 w-4 accent-cyan-600 dark:accent-cyan-500 cursor-pointer"
                   />
                 </div>
 
@@ -1188,7 +1192,7 @@ export function InteractiveLabView({
                 )}
 
                 <div className="flex items-center justify-between pt-1">
-                  <label htmlFor="lab-lpf-toggle" className="font-medium text-slate-200">
+                  <label htmlFor="lab-lpf-toggle" className="font-medium text-slate-700 dark:text-slate-200">
                     Channel Bandlimit Filter
                   </label>
                   <input
@@ -1196,7 +1200,7 @@ export function InteractiveLabView({
                     type="checkbox"
                     checked={config.channel.lowPassFilterEnabled}
                     onChange={(e) => updateChannel({ lowPassFilterEnabled: e.target.checked })}
-                    className="h-4 w-4 accent-cyan-500 cursor-pointer"
+                    className="h-4 w-4 accent-cyan-600 dark:accent-cyan-500 cursor-pointer"
                   />
                 </div>
 
@@ -1214,7 +1218,7 @@ export function InteractiveLabView({
                 )}
 
                 <div className="flex items-center justify-between pt-1">
-                  <label htmlFor="lab-multipath-toggle" className="font-medium text-slate-200">
+                  <label htmlFor="lab-multipath-toggle" className="font-medium text-slate-700 dark:text-slate-200">
                     Multipath Echo
                   </label>
                   <input
@@ -1222,7 +1226,7 @@ export function InteractiveLabView({
                     type="checkbox"
                     checked={config.channel.multipathEnabled}
                     onChange={(e) => updateChannel({ multipathEnabled: e.target.checked })}
-                    className="h-4 w-4 accent-cyan-500 cursor-pointer"
+                    className="h-4 w-4 accent-cyan-600 dark:accent-cyan-500 cursor-pointer"
                   />
                 </div>
 
@@ -1248,15 +1252,15 @@ export function InteractiveLabView({
         <main className="min-w-0 space-y-4 sm:space-y-6 lg:col-span-8">
           {/* Actionable Receiver Compatibility Notice */}
           {demodMismatch && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-4 py-3.5 text-sm text-cyan-100">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-600/40 bg-cyan-50 px-4 py-3.5 text-sm text-cyan-900 dark:border-cyan-500/40 dark:bg-cyan-500/10 dark:text-cyan-100">
               <div className="flex items-start gap-2.5">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
                 <span>{demodMismatch}</span>
               </div>
               <button
                 type="button"
                 onClick={() => updateTxRx({ demodulation: optimalDemod })}
-                className="min-h-[44px] sm:min-h-[40px] rounded-lg bg-cyan-500 px-3.5 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400 whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[44px] sm:min-h-[40px] rounded-lg bg-cyan-700 px-3.5 py-2 text-sm font-semibold text-white hover:bg-cyan-800 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Match Optimal Receiver
               </button>
@@ -1267,10 +1271,10 @@ export function InteractiveLabView({
           {(result.measurements.isOverModulated ||
             result.measurements.nyquistWarning ||
             lowCarrierRatioWarning) && (
-            <div className="flex flex-col gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3.5 text-sm text-amber-200">
+            <div className="flex flex-col gap-2 rounded-xl border border-amber-600/40 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
               {result.measurements.isOverModulated && (
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                   <span>
                     Over-Modulation Detected (μ = {config.txRx.amModulationIndex.toFixed(2)} &gt; 1.0): Envelope reversal introduces diode detector distortion (Output SINAD: {result.measurements.outputSinadDb.toFixed(1)} dB).
                   </span>
@@ -1278,7 +1282,7 @@ export function InteractiveLabView({
               )}
               {result.measurements.nyquistWarning && (
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                   <span>
                     Aliasing Caution: Carrier sidebands extend to {result.measurements.bandwidthEndHz.toFixed(0)} Hz near Nyquist ({effectiveConfig.sampleRateHz / 2} Hz).
                   </span>
@@ -1286,7 +1290,7 @@ export function InteractiveLabView({
               )}
               {lowCarrierRatioWarning && (
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                   <span>
                     Low Carrier-to-Message Ratio (fc = {config.txRx.carrierFrequencyHz} Hz vs. fm = {config.source.frequencyHz} Hz): Sidebands overlap near baseband.
                   </span>
@@ -1296,19 +1300,19 @@ export function InteractiveLabView({
           )}
 
           {/* Time-Domain Oscilloscope */}
-          <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-6">
+          <section className="rounded-xl border border-slate-200 bg-white shadow-2xs dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] p-3.5 sm:p-6">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
               <div className="min-w-0">
-                <h2 className="font-display text-base sm:text-xl font-semibold text-white">
+                <h2 className="font-display text-base sm:text-xl font-semibold text-slate-900 dark:text-white">
                   Time-Domain Oscilloscope
                 </h2>
-                <p className="mt-0.5 hidden sm:block text-sm text-slate-400">
+                <p className="mt-0.5 hidden sm:block text-sm text-slate-500 dark:text-slate-400">
                   Hover waveform for calibrated voltage &amp; millisecond probe
                 </p>
               </div>
 
               {/* Time Window Zoom */}
-              <div className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg bg-slate-900 p-1">
+              <div className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-slate-200 bg-slate-100 dark:border-transparent dark:bg-slate-900 p-1">
                 {(
                   [
                     { val: 130, label: '16 ms' },
@@ -1322,8 +1326,8 @@ export function InteractiveLabView({
                     onClick={() => setTimeWindow(w.val)}
                     className={`min-h-[44px] sm:min-h-[38px] whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 font-mono text-xs sm:text-[13px] transition-colors cursor-pointer ${
                       timeWindow === w.val
-                        ? 'bg-cyan-500 text-slate-950 font-semibold'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950 font-semibold'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
                     {w.label}
@@ -1333,7 +1337,7 @@ export function InteractiveLabView({
             </div>
 
             <div className="mb-3 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:pb-0">
-              {TRACE_CATALOG.map((t) => {
+              {traceCatalog.map((t) => {
                 const active = visibleTraces.includes(t.key);
                 return (
                   <button
@@ -1342,8 +1346,8 @@ export function InteractiveLabView({
                     onClick={() => toggleTrace(t.key)}
                     className={`min-h-[44px] sm:min-h-[38px] rounded-md border px-3 py-1.5 text-xs sm:text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'border-slate-600 bg-slate-800 text-white'
-                        : 'border-slate-800 bg-[#070b16] text-slate-500 hover:text-slate-300'
+                        ? 'border-slate-300 bg-slate-100 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-white'
+                        : 'border-slate-200 bg-slate-50 text-slate-500 hover:text-slate-700 dark:border-slate-800 dark:bg-[#070b16] dark:text-slate-500 dark:hover:text-slate-300'
                     }`}
                   >
                     <span
@@ -1367,19 +1371,19 @@ export function InteractiveLabView({
 
           {/* Frequency Domain + I/Q Diagrams */}
           <div className="grid gap-4 sm:gap-6 md:grid-cols-12">
-            <section className="min-w-0 rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-6 md:col-span-7">
+            <section className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-2xs dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] p-3.5 sm:p-6 md:col-span-7">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <h2 className="font-display text-base sm:text-xl font-semibold text-white">
+                  <h2 className="font-display text-base sm:text-xl font-semibold text-slate-900 dark:text-white">
                     Frequency Spectrum (FFT)
                   </h2>
-                  <div className="mt-0.5 font-mono text-xs sm:text-[13px] text-cyan-400">
+                  <div className="mt-0.5 font-mono text-xs sm:text-[13px] text-cyan-700 dark:text-cyan-400">
                     Band: {result.measurements.bandwidthStartHz.toFixed(0)}–{result.measurements.bandwidthEndHz.toFixed(0)} Hz (BW {result.measurements.carsonBandwidthHz.toFixed(0)} Hz)
                   </div>
                 </div>
 
                 {/* Spectrum Frequency Span Selector */}
-                <div className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg bg-slate-900 p-1">
+                <div className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-slate-200 bg-slate-100 dark:border-transparent dark:bg-slate-900 p-1">
                   {(
                     [
                       { val: 'auto', label: 'Auto' },
@@ -1394,8 +1398,8 @@ export function InteractiveLabView({
                       onClick={() => setSpectrumSpan(sp.val)}
                       className={`min-h-[44px] sm:min-h-[38px] whitespace-nowrap shrink-0 rounded-md px-2.5 py-1.5 font-mono text-xs transition-colors cursor-pointer ${
                         spectrumSpan === sp.val
-                          ? 'bg-cyan-500 text-slate-950 font-semibold'
-                          : 'text-slate-300 hover:text-white'
+                          ? 'bg-cyan-700 text-white dark:bg-cyan-500 dark:text-slate-950 font-semibold'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                       }`}
                     >
                       {sp.label}
@@ -1419,20 +1423,20 @@ export function InteractiveLabView({
               />
             </section>
 
-            <section className="min-w-0 rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-6 md:col-span-5">
+            <section className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-2xs dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] p-3.5 sm:p-6 md:col-span-5">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <h2 className="font-display text-base sm:text-xl font-semibold text-white">
+                <h2 className="font-display text-base sm:text-xl font-semibold text-slate-900 dark:text-white">
                   I/Q Complex Envelope
                 </h2>
-                <span className="font-mono text-xs sm:text-sm text-violet-300">z̃(t) = I + jQ</span>
+                <span className="font-mono text-xs sm:text-sm text-violet-700 dark:text-violet-300">z̃(t) = I + jQ</span>
               </div>
               <IQPhasorPlot trajectory={result.iqTrajectory} heightClass="h-52 sm:h-76" />
             </section>
           </div>
 
           {/* Numerical Measurements Grid */}
-          <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-6">
-            <h2 className="font-display text-base sm:text-xl font-semibold text-white">
+          <section className="rounded-xl border border-slate-200 bg-white shadow-2xs dark:shadow-none dark:border-slate-800 dark:bg-[#0b1120] p-3.5 sm:p-6">
+            <h2 className="font-display text-base sm:text-xl font-semibold text-slate-900 dark:text-white">
               Calibrated Signal &amp; Link Measurements
             </h2>
             <div className="mt-3 sm:mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-4">
@@ -1444,7 +1448,7 @@ export function InteractiveLabView({
                     : '∞'
                 }
                 unit={config.channel.awgnEnabled ? 'dB' : 'Noiseless'}
-                accent="text-cyan-300"
+                accent="text-cyan-700 dark:text-cyan-300"
               />
               <MetricBox
                 label="Post-Detection SNR"
@@ -1454,7 +1458,7 @@ export function InteractiveLabView({
                     : '∞'
                 }
                 unit={config.channel.awgnEnabled ? 'dB' : 'Noiseless'}
-                accent="text-emerald-400"
+                accent="text-emerald-700 dark:text-emerald-400"
               />
               <MetricBox
                 label="Output SINAD"
@@ -1462,8 +1466,8 @@ export function InteractiveLabView({
                 unit="dB"
                 accent={
                   result.measurements.outputSinadDb < 12
-                    ? 'text-amber-300'
-                    : 'text-emerald-300'
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : 'text-emerald-700 dark:text-emerald-300'
                 }
               />
               <MetricBox
@@ -1495,38 +1499,38 @@ export function InteractiveLabView({
 
             {/* AM Carrier vs Sideband Power Breakdown */}
             {config.txRx.modulation === 'am' && (
-              <div className="mt-5 border-t border-slate-800 pt-4">
+              <div className="mt-5 border-t border-slate-200 dark:border-slate-800 pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <span className="font-medium text-slate-200">
+                  <span className="font-medium text-slate-700 dark:text-slate-200">
                     AM Power Budget: Carrier vs. Useful Sidebands
                   </span>
-                  <span className="font-mono text-cyan-300">
+                  <span className="font-mono text-cyan-700 dark:text-cyan-300">
                     Efficiency η = {result.measurements.modulationEfficiencyPct.toFixed(1)}%
                   </span>
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5 font-mono text-sm">
-                    <div className="text-xs text-slate-400">Carrier Power (Pc)</div>
-                    <div className="mt-1 text-base font-semibold text-slate-200 tabular-nums">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] px-3.5 py-2.5 font-mono text-sm">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">Carrier Power (Pc)</div>
+                    <div className="mt-1 text-base font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
                       {result.measurements.carrierPowerW.toFixed(3)} W
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5 font-mono text-sm">
-                    <div className="text-xs text-slate-400">Sideband Power (Psb)</div>
-                    <div className="mt-1 text-base font-semibold text-cyan-300 tabular-nums">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] px-3.5 py-2.5 font-mono text-sm">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">Sideband Power (Psb)</div>
+                    <div className="mt-1 text-base font-semibold text-cyan-700 dark:text-cyan-300 tabular-nums">
                       {result.measurements.sidebandPowerW.toFixed(3)} W
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5 font-mono text-sm">
-                    <div className="text-xs text-slate-400">Peak Tx Voltage</div>
-                    <div className="mt-1 text-base font-semibold text-white tabular-nums">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] px-3.5 py-2.5 font-mono text-sm">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">Peak Tx Voltage</div>
+                    <div className="mt-1 text-base font-semibold text-slate-900 dark:text-white tabular-nums">
                       {result.measurements.peakTxAmplitudeV.toFixed(3)} V
                     </div>
                   </div>
                 </div>
-                <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                   <div
-                    className="h-full bg-cyan-400 transition-all"
+                    className="h-full bg-cyan-600 dark:bg-cyan-400 transition-all"
                     style={{
                       width: `${Math.min(100, Math.max(2, result.measurements.modulationEfficiencyPct))}%`,
                     }}
@@ -1537,12 +1541,12 @@ export function InteractiveLabView({
 
             {/* FM Bessel Sidebands */}
             {config.txRx.modulation === 'fm' && (
-              <div className="mt-5 border-t border-slate-800 pt-4">
+              <div className="mt-5 border-t border-slate-200 dark:border-slate-800 pt-4">
                 <div className="mb-2.5 flex items-center justify-between text-sm">
-                  <span className="font-medium text-slate-200">
+                  <span className="font-medium text-slate-700 dark:text-slate-200">
                     FM Bessel Sideband Magnitudes |Ac·Jn(β)|
                   </span>
-                  <span className="font-mono text-slate-400">
+                  <span className="font-mono text-slate-500 dark:text-slate-400">
                     Carrier Pc: {result.measurements.carrierPowerW.toFixed(3)} W
                   </span>
                 </div>
@@ -1555,14 +1559,14 @@ export function InteractiveLabView({
                     return (
                       <div
                         key={b.order}
-                        className="rounded-lg border border-slate-800 bg-[#070b16] p-2.5"
+                        className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-2.5"
                       >
-                        <div className="text-xs text-slate-400">J{b.order}(β)</div>
-                        <div className="mt-1 text-sm font-semibold text-cyan-300 tabular-nums">
+                        <div className="text-xs text-slate-500 dark:text-slate-400">J{b.order}(β)</div>
+                        <div className="mt-1 text-sm font-semibold text-cyan-700 dark:text-cyan-300 tabular-nums">
                           {b.amplitude.toFixed(2)}
                         </div>
-                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded bg-slate-800">
-                          <div className="h-full bg-cyan-400" style={{ width: `${pct}%` }} />
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded bg-slate-200 dark:bg-slate-800">
+                          <div className="h-full bg-cyan-600 dark:bg-cyan-400" style={{ width: `${pct}%` }} />
                         </div>
                       </div>
                     );
@@ -1574,25 +1578,25 @@ export function InteractiveLabView({
             {/* SSB Spectral Summary */}
             {(config.txRx.modulation === 'ssb-usb' ||
               config.txRx.modulation === 'ssb-lsb') && (
-              <div className="mt-5 grid gap-3 border-t border-slate-800 pt-4 sm:grid-cols-3 font-mono text-sm">
-                <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5">
-                  <div className="text-xs text-slate-400">Active Sideband</div>
-                  <div className="mt-1 font-semibold text-cyan-300">
+              <div className="mt-5 grid gap-3 border-t border-slate-200 dark:border-slate-800 pt-4 sm:grid-cols-3 font-mono text-sm">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] px-3.5 py-2.5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Active Sideband</div>
+                  <div className="mt-1 font-semibold text-cyan-700 dark:text-cyan-300">
                     {config.txRx.modulation === 'ssb-usb'
                       ? `USB [fc, fc + fm]`
                       : `LSB [fc − fm, fc]`}
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5">
-                  <div className="text-xs text-slate-400">Occupied Spectral Band</div>
-                  <div className="mt-1 font-semibold text-white">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] px-3.5 py-2.5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Occupied Spectral Band</div>
+                  <div className="mt-1 font-semibold text-slate-900 dark:text-white">
                     {result.measurements.bandwidthStartHz.toFixed(0)} –{' '}
                     {result.measurements.bandwidthEndHz.toFixed(0)} Hz
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5">
-                  <div className="text-xs text-slate-400">Bandwidth vs. AM/DSB</div>
-                  <div className="mt-1 font-semibold text-emerald-400">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] px-3.5 py-2.5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Bandwidth vs. AM/DSB</div>
+                  <div className="mt-1 font-semibold text-emerald-700 dark:text-emerald-400">
                     50% Saved (B = fm)
                   </div>
                 </div>
@@ -1630,10 +1634,10 @@ function SliderControl({
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between text-[15px]">
-        <label htmlFor={id} className="font-medium text-slate-200">
+        <label htmlFor={id} className="font-medium text-slate-700 dark:text-slate-200">
           {label}
         </label>
-        <span className="font-mono font-semibold text-cyan-300 tabular-nums">
+        <span className="font-mono font-semibold text-cyan-700 dark:text-cyan-300 tabular-nums">
           {formatted} {unit}
         </span>
       </div>
@@ -1655,7 +1659,7 @@ function MetricBox({
   label,
   value,
   unit,
-  accent = 'text-white',
+  accent = 'text-slate-900 dark:text-white',
 }: {
   label: string;
   value: string;
@@ -1663,11 +1667,11 @@ function MetricBox({
   accent?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070b16] p-3 sm:p-3.5">
-      <div className="truncate text-xs sm:text-[13px] font-medium text-slate-400">{label}</div>
+    <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#070b16] p-3 sm:p-3.5">
+      <div className="truncate text-xs sm:text-[13px] font-medium text-slate-500 dark:text-slate-400">{label}</div>
       <div className={`mt-1 truncate font-mono text-base sm:text-xl font-semibold tabular-nums ${accent}`}>
         {value}
-        {unit && <span className="ml-1 text-xs font-normal text-slate-400">{unit}</span>}
+        {unit && <span className="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400">{unit}</span>}
       </div>
     </div>
   );

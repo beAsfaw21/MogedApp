@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useChartTheme, type ChartPalette } from '../../context/ThemeContext';
 import type { TimeSample } from '../../types/simulation';
 
 export type TraceKey =
@@ -9,7 +10,7 @@ export type TraceKey =
   | 'demodulated'
   | 'envelope';
 
-interface TraceStyle {
+export interface TraceStyle {
   key: TraceKey;
   label: string;
   color: string;
@@ -25,6 +26,17 @@ export const TRACE_CATALOG: TraceStyle[] = [
   { key: 'fourierApprox', label: 'Fourier N-Sum', color: '#f472b6', dashed: true },
 ];
 
+export function getTraceCatalog(palette: ChartPalette): TraceStyle[] {
+  return [
+    { key: 'transmitted', label: 'Tx s(t)', color: palette.tracePrimary },
+    { key: 'received', label: 'Rx r(t)', color: palette.traceSecondary },
+    { key: 'message', label: 'Message m(t)', color: palette.traceMessage },
+    { key: 'demodulated', label: 'Demodulated', color: palette.traceDemod },
+    { key: 'envelope', label: 'Envelope |z(t)|', color: palette.traceEnvelope, dashed: true },
+    { key: 'fourierApprox', label: 'Fourier N-Sum', color: palette.traceFourier, dashed: true },
+  ];
+}
+
 interface OscilloscopePlotProps {
   samples: TimeSample[];
   visibleTraces: TraceKey[];
@@ -39,6 +51,9 @@ export function OscilloscopePlot({
   heightClass = 'h-72 sm:h-80',
 }: OscilloscopePlotProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const palette = useChartTheme();
+  const traceCatalog = useMemo(() => getTraceCatalog(palette), [palette]);
+
   const [hoverInfo, setHoverInfo] = useState<{
     xPct: number;
     tMs: number;
@@ -85,7 +100,7 @@ export function OscilloscopePlot({
     maxAbs *= 1.15;
 
     // Gridlines
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+    ctx.strokeStyle = palette.grid;
     ctx.lineWidth = 1;
     for (let c = 0; c <= 8; c++) {
       const x = padLeft + (plotW / 8) * c;
@@ -104,14 +119,14 @@ export function OscilloscopePlot({
 
     // Zero axis
     const zeroY = padTop + plotH / 2;
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.strokeStyle = palette.axis;
     ctx.beginPath();
     ctx.moveTo(padLeft, zeroY);
     ctx.lineTo(padLeft + plotW, zeroY);
     ctx.stroke();
 
     // Axis labels
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = palette.tick;
     ctx.font = '12px "IBM Plex Mono", monospace';
     ctx.textAlign = 'right';
     ctx.fillText(`+${maxAbs.toFixed(1)}V`, padLeft - 7, padTop + 10);
@@ -128,10 +143,10 @@ export function OscilloscopePlot({
 
     // Draw each visible trace
     const denom = Math.max(1, sliceCount - 1);
-    for (const trace of TRACE_CATALOG) {
+    for (const trace of traceCatalog) {
       if (!visibleTraces.includes(trace.key)) continue;
       ctx.strokeStyle = trace.color;
-      ctx.lineWidth = trace.key === 'transmitted' ? 1.8 : 1.6;
+      ctx.lineWidth = trace.key === 'transmitted' ? 1.85 : 1.65;
       ctx.setLineDash(trace.dashed ? [5, 4] : []);
       ctx.beginPath();
       for (let i = 0; i < sliceCount; i++) {
@@ -145,7 +160,7 @@ export function OscilloscopePlot({
     }
 
     ctx.restore();
-  }, [samples, visibleTraces, sliceCount]);
+  }, [samples, visibleTraces, sliceCount, palette, traceCatalog]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -159,7 +174,7 @@ export function OscilloscopePlot({
     setHoverInfo({
       xPct: ((e.clientX - rect.left) / rect.width) * 100,
       tMs: s.t * 1000,
-      values: TRACE_CATALOG.filter((t) => visibleTraces.includes(t.key)).map((t) => ({
+      values: traceCatalog.filter((t) => visibleTraces.includes(t.key)).map((t) => ({
         label: t.label,
         color: t.color,
         value: s[t.key],
@@ -169,7 +184,7 @@ export function OscilloscopePlot({
 
   return (
     <div
-      className={`relative w-full ${heightClass} cursor-crosshair select-none rounded-xl border border-slate-800 bg-[#060913]`}
+      className={`relative w-full ${heightClass} cursor-crosshair select-none rounded-xl border border-slate-200 bg-[#f8fafd] dark:border-slate-800 dark:bg-[#060913]`}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoverInfo(null)}
     >
@@ -177,11 +192,11 @@ export function OscilloscopePlot({
       {hoverInfo && (
         <>
           <div
-            className="pointer-events-none absolute top-4 bottom-7 w-px bg-cyan-400/50"
+            className="pointer-events-none absolute top-4 bottom-7 w-px bg-sky-600/50 dark:bg-cyan-400/50"
             style={{ left: `${hoverInfo.xPct}%` }}
           />
-          <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border border-slate-700/80 bg-[#0b1120]/95 px-3 py-2 font-mono text-xs sm:text-sm text-slate-200 shadow-lg">
-            <div className="text-slate-400">t = {hoverInfo.tMs.toFixed(2)} ms</div>
+          <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border border-slate-200 bg-white/95 px-3 py-2 font-mono text-xs sm:text-sm text-slate-800 shadow-lg dark:border-slate-700/80 dark:bg-[#0b1120]/95 dark:text-slate-200">
+            <div className="text-slate-500 dark:text-slate-400">t = {hoverInfo.tMs.toFixed(2)} ms</div>
             {hoverInfo.values.map((v) => (
               <div key={v.label} className="flex items-center justify-between gap-4">
                 <span style={{ color: v.color }}>{v.label}</span>

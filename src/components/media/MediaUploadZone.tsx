@@ -80,15 +80,15 @@ export function MediaUploadZone({
 
   return (
     <section
-      className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-5"
+      className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-5 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none"
       aria-label="Real-world media input"
     >
       <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h2 className="font-display text-lg sm:text-2xl font-bold text-white">
+          <h2 className="font-display text-lg sm:text-2xl font-bold text-slate-900 dark:text-white">
             1. Media Source Input (Max {MAX_MEDIA_DURATION_SEC}s)
           </h2>
-          <p className="mt-1 text-sm sm:text-base text-slate-300">
+          <p className="mt-1 text-sm sm:text-base text-slate-600 dark:text-slate-300">
             Upload real audio or video clips to process through modulation, noisy channels, and receiver recovery.
           </p>
         </div>
@@ -96,7 +96,7 @@ export function MediaUploadZone({
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           {/* Audio / Video Type Toggle */}
           <div
-            className="inline-flex rounded-xl border border-slate-800 bg-[#070b16] p-1"
+            className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-[#070b16]"
             role="group"
             aria-label="Select media type"
           >
@@ -106,8 +106,8 @@ export function MediaUploadZone({
               disabled={isDecoding}
               className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 sm:px-4 py-2 text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${
                 mediaKind === 'audio'
-                  ? 'bg-cyan-500/15 text-cyan-300 font-semibold'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-cyan-700 text-white font-semibold dark:bg-cyan-500/15 dark:text-cyan-300'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               <Music className="h-4 w-4" aria-hidden="true" />
@@ -119,8 +119,8 @@ export function MediaUploadZone({
               disabled={isDecoding}
               className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 sm:px-4 py-2 text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${
                 mediaKind === 'video'
-                  ? 'bg-cyan-500/15 text-cyan-300 font-semibold'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-cyan-700 text-white font-semibold dark:bg-cyan-500/15 dark:text-cyan-300'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               <Film className="h-4 w-4" aria-hidden="true" />
@@ -129,18 +129,18 @@ export function MediaUploadZone({
           </div>
 
           {/* Configurable Max File Size */}
-          <label className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-800 bg-[#070b16] px-3 sm:px-3.5 py-2 text-sm sm:text-[15px] text-slate-200">
-            <HardDrive className="h-4 w-4 text-slate-400" aria-hidden="true" />
+          <label className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 sm:px-3.5 py-2 text-sm sm:text-[15px] text-slate-700 dark:border-slate-800 dark:bg-[#070b16] dark:text-slate-200">
+            <HardDrive className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
             <span>Limit:</span>
             <select
               value={maxSizeMb}
               onChange={(e) => onMaxSizeMbChange(Number(e.target.value))}
               aria-label="Maximum upload file size limit"
-              className="bg-transparent text-base sm:text-[15px] font-mono text-cyan-300 focus:outline-none cursor-pointer"
+              className="bg-transparent text-base sm:text-[15px] font-mono text-cyan-800 dark:text-cyan-300 focus:outline-none cursor-pointer"
             >
-              <option value={10} className="bg-[#0b1120]">10 MB</option>
-              <option value={25} className="bg-[#0b1120]">25 MB</option>
-              <option value={50} className="bg-[#0b1120]">50 MB</option>
+              <option value={10} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">10 MB</option>
+              <option value={25} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">25 MB</option>
+              <option value={50} className="bg-white text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">50 MB</option>
             </select>
           </label>
         </div>
@@ -160,17 +160,17 @@ export function MediaUploadZone({
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-xl border border-rose-500/40 bg-rose-950/30 p-3.5 sm:p-4 text-sm sm:text-[15px] text-rose-200"
+          className="flex items-start justify-between gap-3 rounded-xl border border-rose-300 bg-rose-50 p-3.5 sm:p-4 text-sm sm:text-[15px] text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-200"
         >
           <div className="flex items-start gap-2.5 min-w-0">
-            <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-rose-400" aria-hidden="true" />
+            <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
             <div className="leading-relaxed break-words">{errorMessage}</div>
           </div>
           <button
             type="button"
             onClick={onDismissError}
             aria-label="Dismiss error message"
-            className="shrink-0 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded p-1.5 text-rose-300 hover:bg-rose-900/40 cursor-pointer"
+            className="shrink-0 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded p-1.5 text-rose-700 hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-rose-900/40 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -179,14 +179,14 @@ export function MediaUploadZone({
 
       {/* Decoding Progress State */}
       {isDecoding ? (
-        <div className="rounded-xl border border-cyan-500/30 bg-[#070b16] p-4 sm:p-6 space-y-3">
+        <div className="rounded-xl border border-cyan-600/35 bg-cyan-50/40 p-4 sm:p-6 space-y-3 dark:border-cyan-500/30 dark:bg-[#070b16]">
           <div className="flex items-center justify-between gap-3 text-sm sm:text-[15px]">
-            <span className="font-medium text-cyan-300">{decodeStatusText || 'Decoding media locally...'}</span>
-            <span className="font-mono text-slate-300 tabular-nums">{decodeProgressPct}%</span>
+            <span className="font-medium text-cyan-800 dark:text-cyan-300">{decodeStatusText || 'Decoding media locally...'}</span>
+            <span className="font-mono text-slate-600 dark:text-slate-300 tabular-nums">{decodeProgressPct}%</span>
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
             <div
-              className="h-full rounded-full bg-cyan-400 transition-all duration-150"
+              className="h-full rounded-full bg-cyan-600 dark:bg-cyan-400 transition-all duration-150"
               style={{ width: `${Math.min(100, Math.max(4, decodeProgressPct))}%` }}
             />
           </div>
@@ -194,7 +194,7 @@ export function MediaUploadZone({
             <button
               type="button"
               onClick={onCancelDecoding}
-              className="min-h-[44px] rounded-lg border border-slate-700 px-3.5 py-2 text-sm text-slate-300 hover:border-slate-500 hover:text-white cursor-pointer"
+              className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-700 hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-transparent dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white cursor-pointer"
             >
               Cancel Decoding
             </button>
@@ -202,58 +202,58 @@ export function MediaUploadZone({
         </div>
       ) : metadata ? (
         /* Uploaded & Decoded Preview Card */
-        <div className="grid gap-4 sm:gap-6 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-6 lg:grid-cols-12 lg:items-center">
+        <div className="grid gap-4 sm:gap-6 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:p-6 lg:grid-cols-12 lg:items-center dark:border-slate-800 dark:bg-[#070b16]">
           <div className="min-w-0 lg:col-span-6 space-y-3.5 sm:space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-xs sm:text-sm font-mono text-emerald-400">
+                <div className="text-xs sm:text-sm font-mono text-emerald-700 dark:text-emerald-400">
                   Validated {metadata.kind === 'audio' ? 'Audio' : 'Video'} Source · {metadata.durationSec.toFixed(2)}s / {MAX_MEDIA_DURATION_SEC}s max
                 </div>
-                <h3 className="mt-1 truncate font-display text-base sm:text-xl font-semibold text-white" title={metadata.name}>
+                <h3 className="mt-1 truncate font-display text-base sm:text-xl font-semibold text-slate-900 dark:text-white" title={metadata.name}>
                   {metadata.name}
                 </h3>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3 text-sm sm:grid-cols-4">
-              <div className="min-w-0 rounded-lg border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                <div className="text-xs sm:text-sm text-slate-400">Duration</div>
-                <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-white tabular-nums">
+              <div className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800/80 dark:bg-[#0b1120]">
+                <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Duration</div>
+                <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-slate-900 dark:text-white tabular-nums">
                   {metadata.durationSec.toFixed(2)} s
                 </div>
               </div>
-              <div className="min-w-0 rounded-lg border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                <div className="text-xs sm:text-sm text-slate-400">File Size</div>
-                <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-white tabular-nums">
+              <div className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800/80 dark:bg-[#0b1120]">
+                <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">File Size</div>
+                <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-slate-900 dark:text-white tabular-nums">
                   {formatBytes(metadata.sizeBytes)}
                 </div>
               </div>
               {metadata.kind === 'audio' ? (
                 <>
-                  <div className="min-w-0 rounded-lg border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                    <div className="text-xs sm:text-sm text-slate-400">Sample Rate</div>
-                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-cyan-300 tabular-nums">
+                  <div className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800/80 dark:bg-[#0b1120]">
+                    <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Sample Rate</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-cyan-800 dark:text-cyan-300 tabular-nums">
                       {metadata.audioSampleRateHz ?? '—'} Hz
                     </div>
                   </div>
-                  <div className="min-w-0 rounded-lg border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                    <div className="text-xs sm:text-sm text-slate-400">Channels</div>
-                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-white tabular-nums">
+                  <div className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800/80 dark:bg-[#0b1120]">
+                    <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Channels</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-slate-900 dark:text-white tabular-nums">
                       {metadata.audioChannels === 1 ? 'Mono (1)' : `${metadata.audioChannels ?? 1} -> Mono`}
                     </div>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="min-w-0 rounded-lg border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                    <div className="text-xs sm:text-sm text-slate-400">Source Res</div>
-                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-cyan-300 tabular-nums">
+                  <div className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800/80 dark:bg-[#0b1120]">
+                    <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Source Res</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-cyan-800 dark:text-cyan-300 tabular-nums">
                       {metadata.videoWidth}×{metadata.videoHeight}
                     </div>
                   </div>
-                  <div className="min-w-0 rounded-lg border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                    <div className="text-xs sm:text-sm text-slate-400">Audio Track</div>
-                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-white">
+                  <div className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800/80 dark:bg-[#0b1120]">
+                    <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Audio Track</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
                       {metadata.hasAudioTrack ? 'Detected' : 'Silent'}
                     </div>
                   </div>
@@ -265,7 +265,7 @@ export function MediaUploadZone({
               <button
                 type="button"
                 onClick={triggerPicker}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 hover:border-cyan-500/50 hover:text-white cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-cyan-600/50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-500/50 dark:hover:text-white cursor-pointer"
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 <span>Replace File</span>
@@ -273,7 +273,7 @@ export function MediaUploadZone({
               <button
                 type="button"
                 onClick={onRemoveMedia}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-800 px-4 py-2 text-sm font-medium text-slate-300 hover:border-rose-500/40 hover:text-rose-300 cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:border-rose-500/50 hover:text-rose-700 dark:border-slate-800 dark:bg-transparent dark:text-slate-300 dark:hover:border-rose-500/40 dark:hover:text-rose-300 cursor-pointer"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                 <span>Remove</span>
@@ -282,8 +282,8 @@ export function MediaUploadZone({
           </div>
 
           <div className="min-w-0 lg:col-span-6">
-            <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-4">
-              <div className="mb-2 text-sm font-medium text-slate-300">
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-[#0b1120]">
+              <div className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">
                 Original Uploaded Preview
               </div>
               {metadata.kind === 'audio' ? (
@@ -316,17 +316,17 @@ export function MediaUploadZone({
           onDrop={handleDrop}
           className={`rounded-2xl border-2 border-dashed p-5 sm:p-10 text-center transition-colors ${
             isDragOver
-              ? 'border-cyan-400 bg-cyan-500/10'
-              : 'border-slate-700 bg-[#070b16] hover:border-slate-600'
+              ? 'border-cyan-600 bg-cyan-50 dark:border-cyan-400 dark:bg-cyan-500/10'
+              : 'border-slate-300 bg-slate-50 hover:border-slate-400 dark:border-slate-700 dark:bg-[#070b16] dark:hover:border-slate-600'
           }`}
         >
-          <UploadCloud className="mx-auto h-8 w-8 sm:h-10 sm:w-10 text-cyan-400" aria-hidden="true" />
-          <div className="mt-2.5 sm:mt-3.5 font-display text-base sm:text-xl font-semibold text-white">
+          <UploadCloud className="mx-auto h-8 w-8 sm:h-10 sm:w-10 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+          <div className="mt-2.5 sm:mt-3.5 font-display text-base sm:text-xl font-semibold text-slate-900 dark:text-white">
             {mediaKind === 'audio'
               ? 'Drop an audio file here or browse from your device'
               : 'Drop a short video clip (<= 30s) here or browse'}
           </div>
-          <p className="mt-1.5 text-xs sm:text-[15px] text-slate-300">
+          <p className="mt-1.5 text-xs sm:text-[15px] text-slate-600 dark:text-slate-300">
             {mediaKind === 'audio'
               ? `Supported: MP3, WAV, M4A, OGG · Max ${MAX_MEDIA_DURATION_SEC}s duration · Up to ${maxSizeMb} MB`
               : `Supported: MP4, WebM, MOV · Strict ${MAX_MEDIA_DURATION_SEC}s max duration · Up to ${maxSizeMb} MB`}
@@ -334,7 +334,7 @@ export function MediaUploadZone({
           <button
             type="button"
             onClick={triggerPicker}
-            className="mt-4 sm:mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-cyan-500 px-5 sm:px-6 py-2.5 text-[15px] font-semibold text-slate-950 transition-colors hover:bg-cyan-400 cursor-pointer"
+            className="mt-4 sm:mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-cyan-700 px-5 sm:px-6 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-cyan-800 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 cursor-pointer"
           >
             <UploadCloud className="h-4.5 w-4.5" aria-hidden="true" />
             <span>Select {mediaKind === 'audio' ? 'Audio File' : 'Video Clip'}</span>
@@ -343,8 +343,8 @@ export function MediaUploadZone({
       )}
 
       {/* Local Privacy Notice */}
-      <div className="flex items-start sm:items-center gap-2 text-xs sm:text-sm text-slate-400">
-        <ShieldCheck className="mt-0.5 sm:mt-0 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+      <div className="flex items-start sm:items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        <ShieldCheck className="mt-0.5 sm:mt-0 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
         <span>
           All media decoding, modulation, channel noise injection, and demodulation execute locally inside your browser—your files are never uploaded to external servers.
         </span>

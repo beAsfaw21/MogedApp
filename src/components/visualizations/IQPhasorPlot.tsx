@@ -1,3 +1,4 @@
+import { useChartTheme } from '../../context/ThemeContext';
 import type { IQSample } from '../../types/simulation';
 
 interface IQPhasorPlotProps {
@@ -6,6 +7,7 @@ interface IQPhasorPlotProps {
 }
 
 export function IQPhasorPlot({ trajectory, heightClass = 'h-72 sm:h-80' }: IQPhasorPlotProps) {
+  const palette = useChartTheme();
   const size = 240;
   const cx = size / 2;
   const cy = size / 2;
@@ -29,25 +31,25 @@ export function IQPhasorPlot({ trajectory, heightClass = 'h-72 sm:h-80' }: IQPha
     .join(' ');
 
   return (
-    <div className={`relative flex items-center justify-center rounded-xl border border-slate-800 bg-[#060913] p-3 ${heightClass}`}>
+    <div className={`relative flex items-center justify-center rounded-xl border border-slate-200 bg-[#f8fafd] p-3 dark:border-slate-800 dark:bg-[#060913] ${heightClass}`}>
       <svg viewBox={`0 0 ${size} ${size}`} className="h-full max-h-full w-auto" role="img" aria-label="I/Q Complex Envelope Phasor Diagram">
         {/* Reference Circles */}
-        <circle cx={cx} cy={cy} r={scale * 0.5} fill="none" stroke="rgba(148,163,184,0.12)" strokeDasharray="3 3" />
-        <circle cx={cx} cy={cy} r={scale * 1.0} fill="none" stroke="rgba(148,163,184,0.18)" />
+        <circle cx={cx} cy={cy} r={scale * 0.5} fill="none" stroke={palette.grid} strokeDasharray="3 3" />
+        <circle cx={cx} cy={cy} r={scale * 1.0} fill="none" stroke={palette.gridStrong} />
 
         {/* Orthogonal Axes */}
-        <line x1={12} y1={cy} x2={size - 12} y2={cy} stroke="rgba(148,163,184,0.22)" />
-        <line x1={cx} y1={12} x2={cx} y2={size - 12} stroke="rgba(148,163,184,0.22)" />
+        <line x1={12} y1={cy} x2={size - 12} y2={cy} stroke={palette.axis} />
+        <line x1={cx} y1={12} x2={cx} y2={size - 12} stroke={palette.axis} />
 
-        <text x={size - 14} y={cy - 8} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
+        <text x={size - 14} y={cy - 8} textAnchor="end" fill={palette.tick} fontSize="12" fontFamily="IBM Plex Mono, monospace">
           I(t)
         </text>
-        <text x={cx + 8} y={22} fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">
+        <text x={cx + 8} y={22} fill={palette.tick} fontSize="12" fontFamily="IBM Plex Mono, monospace">
           Q(t)
         </text>
 
         {/* Trajectory */}
-        <path d={pathData} fill="none" stroke="#a78bfa" strokeWidth="1.75" strokeLinecap="round" />
+        <path d={pathData} fill="none" stroke={palette.traceEnvelope} strokeWidth="1.85" strokeLinecap="round" />
 
         {/* Active tip sample */}
         {cleanTraj.length > 0 && (
@@ -55,7 +57,7 @@ export function IQPhasorPlot({ trajectory, heightClass = 'h-72 sm:h-80' }: IQPha
             cx={cx + cleanTraj[cleanTraj.length - 1].i * scale}
             cy={cy - cleanTraj[cleanTraj.length - 1].q * scale}
             r="4"
-            fill="#06b6d4"
+            fill={palette.tracePrimary}
           />
         )}
       </svg>

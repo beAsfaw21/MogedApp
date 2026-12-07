@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useChartTheme } from '../../context/ThemeContext';
 import type { SpectrumBin } from '../../types/simulation';
 
 interface SpectrumPlotProps {
@@ -22,6 +23,7 @@ export function SpectrumPlot({
   showRx = true,
   heightClass = 'h-72 sm:h-80',
 }: SpectrumPlotProps) {
+  const palette = useChartTheme();
   const [hoverBin, setHoverBin] = useState<SpectrumBin | null>(null);
 
   const visibleBins = useMemo(
@@ -86,7 +88,7 @@ export function SpectrumPlot({
 
   return (
     <div
-      className={`relative w-full ${heightClass} rounded-lg border border-slate-800 bg-[#060913] p-2`}
+      className={`relative w-full ${heightClass} rounded-lg border border-slate-200 bg-[#f8fafd] p-2 dark:border-slate-800 dark:bg-[#060913]`}
     >
       <svg
         viewBox={`0 0 ${width} ${height}`}
@@ -114,14 +116,14 @@ export function SpectrumPlot({
               y1={toY(db)}
               x2={padL + plotW}
               y2={toY(db)}
-              stroke="rgba(148,163,184,0.12)"
+              stroke={palette.grid}
               strokeWidth="1"
             />
             <text
               x={padL - 8}
               y={toY(db) + 4}
               textAnchor="end"
-              fill="#94a3b8"
+              fill={palette.tick}
               fontSize="12"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -138,14 +140,14 @@ export function SpectrumPlot({
               y1={padT}
               x2={toX(f)}
               y2={padT + plotH}
-              stroke="rgba(148,163,184,0.1)"
+              stroke={palette.grid}
               strokeWidth="1"
             />
             <text
               x={toX(f)}
               y={height - 10}
               textAnchor={idx === 0 ? 'start' : idx === freqTicks.length - 1 ? 'end' : 'middle'}
-              fill="#94a3b8"
+              fill={palette.tick}
               fontSize="12"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -161,8 +163,8 @@ export function SpectrumPlot({
             y={padT}
             width={Math.max(2, toX(bwRight) - toX(bwLeft))}
             height={plotH}
-            fill="rgba(6, 182, 212, 0.08)"
-            stroke="rgba(6, 182, 212, 0.25)"
+            fill={palette.bwShadeFill}
+            stroke={palette.bwShadeStroke}
             strokeDasharray="3 3"
           />
         )}
@@ -174,7 +176,7 @@ export function SpectrumPlot({
             y1={padT}
             x2={toX(carrierFreqHz)}
             y2={padT + plotH}
-            stroke="rgba(167, 139, 250, 0.35)"
+            stroke={palette.carrierMarker}
             strokeWidth="1"
             strokeDasharray="2 4"
           />
@@ -182,11 +184,11 @@ export function SpectrumPlot({
 
         {/* Rx spectrum (includes AWGN floor) */}
         {showRx && (
-          <path d={rxPath} fill="none" stroke="#60a5fa" strokeWidth="1.25" opacity="0.7" />
+          <path d={rxPath} fill="none" stroke={palette.traceSecondary} strokeWidth="1.35" opacity="0.78" />
         )}
 
         {/* Tx spectrum */}
-        <path d={txPath} fill="none" stroke="#06b6d4" strokeWidth="1.75" />
+        <path d={txPath} fill="none" stroke={palette.tracePrimary} strokeWidth="1.85" />
 
         {/* Crosshair */}
         {hoverBin && (
@@ -196,25 +198,25 @@ export function SpectrumPlot({
               y1={padT}
               x2={toX(hoverBin.freqHz)}
               y2={padT + plotH}
-              stroke="rgba(34,211,238,0.6)"
+              stroke={palette.crosshair}
               strokeWidth="1"
             />
             <circle
               cx={toX(hoverBin.freqHz)}
               cy={toY(hoverBin.txMagDb)}
               r="3.5"
-              fill="#22d3ee"
+              fill={palette.crosshairDot}
             />
           </g>
         )}
       </svg>
 
       {hoverBin && (
-        <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border border-slate-700/80 bg-[#0b1120]/95 px-3 py-2 font-mono text-xs sm:text-sm text-slate-200 shadow-lg">
-          <div className="text-slate-400">f = {hoverBin.freqHz.toFixed(0)} Hz</div>
-          <div className="text-cyan-300 tabular-nums">Tx: {hoverBin.txMagDb.toFixed(1)} dBV</div>
+        <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border border-slate-200 bg-white/95 px-3 py-2 font-mono text-xs sm:text-sm text-slate-800 shadow-lg dark:border-slate-700/80 dark:bg-[#0b1120]/95 dark:text-slate-200">
+          <div className="text-slate-500 dark:text-slate-400">f = {hoverBin.freqHz.toFixed(0)} Hz</div>
+          <div className="text-sky-700 dark:text-cyan-300 tabular-nums">Tx: {hoverBin.txMagDb.toFixed(1)} dBV</div>
           {showRx && (
-            <div className="text-blue-400 tabular-nums">Rx: {hoverBin.rxMagDb.toFixed(1)} dBV</div>
+            <div className="text-blue-700 dark:text-blue-400 tabular-nums">Rx: {hoverBin.rxMagDb.toFixed(1)} dBV</div>
           )}
         </div>
       )}

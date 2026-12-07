@@ -44,9 +44,9 @@ export function ParameterSlider({
   };
 
   return (
-    <div className="min-w-0 rounded-xl border border-slate-800/90 bg-[#0b1120] p-4">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800/90 dark:bg-[#0b1120] dark:shadow-none">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[15px]">
-        <label htmlFor={sliderId} className="font-medium text-slate-100">
+        <label htmlFor={sliderId} className="font-medium text-slate-900 dark:text-slate-100">
           {label}
         </label>
         <div className="flex items-center gap-2">
@@ -63,12 +63,12 @@ export function ParameterSlider({
                 step={step}
                 value={value}
                 onChange={(e) => handleNumericChange(e.target.value)}
-                className="w-22 rounded-md border border-slate-700 bg-[#070b16] px-2.5 py-1 text-right font-mono text-[15px] text-cyan-300 tabular-nums focus:border-cyan-500 focus:outline-none"
+                className="w-22 rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1 text-right font-mono text-[15px] text-cyan-700 tabular-nums focus:border-cyan-600 focus:outline-none dark:border-slate-700 dark:bg-[#070b16] dark:text-cyan-300 dark:focus:border-cyan-500"
               />
-              {unit && <span className="font-mono text-sm text-slate-400">{unit}</span>}
+              {unit && <span className="font-mono text-sm text-slate-500 dark:text-slate-400">{unit}</span>}
             </div>
           ) : (
-            <span className="font-mono font-semibold text-cyan-300 tabular-nums">
+            <span className="font-mono font-semibold text-cyan-700 tabular-nums dark:text-cyan-300">
               {formattedVal}{unit ? ` ${unit}` : ''}
             </span>
           )}
@@ -86,13 +86,13 @@ export function ParameterSlider({
         className="moged-slider mt-3 w-full"
       />
 
-      <div className="mt-2 flex items-center justify-between font-mono text-xs text-slate-400 tabular-nums">
+      <div className="mt-2 flex items-center justify-between font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
         <span>Min: {min}{unit ? ` ${unit}` : ''}</span>
         {defaultValue !== undefined && (
           <button
             type="button"
             onClick={() => onChange(defaultValue)}
-            className="text-slate-300 hover:text-cyan-300 cursor-pointer"
+            className="text-slate-600 hover:text-cyan-700 dark:text-slate-300 dark:hover:text-cyan-300 cursor-pointer"
           >
             Def: {defaultValue}{unit ? ` ${unit}` : ''}
           </button>
@@ -100,7 +100,7 @@ export function ParameterSlider({
         <span>Max: {max}{unit ? ` ${unit}` : ''}</span>
       </div>
 
-      {hint && <p className="mt-2 text-sm leading-relaxed text-slate-300">{hint}</p>}
+      {hint && <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{hint}</p>}
     </div>
   );
 }

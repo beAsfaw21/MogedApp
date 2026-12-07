@@ -407,7 +407,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#060913] text-slate-100 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+    <div className="flex min-h-screen flex-col bg-[#f4f7fb] text-slate-900 dark:bg-[#060913] dark:text-slate-100 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
       <Navbar activeRoute={activeRoute} onNavigate={handleNavigate} />
 
       <div className="flex-1">

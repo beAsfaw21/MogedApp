@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useChartTheme } from '../../context/ThemeContext';
 
 export interface MultiTraceSeries {
   label: string;
@@ -31,6 +32,7 @@ export function MultiTraceSvgPlot({
   heightClass = 'h-48 sm:h-64',
   ariaLabel,
 }: MultiTraceSvgPlotProps) {
+  const palette = useChartTheme();
   const { paths, yZeroRatio } = useMemo(() => {
     let lo = minY ?? Infinity;
     let hi = maxY ?? -Infinity;
@@ -73,15 +75,15 @@ export function MultiTraceSvgPlot({
   }, [series, minY, maxY]);
 
   return (
-    <div className="min-w-0 rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <div className="min-w-0">
-          <h3 className="font-display text-base sm:text-lg font-semibold text-white">{title}</h3>
-          {subtitle && <div className="mt-0.5 text-xs sm:text-[13px] text-slate-400">{subtitle}</div>}
+          <h3 className="font-display text-base sm:text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
+          {subtitle && <div className="mt-0.5 text-xs sm:text-[13px] text-slate-500 dark:text-slate-400">{subtitle}</div>}
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs sm:text-[13px]">
           {series.map((s) => (
-            <span key={s.label} className="inline-flex items-center gap-1.5 text-slate-200">
+            <span key={s.label} className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
               <span
                 className="inline-block h-2.5 w-3.5 rounded-sm"
                 style={{ backgroundColor: s.color }}
@@ -95,29 +97,29 @@ export function MultiTraceSvgPlot({
 
       <svg
         viewBox="0 0 640 180"
-        className={`w-full rounded-lg border border-slate-800/80 bg-[#050811] ${heightClass}`}
+        className={`w-full rounded-lg border border-slate-200 bg-[#f8fafd] dark:border-slate-800/80 dark:bg-[#050811] ${heightClass}`}
         aria-label={ariaLabel}
       >
-        <line x1="0" y1="45" x2="640" y2="45" stroke="#1e293b" strokeDasharray="3 3" strokeWidth="1" />
-        <line x1="0" y1="135" x2="640" y2="135" stroke="#1e293b" strokeDasharray="3 3" strokeWidth="1" />
+        <line x1="0" y1="45" x2="640" y2="45" stroke={palette.gridStrong} strokeDasharray="3 3" strokeWidth="1" />
+        <line x1="0" y1="135" x2="640" y2="135" stroke={palette.gridStrong} strokeDasharray="3 3" strokeWidth="1" />
         {yZeroRatio !== null && (
           <line
             x1="0"
             y1={10 + yZeroRatio * 160}
             x2="640"
             y2={10 + yZeroRatio * 160}
-            stroke="#334155"
+            stroke={palette.axis}
             strokeWidth="1"
           />
         )}
         {paths.map((p) =>
           p.d ? (
-            <path key={p.label} d={p.d} fill="none" stroke={p.color} strokeWidth="1.9" />
+            <path key={p.label} d={p.d} fill="none" stroke={p.color} strokeWidth="2" />
           ) : null
         )}
       </svg>
 
-      <div className="flex justify-between font-mono text-xs sm:text-[13px] text-slate-400">
+      <div className="flex justify-between font-mono text-xs sm:text-[13px] text-slate-500 dark:text-slate-400">
         <span>{xLeftLabel}</span>
         {xMidLabel && <span>{xMidLabel}</span>}
         <span>{xRightLabel}</span>
@@ -141,37 +143,38 @@ export function IqScatterSvgPlot({
   secondaryPoints,
   ariaLabel,
 }: IqScatterSvgPlotProps) {
+  const palette = useChartTheme();
   const bound = 1.6;
   const toCoord = (v: number) => 110 + (Math.max(-bound, Math.min(bound, v)) / bound) * 90;
 
   return (
-    <div className="min-w-0 rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-2xs dark:border-slate-800 dark:bg-[#0b1120] dark:shadow-none">
       <div className="flex items-center justify-between gap-2 text-sm">
         <div className="min-w-0">
-          <h3 className="font-display text-base sm:text-lg font-semibold text-white">{title}</h3>
-          {subtitle && <div className="mt-0.5 text-xs sm:text-[13px] text-slate-400">{subtitle}</div>}
+          <h3 className="font-display text-base sm:text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
+          {subtitle && <div className="mt-0.5 text-xs sm:text-[13px] text-slate-500 dark:text-slate-400">{subtitle}</div>}
         </div>
-        <span className="font-mono text-xs text-cyan-400 whitespace-nowrap shrink-0">I / Q Plane</span>
+        <span className="font-mono text-xs text-cyan-700 dark:text-cyan-400 whitespace-nowrap shrink-0">I / Q Plane</span>
       </div>
 
       <svg
         viewBox="0 0 220 220"
-        className="mx-auto h-52 sm:h-68 w-full max-w-[300px] rounded-lg border border-slate-800/80 bg-[#050811]"
+        className="mx-auto h-52 sm:h-68 w-full max-w-[300px] rounded-lg border border-slate-200 bg-[#f8fafd] dark:border-slate-800/80 dark:bg-[#050811]"
         aria-label={ariaLabel}
       >
-        <line x1="110" y1="10" x2="110" y2="210" stroke="#1e293b" strokeWidth="1" />
-        <line x1="10" y1="110" x2="210" y2="110" stroke="#1e293b" strokeWidth="1" />
-        <circle cx="110" cy="110" r="56" fill="none" stroke="#1e293b" strokeDasharray="3 3" />
-        <text x="198" y="104" textAnchor="end" fill="#64748b" fontSize="11" fontFamily="IBM Plex Mono, monospace">I</text>
-        <text x="116" y="22" fill="#64748b" fontSize="11" fontFamily="IBM Plex Mono, monospace">Q</text>
+        <line x1="110" y1="10" x2="110" y2="210" stroke={palette.axis} strokeWidth="1" />
+        <line x1="10" y1="110" x2="210" y2="110" stroke={palette.axis} strokeWidth="1" />
+        <circle cx="110" cy="110" r="56" fill="none" stroke={palette.gridStrong} strokeDasharray="3 3" />
+        <text x="198" y="104" textAnchor="end" fill={palette.tick} fontSize="11" fontFamily="IBM Plex Mono, monospace">I</text>
+        <text x="116" y="22" fill={palette.tick} fontSize="11" fontFamily="IBM Plex Mono, monospace">Q</text>
         {secondaryPoints?.slice(0, 140).map((pt, idx) => (
           <circle
             key={`s-${idx}`}
             cx={toCoord(pt.i)}
             cy={220 - toCoord(pt.q)}
             r="2.1"
-            fill="#64748b"
-            opacity="0.4"
+            fill={palette.tick}
+            opacity="0.45"
           />
         ))}
         {points.slice(0, 180).map((pt, idx) => (
@@ -180,8 +183,8 @@ export function IqScatterSvgPlot({
             cx={toCoord(pt.i)}
             cy={220 - toCoord(pt.q)}
             r="2.5"
-            fill="#22d3ee"
-            opacity="0.88"
+            fill={palette.tracePrimary}
+            opacity="0.9"
           />
         ))}
       </svg>
