@@ -20,6 +20,13 @@ import { MediaLabView, type SharedUploadedMediaState } from './features/media-la
 import { ResourcesView } from './features/resources/ResourcesView';
 import { TradeoffLabView } from './features/tradeoffs/TradeoffLabView';
 import { resolveLabConfigFromUrl, type NavigateOptions } from './content/resourceNavigation';
+import { useIsMobile } from './hooks/useIsMobile';
+import { MobileAppShell } from './mobile/MobileAppShell';
+import { MobileExploreView } from './mobile/MobileExploreView';
+import { MobileHomeView } from './mobile/MobileHomeView';
+import { MobileLabView } from './mobile/MobileLabView';
+import { MobileLearnView } from './mobile/MobileLearnView';
+import { MobileMoreView } from './mobile/MobileMoreView';
 import type { EngineeringApplication } from './types/curriculum';
 import type { ApplicationExperimentId } from './types/experiments';
 
@@ -164,6 +171,8 @@ export default function App() {
   const [selectedTradeoffId, setSelectedTradeoffId] = useState<string | undefined>(
     initialUrlState.tradeoffId
   );
+  const isMobile = useIsMobile();
+  const [moreHubOpen, setMoreHubOpen] = useState(false);
   const [externalLabPreset, setExternalLabPreset] =
     useState<ExternalLabPresetPayload | null>(initialResolvedLab.externalPreset ?? null);
   const [sharedMedia, setSharedMedia] = useState<SharedUploadedMediaState>({
@@ -280,6 +289,7 @@ export default function App() {
 
     setActiveExperimentId(nextExperimentId);
     setUnknownExperimentId(null);
+    setMoreHubOpen(false);
     setActiveRoute(route);
 
     const targetUrl = buildUrlForNavigation(route, {
@@ -330,6 +340,73 @@ export default function App() {
       prev.includes(topicId) ? prev.filter((id) => id !== topicId) : [...prev, topicId]
     );
   };
+
+  if (isMobile) {
+    const isMoreRoute =
+      moreHubOpen ||
+      activeRoute === 'resources' ||
+      activeRoute === 'tradeoffs' ||
+      activeRoute === 'assessments' ||
+      activeRoute === 'architecture';
+
+    return (
+      <MobileAppShell
+        activeRoute={activeRoute}
+        moreHubOpen={moreHubOpen}
+        onSetMoreHubOpen={setMoreHubOpen}
+        onNavigate={handleNavigate}
+      >
+        {isMoreRoute ? (
+          <MobileMoreView
+            moreHubOpen={moreHubOpen}
+            activeRoute={activeRoute}
+            initialTradeoffId={selectedTradeoffId}
+            sharedMedia={sharedMedia}
+            onSetMoreHubOpen={setMoreHubOpen}
+            onNavigate={handleNavigate}
+          />
+        ) : activeRoute === 'home' ? (
+          <MobileHomeView
+            onNavigate={handleNavigate}
+            recentTopicTitle={recentTopicTitle}
+            completedTopicIds={completedTopicIds}
+          />
+        ) : activeRoute === 'chapters' || activeRoute === 'chapter-detail' ? (
+          <MobileLearnView
+            mode={activeRoute === 'chapters' ? 'directory' : 'reader'}
+            chapterId={selectedChapterId}
+            initialTopicId={selectedTopicId}
+            initialSectionId={selectedSectionId}
+            sectionFocusNonce={sectionFocusNonce}
+            completedTopicIds={completedTopicIds}
+            onToggleTopicComplete={handleToggleTopicComplete}
+            onNavigate={handleNavigate}
+          />
+        ) : activeRoute === 'laboratory' ? (
+          <MobileLabView
+            externalPreset={externalLabPreset}
+            activeExperimentId={activeExperimentId}
+            experimentParamOverrides={experimentParamOverrides}
+            unknownExperimentId={unknownExperimentId}
+            experimentLaunchNonce={experimentLaunchNonce}
+            onSelectExperiment={handleSelectExperiment}
+            onExitExperiment={() => handleNavigate('laboratory', { experimentId: null })}
+            onBackToApplications={() => handleNavigate('applications')}
+            onDismissUnknownExperiment={() => setUnknownExperimentId(null)}
+            onNavigate={handleNavigate}
+          />
+        ) : (
+          <MobileExploreView
+            mode={activeRoute === 'media-lab' ? 'media-lab' : 'applications'}
+            sharedMedia={sharedMedia}
+            onUpdateSharedMedia={setSharedMedia}
+            onSimulateApplication={handleSimulateApplication}
+            onNavigate={handleNavigate}
+          />
+        )}
+      </MobileAppShell>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#060913] text-slate-100 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
