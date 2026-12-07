@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
   Cpu,
   Play,
   Radio,
@@ -153,6 +155,8 @@ export function MediaLabView({
   const [audioResult, setAudioResult] = useState<AudioTransmissionResult | null>(null);
   const [videoResult, setVideoResult] = useState<VideoTransmissionResult | null>(null);
   const [selectedPipelineStageIdx, setSelectedPipelineStageIdx] = useState<number>(0);
+  const [mobileModParamsOpen, setMobileModParamsOpen] = useState<boolean>(false);
+  const [mobileChannelOpen, setMobileChannelOpen] = useState<boolean>(false);
 
   const decodeAbortRef = useRef<AbortController | null>(null);
   const simAbortRef = useRef<AbortController | null>(null);
@@ -445,19 +449,19 @@ export function MediaLabView({
         );
 
   return (
-    <main className="moged-container py-10 sm:py-12 space-y-8">
+    <main className="moged-container py-5 sm:py-10 lg:py-12 space-y-5 sm:space-y-8">
       {/* Header */}
-      <header className="rounded-2xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8 lg:p-10">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <header className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-8 lg:p-10">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-2 text-sm sm:text-[15px] font-medium text-cyan-400">
-              <Radio className="h-4.5 w-4.5" aria-hidden="true" />
-              <span>Real-World Media Input &amp; End-to-End Communication Laboratory</span>
+            <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-cyan-400">
+              <Radio className="h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0" aria-hidden="true" />
+              <span>Real-World Media Input &amp; Communication Laboratory</span>
             </div>
-            <h1 className="mt-2 font-display text-[30px] sm:text-[38px] lg:text-[42px] font-bold tracking-tight text-white leading-[1.12]">
+            <h1 className="mt-1.5 sm:mt-2 font-display text-[24px] sm:text-[38px] lg:text-[42px] font-bold tracking-tight text-white leading-[1.15]">
               Transmit Real Audio &amp; Video Through Simulated Links
             </h1>
-            <p className="mt-3.5 text-base sm:text-[18px] leading-[1.7] text-slate-300">
+            <p className="mt-2 sm:mt-3.5 text-sm sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-slate-300">
               Upload your own voice, music, or short video clip (up to 30 seconds), pass it through authentic analog or digital communication chains with noise and impairments, and hear or inspect the reconstructed result.
             </p>
           </div>
@@ -465,7 +469,7 @@ export function MediaLabView({
           <button
             type="button"
             onClick={() => onNavigate('tradeoffs')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-5 py-2.5 text-[15px] font-medium text-slate-100 hover:border-cyan-500/50 hover:text-white whitespace-nowrap shrink-0 cursor-pointer self-start"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] font-medium text-slate-100 hover:border-cyan-500/50 hover:text-white whitespace-nowrap shrink-0 cursor-pointer self-start"
           >
             <span>Open Full Trade-off Lab</span>
             <ArrowRight className="h-4 w-4 text-cyan-400" aria-hidden="true" />
@@ -492,15 +496,15 @@ export function MediaLabView({
 
       {/* 2. Communication System Configuration + Channel Impairments */}
       <section
-        className="grid gap-6 lg:grid-cols-12"
+        className="grid gap-4 sm:gap-6 lg:grid-cols-12"
         aria-label="Communication link and channel configuration"
       >
         {/* Left: Transmitter & Modulation */}
-        <div className="min-w-0 lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0b1120] p-6 sm:p-7 space-y-5">
+        <div className="min-w-0 lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <Sliders className="h-5 w-5 text-cyan-400" aria-hidden="true" />
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+              <Sliders className="h-5 w-5 text-cyan-400 shrink-0" aria-hidden="true" />
+              <h2 className="font-display text-lg sm:text-2xl font-bold text-white">
                 {mediaKind === 'audio' ? '2. Audio Modulation & Coding' : '2. Video Source Coding & Modulation'}
               </h2>
             </div>
@@ -512,7 +516,7 @@ export function MediaLabView({
                   ? setAudioConfig(createDefaultAudioTransmissionConfig())
                   : setVideoConfig(createDefaultVideoTransmissionConfig())
               }
-              className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-cyan-300 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-cyan-300 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Reset Defaults</span>
@@ -522,39 +526,39 @@ export function MediaLabView({
           {mediaKind === 'audio' ? (
             <>
               {/* Quick Presets */}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0 sm:overflow-visible">
                 <button
                   type="button"
                   onClick={() => applyAudioPreset('am-voice')}
-                  className="rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-xs sm:text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
                 >
                   Preset: Over-Modulated AM
                 </button>
                 <button
                   type="button"
                   onClick={() => applyAudioPreset('dsb-clean')}
-                  className="rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-xs sm:text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
                 >
                   Preset: Coherent DSB-SC + 20° Error
                 </button>
                 <button
                   type="button"
                   onClick={() => applyAudioPreset('fm-hifi')}
-                  className="rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-xs sm:text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
                 >
                   Preset: Wideband FM
                 </button>
                 <button
                   type="button"
                   onClick={() => applyAudioPreset('qpsk-noisy')}
-                  className="rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-xs sm:text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
                 >
                   Preset: Low-SNR Digital QPSK
                 </button>
               </div>
 
               {/* Audio Scheme Selector */}
-              <div className="grid gap-2.5 sm:grid-cols-2">
+              <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2.5 pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0">
                 {AUDIO_MODES.map((m) => {
                   const selected = audioConfig.mode === m.id;
                   return (
@@ -562,15 +566,15 @@ export function MediaLabView({
                       key={m.id}
                       type="button"
                       onClick={() => setAudioConfig((prev) => ({ ...prev, mode: m.id }))}
-                      className={`rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                      className={`shrink-0 w-[205px] snap-start sm:w-auto min-w-0 min-h-[44px] rounded-xl border p-3 sm:p-3.5 text-left transition-colors cursor-pointer ${
                         selected
                           ? 'border-cyan-500/70 bg-cyan-500/10 text-white'
                           : 'border-slate-800 bg-[#070b16] text-slate-200 hover:border-slate-700'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px] font-semibold">
-                        <span>{m.label}</span>
-                        <span className="font-mono text-xs text-cyan-400">{m.tag}</span>
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 text-sm sm:text-[15px] font-semibold">
+                        <span className="truncate">{m.label}</span>
+                        <span className="font-mono text-[11px] sm:text-xs text-cyan-400 shrink-0">{m.tag}</span>
                       </div>
                     </button>
                   );
@@ -578,14 +582,26 @@ export function MediaLabView({
               </div>
 
               {activeModeInfo && (
-                <p className="rounded-xl border border-slate-800 bg-[#070b16] p-4 text-[15px] leading-relaxed text-slate-200">
+                <p className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-4 text-sm sm:text-[15px] leading-relaxed text-slate-200">
                   {activeModeInfo.explanation}
                 </p>
               )}
 
+              <div className="lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileModParamsOpen((o) => !o)}
+                  aria-expanded={mobileModParamsOpen}
+                  className="flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-slate-700 bg-[#070b16] px-4 py-2.5 text-sm font-medium text-cyan-300 cursor-pointer"
+                >
+                  <span>{mobileModParamsOpen ? 'Hide Modulation Parameters' : 'Adjust Modulation Parameters & Rate'}</span>
+                  {mobileModParamsOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+                </button>
+              </div>
+
               {/* Mode-Specific Parameters */}
-              <div className="space-y-4 pt-1">
-                <div className="flex flex-wrap items-center justify-between gap-4 text-sm sm:text-[15px]">
+              <div className={`space-y-4 pt-1 ${mobileModParamsOpen ? 'block' : 'hidden lg:block'}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 text-sm sm:text-[15px]">
                   <label htmlFor="audio-sample-rate" className="text-slate-200 font-medium">
                     Baseband Processing Rate
                   </label>
@@ -598,7 +614,7 @@ export function MediaLabView({
                         basebandSampleRateHz: Number(e.target.value) as 8000 | 12000 | 16000,
                       }))
                     }
-                    className="rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 font-mono text-sm text-cyan-300 cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 font-mono text-sm text-cyan-300 cursor-pointer"
                   >
                     <option value={8000}>8,000 Hz (Voice Band)</option>
                     <option value={12000}>12,000 Hz (Wide Speech)</option>
@@ -706,7 +722,7 @@ export function MediaLabView({
                           bitsPerSample: Number(e.target.value) as 4 | 6 | 8,
                         }))
                       }
-                      className="rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 font-mono text-sm text-cyan-300 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 font-mono text-sm text-cyan-300 cursor-pointer"
                     >
                       <option value={4}>4 bits/sample (Coarse ~26 dB SQNR)</option>
                       <option value={6}>6 bits/sample (~38 dB SQNR)</option>
@@ -745,35 +761,35 @@ export function MediaLabView({
           ) : (
             /* Video Source Coding & Digital Modulation Controls */
             <>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0 sm:overflow-visible">
                 <button
                   type="button"
                   onClick={() => applyVideoPreset('bpsk-robust')}
-                  className="rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-xs sm:text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
                 >
                   Preset: Robust BPSK Link
                 </button>
                 <button
                   type="button"
                   onClick={() => applyVideoPreset('qpsk-balanced')}
-                  className="rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-xs sm:text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
                 >
                   Preset: Balanced QPSK
                 </button>
                 <button
                   type="button"
                   onClick={() => applyVideoPreset('qam16-fragile')}
-                  className="rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[40px] whitespace-nowrap shrink-0 rounded-lg border border-slate-800 bg-[#070b16] px-3 py-2 text-xs sm:text-sm text-slate-200 hover:border-cyan-500/50 cursor-pointer"
                 >
                   Preset: Fragile 16-QAM Stream
                 </button>
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4 text-[15px] leading-relaxed text-slate-200">
+              <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-4 text-sm sm:text-[15px] leading-relaxed text-slate-200">
                 Video clips use genuine 8×8 YCbCr 2D-DCT source coding + macroblock-row packetization transmitted over digital carrier constellations (analog AM/FM audio modes do not apply directly to digital video packets).
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2.5 pb-1 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:pb-0">
                 {VIDEO_MODULATIONS.map((vm) => {
                   const selected = videoConfig.modulation === vm.id;
                   return (
@@ -781,20 +797,32 @@ export function MediaLabView({
                       key={vm.id}
                       type="button"
                       onClick={() => setVideoConfig((prev) => ({ ...prev, modulation: vm.id }))}
-                      className={`rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                      className={`shrink-0 w-[215px] snap-start sm:w-auto min-w-0 rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                         selected
                           ? 'border-cyan-500/70 bg-cyan-500/10 text-white'
                           : 'border-slate-800 bg-[#070b16] text-slate-200 hover:border-slate-700'
                       }`}
                     >
                       <div className="text-[15px] font-semibold text-cyan-300">{vm.label}</div>
-                      <div className="mt-1.5 text-sm leading-relaxed text-slate-300">{vm.detail}</div>
+                      <div className="mt-1 sm:mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-300">{vm.detail}</div>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="space-y-4 pt-1">
+              <div className="lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileModParamsOpen((o) => !o)}
+                  aria-expanded={mobileModParamsOpen}
+                  className="flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-slate-700 bg-[#070b16] px-4 py-2.5 text-sm font-medium text-cyan-300 cursor-pointer"
+                >
+                  <span>{mobileModParamsOpen ? 'Hide Video Coding Sliders' : 'Adjust Resolution, FPS & DCT Quality'}</span>
+                  {mobileModParamsOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+                </button>
+              </div>
+
+              <div className={`space-y-4 pt-1 ${mobileModParamsOpen ? 'block' : 'hidden lg:block'}`}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-[15px]">
                     <label htmlFor="video-res-tier" className="text-slate-200 font-medium">
@@ -809,7 +837,7 @@ export function MediaLabView({
                           resolutionTier: e.target.value as VideoTransmissionConfig['resolutionTier'],
                         }))
                       }
-                      className="rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 font-mono text-sm text-cyan-300 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 font-mono text-sm text-cyan-300 cursor-pointer"
                     >
                       <option value="compact">Compact (128w · Fast)</option>
                       <option value="standard">Standard (192w)</option>
@@ -867,15 +895,33 @@ export function MediaLabView({
         </div>
 
         {/* Right: Channel Impairments + Run Simulation */}
-        <div className="min-w-0 lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0b1120] p-6 sm:p-7 flex flex-col justify-between space-y-6">
-          <div className="space-y-5">
-            <div className="flex items-center gap-2.5">
-              <Cpu className="h-5 w-5 text-amber-400" aria-hidden="true" />
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
-                3. Channel &amp; Receiver Impairments
-              </h2>
+        <div className="min-w-0 lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-6 lg:p-7 flex flex-col justify-between space-y-4 sm:space-y-6">
+          <div className="space-y-4 sm:space-y-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <Cpu className="h-5 w-5 text-amber-400 shrink-0" aria-hidden="true" />
+                <h2 className="font-display text-lg sm:text-2xl font-bold text-white">
+                  3. Channel &amp; Receiver Impairments
+                </h2>
+              </div>
+              <span className="lg:hidden font-mono text-xs text-cyan-300 tabular-nums shrink-0">
+                SNR {mediaKind === 'audio' ? audioConfig.channel.snrDb.toFixed(0) : videoConfig.channel.snrDb.toFixed(0)} dB
+              </span>
             </div>
 
+            <div className="lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileChannelOpen((o) => !o)}
+                aria-expanded={mobileChannelOpen}
+                className="flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-slate-700 bg-[#070b16] px-4 py-2.5 text-sm font-medium text-amber-300 cursor-pointer"
+              >
+                <span>{mobileChannelOpen ? 'Hide Channel Impairment Sliders' : 'Configure SNR, Bandwidth & Sync Errors'}</span>
+                {mobileChannelOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+              </button>
+            </div>
+
+            <div className={`${mobileChannelOpen ? 'block' : 'hidden lg:block'}`}>
             {mediaKind === 'audio' ? (
               <div className="space-y-5">
                 {/* SNR */}
@@ -1212,6 +1258,7 @@ export function MediaLabView({
                 </div>
               </div>
             )}
+            </div>
           </div>
 
           {/* Transmit & Demodulate Action Bar */}
@@ -1243,14 +1290,14 @@ export function MediaLabView({
                 </div>
               )}
 
-              <div className="flex items-center gap-2">
+              <div className="flex w-full sm:w-auto items-center gap-2">
                 {isRunningSim ? (
                   <button
                     type="button"
                     onClick={() => simAbortRef.current?.abort()}
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-rose-500/50 bg-rose-950/40 px-5 py-2.5 text-[15px] font-semibold text-rose-200 hover:bg-rose-900/50 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-rose-500/50 bg-rose-950/40 px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] font-semibold text-rose-200 hover:bg-rose-900/50 sm:whitespace-nowrap cursor-pointer"
                   >
-                    <Square className="h-4 w-4" aria-hidden="true" />
+                    <Square className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Cancel Simulation</span>
                   </button>
                 ) : (
@@ -1258,9 +1305,9 @@ export function MediaLabView({
                     type="button"
                     disabled={mediaKind === 'audio' ? !audioAsset : !videoAsset}
                     onClick={mediaKind === 'audio' ? handleRunAudioSimulation : handleRunVideoSimulation}
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-cyan-500 px-6 py-2.5 text-[15px] font-semibold text-slate-950 transition-colors hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-cyan-500 px-4 sm:px-6 py-2.5 text-sm sm:text-[15px] font-semibold text-slate-950 transition-colors hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-40 sm:whitespace-nowrap cursor-pointer"
                   >
-                    <Play className="h-4.5 w-4.5" aria-hidden="true" />
+                    <Play className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
                     <span>
                       {mediaKind === 'audio'
                         ? 'Transmit & Demodulate Audio'
@@ -1308,8 +1355,8 @@ export function MediaLabView({
       />
 
       {/* Quick Educational Footer Note */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5 sm:p-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3 text-[15px] text-slate-200">
+      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-2.5 sm:gap-3 text-sm sm:text-[15px] text-slate-200">
           <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" aria-hidden="true" />
           <span>
             Want to compare your uploaded media side by side inside the broader Trade-off Lab curriculum? Your decoded media stays loaded while switching tabs.
@@ -1318,7 +1365,7 @@ export function MediaLabView({
         <button
           type="button"
           onClick={() => onNavigate('tradeoffs')}
-          className="inline-flex min-h-[42px] items-center gap-2 text-[15px] font-semibold text-cyan-400 hover:text-cyan-300 whitespace-nowrap shrink-0 cursor-pointer self-start"
+          className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-[15px] font-semibold text-cyan-400 hover:text-cyan-300 whitespace-nowrap shrink-0 cursor-pointer self-start"
         >
           <span>View in Trade-off Lab</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -44,16 +44,16 @@ export function ExperimentContextHeader({
 
   return (
     <header
-      className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 sm:p-6 space-y-5"
+      className="rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-6 space-y-3.5 sm:space-y-5"
       aria-label="Active application experiment context"
     >
       {/* Top Action Strip: Back to Applications | Switch Experiment | Reset | Beginner/Advanced */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 border-b border-slate-800 pb-3 sm:pb-4">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onBackToApplications}
-            className="inline-flex min-h-[40px] whitespace-nowrap shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#070b16] px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300 cursor-pointer"
+            className="inline-flex min-h-[42px] whitespace-nowrap shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-xs sm:text-sm font-medium text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300 cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to Applications</span>
@@ -62,14 +62,14 @@ export function ExperimentContextHeader({
           <button
             type="button"
             onClick={onExitToGeneralLab}
-            className="min-h-[40px] whitespace-nowrap shrink-0 text-sm font-medium text-slate-300 hover:text-white cursor-pointer"
+            className="min-h-[42px] whitespace-nowrap shrink-0 text-xs sm:text-sm font-medium text-slate-300 hover:text-white cursor-pointer"
           >
             Open General Signal Lab
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 max-w-full">
-          <label className="inline-flex min-h-[40px] max-w-full min-w-0 items-center gap-2 rounded-lg border border-slate-800 bg-[#070b16] px-3 py-1.5 text-sm text-slate-300">
+        <div className="flex flex-wrap items-center gap-2 max-w-full">
+          <label className="inline-flex min-h-[42px] max-w-full min-w-0 items-center gap-2 rounded-lg border border-slate-800 bg-[#070b16] px-3 py-1.5 text-xs sm:text-sm text-slate-300">
             <Compass className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
             <span className="sr-only">Change experiment</span>
             <select
@@ -94,7 +94,7 @@ export function ExperimentContextHeader({
             <button
               type="button"
               onClick={() => onToggleAdvancedMode(false)}
-              className={`min-h-[36px] whitespace-nowrap shrink-0 rounded-md px-3 py-1 text-sm font-medium transition-colors cursor-pointer ${
+              className={`min-h-[38px] whitespace-nowrap shrink-0 rounded-md px-3 py-1 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 !isAdvancedMode ? 'bg-cyan-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -103,7 +103,7 @@ export function ExperimentContextHeader({
             <button
               type="button"
               onClick={() => onToggleAdvancedMode(true)}
-              className={`min-h-[36px] whitespace-nowrap shrink-0 rounded-md px-3 py-1 text-sm font-medium transition-colors cursor-pointer ${
+              className={`min-h-[38px] whitespace-nowrap shrink-0 rounded-md px-3 py-1 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 isAdvancedMode ? 'bg-cyan-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -114,28 +114,29 @@ export function ExperimentContextHeader({
           <button
             type="button"
             onClick={onResetToDefaults}
-            className="inline-flex min-h-[40px] whitespace-nowrap shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-cyan-500/50 hover:text-white cursor-pointer"
+            className="inline-flex min-h-[42px] whitespace-nowrap shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs sm:text-sm font-medium text-slate-200 hover:border-cyan-500/50 hover:text-white cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <span>Reset to Application Defaults</span>
+            <span className="sm:hidden">Reset</span>
+            <span className="hidden sm:inline">Reset to Application Defaults</span>
           </button>
         </div>
       </div>
 
       {/* Main Title + Model Info */}
-      <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
-        <div className="min-w-0 lg:col-span-7 space-y-2.5">
+      <div className="grid gap-3.5 sm:gap-5 lg:grid-cols-12 lg:items-start">
+        <div className="min-w-0 lg:col-span-7 space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-cyan-400">
             <span className="font-semibold">{experiment.applicationTitle}</span>
-            <span className="text-slate-600" aria-hidden="true">·</span>
-            <span className="font-mono text-slate-300">{experiment.experimentTitle}</span>
+            <span className="hidden sm:inline text-slate-600" aria-hidden="true">·</span>
+            <span className="hidden sm:inline font-mono text-slate-300">{experiment.experimentTitle}</span>
           </div>
-          <h1 className="font-display text-[28px] font-bold leading-tight text-white sm:text-[34px]">
+          <h1 className="font-display text-[22px] font-bold leading-tight text-white sm:text-[34px]">
             {experiment.experimentTitle}
           </h1>
-          <p className="text-[15px] sm:text-base leading-relaxed text-slate-300">{experiment.beginnerOverview}</p>
+          <p className="text-sm sm:text-base leading-relaxed text-slate-300">{experiment.beginnerOverview}</p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1 text-sm text-slate-400">
+          <div className="hidden sm:flex flex-wrap items-center gap-3 pt-1 text-sm text-slate-400">
             <span className="inline-flex items-center gap-1.5">
               <Sliders className="h-4 w-4 text-cyan-400" aria-hidden="true" />
               <span>Model: <strong className="font-medium text-slate-200">{experiment.simulationModelName}</strong></span>
@@ -143,16 +144,16 @@ export function ExperimentContextHeader({
           </div>
         </div>
 
-        <div className="min-w-0 lg:col-span-5 space-y-3">
-          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 text-sm">
+        <div className="min-w-0 lg:col-span-5 space-y-2.5 sm:space-y-3">
+          <div className="hidden md:block rounded-lg border border-slate-800 bg-[#070b16] p-4 text-sm">
             <div className="font-semibold text-emerald-300">Recommended Starting Conditions</div>
             <p className="mt-1.5 leading-relaxed text-slate-300">{experiment.recommendedConditions}</p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
             <div className="flex flex-wrap items-center gap-2 text-slate-400">
               <BookOpen className="h-4 w-4 text-cyan-400" aria-hidden="true" />
-              <span>Related Chapters:</span>
+              <span>Chapters:</span>
               {experiment.relatedChapterIds.map((chId) => {
                 const ch = getChapterById(chId);
                 if (!ch) return null;
@@ -161,7 +162,7 @@ export function ExperimentContextHeader({
                     key={chId}
                     type="button"
                     onClick={() => onNavigate('chapter-detail', { chapterId: chId })}
-                    className="font-mono text-cyan-400 hover:text-cyan-300 hover:underline cursor-pointer"
+                    className="min-h-[36px] px-1 font-mono text-cyan-400 hover:text-cyan-300 hover:underline cursor-pointer"
                   >
                     Ch {ch.number}
                   </button>
@@ -173,7 +174,7 @@ export function ExperimentContextHeader({
               type="button"
               onClick={() => setShowAssumptions((s) => !s)}
               aria-expanded={showAssumptions}
-              className="inline-flex min-h-[38px] items-center gap-1.5 font-medium text-slate-200 hover:text-cyan-300 cursor-pointer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 font-medium text-slate-200 hover:text-cyan-300 cursor-pointer"
             >
               <Info className="h-4 w-4 text-cyan-400" aria-hidden="true" />
               <span>{showAssumptions ? 'Hide Guide & Assumptions' : 'Guided Steps & Assumptions'}</span>
@@ -185,8 +186,13 @@ export function ExperimentContextHeader({
 
       {/* Expandable Guided Experiment Steps & Model Assumptions */}
       {showAssumptions && (
-        <div className="grid gap-4 border-t border-slate-800 pt-5 md:grid-cols-2 text-sm sm:text-[15px]">
-          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-2.5">
+        <div className="grid gap-3.5 sm:gap-4 border-t border-slate-800 pt-4 sm:pt-5 md:grid-cols-2 text-sm sm:text-[15px]">
+          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-4 text-sm md:hidden">
+            <div className="font-semibold text-emerald-300">Recommended Starting Conditions</div>
+            <p className="mt-1.5 leading-relaxed text-slate-300">{experiment.recommendedConditions}</p>
+          </div>
+
+          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-4 space-y-2.5">
             <div className="font-semibold text-cyan-300">Guided Experiment Steps</div>
             <ol className="space-y-2 list-decimal list-inside text-slate-300">
               {experiment.guidedSteps.map((step) => (
@@ -195,7 +201,7 @@ export function ExperimentContextHeader({
             </ol>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 space-y-2.5">
+          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-4 space-y-2.5">
             <div className="font-semibold text-amber-300">Engineering &amp; Modeling Assumptions</div>
             <ul className="space-y-2 text-slate-300">
               {experiment.assumptions.map((a) => (

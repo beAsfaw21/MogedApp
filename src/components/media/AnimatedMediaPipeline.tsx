@@ -111,31 +111,31 @@ export function AnimatedMediaPipeline({
 
   return (
     <section
-      className="rounded-2xl border border-slate-800 bg-[#0b1120] p-6 sm:p-7 space-y-5"
+      className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-5"
       aria-label="Animated end-to-end communication pipeline"
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-medium text-cyan-400">
-            <Radio className="h-4.5 w-4.5" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-cyan-400">
+            <Radio className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
             <span>End-to-End Signal Flow Inspector</span>
           </div>
-          <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold text-white">
+          <h2 className="mt-1 font-display text-lg sm:text-2xl font-bold text-white">
             Interactive Communication Pipeline
           </h2>
         </div>
 
-        <div className="text-sm font-mono text-slate-300">
+        <div className="text-xs sm:text-sm font-mono text-slate-300">
           {isRunning
             ? `Running: ${activeProgressLabel || 'Processing...'} (${activeProgressPct}%)`
             : stages && stages.length > 0
               ? 'Select any stage below to inspect measured waveforms & step guide'
-              : 'Select any stage below for its beginner guide, or run simulation for telemetry'}
+              : 'Swipe/tap any stage for its guide, or run simulation for telemetry'}
         </div>
       </div>
 
-      {/* Horizontal Stage Flow Cards */}
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Horizontal Stage Flow Cards (horizontal snap scroller on < sm, grid on sm+) */}
+      <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2.5 pb-1 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-3.5 sm:pb-0 sm:overflow-visible">
         {Array.from({ length: stageCount }).map((_, idx) => {
           const item = stages?.[idx];
           const label = item?.label ?? DEFAULT_STAGE_LABELS[idx] ?? `Stage ${idx + 1}`;
@@ -149,7 +149,7 @@ export function AnimatedMediaPipeline({
               type="button"
               onClick={() => setSelectedIdx(idx)}
               aria-pressed={isSelected}
-              className={`relative flex flex-col justify-between rounded-xl border p-4 text-left transition-all cursor-pointer ${
+              className={`relative shrink-0 w-[195px] snap-start sm:w-auto min-w-0 flex flex-col justify-between rounded-xl border p-3.5 sm:p-4 text-left transition-all cursor-pointer ${
                 isActiveNow
                   ? 'border-cyan-400 bg-cyan-500/15 shadow-sm shadow-cyan-500/10'
                   : isSelected
@@ -165,11 +165,11 @@ export function AnimatedMediaPipeline({
                   <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" aria-hidden="true" />
                 )}
               </div>
-              <div className="mt-2 font-display text-base sm:text-lg font-semibold leading-snug text-white">
+              <div className="mt-1.5 sm:mt-2 font-display text-sm sm:text-lg font-semibold leading-snug text-white">
                 {label.replace(/^\d+\.\s*/, '')}
               </div>
               {item?.metrics?.[0] && (
-                <div className="mt-2.5 truncate font-mono text-sm text-cyan-300">
+                <div className="mt-2 truncate font-mono text-xs sm:text-sm text-cyan-300">
                   {item.metrics[0].label}: {item.metrics[0].value}
                 </div>
               )}
@@ -186,15 +186,15 @@ export function AnimatedMediaPipeline({
 
       {/* Selected Stage Deep Inspection Panel */}
       {selectedStage && (
-        <div className="rounded-xl border border-slate-800 bg-[#070b16] p-5 grid gap-6 lg:grid-cols-12 lg:items-center">
-          <div className="min-w-0 lg:col-span-6 space-y-3">
-            <div className="text-sm font-mono font-semibold text-cyan-400">{selectedStage.label}</div>
-            <p className="text-[15px] sm:text-base leading-relaxed text-slate-200">{selectedStage.summary}</p>
-            <div className="flex flex-wrap gap-3 pt-1">
+        <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="min-w-0 lg:col-span-6 space-y-2.5 sm:space-y-3">
+            <div className="text-xs sm:text-sm font-mono font-semibold text-cyan-400">{selectedStage.label}</div>
+            <p className="text-sm sm:text-base leading-relaxed text-slate-200">{selectedStage.summary}</p>
+            <div className="flex flex-wrap gap-2 sm:gap-3 pt-1">
               {selectedStage.metrics.map((m) => (
                 <div
                   key={m.label}
-                  className="rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-sm"
+                  className="min-w-0 rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm"
                 >
                   <span className="text-slate-400">{m.label}: </span>
                   <span className="font-mono font-semibold text-white">{m.value}</span>
@@ -204,18 +204,18 @@ export function AnimatedMediaPipeline({
           </div>
 
           {selectedAudioStage ? (
-            <div className="min-w-0 lg:col-span-6 grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <div className="text-sm font-medium text-slate-300">Stage Time-Domain Snippet</div>
+            <div className="min-w-0 lg:col-span-6 grid gap-3 sm:gap-4 sm:grid-cols-2">
+              <div className="min-w-0 space-y-1.5">
+                <div className="text-xs sm:text-sm font-medium text-slate-300">Stage Time-Domain Snippet</div>
                 <MiniWaveformSvg samples={selectedAudioStage.waveformPreview} />
               </div>
-              <div className="space-y-1.5">
-                <div className="text-sm font-medium text-slate-300">Stage Frequency Spectrum</div>
+              <div className="min-w-0 space-y-1.5">
+                <div className="text-xs sm:text-sm font-medium text-slate-300">Stage Frequency Spectrum</div>
                 <MiniSpectrumSvg bins={selectedAudioStage.spectrumPreviewDb} />
               </div>
             </div>
           ) : (
-            <div className="min-w-0 lg:col-span-6 rounded-xl border border-slate-800/80 bg-[#0b1120] p-4 text-[15px] leading-relaxed text-slate-300">
+            <div className="min-w-0 lg:col-span-6 rounded-xl border border-slate-800/80 bg-[#0b1120] p-3.5 sm:p-4 text-sm sm:text-[15px] leading-relaxed text-slate-300">
               Video frames flow cleanly through 8×8 YCbCr 2D-DCT quantization, macroblock packetization, digital symbol modulation, and temporal error concealment. Inspect per-frame PSNR, SSIM, and error heatmaps in the comparison panel below.
             </div>
           )}

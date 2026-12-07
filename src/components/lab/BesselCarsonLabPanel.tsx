@@ -67,9 +67,9 @@ function BesselStemChart({
   );
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+    <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <h4 className="text-base sm:text-lg font-semibold text-white">{summary.label}</h4>
           <p className="mt-0.5 font-mono text-xs sm:text-[13px] text-slate-400 tabular-nums">
             {summary.scheme === 'fm' ? 'β_FM' : 'β_PM = Δφ'} = {summary.modIndex.toFixed(2)} · Δf ={' '}
@@ -87,7 +87,7 @@ function BesselStemChart({
       <div className="relative mt-3">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="h-64 sm:h-72 w-full rounded-lg border border-slate-800 bg-[#060913]"
+          className="h-52 sm:h-72 w-full rounded-lg border border-slate-800 bg-[#060913]"
           role="img"
           aria-label={`${summary.label} Bessel spectrum`}
         >
@@ -227,7 +227,7 @@ function BesselStemChart({
         </svg>
 
         {hoveredLine && (
-          <div className="pointer-events-none absolute top-8 right-3 rounded-lg border border-slate-700 bg-[#0b1120]/95 px-3.5 py-2.5 font-mono text-xs sm:text-[13px] text-slate-200 shadow-lg">
+          <div className="pointer-events-none absolute top-8 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border border-slate-700 bg-[#0b1120]/95 px-3.5 py-2.5 font-mono text-xs sm:text-[13px] text-slate-200 shadow-lg">
             <div className="font-semibold text-white">
               n = {hoveredLine.order > 0 ? `+${hoveredLine.order}` : hoveredLine.order} ({formatFreqHz(hoveredLine.freqHz)})
             </div>
@@ -247,27 +247,27 @@ function BesselStemChart({
 
       {/* Quick Power Readout Under Plot */}
       <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5">
-          <div className="text-xs text-slate-400">Total Power</div>
-          <div className="mt-0.5 font-mono text-sm sm:text-base font-semibold text-white tabular-nums">
+        <div className="min-w-0 rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5">
+          <div className="truncate text-xs text-slate-400">Total Power</div>
+          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-white tabular-nums">
             {summary.totalPowerW.toFixed(3)} W
           </div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5">
-          <div className="text-xs text-slate-400">Inside B_spec</div>
-          <div className="mt-0.5 font-mono text-sm sm:text-base font-semibold text-emerald-300 tabular-nums">
+        <div className="min-w-0 rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5">
+          <div className="truncate text-xs text-slate-400">Inside B_spec</div>
+          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-emerald-300 tabular-nums">
             {summary.powerInsideW.toFixed(3)} W ({summary.powerInsidePct.toFixed(1)}%)
           </div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5">
-          <div className="text-xs text-slate-400">Outside B_spec</div>
-          <div className="mt-0.5 font-mono text-sm sm:text-base font-semibold text-rose-300 tabular-nums">
+        <div className="min-w-0 rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5">
+          <div className="truncate text-xs text-slate-400">Outside B_spec</div>
+          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-rose-300 tabular-nums">
             {summary.powerOutsideW.toFixed(3)} W ({(100 - summary.powerInsidePct).toFixed(1)}%)
           </div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5">
-          <div className="text-xs text-slate-400">Significant Sidebands</div>
-          <div className="mt-0.5 font-mono text-sm sm:text-base font-semibold text-cyan-300 tabular-nums">
+        <div className="min-w-0 rounded-lg border border-slate-800 bg-[#0b1120] px-3 py-2.5">
+          <div className="truncate text-xs text-slate-400">Significant Sidebands</div>
+          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-cyan-300 tabular-nums">
             ±{summary.significantMaxOrder} ({summary.significantTotalLines} lines)
           </div>
         </div>
@@ -280,6 +280,8 @@ export function BesselCarsonLabPanel() {
   const [cfg, setCfg] = useState<BesselCarsonConfig>(() => createDefaultBesselCarsonConfig());
   const [viewMode, setViewMode] = useState<'compare' | 'fm' | 'pm'>('compare');
   const [showTableOrderCap, setShowTableOrderCap] = useState<number>(12);
+  const [mobileSlidersOpen, setMobileSlidersOpen] = useState<boolean>(false);
+  const [mobileContributionsOpen, setMobileContributionsOpen] = useState<boolean>(false);
 
   const result = useMemo(() => runBesselCarsonLab(cfg), [cfg]);
 
@@ -311,24 +313,24 @@ export function BesselCarsonLabPanel() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* 1. Modulation-Index Sweep & Mode Controls */}
-      <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4 sm:p-5 space-y-4">
+      <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h3 className="font-display text-base font-bold text-white sm:text-lg">
               Modulation-Index Sweep (β) &amp; Bandwidth Power Explorer
             </h3>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 hidden text-sm text-slate-400 sm:block">
               Select preset β values or sweep continuously to observe Jn(β) sideband growth, carrier nulls, Carson’s Rule, and power capture inside your chosen bandwidth.
             </p>
           </div>
 
-          <div className="flex flex-wrap rounded-lg border border-slate-800 bg-[#0b1120] p-1 text-sm">
+          <div className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-slate-800 bg-[#0b1120] p-1 text-sm sm:flex-wrap">
             <button
               type="button"
               onClick={() => setViewMode('compare')}
-              className={`min-h-[38px] whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
+              className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
                 viewMode === 'compare' ? 'bg-cyan-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -337,7 +339,7 @@ export function BesselCarsonLabPanel() {
             <button
               type="button"
               onClick={() => setViewMode('fm')}
-              className={`min-h-[38px] whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
+              className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
                 viewMode === 'fm' ? 'bg-cyan-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -346,7 +348,7 @@ export function BesselCarsonLabPanel() {
             <button
               type="button"
               onClick={() => setViewMode('pm')}
-              className={`min-h-[38px] whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
+              className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 font-medium cursor-pointer transition-colors ${
                 viewMode === 'pm' ? 'bg-violet-500 text-white font-semibold' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -356,8 +358,8 @@ export function BesselCarsonLabPanel() {
         </div>
 
         {/* Quick Preset Modulation Index Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-slate-300 mr-1">Modulation Index β Presets:</span>
+        <div className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:pb-0">
+          <span className="shrink-0 text-xs sm:text-sm font-medium text-slate-300 mr-1">β Presets:</span>
           {BETA_SWEEP_PRESETS.map((preset) => {
             const isSelected = Math.abs(cfg.beta - preset) < 0.02;
             const isNull = preset === 2.405;
@@ -366,7 +368,7 @@ export function BesselCarsonLabPanel() {
                 key={preset}
                 type="button"
                 onClick={() => handleBetaSelect(preset)}
-                className={`min-h-[38px] whitespace-nowrap shrink-0 rounded-md border px-3 py-1.5 font-mono text-xs sm:text-[13px] transition-colors cursor-pointer ${
+                className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-md border px-3 py-1.5 font-mono text-xs sm:text-[13px] transition-colors cursor-pointer ${
                   isSelected
                     ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200 font-semibold'
                     : isNull
@@ -391,14 +393,29 @@ export function BesselCarsonLabPanel() {
                 specifiedBandwidthHz: 180000,
               }))
             }
-            className="min-h-[38px] whitespace-nowrap shrink-0 rounded-md border border-slate-700 bg-[#0b1120] px-3 py-1.5 text-xs sm:text-[13px] text-slate-300 hover:border-cyan-500/50 hover:text-cyan-200 cursor-pointer"
+            className="min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-slate-700 bg-[#0b1120] px-3 py-1.5 text-xs sm:text-[13px] text-slate-300 hover:border-cyan-500/50 hover:text-cyan-200 cursor-pointer"
           >
             VHF Broadcast FM (fm = 15 kHz, β = 5)
           </button>
         </div>
 
+        {/* Mobile Toggle for Full Parameter Sliders */}
+        <button
+          type="button"
+          onClick={() => setMobileSlidersOpen((v) => !v)}
+          aria-expanded={mobileSlidersOpen}
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 md:hidden cursor-pointer"
+        >
+          <span className="truncate">
+            Adjust Parameters (β={cfg.beta.toFixed(2)}, fm={formatFreqHz(cfg.messageFreqHz)}, B_spec={formatFreqHz(cfg.specifiedBandwidthHz)})
+          </span>
+          <span className="shrink-0 font-mono text-xs text-slate-400">
+            {mobileSlidersOpen ? 'Hide' : 'Tune'}
+          </span>
+        </button>
+
         {/* Sliders Grid */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={`${mobileSlidersOpen ? 'grid' : 'hidden'} gap-4 sm:grid-cols-2 lg:grid-cols-3 md:grid`}>
           <ParameterSlider
             label={
               cfg.couplingMode === 'fixed-sensitivity'
@@ -520,14 +537,14 @@ export function BesselCarsonLabPanel() {
         </div>
 
         {/* Quick Specified-Bandwidth Snap Buttons */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3">
-          <span className="text-xs sm:text-sm font-medium text-slate-400">Quick-Set B_spec:</span>
+        <div className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar border-t border-slate-800/80 pt-3 pb-0.5 sm:flex-wrap sm:pb-0">
+          <span className="shrink-0 text-xs sm:text-sm font-medium text-slate-400">Quick-Set B_spec:</span>
           <button
             type="button"
             onClick={() =>
               setCfg((prev) => ({ ...prev, specifiedBandwidthHz: Math.round(result.fm.carsonBandwidthHz) }))
             }
-            className="min-h-[38px] whitespace-nowrap shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 font-mono text-xs sm:text-[13px] text-amber-200 hover:bg-amber-500/20 cursor-pointer"
+            className="min-h-[40px] whitespace-nowrap shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 font-mono text-xs sm:text-[13px] text-amber-200 hover:bg-amber-500/20 cursor-pointer"
           >
             Carson BT ({formatFreqHz(result.fm.carsonBandwidthHz)})
           </button>
@@ -536,7 +553,7 @@ export function BesselCarsonLabPanel() {
             onClick={() =>
               setCfg((prev) => ({ ...prev, specifiedBandwidthHz: Math.round(2 * result.fm.peakFreqDeviationHz) }))
             }
-            className="min-h-[38px] whitespace-nowrap shrink-0 rounded border border-slate-700 bg-[#0b1120] px-3 py-1.5 font-mono text-xs sm:text-[13px] text-slate-300 hover:border-slate-500 cursor-pointer"
+            className="min-h-[40px] whitespace-nowrap shrink-0 rounded border border-slate-700 bg-[#0b1120] px-3 py-1.5 font-mono text-xs sm:text-[13px] text-slate-300 hover:border-slate-500 cursor-pointer"
           >
             2·Δf ({formatFreqHz(2 * result.fm.peakFreqDeviationHz)})
           </button>
@@ -545,7 +562,7 @@ export function BesselCarsonLabPanel() {
             onClick={() =>
               setCfg((prev) => ({ ...prev, specifiedBandwidthHz: Math.round(2 * cfg.messageFreqHz) }))
             }
-            className="min-h-[38px] whitespace-nowrap shrink-0 rounded border border-slate-700 bg-[#0b1120] px-3 py-1.5 font-mono text-xs sm:text-[13px] text-slate-300 hover:border-slate-500 cursor-pointer"
+            className="min-h-[40px] whitespace-nowrap shrink-0 rounded border border-slate-700 bg-[#0b1120] px-3 py-1.5 font-mono text-xs sm:text-[13px] text-slate-300 hover:border-slate-500 cursor-pointer"
           >
             2·fm ({formatFreqHz(2 * cfg.messageFreqHz)})
           </button>
@@ -554,7 +571,7 @@ export function BesselCarsonLabPanel() {
             onClick={() =>
               setCfg((prev) => ({ ...prev, specifiedBandwidthHz: Math.round(result.fm.significantBandwidthHz) }))
             }
-            className="min-h-[38px] whitespace-nowrap shrink-0 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs sm:text-[13px] text-emerald-200 hover:bg-emerald-500/20 cursor-pointer"
+            className="min-h-[40px] whitespace-nowrap shrink-0 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs sm:text-[13px] text-emerald-200 hover:bg-emerald-500/20 cursor-pointer"
           >
             1% Bessel BW ({formatFreqHz(result.fm.significantBandwidthHz)})
           </button>
@@ -586,9 +603,9 @@ export function BesselCarsonLabPanel() {
       </div>
 
       {/* 3. Carson's Rule vs. Selected Bandwidth Power Comparison Table */}
-      <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4 sm:p-5 space-y-4">
+      <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <h4 className="font-display text-base font-bold text-white sm:text-lg">
               FM vs. PM Power Distribution &amp; Carson’s Rule Comparison
             </h4>
@@ -605,12 +622,12 @@ export function BesselCarsonLabPanel() {
           {[result.fm, result.pm].map((s) => {
             const meetsCarson = s.selectedBandwidthHz >= s.carsonBandwidthHz - 1;
             return (
-              <div key={s.scheme} className="rounded-lg border border-slate-800 bg-[#0b1120] p-4">
-                <div className="flex items-center justify-between text-sm">
+              <div key={s.scheme} className="min-w-0 rounded-lg border border-slate-800 bg-[#0b1120] p-3.5 sm:p-4">
+                <div className="flex items-center justify-between gap-2 text-sm">
                   <span className={`font-semibold ${s.scheme === 'fm' ? 'text-cyan-300' : 'text-violet-300'}`}>
                     {s.scheme.toUpperCase()} Power Captured in B_spec ({formatFreqHz(s.selectedBandwidthHz)})
                   </span>
-                  <span className="font-mono font-bold text-white tabular-nums">
+                  <span className="shrink-0 font-mono font-bold text-white tabular-nums">
                     {s.powerInsidePct.toFixed(2)}%
                   </span>
                 </div>
@@ -640,71 +657,71 @@ export function BesselCarsonLabPanel() {
           <table className="w-full text-left text-sm">
             <thead className="bg-[#0b1120] text-slate-200">
               <tr>
-                <th className="px-4 py-3 font-semibold">Parameter</th>
-                <th className="px-4 py-3 text-right font-semibold text-cyan-300">FM</th>
-                <th className="px-4 py-3 text-right font-semibold text-violet-300">PM</th>
+                <th className="px-3.5 sm:px-4 py-3 font-semibold">Parameter</th>
+                <th className="px-3.5 sm:px-4 py-3 text-right font-semibold text-cyan-300">FM</th>
+                <th className="px-3.5 sm:px-4 py-3 text-right font-semibold text-violet-300">PM</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/80 bg-[#060913] font-mono tabular-nums">
               <tr>
-                <td className="px-4 py-2.5 font-sans text-slate-300">Modulation index (β)</td>
-                <td className="px-4 py-2.5 text-right text-cyan-200">{result.fm.modIndex.toFixed(3)}</td>
-                <td className="px-4 py-2.5 text-right text-violet-200">{result.pm.modIndex.toFixed(3)}</td>
+                <td className="px-3.5 sm:px-4 py-2.5 font-sans text-slate-300">Modulation index (β)</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-cyan-200">{result.fm.modIndex.toFixed(3)}</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-violet-200">{result.pm.modIndex.toFixed(3)}</td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-sans text-slate-300">Maximum frequency deviation (Δf)</td>
-                <td className="px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.fm.peakFreqDeviationHz)}</td>
-                <td className="px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.pm.peakFreqDeviationHz)}</td>
+                <td className="px-3.5 sm:px-4 py-2.5 font-sans text-slate-300">Maximum frequency deviation (Δf)</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.fm.peakFreqDeviationHz)}</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.pm.peakFreqDeviationHz)}</td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-sans text-slate-300">Message frequency (fm)</td>
-                <td className="px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.fm.messageFreqHz)}</td>
-                <td className="px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.pm.messageFreqHz)}</td>
+                <td className="px-3.5 sm:px-4 py-2.5 font-sans text-slate-300">Message frequency (fm)</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.fm.messageFreqHz)}</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.pm.messageFreqHz)}</td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-sans text-slate-300">Carson bandwidth BT = 2(Δf + fm)</td>
-                <td className="px-4 py-2.5 text-right text-amber-300">
+                <td className="px-3.5 sm:px-4 py-2.5 font-sans text-slate-300">Carson bandwidth BT = 2(Δf + fm)</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-amber-300">
                   {formatFreqHz(result.fm.carsonBandwidthHz)} ({result.fm.carsonPowerPct.toFixed(2)}% pwr)
                 </td>
-                <td className="px-4 py-2.5 text-right text-amber-300">
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-amber-300">
                   {formatFreqHz(result.pm.carsonBandwidthHz)} ({result.pm.carsonPowerPct.toFixed(2)}% pwr)
                 </td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-sans text-slate-300">Selected bandwidth (B_spec)</td>
-                <td className="px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.fm.selectedBandwidthHz)}</td>
-                <td className="px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.pm.selectedBandwidthHz)}</td>
+                <td className="px-3.5 sm:px-4 py-2.5 font-sans text-slate-300">Selected bandwidth (B_spec)</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.fm.selectedBandwidthHz)}</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-slate-100">{formatFreqHz(result.pm.selectedBandwidthHz)}</td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-sans text-slate-300">Total signal power (P_total)</td>
-                <td className="px-4 py-2.5 text-right text-slate-100">{result.fm.totalPowerW.toFixed(4)} W</td>
-                <td className="px-4 py-2.5 text-right text-slate-100">{result.pm.totalPowerW.toFixed(4)} W</td>
+                <td className="px-3.5 sm:px-4 py-2.5 font-sans text-slate-300">Total signal power (P_total)</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-slate-100">{result.fm.totalPowerW.toFixed(4)} W</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-slate-100">{result.pm.totalPowerW.toFixed(4)} W</td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-sans text-slate-300">Power inside bandwidth (P_in)</td>
-                <td className="px-4 py-2.5 text-right text-emerald-300">{result.fm.powerInsideW.toFixed(4)} W</td>
-                <td className="px-4 py-2.5 text-right text-emerald-300">{result.pm.powerInsideW.toFixed(4)} W</td>
+                <td className="px-3.5 sm:px-4 py-2.5 font-sans text-slate-300">Power inside bandwidth (P_in)</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-emerald-300">{result.fm.powerInsideW.toFixed(4)} W</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-emerald-300">{result.pm.powerInsideW.toFixed(4)} W</td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-sans text-slate-300">Power outside bandwidth (P_out)</td>
-                <td className="px-4 py-2.5 text-right text-rose-300">{result.fm.powerOutsideW.toFixed(4)} W</td>
-                <td className="px-4 py-2.5 text-right text-rose-300">{result.pm.powerOutsideW.toFixed(4)} W</td>
+                <td className="px-3.5 sm:px-4 py-2.5 font-sans text-slate-300">Power outside bandwidth (P_out)</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-rose-300">{result.fm.powerOutsideW.toFixed(4)} W</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-rose-300">{result.pm.powerOutsideW.toFixed(4)} W</td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-sans text-slate-300">Percentage power inside B_spec</td>
-                <td className="px-4 py-2.5 text-right font-semibold text-emerald-300">
+                <td className="px-3.5 sm:px-4 py-2.5 font-sans text-slate-300">Percentage power inside B_spec</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right font-semibold text-emerald-300">
                   {result.fm.powerInsidePct.toFixed(2)}%
                 </td>
-                <td className="px-4 py-2.5 text-right font-semibold text-emerald-300">
+                <td className="px-3.5 sm:px-4 py-2.5 text-right font-semibold text-emerald-300">
                   {result.pm.powerInsidePct.toFixed(2)}%
                 </td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-sans text-slate-300">Significant sidebands (|Jn| ≥ 0.01)</td>
-                <td className="px-4 py-2.5 text-right text-slate-200">
+                <td className="px-3.5 sm:px-4 py-2.5 font-sans text-slate-300">Significant sidebands (|Jn| ≥ 0.01)</td>
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-slate-200">
                   n ≤ {result.fm.significantMaxOrder} · BW = {formatFreqHz(result.fm.significantBandwidthHz)}
                 </td>
-                <td className="px-4 py-2.5 text-right text-slate-200">
+                <td className="px-3.5 sm:px-4 py-2.5 text-right text-slate-200">
                   n ≤ {result.pm.significantMaxOrder} · BW = {formatFreqHz(result.pm.significantBandwidthHz)}
                 </td>
               </tr>
@@ -714,9 +731,9 @@ export function BesselCarsonLabPanel() {
       </div>
 
       {/* 4. Individual Bessel Coefficient & Sideband Power Breakdown */}
-      <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4 sm:p-5 space-y-3">
+      <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <h4 className="font-display text-base sm:text-lg font-bold text-white">
               Individual Carrier &amp; Sideband Power Contributions (FM: β = {result.fm.modIndex.toFixed(2)})
             </h4>
@@ -724,18 +741,28 @@ export function BesselCarsonLabPanel() {
               Each sideband pair (fc ± n·fm) carries power 2·P_total·Jn²(β). PM shares identical magnitudes |Jn(β)| when β_PM = β_FM with an extra n·90° phase shift.
             </p>
           </div>
-          {result.fm.pairRows.length > 10 && (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowTableOrderCap((prev) => (prev === 12 ? 30 : 12))}
-              className="min-h-[38px] whitespace-nowrap shrink-0 rounded-md border border-slate-700 bg-[#0b1120] px-3 py-1.5 text-xs sm:text-sm text-slate-200 hover:border-slate-500 cursor-pointer"
+              onClick={() => setMobileContributionsOpen((v) => !v)}
+              aria-expanded={mobileContributionsOpen}
+              className="min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-slate-700 bg-[#0b1120] px-3 py-1.5 text-xs font-semibold text-cyan-300 md:hidden cursor-pointer"
             >
-              {showTableOrderCap === 12 ? 'Show all computed orders' : 'Show first 12 orders'}
+              {mobileContributionsOpen ? 'Hide Table' : 'Show Sideband Table'}
             </button>
-          )}
+            {result.fm.pairRows.length > 10 && (
+              <button
+                type="button"
+                onClick={() => setShowTableOrderCap((prev) => (prev === 12 ? 30 : 12))}
+                className={`${mobileContributionsOpen ? 'inline-flex' : 'hidden'} md:inline-flex min-h-[40px] items-center whitespace-nowrap shrink-0 rounded-md border border-slate-700 bg-[#0b1120] px-3 py-1.5 text-xs sm:text-sm text-slate-200 hover:border-slate-500 cursor-pointer`}
+              >
+                {showTableOrderCap === 12 ? 'Show all computed orders' : 'Show first 12 orders'}
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-slate-800">
+        <div className={`${mobileContributionsOpen ? 'block' : 'hidden'} md:block overflow-x-auto rounded-lg border border-slate-800`}>
           <table className="w-full text-left text-sm">
             <thead className="bg-[#0b1120] text-slate-200">
               <tr>

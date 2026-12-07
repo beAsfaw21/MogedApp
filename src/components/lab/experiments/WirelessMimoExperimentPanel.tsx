@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import { runWirelessMimoSimulation } from '../../../simulation-engine/experiments/wirelessMimoEngine';
 import type { WirelessMimoExperimentParams } from '../../../types/experiments';
 import { IqScatterSvgPlot, MultiTraceSvgPlot } from '../ExperimentCharts';
@@ -14,6 +15,7 @@ export function WirelessMimoExperimentPanel({
   onChange,
   isAdvancedMode,
 }: WirelessMimoExperimentPanelProps) {
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const sim = useMemo(() => runWirelessMimoSimulation(params), [params]);
 
   const handleBandSwitch = (bandGhz: 3.5 | 28) => {
@@ -25,10 +27,26 @@ export function WirelessMimoExperimentPanel({
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
+    <div className="grid gap-4 sm:gap-6 lg:grid-cols-12">
       {/* Left Controls */}
       <aside className="min-w-0 lg:col-span-4 space-y-4">
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4 text-[15px]">
+        <button
+          type="button"
+          onClick={() => setMobileControlsOpen((v) => !v)}
+          aria-expanded={mobileControlsOpen}
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-slate-700 bg-[#0b1120] px-4 py-2.5 text-left text-sm font-semibold text-cyan-300 lg:hidden cursor-pointer"
+        >
+          <span className="inline-flex min-w-0 items-center gap-2">
+            <Sliders className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+            <span className="truncate">Adjust MIMO ({params.carrierBandGhz} GHz · {params.antennaCount}T · {params.modulation.toUpperCase()})</span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-slate-300">
+            <span>{mobileControlsOpen ? 'Hide' : 'Controls'}</span>
+            {mobileControlsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </span>
+        </button>
+
+        <section className={`${mobileControlsOpen ? 'block' : 'hidden'} lg:block rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-4 text-[15px]`}>
           <h2 className="font-display text-base sm:text-lg font-semibold text-cyan-300">
             5G Massive MIMO &amp; OFDM Controls
           </h2>
@@ -199,8 +217,8 @@ export function WirelessMimoExperimentPanel({
       </aside>
 
       {/* Right Displays & Telemetry */}
-      <div className="min-w-0 lg:col-span-8 space-y-5">
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 sm:p-6 space-y-4">
+      <div className="min-w-0 lg:col-span-8 space-y-4 sm:space-y-5">
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-6 space-y-3.5 sm:space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-lg sm:text-xl font-semibold text-white">
               Beamforming Gain &amp; OFDM Link Telemetry
@@ -357,9 +375,9 @@ function MetricCard({
   accent?: string;
 }) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
-      <div className="text-xs sm:text-[13px] font-medium text-slate-400">{label}</div>
-      <div className={`mt-1 font-mono text-lg sm:text-xl font-bold tabular-nums whitespace-nowrap ${accent}`}>{value}</div>
+    <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070b16] p-3 sm:p-3.5">
+      <div className="truncate text-xs sm:text-[13px] font-medium text-slate-400">{label}</div>
+      <div className={`mt-1 truncate font-mono text-base sm:text-xl font-bold tabular-nums ${accent}`}>{value}</div>
     </div>
   );
 }

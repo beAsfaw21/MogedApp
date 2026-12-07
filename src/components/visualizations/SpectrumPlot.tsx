@@ -210,7 +210,7 @@ export function SpectrumPlot({
       </svg>
 
       {hoverBin && (
-        <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-slate-700/80 bg-[#0b1120]/95 px-3 py-2 font-mono text-sm text-slate-200 shadow-lg">
+        <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border border-slate-700/80 bg-[#0b1120]/95 px-3 py-2 font-mono text-xs sm:text-sm text-slate-200 shadow-lg">
           <div className="text-slate-400">f = {hoverBin.freqHz.toFixed(0)} Hz</div>
           <div className="text-cyan-300 tabular-nums">Tx: {hoverBin.txMagDb.toFixed(1)} dBV</div>
           {showRx && (

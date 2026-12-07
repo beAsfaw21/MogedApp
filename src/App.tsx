@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Footer } from './components/layout/Footer';
-import { Navbar, type AppRoute } from './components/layout/Navbar';
+import { MobileBottomNav, Navbar, type AppRoute } from './components/layout/Navbar';
 import {
   getExperimentByApplicationId,
   isValidExperimentId,
@@ -332,7 +332,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#060913] text-slate-100">
+    <div className="flex min-h-screen flex-col bg-[#060913] text-slate-100 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
       <Navbar activeRoute={activeRoute} onNavigate={handleNavigate} />
 
       <div className="flex-1">
@@ -398,6 +398,7 @@ export default function App() {
       </div>
 
       <Footer onNavigate={handleNavigate} />
+      <MobileBottomNav activeRoute={activeRoute} onNavigate={handleNavigate} />
     </div>
   );
 }

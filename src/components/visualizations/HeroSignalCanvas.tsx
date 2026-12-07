@@ -180,13 +180,13 @@ export function HeroSignalCanvas() {
 
   return (
     <div
-      className="rounded-2xl border border-slate-800 bg-[#0b1120] p-5 sm:p-6 shadow-2xl"
+      className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-6 shadow-2xl"
       data-testid="hero-signal-visualizer"
     >
       {/* Interactive Preset Tabs + Play/Pause */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-slate-800/80 pb-3 sm:pb-4">
         <div
-          className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-900 p-1"
+          className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg bg-slate-900 p-1 max-w-full"
           role="tablist"
           aria-label="Hero simulation presets"
         >
@@ -201,7 +201,7 @@ export function HeroSignalCanvas() {
               role="tab"
               aria-selected={preset === tab.id}
               onClick={() => handlePresetChange(tab.id as HeroPreset)}
-              className={`rounded-md px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-[40px] rounded-md px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 preset === tab.id
                   ? 'bg-cyan-500 text-slate-950 font-semibold'
                   : 'text-slate-300 hover:text-white'
@@ -216,15 +216,15 @@ export function HeroSignalCanvas() {
           type="button"
           onClick={() => setIsPlaying((p) => !p)}
           aria-label={isPlaying ? 'Pause live waveform' : 'Play live waveform'}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-cyan-500/60 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 sm:gap-2 rounded-lg border border-slate-700/80 bg-slate-900 px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-slate-200 hover:border-cyan-500/60 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
-          {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          {isPlaying ? <Pause className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
           <span>{isPlaying ? 'Pause' : 'Play'}</span>
         </button>
       </div>
 
       {/* Signal Flow Chain (Tx -> Channel -> Rx) */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800/70 bg-[#070b16] px-3.5 py-2.5 text-sm text-slate-400">
+      <div className="mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 rounded-lg border border-slate-800/70 bg-[#070b16] px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-slate-400">
         <span className="font-mono text-slate-200 whitespace-nowrap">m(t) Input</span>
         <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-cyan-500/60 to-blue-500/60" aria-hidden="true" />
         <span className="font-mono text-cyan-300 whitespace-nowrap">
@@ -235,7 +235,7 @@ export function HeroSignalCanvas() {
       </div>
 
       {/* Main Oscilloscope Canvas */}
-      <div className="relative mt-4 h-60 sm:h-68 w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#060913]">
+      <div className="relative mt-3 sm:mt-4 h-44 sm:h-68 w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#060913]">
         <canvas
           ref={canvasRef}
           className="h-full w-full block"
@@ -252,12 +252,12 @@ export function HeroSignalCanvas() {
       </div>
 
       {/* Live FFT Spectrum Mini-Bars */}
-      <div className="mt-3.5 rounded-xl border border-slate-800/70 bg-[#060913] px-3.5 pt-2.5 pb-2.5">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-mono text-slate-400">
-          <span>FFT Magnitude Spectrum (0 – 1.4 kHz)</span>
+      <div className="mt-3 rounded-xl border border-slate-800/70 bg-[#060913] px-3 sm:px-3.5 pt-2 pb-2.5">
+        <div className="mb-1.5 sm:mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-sm font-mono text-slate-400">
+          <span>FFT Magnitude (0 – 1.4 kHz)</span>
           <span className="text-slate-300">Peak: {simResult.measurements.dominantTxFreqHz.toFixed(0)} Hz</span>
         </div>
-        <div className="flex h-14 items-end gap-[2px]">
+        <div className="flex h-10 sm:h-14 items-end gap-[2px]">
           {spectrumBars.map((bin, idx) => {
             const norm = Math.max(0.04, Math.min(1, (bin.txMagDb + 70) / 72));
             return (
@@ -272,9 +272,9 @@ export function HeroSignalCanvas() {
       </div>
 
       {/* Parameter Slider & Live Measurements */}
-      <div className="mt-4 space-y-4">
+      <div className="mt-3 sm:mt-4 space-y-3 sm:space-y-4">
         <div>
-          <div className="mb-2 flex items-center justify-between text-sm sm:text-[15px]">
+          <div className="mb-1.5 sm:mb-2 flex items-center justify-between text-xs sm:text-[15px]">
             <label htmlFor="hero-param-slider" className="font-medium text-slate-200">
               {sliderMeta.label}
             </label>
@@ -295,25 +295,25 @@ export function HeroSignalCanvas() {
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-4 border-t border-slate-800/80 pt-3.5">
-          <div>
-            <div className="text-xs sm:text-sm text-slate-400">Carson BW</div>
-            <div className="mt-0.5 font-mono text-base sm:text-lg font-semibold text-slate-100 tabular-nums">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 border-t border-slate-800/80 pt-3 sm:pt-3.5">
+          <div className="min-w-0">
+            <div className="text-[11px] sm:text-sm text-slate-400">Carson BW</div>
+            <div className="mt-0.5 font-mono text-sm sm:text-lg font-semibold text-slate-100 tabular-nums truncate">
               {simResult.measurements.carsonBandwidthHz.toFixed(0)} Hz
             </div>
           </div>
-          <div>
-            <div className="text-xs sm:text-sm text-slate-400">Tx Power</div>
-            <div className="mt-0.5 font-mono text-base sm:text-lg font-semibold text-slate-100 tabular-nums">
+          <div className="min-w-0">
+            <div className="text-[11px] sm:text-sm text-slate-400">Tx Power</div>
+            <div className="mt-0.5 font-mono text-sm sm:text-lg font-semibold text-slate-100 tabular-nums truncate">
               {simResult.measurements.txPowerW.toFixed(3)} W
             </div>
           </div>
-          <div>
-            <div className="text-xs sm:text-sm text-slate-400">
+          <div className="min-w-0">
+            <div className="text-[11px] sm:text-sm text-slate-400">
               {preset === 'am' ? 'State' : preset === 'fm' ? 'FM Regime' : 'Convergence'}
             </div>
             <div
-              className={`mt-0.5 font-mono text-base sm:text-lg font-semibold ${
+              className={`mt-0.5 font-mono text-sm sm:text-lg font-semibold truncate ${
                 simResult.measurements.isOverModulated ? 'text-amber-400' : 'text-emerald-400'
               }`}
             >

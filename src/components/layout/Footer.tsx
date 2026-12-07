@@ -6,35 +6,37 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="border-t border-slate-800/80 bg-[#050811] py-14">
+    <footer className="border-t border-slate-800/80 bg-[#050811] py-8 sm:py-12 lg:py-14">
       <div className="moged-container">
-        <div className="grid gap-10 md:grid-cols-4">
-          <div className="md:col-span-2">
-            <div className="font-display text-xl font-bold tracking-tight text-white">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-7 md:grid-cols-4 md:gap-10">
+          <div className="col-span-2">
+            <div className="font-display text-lg sm:text-xl font-bold tracking-tight text-white">
               MogedLab <span className="font-normal text-cyan-400">(ሞገድ)</span>
             </div>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-400">
+            <p className="mt-2.5 sm:mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-slate-400">
               ሞገድ means wave. An interactive Electrical and Computer Engineering platform built to help students understand the theory, visualize the science, and verify communication systems through real numerical simulation.
             </p>
           </div>
 
           <div>
-            <h3 className="font-display text-base font-semibold text-slate-200">Platform</h3>
-            <ul className="mt-3.5 space-y-2.5 text-[15px] text-slate-400">
+            <h3 className="font-display text-sm sm:text-base font-semibold text-slate-200">
+              Platform
+            </h3>
+            <ul className="mt-2 sm:mt-3.5 space-y-0.5 sm:space-y-2.5 text-sm sm:text-[15px] text-slate-400">
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('chapters')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center text-left hover:text-cyan-300 transition-colors cursor-pointer"
                 >
-                  Digital Communications Chapters
+                  Chapters
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('laboratory')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center text-left hover:text-cyan-300 transition-colors cursor-pointer"
                 >
                   Interactive Laboratory
                 </button>
@@ -43,7 +45,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('media-lab')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center text-left hover:text-cyan-300 transition-colors cursor-pointer"
                 >
                   Real-World Media Lab
                 </button>
@@ -52,7 +54,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('tradeoffs')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center text-left hover:text-cyan-300 transition-colors cursor-pointer"
                 >
                   Engineering Trade-off Lab
                 </button>
@@ -61,7 +63,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('applications')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center text-left hover:text-cyan-300 transition-colors cursor-pointer"
                 >
                   Engineering Applications
                 </button>
@@ -70,7 +72,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('assessments')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center text-left hover:text-cyan-300 transition-colors cursor-pointer"
                 >
                   Chapter Assessments
                 </button>
@@ -79,40 +81,42 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
 
           <div>
-            <h3 className="font-display text-base font-semibold text-slate-200">Reference &amp; Docs</h3>
-            <ul className="mt-3.5 space-y-2.5 text-[15px] text-slate-400">
+            <h3 className="font-display text-sm sm:text-base font-semibold text-slate-200">
+              Reference &amp; Docs
+            </h3>
+            <ul className="mt-2 sm:mt-3.5 space-y-0.5 sm:space-y-2.5 text-sm sm:text-[15px] text-slate-400">
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('resources')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center text-left hover:text-cyan-300 transition-colors cursor-pointer"
                 >
-                  Reference Library &amp; Equation Sheet
+                  Reference &amp; Equation Sheet
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('architecture')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center text-left hover:text-cyan-300 transition-colors cursor-pointer"
                 >
-                  Expansion &amp; AI Integration Guide
+                  Expansion &amp; AI Guide
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('architecture')}
-                  className="hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center text-left hover:text-cyan-300 transition-colors cursor-pointer"
                 >
-                  Free-Tier Deployment &amp; Cost Notes
+                  Free-Tier &amp; Cost Notes
                 </button>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-slate-800/70 pt-6 text-sm text-slate-500">
+        <div className="mt-7 sm:mt-10 border-t border-slate-800/70 pt-5 sm:pt-6 text-xs sm:text-sm text-slate-500">
           <p>MogedLab (ሞገድ) — Interactive Engineering Learning &amp; Simulation Platform.</p>
         </div>
       </div>

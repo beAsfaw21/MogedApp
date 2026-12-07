@@ -30,7 +30,7 @@ export function MathFormula({ latex, displayMode = false, className = '' }: Math
 
   return (
     <span
-      className={className}
+      className={`${displayMode ? 'block max-w-full overflow-x-auto' : 'max-w-full'} ${className}`.trim()}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

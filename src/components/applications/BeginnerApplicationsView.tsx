@@ -237,10 +237,10 @@ export function BeginnerApplicationsView({
 
   return (
     <div className="mt-4 md:mt-8 space-y-4 md:space-y-10">
-      {/* Mobile Sticky Horizontal Application Switcher (< md) */}
+      {/* Mobile Horizontal Application Switcher (< md) */}
       <nav
         aria-label="Choose engineering application"
-        className="md:hidden sticky top-[4.5rem] z-30 -mx-4 border-y border-slate-800/90 bg-[#060913]/95 px-4 py-2 backdrop-blur-md"
+        className="md:hidden rounded-xl border border-slate-800/90 bg-[#060913]/95 px-3 py-2"
       >
         <div className="mb-1.5 flex items-center justify-between text-[11px] font-mono text-slate-400">
           <span>Select System ({activeIndex + 1}/{applications.length})</span>
@@ -261,7 +261,7 @@ export function BeginnerApplicationsView({
                 aria-label={app.title}
                 aria-pressed={isSelected}
                 onClick={() => handleSelectApplication(app.id, { isMobileBar: true })}
-                className={`snap-start inline-flex min-h-[42px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`snap-start inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isSelected
                     ? 'bg-cyan-500 text-slate-950 shadow-sm'
                     : 'border border-slate-800 bg-[#0b1120] text-slate-200 hover:border-slate-600'
@@ -383,7 +383,7 @@ export function BeginnerApplicationsView({
         ref={guidePanelRef}
         id="beginner-guide-workspace"
         aria-label={`Beginner guide for ${activeApp.title}`}
-        className="scroll-mt-36 md:scroll-mt-24 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-8 lg:p-10 min-w-0"
+        className="scroll-mt-4 md:scroll-mt-24 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-8 lg:p-10 min-w-0"
       >
         {/* Visual Hero Introduction Banner */}
         <div className="grid gap-5 sm:gap-6 border-b border-slate-800 pb-6 sm:pb-8 lg:grid-cols-12 lg:items-center">

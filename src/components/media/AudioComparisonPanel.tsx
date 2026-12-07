@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, HelpCircle, Play, Square, Volume2 } from 'lucide-react';
+import { Activity, ChevronDown, ChevronUp, HelpCircle, Play, Square, Volume2 } from 'lucide-react';
 import { createWavObjectUrl } from '../../services/media/browserMediaDecoder';
 import type { AudioTransmissionResult } from '../../types/mediaLab';
 
@@ -32,6 +32,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
   const originalAudioRef = useRef<HTMLAudioElement | null>(null);
   const recoveredAudioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlayingBoth, setIsPlayingBoth] = useState(false);
+  const [mobileNotesOpen, setMobileNotesOpen] = useState(false);
 
   const originalWavUrl = useMemo(
     () => createWavObjectUrl(result.originalResampled, result.sampleRateHz),
@@ -158,17 +159,17 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
 
   return (
     <section
-      className="rounded-2xl border border-slate-800 bg-[#0b1120] p-6 sm:p-7 space-y-6"
+      className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-6"
       aria-label="Audio transmission comparison results"
     >
       {/* Header + Quick Listen */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4 sm:pb-5">
         <div>
-          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-medium text-emerald-400">
-            <Volume2 className="h-4.5 w-4.5" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-emerald-400">
+            <Volume2 className="h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0" aria-hidden="true" />
             <span>{formatModeTitle(m.mode)} · Simulation Complete ({Math.round(m.processingTimeMs)} ms)</span>
           </div>
-          <h2 className="mt-1.5 font-display text-2xl sm:text-[28px] font-bold text-white">
+          <h2 className="mt-1 sm:mt-1.5 font-display text-lg sm:text-[28px] font-bold text-white">
             Original vs. Recovered Audio Evaluation
           </h2>
         </div>
@@ -176,7 +177,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
         <button
           type="button"
           onClick={handleTogglePlayComparison}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-[15px] font-semibold text-slate-950 hover:bg-emerald-400 cursor-pointer self-start"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-500 px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] font-semibold text-slate-950 hover:bg-emerald-400 cursor-pointer self-start"
         >
           {isPlayingBoth ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           <span>{isPlayingBoth ? 'Stop Recovered Playback' : 'Listen to Recovered Audio'}</span>
@@ -184,10 +185,10 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
       </div>
 
       {/* Side-by-Side Audio Players */}
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-[#070b16] p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-[15px]">
-            <span className="font-semibold text-cyan-300">Original Reference (Resampled {result.sampleRateHz} Hz)</span>
+      <div className="grid gap-3.5 sm:gap-5 md:grid-cols-2">
+        <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[15px]">
+            <span className="font-semibold text-cyan-300">Original Reference ({result.sampleRateHz} Hz)</span>
             <span className="font-mono text-slate-400">Clean Input</span>
           </div>
           <audio
@@ -199,9 +200,9 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
           />
         </div>
 
-        <div className="rounded-xl border border-emerald-500/30 bg-[#070b16] p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-[15px]">
-            <span className="font-semibold text-emerald-300">Recovered Output After Channel &amp; Demodulator</span>
+        <div className="min-w-0 rounded-xl border border-emerald-500/30 bg-[#070b16] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[15px]">
+            <span className="font-semibold text-emerald-300">Recovered Output After Channel</span>
             <span className="font-mono text-emerald-400">SINAD {m.outputSinadDb.toFixed(1)} dB</span>
           </div>
           <audio
@@ -217,59 +218,59 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
       </div>
 
       {/* Quantitative Telemetry Cards */}
-      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3 sm:p-4">
           <div className="text-xs sm:text-sm text-slate-400">Output SINAD</div>
-          <div className="mt-1 font-mono text-xl font-bold text-emerald-300 tabular-nums">
+          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-emerald-300 tabular-nums">
             {m.outputSinadDb.toFixed(1)} dB
           </div>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4">
+        <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3 sm:p-4">
           <div className="text-xs sm:text-sm text-slate-400">Spectral Corr</div>
-          <div className="mt-1 font-mono text-xl font-bold text-cyan-300 tabular-nums">
+          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-cyan-300 tabular-nums">
             {(m.spectralCorrelation * 100).toFixed(1)}%
           </div>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4">
+        <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3 sm:p-4">
           <div className="text-xs sm:text-sm text-slate-400">Occupied RF BW</div>
-          <div className="mt-1 font-mono text-xl font-bold text-white tabular-nums">
+          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-white tabular-nums">
             {m.effectiveBandwidthHz >= 1000
               ? `${(m.effectiveBandwidthHz / 1000).toFixed(1)} kHz`
               : `${Math.round(m.effectiveBandwidthHz)} Hz`}
           </div>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4">
+        <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3 sm:p-4">
           <div className="text-xs sm:text-sm text-slate-400">Pre-Det SNR</div>
-          <div className="mt-1 font-mono text-xl font-bold text-white tabular-nums">
+          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-white tabular-nums">
             {m.preDetectionSnrDb.toFixed(1)} dB
           </div>
         </div>
         {m.isDigital ? (
           <>
-            <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4">
+            <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3 sm:p-4">
               <div className="text-xs sm:text-sm text-slate-400">Measured BER</div>
-              <div className="mt-1 font-mono text-xl font-bold text-amber-300 tabular-nums">
+              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-amber-300 tabular-nums">
                 {(m.measuredBer ?? 0).toExponential(2)}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4">
+            <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3 sm:p-4">
               <div className="text-xs sm:text-sm text-slate-400">PCM Bit Rate</div>
-              <div className="mt-1 font-mono text-xl font-bold text-white tabular-nums">
+              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-white tabular-nums">
                 {((m.bitRateBps ?? 0) / 1000).toFixed(1)} kbps
               </div>
             </div>
           </>
         ) : (
           <>
-            <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4">
+            <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3 sm:p-4">
               <div className="text-xs sm:text-sm text-slate-400">Sideband Power</div>
-              <div className="mt-1 font-mono text-xl font-bold text-cyan-300 tabular-nums">
+              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-cyan-300 tabular-nums">
                 {(m.sidebandPowerPct ?? 100).toFixed(1)}%
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-[#070b16] p-4">
+            <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3 sm:p-4">
               <div className="text-xs sm:text-sm text-slate-400">Clipping Dist.</div>
-              <div className="mt-1 font-mono text-xl font-bold text-white tabular-nums">
+              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-white tabular-nums">
                 {m.clippingPct.toFixed(2)}%
               </div>
             </div>
@@ -278,14 +279,14 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
       </div>
 
       {/* Waveform Envelope & Spectrum Overlay */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-[#070b16] p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-[15px]">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+        <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[15px]">
             <span className="flex items-center gap-2 font-semibold text-white">
-              <Activity className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+              <Activity className="h-4 w-4 text-cyan-400 shrink-0" aria-hidden="true" />
               Time-Domain Envelope Overlay
             </span>
-            <span className="text-sm text-slate-300">
+            <span className="text-xs sm:text-sm text-slate-300">
               <span className="text-cyan-400">Cyan: Original</span> · <span className="text-amber-400">Amber: Recovered</span>
             </span>
           </div>
@@ -296,10 +297,10 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
           </svg>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#070b16] p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-[15px]">
+        <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[15px]">
             <span className="font-semibold text-white">Magnitude Spectrum Comparison (dB)</span>
-            <span className="text-sm text-slate-300">
+            <span className="text-xs sm:text-sm text-slate-300">
               <span className="text-cyan-400">Cyan: Original</span> · <span className="text-emerald-400">Green: Recovered</span>
             </span>
           </div>
@@ -317,27 +318,40 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
         </div>
       </div>
 
+      {/* Mobile accordion trigger for assumptions & Q&A */}
+      <div className="md:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileNotesOpen((o) => !o)}
+          aria-expanded={mobileNotesOpen}
+          className="flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-slate-700 bg-[#070b16] px-4 py-2.5 text-sm font-medium text-cyan-300 cursor-pointer"
+        >
+          <span>{mobileNotesOpen ? 'Hide Assumptions & Engineering Analysis' : 'Show Assumptions & Engineering Q&A'}</span>
+          {mobileNotesOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+        </button>
+      </div>
+
       {/* Explicit Assumptions & Engineering Analysis Q&A */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5 rounded-xl border border-slate-800 bg-[#070b16] p-5 space-y-3">
+      <div className={`gap-4 sm:gap-6 lg:grid-cols-12 ${mobileNotesOpen ? 'grid' : 'hidden md:grid'}`}>
+        <div className="min-w-0 lg:col-span-5 rounded-xl border border-slate-800 bg-[#070b16] p-4 sm:p-5 space-y-2.5 sm:space-y-3">
           <div className="text-[15px] sm:text-base font-semibold text-white">Explicit Simulation Assumptions</div>
-          <ul className="space-y-2 text-[15px] leading-relaxed text-slate-300">
+          <ul className="space-y-2 text-sm sm:text-[15px] leading-relaxed text-slate-300">
             {result.assumptions.map((item) => (
               <li key={item}>• {item}</li>
             ))}
           </ul>
         </div>
 
-        <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#070b16] p-5 space-y-3.5">
+        <div className="min-w-0 lg:col-span-7 rounded-xl border border-slate-800 bg-[#070b16] p-4 sm:p-5 space-y-3">
           <div className="flex items-center gap-2 text-[15px] sm:text-base font-semibold text-cyan-300">
-            <HelpCircle className="h-4.5 w-4.5" aria-hidden="true" />
+            <HelpCircle className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
             <span>Engineering Analysis &amp; Interpretation</span>
           </div>
           <div className="space-y-3">
             {questions.map((item) => (
-              <div key={item.q} className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-4">
-                <div className="text-[15px] sm:text-base font-semibold text-white">{item.q}</div>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-slate-300">{item.a}</p>
+              <div key={item.q} className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-3.5 sm:p-4">
+                <div className="text-sm sm:text-base font-semibold text-white">{item.q}</div>
+                <p className="mt-1.5 text-sm sm:text-[15px] leading-relaxed text-slate-300">{item.a}</p>
               </div>
             ))}
           </div>

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import type {
   AngleMode,
   IdenticalConditionsSummary,
@@ -25,11 +27,17 @@ export function PowerQualityBreakdownPanel({
   identicalConditions,
 }: PowerQualityBreakdownPanelProps) {
   const ic = identicalConditions;
+  const [openBreakdownsMobile, setOpenBreakdownsMobile] = useState<Record<string, boolean>>({});
+  const [showRelationshipsMobile, setShowRelationshipsMobile] = useState(false);
+
+  const toggleBreakdown = (id: string) => {
+    setOpenBreakdownsMobile((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header & Shared Identical Physical Conditions */}
-      <div className="rounded-2xl border border-slate-800 bg-[#070b16] p-5 sm:p-6">
+      <div className="rounded-2xl border border-slate-800 bg-[#070b16] p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="font-display text-lg sm:text-xl font-bold text-white">
@@ -113,14 +121,37 @@ export function PowerQualityBreakdownPanel({
       </div>
 
       {/* Step-by-Step Mathematical Calculations for Both FM & PM */}
-      <div className="space-y-4">
-        {breakdowns.map((item, idx) => (
+      <div className="space-y-3 sm:space-y-4">
+        {breakdowns.map((item, idx) => {
+          const isMobileOpen = Boolean(openBreakdownsMobile[item.id]);
+          return (
           <article
             key={item.id}
-            className="rounded-2xl border border-slate-800 bg-[#070b16] p-5 sm:p-6"
+            className="rounded-2xl border border-slate-800 bg-[#070b16] p-4 sm:p-6"
           >
-            {/* 1. Measurement Name */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* 1. Measurement Name (acts as expandable header on mobile < md) */}
+            <button
+              type="button"
+              onClick={() => toggleBreakdown(item.id)}
+              aria-expanded={isMobileOpen}
+              className="flex md:hidden min-h-[44px] w-full items-center justify-between gap-3 text-left cursor-pointer"
+            >
+              <div className="min-w-0">
+                <h4 className="font-display text-base font-bold text-white leading-snug">
+                  {idx + 1}. {item.measurementName}
+                </h4>
+                <div className="mt-0.5 font-mono text-xs font-semibold text-emerald-400 tabular-nums">
+                  {activeMode.toUpperCase()} Active: {item.activeResultText}
+                </div>
+              </div>
+              {isMobileOpen ? (
+                <ChevronUp className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+              )}
+            </button>
+
+            <div className="hidden md:flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-display text-base sm:text-lg font-bold text-white">
                 {idx + 1}. {item.measurementName}
               </h4>
@@ -129,103 +160,106 @@ export function PowerQualityBreakdownPanel({
               </span>
             </div>
 
-            {/* 2. Side-by-Side FM & PM Equations */}
-            <div className="mt-3.5 grid gap-3.5 md:grid-cols-2">
-              <div>
-                <div className="text-sm font-medium text-cyan-300">FM Equation</div>
-                <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
-                  <MathFormula latex={item.fmEquationLatex} displayMode />
+            <div className={isMobileOpen ? 'mt-3.5 md:mt-0' : 'hidden md:block'}>
+              {/* 2. Side-by-Side FM & PM Equations */}
+              <div className="md:mt-3.5 grid gap-3.5 md:grid-cols-2">
+                <div>
+                  <div className="text-xs sm:text-sm font-medium text-cyan-300">FM Equation</div>
+                  <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
+                    <MathFormula latex={item.fmEquationLatex} displayMode />
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs sm:text-sm font-medium text-violet-300">PM Equation</div>
+                  <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
+                    <MathFormula latex={item.pmEquationLatex} displayMode />
+                  </div>
                 </div>
               </div>
-              <div>
-                <div className="text-sm font-medium text-violet-300">PM Equation</div>
-                <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
-                  <MathFormula latex={item.pmEquationLatex} displayMode />
+
+              {/* 3. Variable Definitions & 4. Live Values Used */}
+              <div className="mt-3.5 grid gap-3.5 md:grid-cols-2">
+                <div className="rounded-xl border border-slate-800/90 bg-[#0b1120] p-3.5 sm:p-4">
+                  <div className="text-xs sm:text-sm font-semibold text-slate-200">Parameters Compared</div>
+                  <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-300">
+                    {item.variables.map((v) => (
+                      <li key={v.symbol}>
+                        <MathFormula latex={v.symbol} className="text-cyan-300" /> — {v.meaning} ({v.unit})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl border border-slate-800/90 bg-[#0b1120] p-3.5 sm:p-4">
+                  <div className="text-xs sm:text-sm font-semibold text-slate-200">Identical Physical Inputs</div>
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:text-sm">
+                    {item.liveValuesUsed.map((lv) => (
+                      <div key={lv.label} className="rounded-lg bg-[#070b16] px-2.5 sm:px-3 py-2 min-w-0">
+                        <span className="text-slate-400">{lv.label}: </span>
+                        <span className="font-mono text-slate-100 tabular-nums">{lv.value}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
+
+              {/* 5. Side-by-Side Step-by-Step Numerical Substitution */}
+              <div className="mt-3.5 grid gap-3.5 md:grid-cols-2">
+                <div>
+                  <div className="text-xs sm:text-sm font-medium text-cyan-300">
+                    FM Step-by-Step Calculation
+                  </div>
+                  <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
+                    <MathFormula latex={item.fmSubstitutionLatex} displayMode />
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs sm:text-sm font-medium text-violet-300">
+                    PM Step-by-Step Calculation
+                  </div>
+                  <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
+                    <MathFormula latex={item.pmSubstitutionLatex} displayMode />
+                  </div>
+                </div>
+              </div>
+
+              {/* 6. Side-by-Side Final Results */}
+              <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
+                <div
+                  className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm ${
+                    activeMode === 'fm'
+                      ? 'border-cyan-500/50 bg-cyan-500/10 text-white'
+                      : 'border-slate-800 bg-[#0b1120] text-slate-300'
+                  }`}
+                >
+                  <span className="font-semibold text-cyan-300">FM Calculated Value: </span>
+                  <span className="font-mono tabular-nums">{item.fmResultText}</span>
+                </div>
+                <div
+                  className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm ${
+                    activeMode === 'pm'
+                      ? 'border-violet-500/50 bg-violet-500/10 text-white'
+                      : 'border-slate-800 bg-[#0b1120] text-slate-300'
+                  }`}
+                >
+                  <span className="font-semibold text-violet-300">PM Calculated Value: </span>
+                  <span className="font-mono tabular-nums">{item.pmResultText}</span>
+                </div>
+              </div>
+
+              {/* 7. Physical Meaning */}
+              <p className="mt-3.5 text-sm sm:text-[15px] leading-relaxed text-slate-200">
+                <span className="font-semibold text-amber-300">Physical &amp; Mathematical Meaning: </span>
+                {item.beginnerExplanation}
+              </p>
             </div>
-
-            {/* 3. Variable Definitions & 4. Live Values Used */}
-            <div className="mt-3.5 grid gap-3.5 md:grid-cols-2">
-              <div className="rounded-xl border border-slate-800/90 bg-[#0b1120] p-4">
-                <div className="text-sm font-semibold text-slate-200">Parameters Compared</div>
-                <ul className="mt-2 space-y-1.5 text-sm text-slate-300">
-                  {item.variables.map((v) => (
-                    <li key={v.symbol}>
-                      <MathFormula latex={v.symbol} className="text-cyan-300" /> — {v.meaning} ({v.unit})
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-xl border border-slate-800/90 bg-[#0b1120] p-4">
-                <div className="text-sm font-semibold text-slate-200">Identical Physical Inputs</div>
-                <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
-                  {item.liveValuesUsed.map((lv) => (
-                    <div key={lv.label} className="rounded-lg bg-[#070b16] px-3 py-2">
-                      <span className="text-slate-400">{lv.label}: </span>
-                      <span className="font-mono text-slate-100 tabular-nums">{lv.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* 5. Side-by-Side Step-by-Step Numerical Substitution */}
-            <div className="mt-3.5 grid gap-3.5 md:grid-cols-2">
-              <div>
-                <div className="text-sm font-medium text-cyan-300">
-                  FM Step-by-Step Calculation
-                </div>
-                <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
-                  <MathFormula latex={item.fmSubstitutionLatex} displayMode />
-                </div>
-              </div>
-              <div>
-                <div className="text-sm font-medium text-violet-300">
-                  PM Step-by-Step Calculation
-                </div>
-                <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
-                  <MathFormula latex={item.pmSubstitutionLatex} displayMode />
-                </div>
-              </div>
-            </div>
-
-            {/* 6. Side-by-Side Final Results */}
-            <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
-              <div
-                className={`rounded-xl border px-3.5 py-2.5 text-sm ${
-                  activeMode === 'fm'
-                    ? 'border-cyan-500/50 bg-cyan-500/10 text-white'
-                    : 'border-slate-800 bg-[#0b1120] text-slate-300'
-                }`}
-              >
-                <span className="font-semibold text-cyan-300">FM Calculated Value: </span>
-                <span className="font-mono tabular-nums">{item.fmResultText}</span>
-              </div>
-              <div
-                className={`rounded-xl border px-3.5 py-2.5 text-sm ${
-                  activeMode === 'pm'
-                    ? 'border-violet-500/50 bg-violet-500/10 text-white'
-                    : 'border-slate-800 bg-[#0b1120] text-slate-300'
-                }`}
-              >
-                <span className="font-semibold text-violet-300">PM Calculated Value: </span>
-                <span className="font-mono tabular-nums">{item.pmResultText}</span>
-              </div>
-            </div>
-
-            {/* 7. Physical Meaning */}
-            <p className="mt-3.5 text-[15px] leading-relaxed text-slate-200">
-              <span className="font-semibold text-amber-300">Physical &amp; Mathematical Meaning: </span>
-              {item.beginnerExplanation}
-            </p>
           </article>
-        ))}
+          );
+        })}
       </div>
 
       {/* Parameter Relationships & Side-by-Side Comparison Table */}
-      <div className="rounded-2xl border border-slate-800 bg-[#070b16] p-5 sm:p-6 space-y-5">
+      <div className="rounded-2xl border border-slate-800 bg-[#070b16] p-4 sm:p-6 space-y-4 sm:space-y-5">
         <div>
           <h4 className="font-display text-lg font-bold text-white">
             Side-by-Side FM vs. PM Summary Table (Identical Conditions)
@@ -318,8 +352,22 @@ export function PowerQualityBreakdownPanel({
         </div>
 
         {/* Explicit Parameter Relationships & Comparison/Contrast */}
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-5">
+        <button
+          type="button"
+          onClick={() => setShowRelationshipsMobile((v) => !v)}
+          aria-expanded={showRelationshipsMobile}
+          className="flex md:hidden min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#0b1120] px-4 py-2.5 text-left text-sm font-semibold text-cyan-300 cursor-pointer"
+        >
+          <span>Parameter Relationships &amp; Physical Contrast</span>
+          {showRelationshipsMobile ? (
+            <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
+        </button>
+
+        <div className={`${showRelationshipsMobile ? 'grid' : 'hidden md:grid'} gap-4 md:grid-cols-2`}>
+          <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5">
             <h5 className="text-base font-semibold text-cyan-300">
               Core Parameter Relationships
             </h5>

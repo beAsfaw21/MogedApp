@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { AlertTriangle, Radio } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AlertTriangle, ChevronDown, ChevronUp, Radio, Sliders } from 'lucide-react';
 import { runBroadcastRadioSimulation } from '../../../simulation-engine/experiments/broadcastRadioEngine';
 import type { BroadcastExperimentParams } from '../../../types/experiments';
 import { IQPhasorPlot } from '../../visualizations/IQPhasorPlot';
@@ -17,6 +17,7 @@ export function BroadcastExperimentPanel({
   onChange,
   isAdvancedMode,
 }: BroadcastExperimentPanelProps) {
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const sim = useMemo(() => runBroadcastRadioSimulation(params), [params]);
   const res = sim.activeResult;
 
@@ -34,13 +35,30 @@ export function BroadcastExperimentPanel({
       : ['message', 'transmitted', 'demodulated'];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
+    <div className="grid gap-4 sm:gap-6 lg:grid-cols-12">
       {/* Left Controls */}
       <aside className="min-w-0 lg:col-span-4 space-y-4">
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 space-y-4 text-[15px]">
-          <h2 className="font-display text-base sm:text-lg font-semibold text-cyan-300">
-            AM / FM Broadcast Transmitter
-          </h2>
+        <button
+          type="button"
+          onClick={() => setMobileControlsOpen((v) => !v)}
+          aria-expanded={mobileControlsOpen}
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-slate-700 bg-[#0b1120] px-4 py-2.5 text-left text-sm font-semibold text-cyan-300 lg:hidden cursor-pointer"
+        >
+          <span className="inline-flex min-w-0 items-center gap-2">
+            <Sliders className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+            <span className="truncate">Adjust Controls ({params.mode.toUpperCase()} · SNR {params.snrDb} dB)</span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-slate-300">
+            <span>{mobileControlsOpen ? 'Hide' : 'Controls'}</span>
+            {mobileControlsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </span>
+        </button>
+
+        <div className={`${mobileControlsOpen ? 'block' : 'hidden'} space-y-4 lg:block`}>
+          <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-4 text-[15px]">
+            <h2 className="font-display text-base sm:text-lg font-semibold text-cyan-300">
+              AM / FM Broadcast Transmitter
+            </h2>
 
           {/* Mode Toggle */}
           <div className="space-y-2">
@@ -212,11 +230,12 @@ export function BroadcastExperimentPanel({
           >
             Switch to {sim.comparisonCounterpart.mode.toUpperCase()} Broadcast
           </button>
-        </section>
+          </section>
+        </div>
       </aside>
 
       {/* Right Displays & Telemetry */}
-      <div className="min-w-0 lg:col-span-8 space-y-5">
+      <div className="min-w-0 lg:col-span-8 space-y-4 sm:space-y-5">
         {res.measurements.isOverModulated && (
           <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3.5 text-sm text-amber-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
@@ -226,7 +245,7 @@ export function BroadcastExperimentPanel({
           </div>
         )}
 
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 sm:p-6 space-y-4">
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-6 space-y-3.5 sm:space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-lg sm:text-xl font-semibold text-white">
               Station Link Performance &amp; Power Budget
@@ -263,7 +282,7 @@ export function BroadcastExperimentPanel({
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-3">
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-base sm:text-lg font-semibold text-white">
               Modulated RF, Envelope &amp; Demodulated Audio Oscilloscope
@@ -278,12 +297,12 @@ export function BroadcastExperimentPanel({
             samples={res.samples}
             visibleTraces={visibleTraces}
             windowCycles={320}
-            heightClass="h-72 sm:h-80"
+            heightClass="h-52 sm:h-80"
           />
         </section>
 
-        <div className="grid gap-5 md:grid-cols-12">
-          <section className="min-w-0 md:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5">
+        <div className="grid gap-4 sm:gap-5 md:grid-cols-12">
+          <section className="min-w-0 md:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 space-y-2.5">
             <h3 className="font-display text-base sm:text-lg font-semibold text-white">
               RF Spectrum (Carrier &amp; Sidebands)
             </h3>
@@ -294,15 +313,15 @@ export function BroadcastExperimentPanel({
               bandwidthStartHz={res.measurements.bandwidthStartHz}
               bandwidthEndHz={res.measurements.bandwidthEndHz}
               maxDisplayFreqHz={1600}
-              heightClass="h-64 sm:h-72"
+              heightClass="h-48 sm:h-72"
             />
           </section>
 
-          <section className="min-w-0 md:col-span-5 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5">
+          <section className="min-w-0 md:col-span-5 rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 space-y-2.5">
             <h3 className="font-display text-base sm:text-lg font-semibold text-white">
               Complex Envelope I/Q Phasor
             </h3>
-            <IQPhasorPlot trajectory={res.iqTrajectory} heightClass="h-64 sm:h-72" />
+            <IQPhasorPlot trajectory={res.iqTrajectory} heightClass="h-48 sm:h-72" />
           </section>
         </div>
       </div>
@@ -363,9 +382,9 @@ function MetricCard({
   accent?: string;
 }) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
-      <div className="text-xs sm:text-[13px] font-medium text-slate-400">{label}</div>
-      <div className={`mt-1 font-mono text-lg sm:text-xl font-bold tabular-nums whitespace-nowrap ${accent}`}>{value}</div>
+    <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070b16] p-3 sm:p-3.5">
+      <div className="truncate text-xs sm:text-[13px] font-medium text-slate-400">{label}</div>
+      <div className={`mt-1 truncate font-mono text-base sm:text-xl font-bold tabular-nums ${accent}`}>{value}</div>
     </div>
   );
 }

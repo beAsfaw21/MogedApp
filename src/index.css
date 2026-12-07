@@ -78,6 +78,19 @@
   text-wrap: balance;
 }
 
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Custom precision range input styling */
 input[type="range"].moged-slider {
   -webkit-appearance: none;

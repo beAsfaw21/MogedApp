@@ -14,6 +14,8 @@ export function FourierSeriesLabPanel() {
   const [dutyCycle, setDutyCycle] = useState<number>(0.35);
   const [harmonicsCount, setHarmonicsCount] = useState<number>(7);
   const [hoveredN, setHoveredN] = useState<number | null>(null);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
+  const [mobileTableOpen, setMobileTableOpen] = useState<boolean>(false);
 
   const result = useMemo(
     () =>
@@ -92,13 +94,13 @@ export function FourierSeriesLabPanel() {
   const toPhaseY = (deg: number) => sPadT + ((180 - deg) / 360) * sPlotH;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Complex Exponential Equations */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
         <div className="text-sm font-semibold text-cyan-300">
           Complex Exponential Fourier Series (Two-Sided Frequency Representation)
         </div>
-        <div className="mt-2.5 overflow-x-auto rounded bg-[#050811] px-4 py-3">
+        <div className="mt-2.5 overflow-x-auto rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
           <MathFormula
             latex={String.raw`\begin{gathered} x(t)=\sum_{n=-\infty}^{\infty} c_n\,e^{j n \omega_0 t}, \qquad c_n = \frac{1}{T_0}\int_{0}^{T_0} x(t)\,e^{-j n \omega_0 t}\,dt \\[4pt] |c_n|=\sqrt{\operatorname{Re}\{c_n\}^2+\operatorname{Im}\{c_n\}^2}, \qquad \angle c_n=\operatorname{atan2}\!\left(\operatorname{Im}\{c_n\},\operatorname{Re}\{c_n\}\right) \end{gathered}`}
             displayMode
@@ -107,85 +109,101 @@ export function FourierSeriesLabPanel() {
       </div>
 
       {/* Controls */}
-      <div className="grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5 sm:grid-cols-2">
-        <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-4">
-          <label htmlFor="fs-waveform-select" className="block text-[15px] font-medium text-slate-200">
-            Periodic Waveform
-          </label>
-          <select
-            id="fs-waveform-select"
-            value={waveform}
-            onChange={(e) => setWaveform(e.target.value as WaveformType)}
-            className="mt-2 min-h-[42px] w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
-          >
-            <option value="square">Square Wave (Odd Harmonics · 1/n)</option>
-            <option value="triangle">Triangle Wave (Odd Harmonics · 1/n²)</option>
-            <option value="sine">Pure Sinusoid (Two Conjugate Impulses ±f₀)</option>
-            <option value="pulse">Periodic Rectangular Pulse Train</option>
-          </select>
-          <p className="mt-2.5 text-sm text-slate-300">
-            Period T₀ = <span className="font-mono text-cyan-300 tabular-nums">{result.periodMs.toFixed(2)} ms</span>
-            {' · '}ω₀ = <span className="font-mono text-slate-200 tabular-nums">{result.omega0RadPerSec.toFixed(1)} rad/s</span>
-          </p>
-        </div>
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
+        <button
+          type="button"
+          onClick={() => setMobileControlsOpen((v) => !v)}
+          aria-expanded={mobileControlsOpen}
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 sm:hidden cursor-pointer"
+        >
+          <span className="truncate">
+            Parameters: {waveform} · f₀={fundamentalFreqHz} Hz · N={harmonicsCount}
+          </span>
+          <span className="shrink-0 font-mono text-xs text-slate-400">
+            {mobileControlsOpen ? 'Hide' : 'Tune'}
+          </span>
+        </button>
 
-        <ParameterSlider
-          label="Amplitude (A)"
-          value={amplitude}
-          min={0.5}
-          max={5.0}
-          step={0.5}
-          defaultValue={1.0}
-          unit="V"
-          precision={1}
-          onChange={setAmplitude}
-        />
-
-        <ParameterSlider
-          label="Fundamental Frequency (f₀)"
-          value={fundamentalFreqHz}
-          min={10}
-          max={200}
-          step={5}
-          defaultValue={50}
-          unit="Hz"
-          precision={0}
-          showNumericInput
-          hint={`Period T₀ = 1/f₀ = ${result.periodMs.toFixed(2)} ms`}
-          onChange={setFundamentalFreqHz}
-        />
-
-        <ParameterSlider
-          label="Harmonics Truncation (N)"
-          value={harmonicsCount}
-          min={1}
-          max={21}
-          step={1}
-          defaultValue={7}
-          precision={0}
-          hint={`Includes harmonics n = −${harmonicsCount} to +${harmonicsCount}`}
-          onChange={setHarmonicsCount}
-        />
-
-        {waveform === 'pulse' && (
-          <div className="sm:col-span-2">
-            <ParameterSlider
-              label="Pulse Duty Cycle (d)"
-              value={dutyCycle}
-              min={0.1}
-              max={0.9}
-              step={0.05}
-              defaultValue={0.35}
-              precision={2}
-              hint="Changing duty cycle shifts the sinc spectral envelope nulls at n·d = integer."
-              onChange={setDutyCycle}
-            />
+        <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2`}>
+          <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-4">
+            <label htmlFor="fs-waveform-select" className="block text-[15px] font-medium text-slate-200">
+              Periodic Waveform
+            </label>
+            <select
+              id="fs-waveform-select"
+              value={waveform}
+              onChange={(e) => setWaveform(e.target.value as WaveformType)}
+              className="mt-2 min-h-[42px] w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+            >
+              <option value="square">Square Wave (Odd Harmonics · 1/n)</option>
+              <option value="triangle">Triangle Wave (Odd Harmonics · 1/n²)</option>
+              <option value="sine">Pure Sinusoid (Two Conjugate Impulses ±f₀)</option>
+              <option value="pulse">Periodic Rectangular Pulse Train</option>
+            </select>
+            <p className="mt-2.5 text-sm text-slate-300">
+              Period T₀ = <span className="font-mono text-cyan-300 tabular-nums">{result.periodMs.toFixed(2)} ms</span>
+              {' · '}ω₀ = <span className="font-mono text-slate-200 tabular-nums">{result.omega0RadPerSec.toFixed(1)} rad/s</span>
+            </p>
           </div>
-        )}
+
+          <ParameterSlider
+            label="Amplitude (A)"
+            value={amplitude}
+            min={0.5}
+            max={5.0}
+            step={0.5}
+            defaultValue={1.0}
+            unit="V"
+            precision={1}
+            onChange={setAmplitude}
+          />
+
+          <ParameterSlider
+            label="Fundamental Frequency (f₀)"
+            value={fundamentalFreqHz}
+            min={10}
+            max={200}
+            step={5}
+            defaultValue={50}
+            unit="Hz"
+            precision={0}
+            showNumericInput
+            hint={`Period T₀ = 1/f₀ = ${result.periodMs.toFixed(2)} ms`}
+            onChange={setFundamentalFreqHz}
+          />
+
+          <ParameterSlider
+            label="Harmonics Truncation (N)"
+            value={harmonicsCount}
+            min={1}
+            max={21}
+            step={1}
+            defaultValue={7}
+            precision={0}
+            hint={`Includes harmonics n = −${harmonicsCount} to +${harmonicsCount}`}
+            onChange={setHarmonicsCount}
+          />
+
+          {waveform === 'pulse' && (
+            <div className="sm:col-span-2">
+              <ParameterSlider
+                label="Pulse Duty Cycle (d)"
+                value={dutyCycle}
+                min={0.1}
+                max={0.9}
+                step={0.05}
+                defaultValue={0.35}
+                precision={2}
+                hint="Changing duty cycle shifts the sinc spectral envelope nulls at n·d = integer."
+                onChange={setDutyCycle}
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Time-Domain Reconstruction Overlay */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-base sm:text-lg font-semibold text-white">
@@ -207,7 +225,7 @@ export function FourierSeriesLabPanel() {
 
         <svg
           viewBox={`0 0 ${timeW} ${timeH}`}
-          className="mt-3 h-64 sm:h-72 w-full rounded border border-slate-800 bg-[#060913]"
+          className="mt-3 h-48 sm:h-72 w-full rounded border border-slate-800 bg-[#060913]"
           role="img"
           aria-label="Original versus reconstructed Fourier series time-domain waveform"
         >
@@ -263,12 +281,12 @@ export function FourierSeriesLabPanel() {
       {/* TWO SEPARATE TWO-SIDED SPECTRA: Magnitude |c_n| AND Phase <c_n vs Frequency (Hz) */}
       <div className="grid gap-5 lg:grid-cols-2">
         {/* (A) Two-Sided Magnitude Spectrum |c_n| */}
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+        <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-base sm:text-lg font-semibold text-white">
               Two-Sided Magnitude Spectrum |c_n| vs. Frequency (Hz)
             </h3>
-            <span className="font-mono text-xs sm:text-[13px] text-cyan-300 tabular-nums">
+            <span className="shrink-0 font-mono text-xs sm:text-[13px] text-cyan-300 tabular-nums">
               [−{fSpan} Hz, +{fSpan} Hz]
             </span>
           </div>
@@ -278,7 +296,7 @@ export function FourierSeriesLabPanel() {
 
           <svg
             viewBox={`0 0 ${specW} ${specH}`}
-            className="mt-3 h-60 sm:h-64 w-full rounded border border-slate-800 bg-[#060913]"
+            className="mt-3 h-48 sm:h-64 w-full rounded border border-slate-800 bg-[#060913]"
             role="img"
             aria-label="Two-sided Fourier series magnitude spectrum in Hertz"
           >
@@ -370,12 +388,12 @@ export function FourierSeriesLabPanel() {
         </div>
 
         {/* (B) Two-Sided Phase Spectrum ∠c_n */}
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+        <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-base sm:text-lg font-semibold text-white">
               Two-Sided Phase Spectrum ∠c_n (Degrees) vs. Frequency (Hz)
             </h3>
-            <span className="font-mono text-xs sm:text-[13px] text-amber-300">
+            <span className="shrink-0 font-mono text-xs sm:text-[13px] text-amber-300">
               Near-zero |c_n| &lt; 10⁻⁶ masked
             </span>
           </div>
@@ -385,7 +403,7 @@ export function FourierSeriesLabPanel() {
 
           <svg
             viewBox={`0 0 ${specW} ${specH}`}
-            className="mt-3 h-60 sm:h-64 w-full rounded border border-slate-800 bg-[#060913]"
+            className="mt-3 h-48 sm:h-64 w-full rounded border border-slate-800 bg-[#060913]"
             role="img"
             aria-label="Two-sided Fourier series phase spectrum in degrees versus Hertz"
           >
@@ -483,10 +501,10 @@ export function FourierSeriesLabPanel() {
       </div>
 
       {/* Hovered Harmonic Inspector + Parseval Power Readouts */}
-      <div className="grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 lg:grid-cols-4">
+        <div className="min-w-0 col-span-2 lg:col-span-1">
           <div className="text-xs font-medium text-slate-400">Hovered Harmonic</div>
-          <div className="mt-1 font-mono text-sm font-semibold text-amber-300 tabular-nums">
+          <div className="mt-1 truncate font-mono text-sm font-semibold text-amber-300 tabular-nums">
             {hoveredCoeff
               ? `n = ${hoveredCoeff.n} (${hoveredCoeff.freqHz} Hz) · |c|=${hoveredCoeff.magnitude.toFixed(4)} · ∠=${
                   hoveredCoeff.phaseDeg !== null ? `${hoveredCoeff.phaseDeg.toFixed(1)}°` : 'Suppressed'
@@ -494,37 +512,47 @@ export function FourierSeriesLabPanel() {
               : 'Hover spectrum stem or table row'}
           </div>
         </div>
-        <div>
+        <div className="min-w-0">
           <div className="text-xs font-medium text-slate-400">Total Signal Power</div>
-          <div className="mt-1 font-mono text-base font-semibold text-white tabular-nums">
+          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-white tabular-nums">
             {result.totalPowerW.toFixed(4)} W
           </div>
         </div>
-        <div>
+        <div className="min-w-0">
           <div className="text-xs font-medium text-slate-400">Parseval Captured Power</div>
-          <div className="mt-1 font-mono text-base font-semibold text-emerald-400 tabular-nums">
+          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-emerald-400 tabular-nums">
             {result.powerCapturedPct.toFixed(2)}% ({result.reconstructedPowerW.toFixed(4)} W)
           </div>
         </div>
-        <div>
+        <div className="min-w-0 col-span-2 lg:col-span-1">
           <div className="text-xs font-medium text-slate-400">RMS Approximation Error</div>
-          <div className="mt-1 font-mono text-base font-semibold text-cyan-300 tabular-nums">
+          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-cyan-300 tabular-nums">
             {result.rmsErrorV.toFixed(4)} V
           </div>
         </div>
       </div>
 
       {/* Complex Fourier Coefficient Table */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base sm:text-lg font-semibold text-white">
             Complex Exponential Coefficient Table (c_n = Re{'{c_n}'} + j·Im{'{c_n}'})
           </h3>
-          <span className="text-sm text-slate-400">
-            Showing active harmonics (n = −{Math.min(harmonicsCount, 9)} to +{Math.min(harmonicsCount, 9)})
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="hidden text-sm text-slate-400 sm:inline">
+              Showing active harmonics (n = −{Math.min(harmonicsCount, 9)} to +{Math.min(harmonicsCount, 9)})
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileTableOpen((v) => !v)}
+              aria-expanded={mobileTableOpen}
+              className="min-h-[40px] rounded-md border border-slate-700 bg-[#0b1120] px-3 py-1.5 text-xs font-semibold text-cyan-300 md:hidden cursor-pointer"
+            >
+              {mobileTableOpen ? 'Hide Table' : 'Show Coefficient Table'}
+            </button>
+          </div>
         </div>
-        <div className="mt-3 max-h-72 overflow-auto rounded border border-slate-800">
+        <div className={`${mobileTableOpen ? 'block' : 'hidden'} md:block mt-3 max-h-72 overflow-auto rounded border border-slate-800`}>
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead className="sticky top-0 bg-[#0b1120] text-slate-200">
               <tr className="border-b border-slate-800">

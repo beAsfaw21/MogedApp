@@ -4,6 +4,8 @@ import {
   Activity,
   ArrowRight,
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   Compass,
   Cpu,
   FlaskConical,
@@ -154,6 +156,7 @@ const ROADMAP_MILESTONES = [
 export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
   const [chapterFilter, setChapterFilter] = useState<'all' | ContentStatus>('all');
   const [showAiPayload, setShowAiPayload] = useState(false);
+  const [showAiCapabilitiesMobile, setShowAiCapabilitiesMobile] = useState(false);
 
   const summary = useMemo(() => getCurriculumSummary(), []);
   const chapters = useMemo(() => {
@@ -187,19 +190,19 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
   return (
     <div>
       {/* 1. Hero Section */}
-      <section className="relative overflow-hidden border-b border-slate-800/80 bg-[radial-gradient(ellipse_at_top_left,_rgba(6,182,212,0.14),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(59,130,246,0.10),_transparent_50%)] py-12 sm:py-16 xl:py-20">
+      <section className="relative overflow-hidden border-b border-slate-800/80 bg-[radial-gradient(ellipse_at_top_left,_rgba(6,182,212,0.14),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(59,130,246,0.10),_transparent_50%)] py-6 sm:py-16 xl:py-20">
         <div className="moged-container">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Academic Identity & Overview Column */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col justify-center lg:col-span-6"
+              className="flex flex-col justify-center lg:col-span-6 min-w-0"
             >
               {/* Academic Attribution + Authentic AAU Emblem */}
-              <div className="flex items-center gap-4">
-                <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-full bg-white p-1.5 shadow-md ring-1 ring-slate-200/30">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="h-11 w-11 sm:h-16 sm:w-16 shrink-0 rounded-full bg-white p-1.5 shadow-md ring-1 ring-slate-200/30">
                   <img
                     src={aauLogo}
                     alt="Addis Ababa University academic emblem"
@@ -207,79 +210,83 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm sm:text-[15px] font-semibold text-cyan-300">
-                    MogedLab (ሞገድ) <span className="mx-1.5 text-slate-600" aria-hidden="true">·</span> Communications Engineering Studio
+                  <p className="text-xs sm:text-[15px] font-semibold text-cyan-300">
+                    MogedLab (ሞገድ) <span className="mx-1 text-slate-600" aria-hidden="true">·</span> Communications Engineering Studio
                   </p>
-                  <p className="mt-0.5 text-sm sm:text-[15px] text-slate-300">
+                  <p className="mt-0.5 text-xs sm:text-[15px] text-slate-300">
                     Built for Electrical &amp; Computer Engineering students · Addis Ababa University academic context
                   </p>
                 </div>
               </div>
 
-              <h1 className="headline-balance mt-6 font-display text-[30px] leading-[1.12] font-bold tracking-tight text-white sm:text-[38px] lg:text-[42px] xl:text-[44px]">
+              <h1 className="headline-balance mt-4 sm:mt-6 font-display text-[25px] leading-[1.15] font-bold tracking-tight text-white sm:text-[38px] lg:text-[42px] xl:text-[44px]">
                 Understand the theory. Visualize the science. Master the wave.
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-[18px]">
+              <p className="mt-3 sm:mt-5 max-w-2xl text-[15px] leading-relaxed text-slate-300 sm:text-[18px]">
                 <strong className="font-semibold text-white">ሞገድ means wave.</strong> Explore Fourier harmonics, Hilbert analytic envelopes, AM/FM modulation, and noisy AWGN channels through mathematically exact, interactive simulations built for undergraduate ECE courses and self-guided study.
               </p>
 
               {/* Primary & Secondary Action Buttons */}
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-5 sm:mt-8 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                 <button
                   type="button"
                   onClick={() => onNavigate('chapter-detail', { chapterId: 'dc-ch1' })}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-cyan-500 px-6 py-3 text-base font-semibold text-slate-950 transition-colors hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 cursor-pointer"
+                  className="inline-flex min-h-[46px] sm:min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-cyan-500 px-6 py-2.5 sm:py-3 text-[15px] sm:text-base font-semibold text-slate-950 transition-colors hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 cursor-pointer"
                 >
                   <span>Start Learning</span>
                   <ArrowRight className="h-4.5 w-4.5" aria-hidden="true" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('laboratory')}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-5 py-3 text-[15px] sm:text-base font-medium text-slate-100 transition-colors hover:border-cyan-500/60 hover:text-white cursor-pointer"
-                >
-                  <FlaskConical className="h-4.5 w-4.5 text-cyan-400" aria-hidden="true" />
-                  <span>Open Laboratory</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('media-lab')}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-5 py-3 text-[15px] sm:text-base font-medium text-slate-100 transition-colors hover:border-emerald-500/60 hover:text-white cursor-pointer"
-                >
-                  <Activity className="h-4.5 w-4.5 text-emerald-400" aria-hidden="true" />
-                  <span>Media Lab</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('tradeoffs')}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-5 py-3 text-[15px] sm:text-base font-medium text-slate-100 transition-colors hover:border-amber-500/60 hover:text-white cursor-pointer"
-                >
-                  <Scale className="h-4.5 w-4.5 text-amber-400" aria-hidden="true" />
-                  <span>Trade-off Lab</span>
-                </button>
+                <div className="grid grid-cols-3 gap-2 sm:contents">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('laboratory')}
+                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium text-slate-100 transition-colors hover:border-cyan-500/60 hover:text-white cursor-pointer whitespace-nowrap"
+                  >
+                    <FlaskConical className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-cyan-400 shrink-0" aria-hidden="true" />
+                    <span className="sm:hidden">Signal Lab</span>
+                    <span className="hidden sm:inline">Open Laboratory</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('media-lab')}
+                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium text-slate-100 transition-colors hover:border-emerald-500/60 hover:text-white cursor-pointer whitespace-nowrap"
+                  >
+                    <Activity className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-emerald-400 shrink-0" aria-hidden="true" />
+                    <span>Media Lab</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('tradeoffs')}
+                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border border-slate-700 bg-slate-900/80 px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium text-slate-100 transition-colors hover:border-amber-500/60 hover:text-white cursor-pointer whitespace-nowrap"
+                  >
+                    <Scale className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-amber-400 shrink-0" aria-hidden="true" />
+                    <span className="sm:hidden">Trade-offs</span>
+                    <span className="hidden sm:inline">Trade-off Lab</span>
+                  </button>
+                </div>
               </div>
 
               {/* Clean typographic curriculum proof strip */}
-              <div className="mt-10 grid grid-cols-2 gap-6 border-t border-slate-800/80 pt-6 sm:grid-cols-3">
-                <div>
-                  <div className="font-mono text-2xl sm:text-3xl font-bold text-white tabular-nums whitespace-nowrap">
+              <div className="mt-6 sm:mt-10 grid grid-cols-3 gap-3 sm:gap-6 border-t border-slate-800/80 pt-4 sm:pt-6">
+                <div className="min-w-0">
+                  <div className="font-mono text-lg sm:text-3xl font-bold text-white tabular-nums whitespace-nowrap">
                     {summary.publishedChapters} / {summary.totalChapters}
                   </div>
-                  <div className="mt-1 text-sm sm:text-[15px] text-slate-400">Active &amp; Planned Chapters</div>
+                  <div className="mt-0.5 sm:mt-1 text-xs sm:text-[15px] text-slate-400">Chapters</div>
                 </div>
-                <div>
-                  <div className="font-mono text-2xl sm:text-3xl font-bold text-white tabular-nums whitespace-nowrap">
+                <div className="min-w-0">
+                  <div className="font-mono text-lg sm:text-3xl font-bold text-white tabular-nums whitespace-nowrap">
                     {summary.totalTopics}
                   </div>
-                  <div className="mt-1 text-sm sm:text-[15px] text-slate-400">Structured ECE Topics</div>
+                  <div className="mt-0.5 sm:mt-1 text-xs sm:text-[15px] text-slate-400">ECE Topics</div>
                 </div>
-                <div className="col-span-2 sm:col-span-1 min-w-0">
-                  <div className="font-mono text-2xl sm:text-3xl font-bold text-cyan-300 tabular-nums whitespace-nowrap">
+                <div className="min-w-0">
+                  <div className="font-mono text-lg sm:text-3xl font-bold text-cyan-300 tabular-nums whitespace-nowrap">
                     Real FFT
                   </div>
-                  <div className="mt-1 truncate text-sm sm:text-[15px] text-slate-400" title={recentTopicTitle ?? 'Live DSP Engine'}>
-                    {recentTopicTitle ? `Resume: ${recentTopicTitle}` : 'Interactive Signal Engine'}
+                  <div className="mt-0.5 sm:mt-1 truncate text-xs sm:text-[15px] text-slate-400" title={recentTopicTitle ?? 'Live DSP Engine'}>
+                    {recentTopicTitle ? `Resume: ${recentTopicTitle}` : 'Live DSP Engine'}
                   </div>
                 </div>
               </div>
@@ -290,7 +297,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-6"
+              className="lg:col-span-6 min-w-0"
             >
               <HeroSignalCanvas />
             </motion.div>
@@ -299,44 +306,47 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 2. Learning Experience Previews */}
-      <section className="border-b border-slate-800/80 bg-[#080d1a] py-16">
+      <section className="border-b border-slate-800/80 bg-[#080d1a] py-10 sm:py-16">
         <div className="moged-container">
           <div className="max-w-3xl">
-            <p className="text-sm sm:text-[15px] font-medium text-cyan-400">Platform Workbenches</p>
-            <h2 className="mt-2 font-display text-2xl sm:text-[32px] font-bold tracking-tight text-white">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs sm:text-[15px] font-medium text-cyan-400">Platform Workbenches</p>
+              <span className="md:hidden font-mono text-[11px] text-slate-400">Swipe cards →</span>
+            </div>
+            <h2 className="mt-1.5 sm:mt-2 font-display text-[22px] sm:text-[32px] font-bold tracking-tight text-white">
               One Connected Learning Ecosystem
             </h2>
-            <p className="mt-3 text-base sm:text-[17px] leading-relaxed text-slate-300">
+            <p className="mt-2 sm:mt-3 text-sm sm:text-[17px] leading-relaxed text-slate-300">
               Every formula in your textbook links directly to an oscilloscope, a spectrum analyzer, or a real audio and video transmission link so theory and intuition grow together.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-5 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:gap-6 md:grid-cols-2 xl:grid-cols-3 md:overflow-visible">
             {EXPERIENCE_PREVIEWS.map((preview) => {
               const Icon = preview.icon;
               return (
                 <article
                   key={preview.route}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0b1120] p-6 transition-colors hover:border-slate-700"
+                  className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-auto md:max-w-none flex-col justify-between rounded-2xl border border-slate-800 bg-[#0b1120] p-4.5 sm:p-6 transition-colors hover:border-slate-700"
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-sm font-medium text-slate-400">{preview.subtitle}</p>
-                        <h3 className="mt-1 font-display text-xl font-semibold text-white">
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-medium text-slate-400">{preview.subtitle}</p>
+                        <h3 className="mt-1 font-display text-lg sm:text-xl font-semibold text-white leading-snug">
                           {preview.title}
                         </h3>
                       </div>
-                      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-[#060913]">
-                        <Icon className={`h-5 w-5 ${preview.accent}`} aria-hidden="true" />
+                      <span className="inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-[#060913]">
+                        <Icon className={`h-4.5 w-4.5 sm:h-5 sm:w-5 ${preview.accent}`} aria-hidden="true" />
                       </span>
                     </div>
 
-                    <p className="mt-3 text-base leading-relaxed text-slate-300">
+                    <p className="mt-2.5 sm:mt-3 text-sm sm:text-base leading-relaxed text-slate-300">
                       {preview.description}
                     </p>
 
-                    <ul className="mt-4 space-y-2 border-t border-slate-800/80 pt-4 text-[15px] text-slate-300">
+                    <ul className="mt-3 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-slate-800/80 pt-3 sm:pt-4 text-xs sm:text-[15px] text-slate-300">
                       {preview.highlights.map((item) => (
                         <li key={item} className="flex items-center gap-2">
                           <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shrink-0" aria-hidden="true" />
@@ -346,11 +356,11 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                     </ul>
                   </div>
 
-                  <div className="mt-6 pt-2">
+                  <div className="mt-4 sm:mt-6 pt-1 sm:pt-2">
                     <button
                       type="button"
                       onClick={() => onNavigate(preview.route)}
-                      className="inline-flex items-center gap-2 text-[15px] sm:text-base font-semibold text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-base font-semibold text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer"
                     >
                       <span>{preview.actionLabel}</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -364,51 +374,56 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 3. Chapter Exploration (Expandable Curriculum Registry) */}
-      <section className="border-b border-slate-800/80 py-16">
+      <section className="border-b border-slate-800/80 py-10 sm:py-16">
         <div className="moged-container">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <h2 className="font-display text-2xl sm:text-[32px] font-bold tracking-tight text-white">
-                Course Curriculum: Digital Communications
-              </h2>
-              <p className="mt-2 max-w-3xl text-base sm:text-[17px] leading-relaxed text-slate-300">
+          <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-[22px] sm:text-[32px] font-bold tracking-tight text-white">
+                  Course Curriculum: Digital Communications
+                </h2>
+              </div>
+              <p className="mt-1.5 sm:mt-2 max-w-3xl text-sm sm:text-[17px] leading-relaxed text-slate-300">
                 Chapters 1–4 teach continuous-wave signal analysis, Fourier spectra, modulation, and noise; Chapters 5–7 chart the roadmap into digital constellations and modern wireless links.
               </p>
             </div>
 
             {/* Interactive Filter Tabs */}
-            <div className="inline-flex items-center gap-1 self-start rounded-lg bg-slate-900 p-1" role="group" aria-label="Filter chapters by status">
-              {[
-                { id: 'all', label: 'All Chapters' },
-                { id: 'published', label: 'Published' },
-                { id: 'planned', label: 'Planned' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setChapterFilter(tab.id as 'all' | ContentStatus)}
-                  className={`rounded-md px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    chapterFilter === tab.id
-                      ? 'bg-slate-800 text-cyan-300 shadow-sm'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            <div className="flex items-center justify-between gap-3 shrink-0">
+              <div className="inline-flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg bg-slate-900 p-1 max-w-full" role="group" aria-label="Filter chapters by status">
+                {[
+                  { id: 'all', label: 'All Chapters' },
+                  { id: 'published', label: 'Published' },
+                  { id: 'planned', label: 'Planned' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setChapterFilter(tab.id as 'all' | ContentStatus)}
+                    className={`min-h-[44px] sm:min-h-[38px] rounded-md px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      chapterFilter === tab.id
+                        ? 'bg-slate-800 text-cyan-300 shadow-sm'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <span className="md:hidden font-mono text-[11px] text-slate-400 shrink-0">Swipe →</span>
             </div>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-5 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:gap-6 md:grid-cols-2 xl:grid-cols-3 md:overflow-visible">
             {chapters.map((chapter) => {
               const isPublished = chapter.status === 'published';
               return (
                 <article
                   key={chapter.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0b1120] p-6 transition-colors hover:border-slate-700"
+                  className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-auto md:max-w-none flex-col justify-between rounded-2xl border border-slate-800 bg-[#0b1120] p-4.5 sm:p-6 transition-colors hover:border-slate-700"
                 >
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
+                    <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-400">
                       <span className="font-mono font-semibold text-cyan-400">
                         Chapter {chapter.number}
                       </span>
@@ -420,14 +435,14 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                       <span>{chapter.topicTitles.length} Topics</span>
                     </div>
 
-                    <h3 className="mt-3 font-display text-xl font-semibold text-white">
+                    <h3 className="mt-2 sm:mt-3 font-display text-lg sm:text-xl font-semibold text-white leading-snug">
                       {chapter.title}
                     </h3>
-                    <p className="mt-2.5 text-base leading-relaxed text-slate-300">
+                    <p className="mt-2 text-sm sm:text-base leading-relaxed text-slate-300 line-clamp-3 md:line-clamp-none">
                       {chapter.description}
                     </p>
 
-                    <ul className="mt-4 space-y-2 border-t border-slate-800/80 pt-4 text-[15px] text-slate-300">
+                    <ul className="mt-3 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-slate-800/80 pt-3 sm:pt-4 text-xs sm:text-[15px] text-slate-300">
                       {chapter.topicTitles.slice(0, 3).map((title) => (
                         <li key={title} className="truncate">
                           • {title}
@@ -436,11 +451,11 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                     </ul>
                   </div>
 
-                  <div className="mt-6 pt-2">
+                  <div className="mt-4 sm:mt-6 pt-1 sm:pt-2">
                     <button
                       type="button"
                       onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
-                      className={`inline-flex items-center gap-2 text-[15px] sm:text-base font-semibold transition-colors cursor-pointer ${
+                      className={`inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-base font-semibold transition-colors cursor-pointer ${
                         isPublished
                           ? 'text-cyan-400 hover:text-cyan-300'
                           : 'text-slate-300 hover:text-white'
@@ -458,38 +473,39 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 4. Interactive Laboratory Introduction */}
-      <section className="border-b border-slate-800/80 bg-[#080d1a] py-16">
+      <section className="border-b border-slate-800/80 bg-[#080d1a] py-10 sm:py-16">
         <div className="moged-container">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="text-sm sm:text-[15px] font-medium text-cyan-400">Interactive Simulation Workbench</p>
-              <h2 className="mt-2 font-display text-2xl sm:text-[32px] font-bold tracking-tight text-white">
+              <p className="text-xs sm:text-[15px] font-medium text-cyan-400">Interactive Simulation Workbench</p>
+              <h2 className="mt-1.5 sm:mt-2 font-display text-[22px] sm:text-[32px] font-bold tracking-tight text-white">
                 Four-Stage Signal Engineering Laboratory
               </h2>
-              <p className="mt-3 text-base sm:text-[17px] leading-relaxed text-slate-300">
+              <p className="mt-2 sm:mt-3 text-sm sm:text-[17px] leading-relaxed text-slate-300">
                 Configure real DSP parameters across every stage of a communication link—never pre-recorded curves. Observe how modulation depth, Carson bandwidth, local oscillator phase offsets, and AWGN noise transform time, frequency, and I/Q plots instantaneously.
               </p>
-              <div className="mt-7 flex flex-wrap gap-3.5">
+              <div className="mt-5 sm:mt-7 grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3.5">
                 <button
                   type="button"
                   onClick={() => onNavigate('laboratory')}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-[15px] sm:text-base font-semibold text-white transition-colors hover:bg-blue-500 cursor-pointer"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 sm:px-5 py-2.5 text-xs sm:text-base font-semibold text-white transition-colors hover:bg-blue-500 cursor-pointer whitespace-nowrap"
                 >
-                  <FlaskConical className="h-4.5 w-4.5" aria-hidden="true" />
-                  <span>Launch Signal Laboratory</span>
+                  <FlaskConical className="h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0" aria-hidden="true" />
+                  <span className="sm:hidden">Signal Lab</span>
+                  <span className="hidden sm:inline">Launch Signal Laboratory</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('media-lab')}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-5 py-2.5 text-[15px] sm:text-base font-medium text-cyan-300 transition-colors hover:border-cyan-500/50 hover:text-white cursor-pointer"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 sm:px-5 py-2.5 text-xs sm:text-base font-medium text-cyan-300 transition-colors hover:border-cyan-500/50 hover:text-white cursor-pointer whitespace-nowrap"
                 >
                   <span>Open Media Lab</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:gap-5 sm:grid-cols-2 sm:overflow-visible lg:col-span-7">
               {[
                 {
                   step: '01. Input / Source',
@@ -510,10 +526,10 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               ].map((panel) => (
                 <div
                   key={panel.step}
-                  className="rounded-2xl border border-slate-800 bg-[#0b1120] p-6"
+                  className="w-[78vw] max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-6"
                 >
-                  <h3 className="font-display text-[19px] font-semibold text-white">{panel.step}</h3>
-                  <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-slate-300">{panel.detail}</p>
+                  <h3 className="font-display text-base sm:text-[19px] font-semibold text-white">{panel.step}</h3>
+                  <p className="mt-2 text-xs sm:text-base leading-relaxed text-slate-300">{panel.detail}</p>
                 </div>
               ))}
             </div>
@@ -522,34 +538,37 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 5. Engineering Applications */}
-      <section className="border-b border-slate-800/80 py-16">
+      <section className="border-b border-slate-800/80 py-10 sm:py-16">
         <div className="moged-container">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="font-display text-2xl sm:text-[32px] font-bold tracking-tight text-white">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display text-[22px] sm:text-[32px] font-bold tracking-tight text-white">
                 Real-World Engineering Applications
               </h2>
-              <p className="mt-2 max-w-3xl text-base sm:text-[17px] leading-relaxed text-slate-300">
+              <p className="mt-1.5 sm:mt-2 max-w-3xl text-sm sm:text-[17px] leading-relaxed text-slate-300">
                 Connect classroom Fourier transforms and modulation equations directly to physical aerospace, optical, radar, and wireless communication hardware.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('applications')}
-              className="inline-flex items-center gap-1.5 text-[15px] sm:text-base font-semibold text-cyan-400 hover:text-cyan-300 cursor-pointer self-start shrink-0"
-            >
-              <span>Explore All 6 Systems</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <div className="flex items-center justify-between gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate('applications')}
+                className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-base font-semibold text-cyan-400 hover:text-cyan-300 cursor-pointer self-start shrink-0 whitespace-nowrap"
+              >
+                <span>Explore All 6 Systems</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <span className="sm:hidden font-mono text-[11px] text-slate-400">Swipe →</span>
+            </div>
           </div>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-5 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:gap-6 sm:grid-cols-2 xl:grid-cols-4 sm:overflow-visible">
             {engineeringApplications.slice(0, 4).map((app) => (
               <article
                 key={app.id}
-                className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1120] flex flex-col"
+                className="w-[78vw] max-w-[295px] shrink-0 snap-start sm:w-auto sm:max-w-none overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1120] flex flex-col"
               >
-                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-900">
+                <div className="aspect-[16/9] sm:aspect-[4/3] w-full overflow-hidden bg-slate-900">
                   <ResilientImage
                     src={app.imageUrl}
                     alt={app.title}
@@ -557,18 +576,20 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                     className="h-full w-full"
                   />
                 </div>
-                <div className="flex flex-1 flex-col justify-between p-6">
+                <div className="flex flex-1 flex-col justify-between p-4 sm:p-6">
                   <div>
-                    <div className="text-sm font-medium text-cyan-400">{app.domain}</div>
-                    <h3 className="mt-1.5 font-display text-[19px] font-semibold text-white">
+                    <div className="text-xs sm:text-sm font-medium text-cyan-400">{app.domain}</div>
+                    <h3 className="mt-1 sm:mt-1.5 font-display text-base sm:text-[19px] font-semibold text-white leading-snug">
                       {app.title}
                     </h3>
-                    <p className="mt-2.5 text-[15px] leading-relaxed text-slate-300">{app.summary}</p>
+                    <p className="mt-2 text-xs sm:text-[15px] leading-relaxed text-slate-300 line-clamp-3 sm:line-clamp-none">
+                      {app.summary}
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onNavigate('applications')}
-                    className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-semibold text-slate-200 hover:text-cyan-300 cursor-pointer"
+                    className="mt-4 sm:mt-5 inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-slate-200 hover:text-cyan-300 cursor-pointer"
                   >
                     <span>Inspect Architecture</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -581,26 +602,26 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 6. Future AI Tutor Architecture Preview */}
-      <section className="border-b border-slate-800/80 bg-[#080d1a] py-16">
+      <section className="border-b border-slate-800/80 bg-[#080d1a] py-10 sm:py-16">
         <div className="moged-container">
-          <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8 lg:p-10">
-            <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 sm:p-8 lg:p-10">
+            <div className="grid gap-5 sm:gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
-                <div className="flex items-center gap-2 text-sm font-medium text-violet-300">
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  <span>Milestone 5 Preview · Architecture Ready · Live AI Deferred</span>
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-violet-300">
+                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Milestone 5 Preview · Architecture Ready</span>
                 </div>
-                <h2 className="mt-3 font-display text-2xl sm:text-[30px] font-bold text-white">
+                <h2 className="mt-2 sm:mt-3 font-display text-xl sm:text-[30px] font-bold text-white leading-snug">
                   AI Engineering Tutor — Grounded in Exact Equations
                 </h2>
-                <p className="mt-3 text-base sm:text-[17px] leading-relaxed text-slate-300">
+                <p className="mt-2 sm:mt-3 text-sm sm:text-[17px] leading-relaxed text-slate-300">
                   Live LLM inference is scheduled for Milestone 5. MogedLab already isolates a provider-independent <code className="text-cyan-300">AITutorClient</code> boundary that packages active chapter equations and live simulation measurements without placing API keys in frontend code.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-3.5">
+                <div className="mt-4 sm:mt-6 flex flex-wrap gap-2.5 sm:gap-3.5">
                   <button
                     type="button"
                     onClick={() => setShowAiPayload((prev) => !prev)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4.5 py-2 text-[15px] font-medium text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300 cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3.5 sm:px-4.5 py-2 text-xs sm:text-[15px] font-medium text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300 cursor-pointer"
                   >
                     <Cpu className="h-4 w-4 text-violet-400" aria-hidden="true" />
                     <span>{showAiPayload ? 'Hide Context Payload' : 'Inspect AI Context Payload'}</span>
@@ -608,7 +629,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('architecture')}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4.5 py-2 text-[15px] font-medium text-cyan-400 hover:text-cyan-300 cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 sm:px-4.5 py-2 text-xs sm:text-[15px] font-medium text-cyan-400 hover:text-cyan-300 cursor-pointer"
                   >
                     <Layers className="h-4 w-4" aria-hidden="true" />
                     <span>Read Expansion &amp; AI Docs</span>
@@ -617,7 +638,24 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               </div>
 
               <div className="lg:col-span-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-[15px]">
+                <button
+                  type="button"
+                  onClick={() => setShowAiCapabilitiesMobile((prev) => !prev)}
+                  aria-expanded={showAiCapabilitiesMobile}
+                  className="flex md:hidden min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#060913] px-4 py-2.5 text-sm font-medium text-slate-200 cursor-pointer"
+                >
+                  <span>Planned AI Capabilities (4)</span>
+                  {showAiCapabilitiesMobile ? (
+                    <ChevronUp className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+                  )}
+                </button>
+                <div
+                  className={`${
+                    showAiCapabilitiesMobile ? 'mt-3 grid' : 'hidden md:grid'
+                  } grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 text-sm sm:text-[15px]`}
+                >
                   {[
                     'Multi-level Concept Explanations',
                     'Step-by-Step Equation Breakdown',
@@ -626,7 +664,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   ].map((capability) => (
                     <div
                       key={capability}
-                      className="rounded-xl border border-slate-800 bg-[#060913] p-4 text-slate-200"
+                      className="rounded-xl border border-slate-800 bg-[#060913] p-3.5 sm:p-4 text-slate-200"
                     >
                       {capability}
                     </div>
@@ -636,11 +674,11 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
             </div>
 
             {showAiPayload && (
-              <div className="mt-6 border-t border-slate-800 pt-5">
-                <div className="mb-2 text-sm font-mono text-slate-400">
+              <div className="mt-5 sm:mt-6 border-t border-slate-800 pt-4 sm:pt-5">
+                <div className="mb-2 text-xs sm:text-sm font-mono text-slate-400">
                   Sample grounded context generated by aiTutorService.buildContextPayload():
                 </div>
-                <pre className="max-h-72 overflow-auto rounded-lg border border-slate-800 bg-[#060913] p-4 font-mono text-sm text-cyan-200">
+                <pre className="max-h-72 overflow-auto rounded-lg border border-slate-800 bg-[#060913] p-3.5 sm:p-4 font-mono text-xs sm:text-sm text-cyan-200">
                   {JSON.stringify(sampleAiPayload, null, 2)}
                 </pre>
               </div>
@@ -650,34 +688,37 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 7. Learning Roadmap */}
-      <section className="py-16">
+      <section className="py-10 sm:py-16">
         <div className="moged-container">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="font-display text-2xl sm:text-[32px] font-bold tracking-tight text-white">
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display text-[22px] sm:text-[32px] font-bold tracking-tight text-white">
                 Platform Development Roadmap
               </h2>
-              <p className="mt-2 max-w-3xl text-base sm:text-[17px] text-slate-300">
+              <p className="mt-1.5 sm:mt-2 max-w-3xl text-sm sm:text-[17px] text-slate-300">
                 Progressive milestone delivery ensuring mathematical rigor before expanding into digital constellations, AI tutoring, and adaptive assessments.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('resources')}
-              className="inline-flex items-center gap-1.5 text-[15px] sm:text-base font-semibold text-cyan-400 hover:text-cyan-300 cursor-pointer self-start shrink-0"
-            >
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
-              <span>Reference Library &amp; Equations</span>
-            </button>
+            <div className="flex items-center justify-between gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate('resources')}
+                className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-base font-semibold text-cyan-400 hover:text-cyan-300 cursor-pointer self-start shrink-0 whitespace-nowrap"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <span>Reference Library &amp; Equations</span>
+              </button>
+              <span className="sm:hidden font-mono text-[11px] text-slate-400">Swipe →</span>
+            </div>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:gap-5 sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible">
             {ROADMAP_MILESTONES.map((ms) => (
               <div
                 key={ms.number}
-                className="rounded-2xl border border-slate-800 bg-[#0b1120] p-6"
+                className="w-[78vw] max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl border border-slate-800 bg-[#0b1120] p-4.5 sm:p-6"
               >
-                <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center justify-between text-xs sm:text-sm">
                   <span className="font-mono font-semibold text-slate-400">
                     Milestone {ms.number}
                   </span>
@@ -689,10 +730,10 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                     {ms.status}
                   </span>
                 </div>
-                <h3 className="mt-2.5 font-display text-[19px] font-semibold text-white">
+                <h3 className="mt-2 sm:mt-2.5 font-display text-base sm:text-[19px] font-semibold text-white">
                   {ms.title}
                 </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-slate-300">{ms.summary}</p>
+                <p className="mt-1.5 sm:mt-2 text-xs sm:text-[15px] leading-relaxed text-slate-300">{ms.summary}</p>
               </div>
             ))}
           </div>

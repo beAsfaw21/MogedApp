@@ -6,59 +6,59 @@ interface ArchitectureDocsViewProps {
 
 export function ArchitectureDocsView({ onNavigate }: ArchitectureDocsViewProps) {
   return (
-    <div className="moged-container py-8 sm:py-10">
-      <div className="border-b border-slate-800 pb-6">
-        <h1 className="font-display text-[30px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-white">
+    <div className="moged-container py-5 sm:py-10">
+      <div className="border-b border-slate-800 pb-4 sm:pb-6">
+        <h1 className="font-display text-[24px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-white">
           Platform Architecture, Expansion &amp; Cost Guide
         </h1>
-        <p className="mt-2.5 max-w-4xl text-base sm:text-[18px] leading-[1.7] text-slate-300">
+        <p className="mt-2 sm:mt-2.5 max-w-4xl text-[15px] sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-slate-300">
           Technical blueprint for extending MogedLab with Chapters 5–7, additional ECE subjects, Milestone 5 AI tutoring, and progressive backend storage.
         </p>
       </div>
 
-      <div className="mt-8 space-y-8">
-        <div className="grid gap-6 lg:grid-cols-2">
+      <div className="mt-5 sm:mt-8 space-y-5 sm:space-y-8">
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
           {/* 1. How to Add Another Chapter */}
-          <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-7">
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+          <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-7 min-w-0 break-words">
+            <h2 className="font-display text-lg sm:text-2xl font-bold text-white">
               1. Adding Chapters 5–7 or a New Engineering Subject
             </h2>
-            <p className="mt-3 text-base sm:text-[17px] leading-[1.7] text-slate-300">
-              Chapters are decoupled from UI components through <code className="text-cyan-300">src/types/curriculum.ts</code> and <code className="text-cyan-300">src/content/registry/curriculumRegistry.ts</code>. To publish a new chapter:
+            <p className="mt-2.5 sm:mt-3 text-sm sm:text-[17px] leading-[1.65] sm:leading-[1.7] text-slate-300">
+              Chapters are decoupled from UI components through <code className="text-cyan-300 break-all sm:break-normal">src/types/curriculum.ts</code> and <code className="text-cyan-300 break-all sm:break-normal">src/content/registry/curriculumRegistry.ts</code>. To publish a new chapter:
             </p>
-            <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-sm sm:text-base leading-relaxed text-slate-300">
-              <li>Create a typed <code className="text-cyan-300">ChapterModule</code> file in <code className="text-cyan-300">src/content/chapters/</code> containing its learning objectives, KaTeX equations, derivations, worked examples, and knowledge checks.</li>
-              <li>Register the chapter in <code className="text-cyan-300">CHAPTERS_REGISTRY</code> inside <code className="text-cyan-300">curriculumRegistry.ts</code>.</li>
-              <li>If the chapter introduces a new mathematical domain (such as QAM constellations or matched filter BER), add a pure calculation module in <code className="text-cyan-300">src/simulation-engine/</code> with accompanying <code className="text-cyan-300">node:test</code> unit tests.</li>
+            <ol className="mt-3.5 sm:mt-4 list-decimal space-y-2 sm:space-y-2.5 pl-5 text-sm sm:text-base leading-relaxed text-slate-300">
+              <li>Create a typed <code className="text-cyan-300">ChapterModule</code> file in <code className="text-cyan-300 break-all sm:break-normal">src/content/chapters/</code> containing its learning objectives, KaTeX equations, derivations, worked examples, and knowledge checks.</li>
+              <li>Register the chapter in <code className="text-cyan-300 break-all sm:break-normal">CHAPTERS_REGISTRY</code> inside <code className="text-cyan-300 break-all sm:break-normal">curriculumRegistry.ts</code>.</li>
+              <li>If the chapter introduces a new mathematical domain (such as QAM constellations or matched filter BER), add a pure calculation module in <code className="text-cyan-300 break-all sm:break-normal">src/simulation-engine/</code> with accompanying <code className="text-cyan-300">node:test</code> unit tests.</li>
             </ol>
           </section>
 
           {/* 2. AI Integration Strategy */}
-          <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-7">
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+          <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-7 min-w-0 break-words">
+            <h2 className="font-display text-lg sm:text-2xl font-bold text-white">
               2. Milestone 5 AI Tutor Integration Boundary
             </h2>
-            <p className="mt-3 text-base sm:text-[17px] leading-[1.7] text-slate-300">
-              Live LLM calls are intentionally deferred until Milestone 5. The <code className="text-cyan-300">src/services/ai/aiTutorService.ts</code> module already implements the provider-independent <code className="text-cyan-300">AITutorClient</code> interface:
+            <p className="mt-2.5 sm:mt-3 text-sm sm:text-[17px] leading-[1.65] sm:leading-[1.7] text-slate-300">
+              Live LLM calls are intentionally deferred until Milestone 5. The <code className="text-cyan-300 break-all sm:break-normal">src/services/ai/aiTutorService.ts</code> module already implements the provider-independent <code className="text-cyan-300">AITutorClient</code> interface:
             </p>
-            <ul className="mt-4 space-y-2.5 text-sm sm:text-base leading-relaxed text-slate-300">
+            <ul className="mt-3.5 sm:mt-4 space-y-2 sm:space-y-2.5 text-sm sm:text-base leading-relaxed text-slate-300">
               <li>• <strong>Zero Frontend Secrets:</strong> API keys never enter browser bundles; Milestone 5 routes requests through an Express <code className="text-cyan-300">/api/ai-tutor</code> proxy.</li>
               <li>• <strong>Grounded Context:</strong> Every request attaches active subject, chapter, topic, equation IDs, and live simulation measurements.</li>
-              <li>• <strong>Deterministic Math First:</strong> Numerical outputs are computed strictly in <code className="text-cyan-300">src/simulation-engine/</code>; AI explains observed results rather than fabricating calculations.</li>
+              <li>• <strong>Deterministic Math First:</strong> Numerical outputs are computed strictly in <code className="text-cyan-300 break-all sm:break-normal">src/simulation-engine/</code>; AI explains observed results rather than fabricating calculations.</li>
             </ul>
           </section>
         </div>
 
         {/* 3. Deployment & Free-Tier Cost Transparency */}
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-7">
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-7 min-w-0">
+          <h2 className="font-display text-lg sm:text-2xl font-bold text-white">
             3. Deployment &amp; Free-Tier Cost Analysis
           </h2>
-          <p className="mt-3 max-w-4xl text-base sm:text-[17px] leading-[1.7] text-slate-300">
+          <p className="mt-2.5 sm:mt-3 max-w-4xl text-sm sm:text-[17px] leading-[1.65] sm:leading-[1.7] text-slate-300">
             MogedLab runs 100% locally without requiring paid external services or credit cards during Chapters 1–4. When scaling to persistent accounts or server-side AI in Milestones 5–6, evaluate these free-tier boundaries:
           </p>
 
-          <div className="mt-5 overflow-x-auto">
+          <div className="mt-4 sm:mt-5 overflow-x-auto">
             <table className="w-full min-w-[700px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400">
@@ -91,11 +91,11 @@ export function ArchitectureDocsView({ onNavigate }: ArchitectureDocsViewProps) 
             </table>
           </div>
 
-          <div className="mt-6">
+          <div className="mt-5 sm:mt-6">
             <button
               type="button"
               onClick={() => onNavigate('laboratory')}
-              className="min-h-[44px] rounded-lg bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-400 cursor-pointer"
+              className="min-h-[44px] w-full sm:w-auto rounded-lg bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-400 cursor-pointer"
             >
               Return to Interactive Laboratory
             </button>

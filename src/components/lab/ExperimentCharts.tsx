@@ -28,7 +28,7 @@ export function MultiTraceSvgPlot({
   xRightLabel,
   minY,
   maxY,
-  heightClass = 'h-56 sm:h-64',
+  heightClass = 'h-48 sm:h-64',
   ariaLabel,
 }: MultiTraceSvgPlotProps) {
   const { paths, yZeroRatio } = useMemo(() => {
@@ -73,9 +73,9 @@ export function MultiTraceSvgPlot({
   }, [series, minY, maxY]);
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-3">
+    <div className="min-w-0 rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <div>
+        <div className="min-w-0">
           <h3 className="font-display text-base sm:text-lg font-semibold text-white">{title}</h3>
           {subtitle && <div className="mt-0.5 text-xs sm:text-[13px] text-slate-400">{subtitle}</div>}
         </div>
@@ -145,9 +145,9 @@ export function IqScatterSvgPlot({
   const toCoord = (v: number) => 110 + (Math.max(-bound, Math.min(bound, v)) / bound) * 90;
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-3">
+    <div className="min-w-0 rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
       <div className="flex items-center justify-between gap-2 text-sm">
-        <div>
+        <div className="min-w-0">
           <h3 className="font-display text-base sm:text-lg font-semibold text-white">{title}</h3>
           {subtitle && <div className="mt-0.5 text-xs sm:text-[13px] text-slate-400">{subtitle}</div>}
         </div>
@@ -156,7 +156,7 @@ export function IqScatterSvgPlot({
 
       <svg
         viewBox="0 0 220 220"
-        className="mx-auto h-60 sm:h-68 w-full max-w-[300px] rounded-lg border border-slate-800/80 bg-[#050811]"
+        className="mx-auto h-52 sm:h-68 w-full max-w-[300px] rounded-lg border border-slate-800/80 bg-[#050811]"
         aria-label={ariaLabel}
       >
         <line x1="110" y1="10" x2="110" y2="210" stroke="#1e293b" strokeWidth="1" />

@@ -12,6 +12,8 @@ export function HilbertTransformLabPanel() {
   const [frequencyHz, setFrequencyHz] = useState<number>(48);
   const [pulseWidthMs, setPulseWidthMs] = useState<number>(20);
   const [showEnvelope, setShowEnvelope] = useState<boolean>(true);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
+  const [mobileNotesOpen, setMobileNotesOpen] = useState<boolean>(false);
 
   const result = useMemo(
     () =>
@@ -95,13 +97,13 @@ export function HilbertTransformLabPanel() {
   const toFPhaseY = (deg: number) => fpT + ((180 - deg) / 360) * fpH;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Hilbert Equation */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
         <div className="text-sm font-semibold text-cyan-300">
           Hilbert Transform Transfer Function (−90° Positive Frequencies, +90° Negative Frequencies)
         </div>
-        <div className="mt-2.5 overflow-x-auto rounded bg-[#050811] px-4 py-3">
+        <div className="mt-2.5 overflow-x-auto rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
           <MathFormula
             latex={String.raw`\hat{X}(f) = -j\,\operatorname{sgn}(f)\,X(f) = \begin{cases} |X(f)|\,e^{j(\angle X(f) - 90^\circ)}, & f > 0 \\ 0, & f = 0 \\ |X(f)|\,e^{j(\angle X(f) + 90^\circ)}, & f < 0 \end{cases}`}
             displayMode
@@ -110,76 +112,92 @@ export function HilbertTransformLabPanel() {
       </div>
 
       {/* Controls */}
-      <div className="grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-4">
-          <label htmlFor="hilbert-waveform-select" className="block text-[15px] font-medium text-slate-200">
-            Input Waveform (4 Canonical Test Cases)
-          </label>
-          <select
-            id="hilbert-waveform-select"
-            value={waveform}
-            onChange={(e) => setWaveform(e.target.value as HilbertWaveformChoice)}
-            className="mt-2 min-h-[42px] w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
-          >
-            <option value="sine">1. Sinusoidal cos(2πf₀t)</option>
-            <option value="triangle">2. Triangle Wave (Periodic)</option>
-            <option value="single-rect-pulse">3. Single Rectangular Pulse</option>
-            <option value="periodic-square">4. Periodic Square Wave</option>
-          </select>
-          <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showEnvelope}
-              onChange={(e) => setShowEnvelope(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-700 accent-cyan-400"
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
+        <button
+          type="button"
+          onClick={() => setMobileControlsOpen((v) => !v)}
+          aria-expanded={mobileControlsOpen}
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0b1120] px-3.5 py-2 text-left text-sm font-semibold text-cyan-300 sm:hidden cursor-pointer"
+        >
+          <span className="truncate">
+            Parameters: {waveform} · A={amplitude.toFixed(1)}V · {waveform === 'single-rect-pulse' ? `τ=${pulseWidthMs}ms` : `f₀=${frequencyHz}Hz`}
+          </span>
+          <span className="shrink-0 font-mono text-xs text-slate-400">
+            {mobileControlsOpen ? 'Hide' : 'Tune'}
+          </span>
+        </button>
+
+        <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3`}>
+          <div className="rounded-lg border border-slate-800/90 bg-[#0b1120] p-4">
+            <label htmlFor="hilbert-waveform-select" className="block text-[15px] font-medium text-slate-200">
+              Input Waveform (4 Canonical Test Cases)
+            </label>
+            <select
+              id="hilbert-waveform-select"
+              value={waveform}
+              onChange={(e) => setWaveform(e.target.value as HilbertWaveformChoice)}
+              className="mt-2 min-h-[42px] w-full rounded-md border border-slate-700 bg-[#070b16] px-3 py-2 text-sm text-slate-100"
+            >
+              <option value="sine">1. Sinusoidal cos(2πf₀t)</option>
+              <option value="triangle">2. Triangle Wave (Periodic)</option>
+              <option value="single-rect-pulse">3. Single Rectangular Pulse</option>
+              <option value="periodic-square">4. Periodic Square Wave</option>
+            </select>
+            <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showEnvelope}
+                onChange={(e) => setShowEnvelope(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-700 accent-cyan-400"
+              />
+              <span>Overlay Envelope |z(t)| = √(x² + x̂²)</span>
+            </label>
+          </div>
+
+          <ParameterSlider
+            label="Amplitude (A)"
+            value={amplitude}
+            min={0.5}
+            max={4.0}
+            step={0.5}
+            defaultValue={1.0}
+            unit="V"
+            precision={1}
+            onChange={setAmplitude}
+          />
+
+          {waveform === 'single-rect-pulse' ? (
+            <ParameterSlider
+              label="Single Pulse Width (τ)"
+              value={pulseWidthMs}
+              min={8}
+              max={60}
+              step={4}
+              defaultValue={20}
+              unit="ms"
+              precision={0}
+              hint="Non-periodic pulse centered in the observation window."
+              onChange={setPulseWidthMs}
             />
-            <span>Overlay Envelope |z(t)| = √(x² + x̂²)</span>
-          </label>
+          ) : (
+            <ParameterSlider
+              label="Periodic Frequency (f₀)"
+              value={frequencyHz}
+              min={16}
+              max={128}
+              step={8}
+              defaultValue={48}
+              unit="Hz"
+              precision={0}
+              hint="Multiples of 4 Hz align cleanly with the FFT frequency grid."
+              onChange={setFrequencyHz}
+            />
+          )}
         </div>
-
-        <ParameterSlider
-          label="Amplitude (A)"
-          value={amplitude}
-          min={0.5}
-          max={4.0}
-          step={0.5}
-          defaultValue={1.0}
-          unit="V"
-          precision={1}
-          onChange={setAmplitude}
-        />
-
-        {waveform === 'single-rect-pulse' ? (
-          <ParameterSlider
-            label="Single Pulse Width (τ)"
-            value={pulseWidthMs}
-            min={8}
-            max={60}
-            step={4}
-            defaultValue={20}
-            unit="ms"
-            precision={0}
-            hint="Non-periodic pulse centered in the observation window."
-            onChange={setPulseWidthMs}
-          />
-        ) : (
-          <ParameterSlider
-            label="Periodic Frequency (f₀)"
-            value={frequencyHz}
-            min={16}
-            max={128}
-            step={8}
-            defaultValue={48}
-            unit="Hz"
-            precision={0}
-            hint="Multiples of 4 Hz align cleanly with the FFT frequency grid."
-            onChange={setFrequencyHz}
-          />
-        )}
       </div>
 
       {/* Time-Domain Overlay */}
-      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+      <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base sm:text-lg font-semibold text-white">
             Time-Domain Comparison: Original x(t) vs. Hilbert Transform x̂(t)
@@ -201,7 +219,7 @@ export function HilbertTransformLabPanel() {
 
         <svg
           viewBox={`0 0 ${tw} ${th}`}
-          className="mt-3 h-64 sm:h-72 w-full rounded border border-slate-800 bg-[#060913]"
+          className="mt-3 h-48 sm:h-72 w-full rounded border border-slate-800 bg-[#060913]"
           role="img"
           aria-label="Time-domain comparison of original signal and its Hilbert transform"
         >
@@ -245,13 +263,13 @@ export function HilbertTransformLabPanel() {
       </div>
 
       {/* Frequency-Domain Comparison: Two-Sided Magnitude & Phase */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+        <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-base sm:text-lg font-semibold text-white">
               Two-Sided Magnitude: |X(f)| vs. |X̂(f)|
             </h3>
-            <span className="font-mono text-xs sm:text-[13px] text-cyan-300 tabular-nums">
+            <span className="shrink-0 font-mono text-xs sm:text-[13px] text-cyan-300 tabular-nums">
               df = {(result.sampleRateHz / result.fftSize).toFixed(0)} Hz
             </span>
           </div>
@@ -260,7 +278,7 @@ export function HilbertTransformLabPanel() {
           </p>
           <svg
             viewBox={`0 0 ${fw} ${fh}`}
-            className="mt-3 h-60 sm:h-64 w-full rounded border border-slate-800 bg-[#060913]"
+            className="mt-3 h-48 sm:h-64 w-full rounded border border-slate-800 bg-[#060913]"
             role="img"
             aria-label="Original versus Hilbert transformed two-sided magnitude spectrum"
           >
@@ -294,19 +312,19 @@ export function HilbertTransformLabPanel() {
           </svg>
         </div>
 
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+        <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-base sm:text-lg font-semibold text-white">
               Two-Sided Phase: ∠X(f) vs. ∠X̂(f)
             </h3>
-            <span className="font-mono text-xs sm:text-[13px] text-amber-300">−90° (f&gt;0) / +90° (f&lt;0)</span>
+            <span className="shrink-0 font-mono text-xs sm:text-[13px] text-amber-300">−90° (f&gt;0) / +90° (f&lt;0)</span>
           </div>
           <p className="mt-1 text-[13px] sm:text-sm text-slate-400">
             Green dots = Original ∠X(f); Cyan dots = Hilbert ∠X̂(f) shifted by ∓90°.
           </p>
           <svg
             viewBox={`0 0 ${fw} ${fh}`}
-            className="mt-3 h-60 sm:h-64 w-full rounded border border-slate-800 bg-[#060913]"
+            className="mt-3 h-48 sm:h-64 w-full rounded border border-slate-800 bg-[#060913]"
             role="img"
             aria-label="Original versus Hilbert transformed two-sided phase spectrum"
           >
@@ -339,22 +357,36 @@ export function HilbertTransformLabPanel() {
       </div>
 
       {/* Physical Behavior & Finite-Window FFT Limitation Explanation */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-5">
-          <div className="text-sm font-semibold text-cyan-300">
-            Why Does the Waveform Change Shape?
+      <div>
+        <button
+          type="button"
+          onClick={() => setMobileNotesOpen((v) => !v)}
+          aria-expanded={mobileNotesOpen}
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#070b16] px-4 py-2.5 text-left text-sm font-semibold text-cyan-300 md:hidden cursor-pointer"
+        >
+          <span>Waveform Behavior &amp; Finite-Window FFT Notes</span>
+          <span className="shrink-0 font-mono text-xs text-slate-400">
+            {mobileNotesOpen ? 'Hide' : 'Show'}
+          </span>
+        </button>
+
+        <div className={`${mobileNotesOpen ? 'mt-3 grid' : 'hidden'} gap-4 md:grid md:grid-cols-2`}>
+          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+            <div className="text-sm font-semibold text-cyan-300">
+              Why Does the Waveform Change Shape?
+            </div>
+            <p className="mt-2 text-[15px] leading-relaxed text-slate-300">
+              {result.waveformBehaviorSummary}
+            </p>
           </div>
-          <p className="mt-2 text-[15px] leading-relaxed text-slate-300">
-            {result.waveformBehaviorSummary}
-          </p>
-        </div>
-        <div className="rounded-lg border border-slate-800 bg-[#070b16] p-5">
-          <div className="text-sm font-semibold text-amber-300">
-            Finite-Window FFT &amp; Discontinuity Ringing
+          <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
+            <div className="text-sm font-semibold text-amber-300">
+              Finite-Window FFT &amp; Discontinuity Ringing
+            </div>
+            <p className="mt-2 text-[15px] leading-relaxed text-slate-300">
+              {result.numericalLimitationNote}
+            </p>
           </div>
-          <p className="mt-2 text-[15px] leading-relaxed text-slate-300">
-            {result.numericalLimitationNote}
-          </p>
         </div>
       </div>
     </div>

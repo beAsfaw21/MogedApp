@@ -180,7 +180,7 @@ export function OscilloscopePlot({
             className="pointer-events-none absolute top-4 bottom-7 w-px bg-cyan-400/50"
             style={{ left: `${hoverInfo.xPct}%` }}
           />
-          <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-slate-700/80 bg-[#0b1120]/95 px-3 py-2 font-mono text-sm text-slate-200 shadow-lg">
+          <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border border-slate-700/80 bg-[#0b1120]/95 px-3 py-2 font-mono text-xs sm:text-sm text-slate-200 shadow-lg">
             <div className="text-slate-400">t = {hoverInfo.tMs.toFixed(2)} ms</div>
             {hoverInfo.values.map((v) => (
               <div key={v.label} className="flex items-center justify-between gap-4">
