@@ -14,16 +14,16 @@ interface MobileAppShellProps {
 }
 
 const ROUTE_SECTION_LABELS: Record<AppRoute, string> = {
-  home: 'Communications Engineering',
+  home: 'Signals & Systems',
   chapters: 'Curriculum',
   'chapter-detail': 'Lesson Reader',
   laboratory: 'Signal Lab',
-  applications: 'Explore · Systems',
-  'media-lab': 'Explore · Media Lab',
-  resources: 'More · Resources',
-  tradeoffs: 'More · Trade-offs',
-  assessments: 'More · Quizzes',
-  architecture: 'More · Architecture',
+  applications: 'Applications',
+  'media-lab': 'Media Lab',
+  resources: 'Resources',
+  tradeoffs: 'Trade-offs',
+  assessments: 'Quizzes',
+  architecture: 'Architecture',
 };
 
 export function resolveMobileTab(activeRoute: AppRoute, moreHubOpen: boolean): MobileTabKey {
@@ -91,27 +91,27 @@ export function MobileAppShell({
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#060913] text-slate-100 pb-[calc(4.15rem+env(safe-area-inset-bottom,0px))]">
-      {/* Compact static mobile header so fixed chrome stays <= 10% of viewport height */}
+    <div className="flex min-h-screen flex-col bg-[#060913] text-slate-100 pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
+      {/* Compact static mobile header so fixed chrome stays minimal */}
       <header className="border-b border-slate-800/80 bg-[#070b16] px-4">
-        <div className="mx-auto flex h-12 max-w-xl items-center justify-between gap-3">
+        <div className="mx-auto flex min-h-[48px] max-w-xl flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1">
           <button
             type="button"
             onClick={() => {
               onSetMoreHubOpen(false);
               onNavigate('home');
             }}
-            className="inline-flex min-h-[44px] items-center gap-2 font-display text-[17px] font-bold tracking-tight text-white cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[44px] items-center font-display text-[18px] font-bold tracking-tight text-white cursor-pointer shrink-0"
           >
             MogedLab
           </button>
-          <span className="truncate font-mono text-[11px] font-medium text-cyan-400">
+          <span className="font-mono text-[13px] font-medium text-cyan-300 text-right leading-tight">
             {headerSubtitle}
           </span>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-xl flex-1 px-3.5 pt-3.5 pb-4">
+      <main className="mx-auto w-full max-w-xl flex-1 px-3.5 pt-3.5 pb-6 min-w-0">
         {children}
       </main>
 
@@ -130,12 +130,20 @@ export function MobileAppShell({
                 type="button"
                 onClick={() => handleTabPress(tab.key)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex min-h-[54px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                  isActive ? 'text-cyan-300' : 'text-slate-400 hover:text-slate-200'
+                className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-cyan-300 bg-cyan-500/10'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
-                <Icon className="h-[19px] w-[19px] shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-full leading-none">{tab.label}</span>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 inset-x-3 h-[2.5px] rounded-b-full bg-cyan-400"
+                  />
+                )}
+                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="leading-none">{tab.label}</span>
               </button>
             );
           })}

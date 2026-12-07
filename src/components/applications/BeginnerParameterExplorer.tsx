@@ -164,7 +164,7 @@ export function BeginnerParameterExplorer({
     <section aria-label="Understand the Parameters" className="space-y-5 md:space-y-8 min-w-0">
       {/* Subpanel A: Expandable Parameter & Equation Cards */}
       <div className="min-w-0">
-        <div className="font-mono text-[11px] sm:text-sm uppercase tracking-wider text-cyan-400">
+        <div className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
           5. Understand the Parameters
         </div>
         <h3 className="mt-1.5 font-display text-lg sm:text-2xl font-bold text-white">
@@ -212,10 +212,10 @@ export function BeginnerParameterExplorer({
                         )}
                       </span>
                     </div>
-                    <p className="mt-1.5 md:hidden text-sm leading-relaxed text-slate-300 line-clamp-2">
+                    <p className="mt-1.5 md:hidden text-[15px] leading-relaxed text-slate-300">
                       {param.simpleMeaning}
                     </p>
-                    <div className="mt-1.5 md:hidden font-mono text-[11px] text-cyan-400">
+                    <div className="mt-1.5 md:hidden font-mono text-xs text-cyan-400">
                       {isOpen ? 'Hide formula & numerical example' : 'Tap for unit, formula & numerical example'}
                     </div>
                     <div className="hidden md:block mt-1 text-sm text-slate-300">
@@ -277,20 +277,40 @@ export function BeginnerParameterExplorer({
                         <div className="font-mono text-xs uppercase tracking-wider text-cyan-400">
                           How It Is Calculated
                         </div>
-                        <div className="min-w-0 max-w-full overflow-x-auto rounded-lg border border-slate-800/80 bg-[#060913] px-3 py-2.5 sm:px-4 sm:py-3 text-[0.88rem] sm:text-base text-cyan-200">
+                        <div className="min-w-0 max-w-full rounded-lg border border-slate-800/80 bg-[#060913] px-3 py-2.5 sm:px-4 sm:py-3 text-base text-cyan-200">
                           <MathFormula latex={param.formulaLatex} displayMode />
                         </div>
                         {param.formulaVariables && param.formulaVariables.length > 0 && (
                           <div className="grid gap-2 sm:gap-2.5 sm:grid-cols-2 lg:grid-cols-3 pt-1">
-                            {param.formulaVariables.map((v) => (
-                              <div key={v.symbol} className="text-sm sm:text-[15px] leading-relaxed min-w-0 break-words">
-                                <span className="font-mono font-semibold text-cyan-300">
-                                  {v.symbol}
-                                </span>{' '}
-                                <span className="text-slate-200">— {v.meaning}</span>{' '}
-                                <span className="font-mono text-slate-400">({v.unit})</span>
-                              </div>
-                            ))}
+                            {param.formulaVariables.map((v) => {
+                              const symbolLatex = v.symbol
+                                .replace(/P\(dBW\)/g, 'P(\\text{dBW})')
+                                .replace(/P\(W\)/g, 'P(\\text{W})')
+                                .replace(/log2\(M\)/g, '\\log_2(M)')
+                                .replace(/T_sys/g, 'T_{\\text{sys}}')
+                                .replace(/R_unamb/g, 'R_{\\text{unamb}}')
+                                .replace(/L_total/g, 'L_{\\text{total}}')
+                                .replace(/P_launch/g, 'P_{\\text{launch}}')
+                                .replace(/NF_EDFA/g, '\\text{NF}_{\\text{EDFA}}')
+                                .replace(/G_array/g, 'G_{\\text{array}}')
+                                .replace(/τ_rms/g, '\\tau_{\\text{rms}}')
+                                .replace(/f_max/g, 'f_{\\max}')
+                                .replace(/f_cutoff/g, 'f_{\\text{cutoff}}')
+                                .replace(/r_LPF/g, 'r_{\\text{LPF}}')
+                                .replace(/ΔR/g, '\\Delta R')
+                                .replace(/Δf/g, '\\Delta f')
+                                .replace(/τ/g, '\\tau')
+                                .replace(/α/g, '\\alpha')
+                                .replace(/μ/g, '\\mu')
+                                .replace(/η/g, '\\eta');
+                              return (
+                                <div key={v.symbol} className="text-[15px] leading-relaxed min-w-0 break-words">
+                                  <MathFormula latex={symbolLatex} className="font-semibold text-cyan-300" />{' '}
+                                  <span className="text-slate-200">— {v.meaning}</span>{' '}
+                                  <span className="font-mono text-slate-400">({v.unit})</span>
+                                </div>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
@@ -350,7 +370,7 @@ export function BeginnerParameterExplorer({
       <div className="rounded-2xl border border-cyan-500/35 bg-[#070b16] p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-6 min-w-0">
         <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] sm:text-sm uppercase tracking-wider text-cyan-400">
+            <div className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
               <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Interactive Calculation Sandbox · Live Lab Model</span>
             </div>
@@ -496,7 +516,7 @@ export function BeginnerParameterExplorer({
               <div className="font-mono text-xs sm:text-sm uppercase tracking-wider text-cyan-400">
                 Live Step-by-Step Link Budget Calculation (2.25 GHz S-Band)
               </div>
-              <div className="space-y-2.5 text-xs sm:text-[15px] font-mono text-slate-200 tabular-nums break-words">
+              <div className="space-y-2.5 text-sm sm:text-[15px] font-mono text-slate-200 tabular-nums break-words">
                 <div className="rounded-lg bg-[#070b16] px-3.5 py-2.5">
                   1. FSPL = 20·log10({satSlantRangeKm.toLocaleString()}) + 20·log10(2.25) + 92.45 ={' '}
                   <span className="font-semibold text-amber-300">
@@ -612,7 +632,7 @@ export function BeginnerParameterExplorer({
               </div>
             </div>
 
-            <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5 text-xs sm:text-[15px] font-mono text-slate-200 tabular-nums min-w-0 break-words">
+            <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5 text-sm sm:text-[15px] font-mono text-slate-200 tabular-nums min-w-0 break-words">
               <div className="text-cyan-400 uppercase tracking-wider text-xs sm:text-sm">
                 Live Radar Physics Calculation (5.6 GHz C-Band)
               </div>
@@ -686,7 +706,7 @@ export function BeginnerParameterExplorer({
               </div>
             </div>
 
-            <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5 text-xs sm:text-[15px] font-mono text-slate-200 tabular-nums min-w-0 break-words">
+            <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5 text-sm sm:text-[15px] font-mono text-slate-200 tabular-nums min-w-0 break-words">
               <div className="text-cyan-400 uppercase tracking-wider text-xs sm:text-sm">
                 Live Optical Fiber Calculation
               </div>
@@ -765,7 +785,7 @@ export function BeginnerParameterExplorer({
               </div>
             </div>
 
-            <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5 text-xs sm:text-[15px] font-mono text-slate-200 tabular-nums min-w-0 break-words">
+            <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5 text-sm sm:text-[15px] font-mono text-slate-200 tabular-nums min-w-0 break-words">
               <div className="text-cyan-400 uppercase tracking-wider text-xs sm:text-sm">
                 Live Cellular &amp; MIMO Calculation
               </div>
@@ -858,7 +878,7 @@ export function BeginnerParameterExplorer({
               </div>
             </div>
 
-            <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5 text-xs sm:text-[15px] font-mono text-slate-200 tabular-nums min-w-0 break-words">
+            <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5 text-sm sm:text-[15px] font-mono text-slate-200 tabular-nums min-w-0 break-words">
               <div className="text-cyan-400 uppercase tracking-wider text-xs sm:text-sm">
                 Live Broadcast Calculation ({brdMode.toUpperCase()} Mode)
               </div>
@@ -889,7 +909,7 @@ export function BeginnerParameterExplorer({
                     {sdrBits} bits ({sdrLive.levels.toLocaleString()} steps)
                   </span>
                 </div>
-                <div className="grid grid-cols-5 gap-1.5">
+                <div className="grid grid-cols-3 min-[360px]:grid-cols-5 gap-1.5">
                   {([4, 6, 8, 12, 16] as const).map((b) => (
                     <button
                       key={b}
@@ -940,7 +960,7 @@ export function BeginnerParameterExplorer({
               </div>
             </div>
 
-            <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5 text-xs sm:text-[15px] font-mono text-slate-200 tabular-nums min-w-0 break-words">
+            <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-2.5 text-sm sm:text-[15px] font-mono text-slate-200 tabular-nums min-w-0 break-words">
               <div className="text-cyan-400 uppercase tracking-wider text-xs sm:text-sm">
                 Live SDR Quantization &amp; Filter Calculation
               </div>

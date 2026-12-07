@@ -51,11 +51,11 @@ export function ProcessExplanationPanel({
       {/* Header + Stage Selector Tabs */}
       <div className="flex flex-col gap-3.5 sm:gap-4 border-b border-slate-800 pb-4 sm:pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-3xl">
-          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-cyan-400">
+          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-medium text-cyan-400">
             <BookOpen className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
             <span>Step-by-Step Guide · Stage {safeIdx + 1}</span>
           </div>
-          <h2 className="mt-1 sm:mt-1.5 font-display text-lg sm:text-[30px] font-bold tracking-tight text-white">
+          <h2 className="mt-1 sm:mt-1.5 font-display text-[20px] sm:text-[30px] font-bold tracking-tight text-white">
             {activeGuide.processTitle}
           </h2>
         </div>
@@ -90,21 +90,21 @@ export function ProcessExplanationPanel({
       {/* B. What is happening & C. Why is it needed? */}
       <div className="grid gap-3.5 sm:gap-5 lg:grid-cols-2">
         <div className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-4 sm:p-6">
-          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-semibold text-cyan-300">
+          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-cyan-300">
             <HelpCircle className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
             <span>What Is Happening Here? (Plain English)</span>
           </div>
-          <p className="mt-2 sm:mt-3 text-sm sm:text-[17px] leading-relaxed text-slate-200">
+          <p className="mt-2 sm:mt-3 text-[15px] sm:text-[17px] leading-relaxed text-slate-200">
             {activeGuide.whatIsHappening}
           </p>
         </div>
 
         <div className={`min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-4 sm:p-6 ${mobileDetailsOpen ? 'block' : 'hidden md:block'}`}>
-          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-semibold text-emerald-300">
+          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-emerald-300">
             <Sparkles className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
             <span>Why Do Engineers Need This Stage?</span>
           </div>
-          <p className="mt-2 sm:mt-3 text-sm sm:text-[17px] leading-relaxed text-slate-200">
+          <p className="mt-2 sm:mt-3 text-[15px] sm:text-[17px] leading-relaxed text-slate-200">
             {activeGuide.whyItIsNeeded}
           </p>
         </div>
@@ -131,7 +131,7 @@ export function ProcessExplanationPanel({
               <ListOrdered className="h-4.5 w-4.5 text-cyan-400" aria-hidden="true" />
               <span>How Does It Work? (Step by Step)</span>
             </div>
-            <ol className="mt-3 sm:mt-4 space-y-2.5 sm:space-y-3 text-sm sm:text-base leading-relaxed text-slate-200">
+            <ol className="mt-3 sm:mt-4 space-y-2.5 sm:space-y-3 text-[15px] sm:text-base leading-relaxed text-slate-200">
               {activeGuide.howItWorksSteps.map((step, idx) => (
                 <li key={step} className="flex items-start gap-3">
                   <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-500/15 font-mono text-xs sm:text-sm font-semibold text-cyan-300">
@@ -215,10 +215,10 @@ export function ProcessExplanationPanel({
                 className="min-w-0 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 space-y-3 sm:space-y-4"
               >
                 <h3 className="font-display text-base sm:text-lg font-semibold text-white">{eq.title}</h3>
-                <div className="overflow-x-auto rounded-lg border border-slate-800 bg-[#060913] px-3 sm:px-4 py-3">
+                <div className="min-w-0 rounded-lg border border-slate-800 bg-[#060913] px-3 sm:px-4 py-3">
                   <MathFormula latex={eq.latex} displayMode />
                 </div>
-                <p className="text-sm sm:text-base leading-relaxed text-slate-200">
+                <p className="text-[15px] sm:text-base leading-relaxed text-slate-200">
                   {eq.plainMeaning}
                 </p>
                 <div className="divide-y divide-slate-800/80 rounded-lg border border-slate-800 bg-[#070b16]">
@@ -247,7 +247,7 @@ export function ProcessExplanationPanel({
               <Eye className="h-4.5 w-4.5" aria-hidden="true" />
               <span>What Should I Observe &amp; Learn?</span>
             </div>
-            <ul className="mt-3 space-y-2 text-sm sm:text-base leading-relaxed text-slate-200">
+            <ul className="mt-3 space-y-2 text-[15px] sm:text-base leading-relaxed text-slate-200">
               {activeGuide.whatToObserve.map((tip) => (
                 <li key={tip}>• {tip}</li>
               ))}
@@ -259,7 +259,7 @@ export function ProcessExplanationPanel({
               <Compass className="h-4.5 w-4.5" aria-hidden="true" />
               <span>Real-World Engineering Example</span>
             </div>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-200">
+            <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-slate-200">
               {activeGuide.realWorldApplication}
             </p>
           </div>

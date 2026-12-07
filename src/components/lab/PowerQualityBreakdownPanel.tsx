@@ -81,7 +81,7 @@ export function PowerQualityBreakdownPanel({
               <span>Frequency Modulation (FM) Signal Equation</span>
               <span className="font-mono">β_FM = {ic.fm.beta.toFixed(2)} rad</span>
             </div>
-            <div className="mt-2.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
+            <div className="mt-2.5 min-w-0 rounded-lg bg-[#050811] px-3 py-2.5">
               <MathFormula
                 latex={String.raw`s_{\text{FM}}(t) = A_c \cos\!\left(2\pi f_c t + 2\pi k_f \int_0^t m(\tau)\,d\tau\right)`}
                 displayMode
@@ -105,7 +105,7 @@ export function PowerQualityBreakdownPanel({
               <span>Phase Modulation (PM) Signal Equation</span>
               <span className="font-mono">β_PM = Δφ = {ic.pm.beta.toFixed(2)} rad</span>
             </div>
-            <div className="mt-2.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
+            <div className="mt-2.5 min-w-0 rounded-lg bg-[#050811] px-3 py-2.5">
               <MathFormula
                 latex={String.raw`s_{\text{PM}}(t) = A_c \cos\!\left(2\pi f_c t + k_p\,m(t)\right)`}
                 displayMode
@@ -163,15 +163,15 @@ export function PowerQualityBreakdownPanel({
             <div className={isMobileOpen ? 'mt-3.5 md:mt-0' : 'hidden md:block'}>
               {/* 2. Side-by-Side FM & PM Equations */}
               <div className="md:mt-3.5 grid gap-3.5 md:grid-cols-2">
-                <div>
+                <div className="min-w-0">
                   <div className="text-xs sm:text-sm font-medium text-cyan-300">FM Equation</div>
-                  <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
+                  <div className="mt-1.5 rounded-lg bg-[#050811] px-3 py-2.5 min-w-0">
                     <MathFormula latex={item.fmEquationLatex} displayMode />
                   </div>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="text-xs sm:text-sm font-medium text-violet-300">PM Equation</div>
-                  <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
+                  <div className="mt-1.5 rounded-lg bg-[#050811] px-3 py-2.5 min-w-0">
                     <MathFormula latex={item.pmEquationLatex} displayMode />
                   </div>
                 </div>
@@ -205,19 +205,19 @@ export function PowerQualityBreakdownPanel({
 
               {/* 5. Side-by-Side Step-by-Step Numerical Substitution */}
               <div className="mt-3.5 grid gap-3.5 md:grid-cols-2">
-                <div>
+                <div className="min-w-0">
                   <div className="text-xs sm:text-sm font-medium text-cyan-300">
                     FM Step-by-Step Calculation
                   </div>
-                  <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
+                  <div className="mt-1.5 rounded-lg bg-[#050811] px-3 py-2.5 min-w-0">
                     <MathFormula latex={item.fmSubstitutionLatex} displayMode />
                   </div>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="text-xs sm:text-sm font-medium text-violet-300">
                     PM Step-by-Step Calculation
                   </div>
-                  <div className="mt-1.5 overflow-x-auto rounded-lg bg-[#050811] px-3 py-2.5">
+                  <div className="mt-1.5 rounded-lg bg-[#050811] px-3 py-2.5 min-w-0">
                     <MathFormula latex={item.pmSubstitutionLatex} displayMode />
                   </div>
                 </div>

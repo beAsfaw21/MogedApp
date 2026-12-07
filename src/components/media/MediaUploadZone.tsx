@@ -136,7 +136,7 @@ export function MediaUploadZone({
               value={maxSizeMb}
               onChange={(e) => onMaxSizeMbChange(Number(e.target.value))}
               aria-label="Maximum upload file size limit"
-              className="bg-transparent font-mono text-cyan-300 focus:outline-none cursor-pointer"
+              className="bg-transparent text-base sm:text-[15px] font-mono text-cyan-300 focus:outline-none cursor-pointer"
             >
               <option value={10} className="bg-[#0b1120]">10 MB</option>
               <option value={25} className="bg-[#0b1120]">25 MB</option>

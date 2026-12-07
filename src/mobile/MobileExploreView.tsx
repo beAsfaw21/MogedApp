@@ -111,7 +111,7 @@ export function MobileExploreView({
           role="tab"
           aria-selected={mode === 'applications'}
           onClick={() => onNavigate('applications')}
-          className={`min-h-[42px] rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+          className={`min-h-[44px] rounded-lg px-3 text-sm font-semibold transition-colors cursor-pointer ${
             mode === 'applications'
               ? 'bg-cyan-500 text-slate-950'
               : 'text-slate-300 hover:text-white'
@@ -124,7 +124,7 @@ export function MobileExploreView({
           role="tab"
           aria-selected={mode === 'media-lab'}
           onClick={() => onNavigate('media-lab')}
-          className={`min-h-[42px] rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
+          className={`min-h-[44px] rounded-lg px-3 text-sm font-semibold transition-colors cursor-pointer ${
             mode === 'media-lab'
               ? 'bg-cyan-500 text-slate-950'
               : 'text-slate-300 hover:text-white'
@@ -199,7 +199,7 @@ function MobileApplicationsPanel({
                 setBeginnerTab('overview');
                 setShowTerms(false);
               }}
-              className={`min-h-[42px] rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                 active
                   ? 'border-cyan-500 bg-cyan-500 text-slate-950'
                   : 'border-slate-800 bg-[#0b1120] text-slate-300'
@@ -216,7 +216,7 @@ function MobileApplicationsPanel({
         <button
           type="button"
           onClick={() => setLevel('beginner')}
-          className={`min-h-[40px] rounded-lg text-xs font-semibold cursor-pointer ${
+          className={`min-h-[42px] rounded-lg text-sm font-semibold cursor-pointer ${
             level === 'beginner'
               ? 'bg-cyan-500/20 text-cyan-300'
               : 'text-slate-400'
@@ -227,7 +227,7 @@ function MobileApplicationsPanel({
         <button
           type="button"
           onClick={() => setLevel('advanced')}
-          className={`min-h-[40px] rounded-lg text-xs font-semibold cursor-pointer ${
+          className={`min-h-[42px] rounded-lg text-sm font-semibold cursor-pointer ${
             level === 'advanced'
               ? 'bg-cyan-500/20 text-cyan-300'
               : 'text-slate-400'
@@ -244,13 +244,13 @@ function MobileApplicationsPanel({
           className="aspect-[16/9] w-full border-b border-slate-800/80"
         />
         <div className="p-4 space-y-3">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-cyan-400">
+          <div className="font-mono text-sm uppercase tracking-wider text-cyan-400">
             {activeApp.domain}
           </div>
-          <h1 className="font-display text-lg font-bold text-white leading-snug">
+          <h1 className="font-display text-[26px] font-bold text-white leading-[1.18] tracking-tight">
             {activeApp.title}
           </h1>
-          <p className="text-sm leading-relaxed text-slate-300">
+          <p className="text-base leading-relaxed text-slate-200">
             {level === 'beginner' && guide
               ? guide.friendlyTagline
               : activeApp.summary}
@@ -259,7 +259,7 @@ function MobileApplicationsPanel({
           <button
             type="button"
             onClick={() => onSimulateApplication(activeApp)}
-            className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-slate-950 cursor-pointer"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-base font-semibold text-slate-950 cursor-pointer"
           >
             <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Simulate in Laboratory</span>
@@ -284,7 +284,7 @@ function MobileApplicationsPanel({
                 key={t.id}
                 type="button"
                 onClick={() => setBeginnerTab(t.id)}
-                className={`min-h-[40px] rounded-lg px-1 text-xs font-semibold cursor-pointer ${
+                className={`min-h-[42px] rounded-lg px-1 text-sm font-semibold cursor-pointer ${
                   beginnerTab === t.id
                     ? 'bg-cyan-500 text-slate-950'
                     : 'text-slate-300'
@@ -296,8 +296,8 @@ function MobileApplicationsPanel({
           </div>
 
           {beginnerTab === 'overview' && (
-            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3.5 text-sm">
-              <div className="space-y-2.5 text-slate-200 leading-relaxed">
+            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-4">
+              <div className="space-y-3 text-base text-slate-200 leading-relaxed">
                 {guide.whatIsIt.map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}
@@ -307,34 +307,46 @@ function MobileApplicationsPanel({
                 type="button"
                 onClick={() => setShowTerms((v) => !v)}
                 aria-expanded={showTerms}
-                className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-xs font-semibold text-cyan-300 cursor-pointer"
+                className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-sm font-semibold text-cyan-300 cursor-pointer"
               >
                 <span>Simple Word Definitions ({guide.helpfulTerms.length})</span>
-                {showTerms ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                {showTerms ? (
+                  <ChevronUp className="h-4 w-4 shrink-0" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 shrink-0" />
+                )}
               </button>
 
               {showTerms && (
-                <div className="space-y-2.5 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 text-xs">
+                <div className="space-y-3 rounded-xl border border-slate-800 bg-[#070b16] p-3.5">
                   {guide.helpfulTerms.map((term) => (
                     <div key={term.term}>
-                      <div className="font-semibold text-cyan-300">{term.term}</div>
-                      <p className="mt-0.5 text-slate-300">{term.plainDefinition}</p>
+                      <div className="text-[17px] font-semibold text-cyan-300">
+                        {term.term}
+                      </div>
+                      <p className="mt-1 text-[15px] leading-relaxed text-slate-300">
+                        {term.plainDefinition}
+                      </p>
                     </div>
                   ))}
                 </div>
               )}
 
-              <div className="space-y-2 border-t border-slate-800 pt-3">
-                <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <div className="space-y-2.5 border-t border-slate-800 pt-3.5">
+                <h2 className="font-display text-[20px] font-bold leading-snug text-white">
                   Real-Life Uses
-                </div>
+                </h2>
                 {guide.realWorldUses.map((u) => (
                   <div
                     key={u.place}
-                    className="rounded-xl border border-slate-800 bg-[#070b16] p-3 text-xs"
+                    className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5"
                   >
-                    <div className="font-semibold text-white">{u.place}</div>
-                    <p className="mt-1 text-slate-300">{u.explanation}</p>
+                    <div className="text-[17px] font-semibold leading-snug text-white">
+                      {u.place}
+                    </div>
+                    <p className="mt-1 text-[15px] leading-relaxed text-slate-300">
+                      {u.explanation}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -351,9 +363,9 @@ function MobileApplicationsPanel({
                 {guide.howItWorksSteps.map((step, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-2.5 rounded-xl border border-slate-800 bg-[#070b16] p-3 text-xs leading-relaxed text-slate-200"
+                    className="flex items-start gap-3 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 text-[15px] leading-relaxed text-slate-200"
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-cyan-500/15 font-mono font-bold text-cyan-300">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-cyan-500/15 font-mono text-sm font-bold text-cyan-300">
                       {i + 1}
                     </span>
                     <span>{step}</span>
@@ -361,17 +373,21 @@ function MobileApplicationsPanel({
                 ))}
               </ol>
 
-              <div className="space-y-2 border-t border-slate-800 pt-3">
-                <div className="text-xs font-semibold text-cyan-300">
+              <div className="space-y-2.5 border-t border-slate-800 pt-3.5">
+                <h2 className="font-display text-[20px] font-bold leading-snug text-white">
                   Key Hardware Parts
-                </div>
+                </h2>
                 {guide.components.map((comp) => (
                   <div
                     key={comp.name}
-                    className="rounded-xl border border-slate-800 bg-[#070b16] p-3 text-xs"
+                    className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5"
                   >
-                    <div className="font-semibold text-white">{comp.name}</div>
-                    <p className="mt-1 text-slate-300">{comp.plainRole}</p>
+                    <div className="text-[17px] font-semibold leading-snug text-cyan-300">
+                      {comp.name}
+                    </div>
+                    <p className="mt-1 text-[15px] leading-relaxed text-slate-300">
+                      {comp.plainRole}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -379,7 +395,7 @@ function MobileApplicationsPanel({
           )}
 
           {beginnerTab === 'params' && (
-            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
+            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 min-w-0">
               <BeginnerParameterExplorer
                 key={activeApp.id}
                 application={activeApp}
@@ -393,32 +409,32 @@ function MobileApplicationsPanel({
 
           {beginnerTab === 'links' && (
             <div className="space-y-3.5">
-              <div className="rounded-2xl border border-cyan-500/35 bg-[#0b1120] p-4 space-y-2 text-xs">
-                <div className="font-mono text-cyan-400">
+              <div className="rounded-2xl border border-cyan-500/35 bg-[#0b1120] p-4 space-y-2.5">
+                <div className="font-mono text-sm text-cyan-400">
                   Recommended Starting Method
                 </div>
-                <div className="text-base font-bold text-white">
+                <h2 className="font-display text-[20px] font-bold leading-snug text-white">
                   {guide.recommendedMethod.methodName}
-                </div>
-                <p className="text-slate-200 leading-relaxed">
+                </h2>
+                <p className="text-base text-slate-200 leading-relaxed">
                   {guide.recommendedMethod.whySuitableForBeginners}
                 </p>
-                <div className="pt-1 space-y-1 text-slate-300">
+                <div className="pt-1 space-y-2 text-[15px] leading-relaxed text-slate-300">
                   {guide.recommendedMethod.whatToObserveInSimulation.map((obs) => (
                     <div key={obs} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
+                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-cyan-400" />
                       <span>{obs}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Related Chapters */}
-              <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2.5">
-                <div className="text-xs font-semibold text-slate-400">
+              {/* Related Chapters — never truncate chapter titles */}
+              <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
+                <h2 className="font-display text-[20px] font-bold leading-snug text-white">
                   Related Chapters
-                </div>
-                <div className="grid grid-cols-2 gap-2">
+                </h2>
+                <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2.5">
                   {activeApp.relatedChapterIds.map((chId) => {
                     const ch = getChapterById(chId);
                     if (!ch) return null;
@@ -429,7 +445,7 @@ function MobileApplicationsPanel({
                         onClick={() =>
                           onNavigate('chapter-detail', { chapterId: chId })
                         }
-                        className="min-h-[44px] rounded-xl border border-slate-800 bg-[#070b16] px-3 py-2 text-left text-xs font-semibold text-cyan-300 truncate cursor-pointer"
+                        className="flex min-h-[48px] items-center rounded-xl border border-slate-800 bg-[#070b16] px-3.5 py-2.5 text-left text-[15px] font-semibold leading-snug text-cyan-300 cursor-pointer"
                       >
                         Ch {ch.number} · {ch.title}
                       </button>
@@ -438,7 +454,7 @@ function MobileApplicationsPanel({
                 </div>
               </div>
 
-              {/* External Resources */}
+              {/* External Resources — full wrapping titles */}
               <div className="space-y-2.5">
                 {guide.learnMoreResources.map((res) => (
                   <a
@@ -446,17 +462,17 @@ function MobileApplicationsPanel({
                     href={res.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 text-xs"
+                    className="flex items-start justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0b1120] p-4"
                   >
-                    <div className="min-w-0">
-                      <div className="font-mono text-cyan-400">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-mono text-sm text-cyan-400">
                         {res.actionLabel} · {res.provider}
                       </div>
-                      <div className="mt-0.5 text-sm font-semibold text-white truncate">
+                      <div className="mt-1 text-[17px] font-semibold leading-snug text-white">
                         {res.title}
                       </div>
                     </div>
-                    <ExternalLink className="h-4 w-4 shrink-0 text-cyan-400" />
+                    <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-cyan-400" />
                   </a>
                 ))}
               </div>
@@ -466,41 +482,49 @@ function MobileApplicationsPanel({
       ) : (
         /* Advanced System Spec View */
         <div className="space-y-3.5">
-          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 text-xs">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
             {activeApp.typicalParameters.map((p) => (
-              <div key={p.label} className="min-w-0">
-                <div className="text-[11px] text-slate-400 truncate">{p.label}</div>
-                <div className="mt-0.5 font-mono font-semibold text-white truncate">
+              <div key={p.label} className="min-w-0 rounded-xl border border-slate-800/80 bg-[#070b16] p-3">
+                <div className="text-sm text-slate-400">{p.label}</div>
+                <div className="mt-0.5 font-mono text-base font-semibold text-white">
                   {p.value}
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3 text-xs leading-relaxed">
+          <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3.5 leading-relaxed">
             <div>
-              <div className="font-semibold text-white">Engineering Challenge</div>
-              <p className="mt-1 text-slate-300">{activeApp.engineeringChallenge}</p>
+              <h2 className="font-display text-[20px] font-bold text-white">
+                Engineering Challenge
+              </h2>
+              <p className="mt-1.5 text-base text-slate-300">
+                {activeApp.engineeringChallenge}
+              </p>
             </div>
-            <div className="border-t border-slate-800 pt-2.5">
-              <div className="font-semibold text-white">System Architecture Role</div>
-              <p className="mt-1 text-slate-300">{activeApp.systemRole}</p>
+            <div className="border-t border-slate-800 pt-3">
+              <h2 className="font-display text-[20px] font-bold text-white">
+                System Architecture Role
+              </h2>
+              <p className="mt-1.5 text-base text-slate-300">{activeApp.systemRole}</p>
             </div>
           </div>
 
           {activeApp.signalChainSteps && (
-            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2.5 text-xs">
-              <div className="flex items-center gap-2 font-semibold text-cyan-300">
-                <Cpu className="h-4 w-4" aria-hidden="true" />
+            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2.5">
+              <div className="flex items-center gap-2 text-[19px] font-bold text-cyan-300">
+                <Cpu className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>4-Stage Signal Chain</span>
               </div>
               {activeApp.signalChainSteps.map((s) => (
                 <div
                   key={s.stage}
-                  className="rounded-xl border border-slate-800 bg-[#070b16] p-3"
+                  className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5"
                 >
-                  <div className="font-semibold text-white">{s.stage}</div>
-                  <p className="mt-0.5 text-slate-300">{s.detail}</p>
+                  <div className="text-[17px] font-semibold text-white">{s.stage}</div>
+                  <p className="mt-1 text-[15px] leading-relaxed text-slate-300">
+                    {s.detail}
+                  </p>
                 </div>
               ))}
             </div>
@@ -792,7 +816,7 @@ function MobileMediaLabPanel({
       {/* Step 2: Compact Scheme & Channel Config */}
       <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-base font-bold text-white">
+          <h2 className="font-display text-[20px] font-bold text-white">
             2. Link &amp; Channel Config
           </h2>
           <button
@@ -802,9 +826,9 @@ function MobileMediaLabPanel({
                 ? setAudioConfig(createDefaultAudioTransmissionConfig())
                 : setVideoConfig(createDefaultVideoTransmissionConfig())
             }
-            className="inline-flex min-h-[38px] items-center gap-1 text-xs text-slate-300 cursor-pointer"
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm text-slate-300 cursor-pointer"
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>
           </button>
         </div>
@@ -819,7 +843,7 @@ function MobileMediaLabPanel({
                   onClick={() =>
                     setAudioConfig((prev) => ({ ...prev, mode: m.id }))
                   }
-                  className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[42px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                     audioConfig.mode === m.id
                       ? 'border-cyan-500 bg-cyan-500 text-slate-950'
                       : 'border-slate-800 bg-[#070b16] text-slate-200'
@@ -831,7 +855,7 @@ function MobileMediaLabPanel({
             </div>
 
             <div>
-              <div className="flex justify-between text-xs">
+              <div className="flex justify-between text-sm">
                 <span className="text-slate-300">Channel AWGN SNR</span>
                 <span className="font-mono text-cyan-300 tabular-nums">
                   {audioConfig.channel.awgnEnabled
@@ -870,7 +894,7 @@ function MobileMediaLabPanel({
                   onClick={() =>
                     setVideoConfig((prev) => ({ ...prev, modulation: vm.id }))
                   }
-                  className={`min-h-[42px] rounded-xl border px-2 text-xs font-semibold cursor-pointer ${
+                  className={`min-h-[44px] rounded-xl border px-2 text-sm font-semibold cursor-pointer ${
                     videoConfig.modulation === vm.id
                       ? 'border-cyan-500 bg-cyan-500 text-slate-950'
                       : 'border-slate-800 bg-[#070b16] text-slate-200'
@@ -882,7 +906,7 @@ function MobileMediaLabPanel({
             </div>
 
             <div>
-              <div className="flex justify-between text-xs">
+              <div className="flex justify-between text-sm">
                 <span className="text-slate-300">Channel AWGN SNR</span>
                 <span className="font-mono text-cyan-300 tabular-nums">
                   {videoConfig.channel.snrDb.toFixed(1)} dB
@@ -916,17 +940,21 @@ function MobileMediaLabPanel({
           type="button"
           onClick={() => setShowAdvancedParams((v) => !v)}
           aria-expanded={showAdvancedParams}
-          className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-xs font-semibold text-cyan-300 cursor-pointer"
+          className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-sm font-semibold text-cyan-300 cursor-pointer"
         >
           <span className="inline-flex items-center gap-2">
-            <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
+            <Sliders className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Fine Parameters &amp; Impairments</span>
           </span>
-          {showAdvancedParams ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          {showAdvancedParams ? (
+            <ChevronUp className="h-4 w-4 shrink-0" />
+          ) : (
+            <ChevronDown className="h-4 w-4 shrink-0" />
+          )}
         </button>
 
         {showAdvancedParams && (
-          <div className="space-y-3 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 text-xs">
+          <div className="space-y-3.5 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 text-sm">
             {mediaKind === 'audio' ? (
               <>
                 <div>
@@ -939,7 +967,7 @@ function MobileMediaLabPanel({
                         basebandSampleRateHz: Number(e.target.value) as 8000 | 12000 | 16000,
                       }))
                     }
-                    className="mt-1 min-h-[42px] w-full rounded-lg border border-slate-700 bg-[#0b1120] px-2.5 text-cyan-300"
+                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-700 bg-[#0b1120] px-3 text-base text-cyan-300"
                   >
                     <option value={8000}>8,000 Hz</option>
                     <option value={12000}>12,000 Hz</option>
@@ -1008,7 +1036,7 @@ function MobileMediaLabPanel({
                           bitsPerSample: Number(e.target.value) as 4 | 6 | 8,
                         }))
                       }
-                      className="mt-1 min-h-[42px] w-full rounded-lg border border-slate-700 bg-[#0b1120] px-2.5 text-cyan-300"
+                      className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-700 bg-[#0b1120] px-3 text-base text-cyan-300"
                     >
                       <option value={4}>4 bits/sample</option>
                       <option value={6}>6 bits/sample</option>
@@ -1098,7 +1126,7 @@ function MobileMediaLabPanel({
         )}
 
         {isRunningSim && (
-          <div className="space-y-1.5 text-xs">
+          <div className="space-y-1.5 text-sm">
             <div className="flex justify-between text-cyan-300">
               <span>{simProgressLabel || 'Processing...'}</span>
               <span className="font-mono tabular-nums">{simProgressPct}%</span>
@@ -1113,7 +1141,7 @@ function MobileMediaLabPanel({
         )}
 
         {!(audioAsset || videoAsset) && (
-          <div className="flex items-center gap-2 text-xs text-amber-300">
+          <div className="flex items-center gap-2 text-sm text-amber-300">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Upload {mediaKind} above to run DSP transmission.</span>
           </div>
@@ -1123,7 +1151,7 @@ function MobileMediaLabPanel({
           <button
             type="button"
             onClick={() => simAbortRef.current?.abort()}
-            className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-rose-500/50 bg-rose-950/40 px-4 text-sm font-semibold text-rose-200 cursor-pointer"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-rose-500/50 bg-rose-950/40 px-4 text-base font-semibold text-rose-200 cursor-pointer"
           >
             <Square className="h-4 w-4" aria-hidden="true" />
             <span>Cancel Simulation</span>
@@ -1137,7 +1165,7 @@ function MobileMediaLabPanel({
                 ? handleRunAudioSimulation
                 : handleRunVideoSimulation
             }
-            className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 text-sm font-semibold text-slate-950 disabled:opacity-40 cursor-pointer"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 text-base font-semibold text-slate-950 disabled:opacity-40 cursor-pointer"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -1169,18 +1197,22 @@ function MobileMediaLabPanel({
       )}
 
       {/* Collapsible Process Explanation & Trade-off Lab Link */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 space-y-3">
+      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
         <button
           type="button"
           onClick={() => setShowProcessGuide((v) => !v)}
           aria-expanded={showProcessGuide}
-          className="flex min-h-[44px] w-full items-center justify-between text-left text-xs font-semibold text-cyan-300 cursor-pointer"
+          className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-cyan-300 cursor-pointer"
         >
           <span className="inline-flex items-center gap-2">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Stage-by-Stage Signal Explanation</span>
           </span>
-          {showProcessGuide ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          {showProcessGuide ? (
+            <ChevronUp className="h-4 w-4 shrink-0" />
+          ) : (
+            <ChevronDown className="h-4 w-4 shrink-0" />
+          )}
         </button>
 
         {showProcessGuide && (
@@ -1197,10 +1229,10 @@ function MobileMediaLabPanel({
         <button
           type="button"
           onClick={() => onNavigate('tradeoffs')}
-          className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-xs font-semibold text-slate-200 cursor-pointer"
+          className="flex min-h-[46px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-sm font-semibold text-slate-200 cursor-pointer"
         >
           <span>Compare Schemes in Trade-off Lab</span>
-          <ArrowRight className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+          <ArrowRight className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
         </button>
       </div>
     </div>

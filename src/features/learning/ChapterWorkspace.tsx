@@ -10,7 +10,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import type { AppRoute } from '../../components/layout/Navbar';
-import { MathFormula } from '../../components/ui/MathFormula';
+import { MathFormula, MathText } from '../../components/ui/MathFormula';
 import {
   OscilloscopePlot,
   type TraceKey,
@@ -826,7 +826,7 @@ function TopicRenderer({
                 <ul className="mt-2 sm:mt-2.5 space-y-1.5 sm:space-y-2 text-sm sm:text-[15px] leading-relaxed text-slate-300">
                   {topic.objectives.map((obj) => (
                     <li key={obj.id}>
-                      <span className="font-mono text-cyan-400">{obj.code}</span> · {obj.statement}
+                      <span className="font-mono text-cyan-400">{obj.code}</span> · <MathText text={obj.statement} />
                     </li>
                   ))}
                 </ul>
@@ -852,7 +852,7 @@ function TopicRenderer({
         <h2 className="font-display text-xl sm:text-[28px] font-bold text-white">Concept Explorer &amp; Theory</h2>
         {topic.theoryParagraphs.length > 0 && (
           <p className="mt-2.5 sm:hidden text-[15px] leading-relaxed text-slate-300">
-            {topic.theoryParagraphs[0]}
+            <MathText text={topic.theoryParagraphs[0]} />
           </p>
         )}
         <div className="mt-3 sm:mt-4 max-w-4xl">
@@ -864,7 +864,7 @@ function TopicRenderer({
           >
             <div className="max-w-4xl space-y-3.5 sm:space-y-4 text-[15px] sm:text-[18px] leading-[1.65] sm:leading-[1.7] text-slate-300">
               {topic.theoryParagraphs.map((p, i) => (
-                <p key={i} className={i === 0 ? 'hidden md:block' : ''}>{p}</p>
+                <p key={i} className={i === 0 ? 'hidden md:block' : ''}><MathText text={p} /></p>
               ))}
             </div>
 
@@ -878,20 +878,20 @@ function TopicRenderer({
                   <h3 className="font-display text-lg sm:text-xl font-semibold text-cyan-300">
                     {concept.title}
                   </h3>
-                  <p className="mt-2 text-sm sm:text-base leading-relaxed text-slate-100">{concept.summary}</p>
+                  <p className="mt-2 text-sm sm:text-base leading-relaxed text-slate-100"><MathText text={concept.summary} /></p>
                   <div className="mt-3.5 sm:mt-4 grid gap-3.5 sm:gap-5 text-sm sm:text-[15px] text-slate-200 sm:grid-cols-2">
                     <div>
                       <div className="font-semibold text-white">Why it exists</div>
-                      <p className="mt-1 leading-relaxed text-slate-300">{concept.whyItExists}</p>
+                      <p className="mt-1 leading-relaxed text-slate-300"><MathText text={concept.whyItExists} /></p>
                     </div>
                     <div>
                       <div className="font-semibold text-white">How it works</div>
-                      <p className="mt-1 leading-relaxed text-slate-300">{concept.howItWorks}</p>
+                      <p className="mt-1 leading-relaxed text-slate-300"><MathText text={concept.howItWorks} /></p>
                     </div>
                   </div>
                   <ul className="mt-3.5 sm:mt-4 space-y-1.5 border-t border-slate-800/80 pt-3 text-xs sm:text-[15px] text-slate-300">
                     {concept.keyTakeaways.map((kt) => (
-                      <li key={kt}>• {kt}</li>
+                      <li key={kt}>• <MathText text={kt} /></li>
                     ))}
                   </ul>
                 </div>
@@ -997,8 +997,8 @@ function TopicRenderer({
                       <div className="text-xs sm:text-sm font-mono font-semibold text-cyan-400">
                         Step {step.stepNumber} · {step.title}
                       </div>
-                      <p className="mt-1.5 sm:mt-2 text-sm sm:text-base leading-relaxed text-slate-200">{step.explanation}</p>
-                      <div className="mt-2.5 sm:mt-3 overflow-x-auto rounded-lg bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
+                      <p className="mt-1.5 sm:mt-2 text-sm sm:text-base leading-relaxed text-slate-200"><MathText text={step.explanation} /></p>
+                      <div className="mt-2.5 sm:mt-3 rounded-lg bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3 min-w-0">
                         <MathFormula latex={step.latex} displayMode />
                       </div>
                     </div>
@@ -1390,9 +1390,9 @@ function TopicRenderer({
                   <div className="mt-3 space-y-2 text-sm sm:text-[15px] text-slate-200">
                     {ex.steps.map((s) => (
                       <div key={s.label} className="min-w-0">
-                        <span className="font-medium text-cyan-300">{s.label}:</span> {s.explanation}
+                        <span className="font-medium text-cyan-300"><MathText text={s.label} />:</span> <MathText text={s.explanation} />
                         {s.mathLatex && (
-                          <div className="mt-1.5 max-w-full overflow-x-auto rounded-lg bg-[#050811] px-3 py-2">
+                          <div className="mt-1.5 max-w-full rounded-lg bg-[#050811] px-3 py-2 min-w-0">
                             <MathFormula latex={s.mathLatex} displayMode />
                           </div>
                         )}
@@ -1456,7 +1456,7 @@ function TopicRenderer({
               {topic.misconceptions.map((m) => (
                 <div key={m.id} className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-4.5 text-sm sm:text-[15px] space-y-1.5 sm:space-y-2">
                   <div className="text-amber-300 font-semibold">Misconception: {m.myth}</div>
-                  <div className="text-slate-100 leading-relaxed">Engineering Reality: {m.reality}</div>
+                  <div className="text-slate-100 leading-relaxed">Engineering Reality: <MathText text={m.reality} /></div>
                   <div className="text-slate-300 leading-relaxed">Impact: {m.engineeringConsequence}</div>
                 </div>
               ))}
@@ -1479,7 +1479,7 @@ function TopicRenderer({
                 const revealed = Boolean(revealedHints[exe.id]);
                 return (
                   <div key={exe.id} className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-4.5 text-sm sm:text-[15px]">
-                    <p className="leading-relaxed text-slate-100">{exe.prompt}</p>
+                    <p className="leading-relaxed text-slate-100"><MathText text={exe.prompt} /></p>
                     <button
                       type="button"
                       onClick={() =>
@@ -1492,8 +1492,8 @@ function TopicRenderer({
                     </button>
                     {revealed && (
                       <div className="mt-3 space-y-2 border-t border-slate-800 pt-3 text-slate-200 leading-relaxed">
-                        <div>Hint: {exe.hint}</div>
-                        <div className="text-emerald-400">Solution: {exe.solutionSummary}</div>
+                        <div>Hint: <MathText text={exe.hint} /></div>
+                        <div className="text-emerald-400">Solution: <MathText text={exe.solutionSummary} /></div>
                       </div>
                     )}
                   </div>
@@ -1522,7 +1522,7 @@ function TopicRenderer({
 
               return (
                 <div key={q.id} className="rounded-xl border border-slate-800 bg-[#070b16] p-4 sm:p-6">
-                  <p className="text-[15px] sm:text-lg font-medium text-white leading-relaxed">{q.prompt}</p>
+                  <p className="text-[15px] sm:text-lg font-medium text-white leading-relaxed"><MathText text={q.prompt} /></p>
                   <div className="mt-3.5 sm:mt-4 grid gap-2.5 sm:gap-3 sm:grid-cols-2">
                     {q.options.map((opt, idx) => {
                       const isPicked = selectedIdx === idx;
@@ -1557,7 +1557,7 @@ function TopicRenderer({
                       }`}
                     >
                       {isCorrect ? 'Correct: ' : 'Review: '}
-                      {q.explanation}
+                      <MathText text={q.explanation} />
                     </div>
                   )}
                 </div>
@@ -1579,7 +1579,7 @@ function TopicRenderer({
           <h2 className="hidden md:block font-display text-xl sm:text-2xl font-bold text-white">Topic Summary &amp; References</h2>
           <ul className="mt-1 md:mt-3.5 space-y-2 text-sm sm:text-base leading-relaxed text-slate-200">
             {topic.summary.map((s) => (
-              <li key={s}>• {s}</li>
+              <li key={s}>• <MathText text={s} /></li>
             ))}
           </ul>
           <div className="mt-4 border-t border-slate-800 pt-3.5 text-xs sm:text-sm text-slate-400">

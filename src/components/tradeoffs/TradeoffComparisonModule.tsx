@@ -159,7 +159,7 @@ export function TradeoffComparisonModule({
             <h2 className="mt-1.5 sm:mt-2 font-display text-[22px] sm:text-[30px] font-bold text-white leading-tight">
               {comparison.title}
             </h2>
-            <p className="mt-1.5 sm:mt-2 text-sm sm:text-base text-slate-300">{comparison.subtitle}</p>
+            <p className="mt-1.5 sm:mt-2 text-[15px] sm:text-base text-slate-300">{comparison.subtitle}</p>
           </div>
           {onOpenInLabHub && (
             <button
@@ -200,7 +200,7 @@ export function TradeoffComparisonModule({
             <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-400">
               Competing Alternatives
             </h3>
-            <p className="mt-1.5 sm:mt-2 text-sm sm:text-base leading-relaxed text-slate-300">
+            <p className="mt-1.5 sm:mt-2 text-[15px] sm:text-base leading-relaxed text-slate-300">
               {comparison.introduction.overview}
             </p>
           </div>
@@ -208,7 +208,7 @@ export function TradeoffComparisonModule({
             <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-cyan-400">
               Engineering Problem Solved
             </h3>
-            <p className="mt-1.5 sm:mt-2 text-sm sm:text-base leading-relaxed text-slate-300">
+            <p className="mt-1.5 sm:mt-2 text-[15px] sm:text-base leading-relaxed text-slate-300">
               {comparison.introduction.problemSolved}
             </p>
           </div>
@@ -216,7 +216,7 @@ export function TradeoffComparisonModule({
             <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-amber-300">
               Why Choice Matters
             </h3>
-            <p className="mt-1.5 sm:mt-2 text-sm sm:text-base leading-relaxed text-slate-300">
+            <p className="mt-1.5 sm:mt-2 text-[15px] sm:text-base leading-relaxed text-slate-300">
               {comparison.introduction.whyEngineersChoose}
             </p>
           </div>
@@ -350,10 +350,10 @@ export function TradeoffComparisonModule({
                   />
                   <h4 className="font-display text-lg sm:text-xl font-bold text-white">{method.name}</h4>
                 </div>
-                <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-slate-300">{method.summary}</p>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-300">{method.summary}</p>
 
                 {method.equationLatex && (
-                  <div className="mt-3.5 overflow-x-auto rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5">
+                  <div className="mt-3.5 min-w-0 rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5">
                     <MathFormula latex={method.equationLatex} displayMode />
                   </div>
                 )}
@@ -440,13 +440,13 @@ export function TradeoffComparisonModule({
         </div>
 
         {!ic.enabled ? (
-          <div className="mt-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5 text-sm sm:text-base leading-relaxed text-slate-300">
+          <div className="mt-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5 text-[15px] sm:text-base leading-relaxed text-slate-300">
             {ic.nonInteractiveReason}
           </div>
         ) : ic.comparisonType === 'fourier-convergence' && fourierAnalysis ? (
           /* Special Interactive Fourier Convergence Comparison */
           <div className="mt-4 sm:mt-5 space-y-4 sm:space-y-5">
-            <p className="text-sm sm:text-base leading-relaxed text-slate-300">{ic.description}</p>
+            <p className="text-[15px] sm:text-base leading-relaxed text-slate-300">{ic.description}</p>
 
             <div className="grid gap-4 sm:gap-5 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5 sm:grid-cols-2">
               <div>
@@ -559,22 +559,22 @@ export function TradeoffComparisonModule({
                       <path d={approxPath} fill="none" stroke={panel.accent} strokeWidth="2.2" />
                     </svg>
 
-                    <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-2.5 text-xs sm:text-sm">
+                    <div className="mt-3 grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 sm:gap-2.5 text-sm">
                       <div className="rounded bg-[#0b1120] p-2.5 sm:p-3 min-w-0">
-                        <div className="text-[11px] sm:text-xs text-slate-400 truncate">RMS Error</div>
-                        <div className="mt-0.5 font-mono font-semibold text-white tabular-nums truncate">
+                        <div className="text-xs text-slate-400">RMS Error</div>
+                        <div className="mt-0.5 font-mono font-semibold text-white tabular-nums">
                           {panel.metrics.rmsErrorV.toFixed(4)} V
                         </div>
                       </div>
                       <div className="rounded bg-[#0b1120] p-2.5 sm:p-3 min-w-0">
-                        <div className="text-[11px] sm:text-xs text-slate-400 truncate">Power</div>
-                        <div className="mt-0.5 font-mono font-semibold text-emerald-400 tabular-nums truncate">
+                        <div className="text-xs text-slate-400">Power</div>
+                        <div className="mt-0.5 font-mono font-semibold text-emerald-400 tabular-nums">
                           {panel.metrics.powerCapturedPct.toFixed(2)}%
                         </div>
                       </div>
                       <div className="rounded bg-[#0b1120] p-2.5 sm:p-3 min-w-0">
-                        <div className="text-[11px] sm:text-xs text-slate-400 truncate">Overshoot</div>
-                        <div className="mt-0.5 font-mono font-semibold text-amber-300 tabular-nums truncate">
+                        <div className="text-xs text-slate-400">Overshoot</div>
+                        <div className="mt-0.5 font-mono font-semibold text-amber-300 tabular-nums">
                           {panel.metrics.peakOvershootPct.toFixed(1)}%
                         </div>
                       </div>
@@ -587,7 +587,7 @@ export function TradeoffComparisonModule({
         ) : syncReport ? (
           /* Synchronized Multi-Method DSP Comparison Simulator */
           <div className="mt-4 sm:mt-5 space-y-4 sm:space-y-6">
-            <p className="text-sm sm:text-base leading-relaxed text-slate-300">{ic.description}</p>
+            <p className="text-[15px] sm:text-base leading-relaxed text-slate-300">{ic.description}</p>
 
             {/* Method Toggles + Operating Condition Controls */}
             <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-3.5 sm:space-y-5">

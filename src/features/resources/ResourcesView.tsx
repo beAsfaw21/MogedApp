@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { EngineeringLibrarySection } from '../../components/resources/EngineeringLibrarySection';
-import { MathFormula } from '../../components/ui/MathFormula';
+import { MathFormula, MathText } from '../../components/ui/MathFormula';
 import { openLabTarget, openLessonTarget, type NavigateFn } from '../../content/resourceNavigation';
 import { formulaReferenceItems } from '../../content/resources';
 import type { FormulaCategory } from '../../types/curriculum';
@@ -283,12 +283,12 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                   </div>
 
                   {/* Readable Math Display */}
-                  <div className="my-3.5 sm:my-5 overflow-x-auto rounded-xl border border-slate-800/80 bg-[#060913] px-3 py-3 sm:px-4 sm:py-4">
+                  <div className="my-3.5 sm:my-5 rounded-xl border border-slate-800/80 bg-[#060913] px-3 py-3 sm:px-4 sm:py-4 min-w-0">
                     <MathFormula latex={item.latex} displayMode />
                   </div>
 
                   <p className="text-sm sm:text-base leading-relaxed text-slate-200">
-                    {item.physicalMeaning}
+                    <MathText text={item.physicalMeaning} />
                   </p>
 
                   {/* Variables & Conditions: Always visible on md+, toggled via card Details button on mobile */}
@@ -317,7 +317,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                       <h4 className="text-sm font-semibold text-white">When This Equation Applies</h4>
                       <ul className="mt-2 space-y-1.5 text-sm sm:text-[15px] leading-relaxed text-slate-300">
                         {item.assumptions.map((a) => (
-                          <li key={a}>• {a}</li>
+                          <li key={a}>• <MathText text={a} /></li>
                         ))}
                       </ul>
                     </div>
@@ -392,12 +392,12 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                         <ol className="mt-2.5 space-y-1.5 leading-relaxed text-slate-200">
                           {item.workedExample.steps.map((step, idx) => (
                             <li key={step}>
-                              <span className="font-mono text-cyan-400">{idx + 1}.</span> {step}
+                              <span className="font-mono text-cyan-400">{idx + 1}.</span> <MathText text={step} />
                             </li>
                           ))}
                         </ol>
                         <div className="mt-2.5 font-semibold text-emerald-400">
-                          Result: {item.workedExample.finalResult}
+                          Result: <MathText text={item.workedExample.finalResult} />
                         </div>
                       </div>
 
@@ -407,7 +407,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                         </h4>
                         <ul className="mt-2 space-y-1.5 leading-relaxed text-slate-300">
                           {item.commonMistakes.map((mistake) => (
-                            <li key={mistake}>• {mistake}</li>
+                            <li key={mistake}>• <MathText text={mistake} /></li>
                           ))}
                         </ul>
                       </div>

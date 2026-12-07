@@ -264,13 +264,13 @@ export function MobileLabView({
     const activeExperiment = APPLICATION_EXPERIMENT_REGISTRY[activeExperimentId];
     return (
       <div className="space-y-3.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => onExitExperiment?.()}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0b1120] px-3 text-xs font-semibold text-slate-200 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0b1120] px-3.5 text-sm font-semibold text-slate-200 cursor-pointer"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>General Lab</span>
           </button>
 
@@ -279,7 +279,7 @@ export function MobileLabView({
               <button
                 type="button"
                 onClick={onBackToApplications}
-                className="min-h-[44px] rounded-xl border border-slate-800 bg-[#0b1120] px-3 text-xs font-semibold text-cyan-300 cursor-pointer"
+                className="min-h-[44px] rounded-xl border border-slate-800 bg-[#0b1120] px-3.5 text-sm font-semibold text-cyan-300 cursor-pointer"
               >
                 App Guides
               </button>
@@ -288,9 +288,9 @@ export function MobileLabView({
               type="button"
               onClick={resetActiveExperimentToDefaults}
               aria-label="Reset experiment defaults"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-800 bg-[#0b1120] px-3 text-xs text-slate-300 cursor-pointer"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-800 bg-[#0b1120] px-3 text-sm text-slate-300 cursor-pointer"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -304,7 +304,7 @@ export function MobileLabView({
                 key={exp.experimentId}
                 type="button"
                 onClick={() => onSelectExperiment?.(exp.experimentId)}
-                className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[42px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'border-cyan-500 bg-cyan-500/15 text-cyan-300'
                     : 'border-slate-800 bg-[#0b1120] text-slate-300'
@@ -317,13 +317,13 @@ export function MobileLabView({
         </div>
 
         {/* Compact Experiment Header */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 space-y-2.5">
-          <div className="flex items-start justify-between gap-2">
+        <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2.5">
+          <div className="flex items-start justify-between gap-2.5">
             <div className="min-w-0">
-              <div className="font-mono text-[11px] text-cyan-400">
+              <div className="font-mono text-sm text-cyan-400">
                 {activeExperiment.domain}
               </div>
-              <h1 className="mt-0.5 font-display text-lg font-bold text-white leading-snug">
+              <h1 className="mt-1 font-display text-[26px] font-bold text-white leading-[1.18]">
                 {activeExperiment.experimentTitle}
               </h1>
             </div>
@@ -331,7 +331,7 @@ export function MobileLabView({
             <button
               type="button"
               onClick={() => setIsAdvancedMode((v) => !v)}
-              className={`min-h-[38px] rounded-lg border px-2.5 py-1 text-[11px] font-semibold shrink-0 cursor-pointer ${
+              className={`min-h-[42px] rounded-xl border px-3 py-1.5 text-sm font-semibold shrink-0 cursor-pointer ${
                 isAdvancedMode
                   ? 'border-cyan-500 bg-cyan-500/15 text-cyan-300'
                   : 'border-slate-700 bg-[#070b16] text-slate-300'
@@ -340,7 +340,7 @@ export function MobileLabView({
               {isAdvancedMode ? 'Advanced' : 'Beginner'}
             </button>
           </div>
-          <p className="text-xs leading-relaxed text-slate-300">
+          <p className="text-[15px] leading-relaxed text-slate-300">
             {activeExperiment.beginnerOverview}
           </p>
         </div>
@@ -396,7 +396,7 @@ export function MobileLabView({
       {unknownExperimentId && (
         <div
           role="alert"
-          className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs text-amber-100 space-y-2"
+          className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-sm text-amber-100 space-y-2"
         >
           <div className="flex items-start justify-between gap-2">
             <span>
@@ -406,7 +406,7 @@ export function MobileLabView({
               <button
                 type="button"
                 onClick={onDismissUnknownExperiment}
-                className="min-h-[36px] shrink-0 rounded-lg border border-amber-500/40 px-2.5 text-xs font-semibold cursor-pointer"
+                className="min-h-[40px] shrink-0 rounded-lg border border-amber-500/40 px-3 text-sm font-semibold cursor-pointer"
               >
                 Dismiss
               </button>
@@ -416,12 +416,12 @@ export function MobileLabView({
       )}
 
       {/* Top Action & Guided Lab Launcher */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h1 className="font-display text-lg font-bold text-white truncate">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-[26px] font-bold leading-[1.18] tracking-tight text-white">
             Signal Engineering Lab
           </h1>
-          <p className="text-xs text-slate-400 truncate">
+          <p className="mt-1 text-sm leading-snug text-slate-300">
             {loadedFromApp ? `Preset: ${loadedFromApp}` : guide.title}
           </p>
         </div>
@@ -430,9 +430,9 @@ export function MobileLabView({
           type="button"
           onClick={() => applyPreset('am-linear')}
           aria-label="Reset lab defaults"
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0b1120] px-3 text-xs font-semibold text-slate-200 cursor-pointer"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0b1120] px-3 text-sm font-semibold text-slate-200 cursor-pointer"
         >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
           <span>Reset</span>
         </button>
       </div>
@@ -448,7 +448,7 @@ export function MobileLabView({
             key={p.id}
             type="button"
             onClick={() => applyPreset(p.id)}
-            className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[42px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               activePreset === p.id
                 ? 'border-cyan-500 bg-cyan-500 text-slate-950'
                 : 'border-slate-800 bg-[#0b1120] text-slate-300'
@@ -461,7 +461,7 @@ export function MobileLabView({
 
       {/* Guided Labs Quick Switcher */}
       {onSelectExperiment && (
-        <label className="flex min-h-[44px] w-full items-center gap-2 rounded-xl border border-slate-800 bg-[#0b1120] px-3 text-xs text-slate-200">
+        <label className="flex min-h-[46px] w-full items-center gap-2.5 rounded-xl border border-slate-800 bg-[#0b1120] px-3.5 text-base text-slate-200">
           <Compass className="h-4 w-4 text-cyan-400 shrink-0" aria-hidden="true" />
           <select
             value=""
@@ -471,7 +471,7 @@ export function MobileLabView({
                 onSelectExperiment(e.target.value as ApplicationExperimentId);
               }
             }}
-            className="w-full bg-transparent font-medium text-cyan-300 focus:outline-none cursor-pointer"
+            className="w-full bg-transparent text-base font-medium text-cyan-300 focus:outline-none cursor-pointer"
           >
             <option value="" disabled className="bg-[#0b1120]">
               Switch to Guided System Lab (6)...
@@ -493,7 +493,7 @@ export function MobileLabView({
       {demodMismatch && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-2.5 rounded-xl border border-amber-500/45 bg-amber-500/10 p-3 text-xs text-amber-100"
+          className="flex items-start justify-between gap-2.5 rounded-xl border border-amber-500/45 bg-amber-500/10 p-3.5 text-sm leading-relaxed text-amber-100"
         >
           <div className="flex items-start gap-2 min-w-0">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
@@ -502,7 +502,7 @@ export function MobileLabView({
           <button
             type="button"
             onClick={() => updateTxRx({ demodulation: optimalDemod })}
-            className="min-h-[36px] shrink-0 rounded-lg bg-amber-400 px-2.5 text-xs font-semibold text-slate-950 cursor-pointer"
+            className="min-h-[40px] shrink-0 rounded-lg bg-amber-400 px-3 text-sm font-semibold text-slate-950 cursor-pointer"
           >
             Fix
           </button>
@@ -515,7 +515,7 @@ export function MobileLabView({
           {(
             [
               { id: 'oscilloscope', label: 'Oscilloscope' },
-              { id: 'spectrum', label: 'FFT Spectrum' },
+              { id: 'spectrum', label: 'Spectrum' },
               { id: 'iq', label: 'I/Q Phasor' },
             ] as const
           ).map((tab) => (
@@ -523,7 +523,7 @@ export function MobileLabView({
               key={tab.id}
               type="button"
               onClick={() => setPlotTab(tab.id)}
-              className={`min-h-[40px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[42px] rounded-lg px-2 py-1.5 text-sm font-semibold transition-colors cursor-pointer ${
                 plotTab === tab.id
                   ? 'bg-cyan-500 text-slate-950'
                   : 'text-slate-300 hover:text-white'
@@ -551,10 +551,10 @@ export function MobileLabView({
                     type="button"
                     onClick={() => toggleTrace(tr.key)}
                     aria-pressed={active}
-                    className={`min-h-[36px] rounded-lg border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? 'border-cyan-500/60 bg-cyan-500/15 text-cyan-200'
-                        : 'border-slate-800 bg-[#0b1120] text-slate-400'
+                        : 'border-slate-800 bg-[#0b1120] text-slate-300'
                     }`}
                   >
                     {tr.label}
@@ -585,30 +585,30 @@ export function MobileLabView({
         )}
 
         {/* Compact 4-Metric Telemetry Strip */}
-        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-800 bg-[#0b1120] p-3 text-xs">
+        <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 text-sm">
           <div>
-            <div className="text-[11px] text-slate-400">Output SINAD</div>
-            <div className="font-mono text-sm font-bold text-cyan-300 tabular-nums">
+            <div className="text-[13px] text-slate-400">Output SINAD</div>
+            <div className="font-mono text-base font-bold text-cyan-300 tabular-nums">
               {Number.isFinite(result.measurements.outputSinadDb)
                 ? `${result.measurements.outputSinadDb.toFixed(1)} dB`
                 : 'Clean'}
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-400">Occupied BW</div>
-            <div className="font-mono text-sm font-bold text-white tabular-nums">
+            <div className="text-[13px] text-slate-400">Occupied BW</div>
+            <div className="font-mono text-base font-bold text-white tabular-nums">
               {result.measurements.occupiedBandwidthHz.toFixed(0)} Hz
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-400">Mod Efficiency</div>
-            <div className="font-mono text-sm font-bold text-emerald-400 tabular-nums">
+            <div className="text-[13px] text-slate-400">Mod Efficiency</div>
+            <div className="font-mono text-base font-bold text-emerald-400 tabular-nums">
               {(result.measurements.modulationEfficiencyPct ?? 100).toFixed(1)}%
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-400">Peak Tx Amp</div>
-            <div className="font-mono text-sm font-bold text-slate-200 tabular-nums">
+            <div className="text-[13px] text-slate-400">Peak Tx Amp</div>
+            <div className="font-mono text-base font-bold text-slate-200 tabular-nums">
               {result.measurements.peakTxAmplitudeV.toFixed(2)} V
             </div>
           </div>
@@ -616,26 +616,26 @@ export function MobileLabView({
       </section>
 
       {/* Essential Quick Controls */}
-      <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 space-y-3">
+      <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <h2 className="font-display text-[19px] font-bold text-white">
             Essential Controls
-          </span>
+          </h2>
           <button
             type="button"
             onClick={() => setControlsSheetOpen(true)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 cursor-pointer"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-cyan-500 px-3.5 py-2 text-sm font-semibold text-slate-950 cursor-pointer"
           >
-            <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
+            <Sliders className="h-4 w-4" aria-hidden="true" />
             <span>All Parameters</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
           <div>
             <label
               htmlFor="mobile-lab-mod"
-              className="block text-[11px] font-medium text-slate-400"
+              className="block text-sm font-medium text-slate-300"
             >
               Modulation
             </label>
@@ -649,7 +649,7 @@ export function MobileLabView({
                   demodulation: getRecommendedDemodulator(mod),
                 });
               }}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-2.5 text-xs font-medium text-slate-100"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-2.5 text-base font-medium text-slate-100"
             >
               <option value="baseband">Baseband</option>
               <option value="am">Conventional AM</option>
@@ -665,7 +665,7 @@ export function MobileLabView({
           <div>
             <label
               htmlFor="mobile-lab-wave"
-              className="block text-[11px] font-medium text-slate-400"
+              className="block text-sm font-medium text-slate-300"
             >
               Waveform
             </label>
@@ -675,7 +675,7 @@ export function MobileLabView({
               onChange={(e) =>
                 updateSource({ waveform: e.target.value as WaveformType })
               }
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-2.5 text-xs font-medium text-slate-100"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-2.5 text-base font-medium text-slate-100"
             >
               <option value="sine">Sine Wave</option>
               <option value="square">Square Wave</option>
@@ -688,7 +688,7 @@ export function MobileLabView({
         {/* Context-aware primary parameter slider */}
         {config.txRx.modulation === 'am' && (
           <div>
-            <div className="flex justify-between text-xs">
+            <div className="flex justify-between text-sm">
               <label htmlFor="mobile-lab-mu" className="text-slate-300">
                 AM Modulation Index (μ)
               </label>
@@ -719,7 +719,7 @@ export function MobileLabView({
 
         {config.txRx.modulation === 'fm' && (
           <div>
-            <div className="flex justify-between text-xs">
+            <div className="flex justify-between text-sm">
               <label htmlFor="mobile-lab-beta" className="text-slate-300">
                 FM Modulation Index (β)
               </label>
@@ -742,7 +742,7 @@ export function MobileLabView({
 
         {config.txRx.modulation === 'pm' && (
           <div>
-            <div className="flex justify-between text-xs">
+            <div className="flex justify-between text-sm">
               <label htmlFor="mobile-lab-pm" className="text-slate-300">
                 PM Phase Deviation (rad)
               </label>
@@ -766,8 +766,8 @@ export function MobileLabView({
         )}
 
         <div>
-          <div className="flex items-center justify-between text-xs">
-            <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+          <div className="flex items-center justify-between text-sm">
+            <label className="inline-flex min-h-[44px] items-center gap-2.5 text-slate-200 cursor-pointer">
               <input
                 type="checkbox"
                 checked={config.channel.awgnEnabled}
@@ -802,33 +802,35 @@ export function MobileLabView({
       </section>
 
       {/* Expandable Active Formula & Guide */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5">
+      <div className="min-w-0 rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
         <button
           type="button"
           onClick={() => setFormulaOpen((v) => !v)}
           aria-expanded={formulaOpen}
           className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
         >
-          <div>
-            <div className="text-xs font-semibold text-cyan-300">
+          <div className="min-w-0 pr-2">
+            <div className="text-base font-semibold text-cyan-300">
               {activeFormula.label}
             </div>
-            <div className="text-[11px] text-slate-400">
+            <div className="text-sm text-slate-400">
               Equation &amp; Preset Notes
             </div>
           </div>
           {formulaOpen ? (
-            <ChevronUp className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <ChevronUp className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
           )}
         </button>
         {formulaOpen && (
-          <div className="mt-2.5 space-y-2.5 border-t border-slate-800 pt-2.5 text-xs">
-            <div className="overflow-x-auto rounded-lg bg-[#050811] px-3 py-2">
+          <div className="mt-3 space-y-3 border-t border-slate-800 pt-3">
+            <div className="min-w-0 rounded-lg bg-[#050811] px-3 py-2.5">
               <MathFormula latex={activeFormula.latex} displayMode />
             </div>
-            <p className="leading-relaxed text-slate-300">{guide.description}</p>
+            <p className="text-[15px] leading-relaxed text-slate-300">
+              {guide.description}
+            </p>
           </div>
         )}
       </div>
@@ -851,14 +853,14 @@ export function MobileLabView({
             <div className="mx-auto h-1 w-10 rounded-full bg-slate-700" aria-hidden="true" />
 
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h2 className="font-display text-base font-bold text-white">
+              <h2 className="font-display text-[20px] font-bold text-white">
                 Simulation Parameters
               </h2>
               <button
                 type="button"
                 onClick={() => setControlsSheetOpen(false)}
                 aria-label="Close"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-[#070b16] text-slate-300 cursor-pointer"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-800 bg-[#070b16] text-slate-300 cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -876,7 +878,7 @@ export function MobileLabView({
                   key={tab.id}
                   type="button"
                   onClick={() => setSheetTab(tab.id)}
-                  className={`min-h-[40px] rounded-lg text-xs font-semibold cursor-pointer ${
+                  className={`min-h-[42px] rounded-lg text-sm font-semibold cursor-pointer ${
                     sheetTab === tab.id
                       ? 'bg-cyan-500 text-slate-950'
                       : 'text-slate-300'
@@ -888,7 +890,7 @@ export function MobileLabView({
             </div>
 
             {sheetTab === 'source' && (
-              <div className="space-y-4 text-xs">
+              <div className="space-y-4 text-sm">
                 <div>
                   <div className="flex justify-between">
                     <span className="text-slate-300">Message Frequency (fm)</span>
@@ -950,7 +952,7 @@ export function MobileLabView({
             )}
 
             {sheetTab === 'txrx' && (
-              <div className="space-y-4 text-xs">
+              <div className="space-y-4 text-sm">
                 <div>
                   <label className="block text-slate-300 font-medium">
                     Demodulator Architecture
@@ -962,7 +964,7 @@ export function MobileLabView({
                         demodulation: e.target.value as DemodulationScheme,
                       })
                     }
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-3 text-xs text-slate-100"
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-3 text-base text-slate-100"
                   >
                     <option value="none">Direct / LPF (Baseband)</option>
                     <option value="envelope">Envelope Detector</option>
@@ -1017,7 +1019,7 @@ export function MobileLabView({
             )}
 
             {sheetTab === 'channel' && (
-              <div className="space-y-4 text-xs">
+              <div className="space-y-4 text-sm">
                 <div>
                   <div className="flex justify-between">
                     <span className="text-slate-300">Path Attenuation</span>
@@ -1038,7 +1040,7 @@ export function MobileLabView({
                   />
                 </div>
 
-                <label className="flex min-h-[44px] items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-slate-200 cursor-pointer">
+                <label className="flex min-h-[46px] items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-slate-200 cursor-pointer">
                   <span>Multipath Echo Fading</span>
                   <input
                     type="checkbox"
@@ -1055,7 +1057,7 @@ export function MobileLabView({
             <button
               type="button"
               onClick={() => setControlsSheetOpen(false)}
-              className="min-h-[46px] w-full rounded-xl bg-cyan-500 px-4 text-sm font-semibold text-slate-950 cursor-pointer"
+              className="min-h-[48px] w-full rounded-xl bg-cyan-500 px-4 text-base font-semibold text-slate-950 cursor-pointer"
             >
               Done
             </button>

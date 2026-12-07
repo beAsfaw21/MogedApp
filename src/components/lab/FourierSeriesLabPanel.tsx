@@ -100,7 +100,7 @@ export function FourierSeriesLabPanel() {
         <div className="text-sm font-semibold text-cyan-300">
           Complex Exponential Fourier Series (Two-Sided Frequency Representation)
         </div>
-        <div className="mt-2.5 overflow-x-auto rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
+        <div className="mt-2.5 min-w-0 rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
           <MathFormula
             latex={String.raw`\begin{gathered} x(t)=\sum_{n=-\infty}^{\infty} c_n\,e^{j n \omega_0 t}, \qquad c_n = \frac{1}{T_0}\int_{0}^{T_0} x(t)\,e^{-j n \omega_0 t}\,dt \\[4pt] |c_n|=\sqrt{\operatorname{Re}\{c_n\}^2+\operatorname{Im}\{c_n\}^2}, \qquad \angle c_n=\operatorname{atan2}\!\left(\operatorname{Im}\{c_n\},\operatorname{Re}\{c_n\}\right) \end{gathered}`}
             displayMode
@@ -504,7 +504,7 @@ export function FourierSeriesLabPanel() {
       <div className="grid grid-cols-2 gap-3 sm:gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 lg:grid-cols-4">
         <div className="min-w-0 col-span-2 lg:col-span-1">
           <div className="text-xs font-medium text-slate-400">Hovered Harmonic</div>
-          <div className="mt-1 truncate font-mono text-sm font-semibold text-amber-300 tabular-nums">
+          <div className="mt-1 font-mono text-sm font-semibold text-amber-300 tabular-nums break-words">
             {hoveredCoeff
               ? `n = ${hoveredCoeff.n} (${hoveredCoeff.freqHz} Hz) · |c|=${hoveredCoeff.magnitude.toFixed(4)} · ∠=${
                   hoveredCoeff.phaseDeg !== null ? `${hoveredCoeff.phaseDeg.toFixed(1)}°` : 'Suppressed'

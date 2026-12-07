@@ -144,15 +144,27 @@ input[type="range"].moged-slider::-moz-range-thumb {
 
 /* KaTeX dark-theme adjustments & readability */
 .katex-display {
-  margin: 0.85rem 0;
+  margin: 0.45rem 0;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.35rem 0.25rem;
+  padding: 0.5rem 0.25rem;
+  -webkit-overflow-scrolling: touch;
+  text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 211, 238, 0.35) transparent;
+}
+
+.katex-display > .katex {
+  display: inline-block;
+  min-width: 100%;
+  width: max-content;
+  text-align: center;
+  line-height: 1.35;
 }
 
 .katex {
-  font-size: 1.12em;
+  font-size: 1.08em;
   color: #e2e8f0;
 }
 

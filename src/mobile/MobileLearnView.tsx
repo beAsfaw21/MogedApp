@@ -14,7 +14,7 @@ import { BesselCarsonLabPanel } from '../components/lab/BesselCarsonLabPanel';
 import { FourierSeriesLabPanel } from '../components/lab/FourierSeriesLabPanel';
 import { FourierTransformPulsePanel } from '../components/lab/FourierTransformPulsePanel';
 import { HilbertTransformLabPanel } from '../components/lab/HilbertTransformLabPanel';
-import { MathFormula } from '../components/ui/MathFormula';
+import { MathFormula, MathText } from '../components/ui/MathFormula';
 import { IQPhasorPlot } from '../components/visualizations/IQPhasorPlot';
 import {
   OscilloscopePlot,
@@ -82,10 +82,10 @@ export function MobileLearnView({
     return (
       <div className="space-y-4">
         <div>
-          <h1 className="font-display text-[22px] font-bold text-white">
+          <h1 className="font-display text-[26px] font-bold leading-[1.18] tracking-tight text-white">
             Course Chapters
           </h1>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1.5 text-base leading-relaxed text-slate-300">
             Select a chapter to read concise lessons, equations, and live simulations.
           </p>
         </div>
@@ -107,7 +107,7 @@ export function MobileLearnView({
               key={item.id}
               type="button"
               onClick={() => setFilter(item.id)}
-              className={`min-h-[42px] flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              className={`min-h-[44px] flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 filter === item.id
                   ? 'bg-cyan-500 text-slate-950'
                   : 'text-slate-300 hover:text-white'
@@ -132,7 +132,7 @@ export function MobileLearnView({
                 onClick={() => onNavigate('chapter-detail', { chapterId: ch.id })}
                 className="flex w-full flex-col gap-2 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 text-left transition-colors hover:border-cyan-500/50 cursor-pointer"
               >
-                <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-mono">
                   <span className="font-semibold text-cyan-400">
                     Chapter {ch.number}
                   </span>
@@ -147,20 +147,20 @@ export function MobileLearnView({
                   </span>
                 </div>
 
-                <div className="font-display text-[17px] font-bold leading-snug text-white">
+                <div className="font-display text-[18px] font-bold leading-snug text-white">
                   {ch.title}
                 </div>
-                <p className="text-xs leading-relaxed text-slate-300 line-clamp-2">
+                <p className="text-[15px] leading-relaxed text-slate-300">
                   {ch.subtitle}
                 </p>
 
-                <div className="mt-1 flex items-center justify-between border-t border-slate-800/80 pt-2.5 text-xs font-semibold text-cyan-300">
+                <div className="mt-1 flex items-center justify-between border-t border-slate-800/80 pt-2.5 text-sm font-semibold text-cyan-300">
                   <span>
                     {isPublished
                       ? `${ch.topics.length} interactive topics`
                       : `${ch.topicTitles.length} planned topics`}
                   </span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </div>
               </button>
             );
@@ -261,13 +261,13 @@ function MobileChapterReader({
         </button>
 
         <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
-          <div className="text-xs font-mono text-amber-300">
+          <div className="text-sm font-mono text-amber-300">
             Chapter {chapter.number} · Planned ({chapter.milestone})
           </div>
-          <h1 className="mt-1 font-display text-xl font-bold text-white leading-snug">
+          <h1 className="mt-1.5 font-display text-[26px] font-bold text-white leading-[1.18]">
             {chapter.title}
           </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+          <p className="mt-2 text-base leading-relaxed text-slate-300">
             {chapter.description}
           </p>
         </div>
@@ -276,16 +276,16 @@ function MobileChapterReader({
           <button
             type="button"
             onClick={() => setPlannedTab('topics')}
-            className={`min-h-[42px] rounded-lg text-xs font-semibold cursor-pointer ${
+            className={`min-h-[44px] rounded-lg px-2 text-sm font-semibold cursor-pointer ${
               plannedTab === 'topics' ? 'bg-cyan-500 text-slate-950' : 'text-slate-300'
             }`}
           >
-            Topic Outline ({chapter.topicTitles.length})
+            Topics ({chapter.topicTitles.length})
           </button>
           <button
             type="button"
             onClick={() => setPlannedTab('objectives')}
-            className={`min-h-[42px] rounded-lg text-xs font-semibold cursor-pointer ${
+            className={`min-h-[44px] rounded-lg px-2 text-sm font-semibold cursor-pointer ${
               plannedTab === 'objectives' ? 'bg-cyan-500 text-slate-950' : 'text-slate-300'
             }`}
           >
@@ -294,25 +294,25 @@ function MobileChapterReader({
         </div>
 
         {plannedTab === 'topics' ? (
-          <ul className="space-y-2 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 text-sm text-slate-200">
+          <ul className="space-y-2.5 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 text-base leading-relaxed text-slate-200">
             {chapter.topicTitles.map((title, idx) => (
               <li key={title} className="flex items-start gap-2.5">
-                <span className="font-mono text-xs text-cyan-400 mt-0.5">{idx + 1}.</span>
+                <span className="font-mono text-sm text-cyan-400 mt-0.5">{idx + 1}.</span>
                 <span>{title}</span>
               </li>
             ))}
           </ul>
         ) : (
           <div className="space-y-3 rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
-            <ul className="space-y-2.5 text-sm text-slate-200">
+            <ul className="space-y-3 text-base leading-relaxed text-slate-200">
               {chapter.objectives.map((obj) => (
                 <li key={obj.id}>
-                  <span className="font-mono text-xs text-cyan-400">{obj.code}: </span>
+                  <span className="font-mono text-sm text-cyan-400">{obj.code}: </span>
                   {obj.statement}
                 </li>
               ))}
             </ul>
-            <div className="border-t border-slate-800 pt-3 text-xs text-slate-400">
+            <div className="border-t border-slate-800 pt-3 text-sm text-slate-400">
               Prerequisites: {chapter.prerequisites.join(' · ')}
             </div>
           </div>
@@ -339,45 +339,46 @@ function MobileChapterReader({
 
   return (
     <div className="space-y-3.5">
-      {/* Compact Top Context Strip */}
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => onNavigate('chapters')}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0b1120] px-3 text-xs font-semibold text-slate-200 hover:border-slate-700 cursor-pointer shrink-0"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Chapters</span>
-        </button>
-
-        <div className="min-w-0 flex-1 text-center">
-          <div className="font-mono text-[11px] font-semibold text-cyan-400 truncate">
-            Chapter {chapter.number}
-          </div>
-          <div className="text-xs font-semibold text-white truncate">
-            {chapter.title}
-          </div>
-        </div>
-
-        {activeTopic && (
+      {/* Top Context Bar — cleanly wraps without clipping chapter titles */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => onToggleTopicComplete(activeTopic.id)}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-              isCompleted
-                ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-300'
-                : 'border-slate-700 bg-[#0b1120] text-slate-200'
-            }`}
+            onClick={() => onNavigate('chapters')}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0b1120] px-3 text-sm font-semibold text-slate-200 hover:border-slate-700 cursor-pointer shrink-0"
           >
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isCompleted ? 'Done' : 'Complete'}</span>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Chapters</span>
           </button>
-        )}
+
+          {activeTopic && (
+            <button
+              type="button"
+              onClick={() => onToggleTopicComplete(activeTopic.id)}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 text-sm font-semibold transition-colors cursor-pointer shrink-0 ${
+                isCompleted
+                  ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-300'
+                  : 'border-slate-700 bg-[#0b1120] text-slate-200'
+              }`}
+            >
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              <span>{isCompleted ? 'Completed' : 'Mark Complete'}</span>
+            </button>
+          )}
+        </div>
+
+        <div className="px-0.5 text-sm font-medium text-slate-300">
+          <span className="font-mono font-semibold text-cyan-400">
+            Chapter {chapter.number}
+          </span>
+          <span className="text-slate-500"> · </span>
+          <span className="text-white font-semibold">{chapter.title}</span>
+        </div>
       </div>
 
-      {/* Horizontal Topic Selector */}
+      {/* Horizontal Topic Selector (wraps titles up to 2 lines cleanly — never ellipsized) */}
       <div
-        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+        className="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-0.5"
         role="tablist"
         aria-label="Chapter topics"
       >
@@ -391,17 +392,17 @@ function MobileChapterReader({
               role="tab"
               aria-selected={selected}
               onClick={() => handleSelectTopic(t.id)}
-              className={`inline-flex min-h-[44px] max-w-[220px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex min-h-[48px] min-w-[165px] max-w-[260px] items-center gap-2 rounded-xl border px-3.5 py-2 text-left text-sm font-semibold leading-snug transition-colors shrink-0 cursor-pointer ${
                 selected
                   ? 'border-cyan-500 bg-cyan-500/15 text-cyan-300'
                   : 'border-slate-800 bg-[#0b1120] text-slate-300'
               }`}
             >
-              <span className="font-mono">{t.order}.</span>
-              <span className="truncate">{t.title}</span>
+              <span className="font-mono shrink-0">{t.order}.</span>
+              <span className="min-w-0 flex-1 whitespace-normal">{t.title}</span>
               {done && (
                 <CheckCircle2
-                  className="h-3.5 w-3.5 shrink-0 text-emerald-400"
+                  className="h-4 w-4 shrink-0 text-emerald-400"
                   aria-hidden="true"
                 />
               )}
@@ -413,18 +414,18 @@ function MobileChapterReader({
       {/* Focused Lesson Tabs (Eliminates long stacked scrolling) */}
       {activeTopic && (
         <>
-          <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5">
-            <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+          <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-mono text-slate-400">
               <span className="text-cyan-400">Topic {activeTopic.order}</span>
               <span aria-hidden="true">·</span>
               <span>{activeTopic.estimatedMinutes} min study</span>
             </div>
-            <h1 className="mt-1 font-display text-lg font-bold leading-snug text-white">
+            <h1 className="mt-1.5 font-display text-[26px] font-bold leading-[1.18] tracking-tight text-white">
               {activeTopic.title}
             </h1>
 
             <div
-              className="mt-3 grid grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-[#070b16] p-1"
+              className="mt-3.5 grid grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-[#070b16] p-1"
               role="tablist"
               aria-label="Lesson sections"
             >
@@ -442,7 +443,7 @@ function MobileChapterReader({
                   role="tab"
                   aria-selected={lessonTab === tab.id}
                   onClick={() => setLessonTab(tab.id)}
-                  className={`min-h-[40px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-[42px] rounded-lg px-1.5 py-1.5 text-sm font-semibold transition-colors cursor-pointer ${
                     lessonTab === tab.id
                       ? 'bg-cyan-500 text-slate-950'
                       : 'text-slate-300 hover:text-white'
@@ -467,10 +468,10 @@ function MobileChapterReader({
               <button
                 type="button"
                 onClick={() => handleSelectTopic(prevTopic.id)}
-                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-[#0b1120] px-3 py-2 text-xs font-semibold text-slate-200 cursor-pointer"
+                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-[#0b1120] px-3 py-2 text-sm font-semibold text-slate-200 cursor-pointer"
               >
-                <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">Prev Topic</span>
+                <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Prev Topic</span>
               </button>
             ) : (
               <div />
@@ -480,19 +481,19 @@ function MobileChapterReader({
               <button
                 type="button"
                 onClick={() => handleSelectTopic(nextTopic.id)}
-                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-cyan-500 px-3 py-2 text-xs font-semibold text-slate-950 cursor-pointer"
+                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-cyan-500 px-3 py-2 text-sm font-semibold text-slate-950 cursor-pointer"
               >
-                <span className="truncate">Next Topic</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Next Topic</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => onNavigate('assessments')}
-                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-cyan-500 px-3 py-2 text-xs font-semibold text-slate-950 cursor-pointer"
+                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-cyan-500 px-3 py-2 text-sm font-semibold text-slate-950 cursor-pointer"
               >
                 <span>Chapter Quiz</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -691,42 +692,42 @@ function MobileTopicTabContent({
     return (
       <div className="space-y-4">
         <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
-          <p className="text-[15px] leading-relaxed text-slate-200">
-            {topic.introduction}
+          <p className="text-base leading-relaxed text-slate-200">
+            <MathText text={topic.introduction} />
           </p>
 
           <button
             type="button"
             onClick={() => setShowObjectives((v) => !v)}
             aria-expanded={showObjectives}
-            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 py-2 text-xs font-semibold text-cyan-300 cursor-pointer"
+            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 py-2 text-sm font-semibold text-cyan-300 cursor-pointer"
           >
             <span>
               Objectives &amp; Prerequisites ({topic.objectives.length})
             </span>
             {showObjectives ? (
-              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
             )}
           </button>
 
           {showObjectives && (
-            <div className="space-y-3 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 text-sm">
+            <div className="space-y-3 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 text-[15px]">
               <div>
                 <div className="font-semibold text-white">Learning Objectives</div>
-                <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-slate-300">
+                <ul className="mt-1.5 space-y-2 text-[15px] leading-relaxed text-slate-300">
                   {topic.objectives.map((obj) => (
                     <li key={obj.id}>
-                      <span className="font-mono text-cyan-400">{obj.code}:</span>{' '}
-                      {obj.statement}
+                      <span className="font-mono text-sm text-cyan-400">{obj.code}:</span>{' '}
+                      <MathText text={obj.statement} />
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="border-t border-slate-800 pt-2.5">
                 <div className="font-semibold text-white">Prerequisites</div>
-                <p className="mt-1 text-xs text-slate-300">
+                <p className="mt-1 text-sm text-slate-300">
                   {topic.prerequisites.join(' · ')}
                 </p>
               </div>
@@ -737,12 +738,14 @@ function MobileTopicTabContent({
         {/* Core Theory */}
         {topic.theoryParagraphs.length > 0 && (
           <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
-            <h2 className="font-display text-base font-bold text-white">
+            <h2 className="font-display text-[20px] font-bold leading-snug text-white">
               Core Theory
             </h2>
-            <div className="space-y-3 text-[15px] leading-relaxed text-slate-300">
+            <div className="space-y-3 text-base leading-relaxed text-slate-200">
               {topic.theoryParagraphs.map((p, idx) => (
-                <p key={idx}>{p}</p>
+                <p key={idx}>
+                  <MathText text={p} />
+                </p>
               ))}
             </div>
           </section>
@@ -750,7 +753,7 @@ function MobileTopicTabContent({
 
         {/* Expandable Concept Cards */}
         <section className="space-y-2.5">
-          <h2 className="px-0.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <h2 className="font-display text-[20px] font-bold leading-snug text-white px-0.5">
             Key Concepts ({topic.concepts.length})
           </h2>
           {topic.concepts.map((c) => {
@@ -766,43 +769,47 @@ function MobileTopicTabContent({
                     setExpandedConceptId((curr) => (curr === c.id ? null : c.id))
                   }
                   aria-expanded={isOpen}
-                  className="flex min-h-[54px] w-full items-center justify-between gap-3 p-4 text-left cursor-pointer"
+                  className="flex min-h-[54px] w-full items-start justify-between gap-3 p-4 text-left cursor-pointer"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-cyan-300">
+                    <div className="text-[17px] font-bold leading-snug text-cyan-300">
                       {c.title}
                     </div>
                     {!isOpen && (
-                      <p className="mt-0.5 text-xs text-slate-300 line-clamp-1">
-                        {c.summary}
+                      <p className="mt-1 text-sm leading-relaxed text-slate-300">
+                        <MathText text={c.summary} />
                       </p>
                     )}
                   </div>
                   {isOpen ? (
-                    <ChevronUp className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                    <ChevronUp className="mt-1 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                   ) : (
-                    <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                    <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                   )}
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-slate-800/80 bg-[#070b16] p-4 space-y-3 text-sm">
-                    <p className="leading-relaxed text-slate-200">{c.summary}</p>
+                  <div className="border-t border-slate-800/80 bg-[#070b16] p-4 space-y-3 text-[15px]">
+                    <p className="text-base leading-relaxed text-slate-200">
+                      <MathText text={c.summary} />
+                    </p>
                     <div>
-                      <div className="text-xs font-semibold text-white">Why it exists</div>
-                      <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
-                        {c.whyItExists}
+                      <div className="text-sm font-semibold text-white">Why it exists</div>
+                      <p className="mt-1 text-[15px] leading-relaxed text-slate-300">
+                        <MathText text={c.whyItExists} />
                       </p>
                     </div>
                     <div>
-                      <div className="text-xs font-semibold text-white">How it works</div>
-                      <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
-                        {c.howItWorks}
+                      <div className="text-sm font-semibold text-white">How it works</div>
+                      <p className="mt-1 text-[15px] leading-relaxed text-slate-300">
+                        <MathText text={c.howItWorks} />
                       </p>
                     </div>
-                    <ul className="space-y-1 border-t border-slate-800 pt-2.5 text-xs text-slate-300">
+                    <ul className="space-y-1.5 border-t border-slate-800 pt-2.5 text-[15px] leading-relaxed text-slate-300">
                       {c.keyTakeaways.map((kt) => (
-                        <li key={kt}>• {kt}</li>
+                        <li key={kt}>
+                          • <MathText text={kt} />
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -815,17 +822,21 @@ function MobileTopicTabContent({
         {/* Practical Applications */}
         {topic.practicalApplications.length > 0 && (
           <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2.5">
-            <h2 className="font-display text-base font-bold text-white">
+            <h2 className="font-display text-[20px] font-bold leading-snug text-white">
               Real-World Role
             </h2>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {topic.practicalApplications.map((app) => (
                 <div
                   key={app.system}
-                  className="rounded-xl border border-slate-800 bg-[#070b16] p-3 text-xs"
+                  className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5"
                 >
-                  <div className="font-semibold text-cyan-300">{app.system}</div>
-                  <p className="mt-1 leading-relaxed text-slate-300">{app.role}</p>
+                  <div className="text-[17px] font-semibold leading-snug text-cyan-300">
+                    {app.system}
+                  </div>
+                  <p className="mt-1 text-[15px] leading-relaxed text-slate-300">
+                    {app.role}
+                  </p>
                 </div>
               ))}
             </div>
@@ -843,7 +854,7 @@ function MobileTopicTabContent({
             <button
               type="button"
               onClick={() => setAngleMode('fm')}
-              className={`min-h-[42px] rounded-lg text-xs font-semibold cursor-pointer ${
+              className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
                 angleMode === 'fm' ? 'bg-cyan-500 text-slate-950' : 'text-slate-300'
               }`}
             >
@@ -852,7 +863,7 @@ function MobileTopicTabContent({
             <button
               type="button"
               onClick={() => setAngleMode('pm')}
-              className={`min-h-[42px] rounded-lg text-xs font-semibold cursor-pointer ${
+              className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
                 angleMode === 'pm' ? 'bg-cyan-500 text-slate-950' : 'text-slate-300'
               }`}
             >
@@ -862,25 +873,25 @@ function MobileTopicTabContent({
         )}
 
         {/* Equations */}
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {displayedEquations.map((eq) => (
             <div
               key={eq.id}
-              className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4"
+              className="min-w-0 rounded-2xl border border-slate-800 bg-[#0b1120] p-4"
             >
-              <h2 className="font-display text-base font-bold text-white">
+              <h2 className="font-display text-[19px] font-bold leading-snug text-white">
                 {eq.name}
               </h2>
-              <div className="my-3 overflow-x-auto rounded-xl bg-[#050811] px-3 py-2.5">
+              <div className="my-3 min-w-0 rounded-xl bg-[#050811] px-3 py-2.5">
                 <MathFormula latex={eq.latex} displayMode />
               </div>
-              <p className="text-sm leading-relaxed text-slate-200">
+              <p className="text-base leading-relaxed text-slate-200">
                 <span className="font-semibold text-cyan-300">Meaning: </span>
-                {eq.physicalInterpretation}
+                <MathText text={eq.physicalInterpretation} />
               </p>
-              <div className="mt-2.5 space-y-1 border-t border-slate-800/80 pt-2.5 text-xs text-slate-300">
+              <div className="mt-3 space-y-1.5 border-t border-slate-800/80 pt-3 text-[15px] leading-relaxed text-slate-300">
                 {eq.variables.map((v) => (
-                  <div key={v.symbol}>
+                  <div key={v.symbol} className="min-w-0 break-words">
                     <MathFormula latex={v.symbol} className="font-semibold text-white" />:{' '}
                     {v.meaning}
                     {v.unit ? ` (${v.unit})` : ''}
@@ -893,20 +904,20 @@ function MobileTopicTabContent({
 
         {/* Step-by-Step Derivations */}
         {displayedDerivations.length > 0 && (
-          <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
+          <div className="min-w-0 rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
             <button
               type="button"
               onClick={() => setShowDerivations((v) => !v)}
               aria-expanded={showDerivations}
               className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
             >
-              <span className="font-display text-sm font-bold text-white">
+              <span className="font-display text-[17px] font-bold text-white">
                 Step-by-Step Derivation ({displayedDerivations.length} steps)
               </span>
               {showDerivations ? (
-                <ChevronUp className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+                <ChevronUp className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
               ) : (
-                <ChevronDown className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
               )}
             </button>
 
@@ -915,15 +926,15 @@ function MobileTopicTabContent({
                 {displayedDerivations.map((step) => (
                   <div
                     key={step.stepNumber}
-                    className="rounded-xl border border-slate-800 bg-[#070b16] p-3"
+                    className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3.5"
                   >
-                    <div className="font-mono text-xs font-semibold text-cyan-400">
+                    <div className="font-mono text-sm font-semibold text-cyan-400">
                       Step {step.stepNumber} · {step.title}
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                      {step.explanation}
+                    <p className="mt-1.5 text-[15px] leading-relaxed text-slate-300">
+                      <MathText text={step.explanation} />
                     </p>
-                    <div className="mt-2 overflow-x-auto rounded-lg bg-[#050811] px-2.5 py-2">
+                    <div className="mt-2.5 min-w-0 rounded-lg bg-[#050811] px-2.5 py-2">
                       <MathFormula latex={step.latex} displayMode />
                     </div>
                   </div>
@@ -935,20 +946,20 @@ function MobileTopicTabContent({
 
         {/* Worked Examples */}
         {topic.workedExamples.length > 0 && (
-          <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
+          <div className="min-w-0 rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
             <button
               type="button"
               onClick={() => setShowWorkedExamples((v) => !v)}
               aria-expanded={showWorkedExamples}
               className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
             >
-              <span className="font-display text-sm font-bold text-white">
+              <span className="font-display text-[17px] font-bold text-white">
                 Worked Numerical Examples ({topic.workedExamples.length})
               </span>
               {showWorkedExamples ? (
-                <ChevronUp className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+                <ChevronUp className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
               ) : (
-                <ChevronDown className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
               )}
             </button>
 
@@ -957,26 +968,36 @@ function MobileTopicTabContent({
                 {topic.workedExamples.map((ex) => (
                   <div
                     key={ex.id}
-                    className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 space-y-2.5 text-xs"
+                    className="min-w-0 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 space-y-2.5 text-[15px]"
                   >
-                    <div className="text-sm font-semibold text-cyan-300">{ex.title}</div>
-                    <p className="text-slate-200 leading-relaxed">{ex.problemStatement}</p>
-                    <div className="text-slate-400">Given: {ex.given.join(' · ')}</div>
-                    <div className="space-y-2">
+                    <div className="text-[17px] font-semibold leading-snug text-cyan-300">
+                      {ex.title}
+                    </div>
+                    <p className="text-slate-200 leading-relaxed">
+                      <MathText text={ex.problemStatement} />
+                    </p>
+                    <div className="text-sm text-slate-400">
+                      Given: <MathText text={ex.given.join(' · ')} />
+                    </div>
+                    <div className="space-y-2.5">
                       {ex.steps.map((st, idx) => (
-                        <div key={idx} className="rounded-lg bg-[#050811] p-2.5">
-                          <div className="font-semibold text-white">{st.label}</div>
+                        <div key={idx} className="min-w-0 rounded-lg bg-[#050811] p-3">
+                          <div className="font-semibold text-white">
+                            <MathText text={st.label} />
+                          </div>
                           {st.mathLatex && (
-                            <div className="my-1.5 overflow-x-auto">
+                            <div className="my-2 min-w-0">
                               <MathFormula latex={st.mathLatex} displayMode />
                             </div>
                           )}
-                          <p className="text-slate-300">{st.explanation}</p>
+                          <p className="text-slate-300 leading-relaxed">
+                            <MathText text={st.explanation} />
+                          </p>
                         </div>
                       ))}
                     </div>
                     <div className="font-semibold text-emerald-400">
-                      Answer: {ex.finalAnswer}
+                      Answer: <MathText text={ex.finalAnswer} />
                     </div>
                   </div>
                 ))}
@@ -1009,10 +1030,12 @@ function MobileTopicTabContent({
 
     return (
       <div className="space-y-3.5">
-        <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5">
-          <div className="text-sm font-bold text-white">{topic.simulation.title}</div>
-          <p className="mt-1 text-xs leading-relaxed text-slate-300">
-            {topic.visualExplanationNote}
+        <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
+          <h2 className="font-display text-[18px] font-bold leading-snug text-white">
+            {topic.simulation.title}
+          </h2>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-slate-300">
+            <MathText text={topic.visualExplanationNote} />
           </p>
         </div>
 
@@ -1044,7 +1067,7 @@ function MobileTopicTabContent({
                   key={tab.id}
                   type="button"
                   onClick={() => setChartTab(tab.id)}
-                  className={`min-h-[40px] rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${
+                  className={`min-h-[42px] rounded-lg px-2 py-1.5 text-sm font-semibold cursor-pointer ${
                     chartTab === tab.id
                       ? 'bg-cyan-500 text-slate-950'
                       : 'text-slate-300 hover:text-white'
@@ -1082,11 +1105,11 @@ function MobileTopicTabContent({
             )}
 
             {/* Essential Controls */}
-            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3.5">
+            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-4">
               <div>
                 <label
                   htmlFor="mobile-topic-waveform"
-                  className="block text-xs font-medium text-slate-300"
+                  className="block text-sm font-medium text-slate-300"
                 >
                   Baseband Waveform
                 </label>
@@ -1094,7 +1117,7 @@ function MobileTopicTabContent({
                   id="mobile-topic-waveform"
                   value={waveform}
                   onChange={(e) => setWaveform(e.target.value as WaveformType)}
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-3 text-sm text-slate-100"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-3 text-base text-slate-100"
                 >
                   <option value="sine">Sinusoidal</option>
                   <option value="square">Square Wave</option>
@@ -1104,7 +1127,7 @@ function MobileTopicTabContent({
               </div>
 
               <div>
-                <div className="flex justify-between text-xs">
+                <div className="flex justify-between text-sm">
                   <label htmlFor="mobile-topic-freq" className="text-slate-300">
                     Message Frequency
                   </label>
@@ -1127,7 +1150,7 @@ function MobileTopicTabContent({
               {(simData.preset === 'fourier-gibbs' ||
                 simData.preset === 'waveform-explorer') && (
                 <div>
-                  <div className="flex justify-between text-xs">
+                  <div className="flex justify-between text-sm">
                     <label htmlFor="mobile-topic-harmonics" className="text-slate-300">
                       Fourier Harmonics (N)
                     </label>
@@ -1152,7 +1175,7 @@ function MobileTopicTabContent({
                 simData.preset === 'fm-modulation' ||
                 simData.preset === 'pm-modulation') && (
                 <div>
-                  <div className="flex justify-between text-xs">
+                  <div className="flex justify-between text-sm">
                     <label htmlFor="mobile-topic-mod-idx" className="text-slate-300">
                       {simData.preset === 'am-modulation'
                         ? 'AM Index (μ)'
@@ -1182,7 +1205,7 @@ function MobileTopicTabContent({
                   <div>
                     <label
                       htmlFor="mobile-topic-demod"
-                      className="block text-xs font-medium text-slate-300"
+                      className="block text-sm font-medium text-slate-300"
                     >
                       Receiver Detector
                     </label>
@@ -1192,14 +1215,14 @@ function MobileTopicTabContent({
                       onChange={(e) =>
                         setDemodOverride(e.target.value as 'envelope' | 'coherent')
                       }
-                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-3 text-sm text-slate-100"
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-3 text-base text-slate-100"
                     >
                       <option value="coherent">Coherent LO</option>
                       <option value="envelope">Envelope Detector</option>
                     </select>
                   </div>
                   <div>
-                    <div className="flex justify-between text-xs">
+                    <div className="flex justify-between text-sm">
                       <label htmlFor="mobile-topic-phase" className="text-slate-300">
                         LO Phase Error (Δφ)
                       </label>
@@ -1228,7 +1251,7 @@ function MobileTopicTabContent({
                     <div>
                       <label
                         htmlFor="mobile-topic-scheme"
-                        className="block text-xs font-medium text-slate-300"
+                        className="block text-sm font-medium text-slate-300"
                       >
                         Modulation Scheme
                       </label>
@@ -1240,7 +1263,7 @@ function MobileTopicTabContent({
                             e.target.value as 'am' | 'dsb-sc' | 'ssb-usb' | 'fm' | 'pm'
                           )
                         }
-                        className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-3 text-sm text-slate-100"
+                        className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#070b16] px-3 text-base text-slate-100"
                       >
                         <option value="am">Conventional AM</option>
                         <option value="dsb-sc">DSB-SC</option>
@@ -1251,7 +1274,7 @@ function MobileTopicTabContent({
                     </div>
                   )}
                   <div>
-                    <div className="flex justify-between text-xs">
+                    <div className="flex justify-between text-sm">
                       <label htmlFor="mobile-topic-snr" className="text-slate-300">
                         Channel SNR
                       </label>
@@ -1289,18 +1312,18 @@ function MobileTopicTabContent({
         return (
           <article
             key={q.id}
-            className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3"
+            className="min-w-0 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3"
           >
-            <div className="flex items-center gap-2 text-xs font-mono text-cyan-400">
+            <div className="flex items-center gap-2 text-sm font-mono text-cyan-400">
               <span>Question {idx + 1}</span>
               <span className="text-slate-500">·</span>
               <span className="capitalize text-slate-400">{q.difficulty}</span>
             </div>
-            <h2 className="text-sm font-semibold leading-relaxed text-white">
-              {q.prompt}
+            <h2 className="text-[17px] font-semibold leading-relaxed text-white">
+              <MathText text={q.prompt} />
             </h2>
             {q.equationLatex && (
-              <div className="overflow-x-auto rounded-lg bg-[#050811] px-3 py-2">
+              <div className="min-w-0 rounded-lg bg-[#050811] px-3 py-2">
                 <MathFormula latex={q.equationLatex} displayMode />
               </div>
             )}
@@ -1321,27 +1344,29 @@ function MobileTopicTabContent({
                     onClick={() =>
                       setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                     }
-                    className={`min-h-[44px] w-full rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium cursor-pointer ${style}`}
+                    className={`min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-left text-[15px] font-medium leading-snug cursor-pointer ${style}`}
                   >
-                    {opt}
+                    <MathText text={opt} />
                   </button>
                 );
               })}
             </div>
             {answered && (
               <div
-                className={`flex items-start gap-2 rounded-xl border px-3 py-2.5 text-xs leading-relaxed ${
+                className={`flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[15px] leading-relaxed ${
                   isCorrect
                     ? 'border-emerald-500/35 bg-emerald-500/5 text-emerald-200'
                     : 'border-amber-500/35 bg-amber-500/5 text-amber-200'
                 }`}
               >
                 {isCorrect ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-400" />
                 ) : (
-                  <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                  <XCircle className="mt-1 h-4 w-4 shrink-0 text-amber-400" />
                 )}
-                <span>{q.explanation}</span>
+                <span>
+                  <MathText text={q.explanation} />
+                </span>
               </div>
             )}
           </article>
@@ -1351,7 +1376,7 @@ function MobileTopicTabContent({
       {/* Practice Exercises */}
       {topic.exercises.length > 0 && (
         <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
-          <h2 className="font-display text-sm font-bold text-white">
+          <h2 className="font-display text-[20px] font-bold leading-snug text-white">
             Practice Exercises ({topic.exercises.length})
           </h2>
           {topic.exercises.map((ex, i) => {
@@ -1359,12 +1384,14 @@ function MobileTopicTabContent({
             return (
               <div
                 key={ex.id}
-                className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 space-y-2 text-xs"
+                className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 space-y-2.5 text-[15px]"
               >
-                <div className="font-mono text-cyan-400">
+                <div className="font-mono text-sm text-cyan-400">
                   Exercise {i + 1} · {ex.difficulty}
                 </div>
-                <p className="text-slate-200 leading-relaxed">{ex.prompt}</p>
+                <p className="text-base text-slate-200 leading-relaxed">
+                  <MathText text={ex.prompt} />
+                </p>
                 <button
                   type="button"
                   onClick={() =>
@@ -1373,19 +1400,19 @@ function MobileTopicTabContent({
                       [ex.id]: !prev[ex.id],
                     }))
                   }
-                  className="min-h-[40px] rounded-lg border border-slate-700 bg-[#0b1120] px-3 py-1.5 font-semibold text-cyan-300 cursor-pointer"
+                  className="min-h-[44px] rounded-lg border border-slate-700 bg-[#0b1120] px-3.5 py-2 text-sm font-semibold text-cyan-300 cursor-pointer"
                 >
                   {shown ? 'Hide Hint & Solution' : 'Show Hint & Solution'}
                 </button>
                 {shown && (
-                  <div className="space-y-1.5 border-t border-slate-800 pt-2 text-slate-300">
+                  <div className="space-y-2 border-t border-slate-800 pt-2.5 text-[15px] leading-relaxed text-slate-300">
                     <div>
                       <span className="font-semibold text-white">Hint: </span>
-                      {ex.hint}
+                      <MathText text={ex.hint} />
                     </div>
                     <div>
                       <span className="font-semibold text-emerald-400">Solution: </span>
-                      {ex.solutionSummary}
+                      <MathText text={ex.solutionSummary} />
                     </div>
                   </div>
                 )}
@@ -1404,27 +1431,29 @@ function MobileTopicTabContent({
             aria-expanded={showMisconceptions}
             className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
           >
-            <span className="font-display text-sm font-bold text-white">
+            <span className="font-display text-[17px] font-bold text-white">
               Common Misconceptions ({topic.misconceptions.length})
             </span>
             {showMisconceptions ? (
-              <ChevronUp className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+              <ChevronUp className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
             )}
           </button>
 
           {showMisconceptions && (
-            <div className="mt-3 space-y-2.5 border-t border-slate-800 pt-3 text-xs">
+            <div className="mt-3 space-y-2.5 border-t border-slate-800 pt-3 text-[15px] leading-relaxed">
               {topic.misconceptions.map((m) => (
                 <div
                   key={m.id}
-                  className="rounded-xl border border-slate-800 bg-[#070b16] p-3 space-y-1.5"
+                  className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 space-y-1.5"
                 >
-                  <div className="font-semibold text-amber-300">Myth: {m.myth}</div>
+                  <div className="font-semibold text-amber-300">
+                    Myth: <MathText text={m.myth} />
+                  </div>
                   <div className="text-slate-200">
                     <span className="font-semibold text-emerald-400">Reality: </span>
-                    {m.reality}
+                    <MathText text={m.reality} />
                   </div>
                 </div>
               ))}

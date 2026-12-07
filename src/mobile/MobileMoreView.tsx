@@ -23,7 +23,7 @@ import {
 import type { AppRoute } from '../components/layout/Navbar';
 import { RealMediaTradeoffPanel } from '../components/media/RealMediaTradeoffPanel';
 import { TradeoffComparisonModule } from '../components/tradeoffs/TradeoffComparisonModule';
-import { MathFormula } from '../components/ui/MathFormula';
+import { MathFormula, MathText } from '../components/ui/MathFormula';
 import {
   EXTERNAL_LIBRARY_CATEGORIES,
   externalLibraryResources,
@@ -113,15 +113,15 @@ export function MobileMoreView({
     return (
       <div className="space-y-4">
         <div>
-          <h1 className="font-display text-[22px] font-bold text-white">
+          <h1 className="font-display text-[26px] font-bold leading-[1.18] tracking-tight text-white">
             More Tools &amp; References
           </h1>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1.5 text-base leading-relaxed text-slate-300">
             Formulas, engineering comparisons, chapter quizzes, and docs.
           </p>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {HUB_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
@@ -132,14 +132,16 @@ export function MobileMoreView({
                   onSetMoreHubOpen(false);
                   onNavigate(item.route);
                 }}
-                className="flex min-h-[68px] w-full items-center gap-3.5 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 text-left transition-colors hover:border-cyan-500/50 cursor-pointer"
+                className="flex min-h-[76px] w-full items-center gap-3.5 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 text-left transition-colors hover:border-cyan-500/50 cursor-pointer"
               >
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-bold text-white">{item.title}</div>
-                  <div className="mt-0.5 text-xs leading-snug text-slate-300 line-clamp-2">
+                  <div className="text-[18px] font-bold leading-snug text-white">
+                    {item.title}
+                  </div>
+                  <div className="mt-1 text-[15px] leading-snug text-slate-300">
                     {item.subtitle}
                   </div>
                 </div>
@@ -153,19 +155,19 @@ export function MobileMoreView({
   }
 
   return (
-    <div className="space-y-3.5">
-      {/* Compact Back to More Hub + Quick Switcher */}
-      <div className="flex items-center justify-between gap-2">
+    <div className="space-y-4">
+      {/* Sub-route Header with Back Button & Unclipped H1 */}
+      <div className="space-y-2">
         <button
           type="button"
           onClick={() => onSetMoreHubOpen(true)}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0b1120] px-3 text-xs font-semibold text-cyan-300 cursor-pointer shrink-0"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0b1120] px-3.5 text-sm font-semibold text-cyan-300 cursor-pointer"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>More Tools</span>
         </button>
 
-        <h1 className="font-display text-sm font-bold text-white truncate">
+        <h1 className="font-display text-[26px] font-bold leading-[1.18] tracking-tight text-white">
           {ROUTE_TITLES[activeRoute] ?? 'Tools'}
         </h1>
       </div>
@@ -248,7 +250,7 @@ function MobileResourcesPanel({ onNavigate }: { onNavigate: NavigateFn }) {
   };
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-4">
       {/* Search Bar */}
       <div className="relative">
         <Search
@@ -261,7 +263,7 @@ function MobileResourcesPanel({ onNavigate }: { onNavigate: NavigateFn }) {
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search equations, variables, books..."
           aria-label="Search resources"
-          className="min-h-[44px] w-full rounded-xl border border-slate-700 bg-[#0b1120] py-2 pr-10 pl-10 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+          className="min-h-[46px] w-full rounded-xl border border-slate-700 bg-[#0b1120] py-2 pr-10 pl-10 text-base text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
         />
         {searchQuery && (
           <button
@@ -280,25 +282,25 @@ function MobileResourcesPanel({ onNavigate }: { onNavigate: NavigateFn }) {
         <button
           type="button"
           onClick={() => setSectionTab('equations')}
-          className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-sm font-semibold cursor-pointer ${
             sectionTab === 'equations'
               ? 'bg-cyan-500 text-slate-950'
               : 'text-slate-300'
           }`}
         >
-          <Sigma className="h-3.5 w-3.5" aria-hidden="true" />
+          <Sigma className="h-4 w-4" aria-hidden="true" />
           <span>Equations ({filteredFormulas.length})</span>
         </button>
         <button
           type="button"
           onClick={() => setSectionTab('library')}
-          className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-sm font-semibold cursor-pointer ${
             sectionTab === 'library'
               ? 'bg-cyan-500 text-slate-950'
               : 'text-slate-300'
           }`}
         >
-          <Library className="h-3.5 w-3.5" aria-hidden="true" />
+          <Library className="h-4 w-4" aria-hidden="true" />
           <span>Library ({filteredLibrary.length})</span>
         </button>
       </div>
@@ -311,7 +313,7 @@ function MobileResourcesPanel({ onNavigate }: { onNavigate: NavigateFn }) {
                 key={cat.id}
                 type="button"
                 onClick={() => setFormulaCategory(cat.id)}
-                className={`min-h-[38px] rounded-xl border px-3 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[42px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                   formulaCategory === cat.id
                     ? 'border-cyan-500 bg-cyan-500/15 text-cyan-300'
                     : 'border-slate-800 bg-[#0b1120] text-slate-300'
@@ -322,21 +324,21 @@ function MobileResourcesPanel({ onNavigate }: { onNavigate: NavigateFn }) {
             ))}
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {filteredFormulas.map((item) => {
               const expanded = Boolean(expandedIds[item.id]);
               const copied = copiedKey === item.id;
               return (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3"
+                  className="min-w-0 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="font-mono text-[11px] text-cyan-400">
+                      <div className="font-mono text-sm text-cyan-400">
                         {item.lessonTarget.label}
                       </div>
-                      <h2 className="mt-0.5 font-display text-base font-bold text-white">
+                      <h2 className="mt-1 font-display text-[19px] font-bold leading-snug text-white">
                         {item.title}
                       </h2>
                     </div>
@@ -344,7 +346,7 @@ function MobileResourcesPanel({ onNavigate }: { onNavigate: NavigateFn }) {
                       type="button"
                       onClick={() => handleCopy(item.id, item.latex)}
                       aria-label={`Copy LaTeX for ${item.title}`}
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-[#070b16] text-slate-300 cursor-pointer"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-[#070b16] text-slate-300 cursor-pointer"
                     >
                       {copied ? (
                         <Check className="h-4 w-4 text-emerald-400" />
@@ -354,12 +356,12 @@ function MobileResourcesPanel({ onNavigate }: { onNavigate: NavigateFn }) {
                     </button>
                   </div>
 
-                  <div className="overflow-x-auto rounded-xl bg-[#050811] px-3 py-2.5">
+                  <div className="min-w-0 rounded-xl bg-[#050811] px-3 py-2.5">
                     <MathFormula latex={item.latex} displayMode />
                   </div>
 
-                  <p className="text-xs leading-relaxed text-slate-200">
-                    {item.physicalMeaning}
+                  <p className="text-base leading-relaxed text-slate-200">
+                    <MathText text={item.physicalMeaning} />
                   </p>
 
                   <button
@@ -371,52 +373,86 @@ function MobileResourcesPanel({ onNavigate }: { onNavigate: NavigateFn }) {
                       }))
                     }
                     aria-expanded={expanded}
-                    className="flex min-h-[40px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3 text-xs font-semibold text-cyan-300 cursor-pointer"
+                    className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-800 bg-[#070b16] px-3.5 text-sm font-semibold text-cyan-300 cursor-pointer"
                   >
                     <span>
-                      {expanded ? 'Hide Variables & Example' : 'Variables & Worked Example'}
+                      {expanded ? 'Hide Details & Example' : 'Variables, Assumptions & Example'}
                     </span>
-                    {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    {expanded ? (
+                      <ChevronUp className="h-4 w-4 shrink-0" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 shrink-0" />
+                    )}
                   </button>
 
                   {expanded && (
-                    <div className="space-y-2.5 rounded-xl border border-slate-800 bg-[#070b16] p-3 text-xs">
-                      <div className="space-y-1">
+                    <div className="min-w-0 space-y-3 rounded-xl border border-slate-800 bg-[#070b16] p-3.5 text-[15px]">
+                      <div className="space-y-2">
                         {item.variables.map((v) => (
-                          <div key={v.symbol} className="flex justify-between gap-2">
-                            <span className="text-slate-200">
+                          <div key={v.symbol} className="flex justify-between gap-2 min-w-0">
+                            <span className="text-slate-200 min-w-0 break-words">
                               <MathFormula latex={v.symbol} className="text-white font-semibold" />{' '}
                               {v.meaning}
                             </span>
-                            <span className="font-mono text-cyan-400 shrink-0">
+                            <span className="font-mono text-sm text-cyan-400 shrink-0">
                               {v.unit || '—'}
                             </span>
                           </div>
                         ))}
                       </div>
-                      <div className="border-t border-slate-800 pt-2">
+                      {item.assumptions.length > 0 && (
+                        <div className="border-t border-slate-800 pt-2.5 space-y-1 text-slate-300">
+                          <div className="text-sm font-semibold text-white">Assumptions</div>
+                          {item.assumptions.map((a) => (
+                            <div key={a} className="leading-relaxed">
+                              • <MathText text={a} />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <div className="border-t border-slate-800 pt-2.5 space-y-1.5">
                         <div className="font-semibold text-emerald-400">
-                          {item.workedExample.title}: {item.workedExample.finalResult}
+                          {item.workedExample.title}
+                        </div>
+                        {item.workedExample.steps.map((st, idx) => (
+                          <div key={idx} className="text-slate-300 leading-relaxed">
+                            <MathText text={st} />
+                          </div>
+                        ))}
+                        <div className="font-semibold text-emerald-300">
+                          Result: <MathText text={item.workedExample.finalResult} />
                         </div>
                       </div>
+                      {item.commonMistakes.length > 0 && (
+                        <div className="border-t border-slate-800 pt-2.5 space-y-1 text-amber-200/90">
+                          <div className="text-sm font-semibold text-amber-300">
+                            Common Mistakes
+                          </div>
+                          {item.commonMistakes.map((m) => (
+                            <div key={m} className="leading-relaxed">
+                              • <MathText text={m} />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       onClick={() => openLessonTarget(onNavigate, item.lessonTarget)}
-                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-[#070b16] px-3 text-xs font-semibold text-cyan-300 cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-[#070b16] px-3 text-sm font-semibold text-cyan-300 cursor-pointer"
                     >
-                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Open Lesson</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => openLabTarget(onNavigate, item.labTarget, item.id)}
-                      className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-cyan-500 px-3 text-xs font-semibold text-slate-950 cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-cyan-500 px-3 text-sm font-semibold text-slate-950 cursor-pointer"
                     >
-                      <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+                      <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Test in Lab</span>
                     </button>
                   </div>
@@ -433,7 +469,7 @@ function MobileResourcesPanel({ onNavigate }: { onNavigate: NavigateFn }) {
                 key={cat.id}
                 type="button"
                 onClick={() => setLibraryCategory(cat.id)}
-                className={`min-h-[38px] rounded-xl border px-3 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[42px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                   libraryCategory === cat.id
                     ? 'border-cyan-500 bg-cyan-500/15 text-cyan-300'
                     : 'border-slate-800 bg-[#0b1120] text-slate-300'
@@ -444,31 +480,31 @@ function MobileResourcesPanel({ onNavigate }: { onNavigate: NavigateFn }) {
             ))}
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {filteredLibrary.map((res) => (
               <article
                 key={res.id}
                 className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2.5"
               >
-                <div className="flex items-center gap-2 text-xs font-mono text-cyan-400">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-mono text-cyan-400">
                   <span>{res.source}</span>
                   <span className="text-slate-500">·</span>
                   <span className="text-slate-400">{res.accessLabel}</span>
                 </div>
-                <h2 className="font-display text-base font-bold text-white leading-snug">
+                <h2 className="font-display text-[19px] font-bold text-white leading-snug">
                   {res.title}
                 </h2>
-                <p className="text-xs leading-relaxed text-slate-300">
+                <p className="text-[15px] leading-relaxed text-slate-300">
                   {res.description}
                 </p>
                 <a
                   href={res.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center gap-2 text-xs font-semibold text-cyan-300"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-cyan-300"
                 >
                   <span>Open External Resource</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </a>
               </article>
             ))}
@@ -510,12 +546,12 @@ function MobileTradeoffsPanel({
   const hasSharedMedia = Boolean(sharedMedia?.audioAsset || sharedMedia?.videoAsset);
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-4">
       <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1">
         <button
           type="button"
           onClick={() => setLabMode('curriculum')}
-          className={`min-h-[40px] rounded-lg text-xs font-semibold cursor-pointer ${
+          className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
             labMode === 'curriculum'
               ? 'bg-cyan-500 text-slate-950'
               : 'text-slate-300'
@@ -526,7 +562,7 @@ function MobileTradeoffsPanel({
         <button
           type="button"
           onClick={() => setLabMode('real-media')}
-          className={`min-h-[40px] rounded-lg text-xs font-semibold cursor-pointer ${
+          className={`min-h-[44px] rounded-lg text-sm font-semibold cursor-pointer ${
             labMode === 'real-media'
               ? 'bg-cyan-500 text-slate-950'
               : 'text-slate-300'
@@ -537,19 +573,19 @@ function MobileTradeoffsPanel({
       </div>
 
       {labMode === 'real-media' ? (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {!hasSharedMedia && (
-            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2.5 text-xs">
-              <p className="text-slate-300">
+            <div className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
+              <p className="text-[15px] leading-relaxed text-slate-300">
                 Upload audio or video in Media Lab to test Experiments A–E on your clip.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('media-lab')}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-cyan-500 px-3.5 text-xs font-semibold text-slate-950 cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-cyan-500 px-4 text-sm font-semibold text-slate-950 cursor-pointer"
               >
                 <span>Open Media Lab</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           )}
@@ -561,7 +597,7 @@ function MobileTradeoffsPanel({
         </div>
       ) : (
         <div className="space-y-3.5">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-0.5">
             {allTradeoffs.map((cmp) => {
               const ch = chapters.find((c) => c.id === cmp.chapterId);
               const selected = cmp.id === activeComparison?.id;
@@ -570,16 +606,18 @@ function MobileTradeoffsPanel({
                   key={cmp.id}
                   type="button"
                   onClick={() => setActiveId(cmp.id)}
-                  className={`min-h-[46px] max-w-[220px] rounded-xl border px-3 py-2 text-left shrink-0 cursor-pointer ${
+                  className={`flex min-h-[54px] min-w-[185px] max-w-[265px] flex-col justify-center rounded-xl border px-3.5 py-2 text-left shrink-0 cursor-pointer ${
                     selected
                       ? 'border-cyan-500 bg-cyan-500/15 text-white'
                       : 'border-slate-800 bg-[#0b1120] text-slate-300'
                   }`}
                 >
-                  <div className="font-mono text-[10px] text-cyan-400">
+                  <div className="font-mono text-xs text-cyan-400">
                     Ch {ch?.number ?? '—'}
                   </div>
-                  <div className="text-xs font-semibold truncate">{cmp.title}</div>
+                  <div className="mt-0.5 text-sm font-semibold leading-snug whitespace-normal">
+                    {cmp.title}
+                  </div>
                 </button>
               );
             })}
@@ -618,16 +656,16 @@ const SUPPLEMENTAL_MOBILE_QUESTIONS: AssessmentQuestion[] = [
     chapterId: 'dc-ch3',
     type: 'conceptual',
     prompt:
-      'What happens to the carrier spectral line at fc in single-tone FM when the modulation index β reaches approximately 2.405?',
+      'What happens to the carrier spectral line at $f_c$ in single-tone FM when the modulation index $\\beta$ reaches approximately 2.405?',
     options: [
       'Carrier amplitude reaches its maximum',
-      'The carrier component disappears because J0(2.405) ≈ 0',
+      'The carrier component disappears because $J_0(2.405) \\approx 0$',
       'Carson bandwidth drops to zero',
       'FM turns into conventional AM',
     ],
     correctIndex: 1,
     explanation:
-      'At β ≈ 2.405 (the first root of J0), all signal power resides in the sidebands and the carrier line vanishes.',
+      'At $\\beta \\approx 2.405$ (the first root of $J_0$), all signal power resides in the sidebands and the carrier line vanishes.',
     difficulty: 'intermediate',
   },
   {
@@ -635,11 +673,11 @@ const SUPPLEMENTAL_MOBILE_QUESTIONS: AssessmentQuestion[] = [
     chapterId: 'dc-ch4',
     type: 'numerical',
     prompt:
-      'An AWGN channel has single-sided noise power spectral density N0 = 2 × 10⁻¹⁰ W/Hz. How much noise power passes through an ideal receiver bandpass filter of bandwidth B = 200 kHz?',
-    options: ['4 × 10⁻⁵ W', '2 × 10⁻⁵ W', '1 × 10⁻⁴ W', '4 × 10⁻⁶ W'],
+      'An AWGN channel has single-sided noise power spectral density $N_0 = 2 \\times 10^{-10}$ W/Hz. How much noise power passes through an ideal receiver bandpass filter of bandwidth $B = 200$ kHz?',
+    options: ['$4 \\times 10^{-5}$ W', '$2 \\times 10^{-5}$ W', '$1 \\times 10^{-4}$ W', '$4 \\times 10^{-6}$ W'],
     correctIndex: 0,
     explanation:
-      'Total noise power N = N0 · B = (2 × 10⁻¹⁰ W/Hz)(2 × 10⁵ Hz) = 4 × 10⁻⁵ W.',
+      'Total noise power $N = N_0 B = (2 \\times 10^{-10}\\text{ W/Hz})(2 \\times 10^5\\text{ Hz}) = 4 \\times 10^{-5}\\text{ W}$.',
     difficulty: 'foundational',
   },
 ];
@@ -667,9 +705,9 @@ function MobileAssessmentsPanel() {
   ).length;
 
   return (
-    <div className="space-y-3.5">
-      <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5">
-        <div className="font-mono text-xs">
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-[#0b1120] p-4">
+        <div className="font-mono text-sm">
           <span className="text-slate-400">Score: </span>
           <span className="font-bold text-cyan-300 tabular-nums">
             {correctCount}/{questions.length}
@@ -678,9 +716,9 @@ function MobileAssessmentsPanel() {
         <button
           type="button"
           onClick={() => setAnswers({})}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-700 bg-[#070b16] px-3 text-xs font-semibold text-slate-200 cursor-pointer"
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-700 bg-[#070b16] px-3.5 text-sm font-semibold text-slate-200 cursor-pointer"
         >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
           <span>Reset</span>
         </button>
       </div>
@@ -689,7 +727,7 @@ function MobileAssessmentsPanel() {
         <button
           type="button"
           onClick={() => setChapterFilter('all')}
-          className={`min-h-[38px] rounded-xl border px-3 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+          className={`min-h-[42px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
             chapterFilter === 'all'
               ? 'border-cyan-500 bg-cyan-500 text-slate-950'
               : 'border-slate-800 bg-[#0b1120] text-slate-300'
@@ -702,7 +740,7 @@ function MobileAssessmentsPanel() {
             key={ch.id}
             type="button"
             onClick={() => setChapterFilter(ch.id)}
-            className={`min-h-[38px] rounded-xl border px-3 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[42px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               chapterFilter === ch.id
                 ? 'border-cyan-500 bg-cyan-500 text-slate-950'
                 : 'border-slate-800 bg-[#0b1120] text-slate-300'
@@ -713,7 +751,7 @@ function MobileAssessmentsPanel() {
         ))}
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         {questions.map((q, idx) => {
           const picked = answers[q.id];
           const answered = picked !== undefined;
@@ -722,18 +760,18 @@ function MobileAssessmentsPanel() {
           return (
             <article
               key={q.id}
-              className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3"
+              className="min-w-0 rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-3"
             >
-              <div className="flex items-center gap-2 text-xs font-mono text-cyan-400">
+              <div className="flex items-center gap-2 text-sm font-mono text-cyan-400">
                 <span>Q{idx + 1}</span>
                 <span className="text-slate-500">·</span>
                 <span className="capitalize text-slate-400">{q.difficulty}</span>
               </div>
-              <h2 className="text-sm font-medium leading-relaxed text-white">
-                {q.prompt}
+              <h2 className="text-[17px] font-semibold leading-relaxed text-white">
+                <MathText text={q.prompt} />
               </h2>
               {q.equationLatex && (
-                <div className="overflow-x-auto rounded-lg bg-[#050811] px-3 py-2">
+                <div className="min-w-0 rounded-lg bg-[#050811] px-3 py-2">
                   <MathFormula latex={q.equationLatex} displayMode />
                 </div>
               )}
@@ -754,27 +792,29 @@ function MobileAssessmentsPanel() {
                       onClick={() =>
                         setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                       }
-                      className={`min-h-[44px] w-full rounded-xl border px-3 py-2 text-left text-xs font-medium cursor-pointer ${style}`}
+                      className={`min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-left text-[15px] font-medium leading-snug cursor-pointer ${style}`}
                     >
-                      {opt}
+                      <MathText text={opt} />
                     </button>
                   );
                 })}
               </div>
               {answered && (
                 <div
-                  className={`flex items-start gap-2 rounded-xl border px-3 py-2.5 text-xs ${
+                  className={`flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[15px] leading-relaxed ${
                     isCorrect
                       ? 'border-emerald-500/35 bg-emerald-500/5 text-emerald-200'
                       : 'border-amber-500/35 bg-amber-500/5 text-amber-200'
                   }`}
                 >
                   {isCorrect ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-400" />
                   ) : (
-                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                    <XCircle className="mt-1 h-4 w-4 shrink-0 text-amber-400" />
                   )}
-                  <span>{q.explanation}</span>
+                  <span>
+                    <MathText text={q.explanation} />
+                  </span>
                 </div>
               )}
             </article>
@@ -787,30 +827,30 @@ function MobileAssessmentsPanel() {
 
 function MobileArchitecturePanel({ onNavigate }: { onNavigate: NavigateFn }) {
   return (
-    <div className="space-y-3.5 text-xs leading-relaxed">
+    <div className="space-y-4 leading-relaxed">
       <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2">
-        <h2 className="font-display text-base font-bold text-white">
+        <h2 className="font-display text-[20px] font-bold leading-snug text-white">
           1. Curriculum Registry Architecture
         </h2>
-        <p className="text-slate-300">
+        <p className="text-base text-slate-300">
           Chapters are modularly typed and separated from presentation views so Chapters 5–7 and new ECE modules plug cleanly into the shared DSP engine.
         </p>
       </section>
 
       <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2">
-        <h2 className="font-display text-base font-bold text-white">
+        <h2 className="font-display text-[20px] font-bold leading-snug text-white">
           2. Deterministic Simulation Engine
         </h2>
-        <p className="text-slate-300">
+        <p className="text-base text-slate-300">
           All waveforms, FFT spectra, Hilbert transforms, and link-budget calculations run locally in deterministic TypeScript DSP engines and Web Workers.
         </p>
       </section>
 
       <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2">
-        <h2 className="font-display text-base font-bold text-white">
+        <h2 className="font-display text-[20px] font-bold leading-snug text-white">
           3. Browser-Local &amp; Free-Tier Friendly
         </h2>
-        <p className="text-slate-300">
+        <p className="text-base text-slate-300">
           Chapters 1–4, Interactive Signal Lab, and Media Lab execute 100% locally in your browser without requiring paid APIs or external accounts.
         </p>
       </section>
@@ -818,7 +858,7 @@ function MobileArchitecturePanel({ onNavigate }: { onNavigate: NavigateFn }) {
       <button
         type="button"
         onClick={() => onNavigate('laboratory')}
-        className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 text-sm font-semibold text-slate-950 cursor-pointer"
+        className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 text-base font-semibold text-slate-950 cursor-pointer"
       >
         <span>Open Interactive Lab</span>
         <ArrowRight className="h-4 w-4" aria-hidden="true" />

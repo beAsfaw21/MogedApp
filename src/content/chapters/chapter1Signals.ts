@@ -68,7 +68,7 @@ export const chapter1Signals: ChapterModule = {
         {
           id: 'ch1-t1-obj2',
           code: 'LO-1.1b',
-          statement: 'Interpret the Inverse Fourier Transform x(t) = ∫ X(f) e^{j2πft} df as the reconstruction of a time-domain signal from its frequency components.',
+          statement: 'Interpret the Inverse Fourier Transform $x(t) = \\int X(f) e^{j2\\pi ft}\\,df$ as the reconstruction of a time-domain signal from its frequency components.',
           bloomLevel: 'apply',
         },
       ],
@@ -79,17 +79,17 @@ export const chapter1Signals: ChapterModule = {
           title: 'Continuous-Time, Discrete-Time & Spectral Reconstruction',
           summary: 'Continuous-time signals exist at every instant t in R, and any well-behaved time waveform x(t) can be reconstructed from its spectrum X(f) via the Inverse Fourier Transform.',
           whyItExists: 'Physical channels carry continuous electromagnetic waves, while modern DSP transceivers process sampled sequences and design filters in frequency.',
-          howItWorks: 'Sampling maps x(t) to x[n] = x(n / fs). In frequency, each component X(f) scales and shifts a complex exponential e^{j2πft}; integrating across all f synthesizes x(t).',
+          howItWorks: 'Sampling maps $x(t)$ to $x[n] = x(n/f_s)$. In frequency, each component $X(f)$ scales and shifts a complex exponential $e^{j2\\pi ft}$; integrating across all $f$ synthesizes $x(t)$.',
           keyTakeaways: [
-            'Sinusoids and complex exponentials e^{j2πft} are eigenfunctions of linear time-invariant (LTI) channels.',
+            'Sinusoids and complex exponentials $e^{j2\\pi ft}$ are eigenfunctions of linear time-invariant (LTI) channels.',
             'The Inverse Fourier Transform builds x(t) by summing frequency components X(f) across all frequencies f (Hz).',
             'Duty cycle d = tau / T governs the DC component and harmonic spacing of a periodic pulse train.',
           ],
         },
       ],
       theoryParagraphs: [
-        'A continuous-time signal x(t) assigns a real or complex amplitude to every real instant t. When digitized by an analog-to-digital converter running at sample rate fs = 1/Ts, the signal becomes a sequence x[n] = x(nTs). In communication systems, sinusoids A cos(2πft + φ) and complex exponentials e^{j2πft} serve as fundamental building blocks because LTI channels preserve their frequency while scaling amplitude and shifting phase.',
-        'Rather than viewing x(t) in isolation, engineers connect time and frequency through the Inverse Fourier Transform: x(t) = ∫_{-∞}^{∞} X(f) e^{j2πft} df. Here X(f) specifies the amplitude and phase weight present at frequency f (in Hz), and the integral superposes every rotating phasor X(f) e^{j2πft} over all positive and negative frequencies to reconstruct the exact time-domain signal x(t).',
+        'A continuous-time signal $x(t)$ assigns a real or complex amplitude to every real instant $t$. When digitized by an analog-to-digital converter running at sample rate $f_s = 1/T_s$, the signal becomes a sequence $x[n] = x(nT_s)$. In communication systems, sinusoids $A\\cos(2\\pi ft + \\phi)$ and complex exponentials $e^{j2\\pi ft}$ serve as fundamental building blocks because LTI channels preserve their frequency while scaling amplitude and shifting phase.',
+        'Rather than viewing $x(t)$ in isolation, engineers connect time and frequency through the Inverse Fourier Transform: $x(t) = \\int_{-\\infty}^{\\infty} X(f) e^{j2\\pi ft}\\,df$. Here $X(f)$ specifies the amplitude and phase weight present at frequency $f$ (in Hz), and the integral superposes every rotating phasor $X(f) e^{j2\\pi ft}$ over all positive and negative frequencies to reconstruct the exact time-domain signal $x(t)$.',
       ],
       equations: [
         {
@@ -129,7 +129,7 @@ export const chapter1Signals: ChapterModule = {
         {
           stepNumber: 2,
           title: 'Applying Euler’s Formula to Recover the Real Time Waveform',
-          explanation: 'Combine the positive- and negative-frequency rotating phasors using cos(θ) = (e^{jθ} + e^{-jθ})/2.',
+          explanation: 'Combine the positive- and negative-frequency rotating phasors using $\\cos(\\theta) = (e^{j\\theta} + e^{-j\\theta})/2$.',
           latex: 'x(t) = A \\cos(2\\pi f_0 t)',
         },
       ],
@@ -184,15 +184,15 @@ export const chapter1Signals: ChapterModule = {
         {
           id: 'misc-ch1-1',
           myth: 'Negative frequencies in X(f) represent unphysical negative cycles per second.',
-          reality: 'Negative frequencies appear because real cosines require conjugate pairs e^{+j2πft} and e^{-j2πft} spinning in opposite directions so imaginary components cancel identically.',
+          reality: 'Negative frequencies appear because real cosines require conjugate pairs $e^{+j2\\pi ft}$ and $e^{-j2\\pi ft}$ spinning in opposite directions so imaginary components cancel identically.',
           engineeringConsequence: 'Omitting negative frequencies in the Inverse Fourier Transform produces a complex signal instead of the true real voltage x(t).',
         },
       ],
       exercises: [
         {
           id: 'exe-ch1-1',
-          prompt: 'Use x(t) = ∫ X(f) e^{j2πft} df to find x(t) when X(f) = j2[δ(f + 100) − δ(f − 100)].',
-          hint: 'Evaluate at f = -100 and f = +100 and apply sin(θ) = (e^{jθ} - e^{-jθ})/(2j).',
+          prompt: 'Use $x(t) = \\int X(f) e^{j2\\pi ft}\\,df$ to find $x(t)$ when $X(f) = j2[\\delta(f + 100) - \\delta(f - 100)]$.',
+          hint: 'Evaluate at $f = -100$ and $f = +100$ and apply $\\sin(\\theta) = (e^{j\\theta} - e^{-j\\theta})/(2j)$.',
           solutionSummary: 'x(t) = 4 sin(2π · 100 t).',
           difficulty: 'foundational',
         },
@@ -203,7 +203,7 @@ export const chapter1Signals: ChapterModule = {
           chapterId: 'dc-ch1',
           topicId: 'ch1-topic-1',
           type: 'conceptual',
-          prompt: 'In the time-domain synthesis equation x(t) = ∫_{-∞}^{∞} X(f) e^{j2πft} df, what does X(f) represent?',
+          prompt: 'In the time-domain synthesis equation $x(t) = \\int_{-\\infty}^{\\infty} X(f) e^{j2\\pi ft}\\,df$, what does $X(f)$ represent?',
           options: [
             'The instantaneous time-domain derivative dx/dt',
             'The complex spectral weight (amplitude and phase) at frequency f',
@@ -217,7 +217,7 @@ export const chapter1Signals: ChapterModule = {
       ],
       summary: [
         'Continuous signals x(t) are discretized by sampling x[n] = x(nTs).',
-        'The Inverse Fourier Transform x(t) = ∫ X(f) e^{j2πft} df reconstructs time waveforms from frequency components X(f).',
+        'The Inverse Fourier Transform $x(t) = \\int X(f) e^{j2\\pi ft}\\,df$ reconstructs time waveforms from frequency components $X(f)$.',
         'Conjugate positive and negative frequencies combine via Euler’s identity to form real signals.',
       ],
       references: [

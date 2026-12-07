@@ -1093,8 +1093,8 @@ export const chapter3Angle: ChapterModule = {
           whyItExists: 'Because cos(2πfc t + β sin(2πfm t)) places a sinusoid inside another sinusoid, ordinary linear convolution cannot predict its frequency lines—Bessel functions provide the exact harmonic weights.',
           howItWorks: 'J0(β) governs the carrier line at fc (starting at 1 when β = 0, then oscillating and crossing zero at carrier nulls β ≈ 2.405, 5.520, 8.654). J1(β) governs the first sideband pair fc ± fm, J2(β) governs fc ± 2fm, and higher-order Jn(β) (|n| ≥ 3) become appreciable as β grows. Sidebands with |Jn(β)| ≥ 0.01 (−40 dB, or ≥ 1% of unmodulated carrier amplitude) are called significant sidebands.',
           keyTakeaways: [
-            'J_{-n}(β) = (−1)^n Jn(β): upper and lower sidebands have identical magnitudes |Ac Jn(β)| at fc ± n·fm.',
-            'Total power stays conserved at P_total = Ac²/(2R) · [J0²(β) + 2 ∑_{n=1}^∞ Jn²(β)] = Ac²/(2R) for every β.',
+            '$J_{-n}(\\beta) = (-1)^n J_n(\\beta)$: upper and lower sidebands have identical magnitudes $|A_c J_n(\\beta)|$ at $f_c \\pm n f_m$.',
+            'Total power stays conserved at $P_{\\text{total}} = \\frac{A_c^2}{2R}\\big[J_0^2(\\beta) + 2\\sum_{n=1}^{\\infty} J_n^2(\\beta)\\big] = \\frac{A_c^2}{2R}$ for every $\\beta$.',
             'As β increases from 0.5 → 1 → 2 → 5 → 10, energy migrates outward from J0 into J1, J2, and higher-order sidebands, widening occupied bandwidth.',
           ],
         },
@@ -1124,9 +1124,9 @@ export const chapter3Angle: ChapterModule = {
         },
       ],
       theoryParagraphs: [
-        'For a pure sinusoidal tone m(t) = Am cos(2πfm t), integrating instantaneous frequency yields the FM signal s_FM(t) = Ac cos(2πfc t + β_FM sin(2πfm t)), where β_FM = Δf / fm. Writing this in complex envelope form Re{Ac exp(j2πfc t) exp(jβ_FM sin(2πfm t))} exposes a periodic factor exp(jβ_FM sin(2πfm t)) of period 1/fm. Expanding that periodic factor in a Fourier series produces coefficients defined by the integral representation of Bessel functions of the first kind: Jn(β) = (1/2π) ∫_{-π}^{π} exp(j(β sin θ − nθ)) dθ. Consequently, s_FM(t) = Ac ∑_{n=-∞}^{∞} Jn(β_FM) cos(2π(fc + n·fm)t).',
+        'For a pure sinusoidal tone $m(t) = A_m\\cos(2\\pi f_m t)$, integrating instantaneous frequency yields the FM signal $s_{\\text{FM}}(t) = A_c\\cos(2\\pi f_c t + \\beta_{\\text{FM}}\\sin(2\\pi f_m t))$, where $\\beta_{\\text{FM}} = \\Delta f / f_m$. Writing this in complex envelope form $\\text{Re}\\{A_c \\exp(j2\\pi f_c t)\\exp(j\\beta_{\\text{FM}}\\sin(2\\pi f_m t))\\}$ exposes a periodic factor $\\exp(j\\beta_{\\text{FM}}\\sin(2\\pi f_m t))$ of period $1/f_m$. Expanding that periodic factor in a Fourier series produces coefficients defined by the integral representation of Bessel functions of the first kind: $J_n(\\beta) = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} \\exp(j(\\beta\\sin\\theta - n\\theta))\\,d\\theta$. Consequently, $s_{\\text{FM}}(t) = A_c \\sum_{n=-\\infty}^{\\infty} J_n(\\beta_{\\text{FM}})\\cos(2\\pi(f_c + n f_m)t)$.',
         'Each term n corresponds to a spectral component at fc + n·fm with amplitude Ac|Jn(β)| and power share Jn²(β) · P_total (so the ±n pair contributes 2 Jn²(β) · P_total). At β = 0, J0(0) = 1 and all Jn(0) = 0 for n ≥ 1, leaving only the unmodulated carrier. As β increases through 0.5, 1, 2, 3, 5, and 10, J0(β) shrinks and periodically crosses zero (notably at β ≈ 2.405, 5.520, 8.654), while J1(β), J2(β), and higher-order Jn(β) rise and capture the fixed total power Ac²/(2R).',
-        'For Phase Modulation with the same sinusoidal tone, s_PM(t) = Ac cos(2πfc t + Δφ cos(2πfm t)), where β_PM = Δφ = kp Am. Using the sister Jacobi–Anger expansion exp(jΔφ cos θ) = ∑_{n=-∞}^{∞} j^n Jn(Δφ) exp(jnθ) gives s_PM(t) = Ac ∑_{n=-∞}^{∞} Jn(β_PM) cos(2π(fc + n·fm)t + nπ/2). When the same message frequency fm and equivalent modulation index β_FM = β_PM = Δφ are used, FM and PM have identical spectral line locations fc ± n·fm, identical line amplitudes Ac|Jn(β)|, and identical power distribution—differing only in the nπ/2 phase rotation of sidebands. Because peak PM frequency deviation is Δf_PM = Δφ · fm, Carson’s Rule BT ≈ 2(Δf + fm) = 2(β + 1)fm applies seamlessly to both FM and PM.',
+        'For Phase Modulation with the same sinusoidal tone, $s_{\\text{PM}}(t) = A_c\\cos(2\\pi f_c t + \\Delta\\phi\\cos(2\\pi f_m t))$, where $\\beta_{\\text{PM}} = \\Delta\\phi = k_p A_m$. Using the sister Jacobi–Anger expansion $\\exp(j\\Delta\\phi\\cos\\theta) = \\sum_{n=-\\infty}^{\\infty} j^n J_n(\\Delta\\phi)\\exp(jn\\theta)$ gives $s_{\\text{PM}}(t) = A_c \\sum_{n=-\\infty}^{\\infty} J_n(\\beta_{\\text{PM}})\\cos(2\\pi(f_c + n f_m)t + n\\pi/2)$. When the same message frequency $f_m$ and equivalent modulation index $\\beta_{\\text{FM}} = \\beta_{\\text{PM}} = \\Delta\\phi$ are used, FM and PM have identical spectral line locations $f_c \\pm n f_m$, identical line amplitudes $A_c|J_n(\\beta)|$, and identical power distribution—differing only in the $n\\pi/2$ phase rotation of sidebands. Because peak PM frequency deviation is $\\Delta f_{\\text{PM}} = \\Delta\\phi\\cdot f_m$, Carson’s Rule $B_T \\approx 2(\\Delta f + f_m) = 2(\\beta + 1)f_m$ applies seamlessly to both FM and PM.',
         'Strictly speaking, an FM or PM signal has infinite bandwidth because Jn(β) never stays permanently zero for finite β. In practice, sidebands become negligible once |Jn(β)| < 0.01 (below −40 dB) or once |n| > β + 1. Counting significant sidebands up to order n_sig gives exact 1%-threshold bandwidth B_1% = 2 n_sig fm, whereas truncating at n ≈ β + 1 yields Carson’s Rule BT ≈ 2(Δf + fm) = 2(β + 1)fm—capturing roughly 98% or more of total signal power and serving as the standard benchmark for RF channel allocation and IF filter sizing.',
       ],
       equations: [
@@ -1138,7 +1138,7 @@ export const chapter3Angle: ChapterModule = {
             { symbol: 'J_n(\\beta)', meaning: 'Bessel coefficient of integer order n', unit: 'dimensionless' },
             { symbol: '\\beta', meaning: 'Modulation index (β_FM or β_PM = Δφ)', unit: 'rad' },
           ],
-          assumptions: ['Integer order n ≥ 0; J_{-n}(β) = (−1)^n Jn(β)'],
+          assumptions: ['Integer order $n \\ge 0$; $J_{-n}(\\beta) = (-1)^n J_n(\\beta)$'],
           physicalInterpretation: 'Guarantees constant average power Ac²/(2R) is conserved as modulation redistributes energy from J0 into sidebands.',
         },
         {
@@ -1232,7 +1232,7 @@ export const chapter3Angle: ChapterModule = {
               explanation: 'Carson’s Rule includes carrier n = 0 plus sideband pairs n = 1, 2, 3, 4, 5, 6.',
             },
             {
-              label: 'Sum Bessel power contributions J0²(5) + 2∑_{n=1}^{6} Jn²(5)',
+              label: 'Sum Bessel power contributions $J_0^2(5) + 2\\sum_{n=1}^{6} J_n^2(5)$',
               mathLatex: 'J_0(5)=-0.1776,\\; J_1(5)=-0.3276,\\; J_2(5)=0.0466,\\; J_3(5)=0.3648,\\; J_4(5)=0.3912,\\; J_5(5)=0.2611,\\; J_6(5)=0.1310',
               explanation: 'Summing J0² + 2(J1² + J2² + J3² + J4² + J5² + J6²) yields 0.9933.',
             },

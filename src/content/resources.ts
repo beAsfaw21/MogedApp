@@ -12,7 +12,7 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     plainText: 'x(t) = ∫[-∞ to ∞] X(f) * exp(j*2π*f*t) df',
     notes: 'Reconstructs time waveform x(t) by summing complex spectral weights X(f) across all positive and negative frequencies f (Hz).',
     physicalMeaning:
-      'Every finite-energy or periodic waveform can be synthesized by superposing unit-amplitude rotating phasors e^{j2πft} weighted in amplitude and phase by the complex spectrum X(f).',
+      'Every finite-energy or periodic waveform can be synthesized by superposing unit-amplitude rotating phasors $e^{j2\\pi ft}$ weighted in amplitude and phase by the complex spectrum $X(f)$.',
     variables: [
       { symbol: 'x(t)', meaning: 'Reconstructed continuous-time signal', unit: 'V' },
       { symbol: 'X(f)', meaning: 'Complex Fourier spectrum (magnitude & phase density)', unit: 'V/Hz' },
@@ -29,9 +29,9 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
       title: 'Reconstructing a Pure Cosine Tone from Spectral Impulses',
       given: ['X(f) = 3δ(f − 500) + 3δ(f + 500) V/Hz', 'f0 = 500 Hz'],
       steps: [
-        'Substitute X(f) into x(t) = ∫ [3δ(f − 500) + 3δ(f + 500)] e^{j2πft} df.',
-        'Apply the Dirac sifting property at f = +500 Hz and f = −500 Hz: x(t) = 3e^{j2π(500)t} + 3e^{-j2π(500)t}.',
-        'Combine conjugate phasors via Euler’s identity cos(θ) = (e^{jθ} + e^{-jθ})/2.',
+        'Substitute $X(f)$ into $x(t) = \\int [3\\delta(f - 500) + 3\\delta(f + 500)] e^{j2\\pi ft}\\,df$.',
+        'Apply the Dirac sifting property at $f = +500\\text{ Hz}$ and $f = -500\\text{ Hz}$: $x(t) = 3e^{j2\\pi(500)t} + 3e^{-j2\\pi(500)t}$.',
+        'Combine conjugate phasors via Euler’s identity $\\cos(\\theta) = (e^{j\\theta} + e^{-j\\theta})/2$.',
       ],
       finalResult: 'x(t) = 6 cos(2π · 500 t) V (peak amplitude 6 V at 500 Hz).',
     },
@@ -81,7 +81,7 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     plainText: 'Px = (1/T0) * ∫ |x(t)|² dt = Σ |cn|² (over n = -∞ to ∞)',
     notes: 'Guarantees exact conservation of average signal power between the time domain and discrete Fourier series harmonic coefficients c_n.',
     physicalMeaning:
-      'Orthogonal complex exponentials e^{j2πnf0t} carry independent, non-interfering power. Total average power (across a 1 Ω normalized load) equals the sum of squared magnitudes of all harmonic phasors.',
+      'Orthogonal complex exponentials $e^{j2\\pi n f_0 t}$ carry independent, non-interfering power. Total average power (across a 1 Ω normalized load) equals the sum of squared magnitudes of all harmonic phasors.',
     variables: [
       { symbol: 'P_x', meaning: 'Normalized average signal power (across 1 Ω)', unit: 'W' },
       { symbol: 'T_0', meaning: 'Fundamental period (1 / f0)', unit: 's' },
@@ -89,8 +89,8 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
       { symbol: 'c_n', meaning: 'Complex exponential Fourier coefficient at n·f0', unit: 'V' },
     ],
     assumptions: [
-      'x(t) is periodic with finite average power over one period T0 (Dirichlet conditions).',
-      'Uses exponential two-sided coefficients c_n; for real signals |c_{-n}| = |c_n|.',
+      '$x(t)$ is periodic with finite average power over one period $T_0$ (Dirichlet conditions).',
+      'Uses exponential two-sided coefficients $c_n$; for real signals $|c_{-n}| = |c_n|$.',
     ],
     practicalApplication:
       'Used to compute how much signal power survives a band-limiting RF/IF filter by summing |c_n|² only for harmonics inside the passband.',
@@ -98,14 +98,14 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
       title: 'Square Wave Power Captured in First 3 Odd Harmonics',
       given: ['Symmetric ±1 V square wave (P_total = A² = 1.00 W)', '|c_n| = 2/(nπ) for odd n'],
       steps: [
-        'Each odd harmonic pair (±n) contributes P_n = 2|c_n|² = 8 / (n²π²) W.',
-        'Compute P1 = 0.8106 W, P3 = 0.0901 W, P5 = 0.0324 W.',
-        'Sum P_{1+3+5} = 0.8106 + 0.0901 + 0.0324 = 0.9331 W.',
+        'Each odd harmonic pair (±n) contributes $P_n = 2|c_n|^2 = 8 / (n^2\\pi^2)\\text{ W}$.',
+        'Compute $P_1 = 0.8106\\text{ W}$, $P_3 = 0.0901\\text{ W}$, $P_5 = 0.0324\\text{ W}$.',
+        'Sum $P_{1+3+5} = 0.8106 + 0.0901 + 0.0324 = 0.9331\\text{ W}$.',
       ],
       finalResult: '93.31% of total square-wave power lies in harmonics n = 1, 3, and 5.',
     },
     commonMistakes: [
-      'Forgetting both +n and −n coefficients in ∑|c_n|²: a real cosine A cos(ω0t) has c_{+1} = A/2 and c_{-1} = A/2, giving (A/2)² + (A/2)² = A²/2.',
+      'Forgetting both $+n$ and $-n$ coefficients in $\\sum|c_n|^2$: a real cosine $A\\cos(\\omega_0 t)$ has $c_{+1} = A/2$ and $c_{-1} = A/2$, giving $(A/2)^2 + (A/2)^2 = A^2/2$.',
       'Confusing ±A square-wave power (A²) with sinusoidal power (A²/2).',
     ],
     lessonTarget: {
@@ -231,14 +231,14 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
       title: 'Analytic Form of a Modulated Cosine Carrier',
       given: ['x(t) = A(t) cos(2πfc t + θ(t))', 'A(t) varies slowly compared to fc'],
       steps: [
-        'By Bedrosian’s theorem, the Hilbert transform shifts only the fast carrier: x̂(t) = A(t) sin(2πfc t + θ(t)).',
-        'Combine z(t) = x(t) + jx̂(t) = A(t)[cos(2πfct + θ(t)) + j sin(2πfct + θ(t))] = A(t)e^{jθ(t)} e^{j2πfct}.',
+        'By Bedrosian’s theorem, the Hilbert transform shifts only the fast carrier: $\\hat{x}(t) = A(t)\\sin(2\\pi f_c t + \\theta(t))$.',
+        'Combine $z(t) = x(t) + j\\hat{x}(t) = A(t)[\\cos(2\\pi f_c t + \\theta(t)) + j\\sin(2\\pi f_c t + \\theta(t))] = A(t)e^{j\\theta(t)}e^{j2\\pi f_c t}$.',
       ],
-      finalResult: 'Complex envelope is x̃(t) = A(t)e^{jθ(t)}, with |z(t)| = A(t) directly giving the instantaneous envelope.',
+      finalResult: 'Complex envelope is $\\tilde{x}(t) = A(t)e^{j\\theta(t)}$, with $|z(t)| = A(t)$ directly giving the instantaneous envelope.',
     },
     commonMistakes: [
       'Dropping the factor of 2 in Z(f) = 2u(f)X(f), which halves the energy unless accounted for.',
-      'Forgetting the minus sign in x(t) = Re{(I + jQ)e^{jωct}} = I(t)cos(ωct) − Q(t)sin(ωct).',
+      'Forgetting the minus sign in $x(t) = \\text{Re}\\{(I + jQ)e^{j\\omega_c t}\\} = I(t)\\cos(\\omega_c t) - Q(t)\\sin(\\omega_c t)$.',
     ],
     lessonTarget: {
       chapterId: 'dc-ch1',

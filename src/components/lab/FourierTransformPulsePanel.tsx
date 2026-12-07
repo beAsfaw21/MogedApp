@@ -107,7 +107,7 @@ export function FourierTransformPulsePanel() {
         <div className="text-sm font-semibold text-cyan-300">
           Non-Periodic Single Pulse Continuous Fourier Transform (Continuous Spectrum Density)
         </div>
-        <div className="mt-2.5 overflow-x-auto rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
+        <div className="mt-2.5 min-w-0 rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
           <MathFormula
             latex={
               pulseType === 'rect'
@@ -455,7 +455,7 @@ export function FourierTransformPulsePanel() {
         </div>
         <div className="min-w-0">
           <div className="text-xs font-medium text-slate-400">Hovered Spectrum Sample</div>
-          <div className="mt-1 truncate font-mono text-sm font-semibold text-amber-300 tabular-nums">
+          <div className="mt-1 font-mono text-sm font-semibold text-amber-300 tabular-nums break-words">
             {hoveredPoint
               ? `${hoveredPoint.freqHz.toFixed(0)} Hz · |X|=${(hoveredPoint.magnitude * 1000).toFixed(2)}m · ∠=${
                   hoveredPoint.phaseDeg !== null ? `${hoveredPoint.phaseDeg.toFixed(0)}°` : 'Null'

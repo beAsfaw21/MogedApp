@@ -17,7 +17,7 @@ import {
 } from '../../content/resourceNavigation';
 import { formulaReferenceItems } from '../../content/resources';
 import type { FormulaReferenceItem } from '../../types/curriculum';
-import { MathFormula } from '../ui/MathFormula';
+import { MathFormula, MathText } from '../ui/MathFormula';
 import { RelatedResourcesFooter } from './RelatedResourcesFooter';
 
 interface FormulaExplorerSectionProps {
@@ -172,7 +172,7 @@ export function FormulaExplorerSection({
               {formula.title}
             </h3>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">
-              {formula.physicalMeaning}
+              <MathText text={formula.physicalMeaning} />
             </p>
           </div>
 
@@ -258,7 +258,7 @@ export function FormulaExplorerSection({
                 <h4 className="text-xs font-semibold text-white">Assumptions &amp; Validity</h4>
                 <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-400">
                   {formula.assumptions.map((a) => (
-                    <li key={a}>• {a}</li>
+                    <li key={a}>• <MathText text={a} /></li>
                   ))}
                 </ul>
               </div>
@@ -267,7 +267,7 @@ export function FormulaExplorerSection({
                 <h4 className="text-xs font-semibold text-white">Common Pitfalls</h4>
                 <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-400">
                   {formula.commonMistakes.map((m) => (
-                    <li key={m}>• {m}</li>
+                    <li key={m}>• <MathText text={m} /></li>
                   ))}
                 </ul>
               </div>
@@ -400,12 +400,12 @@ export function FormulaExplorerSection({
                 <ol className="mt-3 space-y-2 text-xs leading-relaxed text-slate-300">
                   {formula.workedExample.steps.map((s, idx) => (
                     <li key={s}>
-                      <span className="font-mono text-cyan-400">{idx + 1}.</span> {s}
+                      <span className="font-mono text-cyan-400">{idx + 1}.</span> <MathText text={s} />
                     </li>
                   ))}
                 </ol>
                 <div className="mt-3 border-t border-slate-800 pt-2.5 text-xs font-semibold text-emerald-400">
-                  Result: {formula.workedExample.finalResult}
+                  Result: <MathText text={formula.workedExample.finalResult} />
                 </div>
               </div>
             )}

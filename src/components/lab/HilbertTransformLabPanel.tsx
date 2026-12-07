@@ -103,7 +103,7 @@ export function HilbertTransformLabPanel() {
         <div className="text-sm font-semibold text-cyan-300">
           Hilbert Transform Transfer Function (−90° Positive Frequencies, +90° Negative Frequencies)
         </div>
-        <div className="mt-2.5 overflow-x-auto rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
+        <div className="mt-2.5 min-w-0 rounded bg-[#050811] px-3 sm:px-4 py-2.5 sm:py-3">
           <MathFormula
             latex={String.raw`\hat{X}(f) = -j\,\operatorname{sgn}(f)\,X(f) = \begin{cases} |X(f)|\,e^{j(\angle X(f) - 90^\circ)}, & f > 0 \\ 0, & f = 0 \\ |X(f)|\,e^{j(\angle X(f) + 90^\circ)}, & f < 0 \end{cases}`}
             displayMode

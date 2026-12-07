@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
-import { MathFormula } from '../../components/ui/MathFormula';
+import { MathFormula, MathText } from '../../components/ui/MathFormula';
 import { getAllChapters } from '../../content/registry/curriculumRegistry';
 import type { AssessmentQuestion } from '../../types/curriculum';
 
@@ -155,7 +155,7 @@ export function AssessmentsView() {
               </div>
 
               <h2 className="mt-2 sm:mt-2.5 text-base sm:text-xl font-medium leading-relaxed text-white">
-                {q.prompt}
+                <MathText text={q.prompt} />
               </h2>
 
               {q.equationLatex && (
@@ -209,7 +209,7 @@ export function AssessmentsView() {
                     <span className="font-semibold">
                       {isCorrect ? 'Correct: ' : 'Explanation: '}
                     </span>
-                    {q.explanation}
+                    <MathText text={q.explanation} />
                   </div>
                 </div>
               )}
