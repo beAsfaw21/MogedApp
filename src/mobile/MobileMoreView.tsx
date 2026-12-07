@@ -181,9 +181,7 @@ export function MobileMoreView({
         />
       )}
       {activeRoute === 'assessments' && <MobileAssessmentsPanel />}
-      {activeRoute === 'architecture' && (
-        <MobileArchitecturePanel onNavigate={onNavigate} />
-      )}
+      {activeRoute === 'architecture' && <MobileArchitecturePanel />}
     </div>
   );
 }
@@ -825,7 +823,7 @@ function MobileAssessmentsPanel() {
   );
 }
 
-function MobileArchitecturePanel({ onNavigate }: { onNavigate: NavigateFn }) {
+function MobileArchitecturePanel() {
   return (
     <div className="space-y-4 leading-relaxed">
       <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-4 space-y-2">
@@ -854,15 +852,6 @@ function MobileArchitecturePanel({ onNavigate }: { onNavigate: NavigateFn }) {
           Chapters 1–4, Interactive Signal Lab, and Media Lab execute 100% locally in your browser without requiring paid APIs or external accounts.
         </p>
       </section>
-
-      <button
-        type="button"
-        onClick={() => onNavigate('laboratory')}
-        className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 text-base font-semibold text-slate-950 cursor-pointer"
-      >
-        <span>Open Interactive Lab</span>
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </button>
     </div>
   );
 }

@@ -8,12 +8,10 @@ import { ParameterSlider } from '../ui/ParameterSlider';
 
 export interface FourierTransformPulsePanelProps {
   compactMobileMode?: boolean;
-  onOpenMaths?: () => void;
 }
 
 export function FourierTransformPulsePanel({
   compactMobileMode = false,
-  onOpenMaths,
 }: FourierTransformPulsePanelProps = {}) {
   const [pulseType, setPulseType] = useState<SinglePulseType>('rect');
   const [amplitude, setAmplitude] = useState<number>(2.0);
@@ -155,18 +153,6 @@ export function FourierTransformPulsePanel({
       <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-3.5">
         {compactMobileMode ? (
           <>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-300">Preset Level</span>
-              {onOpenMaths && (
-                <button
-                  type="button"
-                  onClick={onOpenMaths}
-                  className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
-                >
-                  See formula in Maths →
-                </button>
-              )}
-            </div>
             <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1" role="group" aria-label="Simulation preset level">
               {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
                 <button

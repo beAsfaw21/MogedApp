@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -66,33 +66,12 @@ type MobileChartTab = 'time' | 'spectrum' | 'iq';
 const CHAPTER_MENU_ITEMS: Array<{
   id: LessonTab;
   label: string;
-  description: string;
   icon: typeof SlidersHorizontal;
 }> = [
-  {
-    id: 'simulate',
-    label: 'Simulate',
-    description: 'Interactive experiment and live signal plots',
-    icon: SlidersHorizontal,
-  },
-  {
-    id: 'read',
-    label: 'Read',
-    description: 'Core intuition, explanations, and real-world roles',
-    icon: BookOpen,
-  },
-  {
-    id: 'math',
-    label: 'Maths',
-    description: 'Equations, symbol units, derivations, and examples',
-    icon: Sigma,
-  },
-  {
-    id: 'check',
-    label: 'Check',
-    description: 'Quick questions, exercises, and knowledge check',
-    icon: HelpCircle,
-  },
+  { id: 'simulate', label: 'Simulate', icon: SlidersHorizontal },
+  { id: 'read', label: 'Read', icon: BookOpen },
+  { id: 'math', label: 'Maths', icon: Sigma },
+  { id: 'check', label: 'Check', icon: HelpCircle },
 ];
 
 function mapSectionToLessonTab(sectionId?: string): LessonTab {
@@ -338,6 +317,28 @@ function MobileChapterReader({
   );
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [plannedTab, setPlannedTab] = useState<'topics' | 'objectives'>('topics');
+  const menuContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (target instanceof Node && !menuContainerRef.current?.contains(target)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (initialTopicId && chapter?.topics.some((t) => t.id === initialTopicId)) {
@@ -482,9 +483,9 @@ function MobileChapterReader({
 
   return (
     <div className="space-y-3">
-      {/* Compact Chapter Header with Expandable Section Menu */}
+      {/* Compact Chapter Header with Floating 4-Section Popover Menu */}
       {activeTopic && (
-        <header className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 space-y-2.5">
+        <header className="relative rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
@@ -512,30 +513,76 @@ function MobileChapterReader({
                 </span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setMenuOpen((v) => !v)}
-                aria-expanded={menuOpen}
-                aria-controls="mobile-chapter-section-menu"
-                aria-label="Toggle chapter learning sections"
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition-colors cursor-pointer shrink-0 ${
-                  menuOpen
-                    ? 'border-cyan-400 bg-cyan-500 text-slate-950'
-                    : 'border-cyan-500/45 bg-cyan-500/12 text-cyan-200 hover:bg-cyan-500/20'
-                }`}
-              >
-                {menuOpen ? (
-                  <X className="h-4 w-4 shrink-0" aria-hidden="true" />
-                ) : (
-                  <Menu className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <div className="relative shrink-0" ref={menuContainerRef}>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  aria-expanded={menuOpen}
+                  aria-haspopup="menu"
+                  aria-controls="mobile-chapter-section-menu"
+                  aria-label="Toggle chapter learning sections"
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition-colors cursor-pointer ${
+                    menuOpen
+                      ? 'border-cyan-400 bg-cyan-500 text-slate-950'
+                      : 'border-cyan-500/45 bg-cyan-500/12 text-cyan-200 hover:bg-cyan-500/20'
+                  }`}
+                >
+                  {menuOpen ? (
+                    <X className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Menu className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{activeMenuItem.label}</span>
+                  {menuOpen ? (
+                    <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+
+                {/* Compact Floating Dropdown Popover */}
+                {menuOpen && (
+                  <nav
+                    id="mobile-chapter-section-menu"
+                    aria-label="Chapter learning sections"
+                    className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-[204px] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-700/90 bg-[#0b1120]/98 p-1.5 shadow-2xl shadow-black/80 backdrop-blur-md space-y-1"
+                  >
+                    {CHAPTER_MENU_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = lessonTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleChangeSection(item.id)}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-cyan-500/18 text-cyan-200'
+                              : 'text-slate-200 hover:bg-slate-800/70'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <Icon
+                              className={`h-4 w-4 shrink-0 ${
+                                isActive ? 'text-cyan-300' : 'text-slate-400'
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{item.label}</span>
+                          </span>
+                          {isActive && (
+                            <Check
+                              className="h-4 w-4 shrink-0 text-cyan-300"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </nav>
                 )}
-                <span>{activeMenuItem.label}</span>
-                {menuOpen ? (
-                  <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                )}
-              </button>
+              </div>
             </div>
           </div>
 
@@ -551,64 +598,10 @@ function MobileChapterReader({
               <span aria-hidden="true">·</span>
               <span>{activeTopic.estimatedMinutes} min</span>
             </div>
-            <h1 className="font-display text-[20px] font-bold leading-snug tracking-tight text-white">
+            <h1 className="font-display text-[19px] font-bold leading-snug tracking-tight text-white">
               {activeTopic.title}
             </h1>
           </div>
-
-          {/* Compact Expandable 4-Section Chapter Menu */}
-          {menuOpen && (
-            <nav
-              id="mobile-chapter-section-menu"
-              aria-label="Chapter learning sections"
-              className="grid gap-1.5 border-t border-slate-800/90 pt-2.5"
-            >
-              {CHAPTER_MENU_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const isActive = lessonTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleChangeSection(item.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer ${
-                      isActive
-                        ? 'border-cyan-500/60 bg-cyan-500/15 text-white'
-                        : 'border-slate-800 bg-[#070b16] text-slate-200 hover:border-slate-700'
-                    }`}
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          isActive ? 'text-cyan-300' : 'text-slate-400'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span className="min-w-0">
-                        <span
-                          className={`block text-sm font-semibold ${
-                            isActive ? 'text-cyan-200' : 'text-white'
-                          }`}
-                        >
-                          {item.label}
-                        </span>
-                        <span className="block truncate text-xs text-slate-400">
-                          {item.description}
-                        </span>
-                      </span>
-                    </span>
-                    {isActive && (
-                      <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-cyan-300">
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Active</span>
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          )}
         </header>
       )}
 
@@ -619,7 +612,6 @@ function MobileChapterReader({
             chapterNumber={chapter.number}
             topic={activeTopic}
             lessonTab={lessonTab}
-            onChangeLessonTab={handleChangeSection}
             onNavigate={onNavigate}
           />
 
@@ -706,7 +698,6 @@ interface MobileTopicWorkspaceProps {
   chapterNumber: number;
   topic: TopicModule;
   lessonTab: LessonTab;
-  onChangeLessonTab: (tab: LessonTab) => void;
   onNavigate: NavigateFn;
 }
 
@@ -714,7 +705,6 @@ function MobileTopicWorkspace({
   chapterNumber,
   topic,
   lessonTab,
-  onChangeLessonTab,
   onNavigate,
 }: MobileTopicWorkspaceProps) {
   const [expandedConceptId, setExpandedConceptId] = useState<string | null>(
@@ -932,39 +922,6 @@ function MobileTopicWorkspace({
   const observation = useMemo(
     () => guide.observe(currentParams, simData.result.measurements),
     [guide, waveform, frequencyHz, carrierFreqHz, harmonicsCount, modIndex, loPhaseErrorDeg, snrDb, demodOverride, schemeOverride, simData.result.measurements]
-  );
-
-  // Reusable quick action bar to jump between sections without losing state
-  const learnMoreLinks = (
-    <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5 space-y-2">
-      <div className="text-xs font-semibold text-slate-400">Continue Exploring</div>
-      <div className="grid grid-cols-3 gap-2">
-        <button
-          type="button"
-          onClick={() => onChangeLessonTab('read')}
-          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-[#070b16] px-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/40 hover:text-cyan-200 cursor-pointer"
-        >
-          <BookOpen className="h-3.5 w-3.5 shrink-0 text-cyan-300" aria-hidden="true" />
-          <span>Read</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onChangeLessonTab('math')}
-          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-[#070b16] px-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/40 hover:text-cyan-200 cursor-pointer"
-        >
-          <Sigma className="h-3.5 w-3.5 shrink-0 text-cyan-300" aria-hidden="true" />
-          <span>Maths</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onChangeLessonTab('check')}
-          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-[#070b16] px-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/40 hover:text-cyan-200 cursor-pointer"
-        >
-          <HelpCircle className="h-3.5 w-3.5 shrink-0 text-cyan-300" aria-hidden="true" />
-          <span>Check</span>
-        </button>
-      </div>
-    </section>
   );
 
   // Render primary & secondary standard controls cleanly per preset
@@ -1374,99 +1331,41 @@ function MobileTopicWorkspace({
   return (
     <div>
       {/* SIMULATE SECTION — Always mounted to preserve parameters & custom panel state across section switches */}
-      <div className={lessonTab === 'simulate' ? 'space-y-3.5' : 'hidden'}>
-        {/* 1. Explore: Short plain-language introduction (no wall of equations) */}
-        <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="font-display text-[17px] font-bold leading-snug text-white">
-              {simMeta.title}
-            </h2>
-            {!isCustomLabPreset && (
-              <button
-                type="button"
-                onClick={() => onChangeLessonTab('math')}
-                className="shrink-0 text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
-              >
-                Maths →
-              </button>
-            )}
-          </div>
-          <p className="mt-1 text-sm leading-relaxed text-slate-300">
-            {guide.exploreSummary}
-          </p>
-        </section>
+      <div className={lessonTab === 'simulate' ? 'space-y-3' : 'hidden'}>
+        {simMeta.title && simMeta.title !== topic.title && (
+          <h2 className="px-0.5 font-display text-[15px] font-semibold leading-snug text-slate-200">
+            {simMeta.title}
+          </h2>
+        )}
 
         {isCustomLabPreset ? (
           <div className="space-y-3.5">
             {simData.preset === 'fourier-series-complex' && (
-              <FourierSeriesLabPanel
-                compactMobileMode
-                onOpenMaths={() => onChangeLessonTab('math')}
-              />
+              <FourierSeriesLabPanel compactMobileMode />
             )}
             {simData.preset === 'fourier-transform-pulse' && (
-              <FourierTransformPulsePanel
-                compactMobileMode
-                onOpenMaths={() => onChangeLessonTab('math')}
-              />
+              <FourierTransformPulsePanel compactMobileMode />
             )}
             {simData.preset === 'hilbert-transform-lab' && (
-              <HilbertTransformLabPanel
-                compactMobileMode
-                onOpenMaths={() => onChangeLessonTab('math')}
-              />
+              <HilbertTransformLabPanel compactMobileMode />
             )}
             {simData.preset === 'am-family-compare' && (
-              <AmComparisonLabPanel
-                compactMobileMode
-                onOpenMaths={() => onChangeLessonTab('math')}
-              />
+              <AmComparisonLabPanel compactMobileMode />
             )}
             {simData.preset === 'angle-fundamentals' && (
               <AngleModulationPanel
                 activeMode={angleMode}
                 onModeChange={setAngleMode}
                 compactMobileMode
-                onOpenMaths={() => onChangeLessonTab('math')}
               />
             )}
             {simData.preset === 'bessel-carson-lab' && (
-              <BesselCarsonLabPanel
-                compactMobileMode
-                onOpenMaths={() => onChangeLessonTab('math')}
-              />
+              <BesselCarsonLabPanel compactMobileMode />
             )}
           </div>
         ) : (
-          <div className="space-y-3.5">
-            {/* Beginner Preset Selector */}
-            <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3 space-y-2">
-              <div
-                className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#070b16] p-1"
-                role="group"
-                aria-label="Simulation preset level"
-              >
-                {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
-                  <button
-                    key={tier}
-                    type="button"
-                    onClick={() => handleSelectPreset(tier)}
-                    className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
-                      presetTier === tier
-                        ? 'bg-cyan-500 text-slate-950'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {guide.presets[tier].label}
-                  </button>
-                ))}
-              </div>
-              <p className="px-0.5 text-xs text-slate-400">
-                {guide.presets[presetTier].summary}
-              </p>
-            </section>
-
-            {/* 3. Observe: Generous Live Signal Plots */}
+          <div className="space-y-3">
+            {/* 1. Live Signal Visualization First */}
             <div className="space-y-2.5">
               <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1">
                 {(
@@ -1540,10 +1439,31 @@ function MobileTopicWorkspace({
               </div>
             </div>
 
-            {/* 2. Adjust: Beginner-Friendly Controls */}
+            {/* 2. Compact Preset Selector + Essential Controls */}
+            <div
+              className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1"
+              role="group"
+              aria-label="Simulation preset level"
+            >
+              {(['basic', 'intermediate', 'custom'] as const).map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => handleSelectPreset(tier)}
+                  className={`min-h-[40px] rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
+                    presetTier === tier
+                      ? 'bg-cyan-500 text-slate-950'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {guide.presets[tier].label}
+                </button>
+              ))}
+            </div>
+
             {renderStandardControls()}
 
-            {/* 4. Understand: Dynamic Observation Card */}
+            {/* 3. Dynamic Signal Observation */}
             <section
               className={`rounded-2xl border p-3.5 space-y-1.5 ${
                 observation.tone === 'warning'
@@ -1570,7 +1490,7 @@ function MobileTopicWorkspace({
                       : 'text-cyan-300'
                   }
                 >
-                  What You Are Observing · {observation.statusLabel}
+                  {observation.statusLabel}
                 </span>
               </div>
               <div className="text-[15px] font-semibold leading-snug text-white">
@@ -1582,9 +1502,6 @@ function MobileTopicWorkspace({
             </section>
           </div>
         )}
-
-        {/* 5. Learn more */}
-        {learnMoreLinks}
       </div>
 
       {/* READ SECTION — Conceptual Intuition & Real-World Context */}
@@ -1754,25 +1671,6 @@ function MobileTopicWorkspace({
             </section>
           )}
 
-          {/* Link to Maths & Simulate without repeating derivations here */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => onChangeLessonTab('simulate')}
-              className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-[#0b1120] px-3 text-sm font-semibold text-slate-200 hover:border-cyan-500/40 cursor-pointer"
-            >
-              <SlidersHorizontal className="h-4 w-4 text-cyan-300" aria-hidden="true" />
-              <span>Back to Simulate</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeLessonTab('math')}
-              className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/12 px-3 text-sm font-semibold text-cyan-200 hover:bg-cyan-500/20 cursor-pointer"
-            >
-              <Sigma className="h-4 w-4 text-cyan-300" aria-hidden="true" />
-              <span>See Maths →</span>
-            </button>
-          </div>
         </div>
       )}
 
@@ -1933,14 +1831,6 @@ function MobileTopicWorkspace({
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={() => onChangeLessonTab('simulate')}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/45 bg-cyan-500/12 px-4 text-sm font-semibold text-cyan-200 hover:bg-cyan-500/20 cursor-pointer"
-          >
-            <SlidersHorizontal className="h-4 w-4 text-cyan-300" aria-hidden="true" />
-            <span>Test these equations in Simulate →</span>
-          </button>
         </div>
       )}
 
@@ -1955,26 +1845,16 @@ function MobileTopicWorkspace({
                   Chapter {chapterNumber} Assessment Ready
                 </h2>
                 <p className="text-[15px] leading-relaxed text-slate-300">
-                  This topic is tested inside the Chapter {chapterNumber} quiz alongside its companion topics. Practice with the simulation first, then test yourself in the chapter assessment.
+                  This topic is tested inside the Chapter {chapterNumber} quiz alongside its companion topics.
                 </p>
-                <div className="grid gap-2.5 pt-1 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('assessments')}
-                    className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 text-sm font-semibold text-slate-950 cursor-pointer"
-                  >
-                    <span>Take Chapter {chapterNumber} Quiz</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onChangeLessonTab('simulate')}
-                    className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-[#070b16] px-4 text-sm font-semibold text-slate-200 cursor-pointer"
-                  >
-                    <SlidersHorizontal className="h-4 w-4 text-cyan-300" aria-hidden="true" />
-                    <span>Return to Simulate</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('assessments')}
+                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 text-sm font-semibold text-slate-950 cursor-pointer"
+                >
+                  <span>Take Chapter {chapterNumber} Quiz</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
               </section>
             )}
 

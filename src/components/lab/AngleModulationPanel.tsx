@@ -17,7 +17,6 @@ interface AngleModulationPanelProps {
   onModeChange?: (mode: AngleMode) => void;
   showIdenticalComparison?: boolean;
   compactMobileMode?: boolean;
-  onOpenMaths?: () => void;
 }
 
 export function AngleModulationPanel({
@@ -26,7 +25,6 @@ export function AngleModulationPanel({
   onModeChange,
   showIdenticalComparison = true,
   compactMobileMode = false,
-  onOpenMaths,
 }: AngleModulationPanelProps) {
   const [cfg, setCfg] = useState<AngleLabConfig>(() => ({
     ...createDefaultAngleLabConfig(),
@@ -164,19 +162,6 @@ export function AngleModulationPanel({
     <div className="space-y-4 sm:space-y-6">
       {compactMobileMode ? (
         <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 space-y-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-300">Mode &amp; Presets</span>
-            {onOpenMaths && (
-              <button
-                type="button"
-                onClick={onOpenMaths}
-                className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
-              >
-                See {cfg.activeMode.toUpperCase()} equations in Maths →
-              </button>
-            )}
-          </div>
-
           <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1">
             <button
               type="button"

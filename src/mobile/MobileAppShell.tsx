@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { BookOpen, Compass, Home, LayoutGrid, SlidersHorizontal } from 'lucide-react';
+import { BookOpen, Compass, Home, LayoutGrid } from 'lucide-react';
 import type { AppRoute } from '../components/layout/Navbar';
 import type { NavigateFn } from '../content/resourceNavigation';
 
-export type MobileTabKey = 'home' | 'learn' | 'lab' | 'explore' | 'more';
+export type MobileTabKey = 'home' | 'learn' | 'explore' | 'more';
 
 interface MobileAppShellProps {
   activeRoute: AppRoute;
@@ -30,8 +30,9 @@ export function resolveMobileTab(activeRoute: AppRoute, moreHubOpen: boolean): M
   if (moreHubOpen) return 'more';
   if (activeRoute === 'home') return 'home';
   if (activeRoute === 'chapters' || activeRoute === 'chapter-detail') return 'learn';
-  if (activeRoute === 'laboratory') return 'lab';
-  if (activeRoute === 'applications' || activeRoute === 'media-lab') return 'explore';
+  if (activeRoute === 'applications' || activeRoute === 'media-lab' || activeRoute === 'laboratory') {
+    return 'explore';
+  }
   return 'more';
 }
 
@@ -67,8 +68,6 @@ export function MobileAppShell({
       onNavigate('home');
     } else if (tab === 'learn') {
       onNavigate('chapters');
-    } else if (tab === 'lab') {
-      onNavigate('laboratory');
     } else if (tab === 'explore') {
       const target =
         activeRoute === 'applications' || activeRoute === 'media-lab'
@@ -85,7 +84,6 @@ export function MobileAppShell({
   }> = [
     { key: 'home', label: 'Home', icon: Home },
     { key: 'learn', label: 'Learn', icon: BookOpen },
-    { key: 'lab', label: 'Lab', icon: SlidersHorizontal },
     { key: 'explore', label: 'Explore', icon: Compass },
     { key: 'more', label: 'More', icon: LayoutGrid },
   ];
@@ -115,12 +113,12 @@ export function MobileAppShell({
         {children}
       </main>
 
-      {/* Fixed 5-destination mobile app bottom bar */}
+      {/* Fixed 4-destination mobile app bottom bar */}
       <nav
         aria-label="Mobile navigation"
         className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-800/90 bg-[#070b16]/95 backdrop-blur-md pb-safe"
       >
-        <div className="mx-auto grid max-w-xl grid-cols-5">
+        <div className="mx-auto grid max-w-xl grid-cols-4">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -139,7 +137,7 @@ export function MobileAppShell({
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 inset-x-3 h-[2.5px] rounded-b-full bg-cyan-400"
+                    className="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-cyan-400"
                   />
                 )}
                 <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />

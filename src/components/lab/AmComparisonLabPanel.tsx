@@ -26,12 +26,10 @@ const AM_SCHEMES: AmSchemeMeta[] = [
 
 export interface AmComparisonLabPanelProps {
   compactMobileMode?: boolean;
-  onOpenMaths?: () => void;
 }
 
 export function AmComparisonLabPanel({
   compactMobileMode = false,
-  onOpenMaths,
 }: AmComparisonLabPanelProps = {}) {
   const [waveform, setWaveform] = useState<WaveformType>('sine');
   const [messageFreqHz, setMessageFreqHz] = useState<number>(48);
@@ -189,20 +187,8 @@ export function AmComparisonLabPanel({
     const m = activeRun.result.measurements;
     return (
       <div className="space-y-3.5">
-        {/* Preset Level + Maths link */}
+        {/* Preset selector */}
         <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-300">Preset Level</span>
-            {onOpenMaths && (
-              <button
-                type="button"
-                onClick={onOpenMaths}
-                className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
-              >
-                See AM formulas in Maths →
-              </button>
-            )}
-          </div>
           <div
             className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1"
             role="group"

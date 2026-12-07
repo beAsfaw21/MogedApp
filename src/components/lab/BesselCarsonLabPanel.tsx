@@ -278,12 +278,10 @@ function BesselStemChart({
 
 export interface BesselCarsonLabPanelProps {
   compactMobileMode?: boolean;
-  onOpenMaths?: () => void;
 }
 
 export function BesselCarsonLabPanel({
   compactMobileMode = false,
-  onOpenMaths,
 }: BesselCarsonLabPanelProps = {}) {
   const [cfg, setCfg] = useState<BesselCarsonConfig>(() => createDefaultBesselCarsonConfig());
   const [viewMode, setViewMode] = useState<'compare' | 'fm' | 'pm'>('compare');
@@ -352,21 +350,6 @@ export function BesselCarsonLabPanel({
     <div className="space-y-4 sm:space-y-6">
       {/* 1. Modulation-Index Sweep & Mode Controls */}
       <div className="rounded-xl border border-slate-800 bg-[#070b16] p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
-        {compactMobileMode ? (
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-300">Preset Level</span>
-            {onOpenMaths && (
-              <button
-                type="button"
-                onClick={onOpenMaths}
-                className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
-              >
-                See Bessel &amp; Carson formulas in Maths →
-              </button>
-            )}
-          </div>
-        ) : null}
-
         {compactMobileMode && (
           <div
             className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#0b1120] p-1"
@@ -802,18 +785,6 @@ export function BesselCarsonLabPanel({
             {compactMobileMode ? (
               <p className="mt-1 text-xs sm:text-sm text-slate-400">
                 Compare how much signal power fits inside your filter bandwidth (B_spec) versus Carson’s 98% rule.
-                {onOpenMaths && (
-                  <>
-                    {' '}
-                    <button
-                      type="button"
-                      onClick={onOpenMaths}
-                      className="font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
-                    >
-                      See formulas in Maths →
-                    </button>
-                  </>
-                )}
               </p>
             ) : (
               <p className="mt-1 text-sm text-slate-400">

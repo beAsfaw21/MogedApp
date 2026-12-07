@@ -4,10 +4,9 @@ import {
   ArrowUpRight,
   BookOpen,
   CheckCircle2,
-  Compass,
-  Music,
+  ClipboardCheck,
+  Scale,
   Sigma,
-  SlidersHorizontal,
 } from 'lucide-react';
 import { getAllChapters } from '../content/registry/curriculumRegistry';
 import type { NavigateFn } from '../content/resourceNavigation';
@@ -20,7 +19,6 @@ interface MobileHomeViewProps {
 
 export function MobileHomeView({
   onNavigate,
-  recentTopicTitle,
   completedTopicIds,
 }: MobileHomeViewProps) {
   const chapters = useMemo(() => getAllChapters(), []);
@@ -29,24 +27,10 @@ export function MobileHomeView({
     [chapters]
   );
 
-  const { totalTopics, completedCount, resumeChapterId, resumeTopicId, resumeTitle } =
+  const { totalTopics, completedCount, resumeChapterId, resumeTopicId } =
     useMemo(() => {
       const allTopics = publishedChapters.flatMap((c) => c.topics);
       const completed = allTopics.filter((t) => completedTopicIds.includes(t.id)).length;
-
-      if (recentTopicTitle) {
-        const matched = allTopics.find((t) => t.title === recentTopicTitle);
-        if (matched) {
-          return {
-            totalTopics: allTopics.length,
-            completedCount: completed,
-            resumeChapterId: matched.chapterId,
-            resumeTopicId: matched.id,
-            resumeTitle: matched.title,
-          };
-        }
-      }
-
       const nextIncomplete =
         allTopics.find((t) => !completedTopicIds.includes(t.id)) ?? allTopics[0];
       return {
@@ -54,16 +38,15 @@ export function MobileHomeView({
         completedCount: completed,
         resumeChapterId: nextIncomplete?.chapterId ?? 'dc-ch1',
         resumeTopicId: nextIncomplete?.id,
-        resumeTitle: nextIncomplete?.title ?? 'Start Chapter 1',
       };
-    }, [publishedChapters, completedTopicIds, recentTopicTitle]);
+    }, [publishedChapters, completedTopicIds]);
 
   const progressPct =
     totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
 
   return (
     <div className="space-y-4">
-      {/* Compact Welcome & Continue Learning Card */}
+      {/* Compact Welcome & Learning CTA */}
       <section className="rounded-2xl border border-slate-800 bg-[#0b1120] p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="font-mono font-semibold text-cyan-400">
@@ -81,22 +64,12 @@ export function MobileHomeView({
           />
         </div>
 
-        <h1 className="mt-2.5 font-display text-[26px] font-bold leading-[1.18] tracking-tight text-white">
+        <h1 className="mt-2.5 font-display text-[25px] font-bold leading-[1.18] tracking-tight text-white">
           Signal &amp; Modulation Studio
         </h1>
-        <p className="mt-1 text-base leading-snug text-slate-300">
-          Study core theory, run live waveforms, and inspect real communication links.
+        <p className="mt-1 text-[15px] leading-snug text-slate-300">
+          Experiment with live waveforms, explore core theory, and verify equations.
         </p>
-
-        {/* Full-wrap Continue / Recently Viewed Lesson */}
-        <div className="mt-3 rounded-xl border border-slate-800 bg-[#070b16] px-3 py-2.5">
-          <div className="text-sm font-medium text-slate-400">
-            {recentTopicTitle ? 'Recently Viewed' : 'Up Next'}
-          </div>
-          <div className="mt-0.5 text-[17px] font-semibold leading-snug text-white break-words">
-            {resumeTitle}
-          </div>
-        </div>
 
         <button
           type="button"
@@ -106,87 +79,24 @@ export function MobileHomeView({
               topicId: resumeTopicId,
             })
           }
-          className="mt-2.5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-base font-semibold text-slate-950 transition-colors hover:bg-cyan-400 cursor-pointer"
+          className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-base font-semibold text-slate-950 transition-colors hover:bg-cyan-400 cursor-pointer"
         >
           <BookOpen className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
-          <span>{recentTopicTitle ? 'Continue Learning' : 'Start Learning'}</span>
+          <span>{completedCount > 0 ? 'Continue Learning' : 'Start Learning'}</span>
           <ArrowRight className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
         </button>
       </section>
 
-      {/* 1-Tap Quick Launch Grid */}
+      {/* Non-duplicate Quick Launch Shortcuts */}
       <section aria-label="Quick shortcuts">
-        <h2 className="mb-2.5 px-0.5 font-display text-[20px] font-bold leading-snug text-white">
+        <h2 className="mb-2.5 px-0.5 font-display text-[19px] font-bold leading-snug text-white">
           Quick Launch
         </h2>
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
-            onClick={() => onNavigate('laboratory')}
-            className="flex min-h-[82px] flex-col justify-between rounded-xl border border-slate-800 bg-[#0b1120] p-3 text-left transition-colors hover:border-cyan-500/50 active:border-cyan-400 cursor-pointer min-w-0"
-          >
-            <div className="flex w-full items-center justify-between gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300">
-                <SlidersHorizontal className="h-4.5 w-4.5" aria-hidden="true" />
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            </div>
-            <div className="mt-2 min-w-0">
-              <div className="text-[17px] font-semibold leading-snug text-white">
-                Signal Lab
-              </div>
-              <div className="mt-0.5 text-sm leading-snug text-slate-300">
-                Waveforms &amp; FFT
-              </div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('applications')}
-            className="flex min-h-[82px] flex-col justify-between rounded-xl border border-slate-800 bg-[#0b1120] p-3 text-left transition-colors hover:border-cyan-500/50 active:border-cyan-400 cursor-pointer min-w-0"
-          >
-            <div className="flex w-full items-center justify-between gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300">
-                <Compass className="h-4.5 w-4.5" aria-hidden="true" />
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            </div>
-            <div className="mt-2 min-w-0">
-              <div className="text-[17px] font-semibold leading-snug text-white">
-                Applications
-              </div>
-              <div className="mt-0.5 text-sm leading-snug text-slate-300">
-                6 Real Systems
-              </div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('media-lab')}
-            className="flex min-h-[82px] flex-col justify-between rounded-xl border border-slate-800 bg-[#0b1120] p-3 text-left transition-colors hover:border-cyan-500/50 active:border-cyan-400 cursor-pointer min-w-0"
-          >
-            <div className="flex w-full items-center justify-between gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300">
-                <Music className="h-4.5 w-4.5" aria-hidden="true" />
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            </div>
-            <div className="mt-2 min-w-0">
-              <div className="text-[17px] font-semibold leading-snug text-white">
-                Media Lab
-              </div>
-              <div className="mt-0.5 text-sm leading-snug text-slate-300">
-                Audio &amp; Video DSP
-              </div>
-            </div>
-          </button>
-
-          <button
-            type="button"
             onClick={() => onNavigate('resources')}
-            className="flex min-h-[82px] flex-col justify-between rounded-xl border border-slate-800 bg-[#0b1120] p-3 text-left transition-colors hover:border-cyan-500/50 active:border-cyan-400 cursor-pointer min-w-0"
+            className="flex min-h-[78px] flex-col justify-between rounded-xl border border-slate-800 bg-[#0b1120] p-3 text-left transition-colors hover:border-cyan-500/50 active:border-cyan-400 cursor-pointer min-w-0"
           >
             <div className="flex w-full items-center justify-between gap-2">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300">
@@ -195,13 +105,55 @@ export function MobileHomeView({
               <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
             </div>
             <div className="mt-2 min-w-0">
-              <div className="text-[17px] font-semibold leading-snug text-white">
+              <div className="text-[16px] font-semibold leading-snug text-white">
                 Equations
               </div>
-              <div className="mt-0.5 text-sm leading-snug text-slate-300">
+              <div className="mt-0.5 text-xs leading-snug text-slate-300">
                 Formulas &amp; Books
               </div>
             </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('tradeoffs')}
+            className="flex min-h-[78px] flex-col justify-between rounded-xl border border-slate-800 bg-[#0b1120] p-3 text-left transition-colors hover:border-cyan-500/50 active:border-cyan-400 cursor-pointer min-w-0"
+          >
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300">
+                <Scale className="h-4.5 w-4.5" aria-hidden="true" />
+              </span>
+              <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            </div>
+            <div className="mt-2 min-w-0">
+              <div className="text-[16px] font-semibold leading-snug text-white">
+                Trade-off Lab
+              </div>
+              <div className="mt-0.5 text-xs leading-snug text-slate-300">
+                Compare AM &amp; FM
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('assessments')}
+            className="col-span-2 flex min-h-[56px] items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#0b1120] px-3.5 py-2.5 text-left transition-colors hover:border-cyan-500/50 active:border-cyan-400 cursor-pointer min-w-0"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300">
+                <ClipboardCheck className="h-4.5 w-4.5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-[16px] font-semibold leading-snug text-white">
+                  Chapter Quizzes
+                </div>
+                <div className="text-xs leading-snug text-slate-300">
+                  Test concepts &amp; numerical problems
+                </div>
+              </div>
+            </div>
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
           </button>
         </div>
       </section>
