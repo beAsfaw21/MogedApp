@@ -88,32 +88,32 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <button
           type="button"
           onClick={() => onNavigate('chapters')}
-          className="ml-card inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold text-[#066d78] hover:border-[#087f8c]/50 dark:text-[#47d3d5] dark:hover:border-[#35c6c8]/50 cursor-pointer"
+          className="ml-btn-secondary !min-h-[44px] !px-3.5 !text-[var(--ml-accent-text)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Chapters</span>
         </button>
 
-        <h1 className="font-display text-[25px] font-bold leading-[1.18] tracking-tight text-[#17243a] dark:text-white">
+        <h1 className="ml-h1">
           Chapter Quizzes
         </h1>
       </div>
 
       <div className="ml-card flex items-center justify-between gap-2 rounded-2xl border p-4">
         <div className="font-mono text-sm">
-          <span className="text-[#52647b] dark:text-slate-400">Score: </span>
-          <span className="font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+          <span className="text-[var(--ml-text-muted)]">Score: </span>
+          <span className="font-bold text-[var(--ml-accent-text)] tabular-nums">
             {correctCount}/{questions.length}
           </span>
         </div>
         <button
           type="button"
           onClick={() => setAnswers({})}
-          className="ml-panel inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#c2cfe0] px-3.5 text-sm font-semibold text-[#243652] hover:bg-[#e4edf8] dark:border-[#3e4856] dark:text-slate-200 dark:hover:bg-[#232b35] cursor-pointer"
+          className="ml-btn-secondary !min-h-[42px] !px-3.5"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           <span>Reset</span>
@@ -124,11 +124,8 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
         <button
           type="button"
           onClick={() => setChapterFilter('all')}
-          className={`min-h-[42px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-            chapterFilter === 'all'
-              ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-[#35c6c8] dark:bg-[#35c6c8] dark:text-[#0c1218]'
-              : 'ml-card text-[#243652] dark:text-slate-300'
-          }`}
+          data-active={chapterFilter === 'all'}
+          className="ml-chip !min-h-[42px] !px-3.5 shrink-0"
         >
           All Chapters
         </button>
@@ -137,11 +134,8 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
             key={ch.id}
             type="button"
             onClick={() => setChapterFilter(ch.id)}
-            className={`min-h-[42px] rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-              chapterFilter === ch.id
-                ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-[#35c6c8] dark:bg-[#35c6c8] dark:text-[#0c1218]'
-                : 'ml-card text-[#243652] dark:text-slate-300'
-            }`}
+            data-active={chapterFilter === ch.id}
+            className="ml-chip !min-h-[42px] !px-3.5 shrink-0"
           >
             Ch {ch.number}
           </button>
@@ -159,23 +153,23 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
               key={q.id}
               className="ml-card min-w-0 rounded-2xl border p-4 space-y-3"
             >
-              <div className="flex items-center gap-2 text-sm font-mono text-[#066d78] dark:text-[#47d3d5]">
+              <div className="flex items-center gap-2 text-xs font-mono text-[var(--ml-accent-text)]">
                 <span>Q{idx + 1}</span>
-                <span className="text-[#52647b] dark:text-slate-500">·</span>
-                <span className="capitalize text-[#52647b] dark:text-slate-400">{q.difficulty}</span>
+                <span className="text-[var(--ml-border-strong)]">·</span>
+                <span className="capitalize text-[var(--ml-text-muted)]">{q.difficulty}</span>
               </div>
-              <h2 className="text-[17px] font-semibold leading-relaxed text-[#17243a] dark:text-white">
+              <h2 className="ml-h3 leading-relaxed">
                 <MathText text={q.prompt} />
               </h2>
               {q.equationLatex && (
-                <div className="ml-plot min-w-0 rounded-lg border px-3 py-2 dark:border-[#303945] dark:bg-[#0d1219]">
+                <div className="ml-plot min-w-0 rounded-xl border px-3 py-2">
                   <MathFormula latex={q.equationLatex} displayMode />
                 </div>
               )}
               <div className="space-y-2">
                 {q.options.map((opt, optIdx) => {
                   let style =
-                    'ml-panel text-[#17243a] hover:bg-[#e4edf8] dark:text-slate-200 dark:hover:bg-[#232b35]';
+                    'ml-panel text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-inset)]';
                   if (answered) {
                     if (optIdx === q.correctIndex) {
                       style =

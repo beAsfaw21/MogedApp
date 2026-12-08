@@ -46,7 +46,7 @@ function MiniWaveformSvg({ samples }: { samples: number[] }) {
   }, [samples]);
 
   return (
-    <svg viewBox="0 0 320 80" className="h-20 w-full rounded-lg border ml-plot" aria-label="Stage waveform snapshot">
+    <svg viewBox="0 0 320 80" className="h-20 w-full rounded-xl border ml-plot" aria-label="Stage waveform snapshot">
       <line x1="0" y1="40" x2="320" y2="40" stroke={palette.axis} strokeWidth="1" />
       {path && <path d={path} fill="none" stroke={palette.tracePrimary} strokeWidth="1.8" />}
     </svg>
@@ -73,7 +73,7 @@ function MiniSpectrumSvg({ bins }: { bins: Array<{ freqHz: number; db: number }>
 
   return (
     <div className="space-y-1.5">
-      <svg viewBox="0 0 320 80" className="h-20 w-full rounded-lg border ml-plot" aria-label="Stage frequency spectrum snapshot">
+      <svg viewBox="0 0 320 80" className="h-20 w-full rounded-xl border ml-plot" aria-label="Stage frequency spectrum snapshot">
         {path && <path d={path} fill="none" stroke={palette.traceMessage} strokeWidth="1.8" />}
       </svg>
       <div className="flex justify-between font-mono text-xs sm:text-sm text-[var(--ml-text-muted)]">
@@ -119,16 +119,16 @@ export function AnimatedMediaPipeline({
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[var(--ml-accent-text)]">
-            <Radio className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
+            <Radio className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>End-to-End Signal Flow Inspector</span>
           </div>
-          <h2 className="mt-1 font-display text-lg sm:text-2xl font-bold text-[var(--ml-text-primary)]">
+          <h2 className="mt-1 ml-h2">
             Interactive Communication Pipeline
           </h2>
         </div>
 
-        <div className="text-xs sm:text-sm font-mono text-[var(--ml-text-muted)] dark:text-[#b5bfcc]">
+        <div className="text-xs sm:text-sm font-mono text-[var(--ml-text-muted)]">
           {isRunning
             ? `Running: ${activeProgressLabel || 'Processing...'} (${activeProgressPct}%)`
             : stages && stages.length > 0
@@ -154,10 +154,10 @@ export function AnimatedMediaPipeline({
               aria-pressed={isSelected}
               className={`relative shrink-0 w-[195px] snap-start sm:w-auto min-w-0 flex flex-col justify-between rounded-xl border p-3.5 sm:p-4 text-left transition-all cursor-pointer ${
                 isActiveNow
-                  ? 'border-[#087f8c] bg-[#e3f4f6] shadow-sm dark:border-[#35c6c8] dark:bg-[#35c6c8]/12'
+                  ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] shadow-sm'
                   : isSelected
-                    ? 'border-[#087f8c]/80 bg-[#e3f4f6]/80 ring-1 ring-[#087f8c]/30 dark:border-[#35c6c8]/70 dark:bg-[#232b35] dark:ring-[#35c6c8]/30'
-                    : 'ml-panel hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
+                    ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/30'
+                    : 'ml-panel hover:border-[var(--ml-border-strong)]'
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-mono">
@@ -168,7 +168,7 @@ export function AnimatedMediaPipeline({
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                 )}
               </div>
-              <div className="mt-1.5 sm:mt-2 font-display text-sm sm:text-lg font-semibold leading-snug text-[var(--ml-text-primary)]">
+              <div className="mt-1.5 sm:mt-2 ml-h3 leading-snug">
                 {label.replace(/^\d+\.\s*/, '')}
               </div>
               {item?.metrics?.[0] && (
@@ -178,7 +178,7 @@ export function AnimatedMediaPipeline({
               )}
               {idx < stageCount - 1 && (
                 <ArrowRight
-                  className="pointer-events-none hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ml-text-muted)] dark:text-[#8793a3] z-10"
+                  className="pointer-events-none hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ml-text-muted)] z-10"
                   aria-hidden="true"
                 />
               )}

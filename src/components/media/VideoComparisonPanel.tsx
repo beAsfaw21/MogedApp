@@ -166,15 +166,15 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       aria-label="Video transmission comparison results"
     >
       {/* Header + Unified Playback Controls */}
-      <div className="flex flex-col gap-3.5 sm:gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#d8e1ed] pb-4 sm:pb-5 dark:border-[#303945]">
+      <div className="flex flex-col gap-3.5 sm:gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--ml-border)] pb-4 sm:pb-5">
         <div>
-          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-[#066d78] dark:text-[#47d3d5]">
-            <Film className="h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
+            <Film className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               Digital {m.modulation.toUpperCase()} Video Link · {m.resolutionWidth}×{m.resolutionHeight} · {m.frameCount} frames
             </span>
           </div>
-          <h2 className="mt-1 sm:mt-1.5 font-display text-lg sm:text-[28px] font-bold text-[#17243a] dark:text-white">
+          <h2 className="mt-1 sm:mt-1.5 ml-h2">
             Synchronized Frame &amp; Quality Comparison
           </h2>
         </div>
@@ -183,7 +183,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           <button
             type="button"
             onClick={() => setIsPlaying((p) => !p)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg ml-btn-primary px-4 py-2 text-sm sm:text-[15px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+            className="ml-btn-primary min-h-[44px] rounded-xl px-4 py-2 text-sm sm:text-[15px] whitespace-nowrap shrink-0"
           >
             {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             <span>{isPlaying ? 'Pause Playback' : 'Play Synchronized'}</span>
@@ -195,7 +195,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               setFrameIdx((prev) => Math.max(0, prev - 1));
             }}
             aria-label="Previous video frame"
-            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg border ml-card border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-transparent dark:text-[#b5bfcc] dark:hover:border-[#35c6c8]/60 cursor-pointer"
+            className="ml-btn-icon !h-11 !w-11 !rounded-xl"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -206,7 +206,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               setFrameIdx((prev) => Math.min(frameCount - 1, prev + 1));
             }}
             aria-label="Next video frame"
-            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg border ml-card border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-transparent dark:text-[#b5bfcc] dark:hover:border-[#35c6c8]/60 cursor-pointer"
+            className="ml-btn-icon !h-11 !w-11 !rounded-xl"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -218,7 +218,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               if (recAudioRef.current) recAudioRef.current.currentTime = 0;
             }}
             aria-label="Reset video playback to start"
-            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg border ml-card border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-transparent dark:text-[#b5bfcc] dark:hover:border-[#35c6c8]/60 cursor-pointer"
+            className="ml-btn-icon !h-11 !w-11 !rounded-xl"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -229,8 +229,8 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-1 md:grid md:grid-cols-3 md:gap-5 md:pb-0 md:overflow-visible">
         <div className="shrink-0 w-[84%] sm:w-[68%] snap-start md:w-auto min-w-0 rounded-xl border ml-panel p-3.5 sm:p-4 space-y-2 sm:space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-xs sm:text-[15px]">
-            <span className="font-semibold text-[#066d78] dark:text-[#47d3d5] truncate">Original Frame</span>
-            <span className="font-mono text-[#344763] dark:text-[#b5bfcc] tabular-nums shrink-0">
+            <span className="font-semibold text-[var(--ml-accent-text)] truncate">Original Frame</span>
+            <span className="font-mono text-[var(--ml-text-body)] tabular-nums shrink-0">
               #{(safeFrameIdx + 1).toString().padStart(2, '0')} · {(activeMetric?.timestampSec ?? 0).toFixed(2)}s
             </span>
           </div>
@@ -258,7 +258,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
         <div className="shrink-0 w-[84%] sm:w-[68%] snap-start md:w-auto min-w-0 rounded-xl border ml-panel p-3.5 sm:p-4 space-y-2 sm:space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-xs sm:text-[15px]">
             <span className="font-semibold text-amber-800 dark:text-amber-300 truncate">Amplified Pixel Error Map</span>
-            <span className="font-mono text-[#344763] dark:text-slate-300 tabular-nums shrink-0">
+            <span className="font-mono text-[var(--ml-text-body)] tabular-nums shrink-0">
               SSIM {(activeMetric?.ssim ?? 0).toFixed(3)}
             </span>
           </div>
@@ -273,10 +273,10 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       {/* Frame Timeline Scrubber */}
       <div className="rounded-xl border ml-panel p-3.5 sm:p-5 space-y-2 sm:space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[15px]">
-          <label htmlFor="video-frame-scrubber" className="font-medium text-[#243652] dark:text-slate-200">
+          <label htmlFor="video-frame-scrubber" className="font-medium text-[var(--ml-text-secondary)]">
             Frame Scrubber ({safeFrameIdx + 1} / {frameCount})
           </label>
-          <span className="font-mono text-[#344763] dark:text-slate-300 tabular-nums">
+          <span className="font-mono text-[var(--ml-text-body)] tabular-nums">
             Lost: {activeMetric?.packetsLost ?? 0}/{activeMetric?.packetsTotal ?? 0} · Errors: {activeMetric?.bitErrors ?? 0}
           </span>
         </div>
@@ -296,39 +296,39 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
 
       {/* Quantitative Video Quality Metrics */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-          <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Mean PSNR</div>
+        <div className="ml-metric-tile">
+          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Mean PSNR</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
             {m.meanPsnrDb.toFixed(2)} dB
           </div>
         </div>
-        <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-          <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Mean SSIM</div>
-          <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+        <div className="ml-metric-tile">
+          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Mean SSIM</div>
+          <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-accent-text)] tabular-nums">
             {m.meanSsim.toFixed(3)}
           </div>
         </div>
-        <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-          <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Measured BER</div>
+        <div className="ml-metric-tile">
+          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Measured BER</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-amber-700 dark:text-amber-300 tabular-nums">
             {m.measuredBer.toExponential(2)}
           </div>
         </div>
-        <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-          <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Packet Loss</div>
-          <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[#17243a] dark:text-white tabular-nums">
+        <div className="ml-metric-tile">
+          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Packet Loss</div>
+          <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
             {m.packetLossPct.toFixed(1)}%
           </div>
         </div>
-        <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-          <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Total Bitrate</div>
-          <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[#17243a] dark:text-white tabular-nums">
+        <div className="ml-metric-tile">
+          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Total Bitrate</div>
+          <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
             {m.totalBitRateKbps.toFixed(1)} kbps
           </div>
         </div>
-        <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-          <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Corrupted Frames</div>
-          <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[#17243a] dark:text-white tabular-nums">
+        <div className="ml-metric-tile">
+          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Corrupted Frames</div>
+          <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
             {m.corruptedFramesCount} / {m.frameCount}
           </div>
         </div>
@@ -338,7 +338,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       {recoveredAudioUrl && originalAudioUrl && (
         <div className="grid gap-3.5 sm:gap-4 md:grid-cols-2">
           <div className="min-w-0 rounded-xl border ml-panel p-3.5 sm:p-4 space-y-2">
-            <div className="text-xs sm:text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">
+            <div className="text-xs sm:text-[15px] font-semibold text-[var(--ml-accent-text)]">
               Original Embedded Audio Track
             </div>
             <audio controls src={originalAudioUrl} aria-label="Original video audio track" className="w-full" />
@@ -368,7 +368,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             <span className="font-semibold text-[var(--ml-text-primary)]">Per-Frame PSNR Stability (dB)</span>
             <span className="font-mono text-[var(--ml-text-body)] tabular-nums">Min {m.minPsnrDb.toFixed(1)} dB</span>
           </div>
-          <svg viewBox="0 0 600 136" className="w-full rounded-lg border ml-plot" aria-label="Per-frame PSNR plot">
+          <svg viewBox="0 0 600 136" className="w-full rounded-xl border ml-plot" aria-label="Per-frame PSNR plot">
             <line x1="44" y1="22" x2="586" y2="22" stroke={palette.gridStrong} strokeDasharray="3 3" />
             <line x1="44" y1="68" x2="586" y2="68" stroke={palette.gridStrong} strokeDasharray="3 3" />
             <line x1="44" y1="118" x2="586" y2="118" stroke={palette.axis} />
@@ -389,7 +389,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             type="button"
             onClick={() => setMobileNotesOpen((o) => !o)}
             aria-expanded={mobileNotesOpen}
-            className="flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border ml-panel px-4 py-2.5 text-sm font-medium text-[var(--ml-accent-text)] cursor-pointer"
+            className="ml-btn-secondary w-full !justify-between text-[var(--ml-accent-text)]"
           >
             <span>{mobileNotesOpen ? 'Hide Assumptions & Video Analysis' : 'Show Assumptions & Video Analysis'}</span>
             {mobileNotesOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
@@ -398,24 +398,24 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
 
         <div className={`min-w-0 lg:col-span-6 rounded-xl border ml-panel p-4 sm:p-5 space-y-3.5 ${mobileNotesOpen ? 'block' : 'hidden md:block'}`}>
           <div className="flex items-center gap-2 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)]">
-            <HelpCircle className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+            <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Video Transmission Analysis</span>
           </div>
           <div className="space-y-3 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">
-            <div className="rounded-lg border ml-card p-3.5 sm:p-4">
+            <div className="rounded-xl border ml-card p-3.5 sm:p-4">
               <div className="font-semibold text-[var(--ml-text-primary)]">Why are macroblock artifacts or frame freezes visible?</div>
               <p className="mt-1.5 text-[var(--ml-text-body)]">
                 Each frame is partitioned into 8×8 YCbCr DCT blocks and transmitted as macroblock-row packets. Lost packets trigger temporal error concealment (copying slices from the prior decoded frame), while channel bit errors corrupt quantized DCT coefficients.
               </p>
             </div>
-            <div className="rounded-lg border ml-card p-3.5 sm:p-4">
+            <div className="rounded-xl border ml-card p-3.5 sm:p-4">
               <div className="font-semibold text-[var(--ml-text-primary)]">Why can&apos;t video frames use analog AM audio modulation directly?</div>
               <p className="mt-1.5 text-[var(--ml-text-body)]">
                 Real-world video spans megabits per second of 2D spatial/temporal pixels. Modern networks compress pixels via 2D-DCT and transmit packetized bitstreams over digital constellations like QPSK and 16-QAM—not raw analog amplitude envelopes.
               </p>
             </div>
           </div>
-          <ul className="md:hidden pt-1 space-y-1.5 text-xs text-[#344763] dark:text-[#b5bfcc] border-t border-[#d8e1ed] dark:border-[#303945]">
+          <ul className="md:hidden pt-1 space-y-1.5 text-xs text-[var(--ml-text-body)] border-t border-[var(--ml-border)]">
             {result.assumptions.map((a) => (
               <li key={a}>• {a}</li>
             ))}

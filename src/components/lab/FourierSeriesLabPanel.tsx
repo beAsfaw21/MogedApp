@@ -106,11 +106,11 @@ export function FourierSeriesLabPanel({
     <div className="space-y-4 sm:space-y-6">
       {/* Complex Exponential Equations (hidden on mobile chapter Simulate tab to avoid duplicating Maths) */}
       {!compactMobileMode && (
-        <div className="ml-panel rounded-lg border p-3.5 sm:p-5">
-          <div className="text-sm font-semibold text-[#066d78] dark:text-[#47d3d5]">
+        <div className="ml-panel rounded-2xl border p-4 sm:p-5">
+          <div className="text-sm font-semibold text-[var(--ml-accent-text)]">
             Complex Exponential Fourier Series (Two-Sided Frequency Representation)
           </div>
-          <div className="ml-plot mt-2.5 min-w-0 rounded border px-3 sm:px-4 py-2.5 sm:py-3">
+          <div className="ml-plot mt-2.5 min-w-0 rounded-xl border px-3 sm:px-4 py-2.5 sm:py-3">
             <MathFormula
               latex={String.raw`\begin{gathered} x(t)=\sum_{n=-\infty}^{\infty} c_n\,e^{j n \omega_0 t}, \qquad c_n = \frac{1}{T_0}\int_{0}^{T_0} x(t)\,e^{-j n \omega_0 t}\,dt \\[4pt] |c_n|=\sqrt{\operatorname{Re}\{c_n\}^2+\operatorname{Im}\{c_n\}^2}, \qquad \angle c_n=\operatorname{atan2}\!\left(\operatorname{Im}\{c_n\},\operatorname{Re}\{c_n\}\right) \end{gathered}`}
               displayMode
@@ -120,26 +120,26 @@ export function FourierSeriesLabPanel({
       )}
 
       {/* Beginner Presets + Core Controls */}
-      <div className="ml-panel rounded-lg border p-3.5 sm:p-5 space-y-3.5">
+      <div className="ml-panel rounded-2xl border p-4 sm:p-5 space-y-3.5">
         {compactMobileMode ? (
           <>
             <div className="space-y-3">
-              <div className="ml-card rounded-lg border p-3.5">
-                <label htmlFor="fs-waveform-select" className="block text-sm font-medium text-[#17243a] dark:text-slate-100">
+              <div className="ml-card rounded-xl border p-3.5">
+                <label htmlFor="fs-waveform-select" className="block text-sm font-medium text-[var(--ml-text-primary)]">
                   Signal Shape
                 </label>
                 <select
                   id="fs-waveform-select"
                   value={waveform}
                   onChange={(e) => setWaveform(e.target.value as WaveformType)}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
+                  className="ml-select mt-2 w-full"
                 >
-                  <option value="square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Square Wave (sharp edges)</option>
-                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangle Wave (smoother slopes)</option>
-                  <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Pure Sinusoid (1 frequency)</option>
-                  <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Rectangular Pulse Train</option>
+                  <option value="square" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Square Wave (sharp edges)</option>
+                  <option value="triangle" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Triangle Wave (smoother slopes)</option>
+                  <option value="sine" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Pure Sinusoid (1 frequency)</option>
+                  <option value="pulse" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Rectangular Pulse Train</option>
                 </select>
-                <p className="mt-1.5 text-xs text-[#52647b] dark:text-slate-400">
+                <p className="mt-1.5 text-xs text-[var(--ml-text-muted)]">
                   Sharper edges need more high-frequency harmonics to rebuild cleanly.
                 </p>
               </div>
@@ -203,10 +203,10 @@ export function FourierSeriesLabPanel({
               type="button"
               onClick={() => setMobileControlsOpen((v) => !v)}
               aria-expanded={mobileControlsOpen}
-              className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-[#47d3d5] cursor-pointer"
+              className="ml-btn-secondary !min-h-[42px] w-full !justify-between !rounded-lg text-xs"
             >
               <span>Advanced settings (Frequency, Amplitude{waveform === 'pulse' ? ', Duty Cycle' : ''})</span>
-              <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
+              <span className="font-mono text-[var(--ml-accent-text)]">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
             </button>
           </>
         ) : (
@@ -215,35 +215,35 @@ export function FourierSeriesLabPanel({
               type="button"
               onClick={() => setMobileControlsOpen((v) => !v)}
               aria-expanded={mobileControlsOpen}
-              className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] sm:hidden dark:text-[#47d3d5] cursor-pointer"
+              className="ml-btn-secondary w-full !justify-between sm:hidden"
             >
-              <span className="truncate">
+              <span className="truncate text-[var(--ml-accent-text)]">
                 Parameters: {waveform} · f₀={fundamentalFreqHz} Hz · N={harmonicsCount}
               </span>
-              <span className="shrink-0 font-mono text-xs text-[#52647b] dark:text-slate-400">
+              <span className="shrink-0 font-mono text-xs text-[var(--ml-text-muted)]">
                 {mobileControlsOpen ? 'Hide' : 'Tune'}
               </span>
             </button>
 
             <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2`}>
-          <div className="ml-card rounded-lg border p-4">
-            <label htmlFor="fs-waveform-select" className="block text-[15px] font-medium text-[#243652] dark:text-slate-200">
+          <div className="ml-card rounded-xl border p-4">
+            <label htmlFor="fs-waveform-select" className="block text-[15px] font-medium text-[var(--ml-text-secondary)]">
               Periodic Waveform
             </label>
             <select
               id="fs-waveform-select"
               value={waveform}
               onChange={(e) => setWaveform(e.target.value as WaveformType)}
-              className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
+              className="ml-select mt-2 w-full"
             >
-              <option value="square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Square Wave (Odd Harmonics · 1/n)</option>
-              <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangle Wave (Odd Harmonics · 1/n²)</option>
-              <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Pure Sinusoid (Two Conjugate Impulses ±f₀)</option>
-              <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Periodic Rectangular Pulse Train</option>
+              <option value="square" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Square Wave (Odd Harmonics · 1/n)</option>
+              <option value="triangle" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Triangle Wave (Odd Harmonics · 1/n²)</option>
+              <option value="sine" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Pure Sinusoid (Two Conjugate Impulses ±f₀)</option>
+              <option value="pulse" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Periodic Rectangular Pulse Train</option>
             </select>
-            <p className="mt-2.5 text-sm text-[#52647b] dark:text-slate-300">
-              Period T₀ = <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{result.periodMs.toFixed(2)} ms</span>
-              {' · '}ω₀ = <span className="font-mono text-[#243652] dark:text-slate-200 tabular-nums">{result.omega0RadPerSec.toFixed(1)} rad/s</span>
+            <p className="mt-2.5 text-sm text-[var(--ml-text-body)]">
+              Period T₀ = <span className="font-mono text-[var(--ml-accent-text)] tabular-nums">{result.periodMs.toFixed(2)} ms</span>
+              {' · '}ω₀ = <span className="font-mono text-[var(--ml-text-secondary)] tabular-nums">{result.omega0RadPerSec.toFixed(1)} rad/s</span>
             </p>
           </div>
 
@@ -306,29 +306,29 @@ export function FourierSeriesLabPanel({
       </div>
 
       {/* Time-Domain Reconstruction Overlay */}
-      <div className="ml-panel rounded-lg border p-3.5 sm:p-5">
+      <div className="ml-panel rounded-2xl border p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base sm:text-lg font-semibold text-[#17243a] dark:text-white">
+            <h3 className="ml-h3">
               Time-Domain Reconstruction: Original x(t) vs. N-Harmonic Sum x_N(t)
             </h3>
-            <p className="mt-0.5 text-sm text-[#52647b] dark:text-slate-400">
+            <p className="ml-body-sm mt-0.5 text-[var(--ml-text-muted)]">
               Showing 2 full periods ({maxTimeMs.toFixed(1)} ms) summed across n = −{harmonicsCount} … +{harmonicsCount}.
             </p>
           </div>
           <div className="flex items-center gap-4 text-sm">
-            <span className="inline-flex items-center gap-1.5 text-[#344763] dark:text-slate-300">
+            <span className="inline-flex items-center gap-1.5 text-[var(--ml-text-body)]">
               <span className="h-0.5 w-4 bg-slate-500 dark:bg-slate-400" aria-hidden="true" /> Original x(t)
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[#066d78] dark:text-[#47d3d5]">
-              <span className="h-0.5 w-4 bg-[#087f8c] dark:bg-[#35c6c8]" aria-hidden="true" /> Reconstructed x_N(t)
+            <span className="inline-flex items-center gap-1.5 text-[var(--ml-accent-text)]">
+              <span className="h-0.5 w-4 bg-[var(--ml-accent)]" aria-hidden="true" /> Reconstructed x_N(t)
             </span>
           </div>
         </div>
 
         <svg
           viewBox={`0 0 ${timeW} ${timeH}`}
-          className="mt-3 h-48 sm:h-72 w-full rounded border ml-plot"
+          className="mt-3 h-48 sm:h-72 w-full rounded-xl border ml-plot"
           role="img"
           aria-label="Original versus reconstructed Fourier series time-domain waveform"
         >
@@ -390,22 +390,22 @@ export function FourierSeriesLabPanel({
       {/* TWO SEPARATE TWO-SIDED SPECTRA: Magnitude |c_n| AND Phase <c_n vs Frequency (Hz) */}
       <div className="grid gap-5 lg:grid-cols-2">
         {/* (A) Two-Sided Magnitude Spectrum |c_n| */}
-        <div className="min-w-0 rounded-lg border ml-panel p-3.5 sm:p-5">
+        <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">
+            <h3 className="ml-h3">
               Two-Sided Magnitude Spectrum |c_n| vs. Frequency (Hz)
             </h3>
             <span className="shrink-0 font-mono text-xs sm:text-[13px] text-[var(--ml-accent-text)] tabular-nums">
               [−{fSpan} Hz, +{fSpan} Hz]
             </span>
           </div>
-          <p className="mt-1 text-[13px] sm:text-sm text-[var(--ml-text-muted)]">
+          <p className="ml-body-sm mt-1 text-[var(--ml-text-muted)]">
             Shows both negative (−nf₀) and positive (+nf₀) complex exponential amplitudes. Hover any line to inspect c_n.
           </p>
 
           <svg
             viewBox={`0 0 ${specW} ${specH}`}
-            className="mt-3 h-48 sm:h-64 w-full rounded border ml-plot"
+            className="mt-3 h-48 sm:h-64 w-full rounded-xl border ml-plot"
             role="img"
             aria-label="Two-sided Fourier series magnitude spectrum in Hertz"
           >
@@ -497,22 +497,22 @@ export function FourierSeriesLabPanel({
         </div>
 
         {/* (B) Two-Sided Phase Spectrum ∠c_n */}
-        <div className="min-w-0 rounded-lg border ml-panel p-3.5 sm:p-5">
+        <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">
+            <h3 className="ml-h3">
               Two-Sided Phase Spectrum ∠c_n (Degrees) vs. Frequency (Hz)
             </h3>
             <span className="shrink-0 font-mono text-xs sm:text-[13px] text-amber-700 dark:text-amber-300">
               Near-zero |c_n| &lt; 10⁻⁶ masked
             </span>
           </div>
-          <p className="mt-1 text-[13px] sm:text-sm text-[var(--ml-text-muted)]">
+          <p className="ml-body-sm mt-1 text-[var(--ml-text-muted)]">
             Odd conjugate symmetry: ∠c_(−n) = −∠c_n. Near-zero harmonics are suppressed to avoid numerical noise.
           </p>
 
           <svg
             viewBox={`0 0 ${specW} ${specH}`}
-            className="mt-3 h-48 sm:h-64 w-full rounded border ml-plot"
+            className="mt-3 h-48 sm:h-64 w-full rounded-xl border ml-plot"
             role="img"
             aria-label="Two-sided Fourier series phase spectrum in degrees versus Hertz"
           >
@@ -610,9 +610,9 @@ export function FourierSeriesLabPanel({
       </div>
 
       {/* Hovered Harmonic Inspector + Parseval Power Readouts */}
-      <div className="ml-panel grid grid-cols-2 gap-3 sm:gap-4 rounded-lg border p-3.5 sm:p-5 lg:grid-cols-4">
+      <div className="ml-panel grid grid-cols-2 gap-3 sm:gap-4 rounded-2xl border p-4 sm:p-5 lg:grid-cols-4">
         <div className="min-w-0 col-span-2 lg:col-span-1">
-          <div className="text-xs font-medium text-[#52647b] dark:text-slate-400">Hovered Harmonic</div>
+          <div className="text-xs font-medium text-[var(--ml-text-muted)]">Hovered Harmonic</div>
           <div className="mt-1 font-mono text-sm font-semibold text-amber-700 dark:text-amber-300 tabular-nums break-words">
             {hoveredCoeff
               ? `n = ${hoveredCoeff.n} (${hoveredCoeff.freqHz} Hz) · |c|=${hoveredCoeff.magnitude.toFixed(4)} · ∠=${
@@ -622,46 +622,46 @@ export function FourierSeriesLabPanel({
           </div>
         </div>
         <div className="min-w-0">
-          <div className="text-xs font-medium text-[#52647b] dark:text-slate-400">Total Signal Power</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[#17243a] dark:text-white tabular-nums">
+          <div className="text-xs font-medium text-[var(--ml-text-muted)]">Total Signal Power</div>
+          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[var(--ml-text-primary)] tabular-nums">
             {result.totalPowerW.toFixed(4)} W
           </div>
         </div>
         <div className="min-w-0">
-          <div className="text-xs font-medium text-[#52647b] dark:text-slate-400">Parseval Captured Power</div>
+          <div className="text-xs font-medium text-[var(--ml-text-muted)]">Parseval Captured Power</div>
           <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
             {result.powerCapturedPct.toFixed(2)}% ({result.reconstructedPowerW.toFixed(4)} W)
           </div>
         </div>
         <div className="min-w-0 col-span-2 lg:col-span-1">
-          <div className="text-xs font-medium text-[#52647b] dark:text-slate-400">RMS Approximation Error</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+          <div className="text-xs font-medium text-[var(--ml-text-muted)]">RMS Approximation Error</div>
+          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] tabular-nums">
             {result.rmsErrorV.toFixed(4)} V
           </div>
         </div>
       </div>
 
       {/* Complex Fourier Coefficient Table */}
-      <div className="ml-panel rounded-lg border p-3.5 sm:p-5">
+      <div className="ml-panel rounded-2xl border p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base sm:text-lg font-semibold text-[#17243a] dark:text-white">
+          <h3 className="ml-h3">
             Complex Exponential Coefficient Table (c_n = Re{'{c_n}'} + j·Im{'{c_n}'})
           </h3>
           <div className="flex items-center gap-2">
-            <span className="hidden text-sm text-[#52647b] dark:text-slate-400 sm:inline">
+            <span className="hidden text-sm text-[var(--ml-text-muted)] sm:inline">
               Showing active harmonics (n = −{Math.min(harmonicsCount, 9)} to +{Math.min(harmonicsCount, 9)})
             </span>
             <button
               type="button"
               onClick={() => setMobileTableOpen((v) => !v)}
               aria-expanded={mobileTableOpen}
-              className="ml-card min-h-[40px] rounded-md border px-3 py-1.5 text-xs font-semibold text-[#066d78] md:hidden dark:text-[#47d3d5] cursor-pointer"
+              className="ml-btn-secondary !min-h-[40px] !rounded-lg !px-3 !py-1.5 text-xs text-[var(--ml-accent-text)] md:hidden"
             >
               {mobileTableOpen ? 'Hide Table' : 'Show Coefficient Table'}
             </button>
           </div>
         </div>
-        <div className={`${mobileTableOpen ? 'block' : 'hidden'} md:block mt-3 max-h-72 overflow-auto rounded border border-[#d8e1ed] dark:border-[#303945]`}>
+        <div className={`${mobileTableOpen ? 'block' : 'hidden'} md:block mt-3 max-h-72 overflow-auto rounded-xl border border-[var(--ml-border)]`}>
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead className="sticky top-0 bg-[#e4edf8] text-[#17243a] dark:bg-[#171c24] dark:text-slate-200">
               <tr className="border-b border-[#d8e1ed] dark:border-[#303945]">

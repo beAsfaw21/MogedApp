@@ -199,16 +199,16 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-col justify-center lg:col-span-6 min-w-0"
             >
-              <p className="text-[11.5px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ml-accent-text)]">
+              <p className="ml-kicker tracking-[0.14em]">
                 Communications Engineering
               </p>
 
-              <h1 className="headline-balance mt-2.5 sm:mt-3 font-display text-[28px] leading-[1.12] font-bold tracking-[-0.025em] text-[var(--ml-text-primary)] sm:text-[40px] lg:text-[44px] xl:text-[46px]">
+              <h1 className="ml-h1 mt-2.5 sm:mt-3">
                 Understand the Signals.
                 <br className="hidden sm:inline" /> Explore the Systems.
               </h1>
 
-              <p className="mt-3.5 sm:mt-4 max-w-[50ch] text-[15px] sm:text-[17px] leading-[1.6] text-[var(--ml-text-body)]">
+              <p className="ml-body mt-3.5 sm:mt-4 max-w-[50ch]">
                 Learn communication systems through interactive experiments, visual explanations, and practical engineering applications.
               </p>
 
@@ -217,17 +217,17 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('chapters')}
-                  className="inline-flex min-h-[46px] sm:min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg ml-btn-primary px-6 py-2.5 sm:py-3 text-[15px] sm:text-base font-semibold shadow-sm dark:shadow-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] cursor-pointer whitespace-nowrap"
+                  className="ml-btn-primary min-h-[46px] sm:min-h-[48px] w-full sm:w-auto rounded-xl px-6 py-2.5 sm:py-3 text-[15px] sm:text-base shadow-sm dark:shadow-none whitespace-nowrap"
                 >
                   <span>Explore Learning</span>
-                  <ArrowRight className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('laboratory')}
-                  className="inline-flex min-h-[46px] sm:min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-[#087f8c]/65 hover:text-[#066974] dark:border-[#303945] dark:bg-[#202833] px-5 py-2.5 sm:py-3 text-[15px] sm:text-base font-medium dark:text-[#d4dce6] transition-colors dark:hover:border-[#35c6c8]/55 dark:hover:text-[#f1f4f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] cursor-pointer whitespace-nowrap"
+                  className="ml-btn-secondary min-h-[46px] sm:min-h-[48px] w-full sm:w-auto rounded-xl px-5 py-2.5 sm:py-3 text-[15px] sm:text-base whitespace-nowrap"
                 >
-                  <FlaskConical className="h-4.5 w-4.5 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
+                  <FlaskConical className="h-4 w-4 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
                   <span>Explore Simulations</span>
                 </button>
               </div>
@@ -238,19 +238,19 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   <div className="font-mono text-lg sm:text-3xl font-bold text-[var(--ml-text-primary)] tabular-nums whitespace-nowrap">
                     {summary.publishedChapters} / {summary.totalChapters}
                   </div>
-                  <div className="mt-0.5 sm:mt-1 text-xs sm:text-[15px] text-[var(--ml-text-muted)]">Chapters</div>
+                  <div className="ml-label mt-0.5 sm:mt-1">Chapters</div>
                 </div>
                 <div className="min-w-0">
                   <div className="font-mono text-lg sm:text-3xl font-bold text-[var(--ml-text-primary)] tabular-nums whitespace-nowrap">
                     {summary.totalTopics}
                   </div>
-                  <div className="mt-0.5 sm:mt-1 text-xs sm:text-[15px] text-[var(--ml-text-muted)]">ECE Topics</div>
+                  <div className="ml-label mt-0.5 sm:mt-1">ECE Topics</div>
                 </div>
                 <div className="min-w-0">
                   <div className="font-mono text-lg sm:text-3xl font-bold text-[var(--ml-accent-text)] tabular-nums whitespace-nowrap">
                     Real FFT
                   </div>
-                  <div className="mt-0.5 sm:mt-1 truncate text-xs sm:text-[15px] text-[var(--ml-text-muted)]" title={recentTopicTitle ?? 'Live DSP Engine'}>
+                  <div className="ml-label mt-0.5 sm:mt-1 truncate" title={recentTopicTitle ?? 'Live DSP Engine'}>
                     {recentTopicTitle ? `Resume: ${recentTopicTitle}` : 'Live DSP Engine'}
                   </div>
                 </div>
@@ -271,22 +271,22 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 2. Learning Experience Previews */}
-      <section className="border-b border-[var(--ml-border)] ml-section-alt py-10 sm:py-16">
+      <section className="border-b border-[var(--ml-border)] ml-section-alt py-10 sm:py-14 lg:py-16">
         <div className="moged-container">
           <div className="max-w-3xl">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs sm:text-[15px] font-medium text-[var(--ml-accent-text)]">Platform Workbenches</p>
-              <span className="md:hidden font-mono text-[11px] text-[var(--ml-text-muted)]">Swipe cards →</span>
+              <p className="ml-kicker">Platform Workbenches</p>
+              <span className="md:hidden font-mono text-xs text-[var(--ml-text-muted)]">Swipe cards →</span>
             </div>
-            <h2 className="mt-1.5 sm:mt-2 font-display text-[22px] sm:text-[32px] font-bold tracking-tight text-[var(--ml-text-primary)]">
+            <h2 className="ml-h2 mt-1.5 sm:mt-2">
               One Connected Learning Ecosystem
             </h2>
-            <p className="mt-2 sm:mt-3 text-sm sm:text-[17px] leading-relaxed text-[var(--ml-text-body)]">
+            <p className="ml-body mt-2 sm:mt-3">
               Every formula in your textbook links directly to an oscilloscope, a spectrum analyzer, or a real audio and video transmission link so theory and intuition grow together.
             </p>
           </div>
 
-          <div className="mt-5 sm:mt-8">
+          <div className="mt-6 sm:mt-8">
             <HorizontalCarousel
               ariaLabel="Platform workbenches"
               mobileLayout="horizontal-strip"
@@ -297,26 +297,26 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 return (
                   <article
                     key={preview.route}
-                    className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-[335px] lg:w-[355px] xl:w-[370px] md:max-w-none flex-col justify-between rounded-2xl border ml-card p-4.5 sm:p-6 transition-[border-color,transform,box-shadow] duration-200 hover:border-[#087f8c]/55 md:hover:-translate-y-0.5 dark:hover:translate-y-0 dark:hover:border-[var(--ml-border-strong)]"
+                    className="ml-card ml-card-interactive flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-[335px] lg:w-[355px] xl:w-[370px] md:max-w-none flex-col justify-between rounded-2xl border p-5 sm:p-6"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3 sm:gap-4">
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-medium text-[var(--ml-text-muted)]">{preview.subtitle}</p>
-                          <h3 className="mt-1 font-display text-lg sm:text-xl font-semibold text-[var(--ml-text-primary)] leading-snug">
+                          <p className="ml-label font-medium">{preview.subtitle}</p>
+                          <h3 className="ml-h3 mt-1">
                             {preview.title}
                           </h3>
                         </div>
-                        <span className="inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border ml-panel">
-                          <Icon className={`h-4.5 w-4.5 sm:h-5 sm:w-5 ${preview.accent}`} aria-hidden="true" />
+                        <span className="ml-panel inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border">
+                          <Icon className={`h-5 w-5 ${preview.accent}`} aria-hidden="true" />
                         </span>
                       </div>
 
-                      <p className="mt-2.5 sm:mt-3 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">
+                      <p className="ml-body-sm mt-3">
                         {preview.description}
                       </p>
 
-                      <ul className="mt-3 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-[var(--ml-border)] pt-3 sm:pt-4 text-xs sm:text-[15px] text-[var(--ml-text-body)]">
+                      <ul className="mt-3.5 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-[var(--ml-border)] pt-3 sm:pt-4 text-sm text-[var(--ml-text-body)]">
                         {preview.highlights.map((item) => (
                           <li key={item} className="flex items-center gap-2">
                             <span className="h-1.5 w-1.5 rounded-full bg-[var(--ml-accent)] shrink-0" aria-hidden="true" />
@@ -326,11 +326,11 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                       </ul>
                     </div>
 
-                    <div className="mt-4 sm:mt-6 pt-1 sm:pt-2">
+                    <div className="mt-4 sm:mt-6 pt-1">
                       <button
                         type="button"
                         onClick={() => onNavigate(preview.route)}
-                        className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2] transition-colors cursor-pointer"
+                        className="ml-btn-quiet !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent hover:underline"
                       >
                         <span>{preview.actionLabel}</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -345,23 +345,21 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 3. Chapter Exploration (Expandable Curriculum Registry) */}
-      <section className="border-b border-[var(--ml-border)] py-10 sm:py-16">
+      <section className="border-b border-[var(--ml-border)] py-10 sm:py-14 lg:py-16">
         <div className="moged-container">
           <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="font-display text-[22px] sm:text-[32px] font-bold tracking-tight text-[var(--ml-text-primary)]">
-                  Course Curriculum: Digital Communications
-                </h2>
-              </div>
-              <p className="mt-1.5 sm:mt-2 max-w-3xl text-sm sm:text-[17px] leading-relaxed text-[var(--ml-text-body)]">
+              <h2 className="ml-h2">
+                Course Curriculum: Digital Communications
+              </h2>
+              <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl">
                 Chapters 1–4 teach continuous-wave signal analysis, Fourier spectra, modulation, and noise; Chapters 5–7 chart the roadmap into digital constellations and modern wireless links.
               </p>
             </div>
 
             {/* Interactive Filter Tabs */}
             <div className="flex items-center justify-between gap-3 shrink-0">
-              <div className="inline-flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border ml-panel p-1 max-w-full dark:border-[#303945] dark:bg-[#1c222b]" role="group" aria-label="Filter chapters by status">
+              <div className="ml-segmented max-w-full overflow-x-auto no-scrollbar" role="group" aria-label="Filter chapters by status">
                 {[
                   { id: 'all', label: 'All Chapters' },
                   { id: 'published', label: 'Published' },
@@ -370,22 +368,19 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   <button
                     key={tab.id}
                     type="button"
+                    data-active={chapterFilter === tab.id}
                     onClick={() => setChapterFilter(tab.id as 'all' | ContentStatus)}
-                    className={`min-h-[44px] sm:min-h-[38px] rounded-md px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      chapterFilter === tab.id
-                        ? 'bg-white text-[var(--ml-accent-text)] shadow-2xs ring-1 ring-[var(--ml-border)] dark:bg-[#2a3340] dark:text-[#47d3d5] dark:ring-[#3e4856] dark:shadow-none'
-                        : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] dark:text-[#8793a3] dark:hover:text-[#f1f4f8]'
-                    }`}
+                    className="ml-segmented-tab"
                   >
                     {tab.label}
                   </button>
                 ))}
               </div>
-              <span className="md:hidden font-mono text-[11px] text-[var(--ml-text-muted)] shrink-0">Swipe →</span>
+              <span className="md:hidden font-mono text-xs text-[var(--ml-text-muted)] shrink-0">Swipe →</span>
             </div>
           </div>
 
-          <div className="mt-5 sm:mt-8">
+          <div className="mt-6 sm:mt-8">
             <HorizontalCarousel
               ariaLabel="Course curriculum chapters"
               mobileLayout="horizontal-strip"
@@ -397,7 +392,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 return (
                   <article
                     key={chapter.id}
-                    className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-[335px] lg:w-[355px] xl:w-[370px] md:max-w-none flex-col justify-between rounded-2xl border ml-card p-4.5 sm:p-6 transition-[border-color,transform] duration-200 hover:border-[#087f8c]/55 md:hover:-translate-y-0.5 dark:hover:translate-y-0 dark:hover:border-[var(--ml-border-strong)]"
+                    className="ml-card ml-card-interactive flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-[335px] lg:w-[355px] xl:w-[370px] md:max-w-none flex-col justify-between rounded-2xl border p-5 sm:p-6"
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
@@ -412,30 +407,30 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                         <span>{chapter.topicTitles.length} Topics</span>
                       </div>
 
-                      <h3 className="mt-2 sm:mt-3 font-display text-lg sm:text-xl font-semibold text-[var(--ml-text-primary)] leading-snug">
+                      <h3 className="ml-h3 mt-2 sm:mt-2.5">
                         {chapter.title}
                       </h3>
-                      <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)] line-clamp-3 md:line-clamp-none">
+                      <p className="ml-body-sm mt-2 line-clamp-3 md:line-clamp-none">
                         {chapter.description}
                       </p>
 
-                      <ul className="mt-3 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-[var(--ml-border)] pt-3 sm:pt-4 text-xs sm:text-[15px] text-[var(--ml-text-body)]">
+                      <ul className="mt-3.5 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-[var(--ml-border)] pt-3 sm:pt-4 list-disc pl-4 text-sm text-[var(--ml-text-body)]">
                         {chapter.topicTitles.slice(0, 3).map((title) => (
                           <li key={title} className="truncate">
-                            • {title}
+                            {title}
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className="mt-4 sm:mt-6 pt-1 sm:pt-2">
+                    <div className="mt-4 sm:mt-6 pt-1">
                       <button
                         type="button"
                         onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
-                        className={`inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-base font-semibold transition-colors cursor-pointer ${
+                        className={`ml-btn-quiet !px-0 font-semibold hover:!bg-transparent hover:underline ${
                           isPublished
-                            ? 'text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2]'
-                            : 'text-[var(--ml-text-secondary)] hover:text-[var(--ml-text-primary)]'
+                            ? '!text-[var(--ml-accent-text)]'
+                            : '!text-[var(--ml-text-secondary)]'
                         }`}
                       >
                         <span>{isPublished ? 'Explore Chapter' : 'View Planned Syllabus'}</span>
@@ -451,31 +446,31 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 4. Interactive Laboratory Introduction */}
-      <section className="border-b border-[var(--ml-border)] ml-section-alt py-10 sm:py-16">
+      <section className="border-b border-[var(--ml-border)] ml-section-alt py-10 sm:py-14 lg:py-16">
         <div className="moged-container">
           <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="text-xs sm:text-[15px] font-medium text-[var(--ml-indigo-text)] dark:text-[#a59bf8]">Interactive Simulation Workbench</p>
-              <h2 className="mt-1.5 sm:mt-2 font-display text-[22px] sm:text-[32px] font-bold tracking-tight text-[var(--ml-text-primary)]">
+              <p className="ml-kicker !text-[var(--ml-indigo-text)]">Interactive Simulation Workbench</p>
+              <h2 className="ml-h2 mt-1.5 sm:mt-2">
                 Four-Stage Signal Engineering Laboratory
               </h2>
-              <p className="mt-2 sm:mt-3 text-sm sm:text-[17px] leading-relaxed text-[var(--ml-text-body)]">
+              <p className="ml-body mt-2 sm:mt-3">
                 Configure real DSP parameters across every stage of a communication link—never pre-recorded curves. Observe how modulation depth, Carson bandwidth, local oscillator phase offsets, and AWGN noise transform time, frequency, and I/Q plots instantaneously.
               </p>
               <div className="mt-5 sm:mt-7 grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3.5">
                 <button
                   type="button"
                   onClick={() => onNavigate('laboratory')}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg ml-btn-indigo px-3 sm:px-5 py-2.5 text-xs sm:text-base font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                  className="ml-btn-indigo min-h-[46px] rounded-xl px-4 sm:px-5 py-2.5 text-sm sm:text-base whitespace-nowrap"
                 >
-                  <FlaskConical className="h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0" aria-hidden="true" />
+                  <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="sm:hidden">Signal Lab</span>
                   <span className="hidden sm:inline">Launch Signal Laboratory</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('media-lab')}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-accent-text)] hover:border-[#087f8c]/60 dark:border-[#303945] dark:bg-[#202833] px-3 sm:px-5 py-2.5 text-xs sm:text-base font-medium dark:text-[#d4dce6] transition-colors dark:hover:border-[#35c6c8]/50 dark:hover:text-[#f1f4f8] cursor-pointer whitespace-nowrap"
+                  className="ml-btn-secondary min-h-[46px] rounded-xl px-4 sm:px-5 py-2.5 text-sm sm:text-base whitespace-nowrap"
                 >
                   <span>Open Media Lab</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -483,7 +478,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               </div>
             </div>
 
-            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:gap-5 sm:grid-cols-2 sm:overflow-visible lg:col-span-7">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:gap-5 sm:grid-cols-2 sm:overflow-visible lg:col-span-7">
               {[
                 {
                   step: '01. Input / Source',
@@ -504,10 +499,10 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               ].map((panel) => (
                 <div
                   key={panel.step}
-                  className="w-[78vw] max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl border ml-card p-4 sm:p-6"
+                  className="ml-card w-[78vw] max-w-[295px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl border p-5 sm:p-6"
                 >
-                  <h3 className="font-display text-base sm:text-[19px] font-semibold text-[var(--ml-text-primary)]">{panel.step}</h3>
-                  <p className="mt-2 text-xs sm:text-base leading-relaxed text-[var(--ml-text-body)]">{panel.detail}</p>
+                  <h3 className="ml-h3">{panel.step}</h3>
+                  <p className="ml-body-sm mt-2">{panel.detail}</p>
                 </div>
               ))}
             </div>
@@ -516,14 +511,14 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 5. Engineering Applications */}
-      <section className="border-b border-[var(--ml-border)] py-10 sm:py-16">
+      <section className="border-b border-[var(--ml-border)] py-10 sm:py-14 lg:py-16">
         <div className="moged-container">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-[22px] sm:text-[32px] font-bold tracking-tight text-[var(--ml-text-primary)]">
+              <h2 className="ml-h2">
                 Real-World Engineering Applications
               </h2>
-              <p className="mt-1.5 sm:mt-2 max-w-3xl text-sm sm:text-[17px] leading-relaxed text-[var(--ml-text-body)]">
+              <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl">
                 Connect classroom Fourier transforms and modulation equations directly to physical aerospace, optical, radar, and wireless communication hardware.
               </p>
             </div>
@@ -531,16 +526,16 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('applications')}
-                className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2] cursor-pointer self-start shrink-0 whitespace-nowrap"
+                className="ml-btn-quiet !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent hover:underline self-start shrink-0 whitespace-nowrap"
               >
                 <span>Explore All 6 Systems</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
-              <span className="sm:hidden font-mono text-[11px] text-[var(--ml-text-muted)]">Swipe →</span>
+              <span className="sm:hidden font-mono text-xs text-[var(--ml-text-muted)]">Swipe →</span>
             </div>
           </div>
 
-          <div className="mt-5 sm:mt-8">
+          <div className="mt-6 sm:mt-8">
             <HorizontalCarousel
               ariaLabel="Real-world engineering applications"
               mobileLayout="horizontal-strip"
@@ -549,9 +544,9 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               {engineeringApplications.map((app) => (
                 <article
                   key={app.id}
-                  className="w-[78vw] max-w-[295px] shrink-0 snap-start md:w-[330px] lg:w-[348px] xl:w-[360px] md:max-w-none overflow-hidden rounded-2xl border ml-card flex flex-col"
+                  className="ml-card ml-card-interactive w-[78vw] max-w-[295px] shrink-0 snap-start md:w-[330px] lg:w-[348px] xl:w-[360px] md:max-w-none overflow-hidden rounded-2xl border flex flex-col"
                 >
-                  <div className="aspect-[16/9] sm:aspect-[4/3] w-full overflow-hidden ml-panel">
+                  <div className="aspect-[16/9] w-full overflow-hidden ml-panel">
                     <ResilientImage
                       src={app.imageUrl}
                       alt={app.title}
@@ -559,20 +554,20 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                       className="h-full w-full"
                     />
                   </div>
-                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-6">
+                  <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                     <div>
-                      <div className="text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">{app.domain}</div>
-                      <h3 className="mt-1 sm:mt-1.5 font-display text-base sm:text-[19px] font-semibold text-[var(--ml-text-primary)] leading-snug">
+                      <div className="ml-label font-medium !text-[var(--ml-accent-text)]">{app.domain}</div>
+                      <h3 className="ml-h3 mt-1">
                         {app.title}
                       </h3>
-                      <p className="mt-2 text-xs sm:text-[15px] leading-relaxed text-[var(--ml-text-body)] line-clamp-3 sm:line-clamp-none">
+                      <p className="ml-body-sm mt-2 line-clamp-3 sm:line-clamp-none">
                         {app.summary}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => onNavigate('applications')}
-                      className="mt-4 sm:mt-5 inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-[var(--ml-text-secondary)] hover:text-[var(--ml-accent-text)] cursor-pointer"
+                      className="ml-btn-quiet mt-4 !px-0 font-semibold !text-[var(--ml-text-secondary)] hover:!bg-transparent hover:!text-[var(--ml-accent-text)] self-start"
                     >
                       <span>Inspect Architecture</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -586,34 +581,34 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 6. Future AI Tutor Architecture Preview */}
-      <section className="border-b border-[var(--ml-border)] ml-section-alt py-10 sm:py-16">
+      <section className="border-b border-[var(--ml-border)] ml-section-alt py-10 sm:py-14 lg:py-16">
         <div className="moged-container">
-          <div className="rounded-2xl border ml-card p-4 sm:p-8 lg:p-10">
+          <div className="ml-card rounded-2xl border p-5 sm:p-8 lg:p-10">
             <div className="grid gap-5 sm:gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
-                <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-indigo-text)] dark:text-violet-300">
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-indigo-text)]">
                   <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Milestone 5 Preview · Architecture Ready</span>
                 </div>
-                <h2 className="mt-2 sm:mt-3 font-display text-xl sm:text-[30px] font-bold text-[var(--ml-text-primary)] leading-snug">
+                <h2 className="ml-h2 mt-2 sm:mt-3">
                   AI Engineering Tutor — Grounded in Exact Equations
                 </h2>
-                <p className="mt-2 sm:mt-3 text-sm sm:text-[17px] leading-relaxed text-[var(--ml-text-body)]">
+                <p className="ml-body mt-2 sm:mt-3">
                   Live LLM inference is scheduled for Milestone 5. MogedLab already isolates a provider-independent <code className="text-[var(--ml-accent-text)]">AITutorClient</code> boundary that packages active chapter equations and live simulation measurements without placing API keys in frontend code.
                 </p>
                 <div className="mt-4 sm:mt-6 flex flex-wrap gap-2.5 sm:gap-3.5">
                   <button
                     type="button"
                     onClick={() => setShowAiPayload((prev) => !prev)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border ml-panel border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-[#087f8c]/55 hover:text-[var(--ml-accent-text)] dark:border-[#303945] dark:bg-[#202833] px-3.5 sm:px-4.5 py-2 text-xs sm:text-[15px] font-medium dark:text-[#d4dce6] dark:hover:border-[#9185f6]/55 dark:hover:text-[#f1f4f8] cursor-pointer"
+                    className="ml-btn-secondary !rounded-xl"
                   >
-                    <Cpu className="h-4 w-4 text-[var(--ml-indigo-text)] dark:text-[#a59bf8]" aria-hidden="true" />
+                    <Cpu className="h-4 w-4 text-[var(--ml-indigo-text)]" aria-hidden="true" />
                     <span>{showAiPayload ? 'Hide Context Payload' : 'Inspect AI Context Payload'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate('architecture')}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 sm:px-4.5 py-2 text-xs sm:text-[15px] font-medium text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2] cursor-pointer"
+                    className="ml-btn-quiet !min-h-[44px] font-semibold !text-[var(--ml-accent-text)]"
                   >
                     <Layers className="h-4 w-4" aria-hidden="true" />
                     <span>Read Expansion &amp; AI Docs</span>
@@ -626,7 +621,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   type="button"
                   onClick={() => setShowAiCapabilitiesMobile((prev) => !prev)}
                   aria-expanded={showAiCapabilitiesMobile}
-                  className="flex md:hidden min-h-[44px] w-full items-center justify-between rounded-xl border ml-panel px-4 py-2.5 text-sm font-medium text-[var(--ml-text-secondary)] cursor-pointer"
+                  className="ml-panel flex md:hidden min-h-[44px] w-full items-center justify-between rounded-xl border px-4 py-2.5 text-sm font-medium text-[var(--ml-text-secondary)] cursor-pointer"
                 >
                   <span>Planned AI Capabilities (4)</span>
                   {showAiCapabilitiesMobile ? (
@@ -638,7 +633,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 <div
                   className={`${
                     showAiCapabilitiesMobile ? 'mt-3 grid' : 'hidden md:grid'
-                  } grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 text-sm sm:text-[15px]`}
+                  } grid-cols-1 sm:grid-cols-2 gap-3 text-sm sm:text-[15px]`}
                 >
                   {[
                     'Multi-level Concept Explanations',
@@ -648,7 +643,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   ].map((capability) => (
                     <div
                       key={capability}
-                      className="rounded-xl border ml-panel text-[var(--ml-text-secondary)] p-3.5 sm:p-4"
+                      className="ml-panel rounded-xl border text-[var(--ml-text-secondary)] p-3.5 sm:p-4"
                     >
                       {capability}
                     </div>
@@ -659,10 +654,10 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
 
             {showAiPayload && (
               <div className="mt-5 sm:mt-6 border-t border-[var(--ml-border)] pt-4 sm:pt-5">
-                <div className="mb-2 text-xs sm:text-sm font-mono text-[var(--ml-text-muted)]">
+                <div className="mb-2 ml-label font-mono">
                   Sample grounded context generated by aiTutorService.buildContextPayload():
                 </div>
-                <pre className="max-h-72 overflow-auto rounded-lg border ml-plot text-[var(--ml-text-secondary)] p-3.5 sm:p-4 font-mono text-xs sm:text-sm dark:text-[#b5bfcc]">
+                <pre className="ml-plot max-h-72 overflow-auto rounded-xl border text-[var(--ml-text-secondary)] p-3.5 sm:p-4 font-mono text-xs sm:text-sm">
                   {JSON.stringify(sampleAiPayload, null, 2)}
                 </pre>
               </div>
@@ -672,14 +667,14 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       </section>
 
       {/* 7. Learning Roadmap */}
-      <section className="py-10 sm:py-16">
+      <section className="py-10 sm:py-14 lg:py-16">
         <div className="moged-container">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-[22px] sm:text-[32px] font-bold tracking-tight text-[var(--ml-text-primary)]">
+              <h2 className="ml-h2">
                 Platform Development Roadmap
               </h2>
-              <p className="mt-1.5 sm:mt-2 max-w-3xl text-sm sm:text-[17px] text-[var(--ml-text-body)]">
+              <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl">
                 Progressive milestone delivery ensuring mathematical rigor before expanding into digital constellations, AI tutoring, and adaptive assessments.
               </p>
             </div>
@@ -687,16 +682,16 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('resources')}
-                className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2] cursor-pointer self-start shrink-0 whitespace-nowrap"
+                className="ml-btn-quiet !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent hover:underline self-start shrink-0 whitespace-nowrap"
               >
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
                 <span>Reference Library &amp; Equations</span>
               </button>
-              <span className="sm:hidden font-mono text-[11px] text-[var(--ml-text-muted)]">Swipe →</span>
+              <span className="sm:hidden font-mono text-xs text-[var(--ml-text-muted)]">Swipe →</span>
             </div>
           </div>
 
-          <div className="mt-5 sm:mt-8">
+          <div className="mt-6 sm:mt-8">
             <HorizontalCarousel
               ariaLabel="Platform development roadmap"
               mobileLayout="horizontal-strip"
@@ -705,7 +700,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               {ROADMAP_MILESTONES.map((ms) => (
                 <div
                   key={ms.number}
-                  className="w-[78vw] max-w-[290px] shrink-0 snap-start md:w-[330px] lg:w-[350px] xl:w-[365px] md:max-w-none rounded-2xl border ml-card p-4.5 sm:p-6"
+                  className="ml-card w-[78vw] max-w-[295px] shrink-0 snap-start md:w-[330px] lg:w-[350px] xl:w-[365px] md:max-w-none rounded-2xl border p-5 sm:p-6"
                 >
                   <div className="flex items-center justify-between text-xs sm:text-sm">
                     <span className="font-mono font-semibold text-[var(--ml-text-muted)]">
@@ -719,10 +714,10 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                       {ms.status}
                     </span>
                   </div>
-                  <h3 className="mt-2 sm:mt-2.5 font-display text-base sm:text-[19px] font-semibold text-[var(--ml-text-primary)]">
+                  <h3 className="ml-h3 mt-2 sm:mt-2.5">
                     {ms.title}
                   </h3>
-                  <p className="mt-1.5 sm:mt-2 text-xs sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">{ms.summary}</p>
+                  <p className="ml-body-sm mt-2">{ms.summary}</p>
                 </div>
               ))}
             </HorizontalCarousel>

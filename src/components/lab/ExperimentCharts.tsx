@@ -75,10 +75,10 @@ export function MultiTraceSvgPlot({
   }, [series, minY, maxY]);
 
   return (
-    <div className="min-w-0 rounded-xl border ml-card p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
+    <div className="min-w-0 rounded-2xl border ml-card p-4 sm:p-5 space-y-2.5 sm:space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <div className="min-w-0">
-          <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">{title}</h3>
+          <h3 className="ml-h3">{title}</h3>
           {subtitle && <div className="mt-0.5 text-xs sm:text-[13px] text-[var(--ml-text-muted)]">{subtitle}</div>}
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs sm:text-[13px]">
@@ -97,7 +97,7 @@ export function MultiTraceSvgPlot({
 
       <svg
         viewBox="0 0 640 180"
-        className={`w-full rounded-lg border ml-plot ${heightClass}`}
+        className={`w-full rounded-xl border ml-plot ${heightClass}`}
         aria-label={ariaLabel}
       >
         <line x1="0" y1="45" x2="640" y2="45" stroke={palette.gridStrong} strokeDasharray="3 3" strokeWidth="1" />
@@ -148,10 +148,10 @@ export function IqScatterSvgPlot({
   const toCoord = (v: number) => 110 + (Math.max(-bound, Math.min(bound, v)) / bound) * 90;
 
   return (
-    <div className="min-w-0 rounded-xl border ml-card p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
+    <div className="min-w-0 rounded-2xl border ml-card p-4 sm:p-5 space-y-2.5 sm:space-y-3">
       <div className="flex items-center justify-between gap-2 text-sm">
         <div className="min-w-0">
-          <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">{title}</h3>
+          <h3 className="ml-h3">{title}</h3>
           {subtitle && <div className="mt-0.5 text-xs sm:text-[13px] text-[var(--ml-text-muted)]">{subtitle}</div>}
         </div>
         <span className="font-mono text-xs text-[var(--ml-accent-text)] whitespace-nowrap shrink-0">I / Q Plane</span>
@@ -159,7 +159,7 @@ export function IqScatterSvgPlot({
 
       <svg
         viewBox="0 0 220 220"
-        className="mx-auto h-52 sm:h-68 w-full max-w-[300px] rounded-lg border ml-plot"
+        className="mx-auto h-52 sm:h-68 w-full max-w-[300px] rounded-xl border ml-plot"
         aria-label={ariaLabel}
       >
         <line x1="110" y1="10" x2="110" y2="210" stroke={palette.axis} strokeWidth="1" />

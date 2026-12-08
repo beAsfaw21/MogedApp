@@ -167,14 +167,14 @@ export function BeginnerParameterExplorer({
       {/* Subpanel A: Expandable Parameter & Equation Cards */}
       <div className="min-w-0">
         {!hideSectionNumber && (
-          <div className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+          <div className="ml-kicker">
             5. Understand the Parameters
           </div>
         )}
-        <h3 className={`${hideSectionNumber ? '' : 'mt-1.5 '}font-display text-lg sm:text-2xl font-bold text-[#17243a] dark:text-white`}>
+        <h3 className={`ml-h2 ${hideSectionNumber ? '' : 'mt-1.5'}`}>
           Technical Terms, Units &amp; How Values Are Calculated
         </h3>
-        <p className="mt-1.5 sm:mt-2 max-w-4xl text-[15px] sm:text-base leading-[1.62] sm:leading-[1.68] text-[#52647b] dark:text-slate-300">
+        <p className="ml-body mt-1.5 sm:mt-2 max-w-4xl text-[var(--ml-text-muted)]">
           {parameterGuidesIntro}
         </p>
 
@@ -186,8 +186,8 @@ export function BeginnerParameterExplorer({
                 key={param.id}
                 className={`ml-panel rounded-2xl border transition-colors min-w-0 ${
                   isOpen
-                    ? 'border-[#087f8c]/55 dark:border-[#35c6c8]/50'
-                    : 'hover:border-[#b4c3d8] dark:hover:border-[#3e4856]'
+                    ? 'border-[var(--ml-accent)]'
+                    : 'hover:border-[var(--ml-border-strong)]'
                 }`}
               >
                 <button
@@ -199,16 +199,16 @@ export function BeginnerParameterExplorer({
                   <div className="min-w-0 w-full flex-1">
                     <div className="flex items-start justify-between gap-2.5">
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
-                        <span className="font-display text-base sm:text-lg font-semibold text-[#17243a] dark:text-white leading-snug">
+                        <span className="ml-h3 leading-snug">
                           {param.fullName}
                         </span>
                         {param.abbreviation && (
-                          <span className="font-mono text-xs sm:text-sm text-[#066d78] dark:text-[#47d3d5]">
+                          <span className="font-mono text-xs sm:text-sm text-[var(--ml-accent-text)]">
                             ({param.abbreviation})
                           </span>
                         )}
                       </div>
-                      <span className="ml-card inline-flex md:hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-[#066d78] dark:text-[#47d3d5]">
+                      <span className="ml-btn-icon md:hidden !h-9 !w-9 shrink-0 text-[var(--ml-accent-text)]">
                         {isOpen ? (
                           <ChevronUp className="h-4 w-4" aria-hidden="true" />
                         ) : (
@@ -216,17 +216,17 @@ export function BeginnerParameterExplorer({
                         )}
                       </span>
                     </div>
-                    <p className="mt-1.5 md:hidden text-[15px] leading-relaxed text-[#52647b] dark:text-slate-300">
+                    <p className="mt-1.5 md:hidden ml-body-sm text-[var(--ml-text-muted)]">
                       {param.simpleMeaning}
                     </p>
-                    <div className="mt-1.5 md:hidden font-mono text-xs text-[#066d78] dark:text-[#47d3d5]">
+                    <div className="mt-1.5 md:hidden font-mono text-xs text-[var(--ml-accent-text)]">
                       {isOpen ? 'Hide formula & numerical example' : 'Tap for unit, formula & numerical example'}
                     </div>
-                    <div className="hidden md:block mt-1 text-sm text-[#52647b] dark:text-slate-300">
-                      Unit: <span className="font-mono text-[#243652] dark:text-slate-200">{param.unit}</span> · Source: {param.sourceType}
+                    <div className="hidden md:block mt-1 text-sm text-[var(--ml-text-muted)]">
+                      Unit: <span className="font-mono text-[var(--ml-text-secondary)]">{param.unit}</span> · Source: {param.sourceType}
                     </div>
                   </div>
-                  <span className="ml-card hidden md:inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium text-[#066d78] dark:text-[#47d3d5] whitespace-nowrap shrink-0">
+                  <span className="ml-btn-secondary hidden md:inline-flex !min-h-[40px] !px-3.5 whitespace-nowrap shrink-0 text-[var(--ml-accent-text)]">
                     <span>{isOpen ? 'Hide Guide' : 'Read Explanation'}</span>
                     {isOpen ? (
                       <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -237,40 +237,40 @@ export function BeginnerParameterExplorer({
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-[#d8e1ed] dark:border-[#303945] px-4 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-5 min-w-0">
+                  <div className="border-t border-[var(--ml-border)] px-4 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-5 min-w-0">
                     <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
                       <div className="min-w-0">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+                        <div className="ml-kicker">
                           What Does It Mean?
                         </div>
-                        <p className="mt-1.5 text-[15px] sm:text-base leading-[1.65] sm:leading-[1.68] text-[#344763] dark:text-slate-200">
+                        <p className="ml-body mt-1.5">
                           {param.simpleMeaning}
                         </p>
                       </div>
                       <div className="min-w-0">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+                        <div className="ml-kicker">
                           Why Does It Matter?
                         </div>
-                        <p className="mt-1.5 text-[15px] sm:text-base leading-[1.65] sm:leading-[1.68] text-[#344763] dark:text-slate-200">
+                        <p className="ml-body mt-1.5">
                           {param.whyItMatters}
                         </p>
                       </div>
                     </div>
 
-                    <div className="grid gap-4 sm:gap-5 md:grid-cols-2 border-t border-[#d8e1ed] dark:border-[#303945] pt-4 sm:pt-5">
+                    <div className="grid gap-4 sm:gap-5 md:grid-cols-2 border-t border-[var(--ml-border)] pt-4 sm:pt-5">
                       <div className="min-w-0">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+                        <div className="ml-kicker">
                           Measurement Unit
                         </div>
-                        <p className="mt-1.5 font-mono text-[15px] sm:text-base text-[#17243a] dark:text-white">
+                        <p className="mt-1.5 font-mono text-[15px] sm:text-base text-[var(--ml-text-primary)]">
                           {param.unit}
                         </p>
                       </div>
                       <div className="min-w-0">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+                        <div className="ml-kicker">
                           Where Its Value Comes From ({param.sourceType})
                         </div>
-                        <p className="mt-1.5 text-[15px] sm:text-base leading-[1.65] sm:leading-[1.68] text-[#344763] dark:text-slate-200">
+                        <p className="ml-body mt-1.5">
                           {param.howObtained}
                         </p>
                       </div>
@@ -278,10 +278,10 @@ export function BeginnerParameterExplorer({
 
                     {param.formulaLatex && (
                       <div className="ml-card rounded-xl border p-3.5 sm:p-5 space-y-3 sm:space-y-4 min-w-0">
-                        <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+                        <div className="ml-kicker">
                           How It Is Calculated
                         </div>
-                        <div className="ml-plot min-w-0 max-w-full rounded-lg border px-3 py-2.5 sm:px-4 sm:py-3 text-base text-[#17243a] dark:text-[#f1f4f8]">
+                        <div className="ml-plot min-w-0 max-w-full rounded-xl border px-3 py-2.5 sm:px-4 sm:py-3 text-base text-[var(--ml-text-primary)]">
                           <MathFormula latex={param.formulaLatex} displayMode />
                         </div>
                         {param.formulaVariables && param.formulaVariables.length > 0 && (
@@ -371,17 +371,17 @@ export function BeginnerParameterExplorer({
       </div>
 
       {/* Subpanel B: Visual Concept Diagram + Interactive Real-Engine Sandbox */}
-      <div className="ml-panel rounded-2xl border border-[#087f8c]/35 dark:border-[#35c6c8]/35 p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-6 min-w-0">
+      <div className="ml-panel rounded-2xl border border-[var(--ml-border-strong)] p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-6 min-w-0">
         <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+            <div className="ml-kicker inline-flex items-center gap-2">
               <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Interactive Calculation Sandbox · Live Lab Model</span>
             </div>
-            <h4 className="mt-1.5 font-display text-lg sm:text-xl font-bold text-[#17243a] dark:text-white">
+            <h4 className="ml-h3 mt-1.5">
               Try Adjusting Parameters Yourself
             </h4>
-            <p className="mt-1.5 max-w-3xl text-sm sm:text-base leading-relaxed text-[#52647b] dark:text-slate-300">
+            <p className="ml-body-sm mt-1.5 max-w-3xl text-[var(--ml-text-muted)]">
               {sandboxIntro}
             </p>
           </div>
@@ -390,7 +390,7 @@ export function BeginnerParameterExplorer({
               type="button"
               onClick={() => setShowSandboxMobile((v) => !v)}
               aria-expanded={showSandboxMobile}
-              className="ml-card flex md:hidden min-h-[44px] items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
+              className="ml-btn-secondary flex md:hidden !justify-between text-[var(--ml-accent-text)]"
             >
               <span>
                 {showSandboxMobile
@@ -407,7 +407,7 @@ export function BeginnerParameterExplorer({
             <button
               type="button"
               onClick={() => onSimulateApplication(application)}
-              className="hidden md:inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#087f8c]/40 bg-[#e3f4f6] px-4 py-2.5 text-sm font-semibold text-[#066974] hover:bg-[#087f8c] hover:text-white dark:border-[#35c6c8]/40 dark:bg-[#35c6c8]/10 dark:text-[#47d3d5] dark:hover:bg-[#35c6c8] dark:hover:text-[#0c1218] whitespace-nowrap shrink-0 cursor-pointer"
+              className="ml-btn-primary hidden md:inline-flex min-h-[44px] rounded-xl px-4 py-2.5 text-sm whitespace-nowrap shrink-0"
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               <span>Open Full Lab Plots</span>
@@ -503,11 +503,8 @@ export function BeginnerParameterExplorer({
                       key={preset.v}
                       type="button"
                       onClick={() => setSatSlantRangeKm(preset.v)}
-                      className={`min-h-[38px] rounded-lg border px-2.5 py-1.5 text-xs font-mono cursor-pointer ${
-                        satSlantRangeKm === preset.v
-                          ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
-                          : 'ml-panel border text-[#243652] hover:border-[#9eb4cf] dark:text-slate-300 dark:hover:border-slate-500'
-                      }`}
+                      data-active={satSlantRangeKm === preset.v}
+                      className="ml-chip font-mono text-xs"
                     >
                       {preset.label}
                     </button>
@@ -660,17 +657,14 @@ export function BeginnerParameterExplorer({
         {optLive && (
           <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
             <div className="lg:col-span-5 space-y-4 ml-card rounded-xl border p-4 sm:p-5 min-w-0">
-              <div className="flex gap-2">
+              <div className="ml-segmented grid grid-cols-2 w-full">
                 {([1550, 1310] as const).map((wl) => (
                   <button
                     key={wl}
                     type="button"
                     onClick={() => setOptWaveNm(wl)}
-                    className={`min-h-[42px] flex-1 rounded-lg border px-3 py-2 text-xs sm:text-sm font-mono cursor-pointer ${
-                      optWaveNm === wl
-                        ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
-                        : 'ml-panel border text-[#243652] dark:text-slate-300'
-                    }`}
+                    data-active={optWaveNm === wl}
+                    className="ml-segmented-tab font-mono text-xs sm:text-sm"
                   >
                     {wl} nm ({wl === 1550 ? '0.20' : '0.35'} dB/km)
                   </button>
@@ -734,24 +728,21 @@ export function BeginnerParameterExplorer({
         {celLive && (
           <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
             <div className="lg:col-span-5 space-y-4 ml-card rounded-xl border p-4 sm:p-5 min-w-0">
-              <div className="flex gap-2">
+              <div className="ml-segmented grid grid-cols-2 w-full">
                 {([3.5, 28] as const).map((band) => (
                   <button
                     key={band}
                     type="button"
                     onClick={() => setCelBandGhz(band)}
-                    className={`min-h-[42px] flex-1 rounded-lg border px-3 py-2 text-xs sm:text-sm font-mono cursor-pointer ${
-                      celBandGhz === band
-                        ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
-                        : 'ml-panel border text-[#243652] dark:text-slate-300'
-                    }`}
+                    data-active={celBandGhz === band}
+                    className="ml-segmented-tab font-mono text-xs sm:text-sm"
                   >
                     {band} GHz ({band === 3.5 ? 'Wide Sub-6' : 'mmWave'})
                   </button>
                 ))}
               </div>
               <div>
-                <div className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-2">
+                <div className="text-sm font-medium text-[var(--ml-text-secondary)] mb-2">
                   Tower Antenna Elements (N)
                 </div>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -760,11 +751,8 @@ export function BeginnerParameterExplorer({
                       key={n}
                       type="button"
                       onClick={() => setCelAntCount(n)}
-                      className={`min-h-[40px] rounded-lg border text-sm font-mono cursor-pointer ${
-                        celAntCount === n
-                          ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
-                          : 'ml-panel border text-[#243652] dark:text-slate-300'
-                      }`}
+                      data-active={celAntCount === n}
+                      className="ml-chip font-mono text-sm"
                     >
                       {n}
                     </button>
@@ -813,17 +801,14 @@ export function BeginnerParameterExplorer({
         {brdLive && (
           <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
             <div className="lg:col-span-5 space-y-4 ml-card rounded-xl border p-4 sm:p-5 min-w-0">
-              <div className="flex gap-2">
+              <div className="ml-segmented grid grid-cols-2 w-full">
                 {(['am', 'fm'] as const).map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => setBrdMode(m)}
-                    className={`min-h-[42px] flex-1 rounded-lg border px-3 py-2 text-xs sm:text-sm font-mono uppercase cursor-pointer ${
-                      brdMode === m
-                        ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
-                        : 'ml-panel border text-[#243652] dark:text-slate-300'
-                    }`}
+                    data-active={brdMode === m}
+                    className="ml-segmented-tab font-mono text-xs sm:text-sm uppercase"
                   >
                     {m === 'am' ? 'AM Broadcast' : 'FM Broadcast'}
                   </button>
@@ -919,11 +904,8 @@ export function BeginnerParameterExplorer({
                       key={b}
                       type="button"
                       onClick={() => setSdrBits(b)}
-                      className={`min-h-[40px] rounded-lg border text-xs sm:text-sm font-mono cursor-pointer ${
-                        sdrBits === b
-                          ? 'border-[#087f8c] bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
-                          : 'ml-panel border text-[#243652] dark:text-slate-300'
-                      }`}
+                      data-active={sdrBits === b}
+                      className="ml-chip font-mono text-xs sm:text-sm"
                     >
                       {b}-bit
                     </button>

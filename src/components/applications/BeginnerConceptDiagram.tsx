@@ -42,10 +42,10 @@ export function BeginnerConceptDiagram({
     return (
       <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+          <span className="ml-kicker">
             Visual Geometry · Altitude vs. Slant Range
           </span>
-          <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-[#b5bfcc] tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-body)] tabular-nums">
             d = {slantRangeKm.toLocaleString()} km ({orbitLabel})
           </span>
         </div>
@@ -155,10 +155,10 @@ export function BeginnerConceptDiagram({
     return (
       <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+          <span className="ml-kicker">
             Visual Geometry · Round-Trip Echo Timing
           </span>
-          <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-[#b5bfcc] tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-body)] tabular-nums">
             Target R = {targetRangeKm} km
           </span>
         </div>
@@ -212,10 +212,10 @@ export function BeginnerConceptDiagram({
     return (
       <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+          <span className="ml-kicker">
             Visual Concept · Light Dimming Along Glass Fiber
           </span>
-          <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-[#b5bfcc] tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-body)] tabular-nums">
             Span L = {fiberLengthKm} km
           </span>
         </div>
@@ -264,10 +264,10 @@ export function BeginnerConceptDiagram({
     return (
       <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+          <span className="ml-kicker">
             Visual Concept · Focused Array Beam &amp; Building Echoes
           </span>
-          <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-[#b5bfcc] tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-body)] tabular-nums">
             {antennaCount} Antennas
           </span>
         </div>
@@ -324,10 +324,10 @@ export function BeginnerConceptDiagram({
     return (
       <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+          <span className="ml-kicker">
             Visual Concept · AM Envelope Height vs. FM Constant Height
           </span>
-          <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-[#b5bfcc] tabular-nums">
+          <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-body)] tabular-nums">
             AM μ = {amModulationIndex.toFixed(2)} {overMod ? '(Over-modulated!)' : '(Clean envelope)'}
           </span>
         </div>
@@ -373,10 +373,10 @@ export function BeginnerConceptDiagram({
   return (
     <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+        <span className="ml-kicker">
           Visual Concept · Analog Wave to Digital Steps (ADC)
         </span>
-        <span className="font-mono text-xs sm:text-sm text-[#344763] dark:text-[#b5bfcc] tabular-nums">
+        <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-body)] tabular-nums">
           {adcBits}-bit ADC ({Math.pow(2, adcBits).toLocaleString()} steps)
         </span>
       </div>

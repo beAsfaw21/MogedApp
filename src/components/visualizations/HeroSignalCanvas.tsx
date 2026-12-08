@@ -182,13 +182,13 @@ export function HeroSignalCanvas() {
 
   return (
     <div
-      className="rounded-2xl border ml-card p-3.5 sm:p-6 shadow-md dark:shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
+      className="ml-card rounded-2xl border p-4 sm:p-6 shadow-md dark:shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
       data-testid="hero-signal-visualizer"
     >
       {/* Interactive Preset Tabs + Play/Pause */}
-      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-[var(--ml-border)] pb-3 sm:pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-[var(--ml-border)] pb-3.5 sm:pb-4">
         <div
-          className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-1 max-w-full dark:border-[#303945] dark:bg-[#141920]"
+          className="ml-segmented max-w-full overflow-x-auto no-scrollbar"
           role="tablist"
           aria-label="Hero simulation presets"
         >
@@ -202,12 +202,9 @@ export function HeroSignalCanvas() {
               type="button"
               role="tab"
               aria-selected={preset === tab.id}
+              data-active={preset === tab.id}
               onClick={() => handlePresetChange(tab.id as HeroPreset)}
-              className={`min-h-[44px] sm:min-h-[40px] rounded-md px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                preset === tab.id
-                  ? 'ml-btn-primary font-semibold'
-                  : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] dark:text-[#8793a3] dark:hover:text-[#f1f4f8]'
-              }`}
+              className="ml-segmented-tab !min-h-[40px] sm:!min-h-[38px] !px-3 sm:!px-3.5 !text-xs sm:!text-sm"
             >
               {tab.label}
             </button>
@@ -218,15 +215,15 @@ export function HeroSignalCanvas() {
           type="button"
           onClick={() => setIsPlaying((p) => !p)}
           aria-label={isPlaying ? 'Pause live waveform' : 'Play live waveform'}
-          className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 sm:gap-2 rounded-lg border ml-panel border-[var(--ml-border-strong)] px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-[var(--ml-text-secondary)] hover:border-[#087f8c]/60 hover:text-[var(--ml-accent-text)] dark:border-[#303945] dark:bg-[#202833] dark:text-[#d4dce6] dark:hover:border-[#35c6c8]/55 dark:hover:text-[#47d3d5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="ml-btn-secondary !min-h-[40px] sm:!min-h-[38px] !rounded-lg !px-3.5 !py-1.5 !text-xs sm:!text-sm whitespace-nowrap shrink-0"
         >
-          {isPlaying ? <Pause className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
+          {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
           <span>{isPlaying ? 'Pause' : 'Play'}</span>
         </button>
       </div>
 
       {/* Signal Flow Chain (Tx -> Channel -> Rx) */}
-      <div className="mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 rounded-lg border ml-panel px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+      <div className="ml-panel mt-3.5 sm:mt-4 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 rounded-lg border px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--ml-text-muted)]">
         <span className="font-mono text-[var(--ml-text-primary)] whitespace-nowrap">m(t) Input</span>
         <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[#087f8c]/55 to-[#5556b8]/55 dark:from-[#35c6c8]/45 dark:to-[#9185f6]/45" aria-hidden="true" />
         <span className="font-mono text-[var(--ml-accent-text)] whitespace-nowrap">

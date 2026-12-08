@@ -73,23 +73,23 @@ export function AssessmentsView() {
 
   return (
     <div className="moged-container py-5 sm:py-10">
-      <div className="ml-feature-band rounded-2xl border p-5 sm:p-6 lg:p-8 flex flex-col gap-4 sm:gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="ml-feature-band rounded-2xl border p-4 sm:p-6 lg:p-8 flex flex-col gap-4 sm:gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-3xl min-w-0">
-          <h1 className="font-display text-[24px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-[#17243a] dark:text-white">
+          <h1 className="ml-h1">
             Chapter Assessments
           </h1>
-          <p className="mt-2 sm:mt-2.5 text-[15px] sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-[#344763] dark:text-slate-300">
+          <p className="ml-body mt-2 sm:mt-2.5">
             Test conceptual understanding and numerical problem-solving with immediate feedback and step-by-step explanations.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-          <div className="rounded-lg border ml-card px-3.5 py-2.5 font-mono text-xs sm:text-sm">
-            <span className="text-[#52647b] dark:text-slate-400">Score: </span>
-            <span className="font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+          <div className="rounded-xl border ml-card px-3.5 py-2.5 font-mono text-xs sm:text-sm">
+            <span className="text-[var(--ml-text-muted)]">Score: </span>
+            <span className="font-bold text-[var(--ml-accent-text)] tabular-nums">
               {correctCount} / {questions.length}
             </span>
-            <span className="ml-2 text-[#52647b] dark:text-slate-400 tabular-nums">
+            <span className="ml-2 text-[var(--ml-text-muted)] tabular-nums">
               ({answeredCount} answered)
             </span>
           </div>
@@ -97,7 +97,7 @@ export function AssessmentsView() {
           <button
             type="button"
             onClick={() => setAnswers({})}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] px-4 py-2 text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-200 dark:hover:border-[#35c6c8]/50 cursor-pointer whitespace-nowrap shrink-0"
+            className="ml-btn-secondary whitespace-nowrap shrink-0"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>
@@ -106,15 +106,12 @@ export function AssessmentsView() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="mt-4 sm:mt-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full rounded-lg border ml-panel dark:border-[#303945] dark:bg-[#141920] p-1.5 sm:w-fit sm:flex-wrap">
+      <div className="ml-segmented mt-4 sm:mt-6 overflow-x-auto no-scrollbar max-w-full sm:w-fit sm:flex-wrap">
         <button
           type="button"
+          data-active={chapterFilter === 'all'}
           onClick={() => setChapterFilter('all')}
-          className={`min-h-[44px] sm:min-h-[40px] rounded-md px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            chapterFilter === 'all'
-              ? 'ml-btn-primary font-semibold'
-              : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
-          }`}
+          className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
         >
           All Chapters
         </button>
@@ -122,12 +119,9 @@ export function AssessmentsView() {
           <button
             key={ch.id}
             type="button"
+            data-active={chapterFilter === ch.id}
             onClick={() => setChapterFilter(ch.id)}
-            className={`min-h-[44px] sm:min-h-[40px] rounded-md px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              chapterFilter === ch.id
-                ? 'ml-btn-primary font-semibold'
-                : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
-            }`}
+            className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
           >
             Chapter {ch.number}
           </button>
@@ -144,22 +138,22 @@ export function AssessmentsView() {
           return (
             <article
               key={q.id}
-              className="rounded-xl border ml-card p-4 sm:p-7 min-w-0"
+              className="rounded-2xl border ml-card p-4 sm:p-6 min-w-0"
             >
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-slate-400">
-                <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">Question {idx + 1}</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+                <span className="font-mono text-[var(--ml-accent-text)]">Question {idx + 1}</span>
                 <span aria-hidden="true">·</span>
                 <span className="capitalize">{q.type.replace('-', ' ')}</span>
                 <span aria-hidden="true">·</span>
                 <span className="capitalize">{q.difficulty}</span>
               </div>
 
-              <h2 className="mt-2 sm:mt-2.5 text-base sm:text-xl font-medium leading-relaxed text-[#17243a] dark:text-white">
+              <h2 className="ml-h3 mt-2 sm:mt-2.5 leading-relaxed">
                 <MathText text={q.prompt} />
               </h2>
 
               {q.equationLatex && (
-                <div className="mt-3 sm:mt-3.5 overflow-x-auto rounded-lg border ml-plot dark:border-transparent px-3 sm:px-4 py-2.5">
+                <div className="mt-3 sm:mt-3.5 overflow-x-auto rounded-xl border ml-plot px-3 sm:px-4 py-2.5">
                   <MathFormula latex={q.equationLatex} displayMode />
                 </div>
               )}
@@ -168,7 +162,7 @@ export function AssessmentsView() {
                 {q.options.map((opt, optIdx) => {
                   const isSelected = picked === optIdx;
                   let style =
-                    'ml-panel text-[#243652] hover:border-[#087f8c]/50 dark:text-slate-200 dark:hover:border-slate-600';
+                    'ml-panel text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)]';
                   if (hasAnswered) {
                     if (optIdx === q.correctIndex) {
                       style = 'border-emerald-600/60 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-200';
@@ -184,7 +178,7 @@ export function AssessmentsView() {
                       onClick={() =>
                         setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                       }
-                      className={`min-h-[48px] rounded-lg border px-3.5 py-2.5 sm:px-4 sm:py-3 text-left text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${style}`}
+                      className={`min-h-[48px] rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3 text-left text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${style}`}
                     >
                       {opt}
                     </button>
@@ -194,7 +188,7 @@ export function AssessmentsView() {
 
               {hasAnswered && (
                 <div
-                  className={`mt-4 sm:mt-5 flex items-start gap-2.5 rounded-lg border px-3.5 py-3 sm:px-4 sm:py-3.5 text-sm sm:text-[15px] leading-relaxed ${
+                  className={`mt-4 sm:mt-5 flex items-start gap-2.5 rounded-xl border px-3.5 py-3 sm:px-4 sm:py-3.5 text-sm sm:text-[15px] leading-relaxed ${
                     isCorrect
                       ? 'border-emerald-600/30 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/5 dark:text-emerald-200'
                       : 'border-amber-600/30 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/5 dark:text-amber-200'

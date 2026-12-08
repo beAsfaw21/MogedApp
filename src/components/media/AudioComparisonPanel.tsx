@@ -168,11 +168,11 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
       {/* Header + Quick Listen */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--ml-border)] pb-4 sm:pb-5">
         <div>
-          <div className="flex items-center gap-2 text-xs sm:text-[15px] font-medium text-emerald-700 dark:text-emerald-400">
-            <Volume2 className="h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-emerald-700 dark:text-emerald-400">
+            <Volume2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{formatModeTitle(m.mode)} · Simulation Complete ({Math.round(m.processingTimeMs)} ms)</span>
           </div>
-          <h2 className="mt-1 sm:mt-1.5 font-display text-lg sm:text-[28px] font-bold text-[#17243a] dark:text-white">
+          <h2 className="mt-1 sm:mt-1.5 ml-h2">
             Original vs. Recovered Audio Evaluation
           </h2>
         </div>
@@ -222,58 +222,58 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
 
       {/* Quantitative Telemetry Cards */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-          <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Output SINAD</div>
+        <div className="ml-metric-tile">
+          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Output SINAD</div>
           <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
             {m.outputSinadDb.toFixed(1)} dB
           </div>
         </div>
-        <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-          <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Spectral Corr</div>
-          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+        <div className="ml-metric-tile">
+          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Spectral Corr</div>
+          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-accent-text)] tabular-nums">
             {(m.spectralCorrelation * 100).toFixed(1)}%
           </div>
         </div>
-        <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-          <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Occupied RF BW</div>
-          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[#17243a] dark:text-white tabular-nums">
+        <div className="ml-metric-tile">
+          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Occupied RF BW</div>
+          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
             {m.effectiveBandwidthHz >= 1000
               ? `${(m.effectiveBandwidthHz / 1000).toFixed(1)} kHz`
               : `${Math.round(m.effectiveBandwidthHz)} Hz`}
           </div>
         </div>
-        <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-          <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Pre-Det SNR</div>
-          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[#17243a] dark:text-white tabular-nums">
+        <div className="ml-metric-tile">
+          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Pre-Det SNR</div>
+          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
             {m.preDetectionSnrDb.toFixed(1)} dB
           </div>
         </div>
         {m.isDigital ? (
           <>
-            <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-              <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Measured BER</div>
+            <div className="ml-metric-tile">
+              <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Measured BER</div>
               <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-amber-700 dark:text-amber-300 tabular-nums">
                 {(m.measuredBer ?? 0).toExponential(2)}
               </div>
             </div>
-            <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-              <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">PCM Bit Rate</div>
-              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[#17243a] dark:text-white tabular-nums">
+            <div className="ml-metric-tile">
+              <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">PCM Bit Rate</div>
+              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
                 {((m.bitRateBps ?? 0) / 1000).toFixed(1)} kbps
               </div>
             </div>
           </>
         ) : (
           <>
-            <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-              <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Sideband Power</div>
-              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+            <div className="ml-metric-tile">
+              <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Sideband Power</div>
+              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-accent-text)] tabular-nums">
                 {(m.sidebandPowerPct ?? 100).toFixed(1)}%
               </div>
             </div>
-            <div className="min-w-0 rounded-xl border ml-panel p-3 sm:p-4">
-              <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Clipping Dist.</div>
-              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[#17243a] dark:text-white tabular-nums">
+            <div className="ml-metric-tile">
+              <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Clipping Dist.</div>
+              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
                 {m.clippingPct.toFixed(2)}%
               </div>
             </div>
@@ -293,7 +293,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
               <span className="text-[var(--ml-accent-text)]">Teal/Cyan: Original</span> · <span className="text-amber-700 dark:text-amber-400">Amber: Recovered</span>
             </span>
           </div>
-          <svg viewBox="0 0 640 150" className="w-full rounded-lg border ml-plot" aria-label="Original vs recovered audio waveform envelope">
+          <svg viewBox="0 0 640 150" className="w-full rounded-xl border ml-plot" aria-label="Original vs recovered audio waveform envelope">
             <line x1="0" y1="75" x2="640" y2="75" stroke={palette.axis} strokeWidth="1" />
             {waveformPaths.orig && (
               <path
@@ -321,7 +321,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
               <span className="text-[var(--ml-accent-text)]">Teal/Cyan: Original</span> · <span className="text-emerald-700 dark:text-emerald-400">Green: Recovered</span>
             </span>
           </div>
-          <svg viewBox="0 0 640 160" className="w-full rounded-lg border ml-plot" aria-label="Original vs recovered audio frequency spectrum">
+          <svg viewBox="0 0 640 160" className="w-full rounded-xl border ml-plot" aria-label="Original vs recovered audio frequency spectrum">
             <line x1="0" y1="40" x2="640" y2="40" stroke={palette.gridStrong} strokeDasharray="3 3" strokeWidth="1" />
             <line x1="0" y1="95" x2="640" y2="95" stroke={palette.gridStrong} strokeDasharray="3 3" strokeWidth="1" />
             {spectrumPaths.orig && <path d={spectrumPaths.orig} fill="none" stroke={palette.tracePrimary} strokeWidth="1.7" opacity="0.88" />}
@@ -341,7 +341,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
           type="button"
           onClick={() => setMobileNotesOpen((o) => !o)}
           aria-expanded={mobileNotesOpen}
-          className="flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border ml-panel px-4 py-2.5 text-sm font-medium text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
+          className="ml-btn-secondary w-full !justify-between text-[var(--ml-accent-text)]"
         >
           <span>{mobileNotesOpen ? 'Hide Assumptions & Engineering Analysis' : 'Show Assumptions & Engineering Q&A'}</span>
           {mobileNotesOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
@@ -351,8 +351,8 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
       {/* Explicit Assumptions & Engineering Analysis Q&A */}
       <div className={`gap-4 sm:gap-6 lg:grid-cols-12 ${mobileNotesOpen ? 'grid' : 'hidden md:grid'}`}>
         <div className="min-w-0 lg:col-span-5 rounded-xl border ml-panel p-4 sm:p-5 space-y-2.5 sm:space-y-3">
-          <div className="text-[15px] sm:text-base font-semibold text-[#17243a] dark:text-white">Explicit Simulation Assumptions</div>
-          <ul className="space-y-2 text-sm sm:text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
+          <div className="text-[15px] sm:text-base font-semibold text-[var(--ml-text-primary)]">Explicit Simulation Assumptions</div>
+          <ul className="space-y-2 ml-body-sm">
             {result.assumptions.map((item) => (
               <li key={item}>• {item}</li>
             ))}
@@ -360,15 +360,15 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
         </div>
 
         <div className="min-w-0 lg:col-span-7 rounded-xl border ml-panel p-4 sm:p-5 space-y-3">
-          <div className="flex items-center gap-2 text-[15px] sm:text-base font-semibold text-[#066d78] dark:text-[#47d3d5]">
-            <HelpCircle className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-[15px] sm:text-base font-semibold text-[var(--ml-accent-text)]">
+            <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Engineering Analysis &amp; Interpretation</span>
           </div>
           <div className="space-y-3">
             {questions.map((item) => (
               <div key={item.q} className="rounded-xl border ml-card p-3.5 sm:p-4">
-                <div className="text-sm sm:text-base font-semibold text-[#17243a] dark:text-white">{item.q}</div>
-                <p className="mt-1.5 text-sm sm:text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">{item.a}</p>
+                <div className="text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">{item.q}</div>
+                <p className="mt-1.5 ml-body-sm">{item.a}</p>
               </div>
             ))}
           </div>

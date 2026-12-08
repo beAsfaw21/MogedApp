@@ -105,14 +105,14 @@ export function FormulaExplorerSection({
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-[#066d78] dark:text-[#47d3d5]">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
             <Sliders className="h-4 w-4" aria-hidden="true" />
             <span>Interactive Formula Explorer</span>
           </div>
-          <h2 id="formula-explorer-heading" className="mt-1 font-display text-2xl font-bold text-[#17243a] dark:text-white">
+          <h2 id="formula-explorer-heading" className="ml-h2 mt-1">
             Inspect Derivations, Units &amp; Live Engineering Parameters
           </h2>
-          <p className="mt-1.5 max-w-3xl text-sm text-[#52647b] dark:text-slate-400">
+          <p className="ml-body-sm mt-1.5 max-w-3xl text-[var(--ml-text-muted)]">
             Select any core equation to examine variable units, physical assumptions, and real-time parameter calculations before launching the matching lesson or laboratory simulation.
           </p>
         </div>
@@ -125,10 +125,10 @@ export function FormulaExplorerSection({
             id="explorer-formula-select"
             value={formula.id}
             onChange={(e) => onSelectFormula(e.target.value)}
-            className="w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] focus:border-[#087f8c] focus:outline-none dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8] dark:focus:border-[#35c6c8] lg:w-80 cursor-pointer"
+            className="ml-select w-full lg:w-80 cursor-pointer"
           >
             {formulaReferenceItems.map((item) => (
-              <option key={item.id} value={item.id} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">
+              <option key={item.id} value={item.id} className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">
                 {item.chapterId.replace('dc-', 'Ch ').toUpperCase()} · {item.title}
               </option>
             ))}
@@ -146,12 +146,9 @@ export function FormulaExplorerSection({
               type="button"
               role="tab"
               aria-selected={active}
+              data-active={active}
               onClick={() => onSelectFormula(item.id)}
-              className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/55 dark:bg-[#35c6c8]/12 dark:text-[#47d3d5]'
-                  : 'ml-card text-[#344763] hover:border-[#087f8c]/40 hover:text-[#17243a] dark:text-[#8793a3] dark:hover:border-[#3e4856] dark:hover:text-[#f1f4f8]'
-              }`}
+              className="ml-chip"
             >
               {item.title}
             </button>
@@ -160,18 +157,18 @@ export function FormulaExplorerSection({
       </div>
 
       {/* Main Explorer Workspace */}
-      <div className="ml-card mt-6 rounded-xl border p-6 sm:p-8">
-        <div className="flex flex-col gap-4 border-b border-[#d8e1ed] pb-6 dark:border-[#303945] lg:flex-row lg:items-start lg:justify-between">
+      <div className="ml-card mt-6 rounded-2xl border p-4 sm:p-6 lg:p-8">
+        <div className="flex flex-col gap-4 border-b border-[var(--ml-border)] pb-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#52647b] dark:text-slate-400">
-              <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{formula.lessonTarget.label}</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ml-text-muted)]">
+              <span className="font-mono text-[var(--ml-accent-text)]">{formula.lessonTarget.label}</span>
               <span aria-hidden="true">·</span>
               <span>{formula.category.replace('-', ' ')}</span>
             </div>
-            <h3 className="mt-1.5 font-display text-xl font-bold text-[#17243a] dark:text-white sm:text-2xl">
+            <h3 className="ml-h2 mt-1.5">
               {formula.title}
             </h3>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#344763] dark:text-slate-300">
+            <p className="ml-body-sm mt-2 max-w-3xl">
               <MathText text={formula.physicalMeaning} />
             </p>
           </div>
@@ -180,12 +177,12 @@ export function FormulaExplorerSection({
             <button
               type="button"
               onClick={() => handleCopy('latex')}
-              className="ml-panel inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/55 whitespace-nowrap shrink-0 cursor-pointer"
+              className="ml-btn-secondary !min-h-[40px] !px-3 !text-xs whitespace-nowrap shrink-0"
             >
               {copiedMode === 'latex' ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               ) : (
-                <Copy className="h-3.5 w-3.5 text-[#52647b] dark:text-slate-400" aria-hidden="true" />
+                <Copy className="h-4 w-4 text-[var(--ml-text-muted)]" aria-hidden="true" />
               )}
               <span>{copiedMode === 'latex' ? 'Copied LaTeX' : 'Copy LaTeX'}</span>
             </button>
@@ -193,12 +190,12 @@ export function FormulaExplorerSection({
             <button
               type="button"
               onClick={() => handleCopy('text')}
-              className="ml-panel inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/55 whitespace-nowrap shrink-0 cursor-pointer"
+              className="ml-btn-secondary !min-h-[40px] !px-3 !text-xs whitespace-nowrap shrink-0"
             >
               {copiedMode === 'text' ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               ) : (
-                <Copy className="h-3.5 w-3.5 text-[#52647b] dark:text-slate-400" aria-hidden="true" />
+                <Copy className="h-4 w-4 text-[var(--ml-text-muted)]" aria-hidden="true" />
               )}
               <span>{copiedMode === 'text' ? 'Copied Text' : 'Copy Text'}</span>
             </button>
@@ -206,25 +203,25 @@ export function FormulaExplorerSection({
             <button
               type="button"
               onClick={() => openLessonTarget(onNavigate, formula.lessonTarget)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#c2cfe0] bg-white px-3.5 py-2 text-xs font-medium text-[#066d78] hover:border-[#087f8c] dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#47d3d5] dark:hover:border-[#35c6c8]/60 whitespace-nowrap shrink-0 cursor-pointer"
+              className="ml-btn-secondary !min-h-[40px] !px-3.5 !text-xs text-[var(--ml-accent-text)] whitespace-nowrap shrink-0"
             >
-              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
               <span>Open Lesson</span>
             </button>
 
             <button
               type="button"
               onClick={() => openLabTarget(onNavigate, formula.labTarget, formula.id)}
-              className="ml-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              className="ml-btn-primary min-h-[40px] rounded-xl px-3.5 py-2 text-xs whitespace-nowrap shrink-0"
             >
-              <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+              <FlaskConical className="h-4 w-4" aria-hidden="true" />
               <span>Open in Laboratory</span>
             </button>
           </div>
         </div>
 
         {/* Full-Size Equation Stage */}
-        <div className="ml-plot mt-6 overflow-x-auto rounded-xl border px-6 py-5 text-center dark:border-[#303945]">
+        <div className="ml-plot mt-6 overflow-x-auto rounded-xl border px-6 py-5 text-center">
           <MathFormula latex={formula.latex} displayMode className="text-lg sm:text-xl" />
         </div>
 
@@ -284,20 +281,20 @@ export function FormulaExplorerSection({
           {/* Right Column: Interactive Parameter Explorer OR Worked Example */}
           <div className="space-y-5 lg:col-span-6">
             {explorerModel && computed ? (
-              <div className="ml-panel rounded-xl border border-[#087f8c]/35 p-5 dark:border-[#35c6c8]/35">
+              <div className="ml-panel rounded-xl border p-5">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h4 className="font-display text-sm font-semibold text-[#066d78] dark:text-[#47d3d5]">
+                    <h4 className="font-display text-sm font-semibold text-[var(--ml-accent-text)]">
                       Interactive Parameter Calculator
                     </h4>
-                    <p className="mt-1 text-xs text-[#52647b] dark:text-slate-400">{explorerModel.summary}</p>
+                    <p className="mt-1 text-xs text-[var(--ml-text-muted)]">{explorerModel.summary}</p>
                   </div>
                   <button
                     type="button"
                     onClick={resetCalculator}
-                    className="ml-card inline-flex items-center gap-1 rounded-md border border-[#c2cfe0] px-2.5 py-1.5 text-[11px] font-medium text-[#243652] hover:border-[#087f8c] dark:border-[#3e4856] dark:text-[#e2e8f0] dark:hover:border-[#35c6c8]/55 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="ml-btn-secondary !min-h-[36px] !px-2.5 !py-1.5 !text-xs whitespace-nowrap shrink-0"
                   >
-                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Reset</span>
                   </button>
                 </div>
@@ -311,11 +308,11 @@ export function FormulaExplorerSection({
                         <div className="flex items-center justify-between text-xs">
                           <label
                             htmlFor={`exp-input-${inp.id}`}
-                            className="font-medium text-[#243652] dark:text-slate-200"
+                            className="font-medium text-[var(--ml-text-secondary)]"
                           >
                             {inp.label} ({inp.symbol})
                           </label>
-                          <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+                          <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
                             {val} {inp.unit}
                           </span>
                         </div>
@@ -335,7 +332,7 @@ export function FormulaExplorerSection({
                           className="moged-slider mt-2 w-full"
                         />
                         {inp.description && (
-                          <p className="mt-1 text-[11px] text-[#52647b] dark:text-slate-400">{inp.description}</p>
+                          <p className="mt-1 text-[11px] text-[var(--ml-text-muted)]">{inp.description}</p>
                         )}
                       </div>
                     );
@@ -347,16 +344,16 @@ export function FormulaExplorerSection({
                   {computed.outputs.map((out) => (
                     <div
                       key={out.label}
-                      className={`ml-card rounded-lg border p-3.5 ${
+                      className={`ml-metric-tile !bg-[var(--ml-bg-surface)] ${
                         out.highlight
-                          ? 'border-[#087f8c]/50 dark:border-[#35c6c8]/45'
+                          ? 'border-[var(--ml-accent)]'
                           : ''
                       }`}
                     >
-                      <div className="text-[11px] text-[#52647b] dark:text-slate-400">{out.label}</div>
-                      <div className="mt-1 font-mono text-lg font-semibold text-[#17243a] dark:text-white tabular-nums">
+                      <div className="text-[11px] text-[var(--ml-text-muted)]">{out.label}</div>
+                      <div className="mt-1 font-mono text-lg font-semibold text-[var(--ml-text-primary)] tabular-nums">
                         {out.value}{' '}
-                        {out.unit && <span className="text-xs text-[#066d78] dark:text-[#47d3d5]">{out.unit}</span>}
+                        {out.unit && <span className="text-xs text-[var(--ml-accent-text)]">{out.unit}</span>}
                       </div>
                       {out.statusNote && (
                         <div
@@ -369,9 +366,9 @@ export function FormulaExplorerSection({
                           }`}
                         >
                           {out.statusTone === 'nominal' ? (
-                            <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           ) : (
-                            <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           )}
                           <span>{out.statusNote}</span>
                         </div>
@@ -381,8 +378,8 @@ export function FormulaExplorerSection({
                 </div>
 
                 {/* Live Interpretation */}
-                <div className="ml-plot mt-4 rounded-lg border p-3.5 text-xs leading-relaxed text-[#344763] dark:text-slate-300">
-                  <span className="font-semibold text-[#066d78] dark:text-[#47d3d5]">Engineering Interpretation: </span>
+                <div className="ml-plot mt-4 rounded-xl border p-3.5 text-xs leading-relaxed text-[var(--ml-text-body)]">
+                  <span className="font-semibold text-[var(--ml-accent-text)]">Engineering Interpretation: </span>
                   {computed.interpretation}
                 </div>
               </div>

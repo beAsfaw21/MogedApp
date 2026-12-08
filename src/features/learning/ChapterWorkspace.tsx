@@ -101,11 +101,11 @@ export function ChapterWorkspace({
   if (!chapter) {
     return (
       <div className="moged-container py-16 text-center">
-        <h1 className="font-display text-3xl font-bold text-[#17243a] dark:text-white">Chapter Not Found</h1>
+        <h1 className="ml-h1">Chapter Not Found</h1>
         <button
           type="button"
           onClick={() => onNavigate('chapters')}
-          className="ml-btn-primary mt-5 min-h-[44px] rounded-lg px-5 py-2.5 text-[15px] font-semibold cursor-pointer"
+          className="ml-btn-primary mt-5 min-h-[44px] rounded-xl px-5 py-2.5 text-[15px]"
         >
           Back to Chapters
         </button>
@@ -116,43 +116,43 @@ export function ChapterWorkspace({
   // Planned chapter syllabus view (Chapters 5-7)
   if (chapter.status === 'planned' || chapter.topics.length === 0) {
     return (
-      <div className="moged-container py-5 sm:py-10 lg:py-12">
+      <div className="moged-container py-6 sm:py-8 lg:py-10 space-y-5 sm:space-y-6">
         <button
           type="button"
           onClick={() => onNavigate('chapters')}
-          className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-2 text-sm sm:text-[15px] text-[#52647b] hover:text-[#066d78] dark:text-[#b5bfcc] dark:hover:text-[#47d3d5] cursor-pointer"
+          className="ml-btn-quiet !px-0 hover:!bg-transparent hover:!text-[var(--ml-accent-text)]"
         >
-          <ArrowLeft className="h-4.5 w-4.5" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>All Chapters</span>
         </button>
 
-        <div className="ml-card mt-4 sm:mt-6 rounded-2xl border p-4 sm:p-8 lg:p-10 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-slate-300">
-            <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">Chapter {chapter.number}</span>
+        <div className="ml-card rounded-2xl border p-5 sm:p-8 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+            <span className="font-mono font-semibold text-[var(--ml-accent-text)]">Chapter {chapter.number}</span>
             <span aria-hidden="true">·</span>
-            <span className="text-amber-700 dark:text-amber-300">Planned ({chapter.milestone})</span>
+            <span className="text-amber-700 dark:text-amber-300 font-medium">Planned ({chapter.milestone})</span>
             <span aria-hidden="true">·</span>
             <span>Schema v{chapter.version}</span>
           </div>
-          <h1 className="mt-2 font-display text-[24px] sm:text-[38px] lg:text-[42px] font-bold tracking-tight text-[#17243a] dark:text-white leading-[1.12]">
+          <h1 className="ml-h1 mt-2">
             {chapter.title}
           </h1>
-          <p className="mt-1.5 sm:mt-2 text-sm sm:text-base text-[#52647b] dark:text-[#8793a3]">{chapter.subtitle}</p>
-          <p className="mt-3 sm:mt-4 max-w-4xl text-sm sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-[#344763] dark:text-slate-300">
+          <p className="ml-label mt-1.5 sm:mt-2">{chapter.subtitle}</p>
+          <p className="ml-body mt-3 sm:mt-4 max-w-4xl">
             {chapter.description}
           </p>
 
-          <div className="mt-5 sm:mt-8 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
+          <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
             <div
               id="planned-syllabus"
               className={`ml-panel min-w-0 rounded-xl border p-4 sm:p-6 transition-all duration-500 ${
                 highlightedPlannedId === 'planned-syllabus'
                   ? 'border-[#087f8c] ring-2 ring-[#087f8c]/45 dark:border-[#35c6c8] dark:ring-[#35c6c8]/65'
-                  : 'border-[#d8e1ed] dark:border-[#303945]'
+                  : 'border-[var(--ml-border)]'
               }`}
             >
-              <h2 className="font-display text-lg sm:text-xl font-semibold text-[#17243a] dark:text-white">Planned Topic Outline</h2>
-              <ul className="mt-3 sm:mt-4 space-y-2 text-sm sm:text-base text-[#344763] dark:text-slate-200">
+              <h2 className="ml-h3">Planned Topic Outline</h2>
+              <ul className="ml-body-sm mt-3 sm:mt-4 space-y-2">
                 {chapter.topicTitles.map((t, i) => (
                   <li key={t}>
                     {i + 1}. {t}
@@ -165,18 +165,18 @@ export function ChapterWorkspace({
               className={`ml-panel min-w-0 rounded-xl border p-4 sm:p-6 transition-all duration-500 ${
                 highlightedPlannedId === 'planned-objectives'
                   ? 'border-[#087f8c] ring-2 ring-[#087f8c]/45 dark:border-[#35c6c8] dark:ring-[#35c6c8]/65'
-                  : 'border-[#d8e1ed] dark:border-[#303945]'
+                  : 'border-[var(--ml-border)]'
               }`}
             >
-              <h2 className="font-display text-lg sm:text-xl font-semibold text-[#17243a] dark:text-white">Learning Objectives &amp; Prerequisites</h2>
-              <ul className="mt-3 sm:mt-4 space-y-2 text-sm sm:text-base text-[#344763] dark:text-slate-200">
+              <h2 className="ml-h3">Learning Objectives &amp; Prerequisites</h2>
+              <ul className="ml-body-sm mt-3 sm:mt-4 space-y-2">
                 {chapter.objectives.map((obj) => (
                   <li key={obj.id}>
-                    <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{obj.code}:</span> {obj.statement}
+                    <span className="font-mono text-[var(--ml-accent-text)]">{obj.code}:</span> {obj.statement}
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 sm:mt-5 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 text-xs sm:text-sm text-[#52647b] dark:text-slate-300">
+              <div className="ml-label mt-4 sm:mt-5 border-t border-[var(--ml-border)] pt-3">
                 Prerequisites: {chapter.prerequisites.join(' · ')}
               </div>
             </div>
@@ -240,20 +240,20 @@ function PublishedChapterBody({
   const [showMobileObjectives, setShowMobileObjectives] = useState(false);
 
   return (
-    <div className="moged-container py-4 sm:py-8 lg:py-10">
+    <div className="moged-container py-5 sm:py-8 lg:py-10">
       {/* Top Breadcrumb */}
-      <div className="mb-4 sm:mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#d8e1ed] dark:border-[#303945] pb-3 sm:pb-4">
+      <div className="mb-5 sm:mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ml-border)] pb-3.5 sm:pb-4">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-sm sm:text-[15px] min-w-0">
           <button
             type="button"
             onClick={() => onNavigate('chapters')}
-            className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-[#52647b] hover:text-[#066d78] dark:text-[#b5bfcc] dark:hover:text-[#47d3d5] cursor-pointer shrink-0"
+            className="ml-btn-quiet !px-0 hover:!bg-transparent hover:!text-[var(--ml-accent-text)] shrink-0"
           >
-            <ArrowLeft className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Chapters</span>
           </button>
-          <span className="text-[#8ea1ba] dark:text-[#8793a3]" aria-hidden="true">/</span>
-          <span className="font-medium text-[#17243a] dark:text-[#f1f4f8] truncate max-w-[170px] sm:max-w-none">
+          <span className="text-[var(--ml-text-muted)]" aria-hidden="true">/</span>
+          <span className="font-medium text-[var(--ml-text-primary)] truncate max-w-[170px] sm:max-w-none">
             Ch {chapter.number}: {chapter.title}
           </span>
         </div>
@@ -261,7 +261,7 @@ function PublishedChapterBody({
         <button
           type="button"
           onClick={() => onNavigate('laboratory')}
-          className="ml-card inline-flex min-h-[44px] sm:min-h-[42px] items-center gap-1.5 sm:gap-2 rounded-lg border border-[#c2cfe0] text-[#066974] hover:border-[#087f8c]/60 dark:border-[#3e4856] dark:bg-[#202833] px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-[15px] font-medium dark:text-[#47d3d5] dark:hover:border-[#35c6c8]/60 whitespace-nowrap shrink-0 cursor-pointer"
+          className="ml-btn-secondary !min-h-[40px] !rounded-lg !px-3.5 !py-1.5 !text-xs sm:!text-sm !text-[var(--ml-accent-text)] whitespace-nowrap shrink-0"
         >
           <FlaskConical className="h-4 w-4" aria-hidden="true" />
           <span className="sm:hidden">Signal Lab</span>
@@ -271,22 +271,22 @@ function PublishedChapterBody({
 
       {/* Mobile Compact Topic Switcher & Objectives Bar (< lg only) */}
       <div className="lg:hidden mb-4 space-y-2.5">
-        <div className="ml-card rounded-xl border p-3">
-          <div className="flex items-center justify-between gap-2 text-xs text-[#52647b] dark:text-[#8793a3] mb-2">
-            <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">
+        <div className="ml-card rounded-2xl border p-3.5">
+          <div className="flex items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)] mb-2">
+            <span className="font-mono font-semibold text-[var(--ml-accent-text)]">
               Topic {activeIndex + 1} of {chapter.topics.length}
             </span>
             <button
               type="button"
               onClick={() => setShowMobileObjectives((v) => !v)}
               aria-expanded={showMobileObjectives}
-              className="ml-panel inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-1 rounded-md border text-[#243652] hover:border-[#c2cfe0] px-2.5 py-1 font-medium dark:text-[#e2e8f0] dark:hover:border-[#3e4856] cursor-pointer"
+              className="ml-btn-quiet !min-h-[36px] !px-2.5 !py-1 !text-xs border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]"
             >
               <span>Objectives ({chapter.objectives.length})</span>
               {showMobileObjectives ? (
-                <ChevronUp className="h-3.5 w-3.5 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
+                <ChevronUp className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
               ) : (
-                <ChevronDown className="h-3.5 w-3.5 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -299,10 +299,10 @@ function PublishedChapterBody({
               id="mobile-topic-select"
               value={activeTopic?.id ?? ''}
               onChange={(e) => onSelectTopic(e.target.value)}
-              className="min-h-[44px] flex-1 min-w-0 rounded-lg border border-[#c2cfe0] bg-[#edf3fa] text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] px-3 py-2 text-sm font-medium dark:text-[#f1f4f8] focus:border-[#087f8c] dark:focus:border-[#35c6c8] focus:outline-none cursor-pointer"
+              className="ml-select flex-1 min-w-0 font-medium cursor-pointer"
             >
               {chapter.topics.map((t, idx) => (
-                <option key={t.id} value={t.id} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">
+                <option key={t.id} value={t.id} className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">
                   {idx + 1}. {t.title} {completedTopicIds.includes(t.id) ? '✓' : ''}
                 </option>
               ))}
@@ -313,7 +313,7 @@ function PublishedChapterBody({
               disabled={!prevTopic}
               onClick={() => prevTopic && onSelectTopic(prevTopic.id)}
               aria-label="Previous topic"
-              className="ml-panel inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#c2cfe0] text-[#243652] dark:border-[#3e4856] dark:text-[#e2e8f0] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              className="ml-btn-icon !h-11 !w-11 shrink-0"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -322,17 +322,17 @@ function PublishedChapterBody({
               disabled={!nextTopic}
               onClick={() => nextTopic && onSelectTopic(nextTopic.id)}
               aria-label="Next topic"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#087f8c]/45 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/45 dark:bg-[#35c6c8]/12 dark:text-[#47d3d5] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              className="ml-btn-icon !h-11 !w-11 shrink-0 !border-[#087f8c]/45 !bg-[#e3f4f6] !text-[var(--ml-accent-text)] dark:!border-[#35c6c8]/45 dark:!bg-[#35c6c8]/12"
             >
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
           {showMobileObjectives && (
-            <ul className="mt-3 space-y-2 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 text-xs sm:text-sm text-[#344763] dark:text-slate-300">
+            <ul className="mt-3 space-y-2 border-t border-[var(--ml-border)] pt-3 text-xs sm:text-sm text-[var(--ml-text-body)]">
               {chapter.objectives.map((o) => (
                 <li key={o.id} className="leading-relaxed">
-                  <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{o.code}</span> — {o.statement}
+                  <span className="font-mono text-[var(--ml-accent-text)]">{o.code}</span> — {o.statement}
                 </li>
               ))}
             </ul>
@@ -367,7 +367,7 @@ function PublishedChapterBody({
                       <span className="flex-1 leading-snug">{topic.title}</span>
                       {done && (
                         <CheckCircle2
-                          className="h-4.5 w-4.5 shrink-0 text-emerald-700 dark:text-emerald-400"
+                          className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
                           aria-label="Completed"
                         />
                       )}
@@ -403,12 +403,12 @@ function PublishedChapterBody({
             />
 
             {/* Topic Pagination */}
-            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-5 sm:pt-6">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-4 border-t border-[var(--ml-border)] pt-5 sm:pt-6">
               {prevTopic ? (
                 <button
                   type="button"
                   onClick={() => onSelectTopic(prevTopic.id)}
-                  className="ml-card inline-flex min-h-[44px] items-center justify-center sm:justify-start gap-2 rounded-lg border border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] dark:text-[#f1f4f8] dark:hover:border-[#3e4856] cursor-pointer"
+                  className="ml-btn-secondary !rounded-xl sm:justify-start"
                 >
                   <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">Prev: {prevTopic.title}</span>
@@ -421,7 +421,7 @@ function PublishedChapterBody({
                 <button
                   type="button"
                   onClick={() => onSelectTopic(nextTopic.id)}
-                  className="ml-btn-primary inline-flex min-h-[44px] items-center justify-center sm:justify-end gap-2 rounded-lg px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] font-semibold cursor-pointer"
+                  className="ml-btn-primary min-h-[44px] rounded-xl px-5 py-2.5 text-sm sm:text-[15px]"
                 >
                   <span className="truncate">Next: {nextTopic.title}</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -780,11 +780,11 @@ function TopicRenderer({
       {/* 1. Introduction & Metadata */}
       <section
         id="section-overview"
-        className={`ml-feature-band min-w-0 rounded-2xl border p-4 sm:p-8 transition-all duration-500 ${getHighlightClass('section-overview')}`}
+        className={`ml-feature-band min-w-0 rounded-2xl border p-5 sm:p-8 transition-all duration-500 ${getHighlightClass('section-overview')}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-slate-300">
-            <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">Topic {topic.order}</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+            <span className="font-mono font-semibold text-[var(--ml-accent-text)]">Topic {topic.order}</span>
             <span aria-hidden="true">·</span>
             <span>{topic.estimatedMinutes} min study</span>
             <span className="hidden sm:inline" aria-hidden="true">·</span>
@@ -794,10 +794,10 @@ function TopicRenderer({
           <button
             type="button"
             onClick={onToggleComplete}
-            className={`inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 sm:gap-2 rounded-lg border px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               isCompleted
                 ? 'border-emerald-600/40 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-300'
-                : 'ml-panel border-[#c2cfe0] text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8] dark:hover:border-[#35c6c8]/55'
+                : 'ml-panel border-[var(--ml-border-strong)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]'
             }`}
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -805,15 +805,15 @@ function TopicRenderer({
           </button>
         </div>
 
-        <h1 className="mt-2.5 sm:mt-3 font-display text-[22px] sm:text-[34px] font-bold tracking-tight text-[#17243a] dark:text-white leading-[1.15]">
+        <h1 className="ml-h1 !text-[27px] sm:!text-[34px] lg:!text-[38px] mt-2.5 sm:mt-3">
           {topic.title}
         </h1>
-        <p className="mt-2.5 sm:mt-4 max-w-4xl text-[15px] sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-[#344763] dark:text-slate-300">
+        <p className="ml-body mt-2.5 sm:mt-4 max-w-4xl">
           {topic.introduction}
         </p>
 
         {/* 2 & 3. Objectives & Prerequisites (collapsible on mobile, open on md+) */}
-        <div className="mt-4 sm:mt-6 border-t border-[#d8e1ed] dark:border-[#303945] pt-4 sm:pt-6">
+        <div className="mt-5 sm:mt-6 border-t border-[var(--ml-border)] pt-4 sm:pt-6">
           <MobileCollapsibleBlock
             title="Learning Objectives & Prerequisites"
             subtitle={`${topic.objectives.length} objectives · ${topic.prerequisites.length} prerequisites`}
@@ -822,20 +822,20 @@ function TopicRenderer({
           >
             <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
               <div>
-                <h2 className="font-display text-base sm:text-lg font-semibold text-[#17243a] dark:text-white">Learning Objectives</h2>
-                <ul className="mt-2 sm:mt-2.5 space-y-1.5 sm:space-y-2 text-sm sm:text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
+                <h2 className="ml-h3">Learning Objectives</h2>
+                <ul className="ml-body-sm mt-2 sm:mt-2.5 space-y-1.5 sm:space-y-2">
                   {topic.objectives.map((obj) => (
                     <li key={obj.id}>
-                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{obj.code}</span> · <MathText text={obj.statement} />
+                      <span className="font-mono text-[var(--ml-accent-text)]">{obj.code}</span> · <MathText text={obj.statement} />
                     </li>
                   ))}
                 </ul>
               </div>
               <div>
-                <h2 className="font-display text-base sm:text-lg font-semibold text-[#17243a] dark:text-white">Prerequisites</h2>
-                <ul className="mt-2 sm:mt-2.5 space-y-1.5 sm:space-y-2 text-sm sm:text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
+                <h2 className="ml-h3">Prerequisites</h2>
+                <ul className="ml-body-sm mt-2 sm:mt-2.5 space-y-1.5 sm:space-y-2 list-disc pl-5">
                   {topic.prerequisites.map((pre) => (
-                    <li key={pre}>• {pre}</li>
+                    <li key={pre}>{pre}</li>
                   ))}
                 </ul>
               </div>
@@ -847,11 +847,11 @@ function TopicRenderer({
       {/* 4 & 5. Concept Explorer & Theory */}
       <section
         id="section-concepts"
-        className={`ml-card rounded-2xl border p-4 sm:p-8 transition-all duration-500 ${getHighlightClass('section-concepts')}`}
+        className={`ml-card rounded-2xl border p-5 sm:p-8 transition-all duration-500 ${getHighlightClass('section-concepts')}`}
       >
-        <h2 className="font-display text-xl sm:text-[28px] font-bold text-[#17243a] dark:text-white">Concept Explorer &amp; Theory</h2>
+        <h2 className="ml-h2">Concept Explorer &amp; Theory</h2>
         {topic.theoryParagraphs.length > 0 && (
-          <p className="mt-2.5 sm:hidden text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
+          <p className="ml-body mt-2.5 sm:hidden">
             <MathText text={topic.theoryParagraphs[0]} />
           </p>
         )}
@@ -862,36 +862,36 @@ function TopicRenderer({
             isOpen={Boolean(mobileOpenSections.concepts)}
             onToggle={() => toggleMobileSection('concepts')}
           >
-            <div className="max-w-4xl space-y-3.5 sm:space-y-4 text-[15px] sm:text-[18px] leading-[1.65] sm:leading-[1.7] text-[#344763] dark:text-slate-300">
+            <div className="ml-body max-w-4xl space-y-3.5 sm:space-y-4">
               {topic.theoryParagraphs.map((p, i) => (
                 <p key={i} className={i === 0 ? 'hidden md:block' : ''}><MathText text={p} /></p>
               ))}
             </div>
 
-            <div className="mt-4 sm:mt-7 space-y-4 sm:space-y-5">
+            <div className="mt-5 sm:mt-7 space-y-4 sm:space-y-5">
               {topic.concepts.map((concept) => (
                 <div
                   key={concept.id}
                   id={concept.id}
                   className={`ml-panel rounded-xl border p-4 sm:p-6 transition-all duration-500 ${getHighlightClass(concept.id)}`}
                 >
-                  <h3 className="font-display text-lg sm:text-xl font-semibold text-[#066974] dark:text-[#47d3d5]">
+                  <h3 className="ml-h3 !text-[var(--ml-accent-text)]">
                     {concept.title}
                   </h3>
-                  <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#17243a] dark:text-slate-100"><MathText text={concept.summary} /></p>
-                  <div className="mt-3.5 sm:mt-4 grid gap-3.5 sm:gap-5 text-sm sm:text-[15px] text-[#344763] dark:text-slate-200 sm:grid-cols-2">
+                  <p className="ml-body-sm mt-2 !text-[var(--ml-text-primary)]"><MathText text={concept.summary} /></p>
+                  <div className="mt-3.5 sm:mt-4 grid gap-3.5 sm:gap-5 text-sm sm:text-[15px] text-[var(--ml-text-body)] sm:grid-cols-2">
                     <div>
-                      <div className="font-semibold text-[#17243a] dark:text-white">Why it exists</div>
-                      <p className="mt-1 leading-relaxed text-[#52647b] dark:text-slate-300"><MathText text={concept.whyItExists} /></p>
+                      <div className="font-semibold text-[var(--ml-text-primary)]">Why it exists</div>
+                      <p className="mt-1 leading-relaxed text-[var(--ml-text-muted)]"><MathText text={concept.whyItExists} /></p>
                     </div>
                     <div>
-                      <div className="font-semibold text-[#17243a] dark:text-white">How it works</div>
-                      <p className="mt-1 leading-relaxed text-[#52647b] dark:text-slate-300"><MathText text={concept.howItWorks} /></p>
+                      <div className="font-semibold text-[var(--ml-text-primary)]">How it works</div>
+                      <p className="mt-1 leading-relaxed text-[var(--ml-text-muted)]"><MathText text={concept.howItWorks} /></p>
                     </div>
                   </div>
-                  <ul className="mt-3.5 sm:mt-4 space-y-1.5 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 text-xs sm:text-[15px] text-[#344763] dark:text-slate-300">
+                  <ul className="mt-3.5 sm:mt-4 space-y-1.5 border-t border-[var(--ml-border)] pt-3 list-disc pl-5 text-sm text-[var(--ml-text-body)]">
                     {concept.keyTakeaways.map((kt) => (
-                      <li key={kt}>• <MathText text={kt} /></li>
+                      <li key={kt}><MathText text={kt} /></li>
                     ))}
                   </ul>
                 </div>
@@ -904,38 +904,32 @@ function TopicRenderer({
       {/* 6 & 7. Mathematical Equations & Derivations */}
       <section
         id="section-equations"
-        className={`ml-card min-w-0 rounded-2xl border p-4 sm:p-8 transition-all duration-500 ${getHighlightClass('section-equations')}`}
+        className={`ml-card min-w-0 rounded-2xl border p-5 sm:p-8 transition-all duration-500 ${getHighlightClass('section-equations')}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-xl sm:text-[28px] font-bold text-[#17243a] dark:text-white">
+          <h2 className="ml-h2">
             Mathematical Equations &amp; Derivations
           </h2>
 
           {topic.id === 'ch3-topic-1' && (
             <div
-              className="ml-panel inline-flex rounded-xl border dark:border-[#303945] dark:bg-[#141920] p-1 text-xs sm:text-sm"
+              className="ml-segmented"
               role="group"
               aria-label="Select active angle modulation mode for equations"
             >
               <button
                 type="button"
+                data-active={angleMode === 'fm'}
                 onClick={() => setAngleMode('fm')}
-                className={`min-h-[44px] sm:min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 font-medium transition-colors cursor-pointer ${
-                  angleMode === 'fm'
-                    ? 'ml-btn-primary font-semibold'
-                    : 'text-[#52647b] hover:text-[#17243a] dark:text-[#b5bfcc] dark:hover:text-[#f1f4f8]'
-                }`}
+                className="ml-segmented-tab"
               >
                 FM Equations
               </button>
               <button
                 type="button"
+                data-active={angleMode === 'pm'}
                 onClick={() => setAngleMode('pm')}
-                className={`min-h-[44px] sm:min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 font-medium transition-colors cursor-pointer ${
-                  angleMode === 'pm'
-                    ? 'ml-btn-primary font-semibold'
-                    : 'text-[#52647b] hover:text-[#17243a] dark:text-[#b5bfcc] dark:hover:text-[#f1f4f8]'
-                }`}
+                className="ml-segmented-tab"
               >
                 PM Equations
               </button>
@@ -1039,50 +1033,50 @@ function TopicRenderer({
           ) : (
             <>
               {/* Topic Parameter Controls */}
-              <div className="ml-panel mt-6 grid gap-4 rounded-xl border p-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="ml-panel mt-6 grid gap-4 rounded-xl border p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label htmlFor="topic-waveform-select" className="block text-sm font-medium text-[#243652] dark:text-slate-200">
+                  <label htmlFor="topic-waveform-select" className="block text-sm font-medium text-[var(--ml-text-secondary)]">
                     Baseband Waveform
                   </label>
                   <select
                     id="topic-waveform-select"
                     value={waveform}
                     onChange={(e) => setWaveform(e.target.value as WaveformType)}
-                className="mt-2 w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] px-3 py-2 text-sm dark:text-[#f1f4f8]"
-              >
-                <option value="sine" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Sinusoidal</option>
-                <option value="square" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Square Wave</option>
-                <option value="triangle" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Triangle Wave</option>
-                <option value="pulse" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Rectangular Pulse</option>
-              </select>
-            </div>
+                    className="ml-select mt-2 w-full"
+                  >
+                    <option value="sine" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Sinusoidal</option>
+                    <option value="square" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Square Wave</option>
+                    <option value="triangle" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Triangle Wave</option>
+                    <option value="pulse" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Rectangular Pulse</option>
+                  </select>
+                </div>
 
-            <div>
-              <div className="flex justify-between text-xs">
-                <label htmlFor="topic-freq-slider" className="font-medium text-[#243652] dark:text-slate-300">
-                  Message Frequency
-                </label>
-                <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{frequencyHz} Hz</span>
-              </div>
-              <input
-                id="topic-freq-slider"
-                type="range"
-                min={16}
-                max={96}
-                step={8}
-                value={frequencyHz}
-                onChange={(e) => setFrequencyHz(Number(e.target.value))}
-                className="moged-slider mt-3 w-full"
-              />
-            </div>
+                <div>
+                  <div className="flex justify-between text-xs sm:text-sm">
+                    <label htmlFor="topic-freq-slider" className="font-medium text-[var(--ml-text-secondary)]">
+                      Message Frequency
+                    </label>
+                    <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{frequencyHz} Hz</span>
+                  </div>
+                  <input
+                    id="topic-freq-slider"
+                    type="range"
+                    min={16}
+                    max={96}
+                    step={8}
+                    value={frequencyHz}
+                    onChange={(e) => setFrequencyHz(Number(e.target.value))}
+                    className="moged-slider mt-3 w-full"
+                  />
+                </div>
 
                 {simData.preset === 'fourier-gibbs' || simData.preset === 'waveform-explorer' ? (
                   <div>
-                    <div className="flex justify-between text-xs">
-                      <label htmlFor="topic-harmonics-slider" className="font-medium text-[#243652] dark:text-slate-300">
+                    <div className="flex justify-between text-xs sm:text-sm">
+                      <label htmlFor="topic-harmonics-slider" className="font-medium text-[var(--ml-text-secondary)]">
                         Fourier Harmonics (N)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{harmonicsCount}</span>
+                      <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{harmonicsCount}</span>
                     </div>
                     <input
                       id="topic-harmonics-slider"
@@ -1098,25 +1092,25 @@ function TopicRenderer({
                 ) : simData.preset === 'dsb-sc' ? (
                   <div className="space-y-3">
                     <div>
-                      <label htmlFor="topic-demod-select" className="block text-xs font-medium text-[#243652] dark:text-slate-300">
+                      <label htmlFor="topic-demod-select" className="block text-xs sm:text-sm font-medium text-[var(--ml-text-secondary)]">
                         Receiver Detector
                       </label>
                       <select
                         id="topic-demod-select"
                         value={demodOverride}
                         onChange={(e) => setDemodOverride(e.target.value as 'envelope' | 'coherent')}
-                        className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[#edf3fa] text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] px-3 py-2 text-xs dark:text-[#f1f4f8]"
+                        className="ml-select mt-1.5 w-full !text-xs sm:!text-sm"
                       >
-                        <option value="coherent" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Coherent LO (Exact Recovery)</option>
-                        <option value="envelope" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Envelope Detector (Rectified Distortion)</option>
+                        <option value="coherent" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Coherent LO (Exact Recovery)</option>
+                        <option value="envelope" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Envelope Detector (Rectified Distortion)</option>
                       </select>
                     </div>
                     <div>
-                      <div className="flex justify-between text-xs">
-                        <label htmlFor="topic-dsb-lo-slider" className="font-medium text-[#243652] dark:text-slate-300">
+                      <div className="flex justify-between text-xs sm:text-sm">
+                        <label htmlFor="topic-dsb-lo-slider" className="font-medium text-[var(--ml-text-secondary)]">
                           LO Phase Error (Δφ)
                         </label>
-                        <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{loPhaseErrorDeg}°</span>
+                        <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{loPhaseErrorDeg}°</span>
                       </div>
                       <input
                         id="topic-dsb-lo-slider"
@@ -1132,33 +1126,33 @@ function TopicRenderer({
                   </div>
                 ) : simData.preset === 'ssb-usb' ? (
                   <div>
-                    <label htmlFor="topic-ssb-select" className="block text-xs font-medium text-[#243652] dark:text-slate-300">
+                    <label htmlFor="topic-ssb-select" className="block text-xs sm:text-sm font-medium text-[var(--ml-text-secondary)]">
                       Sideband Selection
                     </label>
                     <select
                       id="topic-ssb-select"
                       value={schemeOverride === 'ssb-lsb' ? 'ssb-lsb' : 'ssb-usb'}
                       onChange={(e) => setSchemeOverride(e.target.value as 'ssb-usb' | 'ssb-lsb')}
-                      className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] px-3 py-2 text-xs dark:text-[#f1f4f8]"
+                      className="ml-select mt-1.5 w-full !text-xs sm:!text-sm"
                     >
-                      <option value="ssb-usb" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Upper Sideband (fc + fm)</option>
-                      <option value="ssb-lsb" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Lower Sideband (fc − fm)</option>
+                      <option value="ssb-usb" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Upper Sideband (fc + fm)</option>
+                      <option value="ssb-lsb" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Lower Sideband (fc − fm)</option>
                     </select>
                   </div>
                 ) : simData.preset === 'vsb-modulation' ? (
-                  <div className="ml-card rounded-md border p-2.5 text-[11px] text-[#344763] dark:text-slate-300">
-                    <div className="font-medium text-[#066974] dark:text-[#47d3d5]">VSB Filter Condition</div>
-                    <div className="mt-1 font-mono text-[#52647b] dark:text-[#8793a3]">
+                  <div className="ml-card rounded-lg border p-3 text-xs text-[var(--ml-text-body)]">
+                    <div className="font-semibold text-[var(--ml-accent-text)]">VSB Filter Condition</div>
+                    <div className="mt-1 font-mono text-[var(--ml-text-muted)]">
                       H(fc + f) + H(fc − f) = 1
                     </div>
                   </div>
                 ) : simData.preset === 'lo-phase-error' ? (
                   <div>
-                    <div className="flex justify-between text-xs">
-                      <label htmlFor="topic-lo-slider" className="font-medium text-[#243652] dark:text-slate-300">
+                    <div className="flex justify-between text-xs sm:text-sm">
+                      <label htmlFor="topic-lo-slider" className="font-medium text-[var(--ml-text-secondary)]">
                         LO Phase Sync Error (Δφ)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{loPhaseErrorDeg}°</span>
+                      <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{loPhaseErrorDeg}°</span>
                     </div>
                     <input
                       id="topic-lo-slider"
@@ -1174,7 +1168,7 @@ function TopicRenderer({
                 ) : simData.preset === 'scheme-snr-compare' ? (
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label htmlFor="topic-scheme-select" className="block text-xs font-medium text-[#243652] dark:text-slate-300">
+                      <label htmlFor="topic-scheme-select" className="block text-xs sm:text-sm font-medium text-[var(--ml-text-secondary)]">
                         Modulation Scheme
                       </label>
                       <select
@@ -1185,22 +1179,22 @@ function TopicRenderer({
                             e.target.value as 'am' | 'dsb-sc' | 'ssb-usb' | 'vsb' | 'fm' | 'pm'
                           )
                         }
-                        className="mt-1.5 w-full rounded-md border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] px-2.5 py-2 text-xs dark:text-[#f1f4f8]"
+                        className="ml-select mt-1.5 w-full !px-2.5 !text-xs sm:!text-sm"
                       >
-                        <option value="am" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Conventional AM</option>
-                        <option value="dsb-sc" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">DSB-SC</option>
-                        <option value="ssb-usb" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">SSB-USB</option>
-                        <option value="vsb" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">VSB</option>
-                        <option value="fm" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Wideband FM</option>
-                        <option value="pm" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">Phase Mod (PM)</option>
+                        <option value="am" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Conventional AM</option>
+                        <option value="dsb-sc" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">DSB-SC</option>
+                        <option value="ssb-usb" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">SSB-USB</option>
+                        <option value="vsb" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">VSB</option>
+                        <option value="fm" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Wideband FM</option>
+                        <option value="pm" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Phase Mod (PM)</option>
                       </select>
                     </div>
                     <div>
-                      <div className="flex justify-between text-xs">
-                        <label htmlFor="topic-cmp-snr" className="font-medium text-[#243652] dark:text-slate-300">
+                      <div className="flex justify-between text-xs sm:text-sm">
+                        <label htmlFor="topic-cmp-snr" className="font-medium text-[var(--ml-text-secondary)]">
                           Channel SNR
                         </label>
-                        <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{snrDb} dB</span>
+                        <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{snrDb} dB</span>
                       </div>
                       <input
                         id="topic-cmp-snr"
@@ -1216,11 +1210,11 @@ function TopicRenderer({
                   </div>
                 ) : simData.preset === 'awgn-snr' ? (
                   <div>
-                    <div className="flex justify-between text-xs">
-                      <label htmlFor="topic-snr-slider" className="font-medium text-[#243652] dark:text-slate-300">
+                    <div className="flex justify-between text-xs sm:text-sm">
+                      <label htmlFor="topic-snr-slider" className="font-medium text-[var(--ml-text-secondary)]">
                         Channel SNR
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{snrDb} dB</span>
+                      <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{snrDb} dB</span>
                     </div>
                     <input
                       id="topic-snr-slider"
@@ -1235,15 +1229,15 @@ function TopicRenderer({
                   </div>
                 ) : (
                   <div>
-                    <div className="flex justify-between text-xs">
-                      <label htmlFor="topic-mod-slider" className="font-medium text-[#243652] dark:text-slate-300">
+                    <div className="flex justify-between text-xs sm:text-sm">
+                      <label htmlFor="topic-mod-slider" className="font-medium text-[var(--ml-text-secondary)]">
                         {simData.preset === 'am-modulation'
                           ? 'Modulation Index (μ)'
                           : simData.preset === 'pm-modulation'
                           ? 'Phase Deviation (kp·Am)'
                           : 'FM Index (β)'}
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">{modIndex.toFixed(2)}</span>
+                      <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{modIndex.toFixed(2)}</span>
                     </div>
                     <input
                       id="topic-mod-slider"
@@ -1260,8 +1254,8 @@ function TopicRenderer({
 
                 {simData.cfg.txRx.modulation !== 'baseband' && (
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <label htmlFor="topic-fc-slider" className="font-medium text-[#243652] dark:text-slate-300">
+                    <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                      <label htmlFor="topic-fc-slider" className="font-medium text-[var(--ml-text-secondary)]">
                         Carrier Frequency (fc)
                       </label>
                       <div className="flex items-center gap-1">
@@ -1279,9 +1273,9 @@ function TopicRenderer({
                               setCarrierFreqHz(Math.min(2400, Math.max(200, v)));
                             }
                           }}
-                          className="w-16 rounded border border-[#c2cfe0] bg-[var(--ml-bg-subtle)] text-[#066d78] dark:border-[#3e4856] dark:bg-[#202833] px-1.5 py-0.5 text-right font-mono text-xs dark:text-[#47d3d5] tabular-nums"
+                          className="ml-input !min-h-[34px] w-20 !px-2 !py-0.5 text-right font-mono text-xs sm:text-sm font-semibold text-[var(--ml-accent-text)] tabular-nums"
                         />
-                        <span className="font-mono text-[11px] text-[#52647b] dark:text-[#8793a3]">Hz</span>
+                        <span className="font-mono text-xs text-[var(--ml-text-muted)]">Hz</span>
                       </div>
                     </div>
                     <input
@@ -1508,10 +1502,10 @@ function TopicRenderer({
 
       {/* 15. Knowledge Check */}
       {topic.knowledgeCheck.length > 0 && (
-        <section className="ml-card rounded-2xl border p-4 sm:p-8">
+        <section className="ml-card rounded-2xl border p-5 sm:p-8">
           <div className="flex items-center gap-2.5">
-            <HelpCircle className="h-5 w-5 sm:h-5.5 sm:w-5.5 text-[#087f8c] dark:text-[#47d3d5] shrink-0" aria-hidden="true" />
-            <h2 className="font-display text-xl sm:text-[26px] font-bold text-[#17243a] dark:text-white">Knowledge Check</h2>
+            <HelpCircle className="h-5 w-5 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
+            <h2 className="ml-h2">Knowledge Check</h2>
           </div>
 
           <div className="mt-4 sm:mt-5 space-y-4 sm:space-y-6">
@@ -1522,12 +1516,12 @@ function TopicRenderer({
 
               return (
                 <div key={q.id} className="ml-panel rounded-xl border p-4 sm:p-6">
-                  <p className="text-[15px] sm:text-lg font-medium text-[#17243a] dark:text-white leading-relaxed"><MathText text={q.prompt} /></p>
+                  <p className="text-[15px] sm:text-lg font-medium text-[var(--ml-text-primary)] leading-relaxed"><MathText text={q.prompt} /></p>
                   <div className="mt-3.5 sm:mt-4 grid gap-2.5 sm:gap-3 sm:grid-cols-2">
                     {q.options.map((opt, idx) => {
                       const isPicked = selectedIdx === idx;
                       let btnStyle =
-                        'ml-card border text-[#243652] hover:border-[#087f8c]/55 dark:text-[#e2e8f0] dark:hover:border-[#3e4856]';
+                        'ml-card border text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)]';
                       if (answered) {
                         if (idx === q.correctIndex) {
                           btnStyle = 'border-emerald-600/60 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-200';
@@ -1569,20 +1563,20 @@ function TopicRenderer({
 
       {/* 16. Summary & References */}
       {(topic.summary.length > 0 || topic.references.length > 0) && (
-      <section className="ml-card rounded-2xl border p-4 sm:p-8">
+      <section className="ml-card rounded-2xl border p-5 sm:p-8">
         <MobileCollapsibleBlock
           title="Topic Summary & References"
           subtitle={`${topic.summary.length} key takeaways · ${topic.references.length} refs`}
           isOpen={Boolean(mobileOpenSections.summary)}
           onToggle={() => toggleMobileSection('summary')}
         >
-          <h2 className="hidden md:block font-display text-xl sm:text-2xl font-bold text-[#17243a] dark:text-white">Topic Summary &amp; References</h2>
-          <ul className="mt-1 md:mt-3.5 space-y-2 text-sm sm:text-base leading-relaxed text-[#344763] dark:text-slate-200">
+          <h2 className="hidden md:block ml-h2">Topic Summary &amp; References</h2>
+          <ul className="ml-body-sm mt-1 md:mt-3.5 space-y-2 list-disc pl-5">
             {topic.summary.map((s) => (
-              <li key={s}>• <MathText text={s} /></li>
+              <li key={s}><MathText text={s} /></li>
             ))}
           </ul>
-          <div className="mt-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-3.5 text-xs sm:text-sm text-[#52647b] dark:text-[#8793a3]">
+          <div className="ml-label mt-4 border-t border-[var(--ml-border)] pt-3.5">
             References:{' '}
             {topic.references.map((r) => `${r.title} (${r.authorOrSource})`).join(' · ')}
           </div>

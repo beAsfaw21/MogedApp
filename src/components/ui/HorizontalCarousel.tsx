@@ -191,18 +191,18 @@ export function HorizontalCarousel({
               onClick={() => scrollByStep(-1)}
               disabled={!scrollState.canScrollLeft}
               aria-label={`Scroll ${ariaLabel} left`}
-              className="ml-card inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] transition-colors hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] disabled:opacity-35 disabled:hover:border-[var(--ml-border-strong)] disabled:hover:text-[var(--ml-text-secondary)] disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              className="ml-btn-icon"
             >
-              <ChevronLeft className="h-4.5 w-4.5" aria-hidden="true" />
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => scrollByStep(1)}
               disabled={!scrollState.canScrollRight}
               aria-label={`Scroll ${ariaLabel} right`}
-              className="ml-card inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] transition-colors hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] disabled:opacity-35 disabled:hover:border-[var(--ml-border-strong)] disabled:hover:text-[var(--ml-text-secondary)] disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              className="ml-btn-icon"
             >
-              <ChevronRight className="h-4.5 w-4.5" aria-hidden="true" />
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>

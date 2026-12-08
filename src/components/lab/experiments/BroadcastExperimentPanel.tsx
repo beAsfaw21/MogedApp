@@ -42,7 +42,7 @@ export function BroadcastExperimentPanel({
           type="button"
           onClick={() => setMobileControlsOpen((v) => !v)}
           aria-expanded={mobileControlsOpen}
-          className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-left text-sm font-semibold text-[var(--ml-accent-text)] lg:hidden cursor-pointer"
+          className="ml-btn-secondary w-full !justify-between text-left text-[var(--ml-accent-text)] lg:hidden"
         >
           <span className="inline-flex min-w-0 items-center gap-2">
             <Sliders className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
@@ -55,8 +55,8 @@ export function BroadcastExperimentPanel({
         </button>
 
         <div className={`${mobileControlsOpen ? 'block' : 'hidden'} space-y-4 lg:block`}>
-          <section className="ml-card rounded-xl border p-4 sm:p-5 space-y-4 text-[15px]">
-            <h2 className="font-display text-base sm:text-lg font-semibold text-[var(--ml-accent-text)]">
+          <section className="ml-card rounded-2xl border p-4 sm:p-5 space-y-4 text-[15px]">
+            <h2 className="ml-h3 text-[var(--ml-accent-text)]">
               AM / FM Broadcast Transmitter
             </h2>
 
@@ -67,22 +67,16 @@ export function BroadcastExperimentPanel({
               <button
                 type="button"
                 onClick={() => handleModeSwitch('am')}
-                className={`min-h-[42px] rounded-lg border px-3 py-2 text-sm font-semibold cursor-pointer ${
-                  params.mode === 'am'
-                    ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
-                    : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
-                }`}
+                data-active={params.mode === 'am'}
+                className="ml-chip w-full !min-h-[42px]"
               >
                 AM Broadcast (MW)
               </button>
               <button
                 type="button"
                 onClick={() => handleModeSwitch('fm')}
-                className={`min-h-[42px] rounded-lg border px-3 py-2 text-sm font-semibold cursor-pointer ${
-                  params.mode === 'fm'
-                    ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
-                    : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] dark:hover:border-[#3e4856]'
-                }`}
+                data-active={params.mode === 'fm'}
+                className="ml-chip w-full !min-h-[42px]"
               >
                 FM Broadcast (VHF)
               </button>
@@ -148,12 +142,12 @@ export function BroadcastExperimentPanel({
             onChange={(v) => onChange({ ...params, snrDb: v })}
           />
 
-          <div className="flex items-start justify-between gap-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-3.5">
+          <div className="flex items-start justify-between gap-3 border-t border-[var(--ml-border)] pt-3.5">
             <div>
-              <label htmlFor="bcast-mp" className="font-medium text-[#17243a] dark:text-slate-200">
+              <label htmlFor="bcast-mp" className="font-medium text-[var(--ml-text-primary)]">
                 Urban Multipath Echoes
               </label>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#344763] dark:text-slate-400">
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--ml-text-body)]">
                 Adds delayed ground/building reflection to test envelope vs. FM immunity.
               </p>
             </div>
@@ -162,12 +156,12 @@ export function BroadcastExperimentPanel({
               type="checkbox"
               checked={params.multipathEnabled}
               onChange={(e) => onChange({ ...params, multipathEnabled: e.target.checked })}
-              className="mt-1 h-4 w-4 shrink-0 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
+              className="mt-1 h-4 w-4 shrink-0 accent-[var(--ml-accent)] cursor-pointer"
             />
           </div>
 
           {isAdvancedMode && (
-            <div className="space-y-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-3">
+            <div className="space-y-4 border-t border-[var(--ml-border)] pt-3">
               <SliderRow
                 id="bcast-msg"
                 label="Audio Program Tone (Scaled DSP)"
@@ -195,18 +189,18 @@ export function BroadcastExperimentPanel({
         </section>
 
         {/* Direct Equal-SNR Counterpart Comparison Card */}
-        <section className="ml-card rounded-xl border p-5 space-y-3 text-sm">
+        <section className="ml-card rounded-2xl border p-4 sm:p-5 space-y-3 text-sm">
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-base font-semibold text-[var(--ml-text-primary)]">
+            <h3 className="ml-h3">
               Side-by-Side {sim.comparisonCounterpart.mode.toUpperCase()} Comparison
             </h3>
-            <Radio className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
+            <Radio className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
           </div>
           <p className="text-[13px] text-[var(--ml-text-muted)]">
             At the exact same {params.snrDb} dB channel SNR:
           </p>
           <div className="grid grid-cols-2 gap-3">
-            <div className="ml-panel rounded-lg border p-3">
+            <div className="ml-metric-tile">
               <div className="text-xs text-[var(--ml-text-muted)]">
                 {sim.comparisonCounterpart.mode.toUpperCase()} Post-Det SNR
               </div>
@@ -214,7 +208,7 @@ export function BroadcastExperimentPanel({
                 {sim.comparisonCounterpart.postDetectionSnrDb.toFixed(1)} dB
               </div>
             </div>
-            <div className="ml-panel rounded-lg border p-3">
+            <div className="ml-metric-tile">
               <div className="text-xs text-[var(--ml-text-muted)]">
                 {sim.comparisonCounterpart.mode.toUpperCase()} Channel BW
               </div>
@@ -226,7 +220,7 @@ export function BroadcastExperimentPanel({
           <button
             type="button"
             onClick={() => handleModeSwitch(sim.comparisonCounterpart.mode)}
-            className="min-h-[42px] w-full rounded-lg border border-[#087f8c]/40 bg-[#e3f4f6] py-2 text-sm font-semibold text-[#066974] hover:bg-[#087f8c] hover:text-white dark:border-[#35c6c8]/40 dark:bg-[#35c6c8]/10 dark:text-[#47d3d5] dark:hover:bg-[#35c6c8] dark:hover:text-[#0c1218] cursor-pointer"
+            className="ml-btn-secondary w-full"
           >
             Switch to {sim.comparisonCounterpart.mode.toUpperCase()} Broadcast
           </button>
@@ -237,7 +231,7 @@ export function BroadcastExperimentPanel({
       {/* Right Displays & Telemetry */}
       <div className="min-w-0 lg:col-span-8 space-y-4 sm:space-y-5">
         {res.measurements.isOverModulated && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <span>
               AM Over-Modulation (μ = {params.amModulationIndex.toFixed(2)} &gt; 1.0): Carrier envelope inverts phase, causing severe diode envelope distortion (SINAD {res.measurements.outputSinadDb.toFixed(1)} dB).
@@ -245,9 +239,9 @@ export function BroadcastExperimentPanel({
           </div>
         )}
 
-        <section className="ml-card rounded-xl border p-3.5 sm:p-6 space-y-3.5 sm:space-y-4">
+        <section className="ml-card rounded-2xl border p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--ml-text-primary)]">
+            <h2 className="ml-h3">
               Station Link Performance &amp; Power Budget
             </h2>
             <span className="font-mono text-xs sm:text-sm text-[var(--ml-accent-text)]">{sim.stationLabel}</span>
@@ -282,9 +276,9 @@ export function BroadcastExperimentPanel({
           </div>
         </section>
 
-        <section className="ml-card rounded-xl border p-3.5 sm:p-5 space-y-3">
+        <section className="ml-card rounded-2xl border p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">
+            <h3 className="ml-h3">
               Modulated RF, Envelope &amp; Demodulated Audio Oscilloscope
             </h3>
             <span className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">
@@ -302,8 +296,8 @@ export function BroadcastExperimentPanel({
         </section>
 
         <div className="grid gap-4 sm:gap-5 md:grid-cols-12">
-          <section className="ml-card min-w-0 md:col-span-7 rounded-xl border p-3.5 sm:p-5 space-y-2.5">
-            <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">
+          <section className="ml-card min-w-0 md:col-span-7 rounded-2xl border p-4 sm:p-5 space-y-2.5">
+            <h3 className="ml-h3">
               RF Spectrum (Carrier &amp; Sidebands)
             </h3>
             <SpectrumPlot
@@ -317,8 +311,8 @@ export function BroadcastExperimentPanel({
             />
           </section>
 
-          <section className="ml-card min-w-0 md:col-span-5 rounded-xl border p-3.5 sm:p-5 space-y-2.5">
-            <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">
+          <section className="ml-card min-w-0 md:col-span-5 rounded-2xl border p-4 sm:p-5 space-y-2.5">
+            <h3 className="ml-h3">
               Complex Envelope I/Q Phasor
             </h3>
             <IQPhasorPlot trajectory={res.iqTrajectory} heightClass="h-48 sm:h-72" />
@@ -382,7 +376,7 @@ function MetricCard({
   accent?: string;
 }) {
   return (
-    <div className="ml-panel min-w-0 rounded-lg border p-3 sm:p-3.5">
+    <div className="ml-metric-tile">
       <div className="truncate text-xs sm:text-[13px] font-medium text-[var(--ml-text-muted)]">{label}</div>
       <div className={`mt-1 truncate font-mono text-base sm:text-xl font-bold tabular-nums ${accent}`}>{value}</div>
     </div>

@@ -129,27 +129,21 @@ export function AngleModulationPanel({
   return (
     <div className="space-y-4 sm:space-y-6">
       {compactMobileMode ? (
-        <div className="ml-panel rounded-xl border p-3.5 space-y-3.5">
-          <div className="ml-card grid grid-cols-2 gap-1 rounded-xl border p-1">
+        <div className="ml-panel rounded-2xl border p-4 space-y-3.5">
+          <div className="ml-segmented grid w-full grid-cols-2">
             <button
               type="button"
+              data-active={cfg.activeMode === 'fm'}
               onClick={() => handleModeSwitch('fm')}
-              className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                cfg.activeMode === 'fm'
-                  ? 'bg-[#087f8c] text-white dark:bg-[#35c6c8] dark:text-[#0c1218]'
-                  : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
-              }`}
+              className={`ml-segmented-tab ${cfg.activeMode === 'fm' ? '!bg-[var(--ml-accent)] !text-[var(--ml-on-accent)] !border-transparent' : ''}`}
             >
               FM (Frequency)
             </button>
             <button
               type="button"
+              data-active={cfg.activeMode === 'pm'}
               onClick={() => handleModeSwitch('pm')}
-              className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                cfg.activeMode === 'pm'
-                  ? 'bg-[#5556b8] text-white dark:bg-[#9185f6] dark:text-[#0c1218]'
-                  : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
-              }`}
+              className={`ml-segmented-tab ${cfg.activeMode === 'pm' ? '!bg-[var(--ml-indigo)] !text-white !border-transparent' : ''}`}
             >
               PM (Phase)
             </button>
@@ -174,21 +168,21 @@ export function AngleModulationPanel({
           {mobileAdvancedOpen && (
             <div className="space-y-3 pt-1">
               <div className="ml-card rounded-xl border p-3.5">
-                <label htmlFor="angle-waveform-select" className="block text-sm font-medium text-[#17243a] dark:text-slate-100">
+                <label htmlFor="angle-waveform-select" className="block text-sm font-medium text-[var(--ml-text-primary)]">
                   Message Waveform m(t)
                 </label>
                 <select
                   id="angle-waveform-select"
                   value={cfg.waveform}
                   onChange={(e) => setCfg((prev) => ({ ...prev, waveform: e.target.value as WaveformType }))}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
+                  className="ml-select mt-2 w-full"
                 >
-                  <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Sinusoidal Tone</option>
-                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangle Wave</option>
-                  <option value="square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Square Wave</option>
-                  <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Rectangular Pulse Train</option>
+                  <option value="sine" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Sinusoidal Tone</option>
+                  <option value="triangle" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Triangle Wave</option>
+                  <option value="square" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Square Wave</option>
+                  <option value="pulse" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Rectangular Pulse Train</option>
                 </select>
-                <label className="mt-3 inline-flex min-h-[40px] items-center gap-2.5 text-sm text-[#344763] dark:text-slate-200 cursor-pointer">
+                <label className="mt-3 inline-flex min-h-[40px] items-center gap-2.5 text-sm text-[var(--ml-text-body)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={cfg.lockIdenticalModulation}
@@ -199,7 +193,7 @@ export function AngleModulationPanel({
                         pmDeviationRad: e.target.checked ? prev.fmBeta : prev.pmDeviationRad,
                       }))
                     }
-                    className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-[#3e4856] dark:accent-[#35c6c8]"
+                    className="h-4 w-4 rounded border-[var(--ml-border-strong)] accent-[var(--ml-accent)]"
                   />
                   <span>Match β_FM = Δφ_PM for fair FM vs PM comparison</span>
                 </label>
@@ -248,52 +242,46 @@ export function AngleModulationPanel({
             type="button"
             onClick={() => setMobileAdvancedOpen((v) => !v)}
             aria-expanded={mobileAdvancedOpen}
-            className="ml-card flex min-h-[42px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-[#47d3d5] cursor-pointer"
+            className="ml-btn-secondary !min-h-[42px] w-full !justify-between !rounded-lg text-xs"
           >
             <span>Advanced settings (Waveform, fc, Am, Ac)</span>
-            <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{mobileAdvancedOpen ? 'Hide' : 'Show'}</span>
+            <span className="font-mono text-[var(--ml-accent-text)]">{mobileAdvancedOpen ? 'Hide' : 'Show'}</span>
           </button>
         </div>
       ) : (
         <>
           {/* FM vs PM Mode Selector + Active Signal Equation */}
-          <div className="ml-panel rounded-xl border p-4 sm:p-6">
+          <div className="ml-panel rounded-2xl border p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-sm sm:text-base font-semibold text-[#066d78] dark:text-[#47d3d5]">
+                <div className="ml-h3 text-[var(--ml-accent-text)]">
                   Active Angle Modulation Mode Equation
                 </div>
-                <p className="mt-1 text-xs sm:text-sm text-[#52647b] dark:text-slate-300">
+                <p className="ml-body-sm mt-1">
                   Switch between FM and PM to inspect the time-domain wave, phase deviation, and instantaneous frequency.
                 </p>
               </div>
-              <div className="ml-card flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full rounded-xl border p-1">
+              <div className="ml-segmented max-w-full overflow-x-auto no-scrollbar">
                 <button
                   type="button"
+                  data-active={cfg.activeMode === 'fm'}
                   onClick={() => handleModeSwitch('fm')}
-                  className={`min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    cfg.activeMode === 'fm'
-                      ? 'bg-[#087f8c] text-white font-semibold dark:bg-[#35c6c8] dark:text-[#0c1218]'
-                      : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
-                  }`}
+                  className={`ml-segmented-tab ${cfg.activeMode === 'fm' ? '!bg-[var(--ml-accent)] !text-[var(--ml-on-accent)] !border-transparent' : ''}`}
                 >
                   Frequency Modulation (FM)
                 </button>
                 <button
                   type="button"
+                  data-active={cfg.activeMode === 'pm'}
                   onClick={() => handleModeSwitch('pm')}
-                  className={`min-h-[38px] rounded-lg px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    cfg.activeMode === 'pm'
-                      ? 'bg-[#5556b8] text-white font-semibold dark:bg-[#9185f6] dark:text-[#0c1218]'
-                      : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
-                  }`}
+                  className={`ml-segmented-tab ${cfg.activeMode === 'pm' ? '!bg-[var(--ml-indigo)] !text-white !border-transparent' : ''}`}
                 >
                   Phase Modulation (PM)
                 </button>
               </div>
             </div>
 
-            <div className="ml-plot mt-4 overflow-x-auto rounded-lg border px-4 py-3">
+            <div className="ml-plot mt-4 overflow-x-auto rounded-xl border px-4 py-3">
               {cfg.activeMode === 'fm' ? (
                 <MathFormula
                   latex={String.raw`\begin{gathered} s_{\text{FM}}(t) = A_c\cos\!\left(2\pi f_c t + 2\pi k_f \int_0^t m(\tau)\,d\tau\right) \\[4pt] f_i(t) = f_c + k_f\,m(t), \qquad \beta_{\text{FM}} = \frac{\Delta f_{\text{FM}}}{f_m} \end{gathered}`}
@@ -309,23 +297,23 @@ export function AngleModulationPanel({
           </div>
 
           {/* Interactive Controls (Shared Identical Physical Conditions) */}
-          <div className="ml-panel grid gap-4 rounded-xl border p-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="ml-panel grid gap-4 rounded-2xl border p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-3">
             <div className="ml-card rounded-xl border p-4">
-              <label htmlFor="angle-waveform-select" className="block text-[15px] font-medium text-[#17243a] dark:text-slate-100">
+              <label htmlFor="angle-waveform-select" className="block text-[15px] font-medium text-[var(--ml-text-primary)]">
                 Message Waveform m(t)
               </label>
               <select
                 id="angle-waveform-select"
                 value={cfg.waveform}
                 onChange={(e) => setCfg((prev) => ({ ...prev, waveform: e.target.value as WaveformType }))}
-                className="mt-2.5 w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
+                className="ml-select mt-2.5 w-full"
               >
-                <option value="sine" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Sinusoidal Tone</option>
-                <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangle Wave</option>
-                <option value="square" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Square Wave</option>
-                <option value="pulse" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Rectangular Pulse Train</option>
+                <option value="sine" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Sinusoidal Tone</option>
+                <option value="triangle" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Triangle Wave</option>
+                <option value="square" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Square Wave</option>
+                <option value="pulse" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Rectangular Pulse Train</option>
               </select>
-              <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-[#344763] dark:text-slate-200 cursor-pointer">
+              <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-[var(--ml-text-body)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={cfg.lockIdenticalModulation}
@@ -336,7 +324,7 @@ export function AngleModulationPanel({
                       pmDeviationRad: e.target.checked ? prev.fmBeta : prev.pmDeviationRad,
                     }))
                   }
-                  className="h-4 w-4 rounded border-[#c2cfe0] accent-[#087f8c] dark:border-[#3e4856] dark:accent-[#35c6c8]"
+                  className="h-4 w-4 rounded border-[var(--ml-border-strong)] accent-[var(--ml-accent)]"
                 />
                 <span>Match β_FM = Δφ_PM under identical conditions</span>
               </label>
@@ -399,9 +387,9 @@ export function AngleModulationPanel({
 
       {/* Time-Domain Waveform & Recovered Signal */}
       <div className="space-y-4 sm:space-y-5">
-        <div className="rounded-xl border ml-panel p-4 sm:p-5">
+        <div className="rounded-2xl border ml-panel p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm sm:text-lg font-semibold text-[var(--ml-text-primary)]">
+            <h3 className="ml-h3">
               {cfg.activeMode === 'fm' ? 'FM' : 'PM'} Transmitted Wave s(t), Baseband m(t), and Demodulated m̂(t)
             </h3>
             <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-body)] tabular-nums">
@@ -420,16 +408,16 @@ export function AngleModulationPanel({
 
         {/* Instantaneous Phase Deviation & Instantaneous Frequency Plots */}
         <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
-          <div className="rounded-xl border ml-panel p-4 sm:p-5">
-            <h3 className="text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">
+          <div className="rounded-2xl border ml-panel p-4 sm:p-5">
+            <h3 className="ml-h3">
               Instantaneous Phase Deviation θ_dev(t) (rad)
             </h3>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--ml-text-body)]">
+            <p className="ml-body-sm mt-1">
               {cfg.activeMode === 'fm'
                 ? 'In FM, phase deviation follows the integral of m(t).'
                 : 'In PM, phase deviation directly mirrors m(t).'}
             </p>
-            <svg viewBox={`0 0 ${iw} ${ih}`} className="mt-3 h-44 sm:h-52 w-full rounded-lg border ml-plot" role="img" aria-label="Instantaneous phase deviation plot">
+            <svg viewBox={`0 0 ${iw} ${ih}`} className="mt-3 h-44 sm:h-52 w-full rounded-xl border ml-plot" role="img" aria-label="Instantaneous phase deviation plot">
               <line x1={ipL} y1={toPhaseDevY(0)} x2={iw - ipR} y2={toPhaseDevY(0)} stroke={palette.axis} />
               <text x={ipL - 6} y={ipT + 10} textAnchor="end" fill={palette.tick} fontSize="12" fontFamily="IBM Plex Mono, monospace">
                 +{maxAbsPhase.toFixed(1)}
@@ -449,16 +437,16 @@ export function AngleModulationPanel({
             </svg>
           </div>
 
-          <div className="rounded-xl border ml-panel p-4 sm:p-5">
-            <h3 className="text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">
+          <div className="rounded-2xl border ml-panel p-4 sm:p-5">
+            <h3 className="ml-h3">
               Instantaneous Frequency f_i(t) (Hz)
             </h3>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--ml-text-body)]">
+            <p className="ml-body-sm mt-1">
               {cfg.activeMode === 'fm'
                 ? 'In FM, f_i(t) tracks m(t) directly around fc.'
                 : 'In PM, f_i(t) responds to the slope dm(t)/dt.'}
             </p>
-            <svg viewBox={`0 0 ${iw} ${ih}`} className="mt-3 h-44 sm:h-52 w-full rounded-lg border ml-plot" role="img" aria-label="Instantaneous frequency plot">
+            <svg viewBox={`0 0 ${iw} ${ih}`} className="mt-3 h-44 sm:h-52 w-full rounded-xl border ml-plot" role="img" aria-label="Instantaneous frequency plot">
               <line x1={ipL} y1={toIfY(cfg.carrierFreqHz)} x2={iw - ipR} y2={toIfY(cfg.carrierFreqHz)} stroke={palette.axis} strokeDasharray="3 3" />
               <text x={ipL - 6} y={ipT + 10} textAnchor="end" fill={palette.tick} fontSize="12" fontFamily="IBM Plex Mono, monospace">
                 {maxIf.toFixed(0)}Hz

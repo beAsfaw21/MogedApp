@@ -172,23 +172,23 @@ export function TradeoffComparisonModule({
   return (
     <div className="min-w-0 space-y-5 sm:space-y-8">
       {/* Header & Introduction */}
-      <section className="ml-card rounded-xl border p-4 sm:p-8">
+      <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
               <Scale className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Engineering Trade-off Analysis</span>
             </div>
-            <h2 className="mt-1.5 sm:mt-2 font-display text-[22px] sm:text-[30px] font-bold text-[var(--ml-text-primary)] leading-tight">
+            <h2 className="ml-h2 mt-1.5 sm:mt-2">
               {comparison.title}
             </h2>
-            <p className="mt-1.5 sm:mt-2 text-[15px] sm:text-base text-[var(--ml-text-body)]">{comparison.subtitle}</p>
+            <p className="ml-body mt-1.5 sm:mt-2">{comparison.subtitle}</p>
           </div>
           {onOpenInLabHub && (
             <button
               type="button"
               onClick={() => onOpenInLabHub(comparison.id)}
-              className="ml-panel inline-flex min-h-[44px] items-center gap-2 self-start rounded-lg border px-4 py-2 text-sm font-medium text-[var(--ml-accent-text)] transition-colors hover:border-[#087f8c]/60 hover:text-[var(--ml-text-primary)] dark:border-[#3e4856] dark:hover:border-[#35c6c8]/60 dark:hover:text-[#f1f4f8] whitespace-nowrap shrink-0 cursor-pointer"
+              className="ml-btn-secondary self-start text-[var(--ml-accent-text)] whitespace-nowrap shrink-0"
             >
               <span>Open in Trade-off Lab</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -201,7 +201,7 @@ export function TradeoffComparisonModule({
           type="button"
           onClick={() => setMobileIntroOpen((v) => !v)}
           aria-expanded={mobileIntroOpen}
-          className="ml-panel mt-4 flex md:hidden min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold text-[var(--ml-accent-text)] cursor-pointer"
+          className="ml-btn-secondary mt-4 flex md:hidden w-full !justify-between text-[var(--ml-accent-text)]"
         >
           <span>{mobileIntroOpen ? 'Hide Engineering Context' : 'Why This Trade-off Matters (3 Notes)'}</span>
           {mobileIntroOpen ? (
@@ -219,27 +219,27 @@ export function TradeoffComparisonModule({
               : 'hidden md:grid mt-6 gap-4 md:grid-cols-3'
           }
         >
-          <div className="ml-panel rounded-lg border p-3.5 sm:p-5">
+          <div className="ml-panel rounded-xl border p-3.5 sm:p-5">
             <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
               Competing Alternatives
             </h3>
-            <p className="mt-1.5 sm:mt-2 text-[15px] sm:text-base leading-relaxed text-[var(--ml-text-body)]">
+            <p className="ml-body-sm mt-1.5 sm:mt-2">
               {comparison.introduction.overview}
             </p>
           </div>
-          <div className="ml-panel rounded-lg border p-3.5 sm:p-5">
+          <div className="ml-panel rounded-xl border p-3.5 sm:p-5">
             <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
               Engineering Problem Solved
             </h3>
-            <p className="mt-1.5 sm:mt-2 text-[15px] sm:text-base leading-relaxed text-[var(--ml-text-body)]">
+            <p className="ml-body-sm mt-1.5 sm:mt-2">
               {comparison.introduction.problemSolved}
             </p>
           </div>
-          <div className="ml-panel rounded-lg border p-3.5 sm:p-5">
+          <div className="ml-panel rounded-xl border p-3.5 sm:p-5">
             <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
               Why Choice Matters
             </h3>
-            <p className="mt-1.5 sm:mt-2 text-[15px] sm:text-base leading-relaxed text-[var(--ml-text-body)]">
+            <p className="ml-body-sm mt-1.5 sm:mt-2">
               {comparison.introduction.whyEngineersChoose}
             </p>
           </div>
@@ -248,11 +248,11 @@ export function TradeoffComparisonModule({
 
       {/* B. Technical Comparison Matrix (rendered exclusively for Chapter 2's 4-technique AM comparison) */}
       {comparison.id === 'cmp-ch2-am-family' && (
-      <section className="ml-card rounded-xl border p-4 sm:p-8">
-        <h3 className="font-display text-lg sm:text-2xl font-bold text-[var(--ml-text-primary)]">
+      <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
+        <h3 className="ml-h2">
           Structured Technical Comparison
         </h3>
-        <p className="mt-1.5 text-sm sm:text-base text-[var(--ml-text-body)]">
+        <p className="ml-body-sm mt-1.5">
           Direct side-by-side evaluation across relevant physical, spectral, power, and implementation metrics.
         </p>
 
@@ -322,12 +322,12 @@ export function TradeoffComparisonModule({
       )}
 
       {/* C, D, E. Advantages, Limitations, Best-Use Conditions & Explicit Trade-offs */}
-      <section className="ml-card rounded-xl border sm:border-0 sm:bg-transparent sm:shadow-none sm:dark:bg-transparent p-4 sm:p-0 space-y-3 sm:space-y-4">
+      <section className="ml-card rounded-2xl border sm:border-0 sm:bg-transparent sm:shadow-none sm:dark:bg-transparent p-4 sm:p-0 space-y-3 sm:space-y-4">
         <div>
-          <h3 className="font-display text-lg sm:text-2xl font-bold text-[var(--ml-text-primary)]">
+          <h3 className="ml-h2">
             Advantages, Limitations, Best-Use Conditions &amp; Explicit Trade-offs
           </h3>
-          <p className="mt-1 text-sm sm:text-base text-[var(--ml-text-body)]">
+          <p className="ml-body-sm mt-1">
             Every engineering gain carries a physical or architectural cost. Compare what each choice achieves and what it sacrifices.
           </p>
         </div>
@@ -336,7 +336,7 @@ export function TradeoffComparisonModule({
           type="button"
           onClick={() => setMobileMethodsOpen((v) => !v)}
           aria-expanded={mobileMethodsOpen}
-          className="ml-panel flex md:hidden min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-4 py-2 text-sm font-semibold text-[var(--ml-accent-text)] cursor-pointer"
+          className="ml-btn-secondary flex md:hidden w-full !justify-between text-[var(--ml-accent-text)]"
         >
           <span>
             {mobileMethodsOpen
@@ -362,7 +362,7 @@ export function TradeoffComparisonModule({
           {comparison.methods.map((method) => (
             <article
               key={method.id}
-              className="flex flex-col justify-between rounded-xl border border-[var(--ml-border)] bg-[#edf3fa] md:bg-white md:shadow-xs dark:bg-[#141920] dark:md:bg-[#1c222b] dark:md:shadow-none p-4 sm:p-6 min-w-0"
+              className="flex flex-col justify-between rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] md:bg-[var(--ml-bg-surface)] p-4 sm:p-6 min-w-0"
             >
               <div>
                 <div className="flex items-center gap-2.5">
@@ -438,14 +438,14 @@ export function TradeoffComparisonModule({
       </section>
 
       {/* Interactive Synchronized Comparison Simulator */}
-      <section className="ml-card rounded-xl border p-4 sm:p-8">
+      <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
               <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Interactive Comparison Simulator</span>
             </div>
-            <h3 className="mt-1 sm:mt-1.5 font-display text-lg sm:text-2xl font-bold text-[var(--ml-text-primary)]">
+            <h3 className="ml-h2 mt-1 sm:mt-1.5">
               {ic.enabled
                 ? 'Experiment Under Identical Operating Conditions'
                 : 'Analytical Relationship Notice'}
@@ -455,7 +455,7 @@ export function TradeoffComparisonModule({
             <button
               type="button"
               onClick={() => setConditions(buildDefaultConditions(ic))}
-              className="ml-panel self-start min-h-[44px] rounded-md border px-4 py-2 text-sm font-medium text-[var(--ml-text-body)] hover:border-[#087f8c]/60 hover:text-[var(--ml-text-primary)] dark:border-[#3e4856] dark:hover:border-[#35c6c8]/50 dark:hover:text-[#f1f4f8] cursor-pointer whitespace-nowrap shrink-0"
+              className="ml-btn-secondary self-start whitespace-nowrap shrink-0"
             >
               Reset Defaults
             </button>
@@ -585,19 +585,19 @@ export function TradeoffComparisonModule({
                     </svg>
 
                     <div className="mt-3 grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 sm:gap-2.5 text-sm">
-                      <div className="ml-card rounded border dark:border-transparent p-2.5 sm:p-3 min-w-0">
+                      <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
                         <div className="text-xs text-[var(--ml-text-muted)]">RMS Error</div>
                         <div className="mt-0.5 font-mono font-semibold text-[var(--ml-text-primary)] tabular-nums">
                           {panel.metrics.rmsErrorV.toFixed(4)} V
                         </div>
                       </div>
-                      <div className="ml-card rounded border dark:border-transparent p-2.5 sm:p-3 min-w-0">
+                      <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
                         <div className="text-xs text-[var(--ml-text-muted)]">Power</div>
                         <div className="mt-0.5 font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                           {panel.metrics.powerCapturedPct.toFixed(2)}%
                         </div>
                       </div>
-                      <div className="ml-card rounded border dark:border-transparent p-2.5 sm:p-3 min-w-0">
+                      <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
                         <div className="text-xs text-[var(--ml-text-muted)]">Overshoot</div>
                         <div className="mt-0.5 font-mono font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                           {panel.metrics.peakOvershootPct.toFixed(1)}%
@@ -612,10 +612,10 @@ export function TradeoffComparisonModule({
         ) : syncReport ? (
           /* Synchronized Multi-Method DSP Comparison Simulator */
           <div className="mt-4 sm:mt-5 space-y-4 sm:space-y-6">
-            <p className="text-[15px] sm:text-base leading-relaxed text-[var(--ml-text-body)]">{ic.description}</p>
+            <p className="ml-body-sm">{ic.description}</p>
 
             {/* Method Toggles + Operating Condition Controls */}
-            <div className="ml-panel rounded-lg border p-3.5 sm:p-5 space-y-3.5 sm:space-y-5">
+            <div className="ml-panel rounded-xl border p-3.5 sm:p-5 space-y-3.5 sm:space-y-5">
               <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-[var(--ml-text-secondary)]">
@@ -627,7 +627,7 @@ export function TradeoffComparisonModule({
                         return (
                           <span
                             key={method.id}
-                            className="ml-card inline-flex min-h-[44px] items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs sm:text-sm text-[var(--ml-text-muted)] whitespace-nowrap shrink-0"
+                            className="ml-card inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs sm:text-sm text-[var(--ml-text-muted)] whitespace-nowrap shrink-0"
                             title="Analyzed theoretically in table above"
                           >
                             {method.shortLabel} (Analytical)
@@ -640,12 +640,9 @@ export function TradeoffComparisonModule({
                           key={method.id}
                           type="button"
                           aria-pressed={active}
+                          data-active={active}
                           onClick={() => toggleMethod(method.id)}
-                          className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                            active
-                              ? 'border-[#087f8c]/55 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/60 dark:bg-[#35c6c8]/12 dark:text-[#f1f4f8]'
-                              : 'ml-card text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
-                          }`}
+                          className="ml-chip min-h-[44px] shrink-0"
                         >
                           <span
                             className="h-2.5 w-2.5 rounded-sm shrink-0"
@@ -666,7 +663,7 @@ export function TradeoffComparisonModule({
                     onChange={(e) =>
                       setConditions((prev) => ({ ...prev, awgnEnabled: e.target.checked }))
                     }
-                    className="h-4 w-4 rounded border-[var(--ml-border)] accent-[#087f8c] dark:accent-[#35c6c8]"
+                    className="h-4 w-4 rounded border-[var(--ml-border)] accent-[var(--ml-accent)]"
                   />
                   <span>Enable Channel AWGN</span>
                 </label>
@@ -677,7 +674,7 @@ export function TradeoffComparisonModule({
                 type="button"
                 onClick={() => setMobileControlsOpen((v) => !v)}
                 aria-expanded={mobileControlsOpen}
-                className="ml-card flex lg:hidden min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold text-[var(--ml-accent-text)] cursor-pointer"
+                className="ml-btn-secondary flex lg:hidden w-full !justify-between text-[var(--ml-accent-text)]"
               >
                 <span className="inline-flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1200,9 +1197,9 @@ export function TradeoffComparisonModule({
             </div>
 
             {/* Waveform & Spectrum Visual Verification */}
-            <div className="ml-panel space-y-4 rounded-lg border p-4 sm:p-5">
+            <div className="ml-panel space-y-4 rounded-xl border p-4 sm:p-5">
               <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3">
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-1 sm:flex-wrap sm:pb-0" role="tablist" aria-label="Select method to inspect waveform">
+                <div className="ml-segmented overflow-x-auto no-scrollbar max-w-full sm:flex-wrap" role="tablist" aria-label="Select method to inspect waveform">
                   {syncReport.entries.map((entry) => {
                     const active = inspectedEntry?.method.id === entry.method.id;
                     return (
@@ -1211,12 +1208,9 @@ export function TradeoffComparisonModule({
                         type="button"
                         role="tab"
                         aria-selected={active}
+                        data-active={active}
                         onClick={() => setInspectedMethodId(entry.method.id)}
-                        className={`min-h-[44px] rounded-md px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                          active
-                            ? 'bg-[#e3f4f6] text-[#066974] border border-[#087f8c]/45 dark:border-transparent dark:bg-[#2a3340] dark:text-[#47d3d5]'
-                            : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
-                        }`}
+                        className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
                       >
                         Inspect {entry.method.shortLabel}
                       </button>
@@ -1225,26 +1219,20 @@ export function TradeoffComparisonModule({
                 </div>
 
                 {syncReport.entries.length >= 2 && (
-                  <div className="ml-inset inline-flex max-w-full overflow-x-auto no-scrollbar rounded-md border p-1 text-xs sm:text-sm dark:border-[#303945] dark:bg-[#141920] self-start">
+                  <div className="ml-segmented max-w-full overflow-x-auto no-scrollbar self-start">
                     <button
                       type="button"
+                      data-active={spectrumCompareMode === 'single'}
                       onClick={() => setSpectrumCompareMode('single')}
-                      className={`min-h-[44px] sm:min-h-[38px] rounded px-3 py-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
-                        spectrumCompareMode === 'single'
-                          ? 'bg-white text-[#066974] shadow-2xs dark:bg-[#2a3340] dark:text-[#47d3d5] dark:shadow-none font-medium'
-                          : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
-                      }`}
+                      className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
                     >
                       Time + FFT
                     </button>
                     <button
                       type="button"
+                      data-active={spectrumCompareMode === 'side-by-side'}
                       onClick={() => setSpectrumCompareMode('side-by-side')}
-                      className={`min-h-[44px] sm:min-h-[38px] rounded px-3 py-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
-                        spectrumCompareMode === 'side-by-side'
-                          ? 'bg-white text-[#066974] shadow-2xs dark:bg-[#2a3340] dark:text-[#47d3d5] dark:shadow-none font-medium'
-                          : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
-                      }`}
+                      className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
                     >
                       Side-by-Side Spectra
                     </button>
@@ -1307,15 +1295,15 @@ export function TradeoffComparisonModule({
       </section>
 
       {/* Engineering Decision Scenarios */}
-      <section className="ml-card rounded-xl border p-4 sm:p-8">
+      <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
         <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
           <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Engineering Decision Scenarios</span>
         </div>
-        <h3 className="mt-1.5 font-display text-lg sm:text-2xl font-bold text-[var(--ml-text-primary)]">
+        <h3 className="ml-h2 mt-1.5">
           Evaluate Real Constraints &amp; Justify Your Design Choice
         </h3>
-        <p className="mt-1.5 text-sm sm:text-base text-[var(--ml-text-body)]">
+        <p className="ml-body-sm mt-1.5">
           Select the architecture that best satisfies the stated constraints, then examine how changing constraints reverses the optimal choice.
         </p>
 

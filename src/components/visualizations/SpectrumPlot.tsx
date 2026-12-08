@@ -88,7 +88,7 @@ export function SpectrumPlot({
 
   return (
     <div
-      className={`relative w-full ${heightClass} rounded-lg border ml-plot p-2`}
+      className={`relative w-full ${heightClass} rounded-xl border ml-plot p-2`}
     >
       <svg
         viewBox={`0 0 ${width} ${height}`}

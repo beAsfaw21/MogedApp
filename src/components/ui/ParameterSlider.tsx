@@ -44,9 +44,9 @@ export function ParameterSlider({
   };
 
   return (
-    <div className="ml-card min-w-0 rounded-xl border p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[15px]">
-        <label htmlFor={sliderId} className="font-medium text-[#17243a] dark:text-slate-100">
+    <div className="ml-card min-w-0 rounded-xl border p-3.5 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-[15px]">
+        <label htmlFor={sliderId} className="font-medium text-[var(--ml-text-primary)]">
           {label}
         </label>
         <div className="flex items-center gap-2">
@@ -63,12 +63,12 @@ export function ParameterSlider({
                 step={step}
                 value={value}
                 onChange={(e) => handleNumericChange(e.target.value)}
-                className="w-22 rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-2.5 py-1 text-right font-mono text-[15px] text-[#066d78] tabular-nums focus:border-[#087f8c] focus:outline-none dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#47d3d5] dark:focus:border-[#35c6c8]"
+                className="ml-input !min-h-[38px] w-24 !px-2.5 !py-1 text-right font-mono text-sm font-semibold text-[var(--ml-accent-text)] tabular-nums"
               />
-              {unit && <span className="font-mono text-sm text-[#52647b] dark:text-[#8793a3]">{unit}</span>}
+              {unit && <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-muted)]">{unit}</span>}
             </div>
           ) : (
-            <span className="font-mono font-semibold text-[#066d78] tabular-nums dark:text-[#47d3d5]">
+            <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
               {formattedVal}{unit ? ` ${unit}` : ''}
             </span>
           )}
@@ -86,13 +86,13 @@ export function ParameterSlider({
         className="moged-slider mt-3 w-full"
       />
 
-      <div className="mt-2 flex items-center justify-between font-mono text-xs text-[#52647b] tabular-nums dark:text-slate-400">
+      <div className="mt-2 flex items-center justify-between font-mono text-xs text-[var(--ml-text-muted)] tabular-nums">
         <span>Min: {min}{unit ? ` ${unit}` : ''}</span>
         {defaultValue !== undefined && (
           <button
             type="button"
             onClick={() => onChange(defaultValue)}
-            className="text-[#344763] hover:text-[#066d78] dark:text-[#b5bfcc] dark:hover:text-[#47d3d5] cursor-pointer"
+            className="rounded px-1.5 py-0.5 text-[var(--ml-text-body)] transition-colors hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-accent-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] cursor-pointer"
           >
             Def: {defaultValue}{unit ? ` ${unit}` : ''}
           </button>
@@ -100,7 +100,7 @@ export function ParameterSlider({
         <span>Max: {max}{unit ? ` ${unit}` : ''}</span>
       </div>
 
-      {hint && <p className="mt-2 text-sm leading-relaxed text-[#52647b] dark:text-slate-300">{hint}</p>}
+      {hint && <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[var(--ml-text-muted)]">{hint}</p>}
     </div>
   );
 }

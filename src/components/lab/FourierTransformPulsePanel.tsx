@@ -116,11 +116,11 @@ export function FourierTransformPulsePanel({
     <div className="space-y-4 sm:space-y-6">
       {/* Continuous Fourier Transform Pulse Equation (hidden on mobile Simulate to avoid formula duplication) */}
       {!compactMobileMode && (
-        <div className="ml-panel rounded-lg border p-3.5 sm:p-5">
-          <div className="text-sm font-semibold text-[#066d78] dark:text-[#47d3d5]">
+        <div className="ml-panel rounded-2xl border p-4 sm:p-5">
+          <div className="text-sm font-semibold text-[var(--ml-accent-text)]">
             Non-Periodic Single Pulse Continuous Fourier Transform (Continuous Spectrum Density)
           </div>
-          <div className="ml-plot mt-2.5 min-w-0 rounded border px-3 sm:px-4 py-2.5 sm:py-3">
+          <div className="ml-plot mt-2.5 min-w-0 rounded-xl border px-3 sm:px-4 py-2.5 sm:py-3">
             <MathFormula
               latex={
                 pulseType === 'rect'
@@ -134,22 +134,22 @@ export function FourierTransformPulsePanel({
       )}
 
       {/* Controls */}
-      <div className="ml-panel rounded-lg border p-3.5 sm:p-5 space-y-3.5">
+      <div className="ml-panel rounded-2xl border p-4 sm:p-5 space-y-3.5">
         {compactMobileMode ? (
           <>
             <div className="space-y-3">
-              <div className="ml-card rounded-lg border p-3.5">
-                <label htmlFor="cft-pulse-type" className="block text-sm font-medium text-[#17243a] dark:text-slate-100">
+              <div className="ml-card rounded-xl border p-3.5">
+                <label htmlFor="cft-pulse-type" className="block text-sm font-medium text-[var(--ml-text-primary)]">
                   Pulse Shape
                 </label>
                 <select
                   id="cft-pulse-type"
                   value={pulseType}
                   onChange={(e) => setPulseType(e.target.value as SinglePulseType)}
-                  className="mt-2 min-h-[44px] w-full rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
+                  className="ml-select mt-2 w-full"
                 >
-                  <option value="rect" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Rectangular Pulse</option>
-                  <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangular Pulse</option>
+                  <option value="rect" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Rectangular Pulse</option>
+                  <option value="triangle" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Triangular Pulse</option>
                 </select>
               </div>
 
@@ -210,10 +210,10 @@ export function FourierTransformPulsePanel({
               type="button"
               onClick={() => setMobileControlsOpen((v) => !v)}
               aria-expanded={mobileControlsOpen}
-              className="ml-card flex min-h-[44px] w-full items-center justify-between rounded-lg border px-3.5 text-xs font-semibold text-[#243652] hover:text-[#066d78] dark:text-slate-300 dark:hover:text-[#47d3d5] cursor-pointer"
+              className="ml-btn-secondary w-full !justify-between !rounded-lg text-xs"
             >
               <span>Advanced settings (Time Shift, Amplitude, Span)</span>
-              <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
+              <span className="font-mono text-[var(--ml-accent-text)]">{mobileControlsOpen ? 'Hide' : 'Show'}</span>
             </button>
           </>
         ) : (
@@ -222,31 +222,31 @@ export function FourierTransformPulsePanel({
               type="button"
               onClick={() => setMobileControlsOpen((v) => !v)}
               aria-expanded={mobileControlsOpen}
-              className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-left text-sm font-semibold text-[#066d78] sm:hidden dark:text-[#47d3d5] cursor-pointer"
+              className="ml-btn-secondary w-full !justify-between sm:hidden"
             >
-              <span className="truncate">
+              <span className="truncate text-[var(--ml-accent-text)]">
                 Parameters: {pulseType} · A={amplitude.toFixed(1)}V · τ={widthMs.toFixed(1)}ms · t₀={shiftMs.toFixed(1)}ms
               </span>
-              <span className="shrink-0 font-mono text-xs text-[#52647b] dark:text-slate-400">
+              <span className="shrink-0 font-mono text-xs text-[var(--ml-text-muted)]">
                 {mobileControlsOpen ? 'Hide' : 'Tune'}
               </span>
             </button>
 
             <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3`}>
-          <div className="ml-card rounded-lg border p-4">
-            <label htmlFor="cft-pulse-type" className="block text-[15px] font-medium text-[#243652] dark:text-slate-200">
+          <div className="ml-card rounded-xl border p-4">
+            <label htmlFor="cft-pulse-type" className="block text-[15px] font-medium text-[var(--ml-text-secondary)]">
               Single Non-Periodic Pulse Shape
             </label>
             <select
               id="cft-pulse-type"
               value={pulseType}
               onChange={(e) => setPulseType(e.target.value as SinglePulseType)}
-              className="mt-2 min-h-[42px] w-full rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-sm text-[#17243a] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-100"
+              className="ml-select mt-2 w-full"
             >
-              <option value="rect" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Rectangular Pulse Π((t−t₀)/τ)</option>
-              <option value="triangle" className="bg-white text-[#17243a] dark:bg-[#1c222b] dark:text-slate-100">Triangular Pulse Λ((t−t₀)/τ)</option>
+              <option value="rect" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Rectangular Pulse Π((t−t₀)/τ)</option>
+              <option value="triangle" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Triangular Pulse Λ((t−t₀)/τ)</option>
             </select>
-            <p className="mt-2.5 text-[13px] leading-relaxed text-[#52647b] dark:text-slate-400">
+            <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--ml-text-muted)]">
               Non-periodic energy signal: spectrum is continuous across all frequencies (no discrete c_n lines).
             </p>
           </div>
@@ -319,9 +319,9 @@ export function FourierTransformPulsePanel({
 
       {/* 5 Required Visualizations */}
       {/* 1. Original Single Pulse x(t) */}
-      <div className="rounded-lg border ml-panel p-3.5 sm:p-5">
+      <div className="rounded-2xl border ml-panel p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">
+          <h3 className="ml-h3">
             1. Original Non-Periodic Time Pulse x(t)
           </h3>
           <span className="font-mono text-sm text-[var(--ml-accent-text)] tabular-nums">
@@ -330,7 +330,7 @@ export function FourierTransformPulsePanel({
         </div>
         <svg
           viewBox={`0 0 ${tw} ${th}`}
-          className="mt-3 h-44 sm:h-56 w-full rounded border ml-plot"
+          className="mt-3 h-44 sm:h-56 w-full rounded-xl border ml-plot"
           role="img"
           aria-label="Single non-periodic pulse in the time domain"
         >
@@ -366,16 +366,16 @@ export function FourierTransformPulsePanel({
 
       {/* 2 & 3. Real Part Re{X(f)} and Imaginary Part Im{X(f)} */}
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
-        <div className="min-w-0 rounded-lg border ml-panel p-3.5 sm:p-5">
-          <h3 className="text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">2. Real Part Re{'{X(f)}'}</h3>
-          <p className="mt-0.5 text-[13px] sm:text-sm text-[var(--ml-text-muted)]">
+        <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
+          <h3 className="ml-h3">2. Real Part Re{'{X(f)}'}</h3>
+          <p className="ml-body-sm mt-0.5 text-[var(--ml-text-muted)]">
             Even function of frequency; equals X(f) directly when time shift t₀ = 0.
           </p>
           <svg
             viewBox={`0 0 ${fw} ${fh}`}
             onMouseMove={handleSpecHover}
             onMouseLeave={() => setHoverFreqHz(null)}
-            className="mt-3 h-44 sm:h-56 w-full cursor-crosshair rounded border ml-plot"
+            className="mt-3 h-44 sm:h-56 w-full cursor-crosshair rounded-xl border ml-plot"
             role="img"
             aria-label="Real part of Continuous Fourier Transform"
           >
@@ -402,16 +402,16 @@ export function FourierTransformPulsePanel({
           </svg>
         </div>
 
-        <div className="min-w-0 rounded-lg border ml-panel p-3.5 sm:p-5">
-          <h3 className="text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">3. Imaginary Part Im{'{X(f)}'}</h3>
-          <p className="mt-0.5 text-[13px] sm:text-sm text-[var(--ml-text-muted)]">
+        <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
+          <h3 className="ml-h3">3. Imaginary Part Im{'{X(f)}'}</h3>
+          <p className="ml-body-sm mt-0.5 text-[var(--ml-text-muted)]">
             Zero when pulse is centered (t₀ = 0); oscillates with sin(2πft₀) as pulse shifts in time.
           </p>
           <svg
             viewBox={`0 0 ${fw} ${fh}`}
             onMouseMove={handleSpecHover}
             onMouseLeave={() => setHoverFreqHz(null)}
-            className="mt-3 h-44 sm:h-56 w-full cursor-crosshair rounded border ml-plot"
+            className="mt-3 h-44 sm:h-56 w-full cursor-crosshair rounded-xl border ml-plot"
             role="img"
             aria-label="Imaginary part of Continuous Fourier Transform"
           >
@@ -439,21 +439,21 @@ export function FourierTransformPulsePanel({
         </div>
 
         {/* 4. Magnitude |X(f)| */}
-        <div className="min-w-0 rounded-lg border ml-panel p-3.5 sm:p-5">
+        <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">4. Magnitude Spectrum |X(f)|</h3>
+            <h3 className="ml-h3">4. Magnitude Spectrum |X(f)|</h3>
             <span className="shrink-0 font-mono text-xs sm:text-[13px] text-emerald-700 dark:text-emerald-300 tabular-nums">
               1st Null ±{result.firstNullHz.toFixed(0)} Hz
             </span>
           </div>
-          <p className="mt-0.5 text-[13px] sm:text-sm text-[var(--ml-text-muted)]">
+          <p className="ml-body-sm mt-0.5 text-[var(--ml-text-muted)]">
             Time-shift invariant! Notice |X(f)| stays unchanged when t₀ changes, but widens when τ narrows.
           </p>
           <svg
             viewBox={`0 0 ${fw} ${fh}`}
             onMouseMove={handleSpecHover}
             onMouseLeave={() => setHoverFreqHz(null)}
-            className="mt-3 h-44 sm:h-56 w-full cursor-crosshair rounded border ml-plot"
+            className="mt-3 h-44 sm:h-56 w-full cursor-crosshair rounded-xl border ml-plot"
             role="img"
             aria-label="Continuous Fourier Transform magnitude spectrum"
           >
@@ -484,19 +484,19 @@ export function FourierTransformPulsePanel({
         </div>
 
         {/* 5. Phase ∠X(f) */}
-        <div className="min-w-0 rounded-lg border ml-panel p-3.5 sm:p-5">
+        <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">5. Phase Spectrum ∠X(f)</h3>
+            <h3 className="ml-h3">5. Phase Spectrum ∠X(f)</h3>
             <span className="shrink-0 font-mono text-xs sm:text-[13px] text-amber-700 dark:text-amber-300">Null-masked</span>
           </div>
-          <p className="mt-0.5 text-[13px] sm:text-sm text-[var(--ml-text-muted)]">
+          <p className="ml-body-sm mt-0.5 text-[var(--ml-text-muted)]">
             Jumps by 180° at sinc zero-crossings; tilts linearly with −2πft₀ when pulse is shifted.
           </p>
           <svg
             viewBox={`0 0 ${fw} ${fh}`}
             onMouseMove={handleSpecHover}
             onMouseLeave={() => setHoverFreqHz(null)}
-            className="mt-3 h-44 sm:h-56 w-full cursor-crosshair rounded border ml-plot"
+            className="mt-3 h-44 sm:h-56 w-full cursor-crosshair rounded-xl border ml-plot"
             role="img"
             aria-label="Continuous Fourier Transform phase spectrum"
           >
@@ -533,27 +533,27 @@ export function FourierTransformPulsePanel({
       </div>
 
       {/* Live Readouts & Width-Bandwidth Reciprocity */}
-      <div className="ml-panel grid grid-cols-2 gap-3 sm:gap-4 rounded-lg border p-3.5 sm:p-5 lg:grid-cols-4">
+      <div className="ml-panel grid grid-cols-2 gap-3 sm:gap-4 rounded-2xl border p-4 sm:p-5 lg:grid-cols-4">
         <div className="min-w-0">
-          <div className="text-xs font-medium text-[#52647b] dark:text-slate-400">DC Spectral Peak X(0)</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[#17243a] dark:text-white tabular-nums">
+          <div className="text-xs font-medium text-[var(--ml-text-muted)]">DC Spectral Peak X(0)</div>
+          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[var(--ml-text-primary)] tabular-nums">
             {(result.dcValue * 1000).toFixed(2)} mV·s
           </div>
         </div>
         <div className="min-w-0">
-          <div className="text-xs font-medium text-[#52647b] dark:text-slate-400">First Null Bandwidth</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+          <div className="text-xs font-medium text-[var(--ml-text-muted)]">First Null Bandwidth</div>
+          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] tabular-nums">
             ±{result.firstNullHz.toFixed(1)} Hz
           </div>
         </div>
         <div className="min-w-0">
-          <div className="text-xs font-medium text-[#52647b] dark:text-slate-400">Pulse Energy (Parseval)</div>
+          <div className="text-xs font-medium text-[var(--ml-text-muted)]">Pulse Energy (Parseval)</div>
           <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
             {(result.totalEnergyJ * 1000).toFixed(2)} mJ
           </div>
         </div>
         <div className="min-w-0">
-          <div className="text-xs font-medium text-[#52647b] dark:text-slate-400">Hovered Spectrum Sample</div>
+          <div className="text-xs font-medium text-[var(--ml-text-muted)]">Hovered Spectrum Sample</div>
           <div className="mt-1 font-mono text-sm font-semibold text-amber-700 dark:text-amber-300 tabular-nums break-words">
             {hoveredPoint
               ? `${hoveredPoint.freqHz.toFixed(0)} Hz · |X|=${(hoveredPoint.magnitude * 1000).toFixed(2)}m · ∠=${

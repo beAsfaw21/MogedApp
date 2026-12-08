@@ -90,66 +90,60 @@ export function TradeoffLabView({
   return (
     <main className="moged-container py-5 sm:py-8 lg:py-10 space-y-5 sm:space-y-10">
       {/* Top Hero / Philosophy Header */}
-      <header className="rounded-2xl border ml-feature-band p-4 sm:p-8">
+      <header className="rounded-2xl border ml-feature-band p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-4xl min-w-0">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#066d78] dark:text-[#47d3d5]">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
               <Scale className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">Engineering Trade-off Lab · Compare. Experiment. Decide.</span>
             </div>
-            <h1 className="mt-1.5 sm:mt-2 font-display text-[24px] sm:text-[38px] lg:text-[42px] leading-tight font-bold text-[#17243a] dark:text-white">
+            <h1 className="ml-h1 mt-1.5 sm:mt-2">
               Evaluate Competing Communication Architectures
             </h1>
-            <p className="mt-2 sm:mt-3 text-[15px] sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-[#344763] dark:text-slate-300">
+            <p className="ml-body mt-2 sm:mt-3">
               There is rarely a universally best engineering solution. Optimal design depends on spectral masks, transmitter power budgets, receiver synchronization cost, and channel SNR. Experiment side by side under identical conditions and justify your decisions quantitatively.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 sm:gap-6 border-t border-[#d8e1ed] dark:border-[#303945] pt-3.5 sm:pt-4 text-sm lg:border-t-0 lg:pt-0 lg:text-right shrink-0">
+          <div className="grid grid-cols-3 gap-4 sm:gap-6 border-t border-[var(--ml-border)] pt-3.5 sm:pt-4 text-sm lg:border-t-0 lg:pt-0 lg:text-right shrink-0">
             <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-[#17243a] dark:text-white tabular-nums">
+              <div className="font-mono text-lg sm:text-2xl font-bold text-[var(--ml-text-primary)] tabular-nums">
                 {allTradeoffs.length}
               </div>
-              <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Active Modules</div>
+              <div className="ml-label">Active Modules</div>
             </div>
             <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-[#066d78] dark:text-[#47d3d5] tabular-nums">A–E</div>
-              <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Real-Media Labs</div>
+              <div className="font-mono text-lg sm:text-2xl font-bold text-[var(--ml-accent-text)] tabular-nums">A–E</div>
+              <div className="ml-label">Real-Media Labs</div>
             </div>
             <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-[#4647a3] dark:text-[#a59bf8] tabular-nums">Ch 5–7</div>
-              <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Roadmap</div>
+              <div className="font-mono text-lg sm:text-2xl font-bold text-[var(--ml-indigo-text)] tabular-nums">Ch 5–7</div>
+              <div className="ml-label">Roadmap</div>
             </div>
           </div>
         </div>
 
         {/* Workspace Mode Switcher + Chapter Filters */}
-        <div className="mt-4 sm:mt-6 flex flex-col gap-3 sm:gap-4 border-t border-[#d8e1ed] dark:border-[#303945] pt-4 sm:pt-5 xl:flex-row xl:items-center xl:justify-between">
+        <div className="mt-4 sm:mt-6 flex flex-col gap-3 sm:gap-4 border-t border-[var(--ml-border)] pt-4 sm:pt-5 xl:flex-row xl:items-center xl:justify-between">
           <div
-            className="flex overflow-x-auto no-scrollbar max-w-full rounded-lg border ml-panel p-1.5 sm:inline-flex sm:flex-wrap sm:self-start gap-1"
+            className="ml-segmented overflow-x-auto no-scrollbar max-w-full sm:inline-flex sm:flex-wrap sm:self-start"
             role="group"
             aria-label="Trade-off Lab workspace mode"
           >
             <button
               type="button"
+              data-active={labMode === 'curriculum'}
               onClick={() => setLabMode('curriculum')}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                labMode === 'curriculum'
-                  ? 'ml-btn-primary dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] dark:border dark:border-[#35c6c8]/55 font-semibold'
-                  : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
-              }`}
+              className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
             >
               <Scale className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Architecture &amp; DSP Trade-offs ({allTradeoffs.length})</span>
             </button>
             <button
               type="button"
+              data-active={labMode === 'real-media'}
               onClick={() => setLabMode('real-media')}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                labMode === 'real-media'
-                  ? 'ml-btn-primary dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] dark:border dark:border-[#35c6c8]/55 font-semibold'
-                  : 'text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white'
-              }`}
+              className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
             >
               <Music className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Real-Media Experiments (A–E)</span>
@@ -172,12 +166,9 @@ export function TradeoffLabView({
                   <button
                     key={flt.id}
                     type="button"
+                    data-active={active}
                     onClick={() => setChapterFilter(flt.id)}
-                    className={`min-h-[44px] rounded-lg border px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#066974] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/15 dark:text-[#47d3d5] font-semibold'
-                        : 'ml-panel text-[#344763] hover:border-[#b6c6db] hover:text-[#17243a] dark:text-slate-300 dark:hover:border-[#3e4856] dark:hover:text-white'
-                    }`}
+                    className="ml-chip min-h-[44px] sm:min-h-[38px] shrink-0"
                   >
                     {flt.label} ({count})
                   </button>
@@ -191,14 +182,14 @@ export function TradeoffLabView({
       {labMode === 'real-media' ? (
         <div className="space-y-4">
           {!hasSharedMedia && (
-            <div className="flex flex-col gap-3.5 sm:gap-4 rounded-xl border ml-card p-4 sm:p-6 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-sm sm:text-base leading-relaxed text-[#344763] dark:text-slate-300">
+            <div className="flex flex-col gap-3.5 sm:gap-4 rounded-2xl border ml-card p-4 sm:p-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="ml-body-sm">
                 No audio or video file is currently loaded. Upload a recording or clip in the Real-World Media Lab to run Experiments A–E directly on your media.
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('media-lab')}
-                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg ml-btn-primary px-5 py-2.5 text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0 sm:self-start"
+                className="ml-btn-primary min-h-[44px] w-full sm:w-auto rounded-xl px-5 py-2.5 text-sm whitespace-nowrap shrink-0 sm:self-start"
               >
                 <span>Upload in Media Lab</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -214,8 +205,8 @@ export function TradeoffLabView({
       ) : (
       <div className="grid gap-5 lg:gap-8 lg:grid-cols-12">
         <aside className="min-w-0 lg:col-span-4 xl:col-span-3 space-y-3 sm:space-y-4" aria-label="Trade-off comparison selector">
-          <div className="rounded-xl border ml-card p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
-            <div className="px-1 text-xs font-semibold uppercase tracking-wider text-[#52647b] dark:text-slate-400">
+          <div className="rounded-2xl border ml-card p-4 sm:p-5 space-y-2.5 sm:space-y-3">
+            <div className="px-1 text-xs font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
               Select Comparison ({filteredTradeoffs.length})
             </div>
             <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2.5 pb-1 lg:flex-col lg:overflow-visible lg:space-y-2 lg:gap-0 lg:pb-0">
@@ -227,15 +218,15 @@ export function TradeoffLabView({
                     key={cmp.id}
                     type="button"
                     onClick={() => setActiveId(cmp.id)}
-                    className={`shrink-0 w-[235px] sm:w-[260px] lg:w-full snap-start min-h-[48px] rounded-lg border px-3.5 py-2.5 sm:px-4 sm:py-3 text-left transition-colors cursor-pointer ${
+                    className={`shrink-0 w-[235px] sm:w-[260px] lg:w-full snap-start min-h-[48px] rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3 text-left transition-colors cursor-pointer ${
                       selected
-                        ? 'border-[#087f8c]/60 bg-[#e3f4f6] text-[#17243a] dark:border-[#35c6c8]/65 dark:bg-[#35c6c8]/12 dark:text-[#f1f4f8]'
-                        : 'ml-panel text-[#344763] hover:border-[#b6c6db] hover:text-[#17243a] dark:border-[#303945] dark:text-slate-300 dark:hover:border-[#3e4856] dark:hover:text-white'
+                        ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-text-primary)]'
+                        : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] hover:text-[var(--ml-text-primary)]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#066d78] dark:text-[#47d3d5]">
+                    <div className="flex items-center justify-between gap-2 text-xs font-mono text-[var(--ml-accent-text)]">
                       <span>Chapter {ch?.number ?? '—'}</span>
-                      <span className="text-[#52647b] dark:text-slate-400">
+                      <span className="text-[var(--ml-text-muted)]">
                         {cmp.interactiveComparison.enabled ? 'Interactive Sim' : 'Analytical'}
                       </span>
                     </div>
@@ -249,9 +240,9 @@ export function TradeoffLabView({
           </div>
 
           {activeChapter && (
-            <div className="rounded-xl border ml-card p-4 sm:p-5 text-sm">
-              <div className="text-[#52647b] dark:text-slate-400">Related Curriculum Chapter</div>
-              <div className="mt-1 sm:mt-1.5 font-display text-base font-semibold text-[#17243a] dark:text-white">
+            <div className="rounded-2xl border ml-card p-4 sm:p-5 text-sm">
+              <div className="ml-label">Related Curriculum Chapter</div>
+              <div className="ml-h3 mt-1 sm:mt-1.5">
                 Chapter {activeChapter.number}: {activeChapter.title}
               </div>
               <button
@@ -262,7 +253,7 @@ export function TradeoffLabView({
                     topicId: activeComparison?.topicIds[0],
                   })
                 }
-                className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[#066d78] hover:text-[#066974] dark:text-[#47d3d5] dark:hover:text-[#5fe0e2] cursor-pointer"
+                className="ml-btn-quiet mt-2.5 !px-0 text-[var(--ml-accent-text)] hover:underline"
               >
                 <span>Study Underlying Theory</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -278,17 +269,17 @@ export function TradeoffLabView({
       )}
 
       {/* Expandable Chapters 5-7 Trade-off Roadmap */}
-      <section className="rounded-xl border ml-card p-4 sm:p-8">
+      <section className="rounded-2xl border ml-card p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#52647b] dark:text-slate-400">
-              <Layers className="h-4 w-4 text-[#087f8c] dark:text-[#47d3d5] shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-text-muted)]">
+              <Layers className="h-4 w-4 text-[var(--ml-accent)] shrink-0" aria-hidden="true" />
               <span>Expandable Registry Architecture</span>
             </div>
-            <h2 className="mt-1.5 font-display text-xl sm:text-[28px] font-bold text-[#17243a] dark:text-white">
+            <h2 className="ml-h2 mt-1.5">
               Planned Trade-off Modules (Chapters 5–7)
             </h2>
-            <p className="mt-1.5 text-sm sm:text-base text-[#344763] dark:text-slate-300">
+            <p className="ml-body-sm mt-1.5">
               The Trade-off Lab registry extends modularly alongside upcoming Digital Communications chapters.
             </p>
           </div>
@@ -296,7 +287,7 @@ export function TradeoffLabView({
             type="button"
             onClick={() => setMobileRoadmapOpen((v) => !v)}
             aria-expanded={mobileRoadmapOpen}
-            className="flex md:hidden min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border ml-panel border-[#c2cfe0] px-4 py-2 text-sm font-semibold text-[#066d78] dark:border-[#3e4856] dark:text-[#47d3d5] cursor-pointer"
+            className="ml-btn-secondary flex md:hidden w-full !justify-between text-[var(--ml-accent-text)]"
           >
             <span>{mobileRoadmapOpen ? 'Hide Chapters 5–7 Roadmap' : 'View Chapters 5–7 Roadmap (3)'}</span>
             {mobileRoadmapOpen ? (
@@ -311,13 +302,13 @@ export function TradeoffLabView({
           {FUTURE_TRADEOFF_ROADMAP.map((item) => (
             <div
               key={item.chapterId}
-              className="rounded-lg border ml-panel p-4 sm:p-5"
+              className="rounded-xl border ml-panel p-4 sm:p-5"
             >
-              <div className="font-mono text-sm text-[#066d78] dark:text-[#a59bf8]">Chapter {item.chapterNumber}</div>
-              <div className="mt-1.5 font-display text-base sm:text-lg font-semibold text-[#17243a] dark:text-white">
+              <div className="font-mono text-sm text-[var(--ml-indigo-text)]">Chapter {item.chapterNumber}</div>
+              <div className="ml-h3 mt-1.5">
                 {item.title}
               </div>
-              <ul className="mt-2.5 sm:mt-3 space-y-1.5 sm:space-y-2 text-sm text-[#344763] dark:text-slate-300">
+              <ul className="mt-2.5 sm:mt-3 space-y-1.5 sm:space-y-2 text-sm text-[var(--ml-text-body)]">
                 {item.plannedComparisons.map((p) => (
                   <li key={p}>• {p}</li>
                 ))}

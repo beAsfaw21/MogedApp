@@ -312,7 +312,7 @@ export function MobileMediaView({
   return (
     <div className="space-y-4">
       <div className="px-0.5">
-        <h1 className="font-display text-[24px] font-bold leading-[1.18] tracking-tight text-[#17243a] dark:text-white">
+        <h1 className="ml-h1">
           Media Transmission Lab
         </h1>
       </div>
@@ -352,7 +352,7 @@ export function MobileMediaView({
       {/* Step 2: Compact Scheme & Channel Config */}
       <section className="ml-card rounded-2xl border p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-[20px] font-bold text-[#17243a] dark:text-white">
+          <h2 className="ml-h2">
             2. Link &amp; Channel Config
           </h2>
           <button
@@ -362,7 +362,7 @@ export function MobileMediaView({
                 ? setAudioConfig(createDefaultAudioTransmissionConfig())
                 : setVideoConfig(createDefaultVideoTransmissionConfig())
             }
-            className="inline-flex min-h-[44px] items-center gap-1.5 px-1 text-sm text-[#52647b] hover:text-[#17243a] dark:text-slate-300 dark:hover:text-white cursor-pointer"
+            className="ml-btn-quiet !min-h-[44px] !px-2"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>
@@ -379,11 +379,8 @@ export function MobileMediaView({
                   onClick={() =>
                     setAudioConfig((prev) => ({ ...prev, mode: m.id }))
                   }
-                  className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-                    audioConfig.mode === m.id
-                      ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-[#35c6c8] dark:bg-[#35c6c8] dark:text-[#0c1218]'
-                      : 'ml-panel text-[#243652] dark:text-slate-200'
-                  }`}
+                  data-active={audioConfig.mode === m.id}
+                  className="ml-chip !min-h-[44px] !px-3.5 shrink-0"
                 >
                   {m.label} · {m.tag}
                 </button>
@@ -392,8 +389,8 @@ export function MobileMediaView({
 
             <div>
               <div className="flex justify-between text-sm">
-                <span className="text-[#344763] dark:text-slate-300">Channel AWGN SNR</span>
-                <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+                <span className="text-[var(--ml-text-body)]">Channel AWGN SNR</span>
+                <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
                   {audioConfig.channel.awgnEnabled
                     ? `${audioConfig.channel.snrDb.toFixed(1)} dB`
                     : 'Off'}
@@ -422,7 +419,7 @@ export function MobileMediaView({
           </>
         ) : (
           <>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="ml-segmented !grid grid-cols-3 w-full">
               {VIDEO_MODS.map((vm) => (
                 <button
                   key={vm.id}
@@ -430,11 +427,8 @@ export function MobileMediaView({
                   onClick={() =>
                     setVideoConfig((prev) => ({ ...prev, modulation: vm.id }))
                   }
-                  className={`min-h-[44px] rounded-xl border px-2 text-sm font-semibold cursor-pointer ${
-                    videoConfig.modulation === vm.id
-                      ? 'border-[#087f8c] bg-[#087f8c] text-white dark:border-[#35c6c8] dark:bg-[#35c6c8] dark:text-[#0c1218]'
-                      : 'ml-panel text-[#243652] dark:text-slate-200'
-                  }`}
+                  data-active={videoConfig.modulation === vm.id}
+                  className="ml-segmented-tab !min-h-[42px] w-full !px-2"
                 >
                   {vm.label.split(' ')[0]}
                 </button>
@@ -443,8 +437,8 @@ export function MobileMediaView({
 
             <div>
               <div className="flex justify-between text-sm">
-                <span className="text-[#344763] dark:text-slate-300">Channel AWGN SNR</span>
-                <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+                <span className="text-[var(--ml-text-body)]">Channel AWGN SNR</span>
+                <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
                   {videoConfig.channel.snrDb.toFixed(1)} dB
                 </span>
               </div>
@@ -476,7 +470,7 @@ export function MobileMediaView({
           type="button"
           onClick={() => setShowAdvancedParams((v) => !v)}
           aria-expanded={showAdvancedParams}
-          className="ml-panel flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3.5 text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
+          className="ml-btn-secondary w-full justify-between !text-[var(--ml-accent-text)]"
         >
           <span className="inline-flex items-center gap-2">
             <Sliders className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -490,11 +484,11 @@ export function MobileMediaView({
         </button>
 
         {showAdvancedParams && (
-          <div className="ml-panel space-y-3.5 rounded-xl border p-3.5 text-sm text-[#243652] dark:text-slate-200">
+          <div className="ml-panel space-y-3.5 rounded-xl border p-3.5 text-sm text-[var(--ml-text-secondary)]">
             {mediaKind === 'audio' ? (
               <>
                 <div>
-                  <label className="block text-[#344763] dark:text-slate-300">Sample Rate</label>
+                  <label className="block text-[var(--ml-text-body)]">Sample Rate</label>
                   <select
                     value={audioConfig.basebandSampleRateHz}
                     onChange={(e) =>
@@ -503,7 +497,7 @@ export function MobileMediaView({
                         basebandSampleRateHz: Number(e.target.value) as 8000 | 12000 | 16000,
                       }))
                     }
-                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 text-base text-[#066d78] focus:border-[#087f8c] focus:outline-none dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#47d3d5]"
+                    className="ml-select mt-1.5 w-full !text-base font-medium !text-[var(--ml-accent-text)]"
                   >
                     <option value={8000} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">8,000 Hz</option>
                     <option value={12000} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">12,000 Hz</option>
@@ -563,7 +557,7 @@ export function MobileMediaView({
 
                 {isDigitalAudio && (
                   <div>
-                    <label className="block text-[#344763] dark:text-slate-300">PCM Depth</label>
+                    <label className="block text-[var(--ml-text-body)]">PCM Depth</label>
                     <select
                       value={audioConfig.bitsPerSample}
                       onChange={(e) =>
@@ -572,7 +566,7 @@ export function MobileMediaView({
                           bitsPerSample: Number(e.target.value) as 4 | 6 | 8,
                         }))
                       }
-                      className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#c2cfe0] bg-[#edf3fa] px-3 text-base text-[#066d78] focus:border-[#087f8c] focus:outline-none dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#47d3d5]"
+                      className="ml-select mt-1.5 w-full !text-base font-medium !text-[var(--ml-accent-text)]"
                     >
                       <option value={4} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">4 bits/sample</option>
                       <option value={6} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">6 bits/sample</option>
@@ -738,7 +732,7 @@ export function MobileMediaView({
           type="button"
           onClick={() => setShowProcessGuide((v) => !v)}
           aria-expanded={showProcessGuide}
-          className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] cursor-pointer"
+          className="ml-btn-quiet flex !min-h-[44px] w-full justify-between !px-1 !text-[var(--ml-accent-text)] !font-semibold"
         >
           <span className="inline-flex items-center gap-2">
             <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -765,10 +759,10 @@ export function MobileMediaView({
         <button
           type="button"
           onClick={() => onNavigate('tradeoffs')}
-          className="ml-panel flex min-h-[46px] w-full items-center justify-between rounded-xl border px-3.5 text-sm font-semibold text-[#17243a] hover:bg-[#e4edf8] dark:text-slate-200 dark:hover:bg-[#232b35] cursor-pointer"
+          className="ml-btn-secondary w-full justify-between"
         >
           <span>Compare Schemes in Trade-off Lab</span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
+          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
         </button>
       </div>
     </div>
