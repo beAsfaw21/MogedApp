@@ -79,7 +79,7 @@ export function WirelessMimoExperimentPanel({
           {/* Antenna Elements */}
           <div className="space-y-2">
             <div className="font-medium text-[var(--ml-text-secondary)]">ULA Antenna Elements (N)</div>
-            <div className="grid grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-3 min-[360px]:grid-cols-5 gap-1.5">
               {([4, 8, 16, 32, 64] as const).map((cnt) => (
                 <button
                   key={cnt}
@@ -270,8 +270,8 @@ export function WirelessMimoExperimentPanel({
           ariaLabel="Massive MIMO ULA antenna beam pattern"
         />
 
-        <div className="grid gap-5 md:grid-cols-12">
-          <div className="min-w-0 md:col-span-7">
+        <div className="grid gap-5 md:grid-cols-12 lg:grid-cols-1 xl:grid-cols-12">
+          <div className="min-w-0 md:col-span-7 lg:col-span-1 xl:col-span-7">
             <MultiTraceSvgPlot
               title="Multipath Frequency-Selective Channel |H(k)| (dB)"
               subtitle={`Coherence BW ≈ ${sim.coherenceBandwidthMhz.toFixed(1)} MHz across 64 OFDM subcarriers`}
@@ -291,7 +291,7 @@ export function WirelessMimoExperimentPanel({
             />
           </div>
 
-          <div className="min-w-0 md:col-span-5">
+          <div className="min-w-0 md:col-span-5 lg:col-span-1 xl:col-span-5">
             <IqScatterSvgPlot
               title={`${params.modulation.toUpperCase()} OFDM Constellation`}
               subtitle={

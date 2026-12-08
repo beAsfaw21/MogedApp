@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { EngineeringLibrarySection } from '../../components/resources/EngineeringLibrarySection';
+import { HorizontalCarousel } from '../../components/ui/HorizontalCarousel';
 import { MathFormula, MathText } from '../../components/ui/MathFormula';
 import { openLabTarget, openLessonTarget, type NavigateFn } from '../../content/resourceNavigation';
 import { formulaReferenceItems } from '../../content/resources';
@@ -253,18 +254,25 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
           </div>
         </div>
 
-        <div className="mt-5 sm:mt-8 grid gap-4 sm:gap-6 lg:grid-cols-2">
-          {filteredFormulas.map((item) => {
-            const isExpanded = Boolean(expandedFormulaIds[item.id]);
-            const copiedLatex = copiedFormulaKey === `${item.id}-latex`;
-            const copiedText = copiedFormulaKey === `${item.id}-text`;
+        <div className="mt-5 sm:mt-8">
+          {filteredFormulas.length > 0 ? (
+            <HorizontalCarousel
+              ariaLabel="Core engineering equations"
+              mobileLayout="horizontal-strip"
+              recalcKey={`${formulaCategory}-${formulaChapter}-${globalSearchQuery}-${filteredFormulas.length}`}
+              hintLabel={`${filteredFormulas.length} Equations`}
+            >
+              {filteredFormulas.map((item) => {
+                const isExpanded = Boolean(expandedFormulaIds[item.id]);
+                const copiedLatex = copiedFormulaKey === `${item.id}-latex`;
+                const copiedText = copiedFormulaKey === `${item.id}-text`;
 
-            return (
-              <article
-                key={item.id}
-                id={`formula-card-${item.id}`}
-                className="flex flex-col justify-between rounded-2xl border ml-card p-4 sm:p-6 min-w-0"
-              >
+                return (
+                  <article
+                    key={item.id}
+                    id={`formula-card-${item.id}`}
+                    className="flex flex-col justify-between rounded-2xl border ml-card p-4 sm:p-6 min-w-0 w-[86vw] max-w-[335px] md:w-[430px] lg:w-[465px] xl:w-[500px] shrink-0 snap-start"
+                  >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
                     <div className="min-w-0 flex-1">
@@ -438,9 +446,9 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
               </article>
             );
           })}
-
-          {filteredFormulas.length === 0 && (
-            <div className="col-span-full rounded-2xl border ml-card p-8 text-center">
+            </HorizontalCarousel>
+          ) : (
+            <div className="rounded-2xl border ml-card p-8 text-center">
               <p className="ml-body text-[var(--ml-text-muted)]">
                 No equations match the current category, chapter, and search filters.
               </p>

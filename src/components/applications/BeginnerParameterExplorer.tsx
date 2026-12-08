@@ -749,7 +749,7 @@ export function BeginnerParameterExplorer({
                 <div className="text-sm font-medium text-[var(--ml-text-secondary)] mb-2">
                   Tower Antenna Elements (N)
                 </div>
-                <div className="grid grid-cols-5 gap-1.5">
+                <div className="grid grid-cols-3 min-[360px]:grid-cols-5 gap-1.5">
                   {([4, 8, 16, 32, 64] as const).map((n) => (
                     <button
                       key={n}

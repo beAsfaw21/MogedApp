@@ -162,50 +162,58 @@ export function HorizontalCarousel({
 
   const baseTrackClasses =
     mobileLayout === 'horizontal-strip'
-      ? 'flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar md:mx-0 md:px-0 md:py-1.5 md:pb-3.5 md:gap-5 lg:gap-6 md:ml-hscroll'
+      ? 'flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 no-scrollbar md:py-1.5 md:pb-3.5 md:gap-5 lg:gap-6 md:ml-hscroll'
       : 'flex flex-col gap-4 md:flex-row md:items-stretch md:overflow-x-auto md:snap-x md:snap-mandatory md:gap-5 lg:gap-6 md:py-1.5 md:pb-3.5 md:ml-hscroll';
 
   return (
     <div className={`relative min-w-0 ${className}`}>
       {scrollState.hasOverflow && (
-        <div className="mb-3 hidden md:flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 text-xs text-[var(--ml-text-muted)]">
-            <div
-              className="relative h-1.5 w-28 overflow-hidden rounded-full bg-[var(--ml-border)]/75"
-              aria-hidden="true"
-            >
-              <div
-                className="absolute inset-y-0 rounded-full bg-[var(--ml-accent)] transition-[left,width] duration-150"
-                style={{
-                  left: `${scrollState.thumbLeftPct}%`,
-                  width: `${scrollState.thumbWidthPct}%`,
-                }}
-              />
+        <>
+          {mobileLayout === 'horizontal-strip' && (
+            <div className="mb-2 flex items-center justify-between gap-2 text-xs font-mono text-[var(--ml-text-muted)] md:hidden">
+              <span>{hintLabel ?? 'Swipe cards'}</span>
+              <span>Swipe →</span>
             </div>
-            <span>{hintLabel ? `${hintLabel} · Scroll or use arrows` : 'Scroll or use arrows'}</span>
-          </div>
+          )}
+          <div className="mb-3 hidden md:flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-xs text-[var(--ml-text-muted)]">
+              <div
+                className="relative h-1.5 w-28 overflow-hidden rounded-full bg-[var(--ml-border)]/75"
+                aria-hidden="true"
+              >
+                <div
+                  className="absolute inset-y-0 rounded-full bg-[var(--ml-accent)] transition-[left,width] duration-150"
+                  style={{
+                    left: `${scrollState.thumbLeftPct}%`,
+                    width: `${scrollState.thumbWidthPct}%`,
+                  }}
+                />
+              </div>
+              <span>{hintLabel ? `${hintLabel} · Scroll or use arrows` : 'Scroll or use arrows'}</span>
+            </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => scrollByStep(-1)}
-              disabled={!scrollState.canScrollLeft}
-              aria-label={`Scroll ${ariaLabel} left`}
-              className="ml-btn-icon"
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollByStep(1)}
-              disabled={!scrollState.canScrollRight}
-              aria-label={`Scroll ${ariaLabel} right`}
-              className="ml-btn-icon"
-            >
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => scrollByStep(-1)}
+                disabled={!scrollState.canScrollLeft}
+                aria-label={`Scroll ${ariaLabel} left`}
+                className="ml-btn-icon"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollByStep(1)}
+                disabled={!scrollState.canScrollRight}
+                aria-label={`Scroll ${ariaLabel} right`}
+                className="ml-btn-icon"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       <div

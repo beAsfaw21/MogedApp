@@ -1050,8 +1050,8 @@ function TopicRenderer({
           ) : (
             <>
               {/* Topic Parameter Controls */}
-              <div className="ml-panel mt-6 grid gap-4 rounded-xl border p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-4">
-                <div>
+              <div className="ml-panel mt-6 grid gap-4 rounded-xl border p-4 sm:p-5 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="min-w-0">
                   <label htmlFor="topic-waveform-select" className="block text-sm font-medium text-[var(--ml-text-secondary)]">
                     Baseband Waveform
                   </label>
@@ -1068,7 +1068,7 @@ function TopicRenderer({
                   </select>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <div className="flex justify-between text-xs sm:text-sm">
                     <label htmlFor="topic-freq-slider" className="font-medium text-[var(--ml-text-secondary)]">
                       Message Frequency
@@ -1088,7 +1088,7 @@ function TopicRenderer({
                 </div>
 
                 {simData.preset === 'fourier-gibbs' || simData.preset === 'waveform-explorer' ? (
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex justify-between text-xs sm:text-sm">
                       <label htmlFor="topic-harmonics-slider" className="font-medium text-[var(--ml-text-secondary)]">
                         Fourier Harmonics (N)
@@ -1183,8 +1183,8 @@ function TopicRenderer({
                     />
                   </div>
                 ) : simData.preset === 'scheme-snr-compare' ? (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1 min-w-0">
+                    <div className="min-w-0">
                       <label htmlFor="topic-scheme-select" className="block text-xs sm:text-sm font-medium text-[var(--ml-text-secondary)]">
                         Modulation Scheme
                       </label>
@@ -1206,7 +1206,7 @@ function TopicRenderer({
                         <option value="pm" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Phase Mod (PM)</option>
                       </select>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex justify-between text-xs sm:text-sm">
                         <label htmlFor="topic-cmp-snr" className="font-medium text-[var(--ml-text-secondary)]">
                           Channel SNR
@@ -1270,7 +1270,7 @@ function TopicRenderer({
                 )}
 
                 {simData.cfg.txRx.modulation !== 'baseband' && (
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
                       <label htmlFor="topic-fc-slider" className="font-medium text-[var(--ml-text-secondary)]">
                         Carrier Frequency (fc)
@@ -1331,7 +1331,7 @@ function TopicRenderer({
               </div>
 
               {/* Real-time Numerical Readouts */}
-              <div className="ml-panel mt-4 sm:mt-5 grid grid-cols-2 gap-3 sm:gap-4 rounded-xl border p-3.5 sm:p-5 sm:grid-cols-4">
+              <div className="ml-panel mt-4 sm:mt-5 grid grid-cols-2 gap-3 sm:gap-4 rounded-xl border p-3.5 sm:p-5 lg:grid-cols-2 xl:grid-cols-4">
                 <div className="min-w-0">
                   <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Tx Power</div>
                   <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-[#17243a] dark:text-white tabular-nums truncate">
@@ -1433,7 +1433,7 @@ function TopicRenderer({
                   key={cmp.id}
                   type="button"
                   onClick={() => setActiveCmpIndex(idx)}
-                  className={`ml-chip ${activeCmpIndex === idx ? '' : ''}`}
+                  className="ml-chip"
                   data-active={activeCmpIndex === idx}
                 >
                   {cmp.title}

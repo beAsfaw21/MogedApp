@@ -341,10 +341,10 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             <div className="text-xs sm:text-[15px] font-semibold text-[var(--ml-accent-text)]">
               Original Embedded Audio Track
             </div>
-            <audio controls src={originalAudioUrl} aria-label="Original video audio track" className="w-full" />
+            <audio controls src={originalAudioUrl} aria-label="Original video audio track" className="w-full max-w-full min-w-0" />
           </div>
           <div className="min-w-0 rounded-xl border border-emerald-600/35 bg-emerald-50/40 p-3.5 sm:p-4 space-y-2 dark:border-emerald-500/30 dark:bg-[#141920]">
-            <div className="flex items-center justify-between gap-2 text-xs sm:text-[15px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[15px]">
               <span className="font-semibold text-emerald-800 dark:text-emerald-300">Recovered Audio Stream</span>
               <span className="font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">
                 SINAD {m.audioSinadDb !== null ? `${m.audioSinadDb.toFixed(1)} dB` : '—'}
@@ -355,7 +355,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               controls
               src={recoveredAudioUrl}
               aria-label="Recovered video audio track"
-              className="w-full"
+              className="w-full max-w-full min-w-0"
             />
           </div>
         </div>
@@ -364,7 +364,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       {/* Per-Frame PSNR Chart + Engineering Analysis */}
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-6 rounded-xl border ml-panel p-3.5 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between border-b border-[var(--ml-border-subtle)] pb-2 text-xs sm:text-[15px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ml-border-subtle)] pb-2 text-xs sm:text-[15px]">
             <span className="font-semibold text-[var(--ml-text-primary)]">Per-Frame PSNR Stability (dB)</span>
             <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
               Min {m.minPsnrDb.toFixed(1)} dB

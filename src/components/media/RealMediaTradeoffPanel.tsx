@@ -271,7 +271,7 @@ export function RealMediaTradeoffPanel({
         >
           <h3 className="ml-h3">{report.title}</h3>
 
-          <div className={`grid gap-3.5 sm:gap-4 ${report.runs.length === 2 ? 'md:grid-cols-2' : report.runs.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
+          <div className={`grid gap-3.5 sm:gap-4 ${report.runs.length === 2 ? 'md:grid-cols-2' : report.runs.length === 4 ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3'}`}>
             {report.runs.map((run, idx) => {
               const audioUrl = runAudioUrls[idx];
               return (
@@ -298,8 +298,8 @@ export function RealMediaTradeoffPanel({
                   </div>
 
                   {audioUrl && (
-                    <div className="pt-2">
-                      <audio controls src={audioUrl} aria-label={`${run.label} recovered audio`} className="w-full" />
+                    <div className="min-w-0 pt-2">
+                      <audio controls src={audioUrl} aria-label={`${run.label} recovered audio`} className="w-full max-w-full min-w-0" />
                     </div>
                   )}
                 </div>

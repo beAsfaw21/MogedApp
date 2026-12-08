@@ -391,8 +391,8 @@ export function FourierSeriesLabPanel({
       <div className="grid gap-5 lg:grid-cols-2">
         {/* (A) Two-Sided Magnitude Spectrum |c_n| */}
         <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="ml-h3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="ml-h3 min-w-0">
               Two-Sided Magnitude Spectrum |c_n| vs. Frequency (Hz)
             </h3>
             <span className="shrink-0 font-mono text-xs sm:text-[13px] text-[var(--ml-accent-text)] tabular-nums">
@@ -498,8 +498,8 @@ export function FourierSeriesLabPanel({
 
         {/* (B) Two-Sided Phase Spectrum ∠c_n */}
         <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="ml-h3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="ml-h3 min-w-0">
               Two-Sided Phase Spectrum ∠c_n (Degrees) vs. Frequency (Hz)
             </h3>
             <span className="shrink-0 font-mono text-xs sm:text-[13px] text-amber-700 dark:text-amber-300">

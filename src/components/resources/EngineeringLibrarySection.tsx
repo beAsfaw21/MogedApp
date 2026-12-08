@@ -5,6 +5,7 @@ import {
   externalLibraryResources,
 } from '../../content/externalLibrary';
 import type { ExternalLibraryCategory } from '../../types/curriculum';
+import { HorizontalCarousel } from '../ui/HorizontalCarousel';
 
 interface EngineeringLibrarySectionProps {
   globalSearchQuery?: string;
@@ -79,11 +80,16 @@ export function EngineeringLibrarySection({
       {/* Resource Grid */}
       <div className="mt-4 sm:mt-6">
         {filteredResources.length > 0 ? (
-          <div className="grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <HorizontalCarousel
+            ariaLabel="Engineering reference library"
+            mobileLayout="horizontal-strip"
+            recalcKey={`${selectedCategory}-${globalSearchQuery}-${filteredResources.length}`}
+            hintLabel={`${filteredResources.length} Sources`}
+          >
             {filteredResources.map((res) => (
               <article
                 key={res.id}
-                className="ml-card ml-card-interactive group flex flex-col justify-between rounded-2xl border p-4 sm:p-6 min-w-0"
+                className="ml-card ml-card-interactive group flex w-[82vw] max-w-[315px] md:w-[345px] lg:w-[365px] xl:w-[385px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-4 sm:p-6 min-w-0"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)]">
@@ -124,7 +130,7 @@ export function EngineeringLibrarySection({
                 </div>
               </article>
             ))}
-          </div>
+          </HorizontalCarousel>
         ) : (
           <div className="ml-card rounded-2xl border p-6 sm:p-8 text-center ml-body text-[var(--ml-text-muted)]">
             No reference materials match the current filter and search query.

@@ -591,19 +591,19 @@ export function TradeoffComparisonModule({
                     </svg>
 
                     <div className="mt-3 grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 sm:gap-2.5 text-sm">
-                      <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
+                      <div className="ml-metric-tile min-w-0 !bg-[var(--ml-bg-surface)]">
                         <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">RMS Error</div>
                         <div className="mt-0.5 font-mono font-semibold text-[var(--ml-text-primary)] tabular-nums">
                           {panel.metrics.rmsErrorV.toFixed(4)} V
                         </div>
                       </div>
-                      <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
+                      <div className="ml-metric-tile min-w-0 !bg-[var(--ml-bg-surface)]">
                         <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">Power</div>
                         <div className="mt-0.5 font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                           {panel.metrics.powerCapturedPct.toFixed(2)}%
                         </div>
                       </div>
-                      <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
+                      <div className="ml-metric-tile min-w-0 !bg-[var(--ml-bg-surface)]">
                         <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">Overshoot</div>
                         <div className="mt-0.5 font-mono font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                           {panel.metrics.peakOvershootPct.toFixed(1)}%
@@ -1252,7 +1252,7 @@ export function TradeoffComparisonModule({
 
               {spectrumCompareMode === 'single' && inspectedEntry ? (
                 <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
-                  <div>
+                  <div className="min-w-0">
                     <div className="mb-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
                       Oscilloscope ({inspectedEntry.method.shortLabel}): Message (green), Tx s(t) (teal/cyan), Demodulated (amber)
                     </div>
@@ -1262,7 +1262,7 @@ export function TradeoffComparisonModule({
                       heightClass="h-52 sm:h-64"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="mb-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
                       FFT Spectrum ({inspectedEntry.method.shortLabel}) · Occupied BW{' '}
                       {inspectedEntry.result.measurements.carsonBandwidthHz.toFixed(0)} Hz
@@ -1280,10 +1280,10 @@ export function TradeoffComparisonModule({
               ) : (
                 <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
                   {syncReport.entries.slice(0, 2).map((entry) => (
-                    <div key={entry.method.id}>
-                      <div className="mb-2 flex items-center justify-between text-xs sm:text-sm text-[var(--ml-text-body)]">
-                        <span className="font-semibold">{entry.method.name}</span>
-                        <span className="font-mono text-[var(--ml-accent-text)] tabular-nums">
+                    <div key={entry.method.id} className="min-w-0">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[var(--ml-text-body)]">
+                        <span className="font-semibold min-w-0">{entry.method.name}</span>
+                        <span className="font-mono text-[var(--ml-accent-text)] tabular-nums shrink-0">
                           BW {entry.result.measurements.carsonBandwidthHz.toFixed(0)} Hz
                         </span>
                       </div>
@@ -1372,7 +1372,7 @@ export function TradeoffComparisonModule({
                             [scenario.id]: opt.methodId,
                           }))
                         }
-                        className={`min-h-[48px] rounded-xl border p-3.5 sm:p-4 text-left cursor-pointer ${cardStyle}`}
+                        className={`min-h-[48px] min-w-0 rounded-xl border p-3.5 sm:p-4 text-left cursor-pointer ${cardStyle}`}
                       >
                         <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px] font-semibold">
                           <span className="inline-flex items-center gap-2">

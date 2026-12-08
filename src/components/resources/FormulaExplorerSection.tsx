@@ -161,7 +161,7 @@ export function FormulaExplorerSection({
       </div>
 
       {/* Formula Selector Strip */}
-      <div className="mt-5 flex flex-wrap gap-1.5" role="tablist" aria-label="Core formulas">
+      <div className="mt-5 flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 lg:flex-wrap lg:overflow-visible lg:pb-0" role="tablist" aria-label="Core formulas">
         {formulaReferenceItems.map((item) => {
           const active = item.id === formula.id;
           return (
@@ -172,7 +172,7 @@ export function FormulaExplorerSection({
               aria-selected={active}
               data-active={active}
               onClick={() => onSelectFormula(item.id)}
-              className="ml-chip"
+              className="ml-chip shrink-0"
             >
               {item.title}
             </button>
@@ -181,10 +181,10 @@ export function FormulaExplorerSection({
       </div>
 
       {/* Main Explorer Workspace */}
-      <div className="ml-card mt-6 rounded-2xl border p-4 sm:p-6 lg:p-8">
-        <div key={formula.id} className="ml-tab-panel">
+      <div className="ml-card mt-6 rounded-2xl border p-4 sm:p-6 lg:p-8 min-w-0">
+        <div key={formula.id} className="ml-tab-panel min-w-0">
         <div className="flex flex-col gap-4 border-b border-[var(--ml-border)] pb-6 lg:flex-row lg:items-start lg:justify-between">
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="ml-kicker">{formula.lessonTarget.label}</span>
               <span className="rounded-md bg-[var(--ml-bg-subtle)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ml-text-muted)] capitalize">
@@ -247,13 +247,13 @@ export function FormulaExplorerSection({
         </div>
 
         {/* Full-Size Equation Stage */}
-        <div className="ml-plot mt-6 overflow-x-auto rounded-xl border px-6 py-5 text-center">
+        <div className="ml-plot mt-6 overflow-x-auto rounded-xl border px-3 sm:px-6 py-4 sm:py-5 text-center min-w-0">
           <MathFormula latex={formula.latex} displayMode className="text-lg sm:text-xl" />
         </div>
 
         {/* Two-Column Breakdown: Variables/Assumptions vs. Interactive Calculator */}
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-6">
+          <div className="space-y-5 lg:col-span-6 min-w-0">
             <div>
               <h4 className="ml-kicker">
                 Variable Definitions &amp; Units
@@ -262,9 +262,9 @@ export function FormulaExplorerSection({
                 {formula.variables.map((v) => (
                   <div
                     key={v.symbol}
-                    className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5 text-xs"
+                    className="flex flex-wrap items-baseline justify-between gap-2 px-3.5 sm:px-4 py-2.5 text-xs min-w-0"
                   >
-                    <div className="flex items-baseline gap-2.5">
+                    <div className="flex flex-wrap items-baseline gap-2.5 min-w-0">
                       <MathFormula latex={v.symbol} className="font-semibold text-[var(--ml-text-primary)]" />
                       <span className="text-[var(--ml-text-body)]">{v.meaning}</span>
                     </div>
@@ -309,11 +309,11 @@ export function FormulaExplorerSection({
           </div>
 
           {/* Right Column: Interactive Parameter Explorer OR Worked Example */}
-          <div className="space-y-5 lg:col-span-6">
+          <div className="space-y-5 lg:col-span-6 min-w-0">
             {explorerModel && computed ? (
-              <div className="ml-panel rounded-xl border p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
+              <div className="ml-panel rounded-xl border p-4 sm:p-5 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
                     <h4 className="font-display text-sm font-semibold text-[var(--ml-accent-text)]">
                       Interactive Parameter Calculator
                     </h4>

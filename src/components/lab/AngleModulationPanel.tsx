@@ -251,9 +251,9 @@ export function AngleModulationPanel({
       ) : (
         <>
           {/* FM vs PM Mode Selector + Active Signal Equation */}
-          <div className="ml-panel rounded-2xl border p-4 sm:p-6">
+          <div className="ml-panel rounded-2xl border p-4 sm:p-6 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <div className="ml-h3 text-[var(--ml-accent-text)]">
                   Active Angle Modulation Mode Equation
                 </div>
@@ -408,7 +408,7 @@ export function AngleModulationPanel({
 
         {/* Instantaneous Phase Deviation & Instantaneous Frequency Plots */}
         <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
-          <div className="rounded-2xl border ml-panel p-4 sm:p-5">
+          <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
             <h3 className="ml-h3">
               Instantaneous Phase Deviation θ_dev(t) (rad)
             </h3>
@@ -437,7 +437,7 @@ export function AngleModulationPanel({
             </svg>
           </div>
 
-          <div className="rounded-2xl border ml-panel p-4 sm:p-5">
+          <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
             <h3 className="ml-h3">
               Instantaneous Frequency f_i(t) (Hz)
             </h3>

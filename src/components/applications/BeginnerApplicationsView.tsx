@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { AppRoute } from '../layout/Navbar';
+import { HorizontalCarousel } from '../ui/HorizontalCarousel';
 import { ApplicationHeroVisual } from './ApplicationHeroVisual';
 import { BeginnerParameterExplorer } from './BeginnerParameterExplorer';
 import { SignalFlowDiagram } from './SignalFlowDiagram';
@@ -295,21 +296,27 @@ export function BeginnerApplicationsView({
         </div>
       </div>
 
-      {/* Overview Selector Grid (Desktop/Tablet md+ only — mobile uses horizontal switcher above) */}
-      <div className="hidden md:grid md:grid-cols-2 xl:grid-cols-3 gap-5">
-        {applications.map((app) => {
-          const guide = getBeginnerGuideByApplicationId(app.id);
-          if (!guide) return null;
-          const isSelected = app.id === activeApp.id;
-          return (
-            <article
-              key={app.id}
-              className={`ml-card ml-card-interactive group flex flex-col justify-between overflow-hidden rounded-2xl border ${
-                isSelected
-                  ? 'border-[var(--ml-accent)] ring-1 ring-[var(--ml-accent)]/35'
-                  : ''
-              }`}
-            >
+      {/* Overview Selector Carousel (Desktop/Tablet md+ only — mobile uses horizontal switcher above) */}
+      <div className="hidden md:block">
+        <HorizontalCarousel
+          ariaLabel="Engineering application guides"
+          mobileLayout="horizontal-strip"
+          recalcKey={applications.length}
+          hintLabel={`${applications.length} Systems`}
+        >
+          {applications.map((app) => {
+            const guide = getBeginnerGuideByApplicationId(app.id);
+            if (!guide) return null;
+            const isSelected = app.id === activeApp.id;
+            return (
+              <article
+                key={app.id}
+                className={`ml-card ml-card-interactive group flex w-[335px] lg:w-[365px] xl:w-[385px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border min-w-0 ${
+                  isSelected
+                    ? 'border-[var(--ml-accent)] ring-1 ring-[var(--ml-accent)]/35'
+                    : ''
+                }`}
+              >
               <div>
                 <div className="overflow-hidden border-b border-[var(--ml-border)]">
                   <ApplicationHeroVisual
@@ -379,8 +386,9 @@ export function BeginnerApplicationsView({
                 </button>
               </div>
             </article>
-          );
-        })}
+            );
+          })}
+        </HorizontalCarousel>
       </div>
 
       {/* Detailed Step-by-Step Beginner Learning Guide Workspace */}
@@ -868,7 +876,7 @@ export function BeginnerApplicationsView({
                         key={chId}
                         type="button"
                         onClick={() => onNavigate('chapter-detail', { chapterId: chId })}
-                        className="ml-chip justify-start sm:justify-center font-mono text-[var(--ml-accent-text)] truncate sm:whitespace-nowrap sm:shrink-0"
+                        className="ml-chip min-w-0 justify-start sm:justify-center font-mono text-[var(--ml-accent-text)] truncate sm:whitespace-nowrap sm:shrink-0"
                         title={`Ch ${ch.number} · ${ch.title}`}
                       >
                         Ch {ch.number} · {ch.title}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
 import type { AppRoute } from '../../components/layout/Navbar';
+import { HorizontalCarousel } from '../../components/ui/HorizontalCarousel';
 import {
   getAllChapters,
   getAllSubjects,
@@ -90,8 +91,13 @@ export function ChaptersDirectory({
         </div>
       </div>
 
-      {/* Chapters Grid */}
-      <div className="grid gap-5 md:grid-cols-2">
+      {/* Chapters Carousel (stacked on < md, horizontal row on md+) */}
+      <HorizontalCarousel
+        ariaLabel="Curriculum chapters"
+        mobileLayout="vertical"
+        recalcKey={`${filter}-${chapters.length}`}
+        hintLabel={`${chapters.length} Chapters`}
+      >
         {chapters.map((chapter) => {
           const isPublished = chapter.status === 'published';
           const completedInChapter = chapter.topics.filter((t) =>
@@ -105,7 +111,7 @@ export function ChaptersDirectory({
           return (
             <article
               key={chapter.id}
-              className={`ml-card ml-card-interactive flex flex-col justify-between rounded-2xl border p-5 sm:p-6 min-w-0 ${
+              className={`ml-card ml-card-interactive flex flex-col justify-between rounded-2xl border p-5 sm:p-6 min-w-0 md:w-[430px] lg:w-[465px] xl:w-[495px] md:shrink-0 md:snap-start ${
                 !isPublished ? 'opacity-90' : ''
               }`}
             >
@@ -225,7 +231,7 @@ export function ChaptersDirectory({
             </article>
           );
         })}
-      </div>
+      </HorizontalCarousel>
     </div>
   );
 }

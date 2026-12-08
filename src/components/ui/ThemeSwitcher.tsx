@@ -22,9 +22,9 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
         aria-pressed={theme === 'dark'}
         aria-label="Dark theme"
         className={`inline-flex items-center justify-center gap-1 rounded-lg font-medium dark:font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8] ${
-          compact
-            ? 'min-h-[34px] px-2 text-xs'
-            : 'min-h-[34px] px-2.5 lg:px-1.5 xl:px-2.5 dark:lg:px-2 text-xs sm:text-[13px]'
+        compact
+          ? 'min-h-[34px] px-1.5 min-[360px]:px-2 text-[11.5px] min-[360px]:text-xs'
+          : 'min-h-[34px] px-2.5 lg:px-1.5 xl:px-2.5 text-xs sm:text-[13px]'
         } ${
           theme === 'dark'
             ? 'bg-[#4e3b53] text-[#47d3d5] ring-1 ring-[#35c6c8]/40 shadow-[inset_0_1px_0_rgba(255,244,252,0.08)]'
@@ -42,8 +42,8 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
         aria-label="Light theme"
         className={`inline-flex items-center justify-center gap-1 rounded-lg font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8] ${
           compact
-            ? 'min-h-[34px] px-2 text-xs'
-            : 'min-h-[34px] px-2.5 lg:px-1.5 xl:px-2.5 dark:lg:px-2 text-xs sm:text-[13px]'
+            ? 'min-h-[34px] px-1.5 min-[360px]:px-2 text-[11.5px] min-[360px]:text-xs'
+            : 'min-h-[34px] px-2.5 lg:px-1.5 xl:px-2.5 text-xs sm:text-[13px]'
         } ${
           theme === 'light'
             ? 'font-semibold bg-[#2e636b] text-[#f7f8f5] ring-1 ring-[#a9d9cf]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'

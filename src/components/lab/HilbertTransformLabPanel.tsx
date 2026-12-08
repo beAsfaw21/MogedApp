@@ -363,8 +363,8 @@ export function HilbertTransformLabPanel({
       {/* Frequency-Domain Comparison: Two-Sided Magnitude & Phase */}
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
         <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="ml-h3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="ml-h3 min-w-0">
               Two-Sided Magnitude: |X(f)| vs. |X̂(f)|
             </h3>
             <span className="shrink-0 font-mono text-xs sm:text-[13px] text-[var(--ml-accent-text)] tabular-nums">
@@ -411,8 +411,8 @@ export function HilbertTransformLabPanel({
         </div>
 
         <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="ml-h3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="ml-h3 min-w-0">
               Two-Sided Phase: ∠X(f) vs. ∠X̂(f)
             </h3>
             <span className="shrink-0 font-mono text-xs sm:text-[13px] text-amber-700 dark:text-amber-300">−90° (f&gt;0) / +90° (f&lt;0)</span>

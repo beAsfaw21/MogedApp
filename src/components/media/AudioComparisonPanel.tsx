@@ -167,7 +167,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
     >
       {/* Header + Quick Listen */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--ml-border)] pb-4 sm:pb-5">
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-emerald-700 dark:text-emerald-400">
             <Volume2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{formatModeTitle(m.mode)} · Simulation Complete ({Math.round(m.processingTimeMs)} ms)</span>
@@ -199,7 +199,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
             controls
             src={originalWavUrl}
             aria-label="Original resampled audio player"
-            className="w-full"
+            className="w-full max-w-full min-w-0"
           />
         </div>
 
@@ -215,7 +215,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
             onEnded={() => setIsPlayingBoth(false)}
             onPause={() => setIsPlayingBoth(false)}
             aria-label="Recovered demodulated audio player"
-            className="w-full"
+            className="w-full max-w-full min-w-0"
           />
         </div>
       </div>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp, Cpu, Radio, SlidersHorizontal } from 'lucide-react';
 import { BeginnerApplicationsView } from '../../components/applications/BeginnerApplicationsView';
 import type { AppRoute } from '../../components/layout/Navbar';
+import { HorizontalCarousel } from '../../components/ui/HorizontalCarousel';
 import { ResilientImage } from '../../components/ui/ResilientImage';
 import { engineeringApplications } from '../../content/applications';
 import {
@@ -159,7 +160,12 @@ export function ApplicationsView({
             <span>System Architectures</span>
             <span className="tabular-nums">{filteredApplications.length} systems shown</span>
           </div>
-          <div className="grid gap-5 md:grid-cols-2">
+          <HorizontalCarousel
+            ariaLabel="System architectures"
+            mobileLayout="vertical"
+            recalcKey={`${selectedChapterFilter}-${filteredApplications.length}`}
+            hintLabel={`${filteredApplications.length} Systems`}
+          >
             {filteredApplications.map((app) => {
             const isChainOpen = Boolean(expandedChainIds[app.id]);
             const linkedExp = app.experimentId
@@ -168,7 +174,7 @@ export function ApplicationsView({
             return (
               <article
                 key={app.id}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border ml-card ml-card-interactive min-w-0"
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border ml-card ml-card-interactive min-w-0 md:w-[440px] lg:w-[485px] xl:w-[515px] md:shrink-0 md:snap-start"
               >
               <div className="min-w-0">
                 {app.imageUrl && (
@@ -317,7 +323,7 @@ export function ApplicationsView({
             </article>
           );
         })}
-          </div>
+          </HorizontalCarousel>
         </div>
       )}
     </main>

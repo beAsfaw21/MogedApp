@@ -98,7 +98,7 @@ export function MediaUploadZone({
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           {/* Audio / Video Type Toggle */}
           <div
-            className="ml-segmented"
+            className="ml-segmented max-w-full flex-wrap sm:flex-nowrap"
             role="group"
             aria-label="Select media type"
           >
@@ -290,7 +290,7 @@ export function MediaUploadZone({
                   controls
                   src={metadata.objectUrl}
                   aria-label="Original uploaded audio preview"
-                  className="w-full"
+                  className="w-full max-w-full min-w-0"
                 />
               ) : (
                 <video

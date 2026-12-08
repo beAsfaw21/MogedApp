@@ -74,7 +74,7 @@ export function SdrExperimentPanel({
           {/* ADC Resolution */}
           <div className="space-y-2">
             <div className="font-medium text-[var(--ml-text-secondary)]">ADC Quantization Resolution</div>
-            <div className="grid grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-3 min-[360px]:grid-cols-5 gap-1.5">
               {([4, 6, 8, 12, 16] as const).map((bits) => (
                 <button
                   key={bits}
@@ -197,7 +197,7 @@ export function SdrExperimentPanel({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-3 xl:grid-cols-5">
             <MetricCard label="Ideal SQNR" value={`${sim.theoreticalSqnrDb.toFixed(1)} dB`} />
             <MetricCard
               label="Measured SQNR"
@@ -239,8 +239,8 @@ export function SdrExperimentPanel({
           ariaLabel="SDR complex baseband spectrum"
         />
 
-        <div className="grid gap-5 md:grid-cols-12">
-          <div className="min-w-0 md:col-span-7 space-y-5">
+        <div className="grid gap-5 md:grid-cols-12 lg:grid-cols-1 xl:grid-cols-12">
+          <div className="min-w-0 md:col-span-7 lg:col-span-1 xl:col-span-7 space-y-5">
             <MultiTraceSvgPlot
               title="33-Tap Hann-Windowed Sinc FIR Filter |H(f)|"
               subtitle={`Passband cutoff fc = ${sim.lpfCutoffHz.toFixed(0)} Hz suppresses out-of-band images & quantization noise`}
@@ -273,7 +273,7 @@ export function SdrExperimentPanel({
             />
           </div>
 
-          <div className="min-w-0 md:col-span-5">
+          <div className="min-w-0 md:col-span-5 lg:col-span-1 xl:col-span-5">
             <IqScatterSvgPlot
               title="Baseband I/Q Diagram"
               subtitle="Gain/phase mismatch skews circular trajectory into an ellipse"

@@ -20,6 +20,7 @@ import { BeginnerParameterExplorer } from '../components/applications/BeginnerPa
 import { SignalFlowDiagram } from '../components/applications/SignalFlowDiagram';
 import { RealMediaTradeoffPanel } from '../components/media/RealMediaTradeoffPanel';
 import { TradeoffComparisonModule } from '../components/tradeoffs/TradeoffComparisonModule';
+import { HorizontalCarousel } from '../components/ui/HorizontalCarousel';
 import { engineeringApplications } from '../content/applications';
 import { getBeginnerGuideByApplicationId } from '../content/beginnerApplications';
 import {
@@ -675,24 +676,31 @@ function MobileReferenceLibraryPanel() {
           No reference materials match your search. Try clearing filters.
         </div>
       ) : (
-        <div className="space-y-3">
+        <HorizontalCarousel
+          ariaLabel="Curated engineering references"
+          mobileLayout="horizontal-strip"
+          recalcKey={`${libraryCategory}-${searchQuery}-${filteredLibrary.length}`}
+          hintLabel={`${filteredLibrary.length} Sources`}
+        >
           {filteredLibrary.map((res) => (
             <article
               key={res.id}
-              className="ml-card ml-card-interactive rounded-2xl border p-4 space-y-2.5"
+              className="ml-card ml-card-interactive flex w-[82vw] max-w-[315px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-4 space-y-2.5 min-w-0"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="ml-kicker !text-[10.5px]">{res.source}</span>
-                <span className="rounded-md bg-[var(--ml-bg-subtle)] border border-[var(--ml-border)] px-2 py-0.5 font-mono text-[11px] text-[var(--ml-text-muted)]">
-                  {res.accessLabel}
-                </span>
+              <div className="space-y-2.5 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="ml-kicker !text-[10.5px]">{res.source}</span>
+                  <span className="rounded-md bg-[var(--ml-bg-subtle)] border border-[var(--ml-border)] px-2 py-0.5 font-mono text-[11px] text-[var(--ml-text-muted)]">
+                    {res.accessLabel}
+                  </span>
+                </div>
+                <h2 className="ml-h3">
+                  {res.title}
+                </h2>
+                <p className="ml-body-sm">
+                  {res.description}
+                </p>
               </div>
-              <h2 className="ml-h3">
-                {res.title}
-              </h2>
-              <p className="ml-body-sm">
-                {res.description}
-              </p>
               <a
                 href={res.url}
                 target="_blank"
@@ -704,7 +712,7 @@ function MobileReferenceLibraryPanel() {
               </a>
             </article>
           ))}
-        </div>
+        </HorizontalCarousel>
       )}
     </div>
   );

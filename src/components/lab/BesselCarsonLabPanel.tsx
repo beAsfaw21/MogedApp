@@ -252,7 +252,7 @@ function BesselStemChart({
       </div>
 
       {/* Quick Power Readout Under Plot */}
-      <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-2.5 xl:grid-cols-4">
         <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
           <div className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Total Power</div>
           <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums">
@@ -759,7 +759,7 @@ export function BesselCarsonLabPanel({
             const meetsCarson = s.selectedBandwidthHz >= s.carsonBandwidthHz - 1;
             return (
               <div key={s.scheme} className="min-w-0 rounded-xl border ml-panel p-3.5 sm:p-4">
-                <div className="flex items-center justify-between gap-2 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span className={`font-semibold ${s.scheme === 'fm' ? 'text-[var(--ml-accent-text)]' : 'text-[var(--ml-indigo-text)]'}`}>
                     {s.scheme.toUpperCase()} Power Captured in B_spec ({formatFreqHz(s.selectedBandwidthHz)})
                   </span>
@@ -794,7 +794,7 @@ export function BesselCarsonLabPanel({
 
         {/* Required Comparison Table */}
         <div className="overflow-x-auto rounded-xl border border-[var(--ml-border)]">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[460px] text-left text-sm">
             <thead className="bg-[var(--ml-bg-inset)] text-[var(--ml-text-primary)]">
               <tr className="border-b border-[var(--ml-border)]">
                 <th className="px-3.5 sm:px-4 py-3 font-semibold">Parameter</th>
@@ -903,7 +903,7 @@ export function BesselCarsonLabPanel({
         </div>
 
         <div className={`${mobileContributionsOpen ? 'block' : 'hidden'} md:block overflow-x-auto rounded-xl border border-[var(--ml-border)]`}>
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="bg-[var(--ml-bg-inset)] text-[var(--ml-text-primary)]">
               <tr className="border-b border-[var(--ml-border)]">
                 <th className="px-3.5 py-2.5 font-semibold">Order n</th>

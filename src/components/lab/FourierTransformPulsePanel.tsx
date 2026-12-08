@@ -440,8 +440,8 @@ export function FourierTransformPulsePanel({
 
         {/* 4. Magnitude |X(f)| */}
         <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="ml-h3">4. Magnitude Spectrum |X(f)|</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="ml-h3 min-w-0">4. Magnitude Spectrum |X(f)|</h3>
             <span className="shrink-0 font-mono text-xs sm:text-[13px] text-emerald-700 dark:text-emerald-300 tabular-nums">
               1st Null ±{result.firstNullHz.toFixed(0)} Hz
             </span>
@@ -485,8 +485,8 @@ export function FourierTransformPulsePanel({
 
         {/* 5. Phase ∠X(f) */}
         <div className="min-w-0 rounded-2xl border ml-panel p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="ml-h3">5. Phase Spectrum ∠X(f)</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="ml-h3 min-w-0">5. Phase Spectrum ∠X(f)</h3>
             <span className="shrink-0 font-mono text-xs sm:text-[13px] text-amber-700 dark:text-amber-300">Null-masked</span>
           </div>
           <p className="ml-body-sm mt-0.5 text-[var(--ml-text-muted)]">

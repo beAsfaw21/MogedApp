@@ -312,11 +312,11 @@ export function TradeoffLabView({
           </button>
         </div>
 
-        <div className={mobileRoadmapOpen ? 'ml-reveal mt-4 grid gap-4 md:grid-cols-3' : 'hidden md:grid mt-5 gap-5 md:grid-cols-3'}>
+        <div className={mobileRoadmapOpen ? 'ml-reveal mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3' : 'hidden md:grid mt-5 gap-5 md:grid-cols-2 lg:grid-cols-3'}>
           {FUTURE_TRADEOFF_ROADMAP.map((item) => (
             <div
               key={item.chapterId}
-              className="rounded-xl border ml-panel p-4 sm:p-5"
+              className="rounded-xl border ml-panel p-4 sm:p-5 min-w-0"
             >
               <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
                 Chapter {item.chapterNumber}

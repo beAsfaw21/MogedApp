@@ -912,7 +912,7 @@ export function InteractiveLabView({
                   type="button"
                   data-active={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className="ml-segmented-tab flex-1 !px-2.5"
+                  className="ml-segmented-tab flex-1 !px-2 lg:!px-1.5 xl:!px-2.5 lg:!text-[11.5px] xl:!text-[13px] whitespace-nowrap"
                 >
                   {tab.label}
                 </button>
@@ -1021,8 +1021,8 @@ export function InteractiveLabView({
                 2. Transmitter &amp; Receiver
               </h2>
               <div className="mt-4 space-y-4 text-[15px]">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2 min-w-0">
+                  <div className="min-w-0">
                     <label htmlFor="lab-mod" className="block font-medium text-[var(--ml-text-secondary)]">
                       Modulation Scheme
                     </label>
@@ -1438,8 +1438,8 @@ export function InteractiveLabView({
           </section>
 
           {/* Frequency Domain + I/Q Diagrams */}
-          <div className="grid gap-4 sm:gap-6 md:grid-cols-12">
-            <section className="ml-card min-w-0 rounded-2xl border p-4 sm:p-6 md:col-span-7">
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-12 lg:grid-cols-1 xl:grid-cols-12">
+            <section className="ml-card min-w-0 rounded-2xl border p-4 sm:p-6 md:col-span-7 lg:col-span-1 xl:col-span-7">
               <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="ml-h3">
@@ -1488,8 +1488,8 @@ export function InteractiveLabView({
               />
             </section>
 
-            <section className="ml-card min-w-0 rounded-2xl border p-4 sm:p-6 md:col-span-5">
-              <div className="mb-3.5 flex items-center justify-between gap-2">
+            <section className="ml-card min-w-0 rounded-2xl border p-4 sm:p-6 md:col-span-5 lg:col-span-1 xl:col-span-5">
+              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="ml-h3">
                   I/Q Complex Envelope
                 </h2>
@@ -1504,7 +1504,7 @@ export function InteractiveLabView({
             <h2 className="ml-h3">
               Calibrated Signal &amp; Link Measurements
             </h2>
-            <div className="mt-3 sm:mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-4">
+            <div className="mt-3 sm:mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
               <MetricBox
                 label="Pre-Detection SNR"
                 value={
@@ -1607,7 +1607,7 @@ export function InteractiveLabView({
             {/* FM Bessel Sidebands */}
             {config.txRx.modulation === 'fm' && (
               <div className="mt-5 border-t border-[#d8e1ed] dark:border-[#303945] pt-4">
-                <div className="mb-2.5 flex items-center justify-between text-sm">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span className="font-medium text-[#243652] dark:text-slate-200">
                     FM Bessel Sideband Magnitudes |Ac·Jn(β)|
                   </span>
@@ -1615,7 +1615,7 @@ export function InteractiveLabView({
                     Carrier Pc: {result.measurements.carrierPowerW.toFixed(3)} W
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2.5 text-center font-mono text-xs sm:grid-cols-7">
+                <div className="grid grid-cols-3 gap-2.5 text-center font-mono text-xs sm:grid-cols-4 xl:grid-cols-7">
                   {result.besselSidebands.map((b) => {
                     const pct = Math.min(
                       100,

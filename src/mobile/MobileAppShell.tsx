@@ -72,8 +72,8 @@ export function MobileAppShell({
   return (
     <div className="flex min-h-screen flex-col ml-canvas pb-[calc(5rem+env(safe-area-inset-bottom,0px))] dark:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]">
       {/* Distinctive compact shared engineering header */}
-      <header className="relative overflow-visible ml-header px-3 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1">
-        <div className="relative mx-auto flex h-[3.25rem] max-w-xl items-center justify-between gap-2 overflow-hidden rounded-2xl px-3 ml-header-surface">
+      <header className="relative overflow-visible ml-header px-2.5 min-[360px]:px-3 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1">
+        <div className="relative mx-auto flex h-[3.25rem] max-w-xl sm:max-w-2xl items-center justify-between gap-1.5 min-[360px]:gap-2 overflow-hidden rounded-2xl px-2.5 min-[360px]:px-3 ml-header-surface">
           {/* Light mode inset pale-teal carrier wave */}
           <svg
             aria-hidden="true"
@@ -151,7 +151,7 @@ export function MobileAppShell({
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="relative z-10 group inline-flex min-h-[44px] items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8] rounded-lg"
+            className="relative z-10 group inline-flex min-h-[44px] items-center gap-1.5 min-[360px]:gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8] rounded-lg"
           >
             {/* Precision Oscilloscope Wave Crest Emblem */}
             <MogedLabLogoMark
@@ -159,12 +159,12 @@ export function MobileAppShell({
               className="border-white/40 bg-[#f7f8f5] shadow-[0_2px_6px_rgba(10,28,31,0.22)] group-hover:border-[#a9d9cf] dark:border-[#745a7a]/65 dark:bg-[#2a1f2e]/90 dark:shadow-none dark:group-hover:border-[#35c6c8]/70"
             />
 
-            <span className="font-display text-[18px] font-extrabold tracking-[-0.025em] text-[#f7f8f5] dark:text-[#f8f2f7] whitespace-nowrap">
+            <span className="font-display text-[15.5px] min-[360px]:text-[18px] font-extrabold tracking-[-0.025em] text-[#f7f8f5] dark:text-[#f8f2f7] whitespace-nowrap">
               Moged
               <span className="font-medium tracking-[-0.01em] text-[#a9d9cf] dark:bg-gradient-to-r dark:from-[#5eead4] dark:to-[#35c6c8] dark:bg-clip-text dark:text-transparent">
                 Lab
               </span>{' '}
-              <span className="dark:hidden font-medium text-[0.78em] tracking-normal text-[#d5e3e1]">
+              <span className="hidden min-[360px]:inline dark:hidden font-medium text-[0.76em] min-[360px]:text-[0.78em] tracking-normal text-[#d5e3e1]">
                 (ሞገድ)
               </span>
             </span>
@@ -176,7 +176,7 @@ export function MobileAppShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-xl flex-1 px-3.5 pt-3.5 pb-6 min-w-0">
+      <main className="mx-auto w-full max-w-xl sm:max-w-2xl flex-1 px-3.5 sm:px-5 pt-3.5 pb-6 min-w-0">
         {children}
       </main>
 
@@ -185,7 +185,7 @@ export function MobileAppShell({
         aria-label="Mobile navigation"
         className="fixed bottom-0 inset-x-0 z-40 border-t ml-mobile-nav backdrop-blur-md pb-safe dark:pointer-events-none dark:border-t-0 dark:backdrop-blur-none dark:px-3 dark:pt-2 dark:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]"
       >
-        <div className="ml-mobile-nav-pill mx-auto grid max-w-xl grid-cols-4 dark:pointer-events-auto dark:max-w-[420px] dark:gap-1 dark:rounded-full dark:p-1.5">
+        <div className="ml-mobile-nav-pill mx-auto grid max-w-xl sm:max-w-2xl grid-cols-4 dark:pointer-events-auto dark:max-w-[420px] dark:gap-1 dark:rounded-full dark:p-1.5">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;

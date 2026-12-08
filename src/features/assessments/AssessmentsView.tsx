@@ -86,8 +86,8 @@ export function AssessmentsView() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-          <div className="rounded-xl border ml-card px-4 py-2.5 font-mono text-xs sm:text-sm min-w-[205px]">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0 w-full sm:w-auto">
+          <div className="rounded-xl border ml-card px-4 py-2.5 font-mono text-xs sm:text-sm w-full sm:w-auto sm:min-w-[205px]">
             <div className="flex items-center justify-between gap-3">
               <span className="text-[var(--ml-text-muted)]">Score</span>
               <span className="font-bold text-[var(--ml-accent-text)] tabular-nums">
@@ -151,7 +151,7 @@ export function AssessmentsView() {
               key={q.id}
               className="rounded-2xl border ml-card p-5 sm:p-6 min-w-0 flex flex-col justify-between"
             >
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--ml-accent-text)]">
                     Question {String(idx + 1).padStart(2, '0')}
@@ -168,7 +168,7 @@ export function AssessmentsView() {
                 </h2>
 
                 {q.equationLatex && (
-                  <div className="mt-3 sm:mt-3.5 overflow-x-auto rounded-xl border ml-plot px-3 sm:px-4 py-2.5">
+                  <div className="mt-3 sm:mt-3.5 min-w-0 overflow-x-auto rounded-xl border ml-plot px-3 sm:px-4 py-2.5">
                     <MathFormula latex={q.equationLatex} displayMode />
                   </div>
                 )}
@@ -227,7 +227,7 @@ export function AssessmentsView() {
                   ) : (
                     <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                   )}
-                  <div>
+                  <div className="min-w-0">
                     <span className="font-semibold">
                       {isCorrect ? 'Correct: ' : 'Explanation: '}
                     </span>
