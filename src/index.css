@@ -279,6 +279,35 @@
     box-shadow: var(--ml-shadow-mobile-nav);
   }
 
+  .dark .ml-mobile-nav {
+    background: linear-gradient(
+      0deg,
+      rgba(16, 19, 24, 0.92) 0%,
+      rgba(16, 19, 24, 0.62) 68%,
+      rgba(16, 19, 24, 0) 100%
+    );
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .dark .ml-mobile-nav-pill {
+    background:
+      radial-gradient(56% 125% at 18% 0%, rgba(182, 134, 196, 0.14) 0%, rgba(182, 134, 196, 0) 70%),
+      radial-gradient(46% 120% at 84% 100%, rgba(169, 217, 207, 0.08) 0%, rgba(169, 217, 207, 0) 72%),
+      linear-gradient(
+        135deg,
+        rgba(64, 48, 68, 0.96) 0%,
+        rgba(48, 36, 56, 0.97) 58%,
+        rgba(40, 29, 48, 0.98) 100%
+      );
+    border: 1px solid rgba(220, 200, 230, 0.15);
+    box-shadow:
+      0 14px 30px -10px rgba(6, 4, 10, 0.78),
+      0 4px 12px -4px rgba(24, 16, 30, 0.55),
+      inset 0 1px 0 rgba(245, 235, 250, 0.13);
+    backdrop-filter: blur(16px);
+  }
+
   .ml-card {
     background-color: var(--ml-bg-surface);
     border-color: var(--ml-border);

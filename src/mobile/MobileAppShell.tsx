@@ -69,7 +69,7 @@ export function MobileAppShell({
   ];
 
   return (
-    <div className="flex min-h-screen flex-col ml-canvas pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
+    <div className="flex min-h-screen flex-col ml-canvas pb-[calc(5rem+env(safe-area-inset-bottom,0px))] dark:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]">
       {/* Distinctive compact shared engineering header */}
       <header className="relative overflow-visible ml-header px-3 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1">
         <div className="relative mx-auto flex h-[3.25rem] max-w-xl items-center justify-between gap-2 overflow-hidden rounded-2xl px-3 ml-header-surface">
@@ -182,9 +182,9 @@ export function MobileAppShell({
       {/* Fixed 4-destination mobile app bottom bar: Home, Learn, Media, Explore */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 inset-x-0 z-40 border-t ml-mobile-nav backdrop-blur-md pb-safe"
+        className="fixed bottom-0 inset-x-0 z-40 border-t ml-mobile-nav backdrop-blur-md pb-safe dark:pointer-events-none dark:border-t-0 dark:backdrop-blur-none dark:px-3 dark:pt-2 dark:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]"
       >
-        <div className="mx-auto grid max-w-xl grid-cols-4">
+        <div className="ml-mobile-nav-pill mx-auto grid max-w-xl grid-cols-4 dark:pointer-events-auto dark:max-w-[420px] dark:gap-1 dark:rounded-full dark:p-1.5">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -194,19 +194,33 @@ export function MobileAppShell({
                 type="button"
                 onClick={() => handleTabPress(tab.key)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
+                className={`group relative flex min-h-[58px] dark:min-h-[48px] flex-col items-center justify-center gap-1 px-1 py-1.5 dark:px-1.5 dark:pt-2 dark:pb-1.5 dark:rounded-full text-[12px] dark:text-[11.5px] font-semibold transition-all duration-150 cursor-pointer dark:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#a9d9cf] ${
                   isActive
-                    ? 'text-[var(--ml-accent-text)] bg-[#087f8c]/10 dark:text-[#47d3d5] dark:bg-[#35c6c8]/[0.07]'
-                    : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] dark:text-[#8793a3] dark:hover:text-[#f1f4f8]'
+                    ? 'text-[var(--ml-accent-text)] bg-[#087f8c]/10 dark:bg-[#51415a] dark:text-[#a9d9cf] dark:font-semibold dark:ring-1 dark:ring-inset dark:ring-[rgba(220,200,230,0.18)] dark:shadow-[inset_0_1px_0_rgba(240,226,248,0.14),0_2px_10px_-3px_rgba(169,217,207,0.16)]'
+                    : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] dark:font-medium dark:text-[#c7becc] dark:hover:bg-white/[0.04] dark:hover:text-[#f2ecf5]'
                 }`}
               >
                 {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 inset-x-5 h-[2px] rounded-b-full bg-[var(--ml-accent)] dark:bg-[#35c6c8]"
-                  />
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 inset-x-5 h-[2px] rounded-b-full bg-[var(--ml-accent)] dark:hidden"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="hidden dark:block absolute top-1 left-1/2 -translate-x-1/2 h-[2px] w-4 rounded-full bg-[#a9d9cf]/85"
+                    />
+                  </>
                 )}
-                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <Icon
+                  className={`h-5 w-5 dark:h-[19px] dark:w-[19px] shrink-0 transition-colors duration-150 ${
+                    isActive
+                      ? 'dark:text-[#a9d9cf]'
+                      : 'dark:text-[#b8aebe] dark:group-hover:text-[#e6ddeb]'
+                  }`}
+                  strokeWidth={1.9}
+                  aria-hidden="true"
+                />
                 <span className="leading-none">{tab.label}</span>
               </button>
             );
