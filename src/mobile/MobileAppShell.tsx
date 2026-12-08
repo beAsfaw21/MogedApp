@@ -71,13 +71,13 @@ export function MobileAppShell({
   return (
     <div className="flex min-h-screen flex-col ml-canvas pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
       {/* Distinctive compact shared engineering header */}
-      <header className="relative overflow-hidden border-b ml-header px-3.5">
-        {/* Subtle carrier-wave backdrop pattern */}
+      <header className="relative overflow-hidden border-b ml-header px-3.5 dark:overflow-visible dark:border-b-0 dark:bg-none dark:px-3 dark:pt-[calc(0.5rem+env(safe-area-inset-top,0px))] dark:pb-1">
+        {/* Light mode full-bleed carrier-wave backdrop pattern */}
         <svg
           aria-hidden="true"
           viewBox="0 0 400 56"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full text-[#087f8c]/22 dark:text-[#35c6c8]/18"
+          className="pointer-events-none dark:hidden absolute inset-0 h-full w-full text-[#087f8c]/22"
         >
           <path
             d="M 110 28 Q 126 12, 142 28 T 174 28 T 206 28 T 238 28 T 270 28 T 302 28 T 334 28 T 366 28 T 398 28"
@@ -97,30 +97,69 @@ export function MobileAppShell({
           />
         </svg>
 
-        <div className="relative mx-auto flex h-14 max-w-xl items-center justify-between gap-2">
+        <div className="relative mx-auto flex h-14 max-w-xl items-center justify-between gap-2 dark:h-[3.25rem] dark:overflow-hidden dark:rounded-2xl dark:px-3 ml-header-surface">
+          {/* Dark mode inset aubergine-to-cyan carrier wave */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 400 52"
+            preserveAspectRatio="none"
+            className="pointer-events-none hidden dark:block absolute inset-0 h-full w-full"
+          >
+            <defs>
+              <linearGradient id="mlMobileHdrWave" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#d8bfd8" stopOpacity="0" />
+                <stop offset="28%" stopColor="#d8bfd8" stopOpacity="0.16" />
+                <stop offset="68%" stopColor="#47d3d5" stopOpacity="0.24" />
+                <stop offset="100%" stopColor="#47d3d5" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <line
+              x1="0"
+              y1="30"
+              x2="400"
+              y2="30"
+              stroke="#f5edf4"
+              strokeOpacity="0.09"
+              strokeDasharray="3 5"
+              strokeWidth="0.75"
+            />
+            <path
+              d="M 88 30 Q 106 16, 124 30 T 160 30 T 196 30 Q 214 15, 232 30 T 268 30 T 304 30 T 340 30 T 376 30"
+              fill="none"
+              stroke="url(#mlMobileHdrWave)"
+              strokeWidth="1.25"
+            />
+          </svg>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden dark:block absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#f5edf4]/20 to-transparent"
+          />
+
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="group inline-flex min-h-[44px] items-center gap-2.5 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] rounded-lg"
+            className="relative z-10 group inline-flex min-h-[44px] items-center gap-2.5 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] rounded-lg"
           >
             {/* Precision Oscilloscope Wave Crest Emblem */}
             <MogedLabLogoMark
               size="sm"
-              className="dark:border-[#343a42] dark:bg-[#1c2026] dark:group-hover:border-[#35c6c8]/70"
+              className="dark:border-[#745a7a]/65 dark:bg-[#2a1f2e]/90 dark:group-hover:border-[#35c6c8]/70"
             />
 
-            <span className="font-display text-[19px] font-bold tracking-tight text-[var(--ml-text-primary)] whitespace-nowrap">
-              Moged<span className="text-[var(--ml-accent-text)]">Lab</span>
+            <span className="font-display text-[19px] font-bold tracking-tight text-[var(--ml-text-primary)] dark:text-[#f5edf4] whitespace-nowrap">
+              Moged<span className="text-[var(--ml-accent-text)] dark:text-[#47d3d5]">Lab</span>
             </span>
           </button>
 
-          <ThemeSwitcher compact />
+          <div className="relative z-10 shrink-0">
+            <ThemeSwitcher compact />
+          </div>
         </div>
 
-        {/* Crisp bottom accent hairline */}
+        {/* Light mode bottom accent hairline */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#087f8c]/40 to-transparent dark:via-[#35c6c8]/28"
+          className="pointer-events-none dark:hidden absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#087f8c]/40 to-transparent"
         />
       </header>
 
