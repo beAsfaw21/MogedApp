@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useChartTheme } from '../../context/ThemeContext';
+import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
+import { computePulseProbeIntegrand } from '../../simulation-engine/dynamicVisualization';
 import {
   runFourierTransformPulseLab,
   type SinglePulseType,
 } from '../../simulation-engine/fourierTransformPulse';
 import { MathFormula } from '../ui/MathFormula';
 import { ParameterSlider } from '../ui/ParameterSlider';
+import { SimulationPlaybackBar } from './SimulationPlaybackBar';
 
 export interface FourierTransformPulsePanelProps {
   compactMobileMode?: boolean;
@@ -38,16 +41,63 @@ export function FourierTransformPulsePanel({
     [pulseType, amplitude, widthMs, shiftMs, maxFreqHz, resolutionPoints]
   );
 
-  const hoveredPoint = useMemo(() => {
-    if (hoverFreqHz === null || result.spectrum.length === 0) return null;
-    return result.spectrum.reduce((best, curr) =>
-      Math.abs(curr.freqHz - hoverFreqHz) < Math.abs(best.freqHz - hoverFreqHz) ? curr : best
-    );
-  }, [hoverFreqHz, result.spectrum]);
+  const playback = useSimulationPlayback({
+    totalSteps: result.spectrum.length,
+    stepsPerSecond: 26,
+    defaultMode: 'dynamic',
+    wrap: true,
+    initialStep: Math.floor(result.spectrum.length / 2),
+    fpsCap: 24,
+  });
+
+  const isDynamic = playback.mode === 'dynamic';
+
+  const activePoint = useMemo(() => {
+    if (result.spectrum.length === 0) return null;
+    if (hoverFreqHz !== null) {
+      return result.spectrum.reduce((best, curr) =>
+        Math.abs(curr.freqHz - hoverFreqHz) < Math.abs(best.freqHz - hoverFreqHz) ? curr : best
+      );
+    }
+    if (isDynamic) {
+      return result.spectrum[playback.cursorIndex] ?? null;
+    }
+    return null;
+  }, [hoverFreqHz, isDynamic, playback.cursorIndex, result.spectrum]);
+
+  const probeSnapshot = useMemo(
+    () =>
+      activePoint
+        ? computePulseProbeIntegrand(
+            { pulseType, amplitude, widthMs, shiftMs },
+            result.timeSamples,
+            activePoint.freqHz
+          )
+        : null,
+    [activePoint, pulseType, amplitude, widthMs, shiftMs, result.timeSamples]
+  );
+
+  const jumpToFirstNull = () => {
+    if (result.spectrum.length === 0) return;
+    const targetF = Math.min(maxFreqHz, result.firstNullHz);
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < result.spectrum.length; i++) {
+      const d = Math.abs(result.spectrum[i].freqHz - targetF);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    playback.pause();
+    playback.setMode('dynamic');
+    playback.pause();
+    playback.setCursorIndex(bestIdx);
+  };
 
   // 1. Time Pulse Geometry
   const tw = 640;
-  const th = 190;
+  const th = 200;
   const tpL = 54;
   const tpR = 16;
   const tpT = 18;
@@ -55,14 +105,40 @@ export function FourierTransformPulsePanel({
   const tMin = result.timeSamples[0]?.tMs ?? -20;
   const tMax = result.timeSamples[result.timeSamples.length - 1]?.tMs ?? 20;
   const toTX = (tMs: number) => tpL + ((tMs - tMin) / Math.max(1e-6, tMax - tMin)) * (tw - tpL - tpR);
-  const toTY = (v: number) => tpT + (th - tpT - tpB) - (v / (amplitude * 1.2)) * (th - tpT - tpB);
+  const toTY = (v: number) => {
+    if (probeSnapshot) {
+      // Signed symmetric axis when plotting x(t) * cos(2*pi*f*t)
+      const plotH = th - tpT - tpB;
+      return tpT + plotH / 2 - (v / (amplitude * 1.15)) * (plotH / 2);
+    }
+    return tpT + (th - tpT - tpB) - (v / (amplitude * 1.2)) * (th - tpT - tpB);
+  };
+
   const pulsePath = useMemo(
     () =>
       result.timeSamples
         .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toTX(p.tMs).toFixed(1)} ${toTY(p.amplitudeV).toFixed(1)}`)
         .join(' '),
-    [result.timeSamples, amplitude, tMin, tMax]
+    [result.timeSamples, amplitude, tMin, tMax, probeSnapshot]
   );
+
+  const integrandAreaPath = useMemo(() => {
+    if (!probeSnapshot || probeSnapshot.samples.length === 0) return '';
+    const zeroY = toTY(0).toFixed(1);
+    const pts = probeSnapshot.samples
+      .map((s) => `${toTX(s.tMs).toFixed(1)} ${toTY(s.inPhaseIntegrand).toFixed(1)}`)
+      .join(' L ');
+    const firstX = toTX(probeSnapshot.samples[0].tMs).toFixed(1);
+    const lastX = toTX(probeSnapshot.samples[probeSnapshot.samples.length - 1].tMs).toFixed(1);
+    return `M ${firstX} ${zeroY} L ${pts} L ${lastX} ${zeroY} Z`;
+  }, [probeSnapshot, amplitude, tMin, tMax]);
+
+  const integrandPath = useMemo(() => {
+    if (!probeSnapshot) return '';
+    return probeSnapshot.samples
+      .map((s, i) => `${i === 0 ? 'M' : 'L'} ${toTX(s.tMs).toFixed(1)} ${toTY(s.inPhaseIntegrand).toFixed(1)}`)
+      .join(' ');
+  }, [probeSnapshot, amplitude, tMin, tMax]);
 
   // Frequency Spectra Geometry
   const fw = 520;
@@ -109,7 +185,7 @@ export function FourierTransformPulsePanel({
     setHoverFreqHz(Math.max(-maxFreqHz, Math.min(maxFreqHz, f)));
   };
 
-  const hoverLineStroke = isLight ? 'rgba(217, 119, 6, 0.75)' : 'rgba(251,191,36,0.6)';
+  const hoverLineStroke = isLight ? 'rgba(217, 119, 6, 0.8)' : 'rgba(251,191,36,0.75)';
   const nullMarkerStroke = isLight ? 'rgba(5, 150, 105, 0.48)' : 'rgba(52,211,153,0.4)';
 
   return (
@@ -317,13 +393,74 @@ export function FourierTransformPulsePanel({
         )}
       </div>
 
+      {/* Frequency-Probe Playback Bar */}
+      <div className="space-y-2.5">
+        <SimulationPlaybackBar
+          mode={playback.mode}
+          onModeChange={playback.setMode}
+          isPlaying={playback.isPlaying}
+          onTogglePlay={playback.togglePlay}
+          onRestart={playback.restart}
+          onStepBackward={() => playback.stepBackward(4)}
+          onStepForward={() => playback.stepForward(4)}
+          speed={playback.speed}
+          onSpeedChange={playback.setSpeed}
+          dynamicLabel="Probe Sweep"
+          staticLabel="Static View"
+          compact={compactMobileMode}
+          progressPct={
+            result.spectrum.length > 1
+              ? (playback.cursorIndex / (result.spectrum.length - 1)) * 100
+              : 0
+          }
+          stageLabel={
+            probeSnapshot
+              ? `Probing f = ${probeSnapshot.freqHz.toFixed(0)} Hz`
+              : 'Static Continuous Transform View'
+          }
+          readoutText={
+            probeSnapshot
+              ? `|X(f)| = ${(probeSnapshot.magnitude * 1000).toFixed(2)} mV·s · ∠ = ${
+                  probeSnapshot.phaseDeg !== null ? `${probeSnapshot.phaseDeg.toFixed(0)}°` : 'Null'
+                }`
+              : `1st Null ±${result.firstNullHz.toFixed(0)} Hz`
+          }
+          description={
+            probeSnapshot
+              ? probeSnapshot.isNearNull
+                ? `At f ≈ ±${result.firstNullHz.toFixed(0)} Hz, positive and negative lobes of x(t)cos(2πft) inside the pulse cancel out completely — producing a spectral null!`
+                : `Shaded curve inside x(t) plots x(t)·cos(2π·${probeSnapshot.freqHz.toFixed(0)}t). Its net signed area sets Re{X(f)}, while time shift t₀ = ${shiftMs.toFixed(1)} ms rotates the phase by −2πft₀.`
+              : 'Enable Probe Sweep to sweep f across the continuous spectrum and visualize the Fourier integral integrand inside the pulse.'
+          }
+        />
+
+        {isDynamic && (
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={jumpToFirstNull}
+              className="ml-chip cursor-pointer text-xs font-mono text-emerald-700 dark:text-emerald-300"
+            >
+              Inspect 1st Spectral Null (f = {result.firstNullHz.toFixed(0)} Hz)
+            </button>
+          </div>
+        )}
+      </div>
+
       {/* 5 Required Visualizations */}
-      {/* 1. Original Single Pulse x(t) */}
+      {/* 1. Original Single Pulse x(t) + Live Fourier Integrand */}
       <div className="rounded-2xl border ml-panel p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="ml-h3">
-            1. Original Non-Periodic Time Pulse x(t)
-          </h3>
+          <div>
+            <h3 className="ml-h3">
+              1. Non-Periodic Time Pulse x(t) {probeSnapshot ? '& Live Probe Integrand x(t)cos(2πft)' : ''}
+            </h3>
+            {probeSnapshot && (
+              <p className="ml-body-sm mt-0.5 text-[var(--ml-text-muted)]">
+                Net area under the shaded probe integrand equals Re{'{X(f)}'} at f = {probeSnapshot.freqHz.toFixed(0)} Hz.
+              </p>
+            )}
+          </div>
           <span className="font-mono text-sm text-[var(--ml-accent-text)] tabular-nums">
             τ = {widthMs.toFixed(1)} ms · t₀ = {shiftMs.toFixed(1)} ms
           </span>
@@ -332,14 +469,20 @@ export function FourierTransformPulsePanel({
           viewBox={`0 0 ${tw} ${th}`}
           className="mt-3 h-44 sm:h-56 w-full rounded-xl border ml-plot"
           role="img"
-          aria-label="Single non-periodic pulse in the time domain"
+          aria-label="Single non-periodic pulse and Fourier probe integrand in the time domain"
         >
-          {[0, 0.5, 1].map((frac) => {
+          {(probeSnapshot ? [-1, -0.5, 0, 0.5, 1] : [0, 0.5, 1]).map((frac) => {
             const v = frac * amplitude;
             const y = toTY(v);
             return (
               <g key={frac}>
-                <line x1={tpL} y1={y} x2={tw - tpR} y2={y} stroke={palette.grid} />
+                <line
+                  x1={tpL}
+                  y1={y}
+                  x2={tw - tpR}
+                  y2={y}
+                  stroke={frac === 0 ? palette.axis : palette.grid}
+                />
                 <text x={tpL - 6} y={y + 4} textAnchor="end" fill={palette.tick} fontSize="11.5" fontFamily="IBM Plex Mono, monospace">
                   {v.toFixed(1)}V
                 </text>
@@ -360,6 +503,22 @@ export function FourierTransformPulsePanel({
               {t.toFixed(1)} ms
             </text>
           ))}
+          {integrandAreaPath && (
+            <path
+              d={integrandAreaPath}
+              fill={probeSnapshot?.isNearNull ? palette.traceDemod : palette.tracePrimary}
+              fillOpacity="0.22"
+            />
+          )}
+          {integrandPath && (
+            <path
+              d={integrandPath}
+              fill="none"
+              stroke={probeSnapshot?.isNearNull ? palette.traceDemod : palette.tracePrimary}
+              strokeWidth="1.6"
+              strokeDasharray="4 3"
+            />
+          )}
           <path d={pulsePath} fill="none" stroke={palette.traceMessage} strokeWidth="2.2" />
         </svg>
       </div>
@@ -396,8 +555,11 @@ export function FourierTransformPulsePanel({
               </text>
             ))}
             <path d={rePath} fill="none" stroke={palette.tracePrimary} strokeWidth="2" />
-            {hoveredPoint && (
-              <line x1={toFX(hoveredPoint.freqHz)} y1={fpT} x2={toFX(hoveredPoint.freqHz)} y2={fh - fpB} stroke={hoverLineStroke} />
+            {activePoint && (
+              <>
+                <line x1={toFX(activePoint.freqHz)} y1={fpT} x2={toFX(activePoint.freqHz)} y2={fh - fpB} stroke={hoverLineStroke} strokeWidth="1.5" />
+                <circle cx={toFX(activePoint.freqHz)} cy={toSignedY(activePoint.real)} r="4" fill={palette.traceDemod} />
+              </>
             )}
           </svg>
         </div>
@@ -432,8 +594,11 @@ export function FourierTransformPulsePanel({
               </text>
             ))}
             <path d={imPath} fill="none" stroke={palette.traceFourier} strokeWidth="2" />
-            {hoveredPoint && (
-              <line x1={toFX(hoveredPoint.freqHz)} y1={fpT} x2={toFX(hoveredPoint.freqHz)} y2={fh - fpB} stroke={hoverLineStroke} />
+            {activePoint && (
+              <>
+                <line x1={toFX(activePoint.freqHz)} y1={fpT} x2={toFX(activePoint.freqHz)} y2={fh - fpB} stroke={hoverLineStroke} strokeWidth="1.5" />
+                <circle cx={toFX(activePoint.freqHz)} cy={toSignedY(activePoint.imag)} r="4" fill={palette.traceDemod} />
+              </>
             )}
           </svg>
         </div>
@@ -477,8 +642,11 @@ export function FourierTransformPulsePanel({
               </text>
             ))}
             <path d={magPath} fill="none" stroke={palette.traceMessage} strokeWidth="2.1" />
-            {hoveredPoint && (
-              <line x1={toFX(hoveredPoint.freqHz)} y1={fpT} x2={toFX(hoveredPoint.freqHz)} y2={fh - fpB} stroke={hoverLineStroke} />
+            {activePoint && (
+              <>
+                <line x1={toFX(activePoint.freqHz)} y1={fpT} x2={toFX(activePoint.freqHz)} y2={fh - fpB} stroke={hoverLineStroke} strokeWidth="1.5" />
+                <circle cx={toFX(activePoint.freqHz)} cy={toMagY(activePoint.magnitude)} r="4" fill={palette.traceDemod} />
+              </>
             )}
           </svg>
         </div>
@@ -525,8 +693,13 @@ export function FourierTransformPulsePanel({
                 />
               ) : null
             )}
-            {hoveredPoint && (
-              <line x1={toFX(hoveredPoint.freqHz)} y1={fpT} x2={toFX(hoveredPoint.freqHz)} y2={fh - fpB} stroke={hoverLineStroke} />
+            {activePoint && (
+              <>
+                <line x1={toFX(activePoint.freqHz)} y1={fpT} x2={toFX(activePoint.freqHz)} y2={fh - fpB} stroke={hoverLineStroke} strokeWidth="1.5" />
+                {activePoint.phaseDeg !== null && (
+                  <circle cx={toFX(activePoint.freqHz)} cy={toPhaseY(activePoint.phaseDeg)} r="4" fill={palette.traceDemod} />
+                )}
+              </>
             )}
           </svg>
         </div>
@@ -553,13 +726,15 @@ export function FourierTransformPulsePanel({
           </div>
         </div>
         <div className="ml-metric-tile min-w-0">
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Hovered Sample</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+            {hoverFreqHz !== null ? 'Hovered Sample' : 'Active Probe Sample'}
+          </div>
           <div className="mt-1 font-mono text-sm font-semibold text-amber-700 dark:text-amber-300 tabular-nums break-words">
-            {hoveredPoint
-              ? `${hoveredPoint.freqHz.toFixed(0)} Hz · |X|=${(hoveredPoint.magnitude * 1000).toFixed(2)}m · ∠=${
-                  hoveredPoint.phaseDeg !== null ? `${hoveredPoint.phaseDeg.toFixed(0)}°` : 'Null'
+            {activePoint
+              ? `${activePoint.freqHz.toFixed(0)} Hz · |X|=${(activePoint.magnitude * 1000).toFixed(2)}m · ∠=${
+                  activePoint.phaseDeg !== null ? `${activePoint.phaseDeg.toFixed(0)}°` : 'Null'
                 }`
-              : 'Hover any spectrum plot'}
+              : 'Enable Probe Sweep or hover'}
           </div>
         </div>
       </div>

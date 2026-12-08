@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
+import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
 import {
   createDefaultSimulationConfig,
   ensureAdequateSampling,
@@ -9,6 +10,8 @@ import type { ModulationScheme, WaveformType } from '../../types/simulation';
 import { ParameterSlider } from '../ui/ParameterSlider';
 import { OscilloscopePlot } from '../visualizations/OscilloscopePlot';
 import { SpectrumPlot } from '../visualizations/SpectrumPlot';
+import { SignalChainAnimator } from './SignalChainAnimator';
+import { SimulationPlaybackBar } from './SimulationPlaybackBar';
 
 interface AmSchemeMeta {
   scheme: Extract<ModulationScheme, 'am' | 'dsb-sc' | 'ssb-usb' | 'vsb'>;
@@ -66,6 +69,29 @@ export function AmComparisonLabPanel({
   }, [waveform, messageFreqHz, carrierFreqHz, amIndex, snrDb, awgnEnabled]);
 
   const activeRun = runs.find((r) => r.meta.scheme === inspectedScheme) ?? runs[0];
+  const windowLength = Math.min(320, activeRun.result.samples.length);
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, windowLength),
+    stepsPerSecond: 44,
+    defaultMode: 'dynamic',
+    wrap: true,
+    initialStep: 0,
+    fpsCap: 30,
+  });
+
+  const isDynamic = playback.mode === 'dynamic';
+  const activeSampleIndex = isDynamic ? playback.cursorIndex : null;
+  const activeSample = isDynamic
+    ? activeRun.result.samples[playback.cursorIndex] ?? activeRun.result.samples[0]
+    : null;
+
+  const handleSelectSampleIndex = (idx: number) => {
+    playback.pause();
+    playback.setMode('dynamic');
+    playback.pause();
+    playback.setCursorIndex(idx);
+  };
+
   const maxSpecFreq = Math.min(
     activeRun.result.measurements.nyquistLimitHz ?? 4096,
     Math.max(1600, carrierFreqHz + messageFreqHz * 4)
@@ -88,6 +114,53 @@ export function AmComparisonLabPanel({
     </div>
   );
 
+  const dynamicFlowSection = (
+    <div className="space-y-3">
+      <SimulationPlaybackBar
+        mode={playback.mode}
+        onModeChange={playback.setMode}
+        isPlaying={playback.isPlaying}
+        onTogglePlay={playback.togglePlay}
+        onRestart={playback.restart}
+        onStepBackward={() => playback.stepBackward(4)}
+        onStepForward={() => playback.stepForward(4)}
+        speed={playback.speed}
+        onSpeedChange={playback.setSpeed}
+        compact={compactMobileMode}
+        progressPct={
+          windowLength > 1 ? (playback.cursorIndex / (windowLength - 1)) * 100 : 0
+        }
+        stageLabel={
+          activeSample
+            ? `${activeRun.meta.name} Flow · t = ${(activeSample.t * 1000).toFixed(2)} ms`
+            : `${activeRun.meta.name} Static View`
+        }
+        readoutText={
+          activeSample
+            ? `m=${activeSample.message.toFixed(2)}V → s=${activeSample.transmitted.toFixed(2)}V → m̂=${activeSample.demodulated.toFixed(2)}V`
+            : `η=${activeRun.result.measurements.modulationEfficiencyPct.toFixed(1)}%`
+        }
+        description={
+          isDynamic
+            ? `Tracing ${activeRun.meta.name} from message source m(t) through ${activeRun.meta.demod} receiver recovery m̂(t).`
+            : 'Enable Dynamic Flow to step through the Tx → Channel → Rx waveform stages.'
+        }
+      />
+
+      {isDynamic && (
+        <SignalChainAnimator
+          config={activeRun.cfg}
+          result={activeRun.result}
+          cursorIndex={playback.cursorIndex}
+          isPlaying={playback.isPlaying}
+          windowSamples={windowLength}
+          onSelectSampleIndex={handleSelectSampleIndex}
+          compact={compactMobileMode}
+        />
+      )}
+    </div>
+  );
+
   const plotsSection = (
     <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
       <OscilloscopePlot
@@ -97,6 +170,8 @@ export function AmComparisonLabPanel({
             ? ['transmitted', 'envelope', 'demodulated']
             : ['transmitted', 'message', 'demodulated']
         }
+        activeSampleIndex={activeSampleIndex}
+        onSelectSampleIndex={handleSelectSampleIndex}
         heightClass="h-52 sm:h-76"
       />
       <SpectrumPlot
@@ -307,6 +382,9 @@ export function AmComparisonLabPanel({
           </div>
         </div>
 
+        {/* Dynamic Tx → Channel → Rx Flow */}
+        {dynamicFlowSection}
+
         {/* Live Waveform & Spectrum Plots */}
         {plotsSection}
 
@@ -429,7 +507,7 @@ export function AmComparisonLabPanel({
       {/* Synchronized Live Metrics Across All 4 AM Schemes */}
       {comparisonTable}
 
-      {/* Scheme Selector + Live Time & Spectrum Plots */}
+      {/* Scheme Selector + Dynamic Flow + Live Time & Spectrum Plots */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-[15px] font-semibold text-[#17243a] dark:text-slate-200">
@@ -437,6 +515,8 @@ export function AmComparisonLabPanel({
           </div>
           {schemeSelector}
         </div>
+
+        {dynamicFlowSection}
 
         {plotsSection}
       </div>

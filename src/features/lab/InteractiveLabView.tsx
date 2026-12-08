@@ -13,6 +13,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ExperimentContextHeader } from '../../components/lab/ExperimentContextHeader';
+import { SignalChainAnimator } from '../../components/lab/SignalChainAnimator';
+import { SimulationPlaybackBar } from '../../components/lab/SimulationPlaybackBar';
 import { BroadcastExperimentPanel } from '../../components/lab/experiments/BroadcastExperimentPanel';
 import { OpticalExperimentPanel } from '../../components/lab/experiments/OpticalExperimentPanel';
 import { RadarExperimentPanel } from '../../components/lab/experiments/RadarExperimentPanel';
@@ -22,6 +24,7 @@ import { WirelessMimoExperimentPanel } from '../../components/lab/experiments/Wi
 import type { AppRoute } from '../../components/layout/Navbar';
 import { MathFormula } from '../../components/ui/MathFormula';
 import { IQPhasorPlot } from '../../components/visualizations/IQPhasorPlot';
+import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
 import {
   OscilloscopePlot,
   getTraceCatalog,
@@ -352,6 +355,23 @@ export function InteractiveLabView({
 
   const effectiveConfig = useMemo(() => ensureAdequateSampling(config), [config]);
   const result = useMemo(() => runSimulation(effectiveConfig), [effectiveConfig]);
+
+  const windowSampleCount = Math.min(timeWindow, result.samples.length);
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, windowSampleCount),
+    stepsPerSecond: Math.max(18, Math.round(windowSampleCount / 5)),
+    defaultMode: 'dynamic',
+    wrap: true,
+    fpsCap: 30,
+  });
+  const activeSampleIndex = playback.mode === 'dynamic' ? playback.cursorIndex : null;
+  const activeSample =
+    activeSampleIndex !== null
+      ? result.samples[Math.min(result.samples.length - 1, activeSampleIndex)]
+      : undefined;
+  const playbackReadout = activeSample
+    ? `t = ${(activeSample.t * 1000).toFixed(2)} ms · m(t) = ${activeSample.message.toFixed(2)} V · s(t) = ${activeSample.transmitted.toFixed(2)} V · r(t) = ${activeSample.received.toFixed(2)} V · m̂(t) = ${activeSample.demodulated.toFixed(2)} V`
+    : 'Static complete waveform view — switch to Dynamic Flow to inspect propagation sample by sample';
 
   const applyPreset = (id: Exclude<LabPresetId, 'custom'>) => {
     setActivePreset(id);
@@ -1402,6 +1422,55 @@ export function InteractiveLabView({
             </div>
           )}
 
+          {/* Live End-to-End Signal Propagation (Tx -> Channel -> Rx) */}
+          <section className="ml-card rounded-2xl border p-4 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="ml-h3">
+                  Live End-to-End Signal Chain (Tx → Channel → Rx)
+                </h2>
+                <p className="mt-0.5 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+                  Follow computed samples from baseband source m(t) through modulation, channel impairments, and demodulation. Click any waveform to pause and inspect that instant.
+                </p>
+              </div>
+              <span className="font-mono text-xs text-[var(--ml-accent-text)]">
+                {effectiveConfig.txRx.modulation.toUpperCase()} → {effectiveConfig.txRx.demodulation}
+              </span>
+            </div>
+
+            <SimulationPlaybackBar
+              mode={playback.mode}
+              onModeChange={playback.setMode}
+              isPlaying={playback.isPlaying}
+              onTogglePlay={playback.togglePlay}
+              onRestart={playback.restart}
+              onStepBackward={() => playback.stepBackward(4)}
+              onStepForward={() => playback.stepForward(4)}
+              speed={playback.speed}
+              onSpeedChange={playback.setSpeed}
+              progressPct={
+                windowSampleCount > 1
+                  ? (playback.cursorIndex / (windowSampleCount - 1)) * 100
+                  : 0
+              }
+              stageLabel={
+                effectiveConfig.txRx.modulation === 'baseband'
+                  ? 'Baseband Fourier Synthesis → Channel → Receiver Filter'
+                  : `Source m(t) → ${effectiveConfig.txRx.modulation.toUpperCase()} Tx → Channel (${effectiveConfig.channel.awgnEnabled ? `${effectiveConfig.channel.snrDb} dB AWGN` : 'Clean'}) → ${effectiveConfig.txRx.demodulation} Rx`
+              }
+              readoutText={playbackReadout}
+            />
+
+            <SignalChainAnimator
+              config={effectiveConfig}
+              result={result}
+              cursorIndex={playback.cursorIndex}
+              isPlaying={playback.isPlaying && playback.mode === 'dynamic'}
+              windowSamples={windowSampleCount}
+              onSelectSampleIndex={playback.scrubToIndex}
+            />
+          </section>
+
           {/* Time-Domain Oscilloscope */}
           <section className="ml-card rounded-2xl border p-4 sm:p-6">
             <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
@@ -1410,7 +1479,7 @@ export function InteractiveLabView({
                   Time-Domain Oscilloscope
                 </h2>
                 <p className="ml-label mt-0.5 hidden sm:block">
-                  Hover waveform for calibrated voltage &amp; millisecond probe
+                  Hover or click waveform for calibrated voltage &amp; millisecond probe
                 </p>
               </div>
 
@@ -1468,6 +1537,8 @@ export function InteractiveLabView({
               visibleTraces={visibleTraces}
               windowCycles={timeWindow}
               heightClass="h-56 sm:h-84"
+              activeSampleIndex={activeSampleIndex}
+              onSelectSampleIndex={playback.scrubToIndex}
             />
           </section>
 
@@ -1530,7 +1601,11 @@ export function InteractiveLabView({
                 </h2>
                 <span className="font-mono text-xs sm:text-sm text-[var(--ml-indigo-text)]">z̃(t) = I + jQ</span>
               </div>
-              <IQPhasorPlot trajectory={result.iqTrajectory} heightClass="h-52 sm:h-76" />
+              <IQPhasorPlot
+                trajectory={result.iqTrajectory}
+                heightClass="h-52 sm:h-76"
+                activeSampleIndex={activeSampleIndex}
+              />
             </section>
           </div>
 

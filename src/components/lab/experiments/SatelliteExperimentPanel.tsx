@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import { useChartTheme } from '../../../context/ThemeContext';
+import { useSimulationPlayback } from '../../../hooks/useSimulationPlayback';
 import { runSatelliteLinkSimulation } from '../../../simulation-engine/experiments/satelliteLinkEngine';
 import type {
   SatelliteBand,
@@ -8,6 +9,7 @@ import type {
   SatelliteModulation,
 } from '../../../types/experiments';
 import { IqScatterSvgPlot, MultiTraceSvgPlot } from '../ExperimentCharts';
+import { SimulationPlaybackBar } from '../SimulationPlaybackBar';
 
 interface SatelliteExperimentPanelProps {
   params: SatelliteExperimentParams;
@@ -50,6 +52,24 @@ export function SatelliteExperimentPanel({
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const palette = useChartTheme();
   const sim = useMemo(() => runSatelliteLinkSimulation(params), [params]);
+
+  const previewCount = sim.waveformPreview.length;
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, previewCount),
+    stepsPerSecond: 26,
+    defaultMode: 'dynamic',
+    wrap: true,
+    fpsCap: 30,
+  });
+  const activeIdx = playback.mode === 'dynamic' ? playback.cursorIndex : null;
+  const activePt =
+    activeIdx !== null && previewCount > 0
+      ? sim.waveformPreview[Math.min(previewCount - 1, activeIdx)]
+      : undefined;
+  const activeConstIdx =
+    activeIdx !== null && sim.iqConstellation.length > 0 && previewCount > 0
+      ? Math.round((activeIdx / Math.max(1, previewCount - 1)) * (sim.iqConstellation.length - 1))
+      : null;
 
   const handleBandSwitch = (band: SatelliteBand) => {
     onChange({
@@ -253,6 +273,27 @@ export function SatelliteExperimentPanel({
           </div>
         </section>
 
+        <SimulationPlaybackBar
+          mode={playback.mode}
+          onModeChange={playback.setMode}
+          isPlaying={playback.isPlaying}
+          onTogglePlay={playback.togglePlay}
+          onRestart={playback.restart}
+          onStepBackward={() => playback.stepBackward(2)}
+          onStepForward={() => playback.stepForward(2)}
+          speed={playback.speed}
+          onSpeedChange={playback.setSpeed}
+          progressPct={
+            previewCount > 1 ? (playback.cursorIndex / (previewCount - 1)) * 100 : 0
+          }
+          stageLabel={`Spacecraft Tx (${params.modulation.toUpperCase()}) → ${sim.fsplDb.toFixed(1)} dB Free-Space Path Loss → Cryo Ground Rx`}
+          readoutText={
+            activePt
+              ? `t = ${(activeIdx! / Math.max(1, previewCount - 1) * 31).toFixed(1)} ms · Tx = ${activePt.tx.toFixed(2)} · Rx = ${activePt.rx.toFixed(2)} · Out = ${activePt.recovered.toFixed(2)}`
+              : 'Static full telemetry frame — switch to Dynamic Flow to track signal through space loss'
+          }
+        />
+
         {/* Waveforms */}
         <MultiTraceSvgPlot
           title="Transmitted vs. Noisy Received & Recovered Telemetry Signal"
@@ -264,6 +305,7 @@ export function SatelliteExperimentPanel({
           ]}
           xLeftLabel="0 ms"
           xRightLabel="31 ms"
+          activeIndex={activeIdx}
           ariaLabel="Satellite telemetry waveforms"
         />
 
@@ -294,6 +336,7 @@ export function SatelliteExperimentPanel({
                   : 'Coherent antipodal/quadrature constellation points'
               }
               points={sim.iqConstellation}
+              activePointIndex={activeConstIdx}
               ariaLabel="Satellite I/Q plot"
             />
           </div>

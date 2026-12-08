@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useChartTheme } from '../../context/ThemeContext';
+import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
 import {
   createDefaultAngleLabConfig,
   runAngleModulationLab,
@@ -11,6 +12,7 @@ import { MathFormula } from '../ui/MathFormula';
 import { ParameterSlider } from '../ui/ParameterSlider';
 import { OscilloscopePlot } from '../visualizations/OscilloscopePlot';
 import { PowerQualityBreakdownPanel } from './PowerQualityBreakdownPanel';
+import { SimulationPlaybackBar } from './SimulationPlaybackBar';
 
 interface AngleModulationPanelProps {
   initialMode?: AngleMode;
@@ -58,6 +60,27 @@ export function AngleModulationPanel({
       instPhaseRad: s.instPhaseRad ?? 0,
     }));
   }, [result.activeResult.samples, cfg.carrierAmpV, cfg.carrierFreqHz]);
+
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, carrierWavePoints.length),
+    stepsPerSecond: 30,
+    defaultMode: 'dynamic',
+    wrap: true,
+    initialStep: 0,
+    fpsCap: 30,
+  });
+
+  const isDynamic = playback.mode === 'dynamic';
+  const activeIdx = isDynamic
+    ? Math.min(Math.max(0, carrierWavePoints.length - 1), playback.cursorIndex)
+    : null;
+  const activePoint = activeIdx !== null ? carrierWavePoints[activeIdx] : null;
+  const handleSelectIdx = (idx: number) => {
+    playback.pause();
+    playback.setMode('dynamic');
+    playback.pause();
+    playback.setCursorIndex(idx);
+  };
 
   // Instantaneous Phase & Frequency SVG Geometry
   const iw = 520;
@@ -385,6 +408,44 @@ export function AngleModulationPanel({
         </>
       )}
 
+      {/* Angle Modulation Dynamic Playback Bar */}
+      <SimulationPlaybackBar
+        mode={playback.mode}
+        onModeChange={playback.setMode}
+        isPlaying={playback.isPlaying}
+        onTogglePlay={playback.togglePlay}
+        onRestart={playback.restart}
+        onStepBackward={() => playback.stepBackward(3)}
+        onStepForward={() => playback.stepForward(3)}
+        speed={playback.speed}
+        onSpeedChange={playback.setSpeed}
+        dynamicLabel="Angle Sweep"
+        staticLabel="Static View"
+        compact={compactMobileMode}
+        progressPct={
+          carrierWavePoints.length > 1
+            ? (playback.cursorIndex / (carrierWavePoints.length - 1)) * 100
+            : 0
+        }
+        stageLabel={
+          activePoint
+            ? `${cfg.activeMode.toUpperCase()} Sweep · t = ${activePoint.tMs.toFixed(2)} ms`
+            : `Static ${cfg.activeMode.toUpperCase()} View`
+        }
+        readoutText={
+          activePoint
+            ? `θ_dev = ${activePoint.instPhaseRad >= 0 ? '+' : ''}${activePoint.instPhaseRad.toFixed(2)} rad · fᵢ = ${activePoint.instFreqHz.toFixed(0)} Hz`
+            : `fc = ${cfg.carrierFreqHz} Hz`
+        }
+        description={
+          activePoint
+            ? cfg.activeMode === 'fm'
+              ? 'Notice instantaneous frequency fᵢ(t) tracks m(t) directly while amplitude remains constant at Ac.'
+              : 'Notice phase deviation θ_dev(t) mirrors m(t) while fᵢ(t) peaks where m(t) slopes steepest.'
+            : 'Enable Angle Sweep to inspect instantaneous phase deviation and frequency oscillation together.'
+        }
+      />
+
       {/* Time-Domain Waveform & Recovered Signal */}
       <div className="space-y-4 sm:space-y-5">
         <div className="rounded-2xl border ml-panel p-4 sm:p-5">
@@ -401,6 +462,8 @@ export function AngleModulationPanel({
               samples={result.activeResult.samples}
               visibleTraces={['transmitted', 'message', 'demodulated']}
               windowCycles={Math.min(480, Math.round(result.effectiveSampleRateHz * 0.035))}
+              activeSampleIndex={activeIdx}
+              onSelectSampleIndex={handleSelectIdx}
               heightClass="h-52 sm:h-76"
             />
           </div>
@@ -434,6 +497,24 @@ export function AngleModulationPanel({
                 stroke={palette.traceEnvelope}
                 strokeWidth="2.2"
               />
+              {activePoint && (
+                <g>
+                  <line
+                    x1={toIX(activePoint.tMs)}
+                    y1={ipT}
+                    x2={toIX(activePoint.tMs)}
+                    y2={ih - ipB}
+                    stroke={palette.crosshair}
+                    strokeDasharray="3 3"
+                  />
+                  <circle
+                    cx={toIX(activePoint.tMs)}
+                    cy={toPhaseDevY(activePoint.instPhaseRad)}
+                    r="4"
+                    fill={palette.traceEnvelope}
+                  />
+                </g>
+              )}
             </svg>
           </div>
 
@@ -463,6 +544,24 @@ export function AngleModulationPanel({
                 stroke={palette.tracePrimary}
                 strokeWidth="2.2"
               />
+              {activePoint && (
+                <g>
+                  <line
+                    x1={toIX(activePoint.tMs)}
+                    y1={ipT}
+                    x2={toIX(activePoint.tMs)}
+                    y2={ih - ipB}
+                    stroke={palette.crosshair}
+                    strokeDasharray="3 3"
+                  />
+                  <circle
+                    cx={toIX(activePoint.tMs)}
+                    cy={toIfY(activePoint.instFreqHz)}
+                    r="4"
+                    fill={palette.tracePrimary}
+                  />
+                </g>
+              )}
             </svg>
           </div>
         </div>

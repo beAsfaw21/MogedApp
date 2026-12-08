@@ -10,6 +10,8 @@ import {
   Sliders,
   X,
 } from 'lucide-react';
+import { SignalChainAnimator } from '../components/lab/SignalChainAnimator';
+import { SimulationPlaybackBar } from '../components/lab/SimulationPlaybackBar';
 import { BroadcastExperimentPanel } from '../components/lab/experiments/BroadcastExperimentPanel';
 import { OpticalExperimentPanel } from '../components/lab/experiments/OpticalExperimentPanel';
 import { RadarExperimentPanel } from '../components/lab/experiments/RadarExperimentPanel';
@@ -18,6 +20,7 @@ import { SdrExperimentPanel } from '../components/lab/experiments/SdrExperimentP
 import { WirelessMimoExperimentPanel } from '../components/lab/experiments/WirelessMimoExperimentPanel';
 import { MathFormula } from '../components/ui/MathFormula';
 import { IQPhasorPlot } from '../components/visualizations/IQPhasorPlot';
+import { useSimulationPlayback } from '../hooks/useSimulationPlayback';
 import {
   getTraceCatalog,
   OscilloscopePlot,
@@ -74,7 +77,7 @@ interface MobileLabViewProps {
   onNavigate?: NavigateFn;
 }
 
-type PlotStageTab = 'oscilloscope' | 'spectrum' | 'iq';
+type PlotStageTab = 'oscilloscope' | 'chain' | 'spectrum' | 'iq';
 type SheetTab = 'source' | 'txrx' | 'channel';
 
 export function MobileLabView({
@@ -224,6 +227,23 @@ export function MobileLabView({
 
   const effectiveConfig = useMemo(() => ensureAdequateSampling(config), [config]);
   const result = useMemo(() => runSimulation(effectiveConfig), [effectiveConfig]);
+
+  const mobileWindowCount = Math.min(260, result.samples.length);
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, mobileWindowCount),
+    stepsPerSecond: 44,
+    defaultMode: 'dynamic',
+    wrap: true,
+    fpsCap: 30,
+  });
+  const activeSampleIndex = playback.mode === 'dynamic' ? playback.cursorIndex : null;
+  const activeSample =
+    activeSampleIndex !== null
+      ? result.samples[Math.min(result.samples.length - 1, activeSampleIndex)]
+      : undefined;
+  const playbackReadout = activeSample
+    ? `t=${(activeSample.t * 1000).toFixed(1)}ms · m=${activeSample.message.toFixed(2)}V · r=${activeSample.received.toFixed(2)}V`
+    : 'Static full waveform view';
 
   const applyPreset = (id: Exclude<LabPresetId, 'custom'>) => {
     const state = buildPresetSimulationState(id);
@@ -592,18 +612,37 @@ export function MobileLabView({
         </div>
       )}
 
-      {/* LIVE STAGE FIRST: Tabbed Plots */}
+      {/* LIVE STAGE FIRST: Tabbed Plots & Dynamic Flow */}
       <section aria-label="Live signal plots" className="space-y-2.5">
+        <SimulationPlaybackBar
+          compact
+          mode={playback.mode}
+          onModeChange={playback.setMode}
+          isPlaying={playback.isPlaying}
+          onTogglePlay={playback.togglePlay}
+          onRestart={playback.restart}
+          onStepBackward={() => playback.stepBackward(4)}
+          onStepForward={() => playback.stepForward(4)}
+          progressPct={
+            mobileWindowCount > 1
+              ? (playback.cursorIndex / (mobileWindowCount - 1)) * 100
+              : 0
+          }
+          stageLabel={`${effectiveConfig.txRx.modulation.toUpperCase()} → ${effectiveConfig.txRx.demodulation}`}
+          readoutText={playbackReadout}
+        />
+
         <div
-          className="ml-segmented !grid grid-cols-3 w-full"
+          className="ml-segmented !grid grid-cols-4 w-full"
           role="tablist"
           aria-label="Live plot view"
         >
           {(
             [
-              { id: 'oscilloscope', label: 'Oscilloscope' },
+              { id: 'oscilloscope', label: 'Scope' },
+              { id: 'chain', label: 'Tx→Rx' },
               { id: 'spectrum', label: 'Spectrum' },
-              { id: 'iq', label: 'I/Q Phasor' },
+              { id: 'iq', label: 'I/Q' },
             ] as const
           ).map((tab) => {
             const active = plotTab === tab.id;
@@ -617,7 +656,7 @@ export function MobileLabView({
                 onClick={() => setPlotTab(tab.id)}
                 onKeyDown={(e) => handleRovingTabKeyDown(e)}
                 data-active={active}
-                className="ml-segmented-tab !min-h-[42px] w-full !px-2"
+                className="ml-segmented-tab !min-h-[42px] w-full !px-1 !text-xs min-[360px]:!text-[13px]"
               >
                 {tab.label}
               </button>
@@ -633,6 +672,8 @@ export function MobileLabView({
               visibleTraces={visibleTraces}
               windowCycles={260}
               heightClass="h-56"
+              activeSampleIndex={activeSampleIndex}
+              onSelectSampleIndex={playback.scrubToIndex}
             />
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {traceCatalog.map((tr) => {
@@ -662,6 +703,18 @@ export function MobileLabView({
           </>
         )}
 
+        {plotTab === 'chain' && (
+          <SignalChainAnimator
+            compact
+            config={effectiveConfig}
+            result={result}
+            cursorIndex={playback.cursorIndex}
+            isPlaying={playback.isPlaying && playback.mode === 'dynamic'}
+            windowSamples={mobileWindowCount}
+            onSelectSampleIndex={playback.scrubToIndex}
+          />
+        )}
+
         {plotTab === 'spectrum' && (
           <SpectrumPlot
             spectrum={result.spectrum}
@@ -678,6 +731,7 @@ export function MobileLabView({
           <IQPhasorPlot
             trajectory={result.iqTrajectory}
             heightClass="h-60"
+            activeSampleIndex={activeSampleIndex}
           />
         )}
         </div>

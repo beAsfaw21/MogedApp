@@ -23,6 +23,8 @@ import { BesselCarsonLabPanel } from '../components/lab/BesselCarsonLabPanel';
 import { FourierSeriesLabPanel } from '../components/lab/FourierSeriesLabPanel';
 import { FourierTransformPulsePanel } from '../components/lab/FourierTransformPulsePanel';
 import { HilbertTransformLabPanel } from '../components/lab/HilbertTransformLabPanel';
+import { SignalChainAnimator } from '../components/lab/SignalChainAnimator';
+import { SimulationPlaybackBar } from '../components/lab/SimulationPlaybackBar';
 import { MathFormula, MathText } from '../components/ui/MathFormula';
 import { ParameterSlider } from '../components/ui/ParameterSlider';
 import { IQPhasorPlot } from '../components/visualizations/IQPhasorPlot';
@@ -30,6 +32,7 @@ import {
   OscilloscopePlot,
   type TraceKey,
 } from '../components/visualizations/OscilloscopePlot';
+import { useSimulationPlayback } from '../hooks/useSimulationPlayback';
 import { SpectrumPlot } from '../components/visualizations/SpectrumPlot';
 import { getAllChapters, getChapterById } from '../content/registry/curriculumRegistry';
 import type { NavigateFn } from '../content/resourceNavigation';
@@ -64,7 +67,7 @@ interface MobileLearnViewProps {
 }
 
 type LessonTab = 'simulate' | 'read' | 'math' | 'check';
-type MobileChartTab = 'time' | 'spectrum' | 'iq';
+type MobileChartTab = 'time' | 'chain' | 'spectrum' | 'iq';
 
 const CHAPTER_MENU_ITEMS: Array<{
   id: LessonTab;
@@ -855,6 +858,27 @@ function MobileTopicWorkspace({
     schemeOverride,
   ]);
 
+  const mobileTopicWindow = Math.min(320, simData.result.samples.length);
+  const topicPlayback = useSimulationPlayback({
+    totalSteps: !isCustomLabPreset ? Math.max(1, mobileTopicWindow) : 1,
+    stepsPerSecond: 48,
+    defaultMode: 'dynamic',
+    wrap: true,
+    fpsCap: 30,
+  });
+  const topicActiveSampleIndex =
+    topicPlayback.mode === 'dynamic' ? topicPlayback.cursorIndex : null;
+  const topicActiveSample =
+    topicActiveSampleIndex !== null
+      ? simData.result.samples[Math.min(simData.result.samples.length - 1, topicActiveSampleIndex)]
+      : undefined;
+  const topicPlaybackReadout = topicActiveSample
+    ? `t=${(topicActiveSample.t * 1000).toFixed(1)}ms · m=${topicActiveSample.message.toFixed(2)}V · Out=${topicActiveSample.demodulated.toFixed(2)}V`
+    : 'Static full waveform inspection';
+  const showTxRxChainTab = simData.cfg.txRx.modulation !== 'baseband';
+  const effectiveChartTab: MobileChartTab =
+    chartTab === 'chain' && !showTxRxChainTab ? 'time' : chartTab;
+
   const visibleTraces: TraceKey[] = useMemo(() => {
     switch (simData.preset) {
       case 'fourier-gibbs':
@@ -1321,19 +1345,48 @@ function MobileTopicWorkspace({
           <div className="space-y-3">
             {/* 1. Live Signal Visualization First */}
             <div className="space-y-2.5">
+              <SimulationPlaybackBar
+                compact
+                mode={topicPlayback.mode}
+                onModeChange={topicPlayback.setMode}
+                isPlaying={topicPlayback.isPlaying}
+                onTogglePlay={topicPlayback.togglePlay}
+                onRestart={topicPlayback.restart}
+                onStepBackward={() => topicPlayback.stepBackward(4)}
+                onStepForward={() => topicPlayback.stepForward(4)}
+                progressPct={
+                  mobileTopicWindow > 1
+                    ? (topicPlayback.cursorIndex / (mobileTopicWindow - 1)) * 100
+                    : 0
+                }
+                stageLabel={
+                  showTxRxChainTab
+                    ? `${simData.cfg.txRx.modulation.toUpperCase()} → ${simData.cfg.txRx.demodulation}`
+                    : `Baseband (${simData.cfg.source.harmonicsCount} harmonics)`
+                }
+                readoutText={topicPlaybackReadout}
+              />
+
               <div
-                className="ml-segmented !grid grid-cols-3 w-full"
+                className={`ml-segmented !grid ${showTxRxChainTab ? 'grid-cols-4' : 'grid-cols-3'} w-full`}
                 role="tablist"
                 aria-label="Lesson signal plots"
               >
                 {(
-                  [
-                    { id: 'time', label: 'Time Wave' },
-                    { id: 'spectrum', label: 'Spectrum' },
-                    { id: 'iq', label: 'I/Q Phasor' },
-                  ] as const
+                  showTxRxChainTab
+                    ? ([
+                        { id: 'time', label: 'Time' },
+                        { id: 'chain', label: 'Tx→Rx' },
+                        { id: 'spectrum', label: 'Spectrum' },
+                        { id: 'iq', label: 'I/Q' },
+                      ] as const)
+                    : ([
+                        { id: 'time', label: 'Time Wave' },
+                        { id: 'spectrum', label: 'Spectrum' },
+                        { id: 'iq', label: 'I/Q Phasor' },
+                      ] as const)
                 ).map((tab) => {
-                  const active = chartTab === tab.id;
+                  const active = effectiveChartTab === tab.id;
                   return (
                     <button
                       key={tab.id}
@@ -1344,7 +1397,7 @@ function MobileTopicWorkspace({
                       onClick={() => setChartTab(tab.id)}
                       onKeyDown={(e) => handleRovingTabKeyDown(e)}
                       data-active={active}
-                      className="ml-segmented-tab !min-h-[42px] w-full !px-1.5 !text-xs min-[360px]:!text-sm"
+                      className="ml-segmented-tab !min-h-[42px] w-full !px-1 !text-xs min-[360px]:!text-[13px]"
                     >
                       {tab.label}
                     </button>
@@ -1352,16 +1405,29 @@ function MobileTopicWorkspace({
                 })}
               </div>
 
-              <div key={chartTab} className="ml-tab-panel">
-                {chartTab === 'time' && (
+              <div key={effectiveChartTab} className="ml-tab-panel">
+                {effectiveChartTab === 'time' && (
                   <OscilloscopePlot
                     samples={simData.result.samples}
                     visibleTraces={visibleTraces}
                     windowCycles={320}
                     heightClass="h-56"
+                    activeSampleIndex={topicActiveSampleIndex}
+                    onSelectSampleIndex={topicPlayback.scrubToIndex}
                   />
                 )}
-                {chartTab === 'spectrum' && (
+                {effectiveChartTab === 'chain' && showTxRxChainTab && (
+                  <SignalChainAnimator
+                    compact
+                    config={simData.cfg}
+                    result={simData.result}
+                    cursorIndex={topicPlayback.cursorIndex}
+                    isPlaying={topicPlayback.isPlaying && topicPlayback.mode === 'dynamic'}
+                    windowSamples={mobileTopicWindow}
+                    onSelectSampleIndex={topicPlayback.scrubToIndex}
+                  />
+                )}
+                {effectiveChartTab === 'spectrum' && (
                   <SpectrumPlot
                     spectrum={simData.result.spectrum}
                     carrierFreqHz={simData.cfg.txRx.carrierFrequencyHz}
@@ -1372,10 +1438,11 @@ function MobileTopicWorkspace({
                     heightClass="h-56"
                   />
                 )}
-                {chartTab === 'iq' && (
+                {effectiveChartTab === 'iq' && (
                   <IQPhasorPlot
                     trajectory={simData.result.iqTrajectory}
                     heightClass="h-60"
+                    activeSampleIndex={topicActiveSampleIndex}
                   />
                 )}
               </div>

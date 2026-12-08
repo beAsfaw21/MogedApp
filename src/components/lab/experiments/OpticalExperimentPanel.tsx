@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import { useChartTheme } from '../../../context/ThemeContext';
+import { useSimulationPlayback } from '../../../hooks/useSimulationPlayback';
 import { runOpticalFiberSimulation } from '../../../simulation-engine/experiments/opticalFiberEngine';
 import type { OpticalExperimentParams } from '../../../types/experiments';
 import { IqScatterSvgPlot, MultiTraceSvgPlot } from '../ExperimentCharts';
+import { SimulationPlaybackBar } from '../SimulationPlaybackBar';
 
 interface OpticalExperimentPanelProps {
   params: OpticalExperimentParams;
@@ -19,6 +21,28 @@ export function OpticalExperimentPanel({
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const palette = useChartTheme();
   const sim = useMemo(() => runOpticalFiberSimulation(params), [params]);
+
+  const pulseCount = sim.pulseBroadeningTrace.length;
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, pulseCount),
+    stepsPerSecond: 24,
+    defaultMode: 'dynamic',
+    wrap: true,
+    fpsCap: 30,
+  });
+  const activeIdx = playback.mode === 'dynamic' ? playback.cursorIndex : null;
+  const activeSample =
+    activeIdx !== null && pulseCount > 0
+      ? sim.pulseBroadeningTrace[Math.min(pulseCount - 1, activeIdx)]
+      : undefined;
+  const activeConstIdx =
+    activeIdx !== null && sim.rxConstellation.length > 0 && pulseCount > 0
+      ? Math.round((activeIdx / Math.max(1, pulseCount - 1)) * (sim.rxConstellation.length - 1))
+      : null;
+  const probeTimePs =
+    activeIdx !== null && pulseCount > 1
+      ? -32 + (activeIdx / (pulseCount - 1)) * 64
+      : 0;
 
   const handleWavelengthSwitch = (wl: 1550 | 1310) => {
     onChange({
@@ -206,6 +230,29 @@ export function OpticalExperimentPanel({
           </div>
         </section>
 
+        <SimulationPlaybackBar
+          dynamicLabel="Pulse Sweep"
+          staticLabel="Static View"
+          mode={playback.mode}
+          onModeChange={playback.setMode}
+          isPlaying={playback.isPlaying}
+          onTogglePlay={playback.togglePlay}
+          onRestart={playback.restart}
+          onStepBackward={() => playback.stepBackward(2)}
+          onStepForward={() => playback.stepForward(2)}
+          speed={playback.speed}
+          onSpeedChange={playback.setSpeed}
+          progressPct={
+            pulseCount > 1 ? (playback.cursorIndex / (pulseCount - 1)) * 100 : 0
+          }
+          stageLabel={`Tx Laser → ${params.fiberLengthKm} km Fiber (${sim.chromaticDispersionPsPerNm.toFixed(0)} ps/nm CD) → ${params.cdCompensationEnabled ? 'DSP CD Equalizer' : 'Direct Uncompensated Rx'}`}
+          readoutText={
+            activeSample
+              ? `t = ${probeTimePs >= 0 ? '+' : ''}${probeTimePs.toFixed(1)} ps · Tx = ${activeSample.txPulse.toFixed(2)} · Dispersed = ${activeSample.dispersedPulse.toFixed(2)} · Eq = ${activeSample.equalizedPulse.toFixed(2)}`
+              : 'Static chromatic dispersion pulse profile'
+          }
+        />
+
         <div className="grid gap-5 md:grid-cols-12">
           <div className="min-w-0 md:col-span-5">
             <IqScatterSvgPlot
@@ -217,6 +264,7 @@ export function OpticalExperimentPanel({
               }
               points={sim.rxConstellation}
               secondaryPoints={params.cdCompensationEnabled ? sim.rawDispersedConstellation : undefined}
+              activePointIndex={activeConstIdx}
               ariaLabel="Optical coherent I/Q constellation"
             />
           </div>
@@ -235,6 +283,7 @@ export function OpticalExperimentPanel({
               xLeftLabel="-32 ps"
               xMidLabel="0 ps"
               xRightLabel="+32 ps"
+              activeIndex={activeIdx}
               ariaLabel="Optical dispersion pulse broadening"
             />
           </div>

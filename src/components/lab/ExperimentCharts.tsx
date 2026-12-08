@@ -18,6 +18,7 @@ interface MultiTraceSvgPlotProps {
   maxY?: number;
   heightClass?: string;
   ariaLabel: string;
+  activeIndex?: number | null;
 }
 
 export function MultiTraceSvgPlot({
@@ -31,9 +32,15 @@ export function MultiTraceSvgPlot({
   maxY,
   heightClass = 'h-48 sm:h-64',
   ariaLabel,
+  activeIndex = null,
 }: MultiTraceSvgPlotProps) {
   const palette = useChartTheme();
-  const { paths, yZeroRatio } = useMemo(() => {
+  const maxSeriesLen = useMemo(
+    () => series.reduce((mx, s) => Math.max(mx, s.values.length), 0),
+    [series]
+  );
+
+  const { paths, yZeroRatio, activeCoords } = useMemo(() => {
     let lo = minY ?? Infinity;
     let hi = maxY ?? -Infinity;
     if (minY === undefined || maxY === undefined) {
@@ -56,23 +63,47 @@ export function MultiTraceSvgPlot({
     const w = 640;
     const h = 180;
     const span = Math.max(1e-6, hi - lo);
+    const toY = (v: number) => {
+      const clamped = Math.max(lo, Math.min(hi, v));
+      return h - 10 - ((clamped - lo) / span) * (h - 20);
+    };
+
     const built = series.map((s) => {
       const len = s.values.length;
       if (len === 0) return { ...s, d: '' };
       const d = s.values
         .map((v, i) => {
           const x = (i / Math.max(1, len - 1)) * w;
-          const clamped = Math.max(lo, Math.min(hi, v));
-          const y = h - 10 - ((clamped - lo) / span) * (h - 20);
-          return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+          return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${toY(v).toFixed(1)}`;
         })
         .join(' ');
       return { ...s, d };
     });
 
+    let coords: { x: number; points: Array<{ label: string; color: string; y: number; val: number }> } | null = null;
+    if (activeIndex !== null && maxSeriesLen > 1) {
+      const idx = Math.min(maxSeriesLen - 1, Math.max(0, activeIndex % maxSeriesLen));
+      const x = (idx / (maxSeriesLen - 1)) * w;
+      coords = {
+        x,
+        points: series
+          .filter((s) => s.values.length > 0)
+          .map((s) => {
+            const sIdx = Math.min(s.values.length - 1, idx);
+            const val = s.values[sIdx];
+            return {
+              label: s.label,
+              color: s.color,
+              y: toY(val),
+              val,
+            };
+          }),
+      };
+    }
+
     const zeroRatio = lo < 0 && hi > 0 ? 1 - (0 - lo) / span : null;
-    return { paths: built, yZeroRatio: zeroRatio };
-  }, [series, minY, maxY]);
+    return { paths: built, yZeroRatio: zeroRatio, activeCoords: coords };
+  }, [series, minY, maxY, activeIndex, maxSeriesLen]);
 
   return (
     <div className="min-w-0 rounded-2xl border ml-card p-4 sm:p-5 space-y-3">
@@ -118,7 +149,39 @@ export function MultiTraceSvgPlot({
             <path key={p.label} d={p.d} fill="none" stroke={p.color} strokeWidth="2" />
           ) : null
         )}
+        {activeCoords && (
+          <g>
+            <line
+              x1={activeCoords.x}
+              y1="6"
+              x2={activeCoords.x}
+              y2="174"
+              stroke={palette.crosshair}
+              strokeWidth="1.25"
+            />
+            {activeCoords.points.map((pt) => (
+              <circle
+                key={pt.label}
+                cx={activeCoords.x}
+                cy={pt.y}
+                r="4"
+                fill={pt.color}
+              />
+            ))}
+          </g>
+        )}
       </svg>
+
+      {activeCoords && activeCoords.points.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[var(--ml-text-body)] tabular-nums">
+          {activeCoords.points.map((pt) => (
+            <span key={pt.label} className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: pt.color }} aria-hidden="true" />
+              <span>{pt.label}: {pt.val.toFixed(2)}</span>
+            </span>
+          ))}
+        </div>
+      )}
 
       <div className="flex justify-between font-mono text-xs sm:text-[13px] text-[var(--ml-text-muted)]">
         <span>{xLeftLabel}</span>
@@ -135,6 +198,7 @@ interface IqScatterSvgPlotProps {
   points: Array<{ i: number; q: number }>;
   secondaryPoints?: Array<{ i: number; q: number }>;
   ariaLabel: string;
+  activePointIndex?: number | null;
 }
 
 export function IqScatterSvgPlot({
@@ -143,10 +207,16 @@ export function IqScatterSvgPlot({
   points,
   secondaryPoints,
   ariaLabel,
+  activePointIndex = null,
 }: IqScatterSvgPlotProps) {
   const palette = useChartTheme();
   const bound = 1.6;
   const toCoord = (v: number) => 110 + (Math.max(-bound, Math.min(bound, v)) / bound) * 90;
+  const slicedPts = points.slice(0, 180);
+  const activePt =
+    activePointIndex !== null && slicedPts.length > 0
+      ? slicedPts[Math.min(slicedPts.length - 1, Math.max(0, activePointIndex % slicedPts.length))]
+      : null;
 
   return (
     <div className="min-w-0 rounded-2xl border ml-card p-4 sm:p-5 space-y-3">
@@ -181,16 +251,36 @@ export function IqScatterSvgPlot({
             opacity="0.45"
           />
         ))}
-        {points.slice(0, 180).map((pt, idx) => (
+        {slicedPts.map((pt, idx) => (
           <circle
             key={`p-${idx}`}
             cx={toCoord(pt.i)}
             cy={220 - toCoord(pt.q)}
             r="2.5"
             fill={palette.tracePrimary}
-            opacity="0.9"
+            opacity={activePt ? 0.45 : 0.9}
           />
         ))}
+        {activePt && (
+          <g>
+            <line
+              x1="110"
+              y1="110"
+              x2={toCoord(activePt.i)}
+              y2={220 - toCoord(activePt.q)}
+              stroke={palette.traceDemod}
+              strokeWidth="2"
+            />
+            <circle
+              cx={toCoord(activePt.i)}
+              cy={220 - toCoord(activePt.q)}
+              r="5.5"
+              fill={palette.traceDemod}
+              stroke={palette.tracePrimary}
+              strokeWidth="1.5"
+            />
+          </g>
+        )}
       </svg>
     </div>
   );

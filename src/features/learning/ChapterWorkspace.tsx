@@ -24,6 +24,9 @@ import { BesselCarsonLabPanel } from '../../components/lab/BesselCarsonLabPanel'
 import { FourierSeriesLabPanel } from '../../components/lab/FourierSeriesLabPanel';
 import { FourierTransformPulsePanel } from '../../components/lab/FourierTransformPulsePanel';
 import { HilbertTransformLabPanel } from '../../components/lab/HilbertTransformLabPanel';
+import { SignalChainAnimator } from '../../components/lab/SignalChainAnimator';
+import { SimulationPlaybackBar } from '../../components/lab/SimulationPlaybackBar';
+import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
 import { getChapterById } from '../../content/registry/curriculumRegistry';
 import { getTradeoffsByTopicId } from '../../content/tradeoffs/tradeoffRegistry';
 import type { AngleMode } from '../../simulation-engine/angleModulation';
@@ -765,6 +768,24 @@ function TopicRenderer({
     simData.preset === 'angle-fundamentals' ||
     simData.preset === 'bessel-carson-lab';
 
+  const topicWindowSamples = Math.min(320, simData.result.samples.length);
+  const topicPlayback = useSimulationPlayback({
+    totalSteps: !isCustomLabPreset && topic.simulation ? Math.max(1, topicWindowSamples) : 1,
+    stepsPerSecond: 48,
+    defaultMode: 'dynamic',
+    wrap: true,
+    fpsCap: 30,
+  });
+  const topicActiveSampleIndex =
+    topicPlayback.mode === 'dynamic' ? topicPlayback.cursorIndex : null;
+  const topicActiveSample =
+    topicActiveSampleIndex !== null
+      ? simData.result.samples[Math.min(simData.result.samples.length - 1, topicActiveSampleIndex)]
+      : undefined;
+  const topicPlaybackReadout = topicActiveSample
+    ? `t = ${(topicActiveSample.t * 1000).toFixed(2)} ms · m(t) = ${topicActiveSample.message.toFixed(2)} V · Tx = ${topicActiveSample.transmitted.toFixed(2)} V · Out = ${topicActiveSample.demodulated.toFixed(2)} V`
+    : 'Static full waveform inspection';
+
   const maxSpectrumDisplayHz =
     simData.cfg.txRx.modulation === 'baseband'
       ? undefined
@@ -1313,9 +1334,50 @@ function TopicRenderer({
                 )}
               </div>
 
-              {/* Live Plots */}
+              {/* Live Plots & Dynamic Propagation */}
               <div className="mt-4 sm:mt-6 space-y-4 sm:space-y-5">
-                <OscilloscopePlot samples={simData.result.samples} visibleTraces={visibleTraces} heightClass="h-56 sm:h-80" />
+                <SimulationPlaybackBar
+                  mode={topicPlayback.mode}
+                  onModeChange={topicPlayback.setMode}
+                  isPlaying={topicPlayback.isPlaying}
+                  onTogglePlay={topicPlayback.togglePlay}
+                  onRestart={topicPlayback.restart}
+                  onStepBackward={() => topicPlayback.stepBackward(4)}
+                  onStepForward={() => topicPlayback.stepForward(4)}
+                  speed={topicPlayback.speed}
+                  onSpeedChange={topicPlayback.setSpeed}
+                  progressPct={
+                    topicWindowSamples > 1
+                      ? (topicPlayback.cursorIndex / (topicWindowSamples - 1)) * 100
+                      : 0
+                  }
+                  stageLabel={
+                    simData.cfg.txRx.modulation === 'baseband'
+                      ? `Baseband Waveform Synthesis (${simData.cfg.source.harmonicsCount} harmonics)`
+                      : `Source m(t) → ${simData.cfg.txRx.modulation.toUpperCase()} Tx → Channel → ${simData.cfg.txRx.demodulation} Rx`
+                  }
+                  readoutText={topicPlaybackReadout}
+                />
+
+                {simData.cfg.txRx.modulation !== 'baseband' && (
+                  <SignalChainAnimator
+                    compact
+                    config={simData.cfg}
+                    result={simData.result}
+                    cursorIndex={topicPlayback.cursorIndex}
+                    isPlaying={topicPlayback.isPlaying && topicPlayback.mode === 'dynamic'}
+                    windowSamples={topicWindowSamples}
+                    onSelectSampleIndex={topicPlayback.scrubToIndex}
+                  />
+                )}
+
+                <OscilloscopePlot
+                  samples={simData.result.samples}
+                  visibleTraces={visibleTraces}
+                  heightClass="h-56 sm:h-80"
+                  activeSampleIndex={topicActiveSampleIndex}
+                  onSelectSampleIndex={topicPlayback.scrubToIndex}
+                />
                 <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
                   <SpectrumPlot
                     spectrum={simData.result.spectrum}
@@ -1330,7 +1392,11 @@ function TopicRenderer({
                     maxDisplayFreqHz={maxSpectrumDisplayHz}
                     heightClass="h-52 sm:h-76"
                   />
-                  <IQPhasorPlot trajectory={simData.result.iqTrajectory} heightClass="h-52 sm:h-76" />
+                  <IQPhasorPlot
+                    trajectory={simData.result.iqTrajectory}
+                    heightClass="h-52 sm:h-76"
+                    activeSampleIndex={topicActiveSampleIndex}
+                  />
                 </div>
               </div>
 

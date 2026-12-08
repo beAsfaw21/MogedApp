@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import { useChartTheme } from '../../../context/ThemeContext';
+import { useSimulationPlayback } from '../../../hooks/useSimulationPlayback';
 import { runRadarPulseDopplerSimulation } from '../../../simulation-engine/experiments/radarPulseDopplerEngine';
 import type { RadarExperimentParams } from '../../../types/experiments';
 import { MultiTraceSvgPlot } from '../ExperimentCharts';
+import { SimulationPlaybackBar } from '../SimulationPlaybackBar';
 
 interface RadarExperimentPanelProps {
   params: RadarExperimentParams;
@@ -19,6 +21,28 @@ export function RadarExperimentPanel({
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const palette = useChartTheme();
   const sim = useMemo(() => runRadarPulseDopplerSimulation(params), [params]);
+
+  const rangeCount = sim.rangeProfile.length;
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, rangeCount),
+    stepsPerSecond: 26,
+    defaultMode: 'dynamic',
+    wrap: true,
+    fpsCap: 30,
+  });
+  const activeRangeIdx = playback.mode === 'dynamic' ? playback.cursorIndex : null;
+  const activeRangeSample =
+    activeRangeIdx !== null && rangeCount > 0
+      ? sim.rangeProfile[Math.min(rangeCount - 1, activeRangeIdx)]
+      : undefined;
+  const activeChirpIdx =
+    activeRangeIdx !== null && sim.chirpWaveform.length > 0 && rangeCount > 0
+      ? Math.round((activeRangeIdx / Math.max(1, rangeCount - 1)) * (sim.chirpWaveform.length - 1))
+      : null;
+  const scannedRangeKm =
+    activeRangeIdx !== null && rangeCount > 1
+      ? (activeRangeIdx / (rangeCount - 1)) * 50
+      : 0;
 
   return (
     <div className="grid gap-4 sm:gap-6 lg:grid-cols-12">
@@ -163,6 +187,33 @@ export function RadarExperimentPanel({
           </div>
         </section>
 
+        <SimulationPlaybackBar
+          dynamicLabel="Range Sweep"
+          staticLabel="Static View"
+          mode={playback.mode}
+          onModeChange={playback.setMode}
+          isPlaying={playback.isPlaying}
+          onTogglePlay={playback.togglePlay}
+          onRestart={playback.restart}
+          onStepBackward={() => playback.stepBackward(2)}
+          onStepForward={() => playback.stepForward(2)}
+          speed={playback.speed}
+          onSpeedChange={playback.setSpeed}
+          progressPct={
+            rangeCount > 1 ? (playback.cursorIndex / (rangeCount - 1)) * 100 : 0
+          }
+          stageLabel={
+            params.pulseCompressionEnabled
+              ? `LFM Chirp Tx → Target Echo Delay (R = ${sim.estimatedRangeKm.toFixed(1)} km) → Matched Filter Compression`
+              : `Rectangular Pulse Tx → Raw Target Echo (Uncompressed)`
+          }
+          readoutText={
+            activeRangeSample
+              ? `Gate R = ${scannedRangeKm.toFixed(1)} km · Raw |r| = ${activeRangeSample.echoEnv.toFixed(2)} · Compressed |y| = ${activeRangeSample.compressedMag.toFixed(2)}`
+              : 'Static matched-filter range profile'
+          }
+        />
+
         {/* Matched Filter Range Profile */}
         <MultiTraceSvgPlot
           title="Matched-Filter Range Profile vs. Raw Noisy Echo Envelope"
@@ -176,6 +227,7 @@ export function RadarExperimentPanel({
           xLeftLabel="0 km"
           xMidLabel="25 km"
           xRightLabel="50 km"
+          activeIndex={activeRangeIdx}
           ariaLabel="Radar matched filter range profile"
         />
 
@@ -189,6 +241,7 @@ export function RadarExperimentPanel({
             ]}
             xLeftLabel="0 μs"
             xRightLabel={`${params.pulseWidthUs} μs`}
+            activeIndex={activeChirpIdx}
             ariaLabel="Radar chirp waveform"
           />
 

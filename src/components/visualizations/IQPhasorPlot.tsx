@@ -4,9 +4,14 @@ import type { IQSample } from '../../types/simulation';
 interface IQPhasorPlotProps {
   trajectory: IQSample[];
   heightClass?: string;
+  activeSampleIndex?: number | null;
 }
 
-export function IQPhasorPlot({ trajectory, heightClass = 'h-72 sm:h-80' }: IQPhasorPlotProps) {
+export function IQPhasorPlot({
+  trajectory,
+  heightClass = 'h-72 sm:h-80',
+  activeSampleIndex = null,
+}: IQPhasorPlotProps) {
   const palette = useChartTheme();
   const size = 240;
   const cx = size / 2;
@@ -30,6 +35,18 @@ export function IQPhasorPlot({ trajectory, heightClass = 'h-72 sm:h-80' }: IQPha
     })
     .join(' ');
 
+  const activePt =
+    cleanTraj.length > 0
+      ? activeSampleIndex !== null
+        ? cleanTraj[Math.min(cleanTraj.length - 1, Math.max(0, activeSampleIndex % cleanTraj.length))]
+        : cleanTraj[cleanTraj.length - 1]
+      : null;
+
+  const tipX = activePt ? cx + activePt.i * scale : cx;
+  const tipY = activePt ? cy - activePt.q * scale : cy;
+  const envMag = activePt ? Math.hypot(activePt.i, activePt.q) : 0;
+  const phaseDeg = activePt ? (Math.atan2(activePt.q, activePt.i) * 180) / Math.PI : 0;
+
   return (
     <div className={`relative flex items-center justify-center rounded-xl border ml-plot p-3 ${heightClass}`}>
       <svg viewBox={`0 0 ${size} ${size}`} className="h-full max-h-full w-auto" role="img" aria-label="I/Q Complex Envelope Phasor Diagram">
@@ -49,18 +66,44 @@ export function IQPhasorPlot({ trajectory, heightClass = 'h-72 sm:h-80' }: IQPha
         </text>
 
         {/* Trajectory */}
-        <path d={pathData} fill="none" stroke={palette.traceEnvelope} strokeWidth="1.85" strokeLinecap="round" />
+        <path d={pathData} fill="none" stroke={palette.traceEnvelope} strokeWidth="1.85" strokeLinecap="round" opacity={activeSampleIndex !== null ? 0.65 : 1} />
 
-        {/* Active tip sample */}
-        {cleanTraj.length > 0 && (
-          <circle
-            cx={cx + cleanTraj[cleanTraj.length - 1].i * scale}
-            cy={cy - cleanTraj[cleanTraj.length - 1].q * scale}
-            r="4"
-            fill={palette.tracePrimary}
-          />
+        {/* Active Rotating Phasor Vector when dynamic or tip marker in static */}
+        {activePt && (
+          <g>
+            {activeSampleIndex !== null && (
+              <>
+                <line
+                  x1={cx}
+                  y1={cy}
+                  x2={tipX}
+                  y2={tipY}
+                  stroke={palette.tracePrimary}
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx={tipX}
+                  cy={tipY}
+                  r="6.5"
+                  fill="none"
+                  stroke={palette.tracePrimary}
+                  strokeWidth="1.2"
+                  opacity="0.65"
+                />
+              </>
+            )}
+            <circle cx={tipX} cy={tipY} r="4" fill={palette.tracePrimary} />
+          </g>
         )}
       </svg>
+
+      {activeSampleIndex !== null && activePt && (
+        <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex items-center justify-between font-mono text-[11px] text-[var(--ml-text-muted)] tabular-nums">
+          <span>|z̃| = {envMag.toFixed(2)} V</span>
+          <span>∠z̃ = {phaseDeg.toFixed(0)}°</span>
+        </div>
+      )}
     </div>
   );
 }

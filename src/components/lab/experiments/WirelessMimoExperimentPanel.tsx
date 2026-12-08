@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import { useChartTheme } from '../../../context/ThemeContext';
+import { useSimulationPlayback } from '../../../hooks/useSimulationPlayback';
 import { runWirelessMimoSimulation } from '../../../simulation-engine/experiments/wirelessMimoEngine';
 import type { WirelessMimoExperimentParams } from '../../../types/experiments';
 import { IqScatterSvgPlot, MultiTraceSvgPlot } from '../ExperimentCharts';
+import { SimulationPlaybackBar } from '../SimulationPlaybackBar';
 
 interface WirelessMimoExperimentPanelProps {
   params: WirelessMimoExperimentParams;
@@ -19,6 +21,35 @@ export function WirelessMimoExperimentPanel({
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const palette = useChartTheme();
   const sim = useMemo(() => runWirelessMimoSimulation(params), [params]);
+
+  const beamCount = sim.arrayFactorPattern.length;
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, beamCount),
+    stepsPerSecond: 26,
+    defaultMode: 'dynamic',
+    wrap: true,
+    fpsCap: 30,
+  });
+  const activeBeamIdx = playback.mode === 'dynamic' ? playback.cursorIndex : null;
+  const ratio =
+    activeBeamIdx !== null && beamCount > 1 ? activeBeamIdx / (beamCount - 1) : 0;
+  const activeSubcarrierIdx =
+    activeBeamIdx !== null && sim.ofdmSubcarriers.length > 0
+      ? Math.round(ratio * (sim.ofdmSubcarriers.length - 1))
+      : null;
+  const activeConstIdx =
+    activeBeamIdx !== null && sim.rxConstellation.length > 0
+      ? Math.round(ratio * (sim.rxConstellation.length - 1))
+      : null;
+  const scanDeg = -90 + ratio * 180;
+  const beamPoint =
+    activeBeamIdx !== null && beamCount > 0
+      ? sim.arrayFactorPattern[Math.min(beamCount - 1, activeBeamIdx)]
+      : undefined;
+  const subPoint =
+    activeSubcarrierIdx !== null && sim.ofdmSubcarriers.length > 0
+      ? sim.ofdmSubcarriers[Math.min(sim.ofdmSubcarriers.length - 1, activeSubcarrierIdx)]
+      : undefined;
 
   const handleBandSwitch = (bandGhz: 3.5 | 28) => {
     onChange({
@@ -252,6 +283,29 @@ export function WirelessMimoExperimentPanel({
           </div>
         </section>
 
+        <SimulationPlaybackBar
+          dynamicLabel="Beam Scan"
+          staticLabel="Static View"
+          mode={playback.mode}
+          onModeChange={playback.setMode}
+          isPlaying={playback.isPlaying}
+          onTogglePlay={playback.togglePlay}
+          onRestart={playback.restart}
+          onStepBackward={() => playback.stepBackward(2)}
+          onStepForward={() => playback.stepForward(2)}
+          speed={playback.speed}
+          onSpeedChange={playback.setSpeed}
+          progressPct={
+            beamCount > 1 ? (playback.cursorIndex / (beamCount - 1)) * 100 : 0
+          }
+          stageLabel={`${params.antennaCount}T Phased Array Steered ${params.steeringAngleDeg}° → Multipath Channel → ${params.ofdmEqualizationEnabled ? '1-Tap Equalized' : 'Raw'} OFDM Rx`}
+          readoutText={
+            beamPoint && subPoint
+              ? `Scan θ = ${scanDeg.toFixed(0)}° (Gain ${beamPoint.gainDb.toFixed(1)} dB) · Subcarrier k=${activeSubcarrierIdx} (|H| = ${subPoint.channelGainDb.toFixed(1)} dB)`
+              : 'Static beam pattern & OFDM subcarrier response'
+          }
+        />
+
         <MultiTraceSvgPlot
           title="ULA Phased-Array Angular Beam Pattern (dB)"
           subtitle={`Steering at ${params.steeringAngleDeg}° · User at ${params.userAngleDeg}° (Half-wavelength λ/2 array factor)`}
@@ -267,6 +321,7 @@ export function WirelessMimoExperimentPanel({
           xLeftLabel="-90°"
           xMidLabel="0° Boresight"
           xRightLabel="+90°"
+          activeIndex={activeBeamIdx}
           ariaLabel="Massive MIMO ULA antenna beam pattern"
         />
 
@@ -287,6 +342,7 @@ export function WirelessMimoExperimentPanel({
               xLeftLabel="Subcarrier 0"
               xMidLabel="Subcarrier 32"
               xRightLabel="Subcarrier 63"
+              activeIndex={activeSubcarrierIdx}
               ariaLabel="OFDM multipath subcarrier channel response"
             />
           </div>
@@ -303,6 +359,7 @@ export function WirelessMimoExperimentPanel({
               secondaryPoints={
                 params.ofdmEqualizationEnabled ? sim.rawUnequalizedConstellation : undefined
               }
+              activePointIndex={activeConstIdx}
               ariaLabel="OFDM QAM constellation"
             />
           </div>

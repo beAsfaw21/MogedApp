@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useChartTheme } from '../../context/ThemeContext';
+import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
 import {
   runHilbertTransformLab,
   type HilbertWaveformChoice,
 } from '../../simulation-engine/hilbertLab';
 import { MathFormula } from '../ui/MathFormula';
 import { ParameterSlider } from '../ui/ParameterSlider';
+import { SimulationPlaybackBar } from './SimulationPlaybackBar';
 
 export interface HilbertTransformLabPanelProps {
   compactMobileMode?: boolean;
@@ -33,6 +35,20 @@ export function HilbertTransformLabPanel({
       }),
     [waveform, amplitude, frequencyHz, pulseWidthMs]
   );
+
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, result.timeSamples.length),
+    stepsPerSecond: 38,
+    defaultMode: 'dynamic',
+    wrap: true,
+    initialStep: 0,
+    fpsCap: 30,
+  });
+
+  const isDynamic = playback.mode === 'dynamic';
+  const activeSample = isDynamic
+    ? result.timeSamples[playback.cursorIndex] ?? result.timeSamples[0]
+    : null;
 
   // Time-domain geometry
   const tw = 680;
@@ -83,6 +99,27 @@ export function HilbertTransformLabPanel({
         .join(' '),
     [result.timeSamples, tMin, tMax, yMax]
   );
+
+  // Analytic Complex Plane z(t) = x(t) + j*x_hat(t)
+  const planeSize = 240;
+  const planePad = 30;
+  const planeCenter = planeSize / 2;
+  const planeRadius = planeSize / 2 - planePad;
+  const toPlaneX = (re: number) => planeCenter + (Math.max(-yMax, Math.min(yMax, re)) / yMax) * planeRadius;
+  const toPlaneY = (im: number) => planeCenter - (Math.max(-yMax, Math.min(yMax, im)) / yMax) * planeRadius;
+
+  const trailPath = useMemo(() => {
+    if (!isDynamic || result.timeSamples.length === 0) return '';
+    const count = result.timeSamples.length;
+    const trailLen = Math.min(90, count);
+    const pts: string[] = [];
+    for (let k = trailLen - 1; k >= 0; k--) {
+      const idx = (playback.cursorIndex - k + count) % count;
+      const pt = result.timeSamples[idx];
+      pts.push(`${k === trailLen - 1 ? 'M' : 'L'} ${toPlaneX(pt.original).toFixed(1)} ${toPlaneY(pt.hilbert).toFixed(1)}`);
+    }
+    return pts.join(' ');
+  }, [isDynamic, result.timeSamples, playback.cursorIndex, yMax]);
 
   // Two-sided Frequency Spectrum geometry
   const fw = 540;
@@ -294,70 +331,218 @@ export function HilbertTransformLabPanel({
         )}
       </div>
 
-      {/* Time-Domain Overlay */}
-      <div className="ml-panel rounded-2xl border p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="ml-h3">
-            Time-Domain Comparison: Original x(t) vs. Hilbert Transform x̂(t)
-          </h3>
-          <div className="flex flex-wrap items-center gap-4 text-sm">
-            <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
-              <span className="h-0.5 w-4 bg-emerald-600 dark:bg-emerald-400" aria-hidden="true" /> Original x(t)
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[var(--ml-accent-text)]">
-              <span className="h-0.5 w-4 bg-[var(--ml-accent)]" aria-hidden="true" /> Hilbert x̂(t)
-            </span>
-            {showEnvelope && (
-              <span className="inline-flex items-center gap-1.5 text-[var(--ml-indigo-text)]">
-                <span className="h-0.5 w-4 border-t border-dashed border-[var(--ml-indigo)]" aria-hidden="true" /> Envelope |z(t)|
+      {/* Analytic Signal & Quadrature Playback Controls */}
+      <SimulationPlaybackBar
+        mode={playback.mode}
+        onModeChange={playback.setMode}
+        isPlaying={playback.isPlaying}
+        onTogglePlay={playback.togglePlay}
+        onRestart={playback.restart}
+        onStepBackward={() => playback.stepBackward(2)}
+        onStepForward={() => playback.stepForward(2)}
+        speed={playback.speed}
+        onSpeedChange={playback.setSpeed}
+        dynamicLabel="Analytic Sweep"
+        staticLabel="Static View"
+        compact={compactMobileMode}
+        progressPct={
+          result.timeSamples.length > 1
+            ? (playback.cursorIndex / (result.timeSamples.length - 1)) * 100
+            : 0
+        }
+        stageLabel={
+          activeSample
+            ? `Analytic Vector z(t) at t = ${activeSample.tMs.toFixed(1)} ms`
+            : 'Static Hilbert View'
+        }
+        readoutText={
+          activeSample
+            ? `x = ${activeSample.original >= 0 ? '+' : ''}${activeSample.original.toFixed(2)} V · x̂ = ${activeSample.hilbert >= 0 ? '+' : ''}${activeSample.hilbert.toFixed(2)} V · |z| = ${activeSample.envelope.toFixed(2)} V`
+            : `fftSize = ${result.fftSize}`
+        }
+        description={
+          activeSample
+            ? 'Watch x(t) (real axis) and its 90°-shifted Hilbert partner x̂(t) (imaginary axis) trace the analytic complex plane z(t) = x(t) + jx̂(t).'
+            : 'Enable Analytic Sweep to trace the rotating quadrature vector and instantaneous envelope.'
+        }
+      />
+
+      {/* Time-Domain Overlay + Live Analytic Complex Plane */}
+      <div className={isDynamic ? 'grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(260px,1fr)]' : ''}>
+        <div className="ml-panel rounded-2xl border p-4 sm:p-5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="ml-h3">
+              Time-Domain Comparison: Original x(t) vs. Hilbert Transform x̂(t)
+            </h3>
+            <div className="flex flex-wrap items-center gap-4 text-sm">
+              <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
+                <span className="h-0.5 w-4 bg-emerald-600 dark:bg-emerald-400" aria-hidden="true" /> Original x(t)
               </span>
-            )}
+              <span className="inline-flex items-center gap-1.5 text-[var(--ml-accent-text)]">
+                <span className="h-0.5 w-4 bg-[var(--ml-accent)]" aria-hidden="true" /> Hilbert x̂(t)
+              </span>
+              {showEnvelope && (
+                <span className="inline-flex items-center gap-1.5 text-[var(--ml-indigo-text)]">
+                  <span className="h-0.5 w-4 border-t border-dashed border-[var(--ml-indigo)]" aria-hidden="true" /> Envelope |z(t)|
+                </span>
+              )}
+            </div>
           </div>
+
+          <svg
+            viewBox={`0 0 ${tw} ${th}`}
+            className="mt-3 h-48 sm:h-72 w-full rounded-xl border ml-plot"
+            role="img"
+            aria-label="Time-domain comparison of original signal and its Hilbert transform"
+          >
+            {[-1, -0.5, 0, 0.5, 1].map((frac) => {
+              const val = frac * yMax;
+              const y = toTY(val);
+              return (
+                <g key={frac}>
+                  <line
+                    x1={tpL}
+                    y1={y}
+                    x2={tw - tpR}
+                    y2={y}
+                    stroke={frac === 0 ? palette.axis : palette.grid}
+                  />
+                  <text x={tpL - 6} y={y + 4} textAnchor="end" fill={palette.tick} fontSize="12" fontFamily="IBM Plex Mono, monospace">
+                    {val.toFixed(1)}V
+                  </text>
+                </g>
+              );
+            })}
+            {[tMin, (tMin + tMax) / 2, tMax].map((t, idx) => (
+              <text
+                key={`${t}-${idx}`}
+                x={toTX(t)}
+                y={th - 9}
+                textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'}
+                fill={palette.tick}
+                fontSize="12"
+                fontFamily="IBM Plex Mono, monospace"
+              >
+                {t.toFixed(1)} ms
+              </text>
+            ))}
+            <path d={origTimePath} fill="none" stroke={palette.traceMessage} strokeWidth="1.9" />
+            <path d={hilbTimePath} fill="none" stroke={palette.tracePrimary} strokeWidth="2.0" />
+            {showEnvelope && (
+              <path d={envTimePath} fill="none" stroke={palette.traceEnvelope} strokeWidth="1.5" strokeDasharray="5 3" />
+            )}
+            {activeSample && (
+              <g>
+                <line
+                  x1={toTX(activeSample.tMs)}
+                  y1={tpT}
+                  x2={toTX(activeSample.tMs)}
+                  y2={th - tpB}
+                  stroke={palette.crosshair}
+                  strokeDasharray="3 3"
+                />
+                <circle
+                  cx={toTX(activeSample.tMs)}
+                  cy={toTY(activeSample.original)}
+                  r="4"
+                  fill={palette.traceMessage}
+                />
+                <circle
+                  cx={toTX(activeSample.tMs)}
+                  cy={toTY(activeSample.hilbert)}
+                  r="4"
+                  fill={palette.tracePrimary}
+                />
+                {showEnvelope && (
+                  <circle
+                    cx={toTX(activeSample.tMs)}
+                    cy={toTY(activeSample.envelope)}
+                    r="3.5"
+                    fill={palette.traceEnvelope}
+                  />
+                )}
+              </g>
+            )}
+          </svg>
         </div>
 
-        <svg
-          viewBox={`0 0 ${tw} ${th}`}
-          className="mt-3 h-48 sm:h-72 w-full rounded-xl border ml-plot"
-          role="img"
-          aria-label="Time-domain comparison of original signal and its Hilbert transform"
-        >
-          {[-1, -0.5, 0, 0.5, 1].map((frac) => {
-            const val = frac * yMax;
-            const y = toTY(val);
-            return (
-              <g key={frac}>
-                <line
-                  x1={tpL}
-                  y1={y}
-                  x2={tw - tpR}
-                  y2={y}
-                  stroke={frac === 0 ? palette.axis : palette.grid}
-                />
-                <text x={tpL - 6} y={y + 4} textAnchor="end" fill={palette.tick} fontSize="12" fontFamily="IBM Plex Mono, monospace">
-                  {val.toFixed(1)}V
-                </text>
-              </g>
-            );
-          })}
-          {[tMin, (tMin + tMax) / 2, tMax].map((t, idx) => (
-            <text
-              key={`${t}-${idx}`}
-              x={toTX(t)}
-              y={th - 9}
-              textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'}
-              fill={palette.tick}
-              fontSize="12"
-              fontFamily="IBM Plex Mono, monospace"
+        {isDynamic && activeSample && (
+          <div className="ml-panel rounded-2xl border p-4 sm:p-5 flex flex-col justify-between min-w-0">
+            <div>
+              <h3 className="ml-h3">Analytic Plane z(t) = x(t) + jx̂(t)</h3>
+              <p className="ml-body-sm mt-0.5 text-[var(--ml-text-muted)]">
+                90° phase shift maps x(t) and x̂(t) onto orthogonal Re/Im axes; radius = |z(t)|.
+              </p>
+            </div>
+            <svg
+              viewBox={`0 0 ${planeSize} ${planeSize}`}
+              className="mx-auto mt-3 h-52 w-52 sm:h-60 sm:w-60 rounded-xl border ml-plot"
+              role="img"
+              aria-label="Live Hilbert analytic signal rotating complex phasor"
             >
-              {t.toFixed(1)} ms
-            </text>
-          ))}
-          <path d={origTimePath} fill="none" stroke={palette.traceMessage} strokeWidth="1.9" />
-          <path d={hilbTimePath} fill="none" stroke={palette.tracePrimary} strokeWidth="2.0" />
-          {showEnvelope && (
-            <path d={envTimePath} fill="none" stroke={palette.traceEnvelope} strokeWidth="1.5" strokeDasharray="5 3" />
-          )}
-        </svg>
+              <line x1={planePad} y1={planeCenter} x2={planeSize - planePad} y2={planeCenter} stroke={palette.axis} />
+              <line x1={planeCenter} y1={planePad} x2={planeCenter} y2={planeSize - planePad} stroke={palette.axis} />
+              <circle
+                cx={planeCenter}
+                cy={planeCenter}
+                r={Math.min(planeRadius, (activeSample.envelope / yMax) * planeRadius)}
+                fill="none"
+                stroke={palette.traceEnvelope}
+                strokeDasharray="3 3"
+                opacity="0.55"
+              />
+              {trailPath && (
+                <path d={trailPath} fill="none" stroke={palette.tracePrimary} strokeWidth="1.6" opacity="0.45" />
+              )}
+              {/* Projections onto Re and Im axes */}
+              <line
+                x1={toPlaneX(activeSample.original)}
+                y1={planeCenter}
+                x2={toPlaneX(activeSample.original)}
+                y2={toPlaneY(activeSample.hilbert)}
+                stroke={palette.tracePrimary}
+                strokeDasharray="2 3"
+                opacity="0.65"
+              />
+              <line
+                x1={planeCenter}
+                y1={toPlaneY(activeSample.hilbert)}
+                x2={toPlaneX(activeSample.original)}
+                y2={toPlaneY(activeSample.hilbert)}
+                stroke={palette.traceMessage}
+                strokeDasharray="2 3"
+                opacity="0.65"
+              />
+              {/* Active Analytic Vector */}
+              <line
+                x1={planeCenter}
+                y1={planeCenter}
+                x2={toPlaneX(activeSample.original)}
+                y2={toPlaneY(activeSample.hilbert)}
+                stroke={palette.traceDemod}
+                strokeWidth="2.4"
+              />
+              <circle
+                cx={toPlaneX(activeSample.original)}
+                cy={toPlaneY(activeSample.hilbert)}
+                r="4.5"
+                fill={palette.traceDemod}
+              />
+              <text x={planeSize - planePad + 4} y={planeCenter + 4} fill={palette.tick} fontSize="11" fontFamily="IBM Plex Mono, monospace">
+                x(t)
+              </text>
+              <text x={planeCenter + 5} y={planePad - 6} fill={palette.tick} fontSize="11" fontFamily="IBM Plex Mono, monospace">
+                jx̂(t)
+              </text>
+            </svg>
+            <div className="mt-2 flex items-center justify-between font-mono text-xs text-[var(--ml-text-secondary)] tabular-nums">
+              <span>|z(t)| = {activeSample.envelope.toFixed(2)} V</span>
+              <span>
+                ∠z = {((Math.atan2(activeSample.hilbert, activeSample.original) * 180) / Math.PI).toFixed(0)}°
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Frequency-Domain Comparison: Two-Sided Magnitude & Phase */}

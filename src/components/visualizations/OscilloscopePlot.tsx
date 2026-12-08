@@ -42,6 +42,8 @@ interface OscilloscopePlotProps {
   visibleTraces: TraceKey[];
   windowCycles?: number;
   heightClass?: string;
+  activeSampleIndex?: number | null;
+  onSelectSampleIndex?: (index: number) => void;
 }
 
 export function OscilloscopePlot({
@@ -49,6 +51,8 @@ export function OscilloscopePlot({
   visibleTraces,
   windowCycles = 320,
   heightClass = 'h-72 sm:h-80',
+  activeSampleIndex = null,
+  onSelectSampleIndex,
 }: OscilloscopePlotProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const palette = useChartTheme();
@@ -61,6 +65,10 @@ export function OscilloscopePlot({
   } | null>(null);
 
   const sliceCount = Math.min(samples.length, windowCycles);
+  const clampedActiveIdx =
+    activeSampleIndex !== null && sliceCount > 0
+      ? Math.min(sliceCount - 1, Math.max(0, activeSampleIndex % sliceCount))
+      : null;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -159,20 +167,48 @@ export function OscilloscopePlot({
       ctx.setLineDash([]);
     }
 
-    ctx.restore();
-  }, [samples, visibleTraces, sliceCount, palette, traceCatalog]);
+    // Synchronized live time cursor + trace sample dots
+    if (clampedActiveIdx !== null) {
+      const cx = padLeft + (clampedActiveIdx / denom) * plotW;
+      ctx.strokeStyle = palette.crosshair;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(cx, padTop);
+      ctx.lineTo(cx, padTop + plotH);
+      ctx.stroke();
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+      for (const trace of traceCatalog) {
+        if (!visibleTraces.includes(trace.key)) continue;
+        const cy = zeroY - (samples[clampedActiveIdx][trace.key] / maxAbs) * (plotH / 2);
+        ctx.fillStyle = trace.color;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+  }, [samples, visibleTraces, sliceCount, palette, traceCatalog, clampedActiveIdx]);
+
+  const computeIdxFromEvent = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left - 52) / Math.max(1, rect.width - 68);
-    if (relX < 0 || relX > 1 || sliceCount === 0) {
+    if (relX < 0 || relX > 1 || sliceCount === 0) return null;
+    return {
+      rect,
+      idx: Math.min(sliceCount - 1, Math.max(0, Math.round(relX * (sliceCount - 1)))),
+    };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const hit = computeIdxFromEvent(e);
+    if (!hit) {
       setHoverInfo(null);
       return;
     }
-    const idx = Math.min(sliceCount - 1, Math.max(0, Math.round(relX * (sliceCount - 1))));
-    const s = samples[idx];
+    const s = samples[hit.idx];
     setHoverInfo({
-      xPct: ((e.clientX - rect.left) / rect.width) * 100,
+      xPct: ((e.clientX - hit.rect.left) / hit.rect.width) * 100,
       tMs: s.t * 1000,
       values: traceCatalog.filter((t) => visibleTraces.includes(t.key)).map((t) => ({
         label: t.label,
@@ -182,29 +218,50 @@ export function OscilloscopePlot({
     });
   };
 
+  const liveReadout = useMemo(() => {
+    if (hoverInfo) return hoverInfo;
+    if (clampedActiveIdx === null) return null;
+    const s = samples[clampedActiveIdx];
+    if (!s) return null;
+    return {
+      xPct: 0,
+      tMs: s.t * 1000,
+      values: traceCatalog.filter((t) => visibleTraces.includes(t.key)).map((t) => ({
+        label: t.label,
+        color: t.color,
+        value: s[t.key],
+      })),
+    };
+  }, [hoverInfo, clampedActiveIdx, samples, traceCatalog, visibleTraces]);
+
   return (
     <div
       className={`relative w-full ${heightClass} cursor-crosshair select-none rounded-xl border ml-plot`}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoverInfo(null)}
+      onClick={(e) => {
+        if (!onSelectSampleIndex) return;
+        const hit = computeIdxFromEvent(e);
+        if (hit) onSelectSampleIndex(hit.idx);
+      }}
     >
       <canvas ref={canvasRef} role="img" className="block h-full w-full" aria-label="Time-domain oscilloscope plot" />
       {hoverInfo && (
-        <>
-          <div
-            className="pointer-events-none absolute top-4 bottom-7 w-px bg-[#087f8c]/55 dark:bg-[#35c6c8]/55"
-            style={{ left: `${hoverInfo.xPct}%` }}
-          />
-          <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border ml-card px-3 py-2 font-mono text-xs sm:text-sm text-[var(--ml-text-primary)] shadow-lg dark:border-[#303945] dark:bg-[#1c222b]/95 dark:text-[#f1f4f8]">
-            <div className="text-[var(--ml-text-muted)]">t = {hoverInfo.tMs.toFixed(2)} ms</div>
-            {hoverInfo.values.map((v) => (
-              <div key={v.label} className="flex items-center justify-between gap-4">
-                <span style={{ color: v.color }}>{v.label}</span>
-                <span className="tabular-nums">{v.value.toFixed(3)} V</span>
-              </div>
-            ))}
-          </div>
-        </>
+        <div
+          className="pointer-events-none absolute top-4 bottom-7 w-px bg-[#087f8c]/55 dark:bg-[#35c6c8]/55"
+          style={{ left: `${hoverInfo.xPct}%` }}
+        />
+      )}
+      {liveReadout && (
+        <div className="pointer-events-none absolute top-3 right-3 max-w-[calc(100%-1.5rem)] rounded-lg border ml-card px-3 py-2 font-mono text-xs sm:text-sm text-[var(--ml-text-primary)] shadow-lg dark:border-[#303945] dark:bg-[#1c222b]/95 dark:text-[#f1f4f8]">
+          <div className="text-[var(--ml-text-muted)] tabular-nums">t = {liveReadout.tMs.toFixed(2)} ms</div>
+          {liveReadout.values.map((v) => (
+            <div key={v.label} className="flex items-center justify-between gap-4">
+              <span style={{ color: v.color }}>{v.label}</span>
+              <span className="tabular-nums">{v.value.toFixed(3)} V</span>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

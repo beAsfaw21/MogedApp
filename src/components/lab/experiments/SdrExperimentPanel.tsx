@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import { useChartTheme } from '../../../context/ThemeContext';
+import { useSimulationPlayback } from '../../../hooks/useSimulationPlayback';
 import { runSdrPlatformSimulation } from '../../../simulation-engine/experiments/sdrPlatformEngine';
 import type { SdrExperimentParams } from '../../../types/experiments';
 import { IqScatterSvgPlot, MultiTraceSvgPlot } from '../ExperimentCharts';
+import { SimulationPlaybackBar } from '../SimulationPlaybackBar';
 
 interface SdrExperimentPanelProps {
   params: SdrExperimentParams;
@@ -19,6 +21,24 @@ export function SdrExperimentPanel({
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const palette = useChartTheme();
   const sim = useMemo(() => runSdrPlatformSimulation(params), [params]);
+
+  const sampleCount = sim.iqSamples.length;
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, sampleCount),
+    stepsPerSecond: 28,
+    defaultMode: 'dynamic',
+    wrap: true,
+    fpsCap: 30,
+  });
+  const activeIdx = playback.mode === 'dynamic' ? playback.cursorIndex : null;
+  const activeSample =
+    activeIdx !== null && sampleCount > 0
+      ? sim.iqSamples[Math.min(sampleCount - 1, activeIdx)]
+      : undefined;
+  const activeConstIdx =
+    activeIdx !== null && sim.iqConstellation.length > 0 && sampleCount > 0
+      ? Math.round((activeIdx / Math.max(1, sampleCount - 1)) * (sim.iqConstellation.length - 1))
+      : null;
 
   return (
     <div className="grid gap-4 sm:gap-6 lg:grid-cols-12">
@@ -221,6 +241,29 @@ export function SdrExperimentPanel({
           </div>
         </section>
 
+        <SimulationPlaybackBar
+          dynamicLabel="DSP Sample Flow"
+          staticLabel="Static View"
+          mode={playback.mode}
+          onModeChange={playback.setMode}
+          isPlaying={playback.isPlaying}
+          onTogglePlay={playback.togglePlay}
+          onRestart={playback.restart}
+          onStepBackward={() => playback.stepBackward(2)}
+          onStepForward={() => playback.stepForward(2)}
+          speed={playback.speed}
+          onSpeedChange={playback.setSpeed}
+          progressPct={
+            sampleCount > 1 ? (playback.cursorIndex / (sampleCount - 1)) * 100 : 0
+          }
+          stageLabel={`${params.adcBits}-bit ADC Quantization → DDC → ${params.hilbertEnabled ? 'Hilbert Analytic Conversion → ' : ''}33-Tap FIR LPF (${sim.lpfCutoffHz.toFixed(0)} Hz) → ${params.modulation.toUpperCase()} Demod`}
+          readoutText={
+            activeSample
+              ? `Sample ${activeIdx! + 1}/${sampleCount} · Ref m(t) = ${activeSample.original.toFixed(2)} · DSP Recovered = ${activeSample.recovered.toFixed(2)}`
+              : 'Static full SDR pipeline frame'
+          }
+        />
+
         <MultiTraceSvgPlot
           title="Complex Baseband Two-Sided Spectrum (dB)"
           subtitle="I/Q gain or phase imbalance creates an unwanted mirror spur at −f_m opposite the desired tone"
@@ -269,6 +312,7 @@ export function SdrExperimentPanel({
               xLeftLabel="0 ms"
               xRightLabel={`${((160 / params.sampleRateKsps) * 1000).toFixed(1)} ms`}
               heightClass="h-40"
+              activeIndex={activeIdx}
               ariaLabel="SDR recovered baseband signal"
             />
           </div>
@@ -278,6 +322,7 @@ export function SdrExperimentPanel({
               title="Baseband I/Q Diagram"
               subtitle="Gain/phase mismatch skews circular trajectory into an ellipse"
               points={sim.iqConstellation}
+              activePointIndex={activeConstIdx}
               ariaLabel="SDR I/Q trajectory"
             />
           </div>

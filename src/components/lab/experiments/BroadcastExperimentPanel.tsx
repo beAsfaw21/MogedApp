@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, Radio, Sliders } from 'lucide-react';
+import { useSimulationPlayback } from '../../../hooks/useSimulationPlayback';
 import { runBroadcastRadioSimulation } from '../../../simulation-engine/experiments/broadcastRadioEngine';
 import type { BroadcastExperimentParams } from '../../../types/experiments';
 import { IQPhasorPlot } from '../../visualizations/IQPhasorPlot';
 import { OscilloscopePlot, type TraceKey } from '../../visualizations/OscilloscopePlot';
 import { SpectrumPlot } from '../../visualizations/SpectrumPlot';
+import { SimulationPlaybackBar } from '../SimulationPlaybackBar';
 
 interface BroadcastExperimentPanelProps {
   params: BroadcastExperimentParams;
@@ -20,6 +22,20 @@ export function BroadcastExperimentPanel({
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const sim = useMemo(() => runBroadcastRadioSimulation(params), [params]);
   const res = sim.activeResult;
+
+  const windowCount = Math.min(320, res.samples.length);
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, windowCount),
+    stepsPerSecond: 48,
+    defaultMode: 'dynamic',
+    wrap: true,
+    fpsCap: 30,
+  });
+  const activeSampleIndex = playback.mode === 'dynamic' ? playback.cursorIndex : null;
+  const activeSample =
+    activeSampleIndex !== null
+      ? res.samples[Math.min(res.samples.length - 1, activeSampleIndex)]
+      : undefined;
 
   const handleModeSwitch = (mode: 'am' | 'fm') => {
     onChange({
@@ -287,11 +303,39 @@ export function BroadcastExperimentPanel({
                 : 'Indigo: Message m(t) · Teal/Cyan: Constant-Envelope FM · Green: Demodulated Audio'}
             </span>
           </div>
+
+          <SimulationPlaybackBar
+            mode={playback.mode}
+            onModeChange={playback.setMode}
+            isPlaying={playback.isPlaying}
+            onTogglePlay={playback.togglePlay}
+            onRestart={playback.restart}
+            onStepBackward={() => playback.stepBackward(4)}
+            onStepForward={() => playback.stepForward(4)}
+            speed={playback.speed}
+            onSpeedChange={playback.setSpeed}
+            progressPct={
+              windowCount > 1 ? (playback.cursorIndex / (windowCount - 1)) * 100 : 0
+            }
+            stageLabel={
+              params.mode === 'am'
+                ? `Studio Audio → AM (${params.amStationKhz} kHz) → Channel → Envelope Detector`
+                : `Studio Audio → VHF FM (${params.fmStationMhz} MHz) → Limiter/Discriminator`
+            }
+            readoutText={
+              activeSample
+                ? `t = ${(activeSample.t * 1000).toFixed(2)} ms · Tx = ${activeSample.transmitted.toFixed(2)} V · Out = ${activeSample.demodulated.toFixed(2)} V`
+                : 'Static complete broadcast waveform view'
+            }
+          />
+
           <OscilloscopePlot
             samples={res.samples}
             visibleTraces={visibleTraces}
             windowCycles={320}
             heightClass="h-52 sm:h-80"
+            activeSampleIndex={activeSampleIndex}
+            onSelectSampleIndex={playback.scrubToIndex}
           />
         </section>
 
@@ -315,7 +359,11 @@ export function BroadcastExperimentPanel({
             <h3 className="ml-h3">
               Complex Envelope I/Q Phasor
             </h3>
-            <IQPhasorPlot trajectory={res.iqTrajectory} heightClass="h-48 sm:h-72" />
+            <IQPhasorPlot
+              trajectory={res.iqTrajectory}
+              heightClass="h-48 sm:h-72"
+              activeSampleIndex={activeSampleIndex}
+            />
           </section>
         </div>
       </div>

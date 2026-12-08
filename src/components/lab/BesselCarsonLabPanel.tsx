@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useChartTheme, type ChartPalette } from '../../context/ThemeContext';
+import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
 import {
   BETA_SWEEP_PRESETS,
   createDefaultBesselCarsonConfig,
@@ -9,8 +10,10 @@ import {
   type BesselSpectralLine,
   type SchemeBesselSummary,
 } from '../../simulation-engine/besselCarsonLab';
+import { prefersReducedMotion } from '../../utils/motion';
 import { MathFormula } from '../ui/MathFormula';
 import { ParameterSlider } from '../ui/ParameterSlider';
+import { SimulationPlaybackBar } from './SimulationPlaybackBar';
 
 function formatFreqHz(hz: number): string {
   if (Math.abs(hz) >= 1000) {
@@ -28,6 +31,7 @@ interface BesselStemChartProps {
   sharedMaxOffsetHz: number;
   carrierAmpV: number;
   palette: ChartPalette;
+  activeOrderCap?: number | null;
 }
 
 function BesselStemChart({
@@ -38,6 +42,7 @@ function BesselStemChart({
   sharedMaxOffsetHz,
   carrierAmpV,
   palette,
+  activeOrderCap = null,
 }: BesselStemChartProps) {
   const [hoveredLine, setHoveredLine] = useState<BesselSpectralLine | null>(null);
   const isLight = palette.mode === 'light';
@@ -169,18 +174,24 @@ function BesselStemChart({
             const x = toX(line.freqHz);
             const y0 = toY(0);
             const y1 = toY(line.amplitudeV);
+            const absOrder = Math.abs(line.order);
+            const isIncluded = activeOrderCap === null || absOrder <= activeOrderCap;
+            const isActiveFront = activeOrderCap !== null && absOrder === activeOrderCap;
             const isCarrier = line.order === 0;
-            const strokeColor = isCarrier
-              ? carrierColor
-              : line.isSignificant
-                ? accentColor
-                : isLight
-                  ? 'rgba(100, 116, 139, 0.45)'
-                  : 'rgba(148,163,184,0.35)';
+            const strokeColor = isActiveFront
+              ? palette.traceDemod
+              : isCarrier
+                ? carrierColor
+                : line.isSignificant
+                  ? accentColor
+                  : isLight
+                    ? 'rgba(100, 116, 139, 0.45)'
+                    : 'rgba(148,163,184,0.35)';
 
             return (
               <g
                 key={line.order}
+                opacity={isIncluded ? 1 : 0.2}
                 onMouseEnter={() => setHoveredLine(line)}
                 onMouseLeave={() => setHoveredLine(null)}
                 className="cursor-pointer"
@@ -193,13 +204,13 @@ function BesselStemChart({
                   x2={x}
                   y2={y1}
                   stroke={strokeColor}
-                  strokeWidth={isCarrier ? 2.6 : line.isSignificant ? 2.1 : 1.2}
+                  strokeWidth={isActiveFront ? 3 : isCarrier ? 2.6 : line.isSignificant ? 2.1 : 1.2}
                 />
                 <circle
                   cx={x}
                   cy={y1}
-                  r={isCarrier ? 3.8 : line.isSignificant ? 3 : 2}
-                  fill={line.insideSelectedBw ? strokeColor : palette.plotBg}
+                  r={isActiveFront ? 4.4 : isCarrier ? 3.8 : line.isSignificant ? 3 : 2}
+                  fill={line.insideSelectedBw || isActiveFront ? strokeColor : palette.plotBg}
                   stroke={strokeColor}
                   strokeWidth="1.5"
                 />
@@ -298,6 +309,38 @@ export function BesselCarsonLabPanel({
   const [mobileContributionsOpen, setMobileContributionsOpen] = useState<boolean>(false);
 
   const result = useMemo(() => runBesselCarsonLab(cfg), [cfg]);
+
+  const maxBuildupOrder = Math.max(
+    4,
+    result.fm.significantMaxOrder + 2,
+    result.pm.significantMaxOrder + 2
+  );
+  const initialSidebandStep = useMemo(
+    () => (prefersReducedMotion() ? maxBuildupOrder : 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+  const playback = useSimulationPlayback({
+    totalSteps: maxBuildupOrder + 1,
+    stepsPerSecond: 1.5,
+    defaultMode: 'dynamic',
+    wrap: false,
+    initialStep: initialSidebandStep,
+    fpsCap: 15,
+  });
+
+  useEffect(() => {
+    if (!playback.isPlaying && playback.cursorIndex > maxBuildupOrder) {
+      playback.setCursorIndex(maxBuildupOrder);
+    }
+  }, [maxBuildupOrder, playback.isPlaying, playback.cursorIndex, playback.setCursorIndex]);
+
+  const isDynamic = playback.mode === 'dynamic';
+  const activeOrderCap = isDynamic ? Math.min(maxBuildupOrder, playback.cursorIndex) : null;
+  const activeRow =
+    activeOrderCap !== null
+      ? result.fm.pairRows[Math.min(activeOrderCap, result.fm.pairRows.length - 1)]
+      : null;
 
   const sharedMaxOffsetHz = useMemo(() => {
     const fmNeed = Math.max(
@@ -713,6 +756,42 @@ export function BesselCarsonLabPanel({
         </div>
       </div>
 
+      {/* Sideband Pair Accumulation Playback Bar */}
+      <SimulationPlaybackBar
+        mode={playback.mode}
+        onModeChange={playback.setMode}
+        isPlaying={playback.isPlaying}
+        onTogglePlay={playback.togglePlay}
+        onRestart={playback.restart}
+        onStepBackward={() => playback.stepBackward(1)}
+        onStepForward={() => playback.stepForward(1)}
+        speed={playback.speed}
+        onSpeedChange={playback.setSpeed}
+        dynamicLabel="Sideband Build"
+        staticLabel="Static Full Spectrum"
+        compact={compactMobileMode}
+        progressPct={((activeOrderCap ?? maxBuildupOrder) / Math.max(1, maxBuildupOrder)) * 100}
+        stageLabel={
+          activeOrderCap !== null
+            ? activeOrderCap === 0
+              ? 'Carrier J₀(β) only (fc)'
+              : `Sideband Orders |n| ≤ ${activeOrderCap} (fc ± ${formatFreqHz(activeOrderCap * cfg.messageFreqHz)})`
+            : `Full Bessel Spectrum (β = ${cfg.beta.toFixed(2)})`
+        }
+        readoutText={
+          activeRow
+            ? `J${activeOrderCap}(β)=${activeRow.besselJn.toFixed(3)} · Cumulative ${activeRow.cumulativePowerPct.toFixed(2)}% power`
+            : `Carson BT = ${formatFreqHz(result.fm.carsonBandwidthHz)}`
+        }
+        description={
+          activeRow
+            ? activeOrderCap === 0
+              ? `At carrier fc, J₀(β) holds ${activeRow.cumulativePowerPct.toFixed(1)}% of total power; increasing β shifts carrier energy outward into sideband pairs.`
+              : `Sideband pair ±${activeOrderCap} contributes ${activeRow.pairPowerPct.toFixed(2)}% power; cumulative power inside |n| ≤ ${activeOrderCap} reaches ${activeRow.cumulativePowerPct.toFixed(2)}%.`
+            : 'Enable Sideband Build to watch how Bessel sideband pairs accumulate toward Carson’s 98% power rule.'
+        }
+      />
+
       {/* 2. Bessel Line Spectra (FM & PM) */}
       <div className={`grid gap-4 ${viewMode === 'compare' ? 'lg:grid-cols-2' : 'grid-cols-1'}`}>
         {(viewMode === 'compare' || viewMode === 'fm') && (
@@ -724,6 +803,7 @@ export function BesselCarsonLabPanel({
             sharedMaxOffsetHz={sharedMaxOffsetHz}
             carrierAmpV={cfg.carrierAmpV}
             palette={palette}
+            activeOrderCap={activeOrderCap}
           />
         )}
         {(viewMode === 'compare' || viewMode === 'pm') && (
@@ -735,6 +815,7 @@ export function BesselCarsonLabPanel({
             sharedMaxOffsetHz={sharedMaxOffsetHz}
             carrierAmpV={cfg.carrierAmpV}
             palette={palette}
+            activeOrderCap={activeOrderCap}
           />
         )}
       </div>

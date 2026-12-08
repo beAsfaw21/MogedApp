@@ -1,12 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useChartTheme } from '../../context/ThemeContext';
+import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
+import { computeFourierPartialSumStep } from '../../simulation-engine/dynamicVisualization';
 import {
   runFourierSeriesLab,
   type ComplexFourierCoefficient,
 } from '../../simulation-engine/fourierSeries';
 import type { WaveformType } from '../../types/simulation';
+import { prefersReducedMotion } from '../../utils/motion';
 import { MathFormula } from '../ui/MathFormula';
 import { ParameterSlider } from '../ui/ParameterSlider';
+import { SimulationPlaybackBar } from './SimulationPlaybackBar';
 
 export interface FourierSeriesLabPanelProps {
   compactMobileMode?: boolean;
@@ -36,6 +40,38 @@ export function FourierSeriesLabPanel({
         harmonicsCount,
       }),
     [waveform, amplitude, fundamentalFreqHz, dutyCycle, harmonicsCount]
+  );
+
+  const initialHarmonicStep = useMemo(
+    () => (prefersReducedMotion() ? harmonicsCount : 1),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  const playback = useSimulationPlayback({
+    totalSteps: harmonicsCount + 1,
+    stepsPerSecond: 1.5,
+    defaultMode: 'dynamic',
+    wrap: false,
+    initialStep: initialHarmonicStep,
+    fpsCap: 15,
+  });
+
+  // If user increases N while paused at the previous end, advance cleanly to the new N
+  useEffect(() => {
+    if (!playback.isPlaying && playback.cursorIndex > harmonicsCount) {
+      playback.setCursorIndex(harmonicsCount);
+    }
+  }, [harmonicsCount, playback.isPlaying, playback.cursorIndex, playback.setCursorIndex]);
+
+  const isDynamic = playback.mode === 'dynamic';
+  const activeHarmonicK = isDynamic
+    ? Math.min(harmonicsCount, Math.max(0, playback.cursorIndex))
+    : harmonicsCount;
+
+  const partialStep = useMemo(
+    () => computeFourierPartialSumStep(result, activeHarmonicK),
+    [result, activeHarmonicK]
   );
 
   const hoveredCoeff: ComplexFourierCoefficient | undefined = useMemo(() => {
@@ -76,9 +112,24 @@ export function FourierSeriesLabPanel({
   const reconPath = useMemo(
     () =>
       result.samples
-        .map((s, i) => `${i === 0 ? 'M' : 'L'} ${toTimeX(s.tMs).toFixed(1)} ${toTimeY(s.reconstructed).toFixed(1)}`)
+        .map((s, i) => {
+          const val = isDynamic ? (partialStep.partialSum[i] ?? s.reconstructed) : s.reconstructed;
+          return `${i === 0 ? 'M' : 'L'} ${toTimeX(s.tMs).toFixed(1)} ${toTimeY(val).toFixed(1)}`;
+        })
         .join(' '),
-    [result.samples, maxTimeMs, yMax]
+    [result.samples, isDynamic, partialStep.partialSum, maxTimeMs, yMax]
+  );
+  const activeDeltaPath = useMemo(
+    () =>
+      isDynamic && activeHarmonicK > 0 && partialStep.activeHarmonicAmplitudeV > 1e-6
+        ? result.samples
+            .map((s, i) => {
+              const val = partialStep.latestHarmonicWave[i] ?? 0;
+              return `${i === 0 ? 'M' : 'L'} ${toTimeX(s.tMs).toFixed(1)} ${toTimeY(val).toFixed(1)}`;
+            })
+            .join(' ')
+        : '',
+    [isDynamic, activeHarmonicK, partialStep.activeHarmonicAmplitudeV, partialStep.latestHarmonicWave, result.samples, maxTimeMs, yMax]
   );
 
   // Two-Sided Spectrum Geometry
@@ -101,6 +152,16 @@ export function FourierSeriesLabPanel({
     sPadL + ((freqHz + fSpan) / (2 * fSpan)) * sPlotW;
   const toMagY = (mag: number) => sPadT + sPlotH - (mag / maxMag) * sPlotH;
   const toPhaseY = (deg: number) => sPadT + ((180 - deg) / 360) * sPlotH;
+
+  const activePowerPct = isDynamic ? partialStep.capturedPowerPct : result.powerCapturedPct;
+  const activeRmsErrorV = isDynamic ? partialStep.rmsErrorV : result.rmsErrorV;
+  const harmonicStageDescription = !isDynamic
+    ? `Showing complete truncated sum across harmonics n = −${harmonicsCount} … +${harmonicsCount}.`
+    : activeHarmonicK === 0
+      ? `k = 0 (DC average component): constant offset before AC harmonics are added.`
+      : partialStep.activeHarmonicAmplitudeV < 1e-5
+        ? `k = ${activeHarmonicK} (${partialStep.activeHarmonicFreqHz} Hz): symmetric ${waveform} waveform has zero amplitude at this harmonic.`
+        : `Adding ±${activeHarmonicK}·f₀ (${partialStep.activeHarmonicFreqHz} Hz, amplitude ${partialStep.activeHarmonicAmplitudeV.toFixed(3)} V) refines edges and lowers RMS error to ${partialStep.rmsErrorV.toFixed(3)} V.`;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -305,24 +366,57 @@ export function FourierSeriesLabPanel({
         )}
       </div>
 
+      {/* Harmonic Synthesis Playback Bar */}
+      <SimulationPlaybackBar
+        mode={playback.mode}
+        onModeChange={playback.setMode}
+        isPlaying={playback.isPlaying}
+        onTogglePlay={playback.togglePlay}
+        onRestart={playback.restart}
+        onStepBackward={() => playback.stepBackward(1)}
+        onStepForward={() => playback.stepForward(1)}
+        speed={playback.speed}
+        onSpeedChange={playback.setSpeed}
+        dynamicLabel="Harmonic Build"
+        staticLabel="Static Full Sum"
+        compact={compactMobileMode}
+        progressPct={(activeHarmonicK / Math.max(1, harmonicsCount)) * 100}
+        stageLabel={
+          isDynamic
+            ? `Harmonic Step k = ${activeHarmonicK} of ${harmonicsCount}`
+            : `Full Synthesis N = ${harmonicsCount}`
+        }
+        readoutText={`Captured ${activePowerPct.toFixed(1)}% power · RMSE ${activeRmsErrorV.toFixed(4)} V`}
+        description={harmonicStageDescription}
+      />
+
       {/* Time-Domain Reconstruction Overlay */}
       <div className="ml-panel rounded-2xl border p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="ml-h3">
-              Time-Domain Reconstruction: Original x(t) vs. N-Harmonic Sum x_N(t)
+              {isDynamic
+                ? `Time-Domain Synthesis: Original x(t) vs. Partial Sum x_${activeHarmonicK}(t)`
+                : 'Time-Domain Reconstruction: Original x(t) vs. N-Harmonic Sum x_N(t)'}
             </h3>
             <p className="ml-body-sm mt-0.5 text-[var(--ml-text-muted)]">
-              Showing 2 full periods ({maxTimeMs.toFixed(1)} ms) summed across n = −{harmonicsCount} … +{harmonicsCount}.
+              Showing 2 full periods ({maxTimeMs.toFixed(1)} ms) summed across n = −{activeHarmonicK} … +{activeHarmonicK}.
             </p>
           </div>
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex flex-wrap items-center gap-4 text-sm">
             <span className="inline-flex items-center gap-1.5 text-[var(--ml-text-body)]">
               <span className="h-0.5 w-4 bg-slate-500 dark:bg-slate-400" aria-hidden="true" /> Original x(t)
             </span>
             <span className="inline-flex items-center gap-1.5 text-[var(--ml-accent-text)]">
-              <span className="h-0.5 w-4 bg-[var(--ml-accent)]" aria-hidden="true" /> Reconstructed x_N(t)
+              <span className="h-0.5 w-4 bg-[var(--ml-accent)]" aria-hidden="true" />{' '}
+              {isDynamic ? `Partial Sum x_${activeHarmonicK}(t)` : 'Reconstructed x_N(t)'}
             </span>
+            {activeDeltaPath && (
+              <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
+                <span className="h-0.5 w-4 border-t border-dashed border-amber-500" aria-hidden="true" />{' '}
+                Active ±{activeHarmonicK}·f₀ wave
+              </span>
+            )}
           </div>
         </div>
 
@@ -383,6 +477,16 @@ export function FourierSeriesLabPanel({
             strokeWidth="1.5"
             strokeDasharray="4 3"
           />
+          {activeDeltaPath && (
+            <path
+              d={activeDeltaPath}
+              fill="none"
+              stroke={palette.traceDemod}
+              strokeWidth="1.5"
+              strokeDasharray="3 3"
+              opacity="0.85"
+            />
+          )}
           <path d={reconPath} fill="none" stroke={palette.tracePrimary} strokeWidth="2.1" />
         </svg>
       </div>
@@ -453,7 +557,10 @@ export function FourierSeriesLabPanel({
               const x = toSpecX(c.freqHz);
               const base = toMagY(0);
               const top = toMagY(c.magnitude);
-              const active = hoveredN === c.n;
+              const absN = Math.abs(c.n);
+              const included = absN <= activeHarmonicK;
+              const isCurrentStep = isDynamic && absN === activeHarmonicK;
+              const active = hoveredN === c.n || (hoveredN === null && isCurrentStep);
               if (c.isZero) {
                 return (
                   <rect
@@ -471,6 +578,7 @@ export function FourierSeriesLabPanel({
               return (
                 <g
                   key={c.n}
+                  opacity={included ? 1 : 0.25}
                   onMouseEnter={() => setHoveredN(c.n)}
                   onMouseLeave={() => setHoveredN(null)}
                   className="cursor-pointer"
@@ -579,10 +687,14 @@ export function FourierSeriesLabPanel({
               }
               const y0 = toPhaseY(0);
               const yP = toPhaseY(c.phaseDeg);
-              const active = hoveredN === c.n;
+              const absN = Math.abs(c.n);
+              const included = absN <= activeHarmonicK;
+              const isCurrentStep = isDynamic && absN === activeHarmonicK;
+              const active = hoveredN === c.n || (hoveredN === null && isCurrentStep);
               return (
                 <g
                   key={c.n}
+                  opacity={included ? 1 : 0.25}
                   onMouseEnter={() => setHoveredN(c.n)}
                   onMouseLeave={() => setHoveredN(null)}
                   className="cursor-pointer"
@@ -628,15 +740,25 @@ export function FourierSeriesLabPanel({
           </div>
         </div>
         <div className="ml-metric-tile min-w-0">
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Parseval Captured Power</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+            {isDynamic ? `Parseval (k ≤ ${activeHarmonicK})` : 'Parseval Captured Power'}
+          </div>
           <div className="mt-1 font-mono text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
-            {result.powerCapturedPct.toFixed(2)}% ({result.reconstructedPowerW.toFixed(4)} W)
+            {activePowerPct.toFixed(2)}%
+          </div>
+          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ml-border)]">
+            <div
+              className="h-full rounded-full bg-emerald-600 dark:bg-emerald-400 transition-[width] duration-150"
+              style={{ width: `${Math.min(100, Math.max(0, activePowerPct))}%` }}
+            />
           </div>
         </div>
         <div className="ml-metric-tile min-w-0 col-span-2 lg:col-span-1">
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">RMS Approx. Error</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+            {isDynamic ? `RMS Error (k = ${activeHarmonicK})` : 'RMS Approx. Error'}
+          </div>
           <div className="mt-1 font-mono text-sm sm:text-base font-bold text-[var(--ml-accent-text)] tabular-nums">
-            {result.rmsErrorV.toFixed(4)} V
+            {activeRmsErrorV.toFixed(4)} V
           </div>
         </div>
       </div>
