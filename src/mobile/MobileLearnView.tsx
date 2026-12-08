@@ -180,41 +180,55 @@ export function MobileLearnView({
   if (mode === 'directory') {
     return (
       <div className="space-y-3.5">
-        <h1 className="ml-h1 px-0.5">
-          Course Chapters
-        </h1>
+        <div className="px-0.5">
+          <div className="ml-kicker">Digital Communications</div>
+          <h1 className="ml-h1 mt-0.5">
+            Course Chapters
+          </h1>
+        </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {availableChapters.map((ch) => {
             const doneTopics = ch.topics.filter((t) =>
               completedTopicIds.includes(t.id)
             ).length;
+            const chPct =
+              ch.topics.length > 0 ? Math.round((doneTopics / ch.topics.length) * 100) : 0;
             return (
               <button
                 key={ch.id}
                 type="button"
                 onClick={() => onNavigate('chapter-detail', { chapterId: ch.id })}
-                className="ml-card ml-card-interactive flex w-full flex-col gap-2 rounded-2xl border p-4 text-left cursor-pointer"
+                className="ml-card ml-card-interactive group flex w-full flex-col gap-2.5 rounded-2xl border p-4 text-left cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                  <span className="font-semibold text-[var(--ml-accent-text)]">
-                    Chapter {ch.number}
+                  <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-semibold text-[var(--ml-accent-text)]">
+                    Chapter {String(ch.number).padStart(2, '0')}
                   </span>
                   <span className="text-[var(--ml-text-muted)] tabular-nums">
                     {doneTopics}/{ch.topics.length} completed
                   </span>
                 </div>
 
-                <div className="ml-h3">
-                  {ch.title}
+                <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--ml-border)]/70" aria-hidden="true">
+                  <div
+                    className="h-full rounded-full bg-[var(--ml-accent)] transition-[width] duration-300"
+                    style={{ width: `${chPct}%` }}
+                  />
                 </div>
-                <p className="ml-body-sm">
-                  {ch.subtitle}
-                </p>
 
-                <div className="mt-1 flex items-center justify-between border-t border-[var(--ml-border)] pt-2.5 text-sm font-semibold text-[var(--ml-accent-text)]">
+                <div>
+                  <div className="ml-h3">
+                    {ch.title}
+                  </div>
+                  <p className="ml-body-sm mt-1">
+                    {ch.subtitle}
+                  </p>
+                </div>
+
+                <div className="mt-0.5 flex items-center justify-between border-t border-[var(--ml-border-subtle)] pt-2.5 text-sm font-semibold text-[var(--ml-accent-text)]">
                   <span>{ch.topics.length} interactive topics</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                 </div>
               </button>
             );
@@ -374,26 +388,29 @@ function MobileChapterReader({
         </div>
 
         {plannedTab === 'topics' ? (
-          <ul className="ml-card space-y-2.5 rounded-2xl border p-4 ml-body">
+          <ul className="ml-card divide-y divide-[var(--ml-border-subtle)] rounded-2xl border px-4 ml-body-sm">
             {chapter.topicTitles.map((title, idx) => (
-              <li key={title} className="flex items-start gap-2.5">
-                <span className="font-mono text-sm font-semibold text-[var(--ml-accent-text)] mt-0.5">{idx + 1}.</span>
+              <li key={title} className="flex items-start gap-2.5 py-3">
+                <span className="font-mono text-xs font-semibold text-[var(--ml-accent-text)] mt-0.5">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
                 <span>{title}</span>
               </li>
             ))}
           </ul>
         ) : (
           <div className="ml-card space-y-3 rounded-2xl border p-4">
-            <ul className="space-y-3 ml-body">
+            <ul className="divide-y divide-[var(--ml-border-subtle)] ml-body-sm">
               {chapter.objectives.map((obj) => (
-                <li key={obj.id}>
-                  <span className="font-mono text-sm font-semibold text-[var(--ml-accent-text)]">{obj.code}: </span>
+                <li key={obj.id} className="py-2.5 first:pt-0 last:pb-0">
+                  <span className="font-mono text-xs font-semibold text-[var(--ml-accent-text)]">{obj.code}: </span>
                   {obj.statement}
                 </li>
               ))}
             </ul>
-            <div className="border-t border-[var(--ml-border)] pt-3 ml-label">
-              Prerequisites: {chapter.prerequisites.join(' · ')}
+            <div className="ml-callout-indigo ml-label">
+              <span className="font-semibold text-[var(--ml-indigo-text)]">Prerequisites: </span>
+              {chapter.prerequisites.join(' · ')}
             </div>
           </div>
         )}
@@ -433,12 +450,11 @@ function MobileChapterReader({
       {activeTopic && (
         <header className="ml-card relative rounded-2xl border p-4 space-y-2.5">
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-mono text-[var(--ml-text-muted)]">
-                <span className="font-semibold text-[var(--ml-accent-text)]">
-                  Ch {chapter.number}
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-mono text-[var(--ml-text-muted)]">
+                <span className="rounded bg-[var(--ml-accent-soft)] px-1.5 py-0.5 font-semibold text-[var(--ml-accent-text)]">
+                  Ch {String(chapter.number).padStart(2, '0')}
                 </span>
-                <span aria-hidden="true">·</span>
                 <span>
                   Topic {activeTopic.order}/{chapter.topics.length}
                 </span>
@@ -1304,20 +1320,20 @@ function MobileTopicWorkspace({
               {/* Concise Live Readouts */}
               <div className="grid grid-cols-3 gap-2">
                 <div className="ml-metric-tile !bg-[var(--ml-bg-surface)] !p-2.5">
-                  <div className="truncate text-[11px] text-[var(--ml-text-muted)]">Bandwidth</div>
-                  <div className="mt-0.5 truncate font-mono text-sm font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                  <div className="truncate font-mono text-[10px] uppercase tracking-wider text-[var(--ml-text-muted)]">Bandwidth</div>
+                  <div className="mt-0.5 truncate font-mono text-sm font-bold text-[var(--ml-accent-text)] tabular-nums">
                     {simData.result.measurements.carsonBandwidthHz.toFixed(0)} Hz
                   </div>
                 </div>
                 <div className="ml-metric-tile !bg-[var(--ml-bg-surface)] !p-2.5">
-                  <div className="truncate text-[11px] text-[var(--ml-text-muted)]">Tx Power</div>
-                  <div className="mt-0.5 truncate font-mono text-sm font-semibold text-[var(--ml-text-primary)] tabular-nums">
+                  <div className="truncate font-mono text-[10px] uppercase tracking-wider text-[var(--ml-text-muted)]">Tx Power</div>
+                  <div className="mt-0.5 truncate font-mono text-sm font-bold text-[var(--ml-text-primary)] tabular-nums">
                     {simData.result.measurements.txPowerW.toFixed(2)} W
                   </div>
                 </div>
                 <div className="ml-metric-tile !bg-[var(--ml-bg-surface)] !p-2.5">
-                  <div className="truncate text-[11px] text-[var(--ml-text-muted)]">Output SINAD</div>
-                  <div className="mt-0.5 truncate font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                  <div className="truncate font-mono text-[10px] uppercase tracking-wider text-[var(--ml-text-muted)]">Output SINAD</div>
+                  <div className="mt-0.5 truncate font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                     {simData.result.measurements.outputSinadDb.toFixed(1)} dB
                   </div>
                 </div>
@@ -1331,10 +1347,10 @@ function MobileTopicWorkspace({
             <section
               className={`rounded-2xl border p-3.5 space-y-1.5 ${
                 observation.tone === 'warning'
-                  ? 'border-amber-500/45 bg-amber-50 dark:bg-amber-500/8'
+                  ? 'border-amber-500/45 bg-amber-50 dark:bg-amber-500/10'
                   : observation.tone === 'nominal'
-                  ? 'border-emerald-500/40 bg-emerald-50 dark:border-emerald-500/35 dark:bg-emerald-500/6'
-                  : 'border-[#087f8c]/40 bg-[#e3f4f6] dark:border-[#35c6c8]/40 dark:bg-[#35c6c8]/8'
+                  ? 'border-emerald-500/40 bg-emerald-50 dark:border-emerald-500/35 dark:bg-emerald-500/10'
+                  : 'ml-callout-accent border border-[var(--ml-border)] !rounded-2xl'
               }`}
             >
               <div className="flex items-center gap-2 text-xs font-mono font-semibold">
@@ -1343,7 +1359,7 @@ function MobileTopicWorkspace({
                 ) : observation.tone === 'nominal' ? (
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
                 ) : (
-                  <Info className="h-4 w-4 shrink-0 text-[#066d78] dark:text-[#47d3d5]" aria-hidden="true" />
+                  <Info className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
                 )}
                 <span
                   className={
@@ -1351,16 +1367,16 @@ function MobileTopicWorkspace({
                       ? 'text-amber-800 dark:text-amber-300'
                       : observation.tone === 'nominal'
                       ? 'text-emerald-800 dark:text-emerald-300'
-                      : 'text-[#066d78] dark:text-[#47d3d5]'
+                      : 'text-[var(--ml-accent-text)]'
                   }
                 >
                   {observation.statusLabel}
                 </span>
               </div>
-              <div className="text-[15px] font-semibold leading-snug text-[#17243a] dark:text-white">
+              <div className="text-[15px] font-semibold leading-snug text-[var(--ml-text-primary)]">
                 {observation.headline}
               </div>
-              <p className="text-sm leading-relaxed text-[#344763] dark:text-slate-300">
+              <p className="ml-body-sm">
                 {observation.explanation}
               </p>
             </section>
@@ -1467,12 +1483,12 @@ function MobileTopicWorkspace({
                   </button>
 
                   {isOpen && (
-                    <div className="ml-panel border-t border-[var(--ml-border)] p-4 space-y-3 text-[15px]">
+                    <div className="ml-panel border-t border-[var(--ml-border-subtle)] p-4 space-y-3 text-[15px]">
                       <p className="ml-body">
                         <MathText text={c.summary} />
                       </p>
-                      <div>
-                        <div className="text-sm font-semibold text-[var(--ml-text-primary)]">Why it exists</div>
+                      <div className="ml-callout-indigo">
+                        <div className="ml-kicker !text-[10.5px] !text-[var(--ml-indigo-text)]">Why it exists</div>
                         <p className="ml-body-sm mt-1">
                           <MathText text={c.whyItExists} />
                         </p>
@@ -1483,10 +1499,11 @@ function MobileTopicWorkspace({
                           <MathText text={c.howItWorks} />
                         </p>
                       </div>
-                      <ul className="space-y-1.5 border-t border-[var(--ml-border)] pt-2.5 text-[15px] leading-relaxed text-[var(--ml-text-body)]">
+                      <ul className="space-y-1.5 border-t border-[var(--ml-border-subtle)] pt-2.5 text-[14px] leading-relaxed text-[var(--ml-text-body)]">
                         {c.keyTakeaways.map((kt) => (
-                          <li key={kt}>
-                            • <MathText text={kt} />
+                          <li key={kt} className="flex items-start gap-2">
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ml-accent)]" aria-hidden="true" />
+                            <span><MathText text={kt} /></span>
                           </li>
                         ))}
                       </ul>
@@ -1499,14 +1516,15 @@ function MobileTopicWorkspace({
 
           {topic.practicalApplications.length > 0 && (
             <section className="ml-card rounded-2xl border p-4 space-y-2.5">
+              <div className="ml-kicker !text-[10.5px]">Engineering Systems</div>
               <h2 className="ml-h2">
                 Real-World Role
               </h2>
-              <div className="space-y-2.5">
+              <div className="divide-y divide-[var(--ml-border-subtle)]">
                 {topic.practicalApplications.map((app) => (
                   <div
                     key={app.system}
-                    className="ml-panel rounded-xl border p-3.5"
+                    className="py-3 first:pt-1 last:pb-0"
                   >
                     <div className="ml-h3 !text-[var(--ml-accent-text)]">
                       {app.system}
@@ -1521,14 +1539,15 @@ function MobileTopicWorkspace({
           )}
 
           {topic.summary.length > 0 && (
-            <section className="ml-card rounded-2xl border p-4 space-y-2">
+            <section className="ml-card rounded-2xl border p-4 space-y-2.5">
               <h2 className="ml-h2">
                 Key Takeaways
               </h2>
-              <ul className="space-y-1.5 text-[15px] leading-relaxed text-[var(--ml-text-body)]">
+              <ul className="ml-callout-accent space-y-2 text-[14.5px] leading-relaxed text-[var(--ml-text-body)]">
                 {topic.summary.map((item) => (
-                  <li key={item}>
-                    • <MathText text={item} />
+                  <li key={item} className="flex items-start gap-2">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ml-accent)]" aria-hidden="true" />
+                    <span><MathText text={item} /></span>
                   </li>
                 ))}
               </ul>
@@ -1574,13 +1593,13 @@ function MobileTopicWorkspace({
                 <div className="ml-plot my-3 min-w-0 max-w-full overflow-x-auto rounded-xl border px-3 py-2.5">
                   <MathFormula latex={eq.latex} displayMode />
                 </div>
-                <p className="ml-body">
+                <p className="ml-callout-accent ml-body-sm">
                   <span className="font-semibold text-[var(--ml-accent-text)]">Meaning: </span>
                   <MathText text={eq.physicalInterpretation} />
                 </p>
-                <div className="mt-3 space-y-1.5 border-t border-[var(--ml-border)] pt-3 text-[15px] leading-relaxed text-[var(--ml-text-body)]">
+                <div className="mt-3 divide-y divide-[var(--ml-border-subtle)] border-t border-[var(--ml-border-subtle)] pt-1 text-[14px] leading-relaxed text-[var(--ml-text-body)]">
                   {eq.variables.map((v) => (
-                    <div key={v.symbol} className="min-w-0 break-words">
+                    <div key={v.symbol} className="min-w-0 break-words py-2">
                       <MathFormula latex={v.symbol} className="font-semibold text-[var(--ml-text-primary)]" />:{' '}
                       {v.meaning}
                       {v.unit ? ` (${v.unit})` : ''}
@@ -1603,26 +1622,26 @@ function MobileTopicWorkspace({
                   Step-by-Step Derivation ({displayedDerivations.length} steps)
                 </span>
                 {showDerivations ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
+                  <ChevronUp className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
                 ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
                 )}
               </button>
 
               {showDerivations && (
-                <div className="mt-3 space-y-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-3">
+                <div className="mt-3 space-y-3 border-t border-[var(--ml-border-subtle)] pt-3">
                   {displayedDerivations.map((step) => (
                     <div
                       key={step.stepNumber}
                       className="ml-panel min-w-0 rounded-xl border p-3.5"
                     >
-                      <div className="font-mono text-sm font-semibold text-[#066d78] dark:text-[#47d3d5]">
-                        Step {step.stepNumber} · {step.title}
+                      <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                        Step {String(step.stepNumber).padStart(2, '0')} · {step.title}
                       </div>
-                      <p className="mt-1.5 text-[15px] leading-relaxed text-[#344763] dark:text-slate-300">
+                      <p className="ml-body-sm mt-1.5">
                         <MathText text={step.explanation} />
                       </p>
-                      <div className="ml-card mt-2.5 min-w-0 max-w-full overflow-x-auto rounded-lg border px-2.5 py-2 dark:border-[#303945] dark:bg-[#0d1219]">
+                      <div className="ml-plot mt-2.5 min-w-0 max-w-full overflow-x-auto rounded-lg border px-2.5 py-2">
                         <MathFormula latex={step.latex} displayMode />
                       </div>
                     </div>
@@ -1638,52 +1657,52 @@ function MobileTopicWorkspace({
                 type="button"
                 onClick={() => setShowWorkedExamples((v) => !v)}
                 aria-expanded={showWorkedExamples}
-                className="flex min-h-[44px] w-full items-center justify-between text-left cursor-pointer"
+                className="ml-btn-quiet flex !min-h-[44px] w-full justify-between !px-1 text-left"
               >
-                <span className="font-display text-[17px] font-bold text-[#17243a] dark:text-white">
+                <span className="ml-h3">
                   Worked Numerical Examples ({topic.workedExamples.length})
                 </span>
                 {showWorkedExamples ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
+                  <ChevronUp className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
                 ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
                 )}
               </button>
 
               {showWorkedExamples && (
-                <div className="mt-3 space-y-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-3">
+                <div className="mt-3 space-y-3 border-t border-[var(--ml-border-subtle)] pt-3">
                   {topic.workedExamples.map((ex) => (
                     <div
                       key={ex.id}
                       className="ml-panel min-w-0 rounded-xl border p-3.5 space-y-2.5 text-[15px]"
                     >
-                      <div className="text-[17px] font-semibold leading-snug text-[#066d78] dark:text-[#47d3d5]">
+                      <div className="text-[16px] font-semibold leading-snug text-[var(--ml-accent-text)]">
                         {ex.title}
                       </div>
-                      <p className="text-[#243652] dark:text-slate-200 leading-relaxed">
+                      <p className="ml-body-sm !text-[var(--ml-text-primary)]">
                         <MathText text={ex.problemStatement} />
                       </p>
-                      <div className="text-sm text-[#52647b] dark:text-slate-400">
+                      <div className="font-mono text-xs text-[var(--ml-text-muted)]">
                         Given: <MathText text={ex.given.join(' · ')} />
                       </div>
-                      <div className="space-y-2.5">
+                      <div className="divide-y divide-[var(--ml-border-subtle)] rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-3">
                         {ex.steps.map((st, idx) => (
-                          <div key={idx} className="ml-card min-w-0 rounded-lg border p-3 dark:border-[#303945] dark:bg-[#0d1219]">
-                            <div className="font-semibold text-[#17243a] dark:text-white">
+                          <div key={idx} className="min-w-0 py-3">
+                            <div className="text-sm font-semibold text-[var(--ml-text-primary)]">
                               <MathText text={st.label} />
                             </div>
                             {st.mathLatex && (
-                              <div className="my-2 min-w-0 max-w-full overflow-x-auto">
+                              <div className="ml-plot my-2 min-w-0 max-w-full overflow-x-auto rounded-lg border px-2.5 py-1.5">
                                 <MathFormula latex={st.mathLatex} displayMode />
                               </div>
                             )}
-                            <p className="text-[#344763] dark:text-slate-300 leading-relaxed">
+                            <p className="ml-body-sm">
                               <MathText text={st.explanation} />
                             </p>
                           </div>
                         ))}
                       </div>
-                      <div className="font-semibold text-emerald-700 dark:text-emerald-400">
+                      <div className="rounded-lg border border-emerald-500/35 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
                         Answer: <MathText text={ex.finalAnswer} />
                       </div>
                     </div>
@@ -1729,10 +1748,13 @@ function MobileTopicWorkspace({
                 key={q.id}
                 className="ml-card min-w-0 rounded-2xl border p-4 space-y-3"
               >
-                <div className="flex items-center gap-2 text-xs font-mono text-[var(--ml-accent-text)]">
-                  <span>Question {idx + 1}</span>
-                  <span className="text-[var(--ml-border-strong)]">·</span>
-                  <span className="capitalize text-[var(--ml-text-muted)]">{q.difficulty}</span>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--ml-accent-text)]">
+                    Question {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                    {q.difficulty}
+                  </span>
                 </div>
                 <h2 className="ml-h3 leading-relaxed">
                   <MathText text={q.prompt} />
@@ -1744,15 +1766,22 @@ function MobileTopicWorkspace({
                 )}
                 <div className="space-y-2">
                   {q.options.map((opt, optIdx) => {
+                    const optionLetter = String.fromCharCode(65 + optIdx);
                     let style =
                       'ml-panel text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-inset)]';
+                    let badgeStyle =
+                      'border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] text-[var(--ml-text-muted)]';
                     if (answered) {
                       if (optIdx === q.correctIndex) {
                         style =
-                          'border-emerald-600/50 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-200';
+                          'border-emerald-600/50 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/12 dark:text-emerald-200';
+                        badgeStyle =
+                          'border-emerald-600/40 bg-emerald-600 text-white dark:border-emerald-400/50';
                       } else if (picked === optIdx) {
                         style =
-                          'border-rose-600/50 bg-rose-50 text-rose-900 dark:border-rose-500/60 dark:bg-rose-500/10 dark:text-rose-200';
+                          'border-rose-600/50 bg-rose-50 text-rose-900 dark:border-rose-500/60 dark:bg-rose-500/12 dark:text-rose-200';
+                        badgeStyle =
+                          'border-rose-600/40 bg-rose-600 text-white dark:border-rose-400/50';
                       }
                     }
                     return (
@@ -1762,9 +1791,17 @@ function MobileTopicWorkspace({
                         onClick={() =>
                           setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                         }
-                        className={`min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-left text-[15px] font-medium leading-snug transition-colors cursor-pointer ${style}`}
+                        className={`flex min-h-[46px] w-full items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-[15px] font-medium leading-snug transition-colors cursor-pointer ${style}`}
                       >
-                        <MathText text={opt} />
+                        <span
+                          className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${badgeStyle}`}
+                          aria-hidden="true"
+                        >
+                          {optionLetter}
+                        </span>
+                        <span className="min-w-0 leading-snug">
+                          <MathText text={opt} />
+                        </span>
                       </button>
                     );
                   })}
@@ -1773,14 +1810,14 @@ function MobileTopicWorkspace({
                   <div
                     className={`flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[15px] leading-relaxed ${
                       isCorrect
-                        ? 'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:border-emerald-500/35 dark:bg-emerald-500/5 dark:text-emerald-200'
-                        : 'border-amber-500/40 bg-amber-50 text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/5 dark:text-amber-200'
+                        ? 'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-200'
+                        : 'border-amber-500/40 bg-amber-50 text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200'
                     }`}
                   >
                     {isCorrect ? (
-                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                     ) : (
-                      <XCircle className="mt-1 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                      <XCircle className="mt-1 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                     )}
                     <span>
                       <MathText text={q.explanation} />
@@ -1796,46 +1833,48 @@ function MobileTopicWorkspace({
               <h2 className="ml-h2">
                 Practice Exercises ({topic.exercises.length})
               </h2>
-              {topic.exercises.map((ex, i) => {
-                const shown = Boolean(revealedExercises[ex.id]);
-                return (
-                  <div
-                    key={ex.id}
-                    className="ml-panel rounded-xl border p-3.5 space-y-2.5 text-[15px]"
-                  >
-                    <div className="font-mono text-xs font-semibold text-[var(--ml-accent-text)]">
-                      Exercise {i + 1} · {ex.difficulty}
-                    </div>
-                    <p className="ml-body">
-                      <MathText text={ex.prompt} />
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setRevealedExercises((prev) => ({
-                          ...prev,
-                          [ex.id]: !prev[ex.id],
-                        }))
-                      }
-                      className="ml-btn-secondary !min-h-[44px] !px-3.5 !text-[var(--ml-accent-text)]"
+              <div className="divide-y divide-[var(--ml-border-subtle)]">
+                {topic.exercises.map((ex, i) => {
+                  const shown = Boolean(revealedExercises[ex.id]);
+                  return (
+                    <div
+                      key={ex.id}
+                      className="py-3.5 first:pt-1 last:pb-0 space-y-2.5 text-[15px]"
                     >
-                      {shown ? 'Hide Hint & Solution' : 'Show Hint & Solution'}
-                    </button>
-                    {shown && (
-                      <div className="space-y-2 border-t border-[var(--ml-border)] pt-2.5 text-[15px] leading-relaxed text-[var(--ml-text-body)]">
-                        <div>
-                          <span className="font-semibold text-[var(--ml-text-primary)]">Hint: </span>
-                          <MathText text={ex.hint} />
-                        </div>
-                        <div>
-                          <span className="font-semibold text-emerald-700 dark:text-emerald-400">Solution: </span>
-                          <MathText text={ex.solutionSummary} />
-                        </div>
+                      <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                        Exercise {String(i + 1).padStart(2, '0')} · {ex.difficulty}
                       </div>
-                    )}
-                  </div>
-                );
-              })}
+                      <p className="ml-body-sm">
+                        <MathText text={ex.prompt} />
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRevealedExercises((prev) => ({
+                            ...prev,
+                            [ex.id]: !prev[ex.id],
+                          }))
+                        }
+                        className="ml-btn-secondary !min-h-[44px] !px-3.5 !text-[var(--ml-accent-text)]"
+                      >
+                        {shown ? 'Hide Hint & Solution' : 'Show Hint & Solution'}
+                      </button>
+                      {shown && (
+                        <div className="space-y-2 pt-1 text-[14px] leading-relaxed text-[var(--ml-text-body)]">
+                          <div className="ml-callout-indigo">
+                            <span className="font-semibold text-[var(--ml-indigo-text)]">Hint: </span>
+                            <MathText text={ex.hint} />
+                          </div>
+                          <div className="ml-callout-accent">
+                            <span className="font-semibold text-emerald-700 dark:text-emerald-400">Solution: </span>
+                            <MathText text={ex.solutionSummary} />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </section>
           )}
 
@@ -1851,23 +1890,23 @@ function MobileTopicWorkspace({
                   Common Misconceptions ({topic.misconceptions.length})
                 </span>
                 {showMisconceptions ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
+                  <ChevronUp className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
                 ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
                 )}
               </button>
 
               {showMisconceptions && (
-                <div className="mt-3 space-y-2.5 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 text-[15px] leading-relaxed">
+                <div className="mt-3 divide-y divide-[var(--ml-border-subtle)] border-t border-[var(--ml-border-subtle)] pt-1 text-[14.5px] leading-relaxed">
                   {topic.misconceptions.map((m) => (
                     <div
                       key={m.id}
-                      className="ml-panel rounded-xl border p-3.5 space-y-1.5"
+                      className="py-3 space-y-2"
                     >
                       <div className="font-semibold text-amber-800 dark:text-amber-300">
                         Myth: <MathText text={m.myth} />
                       </div>
-                      <div className="text-[#243652] dark:text-slate-200">
+                      <div className="ml-callout-accent text-[var(--ml-text-body)]">
                         <span className="font-semibold text-emerald-700 dark:text-emerald-400">Reality: </span>
                         <MathText text={m.reality} />
                       </div>

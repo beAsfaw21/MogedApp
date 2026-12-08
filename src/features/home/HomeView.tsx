@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import {
   ArrowRight,
   BookOpen,
+  Check,
   ChevronDown,
   ChevronUp,
   Compass,
@@ -16,7 +17,6 @@ import {
 } from 'lucide-react';
 import type { AppRoute } from '../../components/layout/Navbar';
 import { HeroSignalCanvas } from '../../components/visualizations/HeroSignalCanvas';
-import { HorizontalCarousel } from '../../components/ui/HorizontalCarousel';
 import { ResilientImage } from '../../components/ui/ResilientImage';
 import {
   getAllChapters,
@@ -233,14 +233,14 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               </div>
 
               {/* Clean typographic curriculum proof strip */}
-              <div className="mt-6 sm:mt-10 grid grid-cols-3 gap-3 sm:gap-6 border-t border-[var(--ml-border)] pt-4 sm:pt-6">
-                <div className="min-w-0">
+              <div className="mt-6 sm:mt-10 grid grid-cols-3 gap-3 sm:gap-5 border-t border-[var(--ml-border)] pt-5 sm:pt-6">
+                <div className="min-w-0 pr-2 sm:border-r sm:border-[var(--ml-border-subtle)] sm:pr-4">
                   <div className="font-mono text-lg sm:text-3xl font-bold text-[var(--ml-text-primary)] tabular-nums whitespace-nowrap">
                     {summary.publishedChapters} / {summary.totalChapters}
                   </div>
-                  <div className="ml-label mt-0.5 sm:mt-1">Chapters</div>
+                  <div className="ml-label mt-0.5 sm:mt-1">Published Chapters</div>
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 pr-2 sm:border-r sm:border-[var(--ml-border-subtle)] sm:pr-4">
                   <div className="font-mono text-lg sm:text-3xl font-bold text-[var(--ml-text-primary)] tabular-nums whitespace-nowrap">
                     {summary.totalTopics}
                   </div>
@@ -286,60 +286,60 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
             </p>
           </div>
 
-          <div className="mt-6 sm:mt-8">
-            <HorizontalCarousel
-              ariaLabel="Platform workbenches"
-              mobileLayout="horizontal-strip"
-              hintLabel={`${EXPERIENCE_PREVIEWS.length} workbenches`}
-            >
-              {EXPERIENCE_PREVIEWS.map((preview) => {
-                const Icon = preview.icon;
-                return (
-                  <article
-                    key={preview.route}
-                    className="ml-card ml-card-interactive flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-[335px] lg:w-[355px] xl:w-[370px] md:max-w-none flex-col justify-between rounded-2xl border p-5 sm:p-6"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-3 sm:gap-4">
-                        <div className="min-w-0">
-                          <p className="ml-label font-medium">{preview.subtitle}</p>
-                          <h3 className="ml-h3 mt-1">
-                            {preview.title}
-                          </h3>
-                        </div>
-                        <span className="ml-panel inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border">
-                          <Icon className={`h-5 w-5 ${preview.accent}`} aria-hidden="true" />
-                        </span>
+          <div className="mt-6 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 xl:grid-cols-3 md:gap-5 lg:gap-6 md:overflow-visible">
+            {EXPERIENCE_PREVIEWS.map((preview) => {
+              const Icon = preview.icon;
+              return (
+                <article
+                  key={preview.route}
+                  onClick={() => onNavigate(preview.route)}
+                  className="group ml-card ml-card-interactive flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-auto md:max-w-none flex-col justify-between rounded-2xl border p-5 sm:p-6 cursor-pointer"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[11px] sm:text-xs font-medium uppercase tracking-wider text-[var(--ml-text-muted)]">
+                          {preview.subtitle}
+                        </p>
+                        <h3 className="ml-h3 mt-1.5 group-hover:text-[var(--ml-accent-text)] transition-colors">
+                          {preview.title}
+                        </h3>
                       </div>
-
-                      <p className="ml-body-sm mt-3">
-                        {preview.description}
-                      </p>
-
-                      <ul className="mt-3.5 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-[var(--ml-border)] pt-3 sm:pt-4 text-sm text-[var(--ml-text-body)]">
-                        {preview.highlights.map((item) => (
-                          <li key={item} className="flex items-center gap-2">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[var(--ml-accent)] shrink-0" aria-hidden="true" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      <span className="ml-panel inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors group-hover:border-[var(--ml-accent)]/40">
+                        <Icon className={`h-5 w-5 ${preview.accent}`} aria-hidden="true" />
+                      </span>
                     </div>
 
-                    <div className="mt-4 sm:mt-6 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => onNavigate(preview.route)}
-                        className="ml-btn-quiet !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent hover:underline"
-                      >
-                        <span>{preview.actionLabel}</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </HorizontalCarousel>
+                    <p className="ml-body-sm mt-3">
+                      {preview.description}
+                    </p>
+
+                    <ul className="mt-4 space-y-2 border-t border-[var(--ml-border-subtle)] pt-3.5 text-sm text-[var(--ml-text-body)]">
+                      {preview.highlights.map((item) => (
+                        <li key={item} className="flex items-center gap-2">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-5 pt-3 border-t border-[var(--ml-border-subtle)]">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onNavigate(preview.route);
+                      }}
+                      className="ml-btn-quiet !min-h-[32px] !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent"
+                    >
+                      <span>{preview.actionLabel}</span>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -349,7 +349,8 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
         <div className="moged-container">
           <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0 flex-1">
-              <h2 className="ml-h2">
+              <p className="ml-kicker">Structured Syllabus</p>
+              <h2 className="ml-h2 mt-1.5">
                 Course Curriculum: Digital Communications
               </h2>
               <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl">
@@ -380,67 +381,70 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
             </div>
           </div>
 
-          <div className="mt-6 sm:mt-8">
-            <HorizontalCarousel
-              ariaLabel="Course curriculum chapters"
-              mobileLayout="horizontal-strip"
-              recalcKey={`${chapterFilter}-${chapters.length}`}
-              hintLabel={`${chapters.length} chapters`}
-            >
-              {chapters.map((chapter) => {
-                const isPublished = chapter.status === 'published';
-                return (
-                  <article
-                    key={chapter.id}
-                    className="ml-card ml-card-interactive flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-[335px] lg:w-[355px] xl:w-[370px] md:max-w-none flex-col justify-between rounded-2xl border p-5 sm:p-6"
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
-                        <span className="font-mono font-semibold text-[var(--ml-accent-text)]">
-                          Chapter {chapter.number}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span className={isPublished ? 'text-emerald-700 dark:text-emerald-400 font-medium' : 'text-[var(--ml-text-muted)]'}>
+          <div className="mt-6 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 xl:grid-cols-3 md:gap-5 lg:gap-6 md:overflow-visible">
+            {chapters.map((chapter) => {
+              const isPublished = chapter.status === 'published';
+              return (
+                <article
+                  key={chapter.id}
+                  onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
+                  className={`group ml-card ml-card-interactive flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-auto md:max-w-none flex-col justify-between rounded-2xl border p-5 sm:p-6 cursor-pointer ${
+                    !isPublished ? 'opacity-90' : ''
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--ml-accent-text)]">
+                        Chapter {String(chapter.number).padStart(2, '0')}
+                      </span>
+                      <div className="flex items-center gap-2 font-mono text-[var(--ml-text-muted)]">
+                        <span className={isPublished ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-amber-700 dark:text-amber-300 font-medium'}>
                           {isPublished ? 'Available' : 'Planned'}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>{chapter.topicTitles.length} Topics</span>
                       </div>
-
-                      <h3 className="ml-h3 mt-2 sm:mt-2.5">
-                        {chapter.title}
-                      </h3>
-                      <p className="ml-body-sm mt-2 line-clamp-3 md:line-clamp-none">
-                        {chapter.description}
-                      </p>
-
-                      <ul className="mt-3.5 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-[var(--ml-border)] pt-3 sm:pt-4 list-disc pl-4 text-sm text-[var(--ml-text-body)]">
-                        {chapter.topicTitles.slice(0, 3).map((title) => (
-                          <li key={title} className="truncate">
-                            {title}
-                          </li>
-                        ))}
-                      </ul>
                     </div>
 
-                    <div className="mt-4 sm:mt-6 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
-                        className={`ml-btn-quiet !px-0 font-semibold hover:!bg-transparent hover:underline ${
-                          isPublished
-                            ? '!text-[var(--ml-accent-text)]'
-                            : '!text-[var(--ml-text-secondary)]'
-                        }`}
-                      >
-                        <span>{isPublished ? 'Explore Chapter' : 'View Planned Syllabus'}</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </HorizontalCarousel>
+                    <h3 className="ml-h3 mt-3 group-hover:text-[var(--ml-accent-text)] transition-colors">
+                      {chapter.title}
+                    </h3>
+                    <p className="ml-body-sm mt-2 line-clamp-3 md:line-clamp-none">
+                      {chapter.description}
+                    </p>
+
+                    <ol className="mt-4 space-y-1.5 border-t border-[var(--ml-border-subtle)] pt-3.5 text-sm text-[var(--ml-text-body)]">
+                      {chapter.topicTitles.slice(0, 3).map((title, idx) => (
+                        <li key={title} className="flex items-baseline gap-2 truncate">
+                          <span className="font-mono text-xs text-[var(--ml-text-muted)] shrink-0">
+                            {idx + 1}.
+                          </span>
+                          <span className="truncate">{title}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+
+                  <div className="mt-5 border-t border-[var(--ml-border-subtle)] pt-3.5">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onNavigate('chapter-detail', { chapterId: chapter.id });
+                      }}
+                      className={`ml-btn-quiet !min-h-[32px] !px-0 font-semibold hover:!bg-transparent ${
+                        isPublished
+                          ? '!text-[var(--ml-accent-text)]'
+                          : '!text-[var(--ml-text-secondary)]'
+                      }`}
+                    >
+                      <span>{isPublished ? 'Explore Chapter' : 'View Planned Syllabus'}</span>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -478,30 +482,37 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               </div>
             </div>
 
-            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:gap-5 sm:grid-cols-2 sm:overflow-visible lg:col-span-7">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:gap-4 sm:grid-cols-2 sm:overflow-visible lg:col-span-7">
               {[
                 {
-                  step: '01. Input / Source',
+                  index: 'STAGE 01',
+                  title: 'Input / Source',
                   detail: 'Sine, square, triangle, and variable duty-cycle pulse generators with amplitude, frequency, phase, DC offset, and harmonic count controls.',
                 },
                 {
-                  step: '02. Transmitter & Receiver',
+                  index: 'STAGE 02',
+                  title: 'Transmitter & Receiver',
                   detail: 'Baseband, Conventional AM, DSB-SC, FM, and PM modulators paired with envelope, coherent (with LO phase error), and quadrature FM detectors.',
                 },
                 {
-                  step: '03. Channel Impairments',
+                  index: 'STAGE 03',
+                  title: 'Channel Impairments',
                   detail: 'Calibrated Box-Muller AWGN injection by target SNR (dB), signal attenuation, multipath echo delay, and frequency-domain low-pass filtering.',
                 },
                 {
-                  step: '04. Displays & Measurements',
+                  index: 'STAGE 04',
+                  title: 'Displays & Measurements',
                   detail: 'Multi-trace oscilloscope with crosshair probe, single-sided FFT analyzer, I/Q complex envelope diagram, and exact power/SNR telemetry.',
                 },
               ].map((panel) => (
                 <div
-                  key={panel.step}
-                  className="ml-card w-[78vw] max-w-[295px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl border p-5 sm:p-6"
+                  key={panel.index}
+                  className="ml-card w-[78vw] max-w-[295px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl border p-5 sm:p-6 border-t-2 border-t-[var(--ml-indigo)]/55"
                 >
-                  <h3 className="ml-h3">{panel.step}</h3>
+                  <div className="font-mono text-[11px] font-semibold tracking-wider text-[var(--ml-indigo-text)]">
+                    {panel.index}
+                  </div>
+                  <h3 className="ml-h3 mt-1.5">{panel.title}</h3>
                   <p className="ml-body-sm mt-2">{panel.detail}</p>
                 </div>
               ))}
@@ -515,7 +526,8 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
         <div className="moged-container">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0 flex-1">
-              <h2 className="ml-h2">
+              <p className="ml-kicker">Applied Case Studies</p>
+              <h2 className="ml-h2 mt-1.5">
                 Real-World Engineering Applications
               </h2>
               <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl">
@@ -526,56 +538,58 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('applications')}
-                className="ml-btn-quiet !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent hover:underline self-start shrink-0 whitespace-nowrap"
+                className="ml-btn-secondary !min-h-[40px] !rounded-xl !px-4 !text-sm whitespace-nowrap shrink-0"
               >
                 <span>Explore All 6 Systems</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
-              <span className="sm:hidden font-mono text-xs text-[var(--ml-text-muted)]">Swipe →</span>
+              <span className="md:hidden font-mono text-xs text-[var(--ml-text-muted)]">Swipe →</span>
             </div>
           </div>
 
-          <div className="mt-6 sm:mt-8">
-            <HorizontalCarousel
-              ariaLabel="Real-world engineering applications"
-              mobileLayout="horizontal-strip"
-              hintLabel={`${engineeringApplications.length} engineering systems`}
-            >
-              {engineeringApplications.map((app) => (
-                <article
-                  key={app.id}
-                  className="ml-card ml-card-interactive w-[78vw] max-w-[295px] shrink-0 snap-start md:w-[330px] lg:w-[348px] xl:w-[360px] md:max-w-none overflow-hidden rounded-2xl border flex flex-col"
-                >
-                  <div className="aspect-[16/9] w-full overflow-hidden ml-panel">
-                    <ResilientImage
-                      src={app.imageUrl}
-                      alt={app.title}
-                      fallbackTitle={app.domain}
-                      className="h-full w-full"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                    <div>
-                      <div className="ml-label font-medium !text-[var(--ml-accent-text)]">{app.domain}</div>
-                      <h3 className="ml-h3 mt-1">
-                        {app.title}
-                      </h3>
-                      <p className="ml-body-sm mt-2 line-clamp-3 sm:line-clamp-none">
-                        {app.summary}
-                      </p>
+          <div className="mt-6 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 lg:gap-6 md:overflow-visible">
+            {engineeringApplications.map((app) => (
+              <article
+                key={app.id}
+                onClick={() => onNavigate('applications')}
+                className="group ml-card ml-card-interactive w-[78vw] max-w-[295px] shrink-0 snap-start md:w-auto md:max-w-none overflow-hidden rounded-2xl border flex flex-col cursor-pointer"
+              >
+                <div className="aspect-[16/9] w-full overflow-hidden ml-panel border-b border-[var(--ml-border-subtle)]">
+                  <ResilientImage
+                    src={app.imageUrl}
+                    alt={app.title}
+                    fallbackTitle={app.domain}
+                    className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                  <div>
+                    <div className="font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                      {app.domain}
                     </div>
+                    <h3 className="ml-h3 mt-1.5 group-hover:text-[var(--ml-accent-text)] transition-colors">
+                      {app.title}
+                    </h3>
+                    <p className="ml-body-sm mt-2 line-clamp-3 sm:line-clamp-none">
+                      {app.summary}
+                    </p>
+                  </div>
+                  <div className="mt-5 pt-3 border-t border-[var(--ml-border-subtle)]">
                     <button
                       type="button"
-                      onClick={() => onNavigate('applications')}
-                      className="ml-btn-quiet mt-4 !px-0 font-semibold !text-[var(--ml-text-secondary)] hover:!bg-transparent hover:!text-[var(--ml-accent-text)] self-start"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onNavigate('applications');
+                      }}
+                      className="ml-btn-quiet !min-h-[32px] !px-0 font-semibold !text-[var(--ml-text-secondary)] group-hover:!text-[var(--ml-accent-text)] hover:!bg-transparent"
                     >
                       <span>Inspect Architecture</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </button>
                   </div>
-                </article>
-              ))}
-            </HorizontalCarousel>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -586,7 +600,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
           <div className="ml-card rounded-2xl border p-5 sm:p-8 lg:p-10">
             <div className="grid gap-5 sm:gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
-                <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-indigo-text)]">
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-mono font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
                   <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Milestone 5 Preview · Architecture Ready</span>
                 </div>
@@ -643,9 +657,10 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   ].map((capability) => (
                     <div
                       key={capability}
-                      className="ml-panel rounded-xl border text-[var(--ml-text-secondary)] p-3.5 sm:p-4"
+                      className="ml-callout-indigo flex items-start gap-2.5 text-sm font-medium text-[var(--ml-text-secondary)]"
                     >
-                      {capability}
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ml-indigo-text)]" aria-hidden="true" />
+                      <span>{capability}</span>
                     </div>
                   ))}
                 </div>
@@ -671,7 +686,8 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
         <div className="moged-container">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0 flex-1">
-              <h2 className="ml-h2">
+              <p className="ml-kicker">Engineering Roadmap</p>
+              <h2 className="ml-h2 mt-1.5">
                 Platform Development Roadmap
               </h2>
               <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl">
@@ -682,45 +698,50 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('resources')}
-                className="ml-btn-quiet !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent hover:underline self-start shrink-0 whitespace-nowrap"
+                className="ml-btn-secondary !min-h-[40px] !rounded-xl !px-4 !text-sm whitespace-nowrap shrink-0"
               >
-                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <BookOpen className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
                 <span>Reference Library &amp; Equations</span>
               </button>
-              <span className="sm:hidden font-mono text-xs text-[var(--ml-text-muted)]">Swipe →</span>
+              <span className="md:hidden font-mono text-xs text-[var(--ml-text-muted)]">Swipe →</span>
             </div>
           </div>
 
-          <div className="mt-6 sm:mt-8">
-            <HorizontalCarousel
-              ariaLabel="Platform development roadmap"
-              mobileLayout="horizontal-strip"
-              hintLabel={`${ROADMAP_MILESTONES.length} milestones`}
-            >
-              {ROADMAP_MILESTONES.map((ms) => (
+          <div className="mt-6 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible">
+            {ROADMAP_MILESTONES.map((ms) => {
+              const isActive = ms.status === 'Active';
+              return (
                 <div
                   key={ms.number}
-                  className="ml-card w-[78vw] max-w-[295px] shrink-0 snap-start md:w-[330px] lg:w-[350px] xl:w-[365px] md:max-w-none rounded-2xl border p-5 sm:p-6"
+                  className="ml-card w-[78vw] max-w-[295px] shrink-0 snap-start md:w-auto md:max-w-none rounded-2xl border p-5 sm:p-6"
                 >
-                  <div className="flex items-center justify-between text-xs sm:text-sm">
-                    <span className="font-mono font-semibold text-[var(--ml-text-muted)]">
-                      Milestone {ms.number}
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg font-mono text-xs font-bold ${
+                        isActive
+                          ? 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] border border-[var(--ml-accent)]/30'
+                          : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)] border border-[var(--ml-border)]'
+                      }`}
+                    >
+                      {ms.number}
                     </span>
                     <span
-                      className={`font-semibold ${
-                        ms.status === 'Active' ? 'text-[var(--ml-accent-text)]' : 'text-[var(--ml-text-muted)]'
+                      className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
+                        isActive
+                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                          : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)]'
                       }`}
                     >
                       {ms.status}
                     </span>
                   </div>
-                  <h3 className="ml-h3 mt-2 sm:mt-2.5">
+                  <h3 className="ml-h3 mt-3">
                     {ms.title}
                   </h3>
                   <p className="ml-body-sm mt-2">{ms.summary}</p>
                 </div>
-              ))}
-            </HorizontalCarousel>
+              );
+            })}
           </div>
         </div>
       </section>

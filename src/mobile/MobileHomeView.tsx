@@ -344,9 +344,12 @@ export function MobileHomeView({
 
       {/* Quick Launch Shortcuts */}
       <section aria-label="Quick launch">
-        <h2 className="ml-h2 mb-2.5 px-0.5">
-          Quick Launch
-        </h2>
+        <div className="mb-2.5 px-0.5">
+          <div className="ml-kicker !text-[10.5px]">Workspace Tools</div>
+          <h2 className="ml-h2 mt-0.5">
+            Quick Launch
+          </h2>
+        </div>
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
@@ -436,10 +439,13 @@ export function MobileHomeView({
 
       {/* Direct Chapter Labs List */}
       <section aria-label="Course chapters">
-        <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
-          <h2 className="ml-h2">
-            Course Chapters
-          </h2>
+        <div className="mb-2.5 flex items-end justify-between gap-2 px-0.5">
+          <div>
+            <div className="ml-kicker !text-[10.5px]">Curriculum</div>
+            <h2 className="ml-h2 mt-0.5">
+              Course Chapters
+            </h2>
+          </div>
           <button
             type="button"
             onClick={() => onNavigate('chapters')}
@@ -454,24 +460,33 @@ export function MobileHomeView({
             const doneCount = ch.topics.filter((t) =>
               completedTopicIds.includes(t.id)
             ).length;
+            const chPct =
+              ch.topics.length > 0 ? Math.round((doneCount / ch.topics.length) * 100) : 0;
             const allDone = ch.topics.length > 0 && doneCount === ch.topics.length;
             return (
               <button
                 key={ch.id}
                 type="button"
                 onClick={() => onNavigate('chapter-detail', { chapterId: ch.id })}
-                className="ml-card ml-card-interactive flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left cursor-pointer"
+                className="ml-card ml-card-interactive group flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left cursor-pointer"
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--ml-accent-text)]">
-                    <span>Chapter {ch.number}</span>
-                    <span className="text-[var(--ml-border-strong)]" aria-hidden="true">·</span>
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+                    <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-semibold text-[var(--ml-accent-text)]">
+                      Chapter {String(ch.number).padStart(2, '0')}
+                    </span>
                     <span className="text-[var(--ml-text-muted)] tabular-nums">
                       {doneCount}/{ch.topics.length} done
                     </span>
                   </div>
-                  <div className="ml-h3 !text-[16px] mt-0.5 break-words">
+                  <div className="ml-h3 !text-[16px] break-words">
                     {ch.title}
+                  </div>
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--ml-border)]/70" aria-hidden="true">
+                    <div
+                      className="h-full rounded-full bg-[var(--ml-accent)] transition-[width] duration-300"
+                      style={{ width: `${chPct}%` }}
+                    />
                   </div>
                 </div>
                 {allDone ? (
@@ -481,7 +496,7 @@ export function MobileHomeView({
                   />
                 ) : (
                   <ArrowRight
-                    className="h-4 w-4 shrink-0 text-[var(--ml-text-muted)]"
+                    className="h-4 w-4 shrink-0 text-[var(--ml-text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--ml-accent-text)]"
                     aria-hidden="true"
                   />
                 )}

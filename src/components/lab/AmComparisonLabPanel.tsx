@@ -168,7 +168,7 @@ export function AmComparisonLabPanel({
     return (
       <div className="space-y-3.5">
         {/* Preset selector */}
-        <div className="ml-panel rounded-2xl border p-4 space-y-3">
+        <div className="ml-card rounded-2xl border p-4 space-y-3">
           <div className="space-y-1.5">
             <div className="text-xs font-semibold text-[var(--ml-text-secondary)]">Select AM Scheme to Inspect</div>
             {schemeSelector}
@@ -205,7 +205,7 @@ export function AmComparisonLabPanel({
 
           {mobileControlsOpen && (
             <div className="space-y-3 pt-1">
-              <div className="ml-card rounded-xl border p-3.5">
+              <div className="ml-panel rounded-xl border p-3.5">
                 <label htmlFor="am-cmp-waveform-mobile" className="block text-sm font-medium text-[var(--ml-text-primary)]">
                   Baseband Message Shape
                 </label>
@@ -323,7 +323,7 @@ export function AmComparisonLabPanel({
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Shared Controls */}
-      <div className="ml-panel rounded-2xl border p-4 sm:p-5">
+      <div className="ml-card rounded-2xl border p-4 sm:p-5">
         <button
           type="button"
           onClick={() => setMobileControlsOpen((v) => !v)}
@@ -339,7 +339,7 @@ export function AmComparisonLabPanel({
         </button>
 
         <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3`}>
-          <div className="ml-card rounded-xl border p-4">
+          <div className="ml-panel rounded-xl border p-4">
             <label htmlFor="am-cmp-waveform" className="block text-[15px] font-medium text-[var(--ml-text-primary)]">
               Shared Baseband Message m(t)
             </label>

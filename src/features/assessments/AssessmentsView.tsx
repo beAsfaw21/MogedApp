@@ -70,12 +70,15 @@ export function AssessmentsView() {
   const correctCount = questions.filter(
     (q) => answers[q.id] === q.correctIndex
   ).length;
+  const completionPct =
+    questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
 
   return (
     <div className="moged-container py-5 sm:py-10">
-      <div className="ml-feature-band rounded-2xl border p-4 sm:p-6 lg:p-8 flex flex-col gap-4 sm:gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="ml-feature-band rounded-2xl border p-5 sm:p-6 lg:p-8 flex flex-col gap-4 sm:gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-3xl min-w-0">
-          <h1 className="ml-h1">
+          <p className="ml-kicker">Self-Evaluation</p>
+          <h1 className="ml-h1 mt-1.5">
             Chapter Assessments
           </h1>
           <p className="ml-body mt-2 sm:mt-2.5">
@@ -84,14 +87,22 @@ export function AssessmentsView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-          <div className="rounded-xl border ml-card px-3.5 py-2.5 font-mono text-xs sm:text-sm">
-            <span className="text-[var(--ml-text-muted)]">Score: </span>
-            <span className="font-bold text-[var(--ml-accent-text)] tabular-nums">
-              {correctCount} / {questions.length}
-            </span>
-            <span className="ml-2 text-[var(--ml-text-muted)] tabular-nums">
-              ({answeredCount} answered)
-            </span>
+          <div className="rounded-xl border ml-card px-4 py-2.5 font-mono text-xs sm:text-sm min-w-[205px]">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[var(--ml-text-muted)]">Score</span>
+              <span className="font-bold text-[var(--ml-accent-text)] tabular-nums">
+                {correctCount} / {questions.length}
+              </span>
+            </div>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ml-border)]/75" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-[var(--ml-accent)] transition-[width] duration-300"
+                style={{ width: `${completionPct}%` }}
+              />
+            </div>
+            <div className="mt-1 text-[11px] text-[var(--ml-text-muted)] tabular-nums">
+              {answeredCount} of {questions.length} answered ({completionPct}%)
+            </div>
           </div>
 
           <button
@@ -106,7 +117,7 @@ export function AssessmentsView() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="ml-segmented mt-4 sm:mt-6 overflow-x-auto no-scrollbar max-w-full sm:w-fit sm:flex-wrap">
+      <div className="ml-segmented mt-5 sm:mt-6 overflow-x-auto no-scrollbar max-w-full sm:w-fit sm:flex-wrap">
         <button
           type="button"
           data-active={chapterFilter === 'all'}
@@ -129,7 +140,7 @@ export function AssessmentsView() {
       </div>
 
       {/* Question Cards */}
-      <div className="mt-5 sm:mt-8 grid gap-4 sm:gap-6 xl:grid-cols-2">
+      <div className="mt-5 sm:mt-8 grid gap-5 sm:gap-6 xl:grid-cols-2">
         {questions.map((q, idx) => {
           const picked = answers[q.id];
           const hasAnswered = picked !== undefined;
@@ -138,60 +149,77 @@ export function AssessmentsView() {
           return (
             <article
               key={q.id}
-              className="rounded-2xl border ml-card p-4 sm:p-6 min-w-0"
+              className="rounded-2xl border ml-card p-5 sm:p-6 min-w-0 flex flex-col justify-between"
             >
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
-                <span className="font-mono text-[var(--ml-accent-text)]">Question {idx + 1}</span>
-                <span aria-hidden="true">·</span>
-                <span className="capitalize">{q.type.replace('-', ' ')}</span>
-                <span aria-hidden="true">·</span>
-                <span className="capitalize">{q.difficulty}</span>
-              </div>
-
-              <h2 className="ml-h3 mt-2 sm:mt-2.5 leading-relaxed">
-                <MathText text={q.prompt} />
-              </h2>
-
-              {q.equationLatex && (
-                <div className="mt-3 sm:mt-3.5 overflow-x-auto rounded-xl border ml-plot px-3 sm:px-4 py-2.5">
-                  <MathFormula latex={q.equationLatex} displayMode />
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--ml-accent-text)]">
+                    Question {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <div className="flex items-center gap-2 font-mono uppercase tracking-wider text-[var(--ml-text-muted)]">
+                    <span>{q.type.replace('-', ' ')}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{q.difficulty}</span>
+                  </div>
                 </div>
-              )}
 
-              <div className="mt-4 sm:mt-5 grid gap-2.5 sm:gap-3 sm:grid-cols-2">
-                {q.options.map((opt, optIdx) => {
-                  const isSelected = picked === optIdx;
-                  let style =
-                    'ml-panel text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)]';
-                  if (hasAnswered) {
-                    if (optIdx === q.correctIndex) {
-                      style = 'border-emerald-600/60 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-200';
-                    } else if (isSelected) {
-                      style = 'border-rose-600/60 bg-rose-50 text-rose-900 dark:border-rose-500/60 dark:bg-rose-500/10 dark:text-rose-200';
-                    }
-                  }
+                <h2 className="ml-h3 mt-3 leading-relaxed">
+                  <MathText text={q.prompt} />
+                </h2>
 
-                  return (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() =>
-                        setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
+                {q.equationLatex && (
+                  <div className="mt-3 sm:mt-3.5 overflow-x-auto rounded-xl border ml-plot px-3 sm:px-4 py-2.5">
+                    <MathFormula latex={q.equationLatex} displayMode />
+                  </div>
+                )}
+
+                <div className="mt-4 sm:mt-5 grid gap-2.5 sm:gap-3 sm:grid-cols-2">
+                  {q.options.map((opt, optIdx) => {
+                    const isSelected = picked === optIdx;
+                    const optionLetter = String.fromCharCode(65 + optIdx);
+                    let style =
+                      'ml-panel text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)] hover:bg-[var(--ml-bg-surface)]';
+                    let badgeStyle =
+                      'border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] text-[var(--ml-text-muted)]';
+
+                    if (hasAnswered) {
+                      if (optIdx === q.correctIndex) {
+                        style = 'border-emerald-600/60 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/12 dark:text-emerald-200';
+                        badgeStyle = 'border-emerald-600/40 bg-emerald-600 text-white dark:border-emerald-400/50';
+                      } else if (isSelected) {
+                        style = 'border-rose-600/60 bg-rose-50 text-rose-900 dark:border-rose-500/60 dark:bg-rose-500/12 dark:text-rose-200';
+                        badgeStyle = 'border-rose-600/40 bg-rose-600 text-white dark:border-rose-400/50';
                       }
-                      className={`min-h-[48px] rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3 text-left text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${style}`}
-                    >
-                      {opt}
-                    </button>
-                  );
-                })}
+                    }
+
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() =>
+                          setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
+                        }
+                        className={`flex min-h-[48px] items-start gap-2.5 rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3 text-left text-sm sm:text-[15px] font-medium transition-all cursor-pointer ${style}`}
+                      >
+                        <span
+                          className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${badgeStyle}`}
+                          aria-hidden="true"
+                        >
+                          {optionLetter}
+                        </span>
+                        <span className="leading-snug">{opt}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {hasAnswered && (
                 <div
                   className={`mt-4 sm:mt-5 flex items-start gap-2.5 rounded-xl border px-3.5 py-3 sm:px-4 sm:py-3.5 text-sm sm:text-[15px] leading-relaxed ${
                     isCorrect
-                      ? 'border-emerald-600/30 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/5 dark:text-emerald-200'
-                      : 'border-amber-600/30 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/5 dark:text-amber-200'
+                      ? 'border-emerald-600/30 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
+                      : 'border-amber-600/30 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200'
                   }`}
                 >
                   {isCorrect ? (

@@ -182,7 +182,7 @@ export function HeroSignalCanvas() {
 
   return (
     <div
-      className="ml-card rounded-2xl border p-4 sm:p-6 shadow-md dark:shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
+      className="ml-card rounded-2xl border p-4 sm:p-6 shadow-md dark:shadow-[0_14px_34px_rgba(0,0,0,0.42)]"
       data-testid="hero-signal-visualizer"
     >
       {/* Interactive Preset Tabs + Play/Pause */}
@@ -204,7 +204,7 @@ export function HeroSignalCanvas() {
               aria-selected={preset === tab.id}
               data-active={preset === tab.id}
               onClick={() => handlePresetChange(tab.id as HeroPreset)}
-              className="ml-segmented-tab !min-h-[40px] sm:!min-h-[38px] !px-3 sm:!px-3.5 !text-xs sm:!text-sm"
+              className="ml-segmented-tab !min-h-[38px] !px-3 sm:!px-3.5 !text-xs sm:!text-sm"
             >
               {tab.label}
             </button>
@@ -215,22 +215,26 @@ export function HeroSignalCanvas() {
           type="button"
           onClick={() => setIsPlaying((p) => !p)}
           aria-label={isPlaying ? 'Pause live waveform' : 'Play live waveform'}
-          className="ml-btn-secondary !min-h-[40px] sm:!min-h-[38px] !rounded-lg !px-3.5 !py-1.5 !text-xs sm:!text-sm whitespace-nowrap shrink-0"
+          className="ml-btn-secondary !min-h-[38px] !rounded-lg !px-3.5 !py-1.5 !text-xs sm:!text-sm whitespace-nowrap shrink-0"
         >
-          {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+          {isPlaying ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
           <span>{isPlaying ? 'Pause' : 'Play'}</span>
         </button>
       </div>
 
       {/* Signal Flow Chain (Tx -> Channel -> Rx) */}
-      <div className="ml-panel mt-3.5 sm:mt-4 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 rounded-lg border px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--ml-text-muted)]">
-        <span className="font-mono text-[var(--ml-text-primary)] whitespace-nowrap">m(t) Input</span>
-        <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[#087f8c]/55 to-[#5556b8]/55 dark:from-[#35c6c8]/45 dark:to-[#9185f6]/45" aria-hidden="true" />
-        <span className="font-mono text-[var(--ml-accent-text)] whitespace-nowrap">
+      <div className="ml-panel mt-3.5 sm:mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 sm:px-3.5 py-2 text-xs sm:text-[13px]">
+        <span className="rounded-md bg-[var(--ml-bg-surface)] border border-[var(--ml-border)] px-2 py-0.5 font-mono font-medium text-[var(--ml-text-primary)] whitespace-nowrap">
+          m(t) Input
+        </span>
+        <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[var(--ml-accent)]/50 to-[var(--ml-indigo)]/50" aria-hidden="true" />
+        <span className="rounded-md bg-[var(--ml-accent-soft)] border border-[var(--ml-accent)]/25 px-2.5 py-0.5 font-mono font-semibold text-[var(--ml-accent-text)] whitespace-nowrap">
           {preset === 'am' ? 'AM Modulator' : preset === 'fm' ? 'FM VCO' : 'Fourier Sum'}
         </span>
-        <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[#5556b8]/55 to-violet-600/55 dark:from-[#9185f6]/45 dark:to-[#6fa8ff]/45" aria-hidden="true" />
-        <span className="font-mono text-[var(--ml-text-primary)] whitespace-nowrap">Spectrum &amp; Output</span>
+        <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[var(--ml-indigo)]/50 to-[var(--ml-accent)]/50" aria-hidden="true" />
+        <span className="rounded-md bg-[var(--ml-bg-surface)] border border-[var(--ml-border)] px-2 py-0.5 font-mono font-medium text-[var(--ml-text-primary)] whitespace-nowrap">
+          Spectrum &amp; Output
+        </span>
       </div>
 
       {/* Main Oscilloscope Canvas */}
@@ -240,21 +244,21 @@ export function HeroSignalCanvas() {
           className="h-full w-full block"
           aria-label="Live interactive signal waveform oscilloscope"
         />
-        <div className="pointer-events-none absolute top-3 left-3.5 flex flex-wrap items-center gap-2 sm:gap-4 text-[13px] font-mono">
-          <span className="rounded border border-[var(--ml-border)] bg-white/95 px-2 py-0.5 text-[var(--ml-accent-text)] shadow-2xs dark:border-[#303945]/80 dark:bg-[#0d1219]/90 dark:text-[#47d3d5] dark:shadow-none">
+        <div className="pointer-events-none absolute top-2.5 left-3 flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-mono">
+          <span className="rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 px-2 py-0.5 text-[var(--ml-accent-text)] shadow-2xs backdrop-blur-xs">
             ― {preset === 'gibbs' ? 'Fourier Partial Sum' : 'Transmitted s(t)'}
           </span>
-          <span className={`rounded border border-[var(--ml-border)] bg-white/95 px-2 py-0.5 shadow-2xs dark:border-[#303945]/80 dark:bg-[#0d1219]/90 dark:shadow-none ${preset === 'am' ? 'text-violet-700 dark:text-[#a59bf8]' : 'text-[var(--ml-indigo-text)] dark:text-[#a59bf8]'}`}>
+          <span className="rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 px-2 py-0.5 text-[var(--ml-indigo-text)] shadow-2xs backdrop-blur-xs">
             -- {preset === 'am' ? 'Envelope |z(t)|' : preset === 'fm' ? 'Message m(t)' : 'Ideal Square'}
           </span>
         </div>
       </div>
 
       {/* Live FFT Spectrum Mini-Bars */}
-      <div className="mt-3 rounded-xl border ml-plot px-3 sm:px-3.5 pt-2 pb-2.5">
-        <div className="mb-1.5 sm:mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-sm font-mono text-[var(--ml-text-muted)]">
-          <span>FFT Magnitude (0 – 1.4 kHz)</span>
-          <span className="text-[var(--ml-text-secondary)]">Peak: {simResult.measurements.dominantTxFreqHz.toFixed(0)} Hz</span>
+      <div className="mt-3 rounded-xl border ml-plot px-3 sm:px-3.5 pt-2.5 pb-2.5">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-mono text-[var(--ml-text-muted)]">
+          <span className="uppercase tracking-wider">FFT Magnitude (0 – 1.4 kHz)</span>
+          <span className="font-semibold text-[var(--ml-text-secondary)]">Peak: {simResult.measurements.dominantTxFreqHz.toFixed(0)} Hz</span>
         </div>
         <div className="flex h-10 sm:h-14 items-end gap-[2px]">
           {spectrumBars.map((bin, idx) => {
@@ -263,7 +267,7 @@ export function HeroSignalCanvas() {
               <div
                 key={idx}
                 style={{ height: `${Math.round(norm * 100)}%` }}
-                className="flex-1 rounded-t-[1px] bg-gradient-to-t from-[#5556b8] to-[#087f8c] dark:from-[#9185f6]/85 dark:to-[#35c6c8]/90"
+                className="flex-1 rounded-t-[1px] bg-gradient-to-t from-[var(--ml-indigo)] to-[var(--ml-accent)]"
               />
             );
           })}
@@ -271,13 +275,13 @@ export function HeroSignalCanvas() {
       </div>
 
       {/* Parameter Slider & Live Measurements */}
-      <div className="mt-3 sm:mt-4 space-y-3 sm:space-y-4">
+      <div className="mt-3.5 sm:mt-4 space-y-3.5">
         <div>
-          <div className="mb-1.5 sm:mb-2 flex items-center justify-between text-xs sm:text-[15px]">
+          <div className="mb-2 flex items-center justify-between gap-2 text-xs sm:text-sm">
             <label htmlFor="hero-param-slider" className="font-medium text-[var(--ml-text-secondary)]">
               {sliderMeta.label}
             </label>
-            <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+            <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs sm:text-sm font-semibold text-[var(--ml-accent-text)] tabular-nums">
               {preset === 'gibbs' ? Math.round(paramValue) : paramValue.toFixed(2)}{' '}
               {sliderMeta.unit}
             </span>
@@ -294,25 +298,25 @@ export function HeroSignalCanvas() {
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-4 border-t border-[var(--ml-border)] pt-3 sm:pt-3.5">
-          <div className="min-w-0">
-            <div className="text-[11px] sm:text-sm text-[var(--ml-text-muted)]">Carson BW</div>
-            <div className="mt-0.5 font-mono text-sm sm:text-lg font-semibold text-[var(--ml-text-primary)] tabular-nums truncate">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-1">
+          <div className="ml-metric-tile !p-2.5 sm:!p-3">
+            <div className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[var(--ml-text-muted)]">Carson BW</div>
+            <div className="mt-1 font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums truncate">
               {simResult.measurements.carsonBandwidthHz.toFixed(0)} Hz
             </div>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] sm:text-sm text-[var(--ml-text-muted)]">Tx Power</div>
-            <div className="mt-0.5 font-mono text-sm sm:text-lg font-semibold text-[var(--ml-text-primary)] tabular-nums truncate">
+          <div className="ml-metric-tile !p-2.5 sm:!p-3">
+            <div className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[var(--ml-text-muted)]">Tx Power</div>
+            <div className="mt-1 font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums truncate">
               {simResult.measurements.txPowerW.toFixed(3)} W
             </div>
           </div>
-          <div className="min-w-0">
-            <div className="text-[11px] sm:text-sm text-[var(--ml-text-muted)]">
+          <div className="ml-metric-tile !p-2.5 sm:!p-3">
+            <div className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[var(--ml-text-muted)]">
               {preset === 'am' ? 'State' : preset === 'fm' ? 'FM Regime' : 'Convergence'}
             </div>
             <div
-              className={`mt-0.5 font-mono text-sm sm:text-lg font-semibold truncate ${
+              className={`mt-1 font-mono text-sm sm:text-base font-bold truncate ${
                 simResult.measurements.isOverModulated
                   ? 'text-amber-700 dark:text-amber-400'
                   : 'text-emerald-700 dark:text-emerald-400'

@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp, Cpu, Radio, SlidersHorizontal } from 'lucide-react';
 import { BeginnerApplicationsView } from '../../components/applications/BeginnerApplicationsView';
 import type { AppRoute } from '../../components/layout/Navbar';
-import { HorizontalCarousel } from '../../components/ui/HorizontalCarousel';
 import { ResilientImage } from '../../components/ui/ResilientImage';
 import { engineeringApplications } from '../../content/applications';
 import {
@@ -52,40 +51,46 @@ export function ApplicationsView({
       <header className="rounded-2xl border ml-feature-band p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-4xl min-w-0">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
-              <Radio className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="ml-kicker flex items-center gap-2">
+              <Radio className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">
                 Real-World Communication Systems · Explore. Understand. Simulate.
               </span>
             </div>
-            <h1 className="ml-h1 mt-1.5 sm:mt-2">
+            <h1 className="ml-h1 mt-2">
               Engineering Applications
             </h1>
-            <p className="ml-body mt-2 sm:mt-3">
+            <p className="ml-body mt-2.5 sm:mt-3 max-w-[65ch]">
               {viewMode === 'beginner'
                 ? 'Discover how everyday technologies—satellites, radar, fiber internet, mobile networks, radio, and SDR—carry signals from place to place, why engineers start with intuitive methods, and how to test each one in the laboratory.'
                 : 'Explore how Fourier transforms, analytic I/Q envelopes, linear/angle modulation, and AWGN link budgets operate inside real aerospace, optical, radar, and cellular hardware. Launch any system directly in the Interactive Laboratory with its calibrated link model.'}
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 sm:gap-4 border-t border-[var(--ml-border)] pt-3 sm:pt-4 text-left lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0 shrink-0">
-            <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-[var(--ml-text-primary)] tabular-nums">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 border-t border-[var(--ml-border)] pt-3.5 sm:pt-4 text-left lg:border-t-0 lg:pt-0 shrink-0">
+            <div className="ml-metric-tile !bg-[var(--ml-bg-surface)] !py-2.5 !px-3">
+              <div className="font-mono text-lg sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
                 {filteredApplications.length}/{engineeringApplications.length}
               </div>
-              <div className="ml-label">Systems Shown</div>
+              <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                Systems
+              </div>
             </div>
-            <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-[var(--ml-accent-text)] tabular-nums">
+            <div className="ml-metric-tile !bg-[var(--ml-bg-surface)] !py-2.5 !px-3">
+              <div className="font-mono text-lg sm:text-xl font-bold text-[var(--ml-accent-text)] tabular-nums">
                 6
               </div>
-              <div className="ml-label">Guided Labs</div>
+              <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                Guided Labs
+              </div>
             </div>
-            <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+            <div className="ml-metric-tile !bg-[var(--ml-bg-surface)] !py-2.5 !px-3">
+              <div className="font-mono text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                 12
               </div>
-              <div className="ml-label">Free Resources</div>
+              <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                Resources
+              </div>
             </div>
           </div>
         </div>
@@ -150,12 +155,11 @@ export function ApplicationsView({
         />
       ) : (
         <div className="mt-5 sm:mt-8">
-          <HorizontalCarousel
-            ariaLabel="Advanced communication system architectures"
-            mobileLayout="vertical"
-            recalcKey={`${selectedChapterFilter}-${filteredApplications.length}`}
-            hintLabel={`${filteredApplications.length} system architectures`}
-          >
+          <div className="mb-4 flex items-center justify-between gap-2 text-xs font-mono uppercase tracking-wider text-[var(--ml-text-muted)]">
+            <span>System Architectures</span>
+            <span className="tabular-nums">{filteredApplications.length} systems shown</span>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
             {filteredApplications.map((app) => {
             const isChainOpen = Boolean(expandedChainIds[app.id]);
             const linkedExp = app.experimentId
@@ -164,29 +168,33 @@ export function ApplicationsView({
             return (
               <article
                 key={app.id}
-                className="md:shrink-0 md:snap-start md:w-[365px] lg:w-[395px] xl:w-[415px] flex flex-col justify-between overflow-hidden rounded-2xl border ml-card ml-card-interactive min-w-0"
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border ml-card ml-card-interactive min-w-0"
               >
               <div className="min-w-0">
                 {app.imageUrl && (
-                  <div className="aspect-[16/9] w-full overflow-hidden bg-[var(--ml-bg-subtle)]">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]">
                     <ResilientImage
                       src={app.imageUrl}
                       alt={app.title}
                       fallbackTitle={app.domain}
-                      className="h-full w-full"
+                      className="h-full w-full transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent"
+                      aria-hidden="true"
                     />
                   </div>
                 )}
                 <div className="p-4 sm:p-6 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-sm font-medium text-[var(--ml-accent-text)]">{app.domain}</div>
+                    <div className="ml-kicker">{app.domain}</div>
                     {linkedExp ? (
-                      <div className="font-mono text-xs text-[var(--ml-text-muted)]">
+                      <div className="rounded-md bg-[var(--ml-bg-subtle)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ml-text-muted)]">
                         Lab: {linkedExp.experimentTitle}
                       </div>
                     ) : (
                       app.labPreset && (
-                        <div className="font-mono text-xs text-[var(--ml-text-muted)]">
+                        <div className="rounded-md bg-[var(--ml-bg-subtle)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ml-text-muted)]">
                           {app.labPreset.modulation.toUpperCase()} · {app.labPreset.demodulation}
                         </div>
                       )
@@ -201,14 +209,16 @@ export function ApplicationsView({
                   </p>
 
                   {/* Unboxed middot-separated concepts */}
-                  <div className="ml-label mt-3">
+                  <div className="mt-3 text-xs font-medium text-[var(--ml-text-muted)]">
                     {app.keyConcepts.join(' · ')}
                   </div>
 
-                  <div className="mt-4 sm:mt-5 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 border-y border-[var(--ml-border)] py-3.5 sm:py-4">
+                  <div className="mt-4 sm:mt-5 grid grid-cols-2 sm:grid-cols-3 gap-2.5 border-y border-[var(--ml-border-subtle)] py-3.5 sm:py-4">
                     {app.typicalParameters.map((param) => (
-                      <div key={param.label} className="min-w-0">
-                        <div className="text-xs text-[var(--ml-text-muted)] truncate">{param.label}</div>
+                      <div key={param.label} className="ml-metric-tile !py-2 !px-3 min-w-0">
+                        <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--ml-text-muted)] truncate">
+                          {param.label}
+                        </div>
                         <div className="mt-0.5 font-mono text-xs sm:text-sm font-semibold text-[var(--ml-text-primary)] tabular-nums truncate">
                           {param.value}
                         </div>
@@ -216,7 +226,7 @@ export function ApplicationsView({
                     ))}
                   </div>
 
-                  <div className="mt-3.5 sm:mt-4 space-y-2.5 sm:space-y-3 text-sm leading-relaxed">
+                  <div className="mt-3.5 sm:mt-4 space-y-2.5 text-sm leading-relaxed">
                     <div>
                       <span className="font-semibold text-[var(--ml-text-primary)]">Engineering Challenge: </span>
                       <span className="text-[var(--ml-text-body)]">{app.engineeringChallenge}</span>
@@ -229,7 +239,7 @@ export function ApplicationsView({
 
                   {/* Interactive Expandable Signal-Chain Breakdown */}
                   {app.signalChainSteps && app.signalChainSteps.length > 0 && (
-                    <div className="mt-4 sm:mt-5 border-t border-[var(--ml-border)] pt-3.5 sm:pt-4">
+                    <div className="mt-4 sm:mt-5 border-t border-[var(--ml-border-subtle)] pt-3.5 sm:pt-4">
                       <button
                         type="button"
                         onClick={() => toggleChain(app.id)}
@@ -248,11 +258,11 @@ export function ApplicationsView({
                       </button>
 
                       {isChainOpen && (
-                        <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                          {app.signalChainSteps.map((step) => (
+                        <div className="mt-3 ml-panel rounded-xl border divide-y sm:divide-y-0 sm:grid sm:grid-cols-2 divide-[var(--ml-border-subtle)]">
+                          {app.signalChainSteps.map((step, idx) => (
                             <div
                               key={step.stage}
-                              className="rounded-xl border ml-panel p-3.5"
+                              className={`p-3.5 ${idx >= 2 ? 'sm:border-t sm:border-[var(--ml-border-subtle)]' : ''} ${idx % 2 === 1 ? 'sm:border-l sm:border-[var(--ml-border-subtle)]' : ''}`}
                             >
                               <div className="font-mono text-xs font-semibold text-[var(--ml-accent-text)]">
                                 {step.stage}
@@ -269,7 +279,7 @@ export function ApplicationsView({
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-t ml-panel px-4 py-3.5 sm:px-6 sm:py-4">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-t border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--ml-text-muted)]">
                   <span>Chapters:</span>
                   {app.relatedChapterIds.map((chId) => {
@@ -307,7 +317,7 @@ export function ApplicationsView({
             </article>
           );
         })}
-          </HorizontalCarousel>
+          </div>
         </div>
       )}
     </main>

@@ -93,32 +93,42 @@ export function TradeoffLabView({
       <header className="rounded-2xl border ml-feature-band p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-4xl min-w-0">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
-              <Scale className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="ml-kicker flex items-center gap-2">
+              <Scale className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">Engineering Trade-off Lab · Compare. Experiment. Decide.</span>
             </div>
-            <h1 className="ml-h1 mt-1.5 sm:mt-2">
+            <h1 className="ml-h1 mt-2">
               Evaluate Competing Communication Architectures
             </h1>
-            <p className="ml-body mt-2 sm:mt-3">
+            <p className="ml-body mt-2.5 sm:mt-3 max-w-[65ch]">
               There is rarely a universally best engineering solution. Optimal design depends on spectral masks, transmitter power budgets, receiver synchronization cost, and channel SNR. Experiment side by side under identical conditions and justify your decisions quantitatively.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 sm:gap-6 border-t border-[var(--ml-border)] pt-3.5 sm:pt-4 text-sm lg:border-t-0 lg:pt-0 lg:text-right shrink-0">
-            <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-[var(--ml-text-primary)] tabular-nums">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 border-t border-[var(--ml-border)] pt-3.5 sm:pt-4 text-sm lg:border-t-0 lg:pt-0 shrink-0">
+            <div className="ml-metric-tile !bg-[var(--ml-bg-surface)] !py-2.5 !px-3">
+              <div className="font-mono text-lg sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
                 {allTradeoffs.length}
               </div>
-              <div className="ml-label">Active Modules</div>
+              <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                Modules
+              </div>
             </div>
-            <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-[var(--ml-accent-text)] tabular-nums">A–E</div>
-              <div className="ml-label">Real-Media Labs</div>
+            <div className="ml-metric-tile !bg-[var(--ml-bg-surface)] !py-2.5 !px-3">
+              <div className="font-mono text-lg sm:text-xl font-bold text-[var(--ml-accent-text)] tabular-nums">
+                A–E
+              </div>
+              <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                Media Labs
+              </div>
             </div>
-            <div>
-              <div className="font-mono text-lg sm:text-2xl font-bold text-[var(--ml-indigo-text)] tabular-nums">Ch 5–7</div>
-              <div className="ml-label">Roadmap</div>
+            <div className="ml-metric-tile !bg-[var(--ml-bg-surface)] !py-2.5 !px-3">
+              <div className="font-mono text-lg sm:text-xl font-bold text-[var(--ml-indigo-text)] tabular-nums">
+                Ch 5–7
+              </div>
+              <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                Roadmap
+              </div>
             </div>
           </div>
         </div>
@@ -204,9 +214,9 @@ export function TradeoffLabView({
         </div>
       ) : (
       <div className="grid gap-5 lg:gap-8 lg:grid-cols-12">
-        <aside className="min-w-0 lg:col-span-4 xl:col-span-3 space-y-3 sm:space-y-4" aria-label="Trade-off comparison selector">
+        <aside className="min-w-0 lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 lg:self-start space-y-3 sm:space-y-4" aria-label="Trade-off comparison selector">
           <div className="rounded-2xl border ml-card p-4 sm:p-5 space-y-2.5 sm:space-y-3">
-            <div className="px-1 text-xs font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+            <div className="ml-kicker px-1 border-b border-[var(--ml-border-subtle)] pb-2">
               Select Comparison ({filteredTradeoffs.length})
             </div>
             <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2.5 pb-1 lg:flex-col lg:overflow-visible lg:space-y-2 lg:gap-0 lg:pb-0">
@@ -218,10 +228,10 @@ export function TradeoffLabView({
                     key={cmp.id}
                     type="button"
                     onClick={() => setActiveId(cmp.id)}
-                    className={`shrink-0 w-[235px] sm:w-[260px] lg:w-full snap-start min-h-[48px] rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3 text-left transition-colors cursor-pointer ${
+                    className={`shrink-0 w-[235px] sm:w-[260px] lg:w-full snap-start min-h-[48px] rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3 text-left transition-all cursor-pointer ${
                       selected
-                        ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-text-primary)]'
-                        : 'ml-panel text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] hover:text-[var(--ml-text-primary)]'
+                        ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/30 text-[var(--ml-text-primary)]'
+                        : 'ml-panel ml-card-interactive text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-xs font-mono text-[var(--ml-accent-text)]">
@@ -241,8 +251,8 @@ export function TradeoffLabView({
 
           {activeChapter && (
             <div className="rounded-2xl border ml-card p-4 sm:p-5 text-sm">
-              <div className="ml-label">Related Curriculum Chapter</div>
-              <div className="ml-h3 mt-1 sm:mt-1.5">
+              <div className="ml-kicker">Related Curriculum Chapter</div>
+              <div className="ml-h3 mt-1.5">
                 Chapter {activeChapter.number}: {activeChapter.title}
               </div>
               <button
@@ -272,8 +282,8 @@ export function TradeoffLabView({
       <section className="rounded-2xl border ml-card p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-text-muted)]">
-              <Layers className="h-4 w-4 text-[var(--ml-accent)] shrink-0" aria-hidden="true" />
+            <div className="ml-kicker flex items-center gap-2 !text-[var(--ml-indigo-text)]">
+              <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Expandable Registry Architecture</span>
             </div>
             <h2 className="ml-h2 mt-1.5">
@@ -304,7 +314,9 @@ export function TradeoffLabView({
               key={item.chapterId}
               className="rounded-xl border ml-panel p-4 sm:p-5"
             >
-              <div className="font-mono text-sm text-[var(--ml-indigo-text)]">Chapter {item.chapterNumber}</div>
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
+                Chapter {item.chapterNumber}
+              </div>
               <div className="ml-h3 mt-1.5">
                 {item.title}
               </div>

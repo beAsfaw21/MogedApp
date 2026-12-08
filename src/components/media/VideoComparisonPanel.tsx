@@ -297,37 +297,37 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
       {/* Quantitative Video Quality Metrics */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
         <div className="ml-metric-tile">
-          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Mean PSNR</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Mean PSNR</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
             {m.meanPsnrDb.toFixed(2)} dB
           </div>
         </div>
         <div className="ml-metric-tile">
-          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Mean SSIM</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Mean SSIM</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-accent-text)] tabular-nums">
             {m.meanSsim.toFixed(3)}
           </div>
         </div>
         <div className="ml-metric-tile">
-          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Measured BER</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Measured BER</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-amber-700 dark:text-amber-300 tabular-nums">
             {m.measuredBer.toExponential(2)}
           </div>
         </div>
         <div className="ml-metric-tile">
-          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Packet Loss</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Packet Loss</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
             {m.packetLossPct.toFixed(1)}%
           </div>
         </div>
         <div className="ml-metric-tile">
-          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Total Bitrate</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Total Bitrate</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
             {m.totalBitRateKbps.toFixed(1)} kbps
           </div>
         </div>
         <div className="ml-metric-tile">
-          <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Corrupted Frames</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Corrupt Frames</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
             {m.corruptedFramesCount} / {m.frameCount}
           </div>
@@ -363,10 +363,12 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
 
       {/* Per-Frame PSNR Chart + Engineering Analysis */}
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-6 rounded-xl border ml-panel p-3.5 sm:p-5 space-y-2.5 sm:space-y-3">
-          <div className="flex items-center justify-between text-xs sm:text-[15px]">
+        <div className="min-w-0 lg:col-span-6 rounded-xl border ml-panel p-3.5 sm:p-5 space-y-3">
+          <div className="flex items-center justify-between border-b border-[var(--ml-border-subtle)] pb-2 text-xs sm:text-[15px]">
             <span className="font-semibold text-[var(--ml-text-primary)]">Per-Frame PSNR Stability (dB)</span>
-            <span className="font-mono text-[var(--ml-text-body)] tabular-nums">Min {m.minPsnrDb.toFixed(1)} dB</span>
+            <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
+              Min {m.minPsnrDb.toFixed(1)} dB
+            </span>
           </div>
           <svg viewBox="0 0 600 136" className="w-full rounded-xl border ml-plot" aria-label="Per-frame PSNR plot">
             <line x1="44" y1="22" x2="586" y2="22" stroke={palette.gridStrong} strokeDasharray="3 3" />
@@ -396,26 +398,26 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           </button>
         </div>
 
-        <div className={`min-w-0 lg:col-span-6 rounded-xl border ml-panel p-4 sm:p-5 space-y-3.5 ${mobileNotesOpen ? 'block' : 'hidden md:block'}`}>
-          <div className="flex items-center gap-2 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)]">
+        <div className={`min-w-0 lg:col-span-6 rounded-xl border ml-panel p-4 sm:p-5 space-y-3 ${mobileNotesOpen ? 'block' : 'hidden md:block'}`}>
+          <div className="flex items-center gap-2 border-b border-[var(--ml-border-subtle)] pb-2.5 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)]">
             <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Video Transmission Analysis</span>
           </div>
-          <div className="space-y-3 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">
-            <div className="rounded-xl border ml-card p-3.5 sm:p-4">
+          <div className="divide-y divide-[var(--ml-border-subtle)] text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">
+            <div className="py-3 first:pt-0">
               <div className="font-semibold text-[var(--ml-text-primary)]">Why are macroblock artifacts or frame freezes visible?</div>
-              <p className="mt-1.5 text-[var(--ml-text-body)]">
+              <p className="mt-1 ml-body-sm">
                 Each frame is partitioned into 8×8 YCbCr DCT blocks and transmitted as macroblock-row packets. Lost packets trigger temporal error concealment (copying slices from the prior decoded frame), while channel bit errors corrupt quantized DCT coefficients.
               </p>
             </div>
-            <div className="rounded-xl border ml-card p-3.5 sm:p-4">
+            <div className="py-3 last:pb-0">
               <div className="font-semibold text-[var(--ml-text-primary)]">Why can&apos;t video frames use analog AM audio modulation directly?</div>
-              <p className="mt-1.5 text-[var(--ml-text-body)]">
+              <p className="mt-1 ml-body-sm">
                 Real-world video spans megabits per second of 2D spatial/temporal pixels. Modern networks compress pixels via 2D-DCT and transmit packetized bitstreams over digital constellations like QPSK and 16-QAM—not raw analog amplitude envelopes.
               </p>
             </div>
           </div>
-          <ul className="md:hidden pt-1 space-y-1.5 text-xs text-[var(--ml-text-body)] border-t border-[var(--ml-border)]">
+          <ul className="md:hidden pt-2 space-y-1.5 text-xs text-[var(--ml-text-body)] border-t border-[var(--ml-border-subtle)]">
             {result.assumptions.map((a) => (
               <li key={a}>• {a}</li>
             ))}

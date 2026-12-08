@@ -312,7 +312,8 @@ export function MobileMediaView({
   return (
     <div className="space-y-4">
       <div className="px-0.5">
-        <h1 className="ml-h1">
+        <div className="ml-kicker">Real-Media Signal Pipeline</div>
+        <h1 className="ml-h1 mt-0.5">
           Media Transmission Lab
         </h1>
       </div>
@@ -351,10 +352,13 @@ export function MobileMediaView({
 
       {/* Step 2: Compact Scheme & Channel Config */}
       <section className="ml-card rounded-2xl border p-4 space-y-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="ml-h2">
-            2. Link &amp; Channel Config
-          </h2>
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--ml-border-subtle)] pb-2.5">
+          <div>
+            <div className="ml-kicker !text-[10.5px]">Step 02 · Link &amp; Channel</div>
+            <h2 className="ml-h2 mt-0.5">
+              Transmitter &amp; Noise Config
+            </h2>
+          </div>
           <button
             type="button"
             onClick={() =>
@@ -362,9 +366,9 @@ export function MobileMediaView({
                 ? setAudioConfig(createDefaultAudioTransmissionConfig())
                 : setVideoConfig(createDefaultVideoTransmissionConfig())
             }
-            className="ml-btn-quiet !min-h-[44px] !px-2"
+            className="ml-btn-quiet !min-h-[40px] !px-2.5 !text-xs font-semibold shrink-0"
           >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset</span>
           </button>
         </div>
@@ -388,9 +392,9 @@ export function MobileMediaView({
             </div>
 
             <div>
-              <div className="flex justify-between text-sm">
-                <span className="text-[var(--ml-text-body)]">Channel AWGN SNR</span>
-                <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="font-medium text-[var(--ml-text-body)]">Channel AWGN SNR</span>
+                <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                   {audioConfig.channel.awgnEnabled
                     ? `${audioConfig.channel.snrDb.toFixed(1)} dB`
                     : 'Off'}
@@ -436,9 +440,9 @@ export function MobileMediaView({
             </div>
 
             <div>
-              <div className="flex justify-between text-sm">
-                <span className="text-[var(--ml-text-body)]">Channel AWGN SNR</span>
-                <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="font-medium text-[var(--ml-text-body)]">Channel AWGN SNR</span>
+                <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                   {videoConfig.channel.snrDb.toFixed(1)} dB
                 </span>
               </div>
@@ -484,11 +488,11 @@ export function MobileMediaView({
         </button>
 
         {showAdvancedParams && (
-          <div className="ml-panel space-y-3.5 rounded-xl border p-3.5 text-sm text-[var(--ml-text-secondary)]">
+          <div className="ml-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm text-[var(--ml-text-secondary)]">
             {mediaKind === 'audio' ? (
               <>
-                <div>
-                  <label className="block text-[var(--ml-text-body)]">Sample Rate</label>
+                <div className="py-3">
+                  <label className="block font-medium text-[var(--ml-text-body)]">Sample Rate</label>
                   <select
                     value={audioConfig.basebandSampleRateHz}
                     onChange={(e) =>
@@ -506,10 +510,16 @@ export function MobileMediaView({
                 </div>
 
                 {audioConfig.mode === 'am' && (
-                  <div>
-                    <div className="flex justify-between">
+                  <div className="py-3">
+                    <div className="flex items-center justify-between gap-2">
                       <span>AM Index (μ)</span>
-                      <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
+                      <span
+                        className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+                          audioConfig.amModulationIndex > 1
+                            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
+                        }`}
+                      >
                         {audioConfig.amModulationIndex.toFixed(2)}
                       </span>
                     </div>
@@ -531,10 +541,10 @@ export function MobileMediaView({
                 )}
 
                 {audioConfig.mode === 'fm' && (
-                  <div>
-                    <div className="flex justify-between">
+                  <div className="py-3">
+                    <div className="flex items-center justify-between gap-2">
                       <span>FM Index (β)</span>
-                      <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                         {audioConfig.fmBeta.toFixed(1)}
                       </span>
                     </div>
@@ -556,8 +566,8 @@ export function MobileMediaView({
                 )}
 
                 {isDigitalAudio && (
-                  <div>
-                    <label className="block text-[var(--ml-text-body)]">PCM Depth</label>
+                  <div className="py-3">
+                    <label className="block font-medium text-[var(--ml-text-body)]">PCM Depth</label>
                     <select
                       value={audioConfig.bitsPerSample}
                       onChange={(e) =>
@@ -575,10 +585,10 @@ export function MobileMediaView({
                   </div>
                 )}
 
-                <div>
-                  <div className="flex justify-between">
+                <div className="py-3">
+                  <div className="flex items-center justify-between gap-2">
                     <span>Phase Offset</span>
-                    <span className="font-mono font-semibold text-amber-700 dark:text-amber-300">
+                    <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                       {audioConfig.channel.phaseOffsetDeg}°
                     </span>
                   </div>
@@ -603,10 +613,10 @@ export function MobileMediaView({
               </>
             ) : (
               <>
-                <div>
-                  <div className="flex justify-between">
+                <div className="py-3">
+                  <div className="flex items-center justify-between gap-2">
                     <span>2D-DCT Quality (Q)</span>
-                    <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
+                    <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                       {videoConfig.qualityFactor}
                     </span>
                   </div>
@@ -625,10 +635,10 @@ export function MobileMediaView({
                     className="moged-slider mt-2 w-full"
                   />
                 </div>
-                <div>
-                  <div className="flex justify-between">
+                <div className="py-3">
+                  <div className="flex items-center justify-between gap-2">
                     <span>Packet Drop (%)</span>
-                    <span className="font-mono font-semibold text-amber-700 dark:text-amber-300">
+                    <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                       {videoConfig.channel.packetLossPct}%
                     </span>
                   </div>
@@ -657,13 +667,13 @@ export function MobileMediaView({
 
         {isRunningSim && (
           <div className="space-y-1.5 text-sm">
-            <div className="flex justify-between text-[#066d78] dark:text-[#47d3d5]">
+            <div className="flex justify-between font-medium text-[var(--ml-accent-text)]">
               <span>{simProgressLabel || 'Processing...'}</span>
               <span className="font-mono tabular-nums">{simProgressPct}%</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[#d8e1ed] dark:bg-[#232b35]">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--ml-border)]">
               <div
-                className="h-full rounded-full bg-[#087f8c] dark:bg-[#35c6c8] transition-all"
+                className="h-full rounded-full bg-[var(--ml-accent)] transition-all"
                 style={{ width: `${Math.min(100, Math.max(5, simProgressPct))}%` }}
               />
             </div>
@@ -671,8 +681,8 @@ export function MobileMediaView({
         )}
 
         {!(audioAsset || videoAsset) && (
-          <div className="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-300">
-            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="ml-callout-accent flex items-center gap-2 text-sm text-[var(--ml-text-body)]">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <span>Upload {mediaKind} above to run DSP transmission.</span>
           </div>
         )}

@@ -163,7 +163,7 @@ export function RealMediaTradeoffPanel({
                 aria-label="Experiment channel SNR in dB"
                 className="moged-slider w-24 sm:w-28"
               />
-              <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+              <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                 {experimentSnrDb} dB
               </span>
             </div>
@@ -190,10 +190,10 @@ export function RealMediaTradeoffPanel({
                 key={exp.id}
                 type="button"
                 onClick={() => setSelectedAudioExp(exp.id)}
-                className={`shrink-0 w-[225px] snap-start sm:w-auto min-w-0 rounded-xl border p-3.5 sm:p-4 text-left transition-colors cursor-pointer ${
+                className={`shrink-0 w-[225px] snap-start sm:w-auto min-w-0 rounded-xl border p-3.5 sm:p-4 text-left transition-all cursor-pointer ${
                   active
-                    ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-text-primary)]'
-                    : 'ml-panel text-[var(--ml-text-secondary)] hover:border-[var(--ml-border-strong)]'
+                    ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-text-primary)] ring-1 ring-[var(--ml-accent)]/30 shadow-sm'
+                    : 'ml-panel ml-card-interactive text-[var(--ml-text-secondary)]'
                 }`}
               >
                 <div className="text-sm sm:text-[15px] font-semibold text-[var(--ml-accent-text)]">{exp.shortLabel}</div>
@@ -225,9 +225,9 @@ export function RealMediaTradeoffPanel({
 
                     {run.videoSampleFrame && <SampleFrameCanvas frame={run.videoSampleFrame} />}
 
-                    <dl className="space-y-2 border-t border-[var(--ml-border)] pt-3 text-xs sm:text-sm">
+                    <dl className="divide-y divide-[var(--ml-border-subtle)] border-t border-[var(--ml-border)] pt-2 text-xs sm:text-sm">
                       {Object.entries(run.metrics).map(([k, v]) => (
-                        <div key={k} className="flex items-center justify-between gap-2">
+                        <div key={k} className="flex items-center justify-between gap-2 py-1.5 last:pb-0">
                           <dt className="text-[var(--ml-text-muted)] truncate">{k}</dt>
                           <dd className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums shrink-0">{v}</dd>
                         </div>

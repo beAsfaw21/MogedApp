@@ -105,11 +105,11 @@ export function FormulaExplorerSection({
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
-            <Sliders className="h-4 w-4" aria-hidden="true" />
+          <div className="ml-kicker flex items-center gap-2">
+            <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Interactive Formula Explorer</span>
           </div>
-          <h2 id="formula-explorer-heading" className="ml-h2 mt-1">
+          <h2 id="formula-explorer-heading" className="ml-h2 mt-1.5">
             Inspect Derivations, Units &amp; Live Engineering Parameters
           </h2>
           <p className="ml-body-sm mt-1.5 max-w-3xl text-[var(--ml-text-muted)]">
@@ -160,10 +160,11 @@ export function FormulaExplorerSection({
       <div className="ml-card mt-6 rounded-2xl border p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-4 border-b border-[var(--ml-border)] pb-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ml-text-muted)]">
-              <span className="font-mono text-[var(--ml-accent-text)]">{formula.lessonTarget.label}</span>
-              <span aria-hidden="true">·</span>
-              <span>{formula.category.replace('-', ' ')}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="ml-kicker">{formula.lessonTarget.label}</span>
+              <span className="rounded-md bg-[var(--ml-bg-subtle)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ml-text-muted)] capitalize">
+                {formula.category.replace('-', ' ')}
+              </span>
             </div>
             <h3 className="ml-h2 mt-1.5">
               {formula.title}
@@ -229,20 +230,20 @@ export function FormulaExplorerSection({
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-6">
             <div>
-              <h4 className="text-xs font-semibold text-[#066d78] dark:text-[#47d3d5]">
+              <h4 className="ml-kicker">
                 Variable Definitions &amp; Units
               </h4>
-              <div className="ml-panel mt-2.5 divide-y divide-[#d8e1ed] rounded-lg border dark:divide-[#303945]">
+              <div className="ml-panel mt-2.5 divide-y divide-[var(--ml-border-subtle)] rounded-xl border">
                 {formula.variables.map((v) => (
                   <div
                     key={v.symbol}
                     className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5 text-xs"
                   >
                     <div className="flex items-baseline gap-2.5">
-                      <MathFormula latex={v.symbol} className="font-semibold text-[#17243a] dark:text-white" />
-                      <span className="text-[#344763] dark:text-slate-300">{v.meaning}</span>
+                      <MathFormula latex={v.symbol} className="font-semibold text-[var(--ml-text-primary)]" />
+                      <span className="text-[var(--ml-text-body)]">{v.meaning}</span>
                     </div>
-                    <span className="font-mono text-[11px] text-[#066d78] dark:text-[#47d3d5]">
+                    <span className="font-mono text-[11px] text-[var(--ml-accent-text)]">
                       {v.unit || 'dimensionless'}
                     </span>
                   </div>
@@ -251,18 +252,22 @@ export function FormulaExplorerSection({
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="ml-panel rounded-lg border p-4">
-                <h4 className="text-xs font-semibold text-[#17243a] dark:text-white">Assumptions &amp; Validity</h4>
-                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#52647b] dark:text-slate-400">
+              <div className="ml-callout-indigo">
+                <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
+                  Assumptions &amp; Validity
+                </h4>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--ml-text-body)]">
                   {formula.assumptions.map((a) => (
                     <li key={a}>• <MathText text={a} /></li>
                   ))}
                 </ul>
               </div>
 
-              <div className="ml-panel rounded-lg border p-4">
-                <h4 className="text-xs font-semibold text-[#17243a] dark:text-white">Common Pitfalls</h4>
-                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#52647b] dark:text-slate-400">
+              <div className="ml-panel rounded-xl border p-4">
+                <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                  Common Pitfalls
+                </h4>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--ml-text-body)]">
                   {formula.commonMistakes.map((m) => (
                     <li key={m}>• <MathText text={m} /></li>
                   ))}
@@ -270,9 +275,9 @@ export function FormulaExplorerSection({
               </div>
             </div>
 
-            <div className="ml-panel rounded-lg border p-4 text-xs">
-              <div className="font-semibold text-[#17243a] dark:text-white">Practical Engineering Application</div>
-              <p className="mt-1.5 leading-relaxed text-[#344763] dark:text-slate-300">
+            <div className="ml-callout-accent text-xs">
+              <div className="ml-kicker">Practical Engineering Application</div>
+              <p className="mt-1.5 leading-relaxed text-[var(--ml-text-body)]">
                 {formula.practicalApplication}
               </p>
             </div>
@@ -305,14 +310,14 @@ export function FormulaExplorerSection({
                     const val = paramValues[inp.id] ?? inp.defaultValue;
                     return (
                       <div key={inp.id}>
-                        <div className="flex items-center justify-between text-xs">
+                        <div className="flex items-center justify-between gap-2 text-xs">
                           <label
                             htmlFor={`exp-input-${inp.id}`}
                             className="font-medium text-[var(--ml-text-secondary)]"
                           >
                             {inp.label} ({inp.symbol})
                           </label>
-                          <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                          <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                             {val} {inp.unit}
                           </span>
                         </div>
@@ -346,11 +351,13 @@ export function FormulaExplorerSection({
                       key={out.label}
                       className={`ml-metric-tile !bg-[var(--ml-bg-surface)] ${
                         out.highlight
-                          ? 'border-[var(--ml-accent)]'
+                          ? 'border-[var(--ml-accent)] ring-1 ring-[var(--ml-accent)]/25'
                           : ''
                       }`}
                     >
-                      <div className="text-[11px] text-[var(--ml-text-muted)]">{out.label}</div>
+                      <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+                        {out.label}
+                      </div>
                       <div className="mt-1 font-mono text-lg font-semibold text-[var(--ml-text-primary)] tabular-nums">
                         {out.value}{' '}
                         {out.unit && <span className="text-xs text-[var(--ml-accent-text)]">{out.unit}</span>}
@@ -378,7 +385,7 @@ export function FormulaExplorerSection({
                 </div>
 
                 {/* Live Interpretation */}
-                <div className="ml-plot mt-4 rounded-xl border p-3.5 text-xs leading-relaxed text-[var(--ml-text-body)]">
+                <div className="ml-callout-accent mt-4 text-xs leading-relaxed text-[var(--ml-text-body)]">
                   <span className="font-semibold text-[var(--ml-accent-text)]">Engineering Interpretation: </span>
                   {computed.interpretation}
                 </div>

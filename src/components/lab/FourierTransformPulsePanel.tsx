@@ -134,11 +134,11 @@ export function FourierTransformPulsePanel({
       )}
 
       {/* Controls */}
-      <div className="ml-panel rounded-2xl border p-4 sm:p-5 space-y-3.5">
+      <div className="ml-card rounded-2xl border p-4 sm:p-5 space-y-3.5">
         {compactMobileMode ? (
           <>
             <div className="space-y-3">
-              <div className="ml-card rounded-xl border p-3.5">
+              <div className="ml-panel rounded-xl border p-3.5">
                 <label htmlFor="cft-pulse-type" className="block text-sm font-medium text-[var(--ml-text-primary)]">
                   Pulse Shape
                 </label>
@@ -233,7 +233,7 @@ export function FourierTransformPulsePanel({
             </button>
 
             <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3`}>
-          <div className="ml-card rounded-xl border p-4">
+          <div className="ml-panel rounded-xl border p-4">
             <label htmlFor="cft-pulse-type" className="block text-[15px] font-medium text-[var(--ml-text-secondary)]">
               Single Non-Periodic Pulse Shape
             </label>
@@ -533,27 +533,27 @@ export function FourierTransformPulsePanel({
       </div>
 
       {/* Live Readouts & Width-Bandwidth Reciprocity */}
-      <div className="ml-panel grid grid-cols-2 gap-3 sm:gap-4 rounded-2xl border p-4 sm:p-5 lg:grid-cols-4">
-        <div className="min-w-0">
-          <div className="text-xs font-medium text-[var(--ml-text-muted)]">DC Spectral Peak X(0)</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[var(--ml-text-primary)] tabular-nums">
+      <div className="ml-card grid grid-cols-2 gap-3 sm:gap-4 rounded-2xl border p-4 sm:p-5 lg:grid-cols-4">
+        <div className="ml-metric-tile min-w-0">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">DC Spectral Peak X(0)</div>
+          <div className="mt-1 font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums">
             {(result.dcValue * 1000).toFixed(2)} mV·s
           </div>
         </div>
-        <div className="min-w-0">
-          <div className="text-xs font-medium text-[var(--ml-text-muted)]">First Null Bandwidth</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] tabular-nums">
+        <div className="ml-metric-tile min-w-0">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">First Null Bandwidth</div>
+          <div className="mt-1 font-mono text-sm sm:text-base font-bold text-[var(--ml-accent-text)] tabular-nums">
             ±{result.firstNullHz.toFixed(1)} Hz
           </div>
         </div>
-        <div className="min-w-0">
-          <div className="text-xs font-medium text-[var(--ml-text-muted)]">Pulse Energy (Parseval)</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+        <div className="ml-metric-tile min-w-0">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Pulse Energy (Parseval)</div>
+          <div className="mt-1 font-mono text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
             {(result.totalEnergyJ * 1000).toFixed(2)} mJ
           </div>
         </div>
-        <div className="min-w-0">
-          <div className="text-xs font-medium text-[var(--ml-text-muted)]">Hovered Spectrum Sample</div>
+        <div className="ml-metric-tile min-w-0">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Hovered Sample</div>
           <div className="mt-1 font-mono text-sm font-semibold text-amber-700 dark:text-amber-300 tabular-nums break-words">
             {hoveredPoint
               ? `${hoveredPoint.freqHz.toFixed(0)} Hz · |X|=${(hoveredPoint.magnitude * 1000).toFixed(2)}m · ∠=${

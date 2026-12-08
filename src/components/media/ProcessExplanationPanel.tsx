@@ -86,22 +86,22 @@ export function ProcessExplanationPanel({
 
       {/* B. What is happening & C. Why is it needed? */}
       <div className="grid gap-3.5 sm:gap-5 lg:grid-cols-2">
-        <div className="ml-panel min-w-0 rounded-xl border p-4 sm:p-6">
+        <div className="ml-callout-accent min-w-0">
           <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[var(--ml-accent-text)]">
             <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>What Is Happening Here? (Plain English)</span>
           </div>
-          <p className="mt-2 sm:mt-3 ml-body">
+          <p className="mt-2 ml-body">
             {activeGuide.whatIsHappening}
           </p>
         </div>
 
-        <div className={`ml-panel min-w-0 rounded-xl border p-4 sm:p-6 ${mobileDetailsOpen ? 'block' : 'hidden md:block'}`}>
-          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-emerald-800 dark:text-emerald-300">
+        <div className={`ml-callout-indigo min-w-0 ${mobileDetailsOpen ? 'block' : 'hidden md:block'}`}>
+          <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[var(--ml-indigo-text)]">
             <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Why Do Engineers Need This Stage?</span>
           </div>
-          <p className="mt-2 sm:mt-3 ml-body">
+          <p className="mt-2 ml-body">
             {activeGuide.whyItIsNeeded}
           </p>
         </div>
@@ -199,17 +199,17 @@ export function ProcessExplanationPanel({
         </div>
 
         {/* E. Engineering Equations & Variables Explained */}
-        <div className="ml-panel rounded-xl border p-4 sm:p-6">
+        <div className="space-y-3.5 border-t border-[var(--ml-border-subtle)] pt-4 sm:pt-5">
           <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[var(--ml-accent-text)]">
             <Sigma className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Key Engineering Equations &amp; Variable Meanings</span>
           </div>
 
-          <div className={`mt-4 grid gap-4 sm:gap-5 ${activeGuide.equations.length > 1 ? 'lg:grid-cols-2' : ''}`}>
+          <div className={`grid gap-4 sm:gap-5 ${activeGuide.equations.length > 1 ? 'lg:grid-cols-2' : ''}`}>
             {activeGuide.equations.map((eq) => (
               <div
                 key={eq.title}
-                className="ml-card min-w-0 rounded-xl border p-4 sm:p-5 space-y-3 sm:space-y-4"
+                className="ml-panel min-w-0 rounded-xl border p-4 sm:p-5 space-y-3 sm:space-y-4"
               >
                 <h3 className="ml-h3">{eq.title}</h3>
                 <div className="ml-plot min-w-0 rounded-xl border px-3 sm:px-4 py-3">
@@ -218,11 +218,11 @@ export function ProcessExplanationPanel({
                 <p className="ml-body">
                   {eq.plainMeaning}
                 </p>
-                <div className="ml-panel divide-y divide-[var(--ml-border)] rounded-xl border">
+                <div className="divide-y divide-[var(--ml-border-subtle)] border-t border-[var(--ml-border-subtle)] pt-1">
                   {eq.variables.map((v) => (
                     <div
                       key={v.symbol}
-                      className="flex flex-wrap items-baseline justify-between gap-2 px-3 sm:px-3.5 py-2 text-sm sm:text-[15px]"
+                      className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm sm:text-[15px] last:pb-0"
                     >
                       <div className="flex flex-wrap items-baseline gap-2 min-w-0">
                         <MathFormula latex={v.symbol} className="font-semibold text-[var(--ml-text-primary)]" />
@@ -239,24 +239,24 @@ export function ProcessExplanationPanel({
 
         {/* G. What Should I Observe? & H. Real-World Application */}
         <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
-          <div className="ml-panel min-w-0 rounded-xl border p-4 sm:p-6">
-            <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-amber-800 dark:text-amber-300">
+          <div className="ml-callout-accent min-w-0">
+            <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[var(--ml-accent-text)]">
               <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>What Should I Observe &amp; Learn?</span>
             </div>
-            <ul className="mt-3 space-y-2 ml-body">
+            <ul className="mt-2.5 space-y-1.5 ml-body">
               {activeGuide.whatToObserve.map((tip) => (
                 <li key={tip}>• {tip}</li>
               ))}
             </ul>
           </div>
 
-          <div className="ml-panel min-w-0 rounded-xl border p-4 sm:p-6">
-            <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[var(--ml-accent-text)]">
+          <div className="ml-callout-indigo min-w-0">
+            <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[var(--ml-indigo-text)]">
               <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Real-World Engineering Example</span>
             </div>
-            <p className="mt-3 ml-body">
+            <p className="mt-2.5 ml-body">
               {activeGuide.realWorldApplication}
             </p>
           </div>

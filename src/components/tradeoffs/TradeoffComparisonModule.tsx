@@ -175,11 +175,11 @@ export function TradeoffComparisonModule({
       <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
-              <Scale className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="ml-kicker flex items-center gap-2">
+              <Scale className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Engineering Trade-off Analysis</span>
             </div>
-            <h2 className="ml-h2 mt-1.5 sm:mt-2">
+            <h2 className="ml-h2 mt-2">
               {comparison.title}
             </h2>
             <p className="ml-body mt-1.5 sm:mt-2">{comparison.subtitle}</p>
@@ -256,14 +256,14 @@ export function TradeoffComparisonModule({
           Direct side-by-side evaluation across relevant physical, spectral, power, and implementation metrics.
         </p>
 
-        <div className="mt-5 overflow-x-auto rounded-lg border border-[var(--ml-border)]">
+        <div className="mt-5 overflow-x-auto rounded-xl border border-[var(--ml-border)]">
           <table className="w-full min-w-[780px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)] dark:bg-[#171c24] dark:text-[#b5bfcc]">
-                <th className="px-3.5 py-3.5 font-semibold">Parameter</th>
-                <th className="px-3.5 py-3.5 font-semibold text-[var(--ml-text-muted)]">Unit / Basis</th>
+              <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)]">
+                <th className="px-3.5 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Parameter</th>
+                <th className="px-3.5 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Unit / Basis</th>
                 {comparison.methods.map((m) => (
-                  <th key={m.id} className="px-3.5 py-3.5 font-semibold text-[var(--ml-text-primary)]">
+                  <th key={m.id} className="px-3.5 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-primary)]">
                     <span className="inline-flex items-center gap-1.5">
                       <span
                         className="inline-block h-2.5 w-2.5 rounded-sm shrink-0"
@@ -274,14 +274,14 @@ export function TradeoffComparisonModule({
                     </span>
                   </th>
                 ))}
-                <th className="min-w-[190px] px-3.5 py-3.5 font-semibold text-[var(--ml-accent-text)]">
+                <th className="min-w-[190px] px-3.5 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
                   Engineering Insight
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--ml-border)] bg-white dark:divide-[#303945] dark:bg-[#1c222b]">
+            <tbody className="divide-y divide-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)]">
               {comparison.comparisonParameters.map((row) => (
-                <tr key={row.parameter} className="align-top">
+                <tr key={row.parameter} className="align-top transition-colors hover:bg-[var(--ml-bg-subtle)]/70">
                   <td className="px-3.5 py-3.5 font-medium text-[var(--ml-text-primary)]">{row.parameter}</td>
                   <td className="px-3.5 py-3.5 font-mono text-xs sm:text-sm text-[var(--ml-text-muted)]">
                     {row.unitOrBasis}
@@ -306,12 +306,12 @@ export function TradeoffComparisonModule({
         </div>
 
         {comparison.assumptions.length > 0 && (
-          <div className="ml-panel mt-4 rounded-lg border p-4 sm:p-5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ml-text-secondary)]">
-              <Info className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
+          <div className="ml-callout-indigo mt-4">
+            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
+              <Info className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Explicit Mathematical &amp; System Assumptions</span>
             </div>
-            <ul className="mt-2.5 space-y-1.5 text-sm text-[var(--ml-text-body)]">
+            <ul className="mt-2 space-y-1 text-sm text-[var(--ml-text-body)]">
               {comparison.assumptions.map((a) => (
                 <li key={a}>• {a}</li>
               ))}
@@ -362,28 +362,30 @@ export function TradeoffComparisonModule({
           {comparison.methods.map((method) => (
             <article
               key={method.id}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] md:bg-[var(--ml-bg-surface)] p-4 sm:p-6 min-w-0"
+              className="ml-card flex flex-col justify-between rounded-2xl border p-4 sm:p-6 min-w-0"
             >
               <div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 border-b border-[var(--ml-border-subtle)] pb-3">
                   <span
                     className="h-3.5 w-3.5 rounded-sm shrink-0"
                     style={{ backgroundColor: resolveMethodColor(method.color) }}
                     aria-hidden="true"
                   />
-                  <h4 className="font-display text-lg sm:text-xl font-bold text-[var(--ml-text-primary)]">{method.name}</h4>
+                  <h4 className="ml-h3">{method.name}</h4>
                 </div>
-                <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--ml-text-body)]">{method.summary}</p>
+                <p className="mt-3 text-[15px] leading-relaxed text-[var(--ml-text-body)]">{method.summary}</p>
 
                 {method.equationLatex && (
-                  <div className="ml-panel mt-3.5 min-w-0 rounded-lg border px-3.5 py-2.5">
+                  <div className="ml-plot mt-3.5 min-w-0 rounded-xl border px-3.5 py-2.5">
                     <MathFormula latex={method.equationLatex} displayMode />
                   </div>
                 )}
 
                 <div className="mt-5 space-y-4 text-sm">
                   <div>
-                    <div className="font-semibold text-emerald-700 dark:text-emerald-400">Strengths &amp; Advantages</div>
+                    <div className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                      Strengths &amp; Advantages
+                    </div>
                     <ul className="mt-1.5 space-y-1.5 text-[var(--ml-text-body)]">
                       {method.advantages.map((adv) => (
                         <li key={adv}>+ {adv}</li>
@@ -392,7 +394,7 @@ export function TradeoffComparisonModule({
                   </div>
 
                   <div>
-                    <div className="font-semibold text-amber-700 dark:text-amber-300">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                       Disadvantages &amp; Practical Limitations
                     </div>
                     <ul className="mt-1.5 space-y-1.5 text-[var(--ml-text-body)]">
@@ -407,23 +409,27 @@ export function TradeoffComparisonModule({
                 </div>
               </div>
 
-              <div className="mt-5 space-y-3.5 border-t border-[var(--ml-border)] pt-4 text-sm">
-                <div>
-                  <div className="font-semibold text-[var(--ml-accent-text)]">Best-Use Conditions</div>
-                  <p className="mt-1.5 leading-relaxed text-[var(--ml-text-body)]">{method.bestUseCondition}</p>
+              <div className="mt-5 space-y-3.5 border-t border-[var(--ml-border-subtle)] pt-4 text-sm">
+                <div className="ml-callout-accent">
+                  <div className="ml-kicker">Best-Use Conditions</div>
+                  <p className="mt-1 leading-relaxed text-[var(--ml-text-body)]">{method.bestUseCondition}</p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-[var(--ml-border)] bg-white dark:bg-[#141920] p-3.5">
-                  <div>
-                    <div className="font-semibold text-emerald-700 dark:text-emerald-400">What You Gain</div>
+                <div className="ml-panel grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--ml-border-subtle)] rounded-xl border">
+                  <div className="p-3.5">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                      What You Gain
+                    </div>
                     <ul className="mt-1.5 space-y-1 text-[var(--ml-text-body)]">
                       {method.gains.map((g) => (
                         <li key={g}>• {g}</li>
                       ))}
                     </ul>
                   </div>
-                  <div>
-                    <div className="font-semibold text-rose-700 dark:text-rose-300">What You Sacrifice</div>
+                  <div className="p-3.5">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                      What You Sacrifice
+                    </div>
                     <ul className="mt-1.5 space-y-1 text-[var(--ml-text-body)]">
                       {method.sacrifices.map((s) => (
                         <li key={s}>• {s}</li>
@@ -439,13 +445,13 @@ export function TradeoffComparisonModule({
 
       {/* Interactive Synchronized Comparison Simulator */}
       <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--ml-border-subtle)] pb-4">
           <div>
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
-              <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="ml-kicker flex items-center gap-2">
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Interactive Comparison Simulator</span>
             </div>
-            <h3 className="ml-h2 mt-1 sm:mt-1.5">
+            <h3 className="ml-h2 mt-1.5">
               {ic.enabled
                 ? 'Experiment Under Identical Operating Conditions'
                 : 'Analytical Relationship Notice'}
@@ -463,7 +469,7 @@ export function TradeoffComparisonModule({
         </div>
 
         {!ic.enabled ? (
-          <div className="ml-panel mt-4 rounded-lg border p-4 sm:p-5 text-[15px] sm:text-base leading-relaxed text-[var(--ml-text-body)]">
+          <div className="ml-callout-indigo mt-4 text-[15px] sm:text-base leading-relaxed text-[var(--ml-text-body)]">
             {ic.nonInteractiveReason}
           </div>
         ) : ic.comparisonType === 'fourier-convergence' && fourierAnalysis ? (
@@ -471,13 +477,13 @@ export function TradeoffComparisonModule({
           <div className="mt-4 sm:mt-5 space-y-4 sm:space-y-5">
             <p className="text-[15px] sm:text-base leading-relaxed text-[var(--ml-text-body)]">{ic.description}</p>
 
-            <div className="ml-panel grid gap-4 sm:gap-5 rounded-lg border p-4 sm:p-5 sm:grid-cols-2">
+            <div className="ml-panel grid gap-4 sm:gap-5 rounded-xl border p-4 sm:p-5 sm:grid-cols-2">
               <div>
-                <div className="flex justify-between text-sm sm:text-[15px]">
-                  <label htmlFor={`harmonics-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
+                <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                  <label htmlFor={`harmonics-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
                     Harmonic Truncation Count (N)
                   </label>
-                  <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+                  <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                     N = {conditions.harmonicsCount}
                   </span>
                 </div>
@@ -499,11 +505,11 @@ export function TradeoffComparisonModule({
               </div>
 
               <div>
-                <div className="flex justify-between text-sm sm:text-[15px]">
-                  <label htmlFor={`freq-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
+                <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                  <label htmlFor={`freq-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
                     Fundamental Frequency (fm)
                   </label>
-                  <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+                  <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                     {conditions.messageFreqHz} Hz
                   </span>
                 </div>
@@ -586,19 +592,19 @@ export function TradeoffComparisonModule({
 
                     <div className="mt-3 grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 sm:gap-2.5 text-sm">
                       <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-                        <div className="text-xs text-[var(--ml-text-muted)]">RMS Error</div>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">RMS Error</div>
                         <div className="mt-0.5 font-mono font-semibold text-[var(--ml-text-primary)] tabular-nums">
                           {panel.metrics.rmsErrorV.toFixed(4)} V
                         </div>
                       </div>
                       <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-                        <div className="text-xs text-[var(--ml-text-muted)]">Power</div>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">Power</div>
                         <div className="mt-0.5 font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                           {panel.metrics.powerCapturedPct.toFixed(2)}%
                         </div>
                       </div>
                       <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-                        <div className="text-xs text-[var(--ml-text-muted)]">Overshoot</div>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">Overshoot</div>
                         <div className="mt-0.5 font-mono font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                           {panel.metrics.peakOvershootPct.toFixed(1)}%
                         </div>
@@ -697,13 +703,15 @@ export function TradeoffComparisonModule({
               >
                 {ic.controls.includes('amModulationIndex') && (
                   <div>
-                    <div className="flex justify-between text-sm sm:text-[15px]">
-                      <label htmlFor={`cmp-mu-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-mu-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
                         AM Modulation Index (μ)
                       </label>
                       <span
-                        className={`font-mono tabular-nums ${
-                          conditions.amModulationIndex > 1 ? 'text-amber-700 dark:text-amber-300' : 'text-[#066d78] dark:text-[#47d3d5]'
+                        className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+                          conditions.amModulationIndex > 1
+                            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
                         }`}
                       >
                         {conditions.amModulationIndex.toFixed(2)}
@@ -730,11 +738,11 @@ export function TradeoffComparisonModule({
 
                 {ic.controls.includes('fmBeta') && (
                   <div>
-                    <div className="flex justify-between text-sm sm:text-[15px]">
-                      <label htmlFor={`cmp-beta-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-beta-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
                         FM Modulation Index (β)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                         {conditions.fmBeta.toFixed(2)}
                       </span>
                     </div>
@@ -755,11 +763,11 @@ export function TradeoffComparisonModule({
 
                 {ic.controls.includes('pmDeviationRad') && (
                   <div>
-                    <div className="flex justify-between text-sm sm:text-[15px]">
-                      <label htmlFor={`cmp-pm-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-pm-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
                         PM Phase Deviation (Δθ)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                         {conditions.pmDeviationRad.toFixed(2)} rad
                       </span>
                     </div>
@@ -783,13 +791,15 @@ export function TradeoffComparisonModule({
 
                 {ic.controls.includes('loPhaseErrorDeg') && (
                   <div>
-                    <div className="flex justify-between text-sm sm:text-[15px]">
-                      <label htmlFor={`cmp-lo-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-lo-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
                         LO Phase Error (Δφ)
                       </label>
                       <span
-                        className={`font-mono tabular-nums ${
-                          conditions.loPhaseErrorDeg >= 70 ? 'text-amber-700 dark:text-amber-300' : 'text-[#066d78] dark:text-[#47d3d5]'
+                        className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+                          conditions.loPhaseErrorDeg >= 70
+                            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
                         }`}
                       >
                         {conditions.loPhaseErrorDeg}° (cos={Math.cos((conditions.loPhaseErrorDeg * Math.PI) / 180).toFixed(2)})
@@ -815,11 +825,11 @@ export function TradeoffComparisonModule({
 
                 {ic.controls.includes('messageFreqHz') && (
                   <div>
-                    <div className="flex justify-between text-sm sm:text-[15px]">
-                      <label htmlFor={`cmp-fm-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-fm-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
                         Message Frequency (fm)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                         {conditions.messageFreqHz} Hz
                       </span>
                     </div>
@@ -843,11 +853,11 @@ export function TradeoffComparisonModule({
 
                 {ic.controls.includes('snrDb') && (
                   <div>
-                    <div className="flex justify-between text-sm sm:text-[15px]">
-                      <label htmlFor={`cmp-snr-${comparison.id}`} className="font-medium text-[#243652] dark:text-slate-200">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-snr-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
                         Channel RF SNR (γ)
                       </label>
-                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                         {conditions.awgnEnabled ? `${conditions.snrDb} dB` : 'Noise Off'}
                       </span>
                     </div>
@@ -870,26 +880,26 @@ export function TradeoffComparisonModule({
             </div>
 
             {/* Synchronized Numerical Performance Table */}
-            <div className="overflow-x-auto rounded-lg border border-[var(--ml-border)]">
+            <div className="overflow-x-auto rounded-xl border border-[var(--ml-border)]">
               <table className="w-full min-w-[820px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)] dark:bg-[#171c24] dark:text-[#b5bfcc] whitespace-nowrap">
-                    <th className="px-4 py-3.5 font-semibold">Method</th>
-                    <th className="px-4 py-3.5 font-semibold">Theoretical BW</th>
-                    <th className="px-4 py-3.5 font-semibold">Simulated BW</th>
-                    <th className="px-4 py-3.5 font-semibold">Power Eff. (η)</th>
-                    <th className="px-4 py-3.5 font-semibold">Tx Power</th>
-                    <th className="px-4 py-3.5 font-semibold">Pre-Det SNR</th>
-                    <th className="px-4 py-3.5 font-semibold">Post-Det SNR</th>
-                    <th className="px-4 py-3.5 font-semibold text-emerald-700 dark:text-emerald-400">Output SINAD</th>
-                    <th className="px-4 py-3.5 font-semibold text-[var(--ml-accent-text)]">Theory FoM</th>
+                  <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)] whitespace-nowrap">
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Method</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Theoretical BW</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Simulated BW</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Power Eff. (η)</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Tx Power</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Pre-Det SNR</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Post-Det SNR</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Output SINAD</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">Theory FoM</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--ml-border)] bg-white dark:divide-[#303945] dark:bg-[#1c222b]">
+                <tbody className="divide-y divide-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)]">
                   {syncReport.entries.map((entry) => {
                     const m = entry.result.measurements;
                     return (
-                      <tr key={entry.method.id} className="whitespace-nowrap">
+                      <tr key={entry.method.id} className="whitespace-nowrap transition-colors hover:bg-[var(--ml-bg-subtle)]/70">
                         <td className="px-4 py-3.5 font-medium text-[var(--ml-text-primary)]">
                           <span className="inline-flex items-center gap-2">
                             <span
@@ -1296,8 +1306,8 @@ export function TradeoffComparisonModule({
 
       {/* Engineering Decision Scenarios */}
       <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
-        <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
-          <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <div className="ml-kicker flex items-center gap-2">
+          <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Engineering Decision Scenarios</span>
         </div>
         <h3 className="ml-h2 mt-1.5">
@@ -1318,7 +1328,7 @@ export function TradeoffComparisonModule({
                 key={scenario.id}
                 className="ml-panel rounded-xl border p-4 sm:p-6"
               >
-                <h4 className="font-display text-base sm:text-xl font-bold text-[var(--ml-text-primary)]">
+                <h4 className="ml-h3">
                   {scenario.title}
                 </h4>
                 <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">
@@ -1326,10 +1336,12 @@ export function TradeoffComparisonModule({
                 </p>
 
                 <div className="mt-3.5 sm:mt-4">
-                  <div className="text-xs sm:text-sm font-semibold text-[var(--ml-text-muted)]">System Constraints</div>
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+                    System Constraints
+                  </div>
                   <ul className="mt-2 grid gap-2 text-xs sm:text-sm text-[var(--ml-text-body)] sm:grid-cols-2">
                     {scenario.constraints.map((c) => (
-                      <li key={c} className="ml-card rounded border px-3 py-2 sm:px-3.5 sm:py-2.5">
+                      <li key={c} className="ml-card rounded-lg border px-3 py-2 sm:px-3.5 sm:py-2.5">
                         • {c}
                       </li>
                     ))}
@@ -1337,11 +1349,11 @@ export function TradeoffComparisonModule({
                 </div>
 
                 <div className="mt-4 sm:mt-5 grid gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {scenario.options.map((opt) => {
+                  {scenario.options.map((opt, optIdx) => {
                     const isPicked = chosenId === opt.methodId;
                     const isTarget = opt.methodId === scenario.recommendedMethodId;
                     let cardStyle =
-                      'ml-card text-[var(--ml-text-secondary)] hover:border-[#087f8c]/50 dark:hover:border-[#35c6c8]/50';
+                      'ml-card ml-card-interactive text-[var(--ml-text-secondary)]';
                     if (isAnswered) {
                       if (isTarget) {
                         cardStyle = 'border-emerald-600/60 bg-emerald-50 text-emerald-950 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-100';
@@ -1360,10 +1372,15 @@ export function TradeoffComparisonModule({
                             [scenario.id]: opt.methodId,
                           }))
                         }
-                        className={`min-h-[48px] rounded-lg border p-3.5 sm:p-4 text-left transition-colors cursor-pointer ${cardStyle}`}
+                        className={`min-h-[48px] rounded-xl border p-3.5 sm:p-4 text-left cursor-pointer ${cardStyle}`}
                       >
                         <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px] font-semibold">
-                          <span>{opt.label}</span>
+                          <span className="inline-flex items-center gap-2">
+                            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--ml-bg-subtle)] font-mono text-[11px] font-bold text-[var(--ml-accent-text)]">
+                              {String.fromCharCode(65 + optIdx)}
+                            </span>
+                            <span>{opt.label}</span>
+                          </span>
                           {isAnswered && isTarget && (
                             <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                           )}
@@ -1380,7 +1397,7 @@ export function TradeoffComparisonModule({
                 </div>
 
                 {isAnswered && chosenId && (
-                  <div className="mt-5 space-y-3 border-t border-[var(--ml-border)] pt-4 text-sm">
+                  <div className="mt-5 space-y-3 border-t border-[var(--ml-border-subtle)] pt-4 text-sm">
                     <div
                       className={`font-medium leading-relaxed ${
                         isRecommended ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
@@ -1393,7 +1410,7 @@ export function TradeoffComparisonModule({
                       <span className="font-semibold text-[var(--ml-text-primary)]">Engineering Justification: </span>
                       {scenario.detailedAnalysis}
                     </p>
-                    <p className="ml-card rounded-lg border text-[#066974] p-3.5 leading-relaxed dark:text-[#d4dce6]">
+                    <p className="ml-callout-accent leading-relaxed text-[var(--ml-text-body)]">
                       <span className="font-semibold text-[var(--ml-accent-text)]">
                         When Another Solution Wins:{' '}
                       </span>

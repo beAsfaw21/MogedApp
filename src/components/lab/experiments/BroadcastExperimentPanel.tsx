@@ -344,11 +344,11 @@ function SliderRow({
 }) {
   return (
     <div className="space-y-1.5">
-      <div className="flex justify-between text-[15px]">
+      <div className="flex items-center justify-between gap-2 text-sm">
         <label htmlFor={id} className="font-medium text-[var(--ml-text-secondary)]">
           {label}
         </label>
-        <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+        <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums shrink-0">
           {Number.isInteger(step) ? value : value.toFixed(2)} {unit}
         </span>
       </div>
@@ -377,7 +377,7 @@ function MetricCard({
 }) {
   return (
     <div className="ml-metric-tile">
-      <div className="truncate text-xs sm:text-[13px] font-medium text-[var(--ml-text-muted)]">{label}</div>
+      <div className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">{label}</div>
       <div className={`mt-1 truncate font-mono text-base sm:text-xl font-bold tabular-nums ${accent}`}>{value}</div>
     </div>
   );

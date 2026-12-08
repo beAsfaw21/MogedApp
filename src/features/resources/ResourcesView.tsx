@@ -108,10 +108,14 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
       <header className="ml-feature-band rounded-2xl border p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl min-w-0">
-            <h1 className="ml-h1">
+            <div className="ml-kicker flex items-center gap-2">
+              <Library className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Reference Hub · Equations &amp; Textbooks</span>
+            </div>
+            <h1 className="ml-h1 mt-2">
               Resources: Reference Library &amp; Core Equation Sheet
             </h1>
-            <p className="ml-body mt-2 sm:mt-3">
+            <p className="ml-body mt-2.5 sm:mt-3 max-w-[65ch]">
               Access curated open-access engineering textbooks and standards alongside verified equations complete with variable units, assumptions, and direct links into lessons and lab simulations.
             </p>
           </div>
@@ -181,8 +185,8 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
       >
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
-              <Sigma className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <div className="ml-kicker flex items-center gap-2">
+              <Sigma className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Section 2 · Core Equation Sheet</span>
             </div>
             <h2 id="equation-sheet-heading" className="ml-h2 mt-1.5">
@@ -245,19 +249,20 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
               <article
                 key={item.id}
                 id={`formula-card-${item.id}`}
-                className="flex flex-col justify-between rounded-2xl border ml-card ml-card-interactive p-4 sm:p-6 min-w-0"
+                className="flex flex-col justify-between rounded-2xl border ml-card p-4 sm:p-6 min-w-0"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
-                        <span className="font-mono font-medium text-[var(--ml-accent-text)]">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="ml-kicker">
                           {item.lessonTarget.label}
                         </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{CATEGORY_LABELS[item.category]}</span>
+                        <span className="rounded-md bg-[var(--ml-bg-subtle)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ml-text-muted)]">
+                          {CATEGORY_LABELS[item.category]}
+                        </span>
                       </div>
-                      <h3 className="ml-h3 mt-1 sm:mt-1.5">
+                      <h3 className="ml-h3 mt-1.5">
                         {item.title}
                       </h3>
                     </div>
@@ -294,8 +299,8 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                   {/* Variables & Conditions: Always visible on md+, toggled via card Details button on mobile */}
                   <div className={isExpanded ? 'block' : 'hidden md:block'}>
                     <div className="mt-4">
-                      <h4 className="text-sm font-semibold text-[var(--ml-accent-text)]">Variables &amp; Units</h4>
-                      <div className="mt-2 divide-y divide-[var(--ml-border)] rounded-xl border ml-panel">
+                      <h4 className="ml-kicker">Variables &amp; Units</h4>
+                      <div className="mt-2 divide-y divide-[var(--ml-border-subtle)] rounded-xl border ml-panel">
                         {item.variables.map((v) => (
                           <div
                             key={v.symbol}
@@ -313,9 +318,11 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                       </div>
                     </div>
 
-                    <div className="mt-4 rounded-xl border ml-panel p-3.5 sm:p-4">
-                      <h4 className="text-sm font-semibold text-[var(--ml-text-primary)]">When This Equation Applies</h4>
-                      <ul className="mt-2 space-y-1.5 text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">
+                    <div className="mt-4 ml-callout-indigo">
+                      <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
+                        When This Equation Applies
+                      </h4>
+                      <ul className="mt-1.5 space-y-1 text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">
                         {item.assumptions.map((a) => (
                           <li key={a}>• <MathText text={a} /></li>
                         ))}
@@ -374,19 +381,19 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
 
                   {/* Expanded Worked Example, Practical Use & Mistakes */}
                   {isExpanded && (
-                    <div className="mt-5 space-y-4 border-t border-[var(--ml-border)] pt-4 text-[15px]">
-                      <div className="rounded-xl border ml-panel p-4">
-                        <h4 className="font-semibold text-[var(--ml-text-primary)]">Practical Engineering Use</h4>
+                    <div className="mt-5 space-y-4 border-t border-[var(--ml-border-subtle)] pt-4 text-[15px]">
+                      <div className="ml-callout-accent">
+                        <h4 className="ml-kicker">Practical Engineering Use</h4>
                         <p className="mt-1.5 leading-relaxed text-[var(--ml-text-body)]">
                           {item.practicalApplication}
                         </p>
                       </div>
 
                       <div className="rounded-xl border ml-panel p-4">
-                        <h4 className="font-semibold text-[var(--ml-accent-text)]">
+                        <h4 className="ml-kicker">
                           Worked Example · {item.workedExample.title}
                         </h4>
-                        <div className="mt-2 text-[var(--ml-text-muted)]">
+                        <div className="mt-2 text-sm text-[var(--ml-text-muted)]">
                           Given: {item.workedExample.given.join(' · ')}
                         </div>
                         <ol className="mt-2.5 space-y-1.5 leading-relaxed text-[var(--ml-text-secondary)]">
@@ -396,13 +403,13 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                             </li>
                           ))}
                         </ol>
-                        <div className="mt-2.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                        <div className="mt-3 inline-block rounded-md bg-emerald-500/15 px-2.5 py-1 font-mono text-sm font-semibold text-emerald-800 dark:text-emerald-300">
                           Result: <MathText text={item.workedExample.finalResult} />
                         </div>
                       </div>
 
-                      <div className="rounded-xl border ml-panel p-4">
-                        <h4 className="font-semibold text-amber-800 dark:text-amber-300">
+                      <div className="border-t border-[var(--ml-border-subtle)] pt-3.5">
+                        <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                           Common Mistakes &amp; Interpretation Tips
                         </h4>
                         <ul className="mt-2 space-y-1.5 leading-relaxed text-[var(--ml-text-body)]">

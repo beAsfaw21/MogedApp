@@ -154,10 +154,10 @@ export function AnimatedMediaPipeline({
               aria-pressed={isSelected}
               className={`relative shrink-0 w-[195px] snap-start sm:w-auto min-w-0 flex flex-col justify-between rounded-xl border p-3.5 sm:p-4 text-left transition-all cursor-pointer ${
                 isActiveNow
-                  ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] shadow-sm'
+                  ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] shadow-sm ring-1 ring-[var(--ml-accent)]/30'
                   : isSelected
-                    ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/30'
-                    : 'ml-panel hover:border-[var(--ml-border-strong)]'
+                    ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/30 shadow-sm'
+                    : 'ml-card ml-card-interactive'
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-mono">
@@ -189,18 +189,18 @@ export function AnimatedMediaPipeline({
 
       {/* Selected Stage Deep Inspection Panel */}
       {selectedStage && (
-        <div className="rounded-xl border ml-panel p-3.5 sm:p-5 grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-center">
-          <div className="min-w-0 lg:col-span-6 space-y-2.5 sm:space-y-3">
+        <div className="rounded-xl border ml-panel p-4 sm:p-5 grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="min-w-0 lg:col-span-6 space-y-3">
             <div className="text-xs sm:text-sm font-mono font-semibold text-[var(--ml-accent-text)]">{selectedStage.label}</div>
             <p className="text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">{selectedStage.summary}</p>
-            <div className="flex flex-wrap gap-2 sm:gap-3 pt-1">
+            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap pt-1">
               {selectedStage.metrics.map((m) => (
                 <div
                   key={m.label}
-                  className="min-w-0 rounded-lg border ml-card px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm"
+                  className="ml-metric-tile !bg-[var(--ml-bg-surface)] !px-3 !py-2 min-w-0"
                 >
-                  <span className="text-[var(--ml-text-muted)]">{m.label}: </span>
-                  <span className="font-mono font-semibold text-[var(--ml-text-primary)]">{m.value}</span>
+                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">{m.label}</span>
+                  <span className="font-mono text-xs sm:text-sm font-bold text-[var(--ml-text-primary)]">{m.value}</span>
                 </div>
               ))}
             </div>

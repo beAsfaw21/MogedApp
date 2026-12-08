@@ -83,8 +83,9 @@ export function MediaUploadZone({
       className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-5"
       aria-label="Real-world media input"
     >
-      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--ml-border-subtle)] pb-4">
         <div className="min-w-0">
+          <div className="ml-kicker mb-1">Step 01 · Local Browser Media Source</div>
           <h2 className="ml-h2">
             1. Media Source Input (Max {MAX_MEDIA_DURATION_SEC}s)
           </h2>
@@ -211,28 +212,28 @@ export function MediaUploadZone({
 
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3 text-sm sm:grid-cols-4">
               <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-                <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Duration</div>
-                <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-[var(--ml-text-primary)] tabular-nums">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Duration</div>
+                <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums">
                   {metadata.durationSec.toFixed(2)} s
                 </div>
               </div>
               <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-                <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">File Size</div>
-                <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-[var(--ml-text-primary)] tabular-nums">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">File Size</div>
+                <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums">
                   {formatBytes(metadata.sizeBytes)}
                 </div>
               </div>
               {metadata.kind === 'audio' ? (
                 <>
                   <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-                    <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Sample Rate</div>
-                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Sample Rate</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-accent-text)] tabular-nums">
                       {metadata.audioSampleRateHz ?? '—'} Hz
                     </div>
                   </div>
                   <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-                    <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Channels</div>
-                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-[var(--ml-text-primary)] tabular-nums">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Channels</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums">
                       {metadata.audioChannels === 1 ? 'Mono (1)' : `${metadata.audioChannels ?? 1} -> Mono`}
                     </div>
                   </div>
@@ -240,14 +241,14 @@ export function MediaUploadZone({
               ) : (
                 <>
                   <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-                    <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Source Res</div>
-                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Source Res</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-accent-text)] tabular-nums">
                       {metadata.videoWidth}×{metadata.videoHeight}
                     </div>
                   </div>
                   <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-                    <div className="text-xs sm:text-[13px] text-[var(--ml-text-muted)]">Audio Track</div>
-                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Audio Track</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)]">
                       {metadata.hasAudioTrack ? 'Detected' : 'Silent'}
                     </div>
                   </div>
@@ -314,8 +315,10 @@ export function MediaUploadZone({
               : 'ml-panel border-[var(--ml-border-strong)] hover:border-[var(--ml-accent)]/60'
           }`}
         >
-          <UploadCloud className="mx-auto h-8 w-8 sm:h-10 sm:w-10 text-[var(--ml-accent-text)]" aria-hidden="true" />
-          <div className="mt-2.5 sm:mt-3.5 ml-h3">
+          <div className="mx-auto flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] ring-1 ring-[var(--ml-accent)]/20">
+            <UploadCloud className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
+          </div>
+          <div className="mt-3 sm:mt-4 ml-h3">
             {mediaKind === 'audio'
               ? 'Drop an audio file here or browse from your device'
               : 'Drop a short video clip (<= 30s) here or browse'}

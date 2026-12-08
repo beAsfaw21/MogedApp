@@ -40,6 +40,7 @@ export function PowerQualityBreakdownPanel({
       <div className="ml-panel rounded-2xl border p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
+            <div className="ml-kicker mb-1.5">Angle Modulation Analysis</div>
             <h3 className="font-display text-lg sm:text-xl font-bold text-[var(--ml-text-primary)]">
               Test Methods Under Identical Conditions (FM vs. PM Mathematical Comparison)
             </h3>
@@ -63,7 +64,7 @@ export function PowerQualityBreakdownPanel({
               )}
             </p>
           </div>
-          <span className="ml-card rounded-lg border px-3 py-1.5 font-mono text-xs sm:text-sm text-[var(--ml-text-body)]">
+          <span className="rounded-md bg-[var(--ml-accent-soft)] px-2.5 py-1 font-mono text-xs sm:text-sm font-semibold text-[var(--ml-accent-text)]">
             Active trace: {activeMode.toUpperCase()}
           </span>
         </div>
@@ -127,7 +128,7 @@ export function PowerQualityBreakdownPanel({
           return (
           <article
             key={item.id}
-            className="ml-panel rounded-2xl border p-4 sm:p-6"
+            className="ml-card rounded-2xl border p-4 sm:p-6"
           >
             {/* 1. Measurement Name (acts as expandable header on mobile < md) */}
             <button
@@ -178,25 +179,29 @@ export function PowerQualityBreakdownPanel({
               </div>
 
               {/* 3. Variable Definitions & 4. Live Values Used */}
-              <div className="mt-3.5 grid gap-3.5 md:grid-cols-2">
-                <div className="ml-card rounded-xl border p-3.5 sm:p-4">
-                  <div className="text-xs sm:text-sm font-semibold text-[var(--ml-text-secondary)]">Parameters Compared</div>
-                  <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-[var(--ml-text-body)]">
+              <div className="mt-4 grid gap-4 border-t border-[var(--ml-border-subtle)] pt-4 md:grid-cols-2">
+                <div>
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+                    Parameters Compared
+                  </div>
+                  <ul className="mt-2 divide-y divide-[var(--ml-border-subtle)] text-xs sm:text-sm text-[var(--ml-text-body)]">
                     {item.variables.map((v) => (
-                      <li key={v.symbol}>
+                      <li key={v.symbol} className="py-1.5 first:pt-0 last:pb-0">
                         <MathFormula latex={v.symbol} className="text-[var(--ml-accent-text)]" /> — {v.meaning} ({v.unit})
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="ml-card rounded-xl border p-3.5 sm:p-4">
-                  <div className="text-xs sm:text-sm font-semibold text-[var(--ml-text-secondary)]">Identical Physical Inputs</div>
+                <div>
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+                    Identical Physical Inputs
+                  </div>
                   <div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:text-sm">
                     {item.liveValuesUsed.map((lv) => (
-                      <div key={lv.label} className="ml-panel rounded-lg border px-2.5 sm:px-3 py-2 min-w-0 dark:border-transparent">
-                        <span className="text-[var(--ml-text-muted)]">{lv.label}: </span>
-                        <span className="font-mono text-[var(--ml-text-primary)] tabular-nums">{lv.value}</span>
+                      <div key={lv.label} className="ml-metric-tile !p-2.5 min-w-0">
+                        <span className="block truncate text-[11px] font-medium text-[var(--ml-text-muted)]">{lv.label}</span>
+                        <span className="font-mono font-semibold text-[var(--ml-text-primary)] tabular-nums">{lv.value}</span>
                       </div>
                     ))}
                   </div>
@@ -204,7 +209,7 @@ export function PowerQualityBreakdownPanel({
               </div>
 
               {/* 5. Side-by-Side Step-by-Step Numerical Substitution */}
-              <div className="mt-3.5 grid gap-3.5 md:grid-cols-2">
+              <div className="mt-4 grid gap-3.5 md:grid-cols-2">
                 <div className="min-w-0">
                   <div className="text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
                     FM Step-by-Step Calculation
@@ -224,12 +229,12 @@ export function PowerQualityBreakdownPanel({
               </div>
 
               {/* 6. Side-by-Side Final Results */}
-              <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                 <div
                   className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm ${
                     activeMode === 'fm'
                       ? 'border-[#087f8c]/50 bg-[#e3f4f6] text-[#17243a] dark:border-[#35c6c8]/50 dark:bg-[#35c6c8]/10 dark:text-white'
-                      : 'ml-card text-[var(--ml-text-body)]'
+                      : 'ml-panel text-[var(--ml-text-body)]'
                   }`}
                 >
                   <span className="font-semibold text-[var(--ml-accent-text)]">FM Calculated Value: </span>
@@ -239,7 +244,7 @@ export function PowerQualityBreakdownPanel({
                   className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm ${
                     activeMode === 'pm'
                       ? 'border-[#5556b8]/50 bg-[#ececfb] text-[#17243a] dark:border-[#9185f6]/50 dark:bg-[#9185f6]/10 dark:text-white'
-                      : 'ml-card text-[var(--ml-text-body)]'
+                      : 'ml-panel text-[var(--ml-text-body)]'
                   }`}
                 >
                   <span className="font-semibold text-[#4647a3] dark:text-[#a59bf8]">PM Calculated Value: </span>
@@ -248,10 +253,10 @@ export function PowerQualityBreakdownPanel({
               </div>
 
               {/* 7. Physical Meaning */}
-              <p className="mt-3.5 text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">
-                <span className="font-semibold text-amber-700 dark:text-amber-300">Physical &amp; Mathematical Meaning: </span>
+              <div className="ml-callout-accent mt-4 text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">
+                <span className="font-semibold text-[var(--ml-accent-text)]">Physical &amp; Mathematical Meaning: </span>
                 {item.beginnerExplanation}
-              </p>
+              </div>
             </div>
           </article>
           );
@@ -259,7 +264,7 @@ export function PowerQualityBreakdownPanel({
       </div>
 
       {/* Parameter Relationships & Side-by-Side Comparison Table */}
-      <div className="ml-panel rounded-2xl border p-4 sm:p-6 space-y-4 sm:space-y-5">
+      <div className="ml-card rounded-2xl border p-4 sm:p-6 space-y-4 sm:space-y-5">
         <div>
           <h4 className="font-display text-lg font-bold text-[var(--ml-text-primary)]">
             Side-by-Side FM vs. PM Summary Table (Identical Conditions)

@@ -75,15 +75,15 @@ export function MultiTraceSvgPlot({
   }, [series, minY, maxY]);
 
   return (
-    <div className="min-w-0 rounded-2xl border ml-card p-4 sm:p-5 space-y-2.5 sm:space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+    <div className="min-w-0 rounded-2xl border ml-card p-4 sm:p-5 space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--ml-border-subtle)] pb-2.5 text-sm">
         <div className="min-w-0">
           <h3 className="ml-h3">{title}</h3>
           {subtitle && <div className="mt-0.5 text-xs sm:text-[13px] text-[var(--ml-text-muted)]">{subtitle}</div>}
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs sm:text-[13px]">
           {series.map((s) => (
-            <span key={s.label} className="inline-flex items-center gap-1.5 text-[var(--ml-text-body)]">
+            <span key={s.label} className="inline-flex items-center gap-1.5 font-medium text-[var(--ml-text-body)]">
               <span
                 className="inline-block h-2.5 w-3.5 rounded-sm"
                 style={{ backgroundColor: s.color }}
@@ -148,13 +148,15 @@ export function IqScatterSvgPlot({
   const toCoord = (v: number) => 110 + (Math.max(-bound, Math.min(bound, v)) / bound) * 90;
 
   return (
-    <div className="min-w-0 rounded-2xl border ml-card p-4 sm:p-5 space-y-2.5 sm:space-y-3">
-      <div className="flex items-center justify-between gap-2 text-sm">
+    <div className="min-w-0 rounded-2xl border ml-card p-4 sm:p-5 space-y-3">
+      <div className="flex items-start justify-between gap-2 border-b border-[var(--ml-border-subtle)] pb-2.5 text-sm">
         <div className="min-w-0">
           <h3 className="ml-h3">{title}</h3>
           {subtitle && <div className="mt-0.5 text-xs sm:text-[13px] text-[var(--ml-text-muted)]">{subtitle}</div>}
         </div>
-        <span className="font-mono text-xs text-[var(--ml-accent-text)] whitespace-nowrap shrink-0">I / Q Plane</span>
+        <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--ml-accent-text)] whitespace-nowrap shrink-0">
+          I / Q Plane
+        </span>
       </div>
 
       <svg

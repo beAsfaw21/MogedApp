@@ -454,14 +454,14 @@ export function MediaLabView({
       <header className="ml-feature-band rounded-2xl border p-4 sm:p-8 lg:p-10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
-              <Radio className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="ml-kicker flex items-center gap-2">
+              <Radio className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Real-World Media Input &amp; Communication Laboratory</span>
             </div>
-            <h1 className="mt-1.5 sm:mt-2 ml-h1">
+            <h1 className="mt-2 ml-h1">
               Transmit Real Audio &amp; Video Through Simulated Links
             </h1>
-            <p className="mt-2 sm:mt-3.5 ml-body">
+            <p className="mt-2.5 sm:mt-3.5 max-w-[65ch] ml-body">
               Upload your own voice, music, or short video clip (up to 30 seconds), pass it through authentic analog or digital communication chains with noise and impairments, and hear or inspect the reconstructed result.
             </p>
           </div>
@@ -469,7 +469,7 @@ export function MediaLabView({
           <button
             type="button"
             onClick={() => onNavigate('tradeoffs')}
-            className="ml-btn-secondary whitespace-nowrap shrink-0 self-start"
+            className="ml-btn-secondary whitespace-nowrap shrink-0 self-start lg:self-end"
           >
             <span>Open Full Trade-off Lab</span>
             <ArrowRight className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
@@ -501,11 +501,14 @@ export function MediaLabView({
       >
         {/* Left: Transmitter & Modulation */}
         <div className="ml-card min-w-0 lg:col-span-6 rounded-2xl border p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <Sliders className="h-5 w-5 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
-              <h2 className="ml-h2">
-                {mediaKind === 'audio' ? '2. Audio Modulation & Coding' : '2. Video Source Coding & Modulation'}
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--ml-border-subtle)] pb-3.5">
+            <div>
+              <div className="ml-kicker flex items-center gap-1.5">
+                <Sliders className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Step 02 · Transmitter</span>
+              </div>
+              <h2 className="mt-1 ml-h2">
+                {mediaKind === 'audio' ? 'Audio Modulation & Coding' : 'Video Source Coding & Modulation'}
               </h2>
             </div>
 
@@ -566,10 +569,10 @@ export function MediaLabView({
                       key={m.id}
                       type="button"
                       onClick={() => setAudioConfig((prev) => ({ ...prev, mode: m.id }))}
-                      className={`shrink-0 w-[205px] snap-start sm:w-auto min-w-0 min-h-[44px] rounded-xl border p-3 sm:p-3.5 text-left transition-colors cursor-pointer ${
+                      className={`shrink-0 w-[205px] snap-start sm:w-auto min-w-0 min-h-[44px] rounded-xl border p-3 sm:p-3.5 text-left transition-all cursor-pointer ${
                         selected
-                          ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-text-primary)]'
-                          : 'ml-panel text-[var(--ml-text-secondary)] hover:border-[var(--ml-border-strong)]'
+                          ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/30 text-[var(--ml-text-primary)]'
+                          : 'ml-panel ml-card-interactive text-[var(--ml-text-secondary)]'
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 text-sm sm:text-[15px] font-semibold">
@@ -582,7 +585,7 @@ export function MediaLabView({
               </div>
 
               {activeModeInfo && (
-                <p className="ml-panel rounded-xl border p-3.5 sm:p-4 text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">
+                <p className="ml-callout-accent text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">
                   {activeModeInfo.explanation}
                 </p>
               )}
@@ -600,8 +603,8 @@ export function MediaLabView({
               </div>
 
               {/* Mode-Specific Parameters */}
-              <div className={`space-y-4 pt-1 ${mobileModParamsOpen ? 'block' : 'hidden lg:block'}`}>
-                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 text-sm sm:text-[15px]">
+              <div className={`ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)] ${mobileModParamsOpen ? 'block' : 'hidden lg:block'}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:p-4 text-sm sm:text-[15px]">
                   <label htmlFor="audio-sample-rate" className="text-[var(--ml-text-secondary)] font-medium">
                     Baseband Processing Rate
                   </label>
@@ -623,14 +626,16 @@ export function MediaLabView({
                 </div>
 
                 {audioConfig.mode === 'am' && (
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm sm:text-[15px]">
+                  <div className="space-y-2 p-3.5 sm:p-4">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                       <label htmlFor="am-mu-slider" className="text-[var(--ml-text-secondary)] font-medium">
                         AM Modulation Index (μ)
                       </label>
                       <span
-                        className={`font-mono font-semibold tabular-nums ${
-                          audioConfig.amModulationIndex > 1.0 ? 'text-amber-700 dark:text-amber-300' : 'text-[var(--ml-accent-text)]'
+                        className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+                          audioConfig.amModulationIndex > 1.0
+                            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
                         }`}
                       >
                         {audioConfig.amModulationIndex.toFixed(2)}
@@ -656,12 +661,12 @@ export function MediaLabView({
                 )}
 
                 {audioConfig.mode === 'fm' && (
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm sm:text-[15px]">
+                  <div className="space-y-2 p-3.5 sm:p-4">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                       <label htmlFor="fm-beta-slider" className="text-[var(--ml-text-secondary)] font-medium">
                         FM Modulation Index (β)
                       </label>
-                      <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                         {audioConfig.fmBeta.toFixed(1)}
                       </span>
                     </div>
@@ -681,12 +686,12 @@ export function MediaLabView({
                 )}
 
                 {audioConfig.mode === 'pm' && (
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm sm:text-[15px]">
+                  <div className="space-y-2 p-3.5 sm:p-4">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                       <label htmlFor="pm-dev-slider" className="text-[var(--ml-text-secondary)] font-medium">
                         PM Peak Phase Deviation (Δφ rad)
                       </label>
-                      <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                         {audioConfig.pmDeviationRad.toFixed(2)} rad
                       </span>
                     </div>
@@ -709,7 +714,7 @@ export function MediaLabView({
                 )}
 
                 {isDigitalAudio && (
-                  <div className="flex flex-wrap items-center justify-between gap-4 text-sm sm:text-[15px]">
+                  <div className="flex flex-wrap items-center justify-between gap-4 p-3.5 sm:p-4 text-sm sm:text-[15px]">
                     <label htmlFor="pcm-bits-select" className="text-[var(--ml-text-secondary)] font-medium">
                       PCM Quantization Depth
                     </label>
@@ -731,12 +736,12 @@ export function MediaLabView({
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm sm:text-[15px]">
+                <div className="space-y-2 p-3.5 sm:p-4">
+                  <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                     <label htmlFor="audio-tx-power" className="text-[var(--ml-text-secondary)] font-medium">
                       Transmitter Gain Scale
                     </label>
-                    <span className="font-mono font-semibold text-[var(--ml-text-primary)] tabular-nums">
+                    <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                       {audioConfig.txPowerScale.toFixed(2)}×
                     </span>
                   </div>
@@ -785,7 +790,7 @@ export function MediaLabView({
                 </button>
               </div>
 
-              <div className="ml-panel rounded-xl border p-3.5 sm:p-4 text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">
+              <div className="ml-callout-accent text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">
                 Video clips use genuine 8×8 YCbCr 2D-DCT source coding + macroblock-row packetization transmitted over digital carrier constellations (analog AM/FM audio modes do not apply directly to digital video packets).
               </div>
 
@@ -797,10 +802,10 @@ export function MediaLabView({
                       key={vm.id}
                       type="button"
                       onClick={() => setVideoConfig((prev) => ({ ...prev, modulation: vm.id }))}
-                      className={`shrink-0 w-[215px] snap-start sm:w-auto min-w-0 rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                      className={`shrink-0 w-[215px] snap-start sm:w-auto min-w-0 rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
                         selected
-                          ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-text-primary)]'
-                          : 'ml-panel text-[var(--ml-text-secondary)] hover:border-[var(--ml-border-strong)]'
+                          ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/30 text-[var(--ml-text-primary)]'
+                          : 'ml-panel ml-card-interactive text-[var(--ml-text-secondary)]'
                       }`}
                     >
                       <div className="text-[15px] font-semibold text-[var(--ml-accent-text)]">{vm.label}</div>
@@ -822,8 +827,8 @@ export function MediaLabView({
                 </button>
               </div>
 
-              <div className={`space-y-4 pt-1 ${mobileModParamsOpen ? 'block' : 'hidden lg:block'}`}>
-                <div className="grid gap-4 sm:grid-cols-2">
+              <div className={`ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)] ${mobileModParamsOpen ? 'block' : 'hidden lg:block'}`}>
+                <div className="grid gap-4 sm:grid-cols-2 p-3.5 sm:p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-[15px]">
                     <label htmlFor="video-res-tier" className="text-[var(--ml-text-secondary)] font-medium">
                       Analysis Resolution
@@ -846,8 +851,11 @@ export function MediaLabView({
                   </div>
 
                   <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
-                    <label htmlFor="video-fps-slider" className="text-[var(--ml-text-secondary)] font-medium">
-                      Sample FPS: <span className="font-mono text-[var(--ml-accent-text)]">{videoConfig.fps}</span>
+                    <label htmlFor="video-fps-slider" className="text-[var(--ml-text-secondary)] font-medium flex items-center gap-2">
+                      <span>Sample FPS</span>
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                        {videoConfig.fps}
+                      </span>
                     </label>
                     <input
                       id="video-fps-slider"
@@ -864,12 +872,12 @@ export function MediaLabView({
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm sm:text-[15px]">
+                <div className="space-y-2 p-3.5 sm:p-4">
+                  <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                     <label htmlFor="video-q-slider" className="text-[var(--ml-text-secondary)] font-medium">
                       2D-DCT Compression Quality Factor (Q)
                     </label>
-                    <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                    <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                       Q = {videoConfig.qualityFactor}
                     </span>
                   </div>
@@ -897,14 +905,17 @@ export function MediaLabView({
         {/* Right: Channel Impairments + Run Simulation */}
         <div className="ml-card min-w-0 lg:col-span-6 rounded-2xl border p-4 sm:p-6 lg:p-7 flex flex-col justify-between space-y-4 sm:space-y-6">
           <div className="space-y-4 sm:space-y-5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <Cpu className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
-                <h2 className="ml-h2">
-                  3. Channel &amp; Receiver Impairments
+            <div className="flex items-start justify-between gap-2 border-b border-[var(--ml-border-subtle)] pb-3.5">
+              <div>
+                <div className="ml-kicker flex items-center gap-1.5">
+                  <Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Step 03 · Channel</span>
+                </div>
+                <h2 className="mt-1 ml-h2">
+                  Channel &amp; Receiver Impairments
                 </h2>
               </div>
-              <span className="lg:hidden font-mono text-xs text-[var(--ml-accent-text)] tabular-nums shrink-0">
+              <span className="lg:hidden rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums shrink-0">
                 SNR {mediaKind === 'audio' ? audioConfig.channel.snrDb.toFixed(0) : videoConfig.channel.snrDb.toFixed(0)} dB
               </span>
             </div>
@@ -923,10 +934,10 @@ export function MediaLabView({
 
             <div className={`${mobileChannelOpen ? 'block' : 'hidden lg:block'}`}>
             {mediaKind === 'audio' ? (
-              <div className="space-y-5">
+              <div className="ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)]">
                 {/* SNR */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm sm:text-[15px]">
+                <div className="space-y-2 p-3.5 sm:p-4">
+                  <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                     <label className="inline-flex items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
                       <input
                         type="checkbox"
@@ -941,7 +952,7 @@ export function MediaLabView({
                       />
                       <span>AWGN Channel Noise (SNR dB)</span>
                     </label>
-                    <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                    <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                       {audioConfig.channel.awgnEnabled
                         ? `${audioConfig.channel.snrDb.toFixed(1)} dB`
                         : 'Noise Off'}
@@ -968,8 +979,8 @@ export function MediaLabView({
 
                 {/* Analog Bandwidth Limit */}
                 {!isDigitalAudio && (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-sm sm:text-[15px]">
+                  <div className="space-y-2 p-3.5 sm:p-4">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                       <label className="inline-flex items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
                         <input
                           type="checkbox"
@@ -984,7 +995,7 @@ export function MediaLabView({
                         />
                         <span>Channel Passband Limit (Baseband W)</span>
                       </label>
-                      <span className="font-mono font-semibold text-[var(--ml-text-primary)] tabular-nums">
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                         {audioConfig.channel.bandwidthLimitEnabled
                           ? `${audioConfig.channel.bandwidthHz} Hz`
                           : 'Unrestricted'}
@@ -1011,13 +1022,13 @@ export function MediaLabView({
                 )}
 
                 {/* Phase Offset & Coherent Sync Error */}
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2 p-3.5 sm:p-4">
                   <div className="space-y-2">
-                    <div className="flex justify-between text-sm sm:text-[15px]">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                       <label htmlFor="audio-phase-offset" className="text-[var(--ml-text-secondary)] font-medium">
                         Receiver Phase Offset
                       </label>
-                      <span className="font-mono text-amber-700 dark:text-amber-300 tabular-nums">
+                      <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                         {audioConfig.channel.phaseOffsetDeg}°
                       </span>
                     </div>
@@ -1040,11 +1051,11 @@ export function MediaLabView({
 
                   {!isDigitalAudio ? (
                     <div className="space-y-2">
-                      <div className="flex justify-between text-sm sm:text-[15px]">
+                      <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                         <label htmlFor="audio-freq-offset" className="text-[var(--ml-text-secondary)] font-medium">
                           Carrier Freq Offset
                         </label>
-                        <span className="font-mono text-amber-700 dark:text-amber-300 tabular-nums">
+                        <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                           {audioConfig.channel.carrierFreqOffsetHz} Hz
                         </span>
                       </div>
@@ -1069,11 +1080,11 @@ export function MediaLabView({
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      <div className="flex justify-between text-sm sm:text-[15px]">
+                      <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                         <label htmlFor="audio-pkt-loss" className="text-[var(--ml-text-secondary)] font-medium">
                           Channel Packet Erasure
                         </label>
-                        <span className="font-mono text-amber-700 dark:text-amber-300 tabular-nums">
+                        <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                           {audioConfig.channel.packetLossPct}%
                         </span>
                       </div>
@@ -1097,13 +1108,13 @@ export function MediaLabView({
                 </div>
 
                 {/* Attenuation & Multipath */}
-                <div className="grid gap-4 sm:grid-cols-2 pt-1">
+                <div className="grid gap-4 sm:grid-cols-2 p-3.5 sm:p-4">
                   <div className="space-y-2">
-                    <div className="flex justify-between text-sm sm:text-[15px]">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                       <label htmlFor="audio-atten" className="text-[var(--ml-text-secondary)] font-medium">
                         Path Attenuation
                       </label>
-                      <span className="font-mono text-[var(--ml-text-secondary)] tabular-nums">
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                         {audioConfig.channel.attenuationDb} dB
                       </span>
                     </div>
@@ -1124,7 +1135,7 @@ export function MediaLabView({
                     />
                   </div>
 
-                  <div className="ml-panel flex items-center justify-between rounded-xl border px-4 py-2.5 text-sm sm:text-[15px]">
+                  <div className="flex items-center justify-between rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-4 py-2.5 text-sm sm:text-[15px]">
                     <label className="inline-flex items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
                       <input
                         type="checkbox"
@@ -1144,9 +1155,9 @@ export function MediaLabView({
               </div>
             ) : (
               /* Video Channel Impairments */
-              <div className="space-y-5">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm sm:text-[15px]">
+              <div className="ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)]">
+                <div className="space-y-2 p-3.5 sm:p-4">
+                  <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                     <label className="inline-flex items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
                       <input
                         type="checkbox"
@@ -1161,7 +1172,7 @@ export function MediaLabView({
                       />
                       <span>AWGN Channel SNR (dB)</span>
                     </label>
-                    <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                    <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                       {videoConfig.channel.awgnEnabled
                         ? `${videoConfig.channel.snrDb.toFixed(1)} dB`
                         : 'Noise Off'}
@@ -1186,12 +1197,12 @@ export function MediaLabView({
                   )}
                 </div>
 
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm sm:text-[15px]">
+                <div className="space-y-2 p-3.5 sm:p-4">
+                  <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                     <label htmlFor="video-pkt-loss" className="text-[var(--ml-text-secondary)] font-medium">
                       Channel Packet Erasure / Burst Drop (%)
                     </label>
-                    <span className="font-mono font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
+                    <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                       {videoConfig.channel.packetLossPct}%
                     </span>
                   </div>
@@ -1212,13 +1223,13 @@ export function MediaLabView({
                   />
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2 p-3.5 sm:p-4">
                   <div className="space-y-2">
-                    <div className="flex justify-between text-sm sm:text-[15px]">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                       <label htmlFor="video-phase-offset" className="text-[var(--ml-text-secondary)] font-medium">
                         Carrier Phase Offset
                       </label>
-                      <span className="font-mono text-amber-700 dark:text-amber-300 tabular-nums">
+                      <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                         {videoConfig.channel.phaseOffsetDeg}°
                       </span>
                     </div>
@@ -1239,7 +1250,7 @@ export function MediaLabView({
                     />
                   </div>
 
-                  <div className="ml-panel flex items-center justify-between rounded-xl border px-4 py-2.5 text-sm sm:text-[15px]">
+                  <div className="flex items-center justify-between rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-4 py-2.5 text-sm sm:text-[15px]">
                     <label className="inline-flex items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
                       <input
                         type="checkbox"

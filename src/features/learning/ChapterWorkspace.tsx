@@ -345,10 +345,10 @@ function PublishedChapterBody({
         <aside className="hidden lg:block min-w-0 lg:col-span-3">
           <div className="sticky top-24 space-y-5">
             <div className="ml-card rounded-2xl border p-5">
-              <div className="text-sm font-semibold text-[#243652] dark:text-slate-300">
-                Topics in Chapter {chapter.number}
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+                Topics · Chapter {chapter.number}
               </div>
-              <nav className="mt-3.5 space-y-2" aria-label="Chapter topics">
+              <nav className="mt-3.5 space-y-1.5" aria-label="Chapter topics">
                 {chapter.topics.map((topic, idx) => {
                   const selected = topic.id === activeTopic?.id;
                   const done = completedTopicIds.includes(topic.id);
@@ -357,17 +357,17 @@ function PublishedChapterBody({
                       key={topic.id}
                       type="button"
                       onClick={() => onSelectTopic(topic.id)}
-                      className={`flex w-full min-h-[44px] items-start gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${
+                      className={`flex w-full min-h-[42px] items-start gap-2.5 rounded-lg border-l-2 px-3 py-2 text-left text-sm font-medium transition-colors cursor-pointer ${
                         selected
-                          ? 'bg-[#e3f4f6] text-[#066974] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
-                          : 'text-[#243652] hover:bg-[var(--ml-bg-subtle)] hover:text-[#17243a] dark:text-[#e2e8f0] dark:hover:bg-[#232b35] dark:hover:text-[#f1f4f8]'
+                          ? 'border-l-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] font-semibold'
+                          : 'border-l-transparent text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)]'
                       }`}
                     >
-                      <span className="font-mono text-[#52647b] dark:text-[#8793a3]">{idx + 1}.</span>
+                      <span className="font-mono text-xs pt-0.5 opacity-75">{String(idx + 1).padStart(2, '0')}</span>
                       <span className="flex-1 leading-snug">{topic.title}</span>
                       {done && (
                         <CheckCircle2
-                          className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
                           aria-label="Completed"
                         />
                       )}
@@ -377,12 +377,16 @@ function PublishedChapterBody({
               </nav>
             </div>
 
-            <div className="ml-card rounded-2xl border p-5 text-sm text-[#344763] dark:text-slate-300">
-              <div className="font-semibold text-[#17243a] dark:text-white">Chapter Objectives</div>
-              <ul className="mt-3 space-y-2.5">
+            <div className="ml-card rounded-2xl border p-5 text-sm text-[var(--ml-text-body)]">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+                Chapter Objectives
+              </div>
+              <ul className="mt-3 divide-y divide-[var(--ml-border-subtle)]">
                 {chapter.objectives.map((o) => (
-                  <li key={o.id} className="leading-relaxed">
-                    <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{o.code}</span> — {o.statement}
+                  <li key={o.id} className="py-2 first:pt-0 last:pb-0 leading-relaxed">
+                    <span className="font-mono text-xs font-semibold text-[var(--ml-accent-text)]">{o.code}</span>
+                    <span className="mx-1.5 text-[var(--ml-text-muted)]">—</span>
+                    <span>{o.statement}</span>
                   </li>
                 ))}
               </ul>
@@ -868,28 +872,36 @@ function TopicRenderer({
               ))}
             </div>
 
-            <div className="mt-5 sm:mt-7 space-y-4 sm:space-y-5">
+            <div className="mt-6 sm:mt-8 divide-y divide-[var(--ml-border)] border-t border-[var(--ml-border-subtle)]">
               {topic.concepts.map((concept) => (
                 <div
                   key={concept.id}
                   id={concept.id}
-                  className={`ml-panel rounded-xl border p-4 sm:p-6 transition-all duration-500 ${getHighlightClass(concept.id)}`}
+                  className={`py-5 sm:py-6 first:pt-5 last:pb-0 transition-all duration-500 ${
+                    highlightedId === concept.id
+                      ? 'rounded-xl px-4 bg-[var(--ml-accent-soft)]/35 ring-2 ring-[#087f8c]/50'
+                      : ''
+                  }`}
                 >
                   <h3 className="ml-h3 !text-[var(--ml-accent-text)]">
                     {concept.title}
                   </h3>
                   <p className="ml-body-sm mt-2 !text-[var(--ml-text-primary)]"><MathText text={concept.summary} /></p>
-                  <div className="mt-3.5 sm:mt-4 grid gap-3.5 sm:gap-5 text-sm sm:text-[15px] text-[var(--ml-text-body)] sm:grid-cols-2">
-                    <div>
-                      <div className="font-semibold text-[var(--ml-text-primary)]">Why it exists</div>
-                      <p className="mt-1 leading-relaxed text-[var(--ml-text-muted)]"><MathText text={concept.whyItExists} /></p>
+                  <div className="mt-4 grid gap-4 sm:gap-6 text-sm sm:text-[15px] text-[var(--ml-text-body)] sm:grid-cols-2">
+                    <div className="ml-callout-accent">
+                      <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                        Why it exists
+                      </div>
+                      <p className="mt-1 leading-relaxed text-[var(--ml-text-body)]"><MathText text={concept.whyItExists} /></p>
                     </div>
-                    <div>
-                      <div className="font-semibold text-[var(--ml-text-primary)]">How it works</div>
-                      <p className="mt-1 leading-relaxed text-[var(--ml-text-muted)]"><MathText text={concept.howItWorks} /></p>
+                    <div className="ml-callout-indigo">
+                      <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
+                        How it works
+                      </div>
+                      <p className="mt-1 leading-relaxed text-[var(--ml-text-body)]"><MathText text={concept.howItWorks} /></p>
                     </div>
                   </div>
-                  <ul className="mt-3.5 sm:mt-4 space-y-1.5 border-t border-[var(--ml-border)] pt-3 list-disc pl-5 text-sm text-[var(--ml-text-body)]">
+                  <ul className="mt-3.5 space-y-1.5 list-disc pl-5 text-sm text-[var(--ml-text-body)]">
                     {concept.keyTakeaways.map((kt) => (
                       <li key={kt}><MathText text={kt} /></li>
                     ))}
@@ -937,26 +949,27 @@ function TopicRenderer({
           )}
         </div>
 
-        <div className="mt-4 sm:mt-6 space-y-4 sm:space-y-5 min-w-0">
+        <div className="mt-5 sm:mt-6 space-y-5 min-w-0">
           {displayedEquations.map((eq) => (
             <div
               key={eq.id}
               id={eq.id}
               className={`ml-panel min-w-0 rounded-xl border p-4 sm:p-6 transition-all duration-500 ${getHighlightClass(eq.id)}`}
             >
-              <div className="text-base sm:text-lg font-semibold text-[#17243a] dark:text-white">{eq.name}</div>
-              <div className="ml-plot my-2.5 sm:my-3.5 max-w-full overflow-x-auto rounded-lg border text-[#17243a] dark:border-[#303945] dark:bg-[#0d1219] dark:text-[#f1f4f8] px-3 sm:px-4 py-2.5 sm:py-3.5">
+              <div className="font-display text-base sm:text-lg font-semibold text-[var(--ml-text-primary)]">{eq.name}</div>
+              <div className="ml-plot my-3 sm:my-3.5 max-w-full overflow-x-auto rounded-xl border px-3 sm:px-5 py-3">
                 <MathFormula latex={eq.latex} displayMode />
               </div>
-              <p className="text-sm sm:text-base leading-relaxed text-[#344763] dark:text-slate-200">
-                <span className="font-semibold text-[#066974] dark:text-[#47d3d5]">Physical Meaning:</span>{' '}
+              <p className="text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">
+                <span className="font-semibold text-[var(--ml-accent-text)]">Physical Meaning:</span>{' '}
                 {eq.physicalInterpretation}
               </p>
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs sm:text-[15px] text-[#344763] dark:text-slate-300">
+              <div className="mt-3.5 border-t border-[var(--ml-border-subtle)] pt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm text-[var(--ml-text-body)]">
                 {eq.variables.map((v) => (
-                  <span key={v.symbol}>
-                    <MathFormula latex={v.symbol} className="text-[#17243a] dark:text-white" />: {v.meaning}
-                    {v.unit ? ` (${v.unit})` : ''}
+                  <span key={v.symbol} className="inline-flex items-baseline gap-1.5">
+                    <MathFormula latex={v.symbol} className="font-semibold text-[var(--ml-text-primary)]" />
+                    <span className="text-[var(--ml-text-muted)]">:</span>
+                    <span>{v.meaning}{v.unit ? ` (${v.unit})` : ''}</span>
                   </span>
                 ))}
               </div>
@@ -965,34 +978,37 @@ function TopicRenderer({
         </div>
 
         {displayedDerivations.length > 0 && (
-          <div id="section-derivations" className="mt-5 sm:mt-7 border-t border-[#d8e1ed] dark:border-[#303945] pt-5 sm:pt-7">
+          <div id="section-derivations" className="mt-6 sm:mt-8 border-t border-[var(--ml-border)] pt-6 sm:pt-7">
             <MobileCollapsibleBlock
               title={`Step-by-Step Derivation (${displayedDerivations.length} steps)`}
               subtitle="Expand proof steps & intermediate math"
               isOpen={Boolean(mobileOpenSections.derivations)}
               onToggle={() => toggleMobileSection('derivations')}
             >
-              <h3 className="hidden md:block font-display text-xl font-semibold text-[#17243a] dark:text-white">
+              <h3 className="hidden md:block ml-h3 !text-xl">
                 Step-by-Step Derivation
               </h3>
-              <div className="mt-2 md:mt-4 space-y-3.5 sm:space-y-4">
+              <div className="mt-2 md:mt-4 divide-y divide-[var(--ml-border-subtle)] border-t border-[var(--ml-border-subtle)]">
                 {displayedDerivations.map((step) => {
                   const stepDomId = `${topic.id}-step-${step.stepNumber}`;
                   return (
                     <div
                       key={step.stepNumber}
                       id={stepDomId}
-                      className={`ml-panel rounded-xl border p-4 sm:p-5 transition-all duration-500 ${
+                      className={`py-4 sm:py-5 transition-all duration-500 ${
                         highlightedId === stepDomId
-                          ? 'border-[#087f8c] ring-2 ring-[#087f8c]/50 shadow-[0_0_24px_rgba(8,127,140,0.14)] dark:border-[#35c6c8] dark:ring-[#35c6c8]/65 dark:shadow-[0_0_24px_rgba(53,198,200,0.14)]'
-                          : 'border-[#d8e1ed] dark:border-[#303945]'
+                          ? 'rounded-xl px-4 bg-[var(--ml-accent-soft)]/35 ring-2 ring-[#087f8c]/50'
+                          : ''
                       }`}
                     >
-                      <div className="text-xs sm:text-sm font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
-                        Step {step.stepNumber} · {step.title}
+                      <div className="flex items-center gap-2.5 text-xs sm:text-sm font-mono font-semibold text-[var(--ml-accent-text)]">
+                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[var(--ml-accent-soft)] text-xs">
+                          {step.stepNumber}
+                        </span>
+                        <span>{step.title}</span>
                       </div>
-                      <p className="mt-1.5 sm:mt-2 text-sm sm:text-base leading-relaxed text-[#344763] dark:text-slate-200"><MathText text={step.explanation} /></p>
-                      <div className="ml-plot mt-2.5 sm:mt-3 rounded-lg border text-[#17243a] dark:border-[#303945] dark:bg-[#0d1219] dark:text-[#f1f4f8] px-3 sm:px-4 py-2.5 sm:py-3 min-w-0">
+                      <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]"><MathText text={step.explanation} /></p>
+                      <div className="ml-plot mt-3 rounded-xl border px-3 sm:px-4 py-2.5 sm:py-3 min-w-0">
                         <MathFormula latex={step.latex} displayMode />
                       </div>
                     </div>
@@ -1348,52 +1364,52 @@ function TopicRenderer({
       )}
 
       {/* 11 & 12. Practical Applications & Worked Examples */}
-      <section className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 min-w-0">
-        <div className="ml-card min-w-0 rounded-2xl border p-4 sm:p-7">
+      <section className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 min-w-0">
+        <div className="ml-card min-w-0 rounded-2xl border p-5 sm:p-7">
           <MobileCollapsibleBlock
             title={`Practical Applications (${topic.practicalApplications.length})`}
             subtitle={topic.practicalApplications[0]?.system}
             isOpen={Boolean(mobileOpenSections.apps)}
             onToggle={() => toggleMobileSection('apps')}
           >
-            <h2 className="hidden md:block font-display text-xl sm:text-2xl font-bold text-[#17243a] dark:text-white">Practical Applications</h2>
-            <div className="mt-1 md:mt-4 space-y-3 sm:space-y-3.5">
+            <h2 className="hidden md:block ml-h2">Practical Applications</h2>
+            <div className="mt-1 md:mt-4 divide-y divide-[var(--ml-border-subtle)]">
               {topic.practicalApplications.map((app) => (
-                <div key={app.system} className="ml-panel min-w-0 rounded-xl border p-3.5 sm:p-4.5">
-                  <div className="text-sm sm:text-base font-semibold text-[#066974] dark:text-[#47d3d5]">{app.system}</div>
-                  <p className="mt-1 text-sm sm:text-[15px] leading-relaxed text-[#52647b] dark:text-slate-300">{app.role}</p>
+                <div key={app.system} className="min-w-0 py-3.5 first:pt-0 last:pb-0">
+                  <div className="text-sm sm:text-base font-semibold text-[var(--ml-accent-text)]">{app.system}</div>
+                  <p className="mt-1 text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">{app.role}</p>
                 </div>
               ))}
             </div>
           </MobileCollapsibleBlock>
         </div>
 
-        <div className="ml-card min-w-0 rounded-2xl border p-4 sm:p-7">
+        <div className="ml-card min-w-0 rounded-2xl border p-5 sm:p-7">
           <MobileCollapsibleBlock
             title={`Worked Examples (${topic.workedExamples.length})`}
             subtitle={topic.workedExamples[0]?.title}
             isOpen={Boolean(mobileOpenSections.examples)}
             onToggle={() => toggleMobileSection('examples')}
           >
-            <h2 className="hidden md:block font-display text-xl sm:text-2xl font-bold text-[#17243a] dark:text-white">Worked Examples</h2>
-            <div className="mt-1 md:mt-4 space-y-3.5 sm:space-y-4">
+            <h2 className="hidden md:block ml-h2">Worked Examples</h2>
+            <div className="mt-1 md:mt-4 divide-y divide-[var(--ml-border-subtle)]">
               {topic.workedExamples.map((ex) => (
-                <div key={ex.id} className="ml-panel min-w-0 rounded-xl border p-3.5 sm:p-4.5">
-                  <div className="text-sm sm:text-base font-semibold text-[#17243a] dark:text-white">{ex.title}</div>
-                  <p className="mt-1 text-sm sm:text-[15px] leading-relaxed text-[#52647b] dark:text-slate-300">{ex.problemStatement}</p>
-                  <div className="mt-3 space-y-2 text-sm sm:text-[15px] text-[#344763] dark:text-slate-200">
+                <div key={ex.id} className="min-w-0 py-4 first:pt-0 last:pb-0">
+                  <div className="text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">{ex.title}</div>
+                  <p className="mt-1 text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-muted)]">{ex.problemStatement}</p>
+                  <div className="mt-3 space-y-2.5 text-sm sm:text-[15px] text-[var(--ml-text-body)]">
                     {ex.steps.map((s) => (
                       <div key={s.label} className="min-w-0">
-                        <span className="font-medium text-[#066974] dark:text-[#47d3d5]"><MathText text={s.label} />:</span> <MathText text={s.explanation} />
+                        <span className="font-semibold text-[var(--ml-accent-text)]"><MathText text={s.label} />:</span> <MathText text={s.explanation} />
                         {s.mathLatex && (
-                          <div className="ml-plot mt-1.5 max-w-full rounded-lg border text-[#17243a] dark:border-[#303945] dark:bg-[#0d1219] dark:text-[#f1f4f8] px-3 py-2 min-w-0">
+                          <div className="ml-plot mt-1.5 max-w-full rounded-lg border px-3 py-2 min-w-0">
                             <MathFormula latex={s.mathLatex} displayMode />
                           </div>
                         )}
                       </div>
                     ))}
                   </div>
-                  <div className="mt-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-2.5 text-sm sm:text-[15px] font-semibold text-emerald-700 dark:text-emerald-400">
+                  <div className="ml-callout-accent mt-3.5 text-sm sm:text-[15px] font-semibold text-emerald-700 dark:text-emerald-300">
                     Answer: {ex.finalAnswer}
                   </div>
                 </div>
@@ -1408,7 +1424,7 @@ function TopicRenderer({
         <section className="min-w-0 space-y-4">
           {topicComparisons.length > 1 && (
             <div className="ml-card flex items-center gap-2 overflow-x-auto no-scrollbar rounded-2xl border p-3 sm:p-3.5 md:flex-wrap">
-              <span className="px-2 text-xs sm:text-sm font-medium text-[#52647b] dark:text-slate-300 whitespace-nowrap shrink-0">
+              <span className="px-2 text-xs sm:text-sm font-medium text-[var(--ml-text-muted)] whitespace-nowrap shrink-0">
                 Topic Comparisons:
               </span>
               {topicComparisons.map((cmp, idx) => (
@@ -1416,11 +1432,8 @@ function TopicRenderer({
                   key={cmp.id}
                   type="button"
                   onClick={() => setActiveCmpIndex(idx)}
-                  className={`min-h-[44px] sm:min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    activeCmpIndex === idx
-                      ? 'bg-[#e3f4f6] text-[#066974] dark:bg-[#35c6c8]/15 dark:text-[#47d3d5]'
-                      : 'text-[#52647b] hover:bg-[#edf3fa] hover:text-[#17243a] dark:text-[#b5bfcc] dark:hover:bg-[#232b35] dark:hover:text-[#f1f4f8]'
-                  }`}
+                  className={`ml-chip ${activeCmpIndex === idx ? '' : ''}`}
+                  data-active={activeCmpIndex === idx}
                 >
                   {cmp.title}
                 </button>
@@ -1436,22 +1449,22 @@ function TopicRenderer({
 
       {/* 13 & 14. Common Misconceptions & Exercises */}
       {(topic.misconceptions.length > 0 || topic.exercises.length > 0) && (
-      <section className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 min-w-0">
+      <section className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 min-w-0">
         {topic.misconceptions.length > 0 && (
-        <div className="ml-card min-w-0 rounded-2xl border p-4 sm:p-7">
+        <div className="ml-card min-w-0 rounded-2xl border p-5 sm:p-7">
           <MobileCollapsibleBlock
             title={`Common Misconceptions (${topic.misconceptions.length})`}
             subtitle={topic.misconceptions[0]?.myth}
             isOpen={Boolean(mobileOpenSections.misconceptions)}
             onToggle={() => toggleMobileSection('misconceptions')}
           >
-            <h2 className="hidden md:block font-display text-xl sm:text-2xl font-bold text-[#17243a] dark:text-white">Common Misconceptions</h2>
-            <div className="mt-1 md:mt-4 space-y-3.5 sm:space-y-4">
+            <h2 className="hidden md:block ml-h2">Common Misconceptions</h2>
+            <div className="mt-1 md:mt-4 divide-y divide-[var(--ml-border-subtle)]">
               {topic.misconceptions.map((m) => (
-                <div key={m.id} className="ml-panel min-w-0 rounded-xl border p-3.5 sm:p-4.5 text-sm sm:text-[15px] space-y-1.5 sm:space-y-2">
-                  <div className="text-amber-800 dark:text-amber-300 font-semibold">Misconception: {m.myth}</div>
-                  <div className="text-[#17243a] dark:text-slate-100 leading-relaxed">Engineering Reality: <MathText text={m.reality} /></div>
-                  <div className="text-[#52647b] dark:text-slate-300 leading-relaxed">Impact: {m.engineeringConsequence}</div>
+                <div key={m.id} className="min-w-0 py-4 first:pt-0 last:pb-0 text-sm sm:text-[15px] space-y-1.5">
+                  <div className="text-amber-700 dark:text-amber-300 font-semibold">Misconception: {m.myth}</div>
+                  <div className="text-[var(--ml-text-primary)] leading-relaxed">Engineering Reality: <MathText text={m.reality} /></div>
+                  <div className="text-[var(--ml-text-muted)] leading-relaxed">Impact: {m.engineeringConsequence}</div>
                 </div>
               ))}
             </div>
@@ -1460,34 +1473,34 @@ function TopicRenderer({
         )}
 
         {topic.exercises.length > 0 && (
-        <div className="ml-card min-w-0 rounded-2xl border p-4 sm:p-7">
+        <div className="ml-card min-w-0 rounded-2xl border p-5 sm:p-7">
           <MobileCollapsibleBlock
             title={`Practice Exercises (${topic.exercises.length})`}
             subtitle="Self-study problems with hints & solutions"
             isOpen={Boolean(mobileOpenSections.exercises)}
             onToggle={() => toggleMobileSection('exercises')}
           >
-            <h2 className="hidden md:block font-display text-xl sm:text-2xl font-bold text-[#17243a] dark:text-white">Practice Exercises</h2>
-            <div className="mt-1 md:mt-4 space-y-3.5 sm:space-y-4">
+            <h2 className="hidden md:block ml-h2">Practice Exercises</h2>
+            <div className="mt-1 md:mt-4 divide-y divide-[var(--ml-border-subtle)]">
               {topic.exercises.map((exe) => {
                 const revealed = Boolean(revealedHints[exe.id]);
                 return (
-                  <div key={exe.id} className="ml-panel min-w-0 rounded-xl border p-3.5 sm:p-4.5 text-sm sm:text-[15px]">
-                    <p className="leading-relaxed text-[#17243a] dark:text-slate-100"><MathText text={exe.prompt} /></p>
+                  <div key={exe.id} className="min-w-0 py-4 first:pt-0 last:pb-0 text-sm sm:text-[15px]">
+                    <p className="leading-relaxed text-[var(--ml-text-primary)]"><MathText text={exe.prompt} /></p>
                     <button
                       type="button"
                       onClick={() =>
                         setRevealedHints((prev) => ({ ...prev, [exe.id]: !prev[exe.id] }))
                       }
-                      className="mt-2.5 sm:mt-3 inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 text-xs sm:text-sm font-semibold text-[#066d78] hover:text-[#066974] dark:text-[#47d3d5] dark:hover:text-[#5fe0e2] cursor-pointer"
+                      className="ml-btn-quiet mt-2 !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent"
                     >
                       <Lightbulb className="h-4 w-4" aria-hidden="true" />
                       <span>{revealed ? 'Hide Hint & Solution' : 'Reveal Hint & Solution'}</span>
                     </button>
                     {revealed && (
-                      <div className="mt-3 space-y-2 border-t border-[#d8e1ed] dark:border-[#303945] pt-3 text-[#344763] dark:text-slate-200 leading-relaxed">
-                        <div>Hint: <MathText text={exe.hint} /></div>
-                        <div className="text-emerald-700 dark:text-emerald-400">Solution: <MathText text={exe.solutionSummary} /></div>
+                      <div className="ml-callout-accent mt-2.5 space-y-1.5 text-sm leading-relaxed">
+                        <div className="text-[var(--ml-text-body)]"><strong className="text-[var(--ml-text-primary)]">Hint:</strong> <MathText text={exe.hint} /></div>
+                        <div className="text-emerald-700 dark:text-emerald-300 font-medium"><strong>Solution:</strong> <MathText text={exe.solutionSummary} /></div>
                       </div>
                     )}
                   </div>
@@ -1508,7 +1521,7 @@ function TopicRenderer({
             <h2 className="ml-h2">Knowledge Check</h2>
           </div>
 
-          <div className="mt-4 sm:mt-5 space-y-4 sm:space-y-6">
+          <div className="mt-4 sm:mt-5 space-y-5 sm:space-y-6">
             {topic.knowledgeCheck.map((q) => {
               const selectedIdx = quizSelection[q.id];
               const answered = selectedIdx !== undefined;
@@ -1520,13 +1533,18 @@ function TopicRenderer({
                   <div className="mt-3.5 sm:mt-4 grid gap-2.5 sm:gap-3 sm:grid-cols-2">
                     {q.options.map((opt, idx) => {
                       const isPicked = selectedIdx === idx;
+                      const letter = String.fromCharCode(65 + idx);
                       let btnStyle =
                         'ml-card border text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)]';
+                      let badgeStyle =
+                        'border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)]';
                       if (answered) {
                         if (idx === q.correctIndex) {
-                          btnStyle = 'border-emerald-600/60 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-200';
+                          btnStyle = 'border-emerald-600/60 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/12 dark:text-emerald-200';
+                          badgeStyle = 'border-emerald-600/40 bg-emerald-600 text-white';
                         } else if (isPicked) {
-                          btnStyle = 'border-rose-600/60 bg-rose-50 text-rose-900 dark:border-rose-500/60 dark:bg-rose-500/10 dark:text-rose-200';
+                          btnStyle = 'border-rose-600/60 bg-rose-50 text-rose-900 dark:border-rose-500/60 dark:bg-rose-500/12 dark:text-rose-200';
+                          badgeStyle = 'border-rose-600/40 bg-rose-600 text-white';
                         }
                       }
 
@@ -1537,20 +1555,25 @@ function TopicRenderer({
                           onClick={() =>
                             setQuizSelection((prev) => ({ ...prev, [q.id]: idx }))
                           }
-                          className={`min-h-[46px] rounded-xl border px-3.5 sm:px-4 py-2.5 sm:py-3 text-left text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${btnStyle}`}
+                          className={`flex min-h-[46px] items-start gap-2.5 rounded-xl border px-3.5 sm:px-4 py-2.5 sm:py-3 text-left text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${btnStyle}`}
                         >
-                          {opt}
+                          <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${badgeStyle}`} aria-hidden="true">
+                            {letter}
+                          </span>
+                          <span>{opt}</span>
                         </button>
                       );
                     })}
                   </div>
                   {answered && (
                     <div
-                      className={`mt-3.5 sm:mt-4 text-sm sm:text-[15px] leading-relaxed ${
-                        isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'
+                      className={`mt-3.5 sm:mt-4 rounded-xl border px-3.5 py-2.5 text-sm sm:text-[15px] leading-relaxed ${
+                        isCorrect
+                          ? 'border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+                          : 'border-amber-600/30 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300'
                       }`}
                     >
-                      {isCorrect ? 'Correct: ' : 'Review: '}
+                      <span className="font-semibold">{isCorrect ? 'Correct: ' : 'Review: '}</span>
                       <MathText text={q.explanation} />
                     </div>
                   )}

@@ -122,34 +122,30 @@ export function ExperimentContextHeader({
       </div>
 
       {/* Main Title + Model Info */}
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-12 lg:items-start">
-        <div className="min-w-0 lg:col-span-7 space-y-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-accent-text)]">
-            <span className="font-semibold">{experiment.applicationTitle}</span>
-            <span className="hidden sm:inline text-[var(--ml-border-strong)]" aria-hidden="true">·</span>
-            <span className="hidden sm:inline font-mono text-[var(--ml-text-muted)]">{experiment.experimentTitle}</span>
-          </div>
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="min-w-0 lg:col-span-7 space-y-2.5">
+          <div className="ml-kicker">{experiment.applicationTitle}</div>
           <h1 className="ml-h1 !text-[27px] sm:!text-[34px] lg:!text-[38px]">
             {experiment.experimentTitle}
           </h1>
-          <p className="ml-body">{experiment.beginnerOverview}</p>
+          <p className="ml-body max-w-2xl">{experiment.beginnerOverview}</p>
 
           <div className="hidden sm:flex flex-wrap items-center gap-3 pt-1 text-sm text-[var(--ml-text-muted)]">
-            <span className="inline-flex items-center gap-1.5">
-              <Sliders className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2.5 py-1">
+              <Sliders className="h-3.5 w-3.5 text-[var(--ml-accent-text)]" aria-hidden="true" />
               <span>Model: <strong className="font-medium text-[var(--ml-text-primary)]">{experiment.simulationModelName}</strong></span>
             </span>
           </div>
         </div>
 
-        <div className="min-w-0 lg:col-span-5 space-y-3">
-          <div className="ml-panel hidden md:block rounded-xl border p-4 text-sm">
-            <div className="font-semibold text-emerald-700 dark:text-emerald-300">Recommended Starting Conditions</div>
-            <p className="mt-1.5 leading-relaxed text-[var(--ml-text-body)]">{experiment.recommendedConditions}</p>
+        <div className="min-w-0 lg:col-span-5 space-y-3.5">
+          <div className="ml-callout-accent hidden md:block text-sm">
+            <div className="font-semibold text-[var(--ml-accent-text)]">Recommended Starting Conditions</div>
+            <p className="mt-1 leading-relaxed text-[var(--ml-text-body)]">{experiment.recommendedConditions}</p>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-            <div className="flex flex-wrap items-center gap-2 text-[var(--ml-text-muted)]">
+            <div className="flex flex-wrap items-center gap-1.5 text-[var(--ml-text-muted)]">
               <BookOpen className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
               <span>Chapters:</span>
               {experiment.relatedChapterIds.map((chId) => {
@@ -160,7 +156,7 @@ export function ExperimentContextHeader({
                     key={chId}
                     type="button"
                     onClick={() => onNavigate('chapter-detail', { chapterId: chId })}
-                    className="min-h-[36px] rounded px-1.5 font-mono text-[var(--ml-accent-text)] transition-colors hover:bg-[var(--ml-bg-subtle)] hover:underline cursor-pointer"
+                    className="min-h-[34px] rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2 font-mono text-xs font-medium text-[var(--ml-accent-text)] transition-colors hover:border-[var(--ml-accent)] cursor-pointer"
                   >
                     Ch {ch.number}
                   </button>
@@ -184,23 +180,32 @@ export function ExperimentContextHeader({
 
       {/* Expandable Guided Experiment Steps & Model Assumptions */}
       {showAssumptions && (
-        <div className="grid gap-3.5 sm:gap-4 border-t border-[var(--ml-border)] pt-4 sm:pt-5 md:grid-cols-2 text-sm sm:text-[15px]">
-          <div className="ml-panel rounded-xl border p-3.5 sm:p-4 text-sm md:hidden">
-            <div className="font-semibold text-emerald-700 dark:text-emerald-300">Recommended Starting Conditions</div>
-            <p className="mt-1.5 leading-relaxed text-[var(--ml-text-body)]">{experiment.recommendedConditions}</p>
+        <div className="grid gap-5 border-t border-[var(--ml-border)] pt-4 sm:pt-5 md:grid-cols-2 text-sm sm:text-[15px]">
+          <div className="ml-callout-accent text-sm md:hidden">
+            <div className="font-semibold text-[var(--ml-accent-text)]">Recommended Starting Conditions</div>
+            <p className="mt-1 leading-relaxed text-[var(--ml-text-body)]">{experiment.recommendedConditions}</p>
           </div>
 
-          <div className="ml-panel rounded-xl border p-3.5 sm:p-4 space-y-2.5">
-            <div className="font-semibold text-[var(--ml-accent-text)]">Guided Experiment Steps</div>
-            <ol className="space-y-2 list-decimal pl-5 text-[var(--ml-text-body)]">
-              {experiment.guidedSteps.map((step) => (
-                <li key={step} className="leading-relaxed">{step}</li>
+          <div className="space-y-3">
+            <div className="font-display text-sm font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+              Guided Experiment Steps
+            </div>
+            <ol className="space-y-2.5 text-[var(--ml-text-body)]">
+              {experiment.guidedSteps.map((step, idx) => (
+                <li key={step} className="flex items-start gap-2.5 leading-relaxed">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[var(--ml-accent-soft)] font-mono text-xs font-semibold text-[var(--ml-accent-text)]">
+                    {idx + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
               ))}
             </ol>
           </div>
 
-          <div className="ml-panel rounded-xl border p-3.5 sm:p-4 space-y-2.5">
-            <div className="font-semibold text-amber-700 dark:text-amber-300">Engineering &amp; Modeling Assumptions</div>
+          <div className="space-y-3 md:border-l md:border-[var(--ml-border-subtle)] md:pl-5">
+            <div className="font-display text-sm font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              Engineering &amp; Modeling Assumptions
+            </div>
             <ul className="space-y-2 list-disc pl-5 text-[var(--ml-text-body)]">
               {experiment.assumptions.map((a) => (
                 <li key={a} className="leading-relaxed">{a}</li>

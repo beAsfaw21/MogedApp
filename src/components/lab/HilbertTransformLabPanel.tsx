@@ -122,11 +122,11 @@ export function HilbertTransformLabPanel({
       )}
 
       {/* Controls */}
-      <div className="ml-panel rounded-2xl border p-4 sm:p-5 space-y-3.5">
+      <div className="ml-card rounded-2xl border p-4 sm:p-5 space-y-3.5">
         {compactMobileMode ? (
           <>
             <div className="space-y-3">
-              <div className="ml-card rounded-xl border p-3.5">
+              <div className="ml-panel rounded-xl border p-3.5">
                 <label htmlFor="hilbert-waveform-select" className="block text-sm font-medium text-[var(--ml-text-primary)]">
                   Input Signal
                 </label>
@@ -185,7 +185,7 @@ export function HilbertTransformLabPanel({
                   precision={1}
                   onChange={setAmplitude}
                 />
-                <label className="ml-card flex min-h-[44px] items-center gap-2.5 rounded-lg border px-3.5 text-sm text-[#344763] dark:text-slate-200 cursor-pointer">
+                <label className="ml-panel flex min-h-[44px] items-center gap-2.5 rounded-lg border px-3.5 text-sm text-[#344763] dark:text-slate-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showEnvelope}
@@ -224,7 +224,7 @@ export function HilbertTransformLabPanel({
             </button>
 
             <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3`}>
-          <div className="ml-card rounded-xl border p-4">
+          <div className="ml-panel rounded-xl border p-4">
             <label htmlFor="hilbert-waveform-select" className="block text-[15px] font-medium text-[var(--ml-text-secondary)]">
               Input Waveform (4 Canonical Test Cases)
             </label>
@@ -469,19 +469,19 @@ export function HilbertTransformLabPanel({
         </button>
 
         <div className={`${mobileNotesOpen ? 'mt-3 grid' : 'hidden'} gap-4 md:grid md:grid-cols-2`}>
-          <div className="ml-panel rounded-2xl border p-4 sm:p-5">
+          <div className="ml-callout-accent">
             <div className="text-sm font-semibold text-[var(--ml-accent-text)]">
               Why Does the Waveform Change Shape?
             </div>
-            <p className="ml-body-sm mt-2">
+            <p className="ml-body-sm mt-1.5">
               {result.waveformBehaviorSummary}
             </p>
           </div>
-          <div className="ml-panel rounded-2xl border p-4 sm:p-5">
-            <div className="text-sm font-semibold text-amber-700 dark:text-amber-300">
+          <div className="ml-callout-indigo">
+            <div className="text-sm font-semibold text-[var(--ml-indigo-text)]">
               Finite-Window FFT &amp; Discontinuity Ringing
             </div>
-            <p className="ml-body-sm mt-2">
+            <p className="ml-body-sm mt-1.5">
               {result.numericalLimitationNote}
             </p>
           </div>

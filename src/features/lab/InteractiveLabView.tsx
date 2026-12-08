@@ -652,29 +652,34 @@ export function InteractiveLabView({
         </div>
 
         {/* Presets Bar */}
-        <div className="ml-segmented mt-4 sm:mt-5 flex max-w-full flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:w-fit">
-          {(
-            [
-              { id: 'am-linear', label: 'AM Linear' },
-              { id: 'am-overmod', label: 'AM Over-Mod' },
-              { id: 'ssb-usb', label: 'SSB-USB (Hilbert)' },
-              { id: 'dsb-phase-err', label: 'LO Phase Error' },
-              { id: 'wbfm', label: 'Wideband FM' },
-              { id: 'pm-phase', label: 'PM Phase' },
-              { id: 'gibbs-square', label: 'Fourier Gibbs' },
-              { id: 'low-snr', label: 'Low-SNR AWGN' },
-            ] as const
-          ).map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              data-active={activePreset === p.id}
-              onClick={() => applyPreset(p.id)}
-              className="ml-segmented-tab !min-h-[40px] shrink-0"
-            >
-              {p.label}
-            </button>
-          ))}
+        <div className="mt-4 sm:mt-5 space-y-2">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+            Signal Presets
+          </div>
+          <div className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0">
+            {(
+              [
+                { id: 'am-linear', label: 'AM Linear' },
+                { id: 'am-overmod', label: 'AM Over-Mod' },
+                { id: 'ssb-usb', label: 'SSB-USB (Hilbert)' },
+                { id: 'dsb-phase-err', label: 'LO Phase Error' },
+                { id: 'wbfm', label: 'Wideband FM' },
+                { id: 'pm-phase', label: 'PM Phase' },
+                { id: 'gibbs-square', label: 'Fourier Gibbs' },
+                { id: 'low-snr', label: 'Low-SNR AWGN' },
+              ] as const
+            ).map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                data-active={activePreset === p.id}
+                onClick={() => applyPreset(p.id)}
+                className="ml-chip shrink-0"
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Interactive 4-Stage Signal Chain Flow */}
@@ -685,19 +690,21 @@ export function InteractiveLabView({
               setActiveTab('source');
               setMobileControlsOpen(true);
             }}
-            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-left transition-colors cursor-pointer ${
+            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-3 sm:px-4 text-left transition-all cursor-pointer ${
               activeTab === 'source'
-                ? 'border-[#087f8c]/60 bg-[#e3f4f6] dark:border-[#35c6c8]/60 dark:bg-[#35c6c8]/12'
-                : 'ml-card hover:border-[#c2cfe0] dark:hover:border-[#3e4856]'
+                ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/25'
+                : 'ml-card ml-card-interactive'
             }`}
           >
             <div className="min-w-0 pr-2">
-              <div className="text-xs sm:text-[13px] font-semibold text-[#066d78] dark:text-[#47d3d5]">1. Source m(t)</div>
-              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-[#243652] dark:text-slate-200">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                01 · Source m(t)
+              </div>
+              <div className="mt-1 truncate font-mono text-xs sm:text-sm font-medium text-[var(--ml-text-primary)]">
                 {config.source.waveform} · {config.source.frequencyHz} Hz · {config.source.amplitude.toFixed(1)} V
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-[#52647b] dark:text-[#8793a3] shrink-0" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
@@ -706,20 +713,22 @@ export function InteractiveLabView({
               setActiveTab('txrx');
               setMobileControlsOpen(true);
             }}
-            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-left transition-colors cursor-pointer ${
+            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-3 sm:px-4 text-left transition-all cursor-pointer ${
               activeTab === 'txrx'
-                ? 'border-[#087f8c]/60 bg-[#e3f4f6] dark:border-[#35c6c8]/60 dark:bg-[#35c6c8]/12'
-                : 'ml-card hover:border-[#c2cfe0] dark:hover:border-[#3e4856]'
+                ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/25'
+                : 'ml-card ml-card-interactive'
             }`}
           >
             <div className="min-w-0 pr-2">
-              <div className="text-xs sm:text-[13px] font-semibold text-[#066d78] dark:text-[#47d3d5]">2. Tx Modulator s(t)</div>
-              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-[#243652] dark:text-slate-200">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                02 · Tx Modulator s(t)
+              </div>
+              <div className="mt-1 truncate font-mono text-xs sm:text-sm font-medium text-[var(--ml-text-primary)]">
                 {config.txRx.modulation.toUpperCase()}
                 {config.txRx.modulation !== 'baseband' ? ` · fc=${config.txRx.carrierFrequencyHz} Hz` : ' · Direct'}
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-[#52647b] dark:text-[#8793a3] shrink-0" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
@@ -728,19 +737,21 @@ export function InteractiveLabView({
               setActiveTab('channel');
               setMobileControlsOpen(true);
             }}
-            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-left transition-colors cursor-pointer ${
+            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-3 sm:px-4 text-left transition-all cursor-pointer ${
               activeTab === 'channel'
-                ? 'border-[#087f8c]/60 bg-[#e3f4f6] dark:border-[#35c6c8]/60 dark:bg-[#35c6c8]/12'
-                : 'ml-card hover:border-[#c2cfe0] dark:hover:border-[#3e4856]'
+                ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/25'
+                : 'ml-card ml-card-interactive'
             }`}
           >
             <div className="min-w-0 pr-2">
-              <div className="text-xs sm:text-[13px] font-semibold text-[#066d78] dark:text-[#47d3d5]">3. Physical Channel</div>
-              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-[#243652] dark:text-slate-200">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                03 · Physical Channel
+              </div>
+              <div className="mt-1 truncate font-mono text-xs sm:text-sm font-medium text-[var(--ml-text-primary)]">
                 {config.channel.awgnEnabled ? `AWGN ${config.channel.snrDb} dB` : 'Noiseless'} · Atten {config.channel.attenuationDb} dB
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-[#52647b] dark:text-[#8793a3] shrink-0" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
@@ -749,15 +760,17 @@ export function InteractiveLabView({
               setActiveTab('txrx');
               setMobileControlsOpen(true);
             }}
-            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-left transition-colors cursor-pointer ${
+            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-3 sm:px-4 text-left transition-all cursor-pointer ${
               activeTab === 'txrx'
-                ? 'border-[#087f8c]/60 bg-[#e3f4f6] dark:border-[#35c6c8]/60 dark:bg-[#35c6c8]/12'
-                : 'ml-card hover:border-[#c2cfe0] dark:hover:border-[#3e4856]'
+                ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/25'
+                : 'ml-card ml-card-interactive'
             }`}
           >
             <div className="min-w-0 pr-2">
-              <div className="text-xs sm:text-[13px] font-semibold text-[#066d78] dark:text-[#47d3d5]">4. Rx Demodulator</div>
-              <div className="mt-0.5 sm:mt-1 truncate font-mono text-xs sm:text-sm text-[#243652] dark:text-slate-200">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                04 · Rx Demodulator
+              </div>
+              <div className="mt-1 truncate font-mono text-xs sm:text-sm font-medium text-[var(--ml-text-primary)]">
                 {config.txRx.demodulation} · {config.txRx.receiverAgcEnabled ? 'AGC On' : 'AGC Off'}
               </div>
             </div>
@@ -1335,14 +1348,14 @@ export function InteractiveLabView({
                     key={t.key}
                     type="button"
                     onClick={() => toggleTrace(t.key)}
-                    className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs sm:text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs sm:text-[13px] font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'border-[var(--ml-accent)]/55 bg-[var(--ml-accent-soft)] text-[var(--ml-text-primary)]'
-                        : 'ml-panel text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
+                        ? 'border-[var(--ml-accent)]/55 bg-[var(--ml-accent-soft)] text-[var(--ml-text-primary)] shadow-2xs'
+                        : 'ml-panel text-[var(--ml-text-muted)] hover:border-[var(--ml-border-strong)] hover:text-[var(--ml-text-primary)]'
                     }`}
                   >
                     <span
-                      className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full"
+                      className="mr-1.5 inline-block h-2 w-3 rounded-[2px]"
                       style={{ backgroundColor: t.color }}
                       aria-hidden="true"
                     />
@@ -1620,12 +1633,12 @@ function SliderControl({
 }: SliderControlProps) {
   const formatted = Number.isInteger(step) ? value.toFixed(0) : value.toFixed(2);
   return (
-    <div>
-      <div className="mb-1.5 flex items-center justify-between text-[15px]">
-        <label htmlFor={id} className="font-medium text-[#243652] dark:text-slate-200">
+    <div className="pt-1">
+      <div className="mb-2 flex items-center justify-between gap-2 text-sm">
+        <label htmlFor={id} className="font-medium text-[var(--ml-text-secondary)]">
           {label}
         </label>
-        <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
+        <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs sm:text-sm font-semibold text-[var(--ml-accent-text)] tabular-nums">
           {formatted} {unit}
         </span>
       </div>
@@ -1656,10 +1669,12 @@ function MetricBox({
 }) {
   return (
     <div className="ml-metric-tile">
-      <div className="truncate text-xs sm:text-[13px] font-medium text-[var(--ml-text-muted)]">{label}</div>
-      <div className={`mt-1 truncate font-mono text-base sm:text-xl font-semibold tabular-nums ${accent}`}>
+      <div className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+        {label}
+      </div>
+      <div className={`mt-1.5 truncate font-mono text-lg sm:text-xl font-bold tabular-nums ${accent}`}>
         {value}
-        {unit && <span className="ml-1 text-xs font-normal text-[var(--ml-text-muted)]">{unit}</span>}
+        {unit && <span className="ml-1 text-xs font-medium text-[var(--ml-text-muted)]">{unit}</span>}
       </div>
     </div>
   );

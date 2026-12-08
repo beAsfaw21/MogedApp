@@ -129,7 +129,7 @@ export function AngleModulationPanel({
   return (
     <div className="space-y-4 sm:space-y-6">
       {compactMobileMode ? (
-        <div className="ml-panel rounded-2xl border p-4 space-y-3.5">
+        <div className="ml-card rounded-2xl border p-4 space-y-3.5">
           <div className="ml-segmented grid w-full grid-cols-2">
             <button
               type="button"
@@ -167,7 +167,7 @@ export function AngleModulationPanel({
 
           {mobileAdvancedOpen && (
             <div className="space-y-3 pt-1">
-              <div className="ml-card rounded-xl border p-3.5">
+              <div className="ml-panel rounded-xl border p-3.5">
                 <label htmlFor="angle-waveform-select" className="block text-sm font-medium text-[var(--ml-text-primary)]">
                   Message Waveform m(t)
                 </label>
@@ -297,8 +297,8 @@ export function AngleModulationPanel({
           </div>
 
           {/* Interactive Controls (Shared Identical Physical Conditions) */}
-          <div className="ml-panel grid gap-4 rounded-2xl border p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="ml-card rounded-xl border p-4">
+          <div className="ml-card grid gap-4 rounded-2xl border p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="ml-panel rounded-xl border p-4">
               <label htmlFor="angle-waveform-select" className="block text-[15px] font-medium text-[var(--ml-text-primary)]">
                 Message Waveform m(t)
               </label>

@@ -4,7 +4,6 @@ import {
   EXTERNAL_LIBRARY_CATEGORIES,
   externalLibraryResources,
 } from '../../content/externalLibrary';
-import { HorizontalCarousel } from '../ui/HorizontalCarousel';
 import type { ExternalLibraryCategory } from '../../types/curriculum';
 
 interface EngineeringLibrarySectionProps {
@@ -39,8 +38,8 @@ export function EngineeringLibrarySection({
     >
       <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
-            <Library className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <div className="ml-kicker flex items-center gap-2">
+            <Library className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Section 1 · Reference Library</span>
           </div>
           <h2 id="engineering-library-heading" className="ml-h2 mt-1.5">
@@ -50,6 +49,9 @@ export function EngineeringLibrarySection({
             Verified, freely accessible engineering textbooks, university lecture series, and standards portals organized by their matching MogedLab chapter and topic.
           </p>
         </div>
+        <span className="font-mono text-xs text-[var(--ml-text-muted)] tabular-nums shrink-0">
+          {filteredResources.length} reference {filteredResources.length === 1 ? 'source' : 'sources'}
+        </span>
       </div>
 
       {/* Category Filter Buttons */}
@@ -74,59 +76,55 @@ export function EngineeringLibrarySection({
         })}
       </div>
 
-      {/* Resource Carousel on Desktop / Vertical on Mobile */}
+      {/* Resource Grid */}
       <div className="mt-4 sm:mt-6">
         {filteredResources.length > 0 ? (
-          <HorizontalCarousel
-            ariaLabel="Curated engineering library resources"
-            mobileLayout="vertical"
-            recalcKey={`${selectedCategory}-${globalSearchQuery}-${filteredResources.length}`}
-            hintLabel={`${filteredResources.length} reference ${filteredResources.length === 1 ? 'source' : 'sources'}`}
-          >
+          <div className="grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredResources.map((res) => (
               <article
                 key={res.id}
-                className="ml-card ml-card-interactive md:shrink-0 md:snap-start md:w-[345px] lg:w-[365px] xl:w-[375px] flex flex-col justify-between rounded-2xl border p-4 sm:p-6 min-w-0"
+                className="ml-card ml-card-interactive group flex flex-col justify-between rounded-2xl border p-4 sm:p-6 min-w-0"
               >
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
-                <span className="font-mono font-medium text-[var(--ml-accent-text)]">{res.source}</span>
-                <span aria-hidden="true">·</span>
-                <span>{res.accessLabel}</span>
-              </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)]">
+                    <span className="ml-kicker">{res.source}</span>
+                    <span className="rounded-md bg-[var(--ml-bg-subtle)] px-2 py-0.5 font-mono text-[11px] font-medium">
+                      {res.accessLabel}
+                    </span>
+                  </div>
 
-              <h3 className="ml-h3 mt-2 leading-snug">
-                {res.title}
-              </h3>
+                  <h3 className="ml-h3 mt-2.5 leading-snug group-hover:text-[var(--ml-accent-text)] transition-colors">
+                    {res.title}
+                  </h3>
 
-              <div className="ml-panel mt-2.5 rounded-xl border px-3 py-2 text-xs sm:text-sm text-[var(--ml-accent-text)]">
-                <span className="text-[var(--ml-text-muted)]">Relevant Topic: </span>
-                <span className="font-medium">{res.relevantChapterOrTopic}</span>
-              </div>
+                  <div className="ml-callout-accent mt-3 text-xs sm:text-sm text-[var(--ml-accent-text)]">
+                    <span className="text-[var(--ml-text-muted)]">Relevant Topic: </span>
+                    <span className="font-medium">{res.relevantChapterOrTopic}</span>
+                  </div>
 
-              <p className="ml-body-sm mt-2.5 sm:mt-3">
-                {res.description}
-              </p>
+                  <p className="ml-body-sm mt-3">
+                    {res.description}
+                  </p>
 
-              <div className="ml-label mt-3">
-                Topics: {res.topics.join(' · ')}
-              </div>
-            </div>
+                  <div className="mt-3 text-xs font-medium text-[var(--ml-text-muted)]">
+                    Topics: {res.topics.join(' · ')}
+                  </div>
+                </div>
 
-            <div className="mt-4 sm:mt-5 border-t border-[var(--ml-border)] pt-3 sm:pt-4">
-              <a
-                href={res.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-[15px] font-semibold text-[var(--ml-accent-text)] hover:underline"
-              >
-                <span>Open External Resource</span>
-                <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </a>
-            </div>
+                <div className="mt-4 sm:mt-5 border-t border-[var(--ml-border-subtle)] pt-3.5">
+                  <a
+                    href={res.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-[15px] font-semibold text-[var(--ml-accent-text)] hover:underline"
+                  >
+                    <span>Open External Resource</span>
+                    <ExternalLink className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </a>
+                </div>
               </article>
             ))}
-          </HorizontalCarousel>
+          </div>
         ) : (
           <div className="ml-card rounded-2xl border p-6 sm:p-8 text-center ml-body text-[var(--ml-text-muted)]">
             No reference materials match the current filter and search query.

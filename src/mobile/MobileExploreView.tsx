@@ -124,7 +124,8 @@ export function MobileExploreView({
         className="relative flex items-center justify-between gap-3 px-0.5"
       >
         <div className="min-w-0">
-          <h1 className="ml-h1">
+          <div className="ml-kicker !text-[10.5px]">Explore Engineering</div>
+          <h1 className="ml-h1 mt-0.5">
             {EXPLORE_SECTION_TITLES[activeSection]}
           </h1>
         </div>
@@ -346,30 +347,34 @@ function MobileApplicationsPanel({
           </button>
 
           {showTermsAndUses && (
-            <div className="ml-panel space-y-3 rounded-xl border p-3.5">
-              <div className="space-y-2.5">
-                <div className="text-sm font-semibold text-[#17243a] dark:text-white">Real-Life Uses</div>
-                {guide.realWorldUses.map((u) => (
-                  <div key={u.place} className="ml-card rounded-lg border p-3 dark:border-[#303945]">
-                    <div className="text-[15px] font-semibold text-[#17243a] dark:text-white">{u.place}</div>
-                    <p className="mt-1 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
-                      {u.explanation}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <div className="border-t border-[#d8e1ed] dark:border-[#303945] pt-3 space-y-2.5">
-                <div className="text-sm font-semibold text-[#17243a] dark:text-white">Key Term Definitions</div>
-                {guide.helpfulTerms.map((term) => (
-                  <div key={term.term}>
-                    <div className="text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">
-                      {term.term}
+            <div className="ml-panel space-y-4 rounded-xl border p-3.5">
+              <div>
+                <div className="ml-kicker !text-[10.5px]">Real-Life Uses</div>
+                <div className="mt-1.5 divide-y divide-[var(--ml-border-subtle)]">
+                  {guide.realWorldUses.map((u) => (
+                    <div key={u.place} className="py-2.5 first:pt-0 last:pb-0">
+                      <div className="text-[15px] font-semibold text-[var(--ml-text-primary)]">{u.place}</div>
+                      <p className="ml-body-sm mt-0.5">
+                        {u.explanation}
+                      </p>
                     </div>
-                    <p className="mt-0.5 text-sm leading-relaxed text-[#344763] dark:text-slate-300">
-                      {term.plainDefinition}
-                    </p>
-                  </div>
-                ))}
+                  ))}
+                </div>
+              </div>
+              <div className="border-t border-[var(--ml-border-subtle)] pt-3">
+                <div className="ml-kicker !text-[10.5px] !text-[var(--ml-indigo-text)]">Key Term Definitions</div>
+                <div className="mt-1.5 divide-y divide-[var(--ml-border-subtle)]">
+                  {guide.helpfulTerms.map((term) => (
+                    <div key={term.term} className="py-2.5 first:pt-0 last:pb-0">
+                      <div className="text-[15px] font-semibold text-[var(--ml-accent-text)]">
+                        {term.term}
+                      </div>
+                      <p className="ml-body-sm mt-0.5">
+                        {term.plainDefinition}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           )}
@@ -390,11 +395,11 @@ function MobileApplicationsPanel({
           </button>
 
           {showHardwareParts && (
-            <div className="ml-panel space-y-2.5 rounded-xl border p-3.5">
+            <div className="ml-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5">
               {guide.components.map((comp) => (
                 <div
                   key={comp.name}
-                  className="ml-card rounded-lg border p-3"
+                  className="py-3"
                 >
                   <div className="text-[15px] font-semibold text-[var(--ml-accent-text)]">
                     {comp.name}
@@ -411,19 +416,21 @@ function MobileApplicationsPanel({
 
       {/* Recommended Communication Method */}
       {guide && (
-        <section className="ml-card rounded-2xl border border-[var(--ml-accent)]/40 p-4 space-y-2.5">
-          <div className="ml-kicker">
-            Recommended Communication Method
+        <section className="ml-card rounded-2xl border p-4 space-y-3">
+          <div>
+            <div className="ml-kicker !text-[10.5px]">
+              Recommended Communication Method
+            </div>
+            <h3 className="ml-h3 mt-0.5">
+              {guide.recommendedMethod.methodName}
+            </h3>
           </div>
-          <h3 className="ml-h3">
-            {guide.recommendedMethod.methodName}
-          </h3>
-          <p className="ml-body">
+          <p className="ml-callout-accent ml-body-sm">
             {guide.recommendedMethod.whySuitableForBeginners}
           </p>
-          <div className="pt-1 space-y-2 text-sm leading-relaxed text-[var(--ml-text-body)]">
+          <div className="divide-y divide-[var(--ml-border-subtle)] text-sm leading-relaxed text-[var(--ml-text-body)]">
             {guide.recommendedMethod.whatToObserveInSimulation.map((obs) => (
-              <div key={obs} className="flex items-start gap-2">
+              <div key={obs} className="flex items-start gap-2 py-2 first:pt-0 last:pb-0">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ml-accent)]" aria-hidden="true" />
                 <span>{obs}</span>
               </div>
@@ -517,21 +524,28 @@ function MobileApplicationsPanel({
               <p className="ml-body mt-1">{activeApp.systemRole}</p>
             </div>
             {activeApp.signalChainSteps && (
-              <div className="border-t border-[var(--ml-border)] pt-3 space-y-2.5">
-                <h4 className="ml-h3 !text-[var(--ml-accent-text)]">
+              <div className="border-t border-[var(--ml-border-subtle)] pt-3 space-y-2.5">
+                <h4 className="ml-kicker">
                   4-Stage Signal Chain
                 </h4>
-                {activeApp.signalChainSteps.map((s) => (
-                  <div
-                    key={s.stage}
-                    className="ml-panel rounded-xl border p-3.5"
-                  >
-                    <div className="text-[16px] font-semibold text-[var(--ml-text-primary)]">{s.stage}</div>
-                    <p className="ml-body-sm mt-1">
-                      {s.detail}
-                    </p>
-                  </div>
-                ))}
+                <div className="ml-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5">
+                  {activeApp.signalChainSteps.map((s, idx) => (
+                    <div
+                      key={s.stage}
+                      className="py-3"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-[var(--ml-accent-soft)] px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-[var(--ml-accent-text)]">
+                          0{idx + 1}
+                        </span>
+                        <span className="text-[15px] font-semibold text-[var(--ml-text-primary)]">{s.stage}</span>
+                      </div>
+                      <p className="ml-body-sm mt-1">
+                        {s.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -649,26 +663,31 @@ function MobileReferenceLibraryPanel() {
         ))}
       </div>
 
+      <div className="flex items-center justify-between px-0.5 text-xs font-mono text-[var(--ml-text-muted)]">
+        <span>{filteredLibrary.length} curated references</span>
+      </div>
+
       {filteredLibrary.length === 0 ? (
         <div className="ml-card rounded-2xl border p-5 text-center ml-body-sm">
           No reference materials match your search. Try clearing filters.
         </div>
       ) : (
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           {filteredLibrary.map((res) => (
             <article
               key={res.id}
               className="ml-card ml-card-interactive rounded-2xl border p-4 space-y-2.5"
             >
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--ml-accent-text)]">
-                <span>{res.source}</span>
-                <span className="text-[var(--ml-border-strong)]">·</span>
-                <span className="text-[var(--ml-text-muted)]">{res.accessLabel}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="ml-kicker !text-[10.5px]">{res.source}</span>
+                <span className="rounded-md bg-[var(--ml-bg-subtle)] border border-[var(--ml-border)] px-2 py-0.5 font-mono text-[11px] text-[var(--ml-text-muted)]">
+                  {res.accessLabel}
+                </span>
               </div>
               <h2 className="ml-h3">
                 {res.title}
               </h2>
-              <p className="ml-body">
+              <p className="ml-body-sm">
                 {res.description}
               </p>
               <a
@@ -773,13 +792,13 @@ function MobileTradeoffsPanel({
                   key={cmp.id}
                   type="button"
                   onClick={() => setActiveId(cmp.id)}
-                  className={`flex min-h-[54px] min-w-[185px] max-w-[265px] flex-col justify-center rounded-xl border px-3.5 py-2 text-left shrink-0 cursor-pointer transition-colors ${
+                  className={`flex min-h-[56px] min-w-[185px] max-w-[265px] flex-col justify-center rounded-xl border px-3.5 py-2 text-left shrink-0 cursor-pointer transition-all ${
                     selected
-                      ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-text-primary)]'
+                      ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-text-primary)] ring-1 ring-[var(--ml-accent)]/30'
                       : 'ml-card ml-card-interactive text-[var(--ml-text-secondary)]'
                   }`}
                 >
-                  <div className="font-mono text-xs text-[var(--ml-accent-text)]">
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
                     Ch {ch?.number ?? '—'}
                   </div>
                   <div className="mt-0.5 text-sm font-semibold leading-snug whitespace-normal">

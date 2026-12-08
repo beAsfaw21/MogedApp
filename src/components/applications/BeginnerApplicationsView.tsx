@@ -17,7 +17,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { AppRoute } from '../layout/Navbar';
-import { HorizontalCarousel } from '../ui/HorizontalCarousel';
 import { ApplicationHeroVisual } from './ApplicationHeroVisual';
 import { BeginnerParameterExplorer } from './BeginnerParameterExplorer';
 import { SignalFlowDiagram } from './SignalFlowDiagram';
@@ -292,95 +291,92 @@ export function BeginnerApplicationsView({
         </div>
       </div>
 
-      {/* Overview Selector Cards Carousel (Desktop/Tablet md+ only — mobile uses horizontal switcher above) */}
-      <div className="hidden md:block">
-        <HorizontalCarousel
-          ariaLabel="Engineering application beginner guides"
-          mobileLayout="vertical"
-          recalcKey={applications.length}
-          hintLabel={`${applications.length} real-world systems`}
-        >
-          {applications.map((app) => {
-            const guide = getBeginnerGuideByApplicationId(app.id);
-            if (!guide) return null;
-            const isSelected = app.id === activeApp.id;
-            return (
-              <article
-                key={app.id}
-                className={`ml-card ml-card-interactive shrink-0 snap-start md:w-[345px] lg:w-[365px] xl:w-[385px] flex flex-col justify-between overflow-hidden rounded-2xl border ${
-                  isSelected
-                    ? 'border-[var(--ml-accent)] ring-1 ring-[var(--ml-accent)]/25'
-                    : ''
-                }`}
-              >
-                <div>
+      {/* Overview Selector Grid (Desktop/Tablet md+ only — mobile uses horizontal switcher above) */}
+      <div className="hidden md:grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {applications.map((app) => {
+          const guide = getBeginnerGuideByApplicationId(app.id);
+          if (!guide) return null;
+          const isSelected = app.id === activeApp.id;
+          return (
+            <article
+              key={app.id}
+              className={`ml-card ml-card-interactive group flex flex-col justify-between overflow-hidden rounded-2xl border ${
+                isSelected
+                  ? 'border-[var(--ml-accent)] ring-1 ring-[var(--ml-accent)]/35'
+                  : ''
+              }`}
+            >
+              <div>
+                <div className="overflow-hidden border-b border-[var(--ml-border)]">
                   <ApplicationHeroVisual
                     application={app}
-                    className="aspect-[16/9] w-full border-b border-[var(--ml-border)]"
+                    className="aspect-[16/9] w-full transition-transform duration-300 group-hover:scale-[1.02]"
                   />
+                </div>
 
-                  <div className="p-5 sm:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                      <span className="font-medium text-[var(--ml-accent-text)]">{app.domain}</span>
-                      <span
-                        className={`font-mono text-xs ${
-                          isSelected ? 'font-semibold text-[var(--ml-accent-text)]' : 'text-[var(--ml-text-muted)]'
-                        }`}
-                      >
-                        {isSelected ? 'Currently Viewing' : 'Select Guide'}
-                      </span>
+                <div className="p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span className="ml-kicker">{app.domain}</span>
+                    <span
+                      className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                        isSelected
+                          ? 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
+                          : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)]'
+                      }`}
+                    >
+                      {isSelected ? 'Currently Viewing' : 'Select Guide'}
+                    </span>
+                  </div>
+
+                  <h3 className="ml-h3 mt-2.5 leading-snug">
+                    {app.title}
+                  </h3>
+                  <p className="ml-body-sm mt-2 text-[var(--ml-text-muted)]">
+                    {guide.friendlyTagline}
+                  </p>
+
+                  {/* Recommended Starting Method Callout */}
+                  <div className="ml-callout-accent mt-4">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+                      Recommended Starting Method
                     </div>
-
-                    <h3 className="ml-h3 mt-2.5 leading-snug">
-                      {app.title}
-                    </h3>
-                    <p className="ml-body-sm mt-2.5 text-[var(--ml-text-muted)]">
-                      {guide.friendlyTagline}
+                    <div className="mt-1 text-[15px] font-semibold text-[var(--ml-accent-text)]">
+                      {guide.recommendedMethod.methodName}
+                    </div>
+                    <p className="ml-body-sm mt-1 text-[var(--ml-text-muted)] line-clamp-2">
+                      {guide.recommendedMethod.whySuitableForBeginners}
                     </p>
-
-                    {/* Recommended Starting Method Callout */}
-                    <div className="ml-panel mt-5 rounded-xl border p-4">
-                      <div className="font-mono text-xs uppercase tracking-wider text-[var(--ml-text-muted)]">
-                        Recommended Starting Method
-                      </div>
-                      <div className="mt-1.5 text-[15px] font-semibold text-[var(--ml-accent-text)]">
-                        {guide.recommendedMethod.methodName}
-                      </div>
-                      <p className="ml-body-sm mt-1.5 text-[var(--ml-text-muted)]">
-                        {guide.recommendedMethod.whySuitableForBeginners}
-                      </p>
-                    </div>
                   </div>
                 </div>
+              </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-5 py-4 sm:px-6">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectApplication(app.id, { scrollDesktopGrid: true })}
-                    aria-pressed={isSelected}
-                    className={
-                      isSelected
-                        ? 'ml-btn-primary min-h-[44px] rounded-xl px-4 py-2 text-sm whitespace-nowrap shrink-0'
-                        : 'ml-btn-secondary whitespace-nowrap shrink-0'
-                    }
-                  >
-                    <BookOpen className="h-4 w-4" aria-hidden="true" />
-                    <span>{isSelected ? 'Viewing Guide' : 'Open Guide'}</span>
-                  </button>
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-5 py-3.5 sm:px-6">
+                <button
+                  type="button"
+                  onClick={() => handleSelectApplication(app.id, { scrollDesktopGrid: true })}
+                  aria-pressed={isSelected}
+                  className={
+                    isSelected
+                      ? 'ml-btn-primary min-h-[44px] rounded-xl px-4 py-2 text-sm whitespace-nowrap shrink-0'
+                      : 'ml-btn-secondary whitespace-nowrap shrink-0'
+                  }
+                >
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                  <span>{isSelected ? 'Viewing Guide' : 'Open Guide'}</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={() => onSimulateApplication(app)}
-                    className="ml-btn-secondary whitespace-nowrap shrink-0"
-                  >
-                    <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                    <span>Simulate in Lab</span>
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </HorizontalCarousel>
+                <button
+                  type="button"
+                  onClick={() => onSimulateApplication(app)}
+                  className="ml-btn-secondary whitespace-nowrap shrink-0"
+                >
+                  <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                  <span>Simulate in Lab</span>
+                </button>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       {/* Detailed Step-by-Step Beginner Learning Guide Workspace */}
@@ -520,9 +516,9 @@ export function BeginnerApplicationsView({
               </div>
 
               {showTerms && (
-                <dl className="ml-panel grid gap-3.5 rounded-xl border p-4 sm:p-5 sm:grid-cols-3">
+                <dl className="ml-panel rounded-xl border divide-y sm:divide-y-0 sm:grid sm:grid-cols-3 sm:divide-x divide-[var(--ml-border-subtle)]">
                   {activeGuide.helpfulTerms.map((item) => (
-                    <div key={item.term} className="min-w-0">
+                    <div key={item.term} className="p-4 min-w-0">
                       <dt className="text-[15px] font-semibold text-[var(--ml-accent-text)]">{item.term}</dt>
                       <dd className="ml-body-sm mt-1 text-[var(--ml-text-muted)]">
                         {item.plainDefinition}
@@ -541,11 +537,11 @@ export function BeginnerApplicationsView({
               <p className="ml-body-sm text-[var(--ml-text-muted)]">
                 {activeGuide.whereUsedIntro}
               </p>
-              <ul className="space-y-3">
+              <ul className="ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)]">
                 {activeGuide.realWorldUses.map((use) => (
                   <li
                     key={use.place}
-                    className="ml-panel rounded-xl border p-4"
+                    className="p-4"
                   >
                     <div className="text-[15px] sm:text-base font-semibold text-[var(--ml-text-primary)]">
                       {use.place}
@@ -731,63 +727,63 @@ export function BeginnerApplicationsView({
           <div
             className={
               showMethodDetailsMobile
-                ? 'space-y-4 md:space-y-6'
-                : 'hidden md:block space-y-6'
+                ? 'space-y-4 md:space-y-5'
+                : 'hidden md:block space-y-5'
             }
           >
-            <div className="grid gap-3.5 sm:gap-4 md:grid-cols-2">
-              <div className="ml-panel rounded-xl border p-4 sm:p-5 min-w-0">
-                <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+            <div className="ml-panel rounded-2xl border divide-y md:divide-y-0 md:grid md:grid-cols-2 divide-[var(--ml-border-subtle)]">
+              <div className="p-4 sm:p-5 min-w-0">
+                <div className="ml-kicker">
                   What problem does it solve?
                 </div>
-                <p className="mt-2 text-[15px] leading-[1.65] text-[#344763] dark:text-slate-200">
+                <p className="mt-2 text-[15px] leading-[1.65] text-[var(--ml-text-body)]">
                   {activeGuide.recommendedMethod.problemItSolves}
                 </p>
               </div>
 
-              <div className="ml-panel rounded-xl border p-4 sm:p-5 min-w-0">
-                <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+              <div className="p-4 sm:p-5 md:border-l md:border-[var(--ml-border-subtle)] min-w-0">
+                <div className="ml-kicker">
                   How does it work in simple terms?
                 </div>
-                <p className="mt-2 text-[15px] leading-[1.65] text-[#344763] dark:text-slate-200">
+                <p className="mt-2 text-[15px] leading-[1.65] text-[var(--ml-text-body)]">
                   {activeGuide.recommendedMethod.howItWorksSimple}
                 </p>
               </div>
 
-              <div className="ml-panel rounded-xl border p-4 sm:p-5 min-w-0">
-                <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+              <div className="p-4 sm:p-5 md:border-t md:border-[var(--ml-border-subtle)] min-w-0">
+                <div className="ml-kicker">
                   Why is it suitable for beginners here?
                 </div>
-                <p className="mt-2 text-[15px] leading-[1.65] text-[#344763] dark:text-slate-200">
+                <p className="mt-2 text-[15px] leading-[1.65] text-[var(--ml-text-body)]">
                   {activeGuide.recommendedMethod.whySuitableForBeginners}
                 </p>
               </div>
 
-              <div className="ml-panel rounded-xl border p-4 sm:p-5 min-w-0">
-                <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+              <div className="p-4 sm:p-5 md:border-t md:border-l md:border-[var(--ml-border-subtle)] min-w-0">
+                <div className="ml-kicker">
                   Why engineers upgrade later
                 </div>
-                <p className="mt-2 text-[15px] leading-[1.65] text-[#344763] dark:text-slate-200">
+                <p className="mt-2 text-[15px] leading-[1.65] text-[var(--ml-text-body)]">
                   {activeGuide.recommendedMethod.whyAdvancedDiffers}
                 </p>
               </div>
 
-              <div className="ml-panel rounded-xl border p-4 sm:p-5 min-w-0">
-                <div className="font-mono text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <div className="p-4 sm:p-5 md:border-t md:border-[var(--ml-border-subtle)] min-w-0">
+                <div className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   Main Advantages
                 </div>
-                <ul className="mt-2 space-y-2 text-[15px] leading-[1.6] text-[#344763] dark:text-slate-200 list-disc pl-5">
+                <ul className="mt-2 space-y-2 text-[15px] leading-[1.6] text-[var(--ml-text-body)] list-disc pl-5">
                   {activeGuide.recommendedMethod.advantages.map((adv) => (
                     <li key={adv}>{adv}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="ml-panel rounded-xl border p-4 sm:p-5 min-w-0">
-                <div className="font-mono text-xs uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              <div className="p-4 sm:p-5 md:border-t md:border-l md:border-[var(--ml-border-subtle)] min-w-0">
+                <div className="font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                   Key Limitations
                 </div>
-                <ul className="mt-2 space-y-2 text-[15px] leading-[1.6] text-[#344763] dark:text-slate-200 list-disc pl-5">
+                <ul className="mt-2 space-y-2 text-[15px] leading-[1.6] text-[var(--ml-text-body)] list-disc pl-5">
                   {activeGuide.recommendedMethod.limitations.map((lim) => (
                     <li key={lim}>{lim}</li>
                   ))}
@@ -796,28 +792,28 @@ export function BeginnerApplicationsView({
             </div>
 
             <div className="grid gap-3.5 sm:gap-4 lg:grid-cols-2">
-              <div className="ml-panel rounded-xl border p-4 sm:p-5 min-w-0">
-                <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+              <div className="ml-callout-indigo min-w-0">
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
                   <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Familiar Real-World Example</span>
                 </div>
-                <p className="mt-2 text-[15px] leading-[1.65] text-[#344763] dark:text-slate-200">
+                <p className="mt-2 text-[15px] leading-[1.65] text-[var(--ml-text-body)]">
                   {activeGuide.recommendedMethod.realWorldExample}
                 </p>
               </div>
 
-              <div className="ml-panel rounded-xl border p-4 sm:p-5 min-w-0">
-                <div className="font-mono text-xs uppercase tracking-wider text-[#066d78] dark:text-[#47d3d5]">
+              <div className="ml-callout-accent min-w-0">
+                <div className="ml-kicker">
                   What to Observe in the Simulation
                 </div>
                 <ul className="mt-2 space-y-2">
                   {activeGuide.recommendedMethod.whatToObserveInSimulation.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2.5 text-[15px] leading-[1.6] text-[#344763] dark:text-slate-200"
+                      className="flex items-start gap-2.5 text-[15px] leading-[1.6] text-[var(--ml-text-body)]"
                     >
                       <CheckCircle2
-                        className="mt-1 h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]"
+                        className="mt-1 h-4 w-4 shrink-0 text-[var(--ml-accent-text)]"
                         aria-hidden="true"
                       />
                       <span>{item}</span>

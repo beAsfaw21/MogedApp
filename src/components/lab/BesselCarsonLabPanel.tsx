@@ -254,26 +254,26 @@ function BesselStemChart({
       {/* Quick Power Readout Under Plot */}
       <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-          <div className="truncate text-xs text-[var(--ml-text-muted)]">Total Power</div>
-          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-[var(--ml-text-primary)] tabular-nums">
+          <div className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Total Power</div>
+          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums">
             {summary.totalPowerW.toFixed(3)} W
           </div>
         </div>
         <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-          <div className="truncate text-xs text-[var(--ml-text-muted)]">Inside B_spec</div>
-          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
+          <div className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Inside B_spec</div>
+          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
             {summary.powerInsideW.toFixed(3)} W ({summary.powerInsidePct.toFixed(1)}%)
           </div>
         </div>
         <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-          <div className="truncate text-xs text-[var(--ml-text-muted)]">Outside B_spec</div>
-          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
+          <div className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Outside B_spec</div>
+          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-rose-700 dark:text-rose-300 tabular-nums">
             {summary.powerOutsideW.toFixed(3)} W ({(100 - summary.powerInsidePct).toFixed(1)}%)
           </div>
         </div>
         <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
-          <div className="truncate text-xs text-[var(--ml-text-muted)]">Significant Sidebands</div>
-          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] tabular-nums">
+          <div className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Sidebands</div>
+          <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-accent-text)] tabular-nums">
             ±{summary.significantMaxOrder} ({summary.significantTotalLines} lines)
           </div>
         </div>
@@ -329,7 +329,7 @@ export function BesselCarsonLabPanel({
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* 1. Modulation-Index Sweep & Mode Controls */}
-      <div className="ml-panel rounded-2xl border p-4 sm:p-5 space-y-4">
+      <div className="ml-card rounded-2xl border p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {!compactMobileMode && (
             <div className="min-w-0">
@@ -487,7 +487,7 @@ export function BesselCarsonLabPanel({
                   onChange={(v) => setCfg((prev) => ({ ...prev, carrierAmpV: v }))}
                 />
 
-                <div className="ml-card rounded-xl border p-3.5">
+                <div className="ml-panel rounded-xl border p-3.5">
                   <label htmlFor="bessel-coupling-select-mobile" className="block text-sm font-medium text-[var(--ml-text-secondary)]">
                     FM vs. PM Parameter Coupling
                   </label>
@@ -612,7 +612,7 @@ export function BesselCarsonLabPanel({
                 onChange={(v) => setCfg((prev) => ({ ...prev, carrierAmpV: v }))}
               />
 
-              <div className="ml-card rounded-xl border p-4 flex flex-col justify-between">
+              <div className="ml-panel rounded-xl border p-4 flex flex-col justify-between">
                 <div>
                   <label htmlFor="bessel-coupling-select" className="block text-[15px] font-medium text-[var(--ml-text-secondary)]">
                     FM vs. PM Parameter Coupling
@@ -733,7 +733,7 @@ export function BesselCarsonLabPanel({
       </div>
 
       {/* 3. Carson's Rule vs. Selected Bandwidth Power Comparison Table */}
-      <div className="rounded-2xl border ml-panel p-4 sm:p-6 space-y-4">
+      <div className="rounded-2xl border ml-card p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <h4 className="ml-h3">
@@ -758,7 +758,7 @@ export function BesselCarsonLabPanel({
           {[result.fm, result.pm].map((s) => {
             const meetsCarson = s.selectedBandwidthHz >= s.carsonBandwidthHz - 1;
             return (
-              <div key={s.scheme} className="min-w-0 rounded-xl border ml-card p-3.5 sm:p-4">
+              <div key={s.scheme} className="min-w-0 rounded-xl border ml-panel p-3.5 sm:p-4">
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className={`font-semibold ${s.scheme === 'fm' ? 'text-[var(--ml-accent-text)]' : 'text-[var(--ml-indigo-text)]'}`}>
                     {s.scheme.toUpperCase()} Power Captured in B_spec ({formatFreqHz(s.selectedBandwidthHz)})

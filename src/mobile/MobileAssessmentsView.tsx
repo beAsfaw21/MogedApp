@@ -82,9 +82,12 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
     return combined.filter((q) => q.chapterId === chapterFilter);
   }, [chapters, chapterFilter]);
 
+  const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length;
   const correctCount = questions.filter(
     (q) => answers[q.id] === q.correctIndex
   ).length;
+  const completionPct =
+    questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
 
   return (
     <div className="space-y-4">
@@ -98,26 +101,40 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
           <span>Chapters</span>
         </button>
 
-        <h1 className="ml-h1">
-          Chapter Quizzes
-        </h1>
+        <div className="px-0.5">
+          <div className="ml-kicker">Self-Evaluation</div>
+          <h1 className="ml-h1 mt-0.5">
+            Chapter Quizzes
+          </h1>
+        </div>
       </div>
 
-      <div className="ml-card flex items-center justify-between gap-2 rounded-2xl border p-4">
-        <div className="font-mono text-sm">
-          <span className="text-[var(--ml-text-muted)]">Score: </span>
-          <span className="font-bold text-[var(--ml-accent-text)] tabular-nums">
-            {correctCount}/{questions.length}
-          </span>
+      <div className="ml-feature-band rounded-2xl border p-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="font-mono text-sm">
+            <span className="text-[var(--ml-text-muted)]">Score: </span>
+            <span className="font-bold text-[var(--ml-accent-text)] tabular-nums">
+              {correctCount}/{questions.length}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAnswers({})}
+            className="ml-btn-secondary !min-h-[40px] !px-3 !text-xs shrink-0"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Reset</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setAnswers({})}
-          className="ml-btn-secondary !min-h-[42px] !px-3.5"
-        >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          <span>Reset</span>
-        </button>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--ml-border)]/80" aria-hidden="true">
+          <div
+            className="h-full rounded-full bg-[var(--ml-accent)] transition-[width] duration-300"
+            style={{ width: `${completionPct}%` }}
+          />
+        </div>
+        <div className="font-mono text-[11px] text-[var(--ml-text-muted)] tabular-nums">
+          {answeredCount} of {questions.length} answered ({completionPct}%)
+        </div>
       </div>
 
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -153,10 +170,13 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
               key={q.id}
               className="ml-card min-w-0 rounded-2xl border p-4 space-y-3"
             >
-              <div className="flex items-center gap-2 text-xs font-mono text-[var(--ml-accent-text)]">
-                <span>Q{idx + 1}</span>
-                <span className="text-[var(--ml-border-strong)]">·</span>
-                <span className="capitalize text-[var(--ml-text-muted)]">{q.difficulty}</span>
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--ml-accent-text)]">
+                  Question {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                  {q.type.replace('-', ' ')} · {q.difficulty}
+                </span>
               </div>
               <h2 className="ml-h3 leading-relaxed">
                 <MathText text={q.prompt} />
@@ -168,15 +188,22 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
               )}
               <div className="space-y-2">
                 {q.options.map((opt, optIdx) => {
+                  const optionLetter = String.fromCharCode(65 + optIdx);
                   let style =
                     'ml-panel text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-inset)]';
+                  let badgeStyle =
+                    'border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] text-[var(--ml-text-muted)]';
                   if (answered) {
                     if (optIdx === q.correctIndex) {
                       style =
-                        'border-emerald-600/50 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-200';
+                        'border-emerald-600/50 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/12 dark:text-emerald-200';
+                      badgeStyle =
+                        'border-emerald-600/40 bg-emerald-600 text-white dark:border-emerald-400/50';
                     } else if (picked === optIdx) {
                       style =
-                        'border-rose-600/50 bg-rose-50 text-rose-900 dark:border-rose-500/60 dark:bg-rose-500/10 dark:text-rose-200';
+                        'border-rose-600/50 bg-rose-50 text-rose-900 dark:border-rose-500/60 dark:bg-rose-500/12 dark:text-rose-200';
+                      badgeStyle =
+                        'border-rose-600/40 bg-rose-600 text-white dark:border-rose-400/50';
                     }
                   }
                   return (
@@ -186,9 +213,17 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
                       onClick={() =>
                         setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                       }
-                      className={`min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-left text-[15px] font-medium leading-snug transition-colors cursor-pointer ${style}`}
+                      className={`flex min-h-[46px] w-full items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-[15px] font-medium leading-snug transition-colors cursor-pointer ${style}`}
                     >
-                      <MathText text={opt} />
+                      <span
+                        className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${badgeStyle}`}
+                        aria-hidden="true"
+                      >
+                        {optionLetter}
+                      </span>
+                      <span className="min-w-0 leading-snug">
+                        <MathText text={opt} />
+                      </span>
                     </button>
                   );
                 })}
@@ -197,16 +232,19 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
                 <div
                   className={`flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[15px] leading-relaxed ${
                     isCorrect
-                      ? 'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:border-emerald-500/35 dark:bg-emerald-500/5 dark:text-emerald-200'
-                      : 'border-amber-500/40 bg-amber-50 text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/5 dark:text-amber-200'
+                      ? 'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-200'
+                      : 'border-amber-500/40 bg-amber-50 text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200'
                   }`}
                 >
                   {isCorrect ? (
-                    <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                   ) : (
-                    <XCircle className="mt-1 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <XCircle className="mt-1 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                   )}
                   <span>
+                    <span className="font-semibold">
+                      {isCorrect ? 'Correct: ' : 'Explanation: '}
+                    </span>
                     <MathText text={q.explanation} />
                   </span>
                 </div>

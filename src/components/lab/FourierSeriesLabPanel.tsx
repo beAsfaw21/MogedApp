@@ -120,11 +120,11 @@ export function FourierSeriesLabPanel({
       )}
 
       {/* Beginner Presets + Core Controls */}
-      <div className="ml-panel rounded-2xl border p-4 sm:p-5 space-y-3.5">
+      <div className="ml-card rounded-2xl border p-4 sm:p-5 space-y-3.5">
         {compactMobileMode ? (
           <>
             <div className="space-y-3">
-              <div className="ml-card rounded-xl border p-3.5">
+              <div className="ml-panel rounded-xl border p-3.5">
                 <label htmlFor="fs-waveform-select" className="block text-sm font-medium text-[var(--ml-text-primary)]">
                   Signal Shape
                 </label>
@@ -226,7 +226,7 @@ export function FourierSeriesLabPanel({
             </button>
 
             <div className={`${mobileControlsOpen ? 'mt-3 grid' : 'hidden'} gap-4 sm:grid sm:grid-cols-2`}>
-          <div className="ml-card rounded-xl border p-4">
+          <div className="ml-panel rounded-xl border p-4">
             <label htmlFor="fs-waveform-select" className="block text-[15px] font-medium text-[var(--ml-text-secondary)]">
               Periodic Waveform
             </label>
@@ -610,9 +610,9 @@ export function FourierSeriesLabPanel({
       </div>
 
       {/* Hovered Harmonic Inspector + Parseval Power Readouts */}
-      <div className="ml-panel grid grid-cols-2 gap-3 sm:gap-4 rounded-2xl border p-4 sm:p-5 lg:grid-cols-4">
-        <div className="min-w-0 col-span-2 lg:col-span-1">
-          <div className="text-xs font-medium text-[var(--ml-text-muted)]">Hovered Harmonic</div>
+      <div className="ml-card grid grid-cols-2 gap-3 sm:gap-4 rounded-2xl border p-4 sm:p-5 lg:grid-cols-4">
+        <div className="ml-metric-tile min-w-0 col-span-2 lg:col-span-1">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Hovered Harmonic</div>
           <div className="mt-1 font-mono text-sm font-semibold text-amber-700 dark:text-amber-300 tabular-nums break-words">
             {hoveredCoeff
               ? `n = ${hoveredCoeff.n} (${hoveredCoeff.freqHz} Hz) · |c|=${hoveredCoeff.magnitude.toFixed(4)} · ∠=${
@@ -621,21 +621,21 @@ export function FourierSeriesLabPanel({
               : 'Hover spectrum stem or table row'}
           </div>
         </div>
-        <div className="min-w-0">
-          <div className="text-xs font-medium text-[var(--ml-text-muted)]">Total Signal Power</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[var(--ml-text-primary)] tabular-nums">
+        <div className="ml-metric-tile min-w-0">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Total Signal Power</div>
+          <div className="mt-1 font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums">
             {result.totalPowerW.toFixed(4)} W
           </div>
         </div>
-        <div className="min-w-0">
-          <div className="text-xs font-medium text-[var(--ml-text-muted)]">Parseval Captured Power</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+        <div className="ml-metric-tile min-w-0">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Parseval Captured Power</div>
+          <div className="mt-1 font-mono text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
             {result.powerCapturedPct.toFixed(2)}% ({result.reconstructedPowerW.toFixed(4)} W)
           </div>
         </div>
-        <div className="min-w-0 col-span-2 lg:col-span-1">
-          <div className="text-xs font-medium text-[var(--ml-text-muted)]">RMS Approximation Error</div>
-          <div className="mt-1 font-mono text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] tabular-nums">
+        <div className="ml-metric-tile min-w-0 col-span-2 lg:col-span-1">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">RMS Approx. Error</div>
+          <div className="mt-1 font-mono text-sm sm:text-base font-bold text-[var(--ml-accent-text)] tabular-nums">
             {result.rmsErrorV.toFixed(4)} V
           </div>
         </div>
