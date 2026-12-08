@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  Activity,
   ArrowRight,
   BookOpen,
   ChevronDown,
@@ -18,7 +17,6 @@ import {
 import type { AppRoute } from '../../components/layout/Navbar';
 import { HeroSignalCanvas } from '../../components/visualizations/HeroSignalCanvas';
 import { HorizontalCarousel } from '../../components/ui/HorizontalCarousel';
-import { MogedLabLogoMark } from '../../components/ui/MogedLabLogo';
 import { ResilientImage } from '../../components/ui/ResilientImage';
 import {
   getAllChapters,
@@ -194,69 +192,44 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
       <section className="relative overflow-hidden border-b border-[var(--ml-border)] ml-desktop-grid-bg bg-[radial-gradient(ellipse_at_top_left,_rgba(8,127,140,0.08),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(85,86,184,0.07),_transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(53,198,200,0.08),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(145,133,246,0.07),_transparent_50%)] py-8 sm:py-12 xl:py-16">
         <div className="moged-container">
           <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left Brand Identity & Action Column */}
+            {/* Left Value Proposition & Action Column */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-col justify-center lg:col-span-6 min-w-0"
             >
-              {/* Compact Official MogedLab Brand Presentation */}
-              <div className="flex items-center gap-3 sm:gap-3.5">
-                <MogedLabLogoMark size="lg" />
-                <div className="min-w-0">
-                  <div className="font-display text-lg sm:text-[21px] font-bold tracking-tight text-[var(--ml-text-primary)] leading-tight">
-                    Moged<span className="text-[var(--ml-accent-text)]">Lab</span>{' '}
-                    <span className="font-semibold text-[var(--ml-accent-text)] opacity-90">(ሞገድ)</span>
-                  </div>
-                  <p className="mt-0.5 text-xs sm:text-sm font-medium italic text-[var(--ml-text-muted)]">
-                    Communications Engineering Studio
-                  </p>
-                </div>
-              </div>
+              <p className="text-[11.5px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ml-accent-text)]">
+                Communications Engineering
+              </p>
 
-              <h1 className="headline-balance mt-4 sm:mt-5 font-display text-[25px] leading-[1.15] font-bold tracking-tight text-[var(--ml-text-primary)] sm:text-[38px] lg:text-[42px] xl:text-[44px]">
-                Understand the theory. Visualize the science. Master the wave.
+              <h1 className="headline-balance mt-2.5 sm:mt-3 font-display text-[28px] leading-[1.12] font-bold tracking-[-0.025em] text-[var(--ml-text-primary)] sm:text-[40px] lg:text-[44px] xl:text-[46px]">
+                Understand the Signals.
+                <br className="hidden sm:inline" /> Explore the Systems.
               </h1>
+
+              <p className="mt-3.5 sm:mt-4 max-w-[50ch] text-[15px] sm:text-[17px] leading-[1.6] text-[var(--ml-text-body)]">
+                Learn communication systems through interactive experiments, visual explanations, and practical engineering applications.
+              </p>
 
               {/* Primary & Secondary Action Buttons */}
               <div className="mt-5 sm:mt-7 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                 <button
                   type="button"
-                  onClick={() => onNavigate('chapter-detail', { chapterId: 'dc-ch1' })}
-                  className="inline-flex min-h-[46px] sm:min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg ml-btn-primary px-6 py-2.5 sm:py-3 text-[15px] sm:text-base font-semibold shadow-sm dark:shadow-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] cursor-pointer"
+                  onClick={() => onNavigate('chapters')}
+                  className="inline-flex min-h-[46px] sm:min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg ml-btn-primary px-6 py-2.5 sm:py-3 text-[15px] sm:text-base font-semibold shadow-sm dark:shadow-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] cursor-pointer whitespace-nowrap"
                 >
-                  <span>Start Learning</span>
-                  <ArrowRight className="h-4.5 w-4.5" aria-hidden="true" />
+                  <span>Explore Learning</span>
+                  <ArrowRight className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
                 </button>
-                <div className="grid grid-cols-3 gap-2 sm:contents">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('laboratory')}
-                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-[#087f8c]/65 hover:text-[#066974] dark:border-[#303945] dark:bg-[#202833] px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium dark:text-[#d4dce6] transition-colors dark:hover:border-[#35c6c8]/55 dark:hover:text-[#f1f4f8] cursor-pointer whitespace-nowrap"
-                  >
-                    <FlaskConical className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
-                    <span className="sm:hidden">Signal Lab</span>
-                    <span className="hidden sm:inline">Open Laboratory</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('media-lab')}
-                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-emerald-600/60 hover:text-emerald-800 dark:border-[#303945] dark:bg-[#202833] px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium dark:text-[#d4dce6] transition-colors dark:hover:border-[#3dd6a3]/55 dark:hover:text-[#f1f4f8] cursor-pointer whitespace-nowrap"
-                  >
-                    <Activity className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-emerald-700 dark:text-[#3dd6a3] shrink-0" aria-hidden="true" />
-                    <span>Media Lab</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('tradeoffs')}
-                    className="inline-flex min-h-[44px] sm:min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-[#5556b8]/65 hover:text-[#4647a3] dark:border-[#303945] dark:bg-[#202833] px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-base font-medium dark:text-[#d4dce6] transition-colors dark:hover:border-[#9185f6]/55 dark:hover:text-[#f1f4f8] cursor-pointer whitespace-nowrap"
-                  >
-                    <Scale className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-[var(--ml-indigo-text)] dark:text-[#a59bf8] shrink-0" aria-hidden="true" />
-                    <span className="sm:hidden">Trade-offs</span>
-                    <span className="hidden sm:inline">Trade-off Lab</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('laboratory')}
+                  className="inline-flex min-h-[46px] sm:min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg border ml-card border-[var(--ml-border-strong)] text-[var(--ml-text-secondary)] hover:border-[#087f8c]/65 hover:text-[#066974] dark:border-[#303945] dark:bg-[#202833] px-5 py-2.5 sm:py-3 text-[15px] sm:text-base font-medium dark:text-[#d4dce6] transition-colors dark:hover:border-[#35c6c8]/55 dark:hover:text-[#f1f4f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] cursor-pointer whitespace-nowrap"
+                >
+                  <FlaskConical className="h-4.5 w-4.5 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
+                  <span>Explore Simulations</span>
+                </button>
               </div>
 
               {/* Clean typographic curriculum proof strip */}

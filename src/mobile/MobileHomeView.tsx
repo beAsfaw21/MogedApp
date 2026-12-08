@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   CheckCircle2,
   ClipboardCheck,
   Compass,
@@ -215,11 +214,11 @@ export function MobileHomeView({
       {/* Interactive Signal Engineering Hero */}
       <section className="rounded-2xl border border-[var(--ml-border)] bg-gradient-to-b from-white to-[#edf3fa] shadow-[var(--ml-shadow-card)] dark:border-[#303945] dark:from-[#1d242e] dark:to-[#181e27] dark:shadow-none p-3.5 space-y-3">
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-xs font-mono">
-            <span className="font-semibold text-[var(--ml-accent-text)] dark:text-[#a59bf8]">
-              Communication Systems Lab
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-[10.5px] min-[360px]:text-[11px] font-semibold uppercase tracking-[0.07em] min-[360px]:tracking-[0.11em] text-[var(--ml-accent-text)] dark:text-[#a59bf8] truncate">
+              Communications Engineering
             </span>
-            <span className="text-[var(--ml-text-muted)] dark:text-[#8793a3] tabular-nums">
+            <span className="font-mono text-[11px] min-[360px]:text-xs text-[var(--ml-text-muted)] dark:text-[#8793a3] tabular-nums whitespace-nowrap shrink-0">
               {completedCount}/{totalTopics} · {progressPct}%
             </span>
           </div>
@@ -231,9 +230,14 @@ export function MobileHomeView({
           </div>
         </div>
 
-        <h1 className="font-display text-[23px] min-[360px]:text-[25px] font-bold leading-[1.16] tracking-tight text-[var(--ml-text-primary)] headline-balance">
-          Explore Live Signals &amp; Modulation
-        </h1>
+        <div className="space-y-1.5">
+          <h1 className="font-display text-[22px] min-[360px]:text-[24px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--ml-text-primary)] headline-balance">
+            Understand the Signals. Explore the Systems.
+          </h1>
+          <p className="text-[13px] leading-[1.46] text-[var(--ml-text-body)]">
+            Learn communication systems through interactive experiments, visual explanations, and practical engineering applications.
+          </p>
+        </div>
 
         {/* Live Signal Oscilloscope Preview */}
         <div className="rounded-xl border ml-panel p-2.5 space-y-2.5">
@@ -262,7 +266,7 @@ export function MobileHomeView({
             ))}
           </div>
 
-          <div className="relative h-28 w-full overflow-hidden rounded-lg border ml-plot">
+          <div className="relative h-24 w-full overflow-hidden rounded-lg border ml-plot">
             <canvas
               ref={canvasRef}
               className="block h-full w-full"
@@ -311,24 +315,34 @@ export function MobileHomeView({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            onNavigate('chapter-detail', {
-              chapterId: resumeChapterId,
-              topicId: resumeTopicId,
-            })
-          }
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl ml-btn-primary px-4 py-2.5 text-base font-semibold transition-colors cursor-pointer"
-        >
-          <BookOpen className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
-          <span>
-            {completedCount > 0
-              ? `Continue Learning · Ch ${resumeChapterNumber}`
-              : `Start Learning · Ch ${resumeChapterNumber}`}
-          </span>
-          <ArrowRight className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
-        </button>
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              completedCount > 0
+                ? onNavigate('chapter-detail', {
+                    chapterId: resumeChapterId,
+                    topicId: resumeTopicId,
+                  })
+                : onNavigate('chapters')
+            }
+            className="flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-xl ml-btn-primary px-3 py-2 text-[13.5px] min-[390px]:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <span>
+              {completedCount > 0
+                ? `Continue · Ch ${resumeChapterNumber}`
+                : 'Explore Learning'}
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('laboratory')}
+            className="flex min-h-[46px] w-full items-center justify-center rounded-xl border ml-card border-[var(--ml-border-strong)] px-3 py-2 text-[13.5px] min-[390px]:text-sm font-semibold text-[var(--ml-text-secondary)] hover:border-[#087f8c]/65 hover:text-[#066974] dark:border-[#303945] dark:bg-[#202833] dark:text-[#d4dce6] dark:hover:border-[#35c6c8]/55 dark:hover:text-[#f1f4f8] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Explore Simulations
+          </button>
+        </div>
       </section>
 
       {/* Quick Launch Shortcuts */}
