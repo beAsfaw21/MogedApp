@@ -10,6 +10,7 @@ import {
   getExperimentById,
 } from '../../content/experiments/experimentRegistry';
 import { getChapterById } from '../../content/registry/curriculumRegistry';
+import { handleRovingTabKeyDown } from '../../utils/a11y';
 import type { EngineeringApplication } from '../../types/curriculum';
 
 type ApplicationsViewMode = 'beginner' | 'advanced';
@@ -47,7 +48,7 @@ export function ApplicationsView({
   };
 
   return (
-    <main className="moged-container py-5 sm:py-8 lg:py-10">
+    <div className="moged-container py-5 sm:py-8 lg:py-10">
       {/* Top Hero Banner */}
       <header className="rounded-2xl border ml-feature-band p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -111,8 +112,10 @@ export function ApplicationsView({
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  tabIndex={active ? 0 : -1}
                   data-active={active}
                   onClick={() => setSelectedChapterFilter(f.id)}
+                  onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
                   className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
                 >
                   {f.label}
@@ -326,6 +329,6 @@ export function ApplicationsView({
           </HorizontalCarousel>
         </div>
       )}
-    </main>
+    </div>
   );
 }

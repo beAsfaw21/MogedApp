@@ -126,7 +126,14 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
             <span>Reset</span>
           </button>
         </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--ml-border)]/80" aria-hidden="true">
+        <div
+          className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--ml-border)]/80"
+          role="progressbar"
+          aria-label="Quiz completion"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={completionPct}
+        >
           <div
             className="h-full rounded-full bg-[var(--ml-accent)] transition-[width] duration-300"
             style={{ width: `${completionPct}%` }}
@@ -137,9 +144,14 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      <div
+        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+        role="group"
+        aria-label="Filter quizzes by chapter"
+      >
         <button
           type="button"
+          aria-pressed={chapterFilter === 'all'}
           onClick={() => setChapterFilter('all')}
           data-active={chapterFilter === 'all'}
           className="ml-chip !min-h-[42px] !px-3.5 shrink-0"
@@ -150,6 +162,7 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
           <button
             key={ch.id}
             type="button"
+            aria-pressed={chapterFilter === ch.id}
             onClick={() => setChapterFilter(ch.id)}
             data-active={chapterFilter === ch.id}
             className="ml-chip !min-h-[42px] !px-3.5 shrink-0"
@@ -210,6 +223,7 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
                     <button
                       key={opt}
                       type="button"
+                      aria-pressed={picked === optIdx}
                       onClick={() =>
                         setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                       }
@@ -230,6 +244,8 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
               </div>
               {answered && (
                 <div
+                  role="status"
+                  aria-live="polite"
                   className={`flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[15px] leading-relaxed ${
                     isCorrect
                       ? 'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-200'

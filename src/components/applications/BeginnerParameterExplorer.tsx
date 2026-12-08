@@ -311,7 +311,7 @@ export function BeginnerParameterExplorer({
                                 <div key={v.symbol} className="text-[15px] leading-relaxed min-w-0 break-words">
                                   <MathFormula latex={symbolLatex} className="font-semibold text-[#066d78] dark:text-[#47d3d5]" />{' '}
                                   <span className="text-[#344763] dark:text-slate-200">— {v.meaning}</span>{' '}
-                                  <span className="font-mono text-[#52647b] dark:text-slate-400">({v.unit})</span>
+                                  <span className="font-mono text-[#4c5b6e] dark:text-[#9aa6b5]">({v.unit})</span>
                                 </div>
                               );
                             })}

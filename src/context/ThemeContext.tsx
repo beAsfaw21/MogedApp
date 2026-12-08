@@ -91,7 +91,7 @@ export function getChartPalette(theme: ThemeMode): ChartPalette {
     grid: 'rgba(181, 191, 204, 0.08)',
     gridStrong: 'rgba(181, 191, 204, 0.16)',
     axis: 'rgba(181, 191, 204, 0.28)',
-    tick: '#8793a3',
+    tick: '#9aa6b5',
     textPrimary: '#f1f4f8',
     textSecondary: '#b5bfcc',
     tracePrimary: '#35c6c8',

@@ -180,9 +180,10 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
         <button
           type="button"
           onClick={handleTogglePlayComparison}
+          aria-pressed={isPlayingBoth}
           className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 cursor-pointer self-start"
         >
-          {isPlayingBoth ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          {isPlayingBoth ? <Square className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
           <span>{isPlayingBoth ? 'Stop Recovered Playback' : 'Listen to Recovered Audio'}</span>
         </button>
       </div>
@@ -290,10 +291,10 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
               Time-Domain Envelope Overlay
             </span>
             <span className="text-xs sm:text-sm text-[var(--ml-text-body)]">
-              <span className="text-[var(--ml-accent-text)]">Teal/Cyan: Original</span> · <span className="text-amber-700 dark:text-amber-400">Amber: Recovered</span>
+              <span className="font-medium text-[var(--ml-accent-text)]">Original Input (Teal band)</span> · <span className="font-medium text-amber-700 dark:text-amber-400">Recovered Output (Amber overlay)</span>
             </span>
           </div>
-          <svg viewBox="0 0 640 150" className="w-full rounded-xl border ml-plot" aria-label="Original vs recovered audio waveform envelope">
+          <svg viewBox="0 0 640 150" role="img" className="w-full rounded-xl border ml-plot" aria-label="Original vs recovered audio waveform envelope">
             <line x1="0" y1="75" x2="640" y2="75" stroke={palette.axis} strokeWidth="1" />
             {waveformPaths.orig && (
               <path
@@ -318,13 +319,13 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ml-border-subtle)] pb-2 text-xs sm:text-[15px]">
             <span className="font-semibold text-[var(--ml-text-primary)]">Magnitude Spectrum Comparison (dB)</span>
             <span className="text-xs sm:text-sm text-[var(--ml-text-body)]">
-              <span className="text-[var(--ml-accent-text)]">Teal/Cyan: Original</span> · <span className="text-emerald-700 dark:text-emerald-400">Green: Recovered</span>
+              <span className="font-medium text-[var(--ml-accent-text)]">Original Input (Dashed Teal)</span> · <span className="font-medium text-emerald-700 dark:text-emerald-400">Recovered Output (Solid Green)</span>
             </span>
           </div>
-          <svg viewBox="0 0 640 160" className="w-full rounded-xl border ml-plot" aria-label="Original vs recovered audio frequency spectrum">
+          <svg viewBox="0 0 640 160" role="img" className="w-full rounded-xl border ml-plot" aria-label="Original vs recovered audio frequency spectrum">
             <line x1="0" y1="40" x2="640" y2="40" stroke={palette.gridStrong} strokeDasharray="3 3" strokeWidth="1" />
             <line x1="0" y1="95" x2="640" y2="95" stroke={palette.gridStrong} strokeDasharray="3 3" strokeWidth="1" />
-            {spectrumPaths.orig && <path d={spectrumPaths.orig} fill="none" stroke={palette.tracePrimary} strokeWidth="1.7" opacity="0.88" />}
+            {spectrumPaths.orig && <path d={spectrumPaths.orig} fill="none" stroke={palette.tracePrimary} strokeDasharray="5 3" strokeWidth="1.7" opacity="0.88" />}
             {spectrumPaths.rec && <path d={spectrumPaths.rec} fill="none" stroke={palette.traceMessage} strokeWidth="1.8" />}
           </svg>
           <div className="flex justify-between font-mono text-xs sm:text-sm text-[var(--ml-text-muted)]">
@@ -344,7 +345,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
           className="ml-btn-secondary w-full !justify-between text-[var(--ml-accent-text)]"
         >
           <span>{mobileNotesOpen ? 'Hide Assumptions & Engineering Analysis' : 'Show Assumptions & Engineering Q&A'}</span>
-          {mobileNotesOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+          {mobileNotesOpen ? <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" /> : <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />}
         </button>
       </div>
 

@@ -46,7 +46,7 @@ function MiniWaveformSvg({ samples }: { samples: number[] }) {
   }, [samples]);
 
   return (
-    <svg viewBox="0 0 320 80" className="h-20 w-full rounded-xl border ml-plot" aria-label="Stage waveform snapshot">
+    <svg viewBox="0 0 320 80" role="img" className="h-20 w-full rounded-xl border ml-plot" aria-label="Stage waveform snapshot">
       <line x1="0" y1="40" x2="320" y2="40" stroke={palette.axis} strokeWidth="1" />
       {path && <path d={path} fill="none" stroke={palette.tracePrimary} strokeWidth="1.8" />}
     </svg>
@@ -73,7 +73,7 @@ function MiniSpectrumSvg({ bins }: { bins: Array<{ freqHz: number; db: number }>
 
   return (
     <div className="space-y-1.5">
-      <svg viewBox="0 0 320 80" className="h-20 w-full rounded-xl border ml-plot" aria-label="Stage frequency spectrum snapshot">
+      <svg viewBox="0 0 320 80" role="img" className="h-20 w-full rounded-xl border ml-plot" aria-label="Stage frequency spectrum snapshot">
         {path && <path d={path} fill="none" stroke={palette.traceMessage} strokeWidth="1.8" />}
       </svg>
       <div className="flex justify-between font-mono text-xs sm:text-sm text-[var(--ml-text-muted)]">

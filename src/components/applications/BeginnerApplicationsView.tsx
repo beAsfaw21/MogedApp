@@ -917,7 +917,7 @@ export function BeginnerApplicationsView({
                   href={res.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ml-panel ml-card-interactive group flex flex-col justify-between rounded-2xl border p-4 sm:p-6 min-w-0"
+                  className="relative ml-panel ml-card-interactive group flex flex-col justify-between rounded-2xl border p-4 sm:p-6 min-w-0"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -928,6 +928,7 @@ export function BeginnerApplicationsView({
                           <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
                         )}
                         <span>{res.actionLabel}</span>
+                        <span className="sr-only"> (opens in a new tab)</span>
                       </span>
                       <span className="ml-label truncate">
                         {res.provider}

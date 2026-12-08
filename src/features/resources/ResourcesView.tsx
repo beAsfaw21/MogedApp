@@ -213,6 +213,9 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
           </div>
 
           <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 w-full xl:w-auto min-w-0">
+            <span className="sr-only" role="status" aria-live="polite">
+              {copiedFormulaKey ? 'Formula copied to clipboard.' : ''}
+            </span>
             <div
               className="ml-segmented overflow-x-auto no-scrollbar max-w-full sm:flex-wrap"
               role="group"
@@ -224,6 +227,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                   <button
                     key={tab.id}
                     type="button"
+                    aria-pressed={active}
                     data-active={active}
                     onClick={() => setFormulaCategory(tab.id)}
                     className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"

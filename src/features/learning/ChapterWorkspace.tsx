@@ -358,6 +358,7 @@ function PublishedChapterBody({
                       key={topic.id}
                       type="button"
                       onClick={() => onSelectTopic(topic.id)}
+                      aria-current={selected ? 'page' : undefined}
                       className={`flex w-full min-h-[42px] items-start gap-2.5 rounded-lg border-l-2 px-3 py-2 text-left text-sm font-medium transition-colors cursor-pointer ${
                         selected
                           ? 'border-l-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] font-semibold'
@@ -397,7 +398,7 @@ function PublishedChapterBody({
 
         {/* Main Topic Content Workspace */}
         {activeTopic && (
-          <main className="min-w-0 space-y-5 sm:space-y-8 lg:col-span-9">
+          <div className="min-w-0 space-y-5 sm:space-y-8 lg:col-span-9">
             <TopicRenderer
               topic={activeTopic}
               initialSectionId={initialSectionId}
@@ -433,7 +434,7 @@ function PublishedChapterBody({
                 </button>
               )}
             </div>
-          </main>
+          </div>
         )}
       </div>
     </div>
@@ -798,6 +799,7 @@ function TopicRenderer({
 
           <button
             type="button"
+            aria-pressed={isCompleted}
             onClick={onToggleComplete}
             className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               isCompleted
@@ -932,6 +934,7 @@ function TopicRenderer({
             >
               <button
                 type="button"
+                aria-pressed={angleMode === 'fm'}
                 data-active={angleMode === 'fm'}
                 onClick={() => setAngleMode('fm')}
                 className="ml-segmented-tab"
@@ -940,6 +943,7 @@ function TopicRenderer({
               </button>
               <button
                 type="button"
+                aria-pressed={angleMode === 'pm'}
                 data-active={angleMode === 'pm'}
                 onClick={() => setAngleMode('pm')}
                 className="ml-segmented-tab"
@@ -1032,7 +1036,7 @@ function TopicRenderer({
               <h2 className="font-display text-xl sm:text-[28px] font-bold text-[#17243a] dark:text-white">
                 {topic.simulation.title}
               </h2>
-              <p className="mt-1 sm:mt-1.5 text-sm sm:text-base text-[#52647b] dark:text-slate-300">{topic.visualExplanationNote}</p>
+              <p className="mt-1 sm:mt-1.5 text-sm sm:text-base text-[var(--ml-text-muted)]">{topic.visualExplanationNote}</p>
             </div>
           </div>
 
@@ -1333,19 +1337,19 @@ function TopicRenderer({
               {/* Real-time Numerical Readouts */}
               <div className="ml-panel mt-4 sm:mt-5 grid grid-cols-2 gap-3 sm:gap-4 rounded-xl border p-3.5 sm:p-5 lg:grid-cols-2 xl:grid-cols-4">
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm text-[#52647b] dark:text-slate-400">Tx Power</div>
+                  <div className="text-xs sm:text-sm text-[var(--ml-text-muted)]">Tx Power</div>
                   <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-[#17243a] dark:text-white tabular-nums truncate">
                     {simData.result.measurements.txPowerW.toFixed(3)} W
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm text-[#52647b] dark:text-[#8793a3]">Carson / Occ. BW</div>
+                  <div className="text-xs sm:text-sm text-[var(--ml-text-muted)]">Carson / Occ. BW</div>
                   <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums truncate">
                     {simData.result.measurements.carsonBandwidthHz.toFixed(0)} Hz
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm text-[#52647b] dark:text-[#8793a3]">Pre-Det SNR</div>
+                  <div className="text-xs sm:text-sm text-[var(--ml-text-muted)]">Pre-Det SNR</div>
                   <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-[#17243a] dark:text-white tabular-nums truncate">
                     {simData.cfg.channel.awgnEnabled
                       ? `${simData.result.measurements.preDetectionSnrDb.toFixed(1)} dB`
@@ -1353,7 +1357,7 @@ function TopicRenderer({
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm text-[#52647b] dark:text-[#8793a3]">Output SINAD</div>
+                  <div className="text-xs sm:text-sm text-[var(--ml-text-muted)]">Output SINAD</div>
                   <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums truncate">
                     {simData.result.measurements.outputSinadDb.toFixed(1)} dB
                   </div>
@@ -1433,6 +1437,7 @@ function TopicRenderer({
                   key={cmp.id}
                   type="button"
                   onClick={() => setActiveCmpIndex(idx)}
+                  aria-pressed={activeCmpIndex === idx}
                   className="ml-chip"
                   data-active={activeCmpIndex === idx}
                 >
@@ -1495,6 +1500,7 @@ function TopicRenderer({
                       onClick={() =>
                         setRevealedHints((prev) => ({ ...prev, [exe.id]: !prev[exe.id] }))
                       }
+                      aria-expanded={revealed}
                       className="ml-btn-quiet mt-2 !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent"
                     >
                       <Lightbulb className="h-4 w-4" aria-hidden="true" />
@@ -1558,6 +1564,7 @@ function TopicRenderer({
                           onClick={() =>
                             setQuizSelection((prev) => ({ ...prev, [q.id]: idx }))
                           }
+                          aria-pressed={isPicked}
                           className={`flex min-h-[46px] items-start gap-2.5 rounded-xl border px-3.5 sm:px-4 py-2.5 sm:py-3 text-left text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${btnStyle}`}
                         >
                           <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${badgeStyle}`} aria-hidden="true">
@@ -1570,6 +1577,8 @@ function TopicRenderer({
                   </div>
                   {answered && (
                     <div
+                      role="status"
+                      aria-live="polite"
                       className={`ml-reveal mt-3.5 sm:mt-4 rounded-xl border px-3.5 py-2.5 text-sm sm:text-[15px] leading-relaxed ${
                         isCorrect
                           ? 'border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'

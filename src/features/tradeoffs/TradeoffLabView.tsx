@@ -88,7 +88,7 @@ export function TradeoffLabView({
   const hasSharedMedia = Boolean(sharedMedia?.audioAsset || sharedMedia?.videoAsset);
 
   return (
-    <main className="moged-container py-5 sm:py-8 lg:py-10 space-y-5 sm:space-y-10">
+    <div className="moged-container py-5 sm:py-8 lg:py-10 space-y-5 sm:space-y-10">
       {/* Top Hero / Philosophy Header */}
       <header className="rounded-2xl border ml-feature-band p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -142,6 +142,7 @@ export function TradeoffLabView({
           >
             <button
               type="button"
+              aria-pressed={labMode === 'curriculum'}
               data-active={labMode === 'curriculum'}
               onClick={() => setLabMode('curriculum')}
               className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
@@ -151,6 +152,7 @@ export function TradeoffLabView({
             </button>
             <button
               type="button"
+              aria-pressed={labMode === 'real-media'}
               data-active={labMode === 'real-media'}
               onClick={() => setLabMode('real-media')}
               className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
@@ -176,6 +178,7 @@ export function TradeoffLabView({
                   <button
                     key={flt.id}
                     type="button"
+                    aria-pressed={active}
                     data-active={active}
                     onClick={() => setChapterFilter(flt.id)}
                     className="ml-chip min-h-[44px] sm:min-h-[38px] shrink-0"
@@ -227,6 +230,7 @@ export function TradeoffLabView({
                   <button
                     key={cmp.id}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => setActiveId(cmp.id)}
                     className={`shrink-0 w-[235px] sm:w-[260px] lg:w-full snap-start min-h-[48px] rounded-xl border px-3.5 py-2.5 sm:px-4 sm:py-3 text-left transition-all cursor-pointer ${
                       selected
@@ -333,6 +337,6 @@ export function TradeoffLabView({
           ))}
         </div>
       </section>
-    </main>
+    </div>
   );
 }

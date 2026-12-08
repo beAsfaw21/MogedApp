@@ -29,6 +29,7 @@ import { MobileLabView } from './mobile/MobileLabView';
 import { MobileLearnView } from './mobile/MobileLearnView';
 import { MobileMediaView } from './mobile/MobileMediaView';
 import { scrollToTopRespectingMotion } from './utils/motion';
+import { formatRouteAnnouncement } from './utils/a11y';
 import type { EngineeringApplication } from './types/curriculum';
 import type { ApplicationExperimentId } from './types/experiments';
 
@@ -411,9 +412,24 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col ml-canvas pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-xl focus:border focus:border-[var(--ml-accent)] focus:bg-[var(--ml-bg-surface)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--ml-text-primary)] focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {formatRouteAnnouncement(activeRoute)}
+      </div>
+
       <Navbar activeRoute={activeRoute} onNavigate={handleNavigate} />
 
-      <div key={activeRoute} className="flex-1 ml-page-enter">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        key={activeRoute}
+        className="flex-1 ml-page-enter focus:outline-none"
+      >
         {activeRoute === 'home' && (
           <HomeView onNavigate={handleNavigate} recentTopicTitle={recentTopicTitle} />
         )}
@@ -473,7 +489,7 @@ export default function App() {
         {activeRoute === 'architecture' && (
           <ArchitectureDocsView onNavigate={handleNavigate} />
         )}
-      </div>
+      </main>
 
       <Footer onNavigate={handleNavigate} />
       <MobileBottomNav activeRoute={activeRoute} onNavigate={handleNavigate} />

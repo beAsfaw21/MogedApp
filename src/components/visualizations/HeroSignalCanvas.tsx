@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { useChartTheme } from '../../context/ThemeContext';
 import { createDefaultSimulationConfig, runSimulation } from '../../simulation-engine/engine';
+import { handleRovingTabKeyDown } from '../../utils/a11y';
+import { prefersReducedMotion } from '../../utils/motion';
 import type { SimulationConfig } from '../../types/simulation';
 
 type HeroPreset = 'am' | 'fm' | 'gibbs';
@@ -10,7 +12,7 @@ export function HeroSignalCanvas() {
   const palette = useChartTheme();
   const [preset, setPreset] = useState<HeroPreset>('am');
   const [paramValue, setParamValue] = useState<number>(0.8);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotion());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const phaseOffsetRef = useRef<number>(0);
 
@@ -202,8 +204,10 @@ export function HeroSignalCanvas() {
               type="button"
               role="tab"
               aria-selected={preset === tab.id}
+              tabIndex={preset === tab.id ? 0 : -1}
               data-active={preset === tab.id}
               onClick={() => handlePresetChange(tab.id as HeroPreset)}
+              onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
               className="ml-segmented-tab !min-h-[38px] !px-3 sm:!px-3.5 !text-xs sm:!text-sm"
             >
               {tab.label}
@@ -224,7 +228,7 @@ export function HeroSignalCanvas() {
             aria-hidden="true"
             className={`h-1.5 w-1.5 rounded-full transition-colors ${
               isPlaying
-                ? 'bg-emerald-500 dark:bg-emerald-400 animate-pulse'
+                ? 'bg-emerald-500 dark:bg-emerald-400 motion-safe:animate-pulse'
                 : 'bg-[var(--ml-text-muted)]/55'
             }`}
           />
@@ -253,6 +257,7 @@ export function HeroSignalCanvas() {
       <div className="relative mt-3 sm:mt-4 h-44 sm:h-68 w-full overflow-hidden rounded-xl border ml-plot">
         <canvas
           ref={canvasRef}
+          role="img"
           className="h-full w-full block"
           aria-label="Live interactive signal waveform oscilloscope"
         />
@@ -272,7 +277,7 @@ export function HeroSignalCanvas() {
           <span className="uppercase tracking-wider">FFT Magnitude (0 – 1.4 kHz)</span>
           <span className="font-semibold text-[var(--ml-text-secondary)]">Peak: {simResult.measurements.dominantTxFreqHz.toFixed(0)} Hz</span>
         </div>
-        <div className="flex h-10 sm:h-14 items-end gap-[2px]">
+        <div className="flex h-10 sm:h-14 items-end gap-[2px]" aria-hidden="true">
           {spectrumBars.map((bin, idx) => {
             const norm = Math.max(0.04, Math.min(1, (bin.txMagDb + 70) / 72));
             return (

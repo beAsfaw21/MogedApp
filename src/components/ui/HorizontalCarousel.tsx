@@ -8,6 +8,7 @@ import {
   type WheelEvent,
 } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { prefersReducedMotion } from '../../utils/motion';
 
 interface HorizontalCarouselProps {
   ariaLabel: string;
@@ -112,13 +113,10 @@ export function HorizontalCarousel({
     const firstCard = el.firstElementChild as HTMLElement | null;
     const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : 360;
     const visibleStep = Math.max(cardWidth, Math.round(el.clientWidth * 0.72));
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     el.scrollBy({
       left: direction * visibleStep,
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
   }, []);
 
@@ -140,12 +138,15 @@ export function HorizontalCarousel({
       scrollByStep(-1);
     } else if (e.key === 'Home') {
       e.preventDefault();
-      trackRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+      trackRef.current?.scrollTo({
+        left: 0,
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      });
     } else if (e.key === 'End' && trackRef.current) {
       e.preventDefault();
       trackRef.current.scrollTo({
         left: trackRef.current.scrollWidth,
-        behavior: 'smooth',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       });
     }
   };
@@ -162,58 +163,52 @@ export function HorizontalCarousel({
 
   const baseTrackClasses =
     mobileLayout === 'horizontal-strip'
-      ? 'flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 no-scrollbar md:py-1.5 md:pb-3.5 md:gap-5 lg:gap-6 md:ml-hscroll'
-      : 'flex flex-col gap-4 md:flex-row md:items-stretch md:overflow-x-auto md:snap-x md:snap-mandatory md:gap-5 lg:gap-6 md:py-1.5 md:pb-3.5 md:ml-hscroll';
+      ? 'flex overflow-x-auto snap-x snap-mandatory gap-3.5 py-1.5 pb-2.5 -mx-3.5 px-4 sm:mx-0 sm:px-1 no-scrollbar md:py-2 md:pb-3.5 md:gap-5 lg:gap-6 md:ml-hscroll'
+      : 'flex flex-col gap-4 py-1 md:flex-row md:items-stretch md:overflow-x-auto md:snap-x md:snap-mandatory md:gap-5 lg:gap-6 md:py-2 md:px-1 md:-mx-1 md:pb-3.5 md:ml-hscroll';
 
   return (
     <div className={`relative min-w-0 ${className}`}>
       {scrollState.hasOverflow && (
-        <>
-          {mobileLayout === 'horizontal-strip' && (
-            <div className="mb-2 flex items-center justify-between gap-2 text-xs font-mono text-[var(--ml-text-muted)] md:hidden">
-              <span>{hintLabel ?? 'Swipe cards'}</span>
-              <span>Swipe →</span>
-            </div>
-          )}
-          <div className="mb-3 hidden md:flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 text-xs text-[var(--ml-text-muted)]">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 text-xs text-[var(--ml-text-muted)] min-w-0">
+            <div
+              className="relative h-1.5 w-20 sm:w-28 shrink-0 overflow-hidden rounded-full bg-[var(--ml-border)]/75"
+              aria-hidden="true"
+            >
               <div
-                className="relative h-1.5 w-28 overflow-hidden rounded-full bg-[var(--ml-border)]/75"
-                aria-hidden="true"
-              >
-                <div
-                  className="absolute inset-y-0 rounded-full bg-[var(--ml-accent)] transition-[left,width] duration-150"
-                  style={{
-                    left: `${scrollState.thumbLeftPct}%`,
-                    width: `${scrollState.thumbWidthPct}%`,
-                  }}
-                />
-              </div>
-              <span>{hintLabel ? `${hintLabel} · Scroll or use arrows` : 'Scroll or use arrows'}</span>
+                className="absolute inset-y-0 rounded-full bg-[var(--ml-accent)] transition-[left,width] duration-150"
+                style={{
+                  left: `${scrollState.thumbLeftPct}%`,
+                  width: `${scrollState.thumbWidthPct}%`,
+                }}
+              />
             </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => scrollByStep(-1)}
-                disabled={!scrollState.canScrollLeft}
-                aria-label={`Scroll ${ariaLabel} left`}
-                className="ml-btn-icon"
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollByStep(1)}
-                disabled={!scrollState.canScrollRight}
-                aria-label={`Scroll ${ariaLabel} right`}
-                className="ml-btn-icon"
-              >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
+            <span className="truncate">
+              {hintLabel ? `${hintLabel} · Scroll or use arrows` : 'Scroll or use arrows'}
+            </span>
           </div>
-        </>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => scrollByStep(-1)}
+              disabled={!scrollState.canScrollLeft}
+              aria-label={`Scroll ${ariaLabel} left`}
+              className="ml-btn-icon !h-10 !w-10"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollByStep(1)}
+              disabled={!scrollState.canScrollRight}
+              aria-label={`Scroll ${ariaLabel} right`}
+              className="ml-btn-icon !h-10 !w-10"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       )}
 
       <div
@@ -225,7 +220,7 @@ export function HorizontalCarousel({
         onScroll={updateScrollState}
         onKeyDown={handleKeyDown}
         onWheel={handleWheel}
-        className={`${baseTrackClasses} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ml-accent)] rounded-xl ${trackClassName}`}
+        className={`relative ${baseTrackClasses} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ml-accent)] rounded-xl ${trackClassName}`}
       >
         {children}
       </div>

@@ -12,6 +12,7 @@ import { getAllChapters } from '../content/registry/curriculumRegistry';
 import type { NavigateFn } from '../content/resourceNavigation';
 import { useChartTheme } from '../context/ThemeContext';
 import { createDefaultSimulationConfig, runSimulation } from '../simulation-engine/engine';
+import { handleRovingTabKeyDown } from '../utils/a11y';
 import type { SimulationConfig } from '../types/simulation';
 
 interface MobileHomeViewProps {
@@ -222,7 +223,14 @@ export function MobileHomeView({
               {completedCount}/{totalTopics} · {progressPct}%
             </span>
           </div>
-          <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--ml-border)]">
+          <div
+            role="progressbar"
+            aria-label="Course completion progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progressPct}
+            className="h-1 w-full overflow-hidden rounded-full bg-[var(--ml-border)]"
+          >
             <div
               className="h-full rounded-full bg-[var(--ml-accent)] transition-all duration-300"
               style={{ width: `${progressPct}%` }}
@@ -254,8 +262,10 @@ export function MobileHomeView({
                 type="button"
                 role="tab"
                 aria-selected={wavePreset === tab.id}
+                tabIndex={wavePreset === tab.id ? 0 : -1}
                 data-active={wavePreset === tab.id}
                 onClick={() => setWavePreset(tab.id)}
+                onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
                 className="ml-segmented-tab !min-h-[42px] !px-1.5 !text-xs w-full"
               >
                 {tab.label}
@@ -266,6 +276,7 @@ export function MobileHomeView({
           <div className="relative h-24 w-full overflow-hidden rounded-lg border ml-plot">
             <canvas
               ref={canvasRef}
+              role="img"
               className="block h-full w-full"
               aria-label="Live simulated waveform preview"
             />

@@ -183,9 +183,10 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           <button
             type="button"
             onClick={() => setIsPlaying((p) => !p)}
+            aria-pressed={isPlaying}
             className="ml-btn-primary min-h-[44px] rounded-xl px-4 py-2 text-sm sm:text-[15px] whitespace-nowrap shrink-0"
           >
-            {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
             <span>{isPlaying ? 'Pause Playback' : 'Play Synchronized'}</span>
           </button>
           <button
@@ -197,7 +198,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             aria-label="Previous video frame"
             className="ml-btn-icon !h-11 !w-11 !rounded-xl"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -208,7 +209,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             aria-label="Next video frame"
             className="ml-btn-icon !h-11 !w-11 !rounded-xl"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -220,7 +221,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             aria-label="Reset video playback to start"
             className="ml-btn-icon !h-11 !w-11 !rounded-xl"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -236,6 +237,8 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           </div>
           <canvas
             ref={origCanvasRef}
+            role="img"
+            aria-label={`Original video frame ${safeFrameIdx + 1}`}
             data-testid="video-original-canvas"
             className="w-full rounded-lg bg-black aspect-video object-contain"
           />
@@ -250,6 +253,8 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           </div>
           <canvas
             ref={recCanvasRef}
+            role="img"
+            aria-label={`Recovered video frame ${safeFrameIdx + 1}, PSNR ${(activeMetric?.psnrDb ?? 0).toFixed(1)} dB`}
             data-testid="video-recovered-canvas"
             className="w-full rounded-lg bg-black aspect-video object-contain"
           />
@@ -264,6 +269,8 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           </div>
           <canvas
             ref={diffCanvasRef}
+            role="img"
+            aria-label={`Amplified pixel error heatmap for frame ${safeFrameIdx + 1}, SSIM ${(activeMetric?.ssim ?? 0).toFixed(3)}`}
             data-testid="video-diff-canvas"
             className="w-full rounded-lg bg-black aspect-video object-contain"
           />
@@ -370,7 +377,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               Min {m.minPsnrDb.toFixed(1)} dB
             </span>
           </div>
-          <svg viewBox="0 0 600 136" className="w-full rounded-xl border ml-plot" aria-label="Per-frame PSNR plot">
+          <svg viewBox="0 0 600 136" role="img" className="w-full rounded-xl border ml-plot" aria-label="Per-frame PSNR plot">
             <line x1="44" y1="22" x2="586" y2="22" stroke={palette.gridStrong} strokeDasharray="3 3" />
             <line x1="44" y1="68" x2="586" y2="68" stroke={palette.gridStrong} strokeDasharray="3 3" />
             <line x1="44" y1="118" x2="586" y2="118" stroke={palette.axis} />
@@ -394,7 +401,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             className="ml-btn-secondary w-full !justify-between text-[var(--ml-accent-text)]"
           >
             <span>{mobileNotesOpen ? 'Hide Assumptions & Video Analysis' : 'Show Assumptions & Video Analysis'}</span>
-            {mobileNotesOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+            {mobileNotesOpen ? <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" /> : <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />}
           </button>
         </div>
 

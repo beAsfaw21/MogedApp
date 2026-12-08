@@ -188,7 +188,7 @@ export function OscilloscopePlot({
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoverInfo(null)}
     >
-      <canvas ref={canvasRef} className="block h-full w-full" aria-label="Time-domain oscilloscope plot" />
+      <canvas ref={canvasRef} role="img" className="block h-full w-full" aria-label="Time-domain oscilloscope plot" />
       {hoverInfo && (
         <>
           <div

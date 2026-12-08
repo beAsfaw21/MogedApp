@@ -56,6 +56,10 @@ import type {
   SimulationConfig,
   WaveformType,
 } from '../types/simulation';
+import {
+  handleRovingTabKeyDown,
+  trapDialogFocusKeyDown,
+} from '../utils/a11y';
 
 interface MobileLabViewProps {
   externalPreset?: ExternalLabPresetPayload | null;
@@ -134,6 +138,7 @@ export function MobileLabView({
   const resetTimerRef = useRef<number | null>(null);
   const allParamsBtnRef = useRef<HTMLButtonElement | null>(null);
   const sheetCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const sheetContainerRef = useRef<HTMLDivElement | null>(null);
   const wasSheetOpenRef = useRef(false);
 
   useEffect(() => {
@@ -203,7 +208,11 @@ export function MobileLabView({
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setControlsSheetOpen(false);
+      if (e.key === 'Escape') {
+        setControlsSheetOpen(false);
+        return;
+      }
+      trapDialogFocusKeyDown(e, sheetContainerRef.current);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -352,13 +361,18 @@ export function MobileLabView({
         </div>
 
         {/* Horizontal Guided Lab Picker */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+          role="group"
+          aria-label="Guided application labs"
+        >
           {ALL_EXPERIMENT_DEFINITIONS.map((exp) => {
             const active = exp.experimentId === activeExperimentId;
             return (
               <button
                 key={exp.experimentId}
                 type="button"
+                aria-pressed={active}
                 onClick={() => onSelectExperiment?.(exp.experimentId)}
                 data-active={active}
                 className="ml-chip !min-h-[42px] !px-3.5 shrink-0"
@@ -383,6 +397,7 @@ export function MobileLabView({
 
             <button
               type="button"
+              aria-pressed={isAdvancedMode}
               onClick={() => setIsAdvancedMode((v) => !v)}
               data-active={isAdvancedMode}
               className="ml-chip !min-h-[42px] !px-3 shrink-0"
@@ -477,6 +492,9 @@ export function MobileLabView({
           </p>
         </div>
 
+        <span className="sr-only" role="status" aria-live="polite">
+          {justReset ? 'Lab parameters reset to defaults.' : ''}
+        </span>
         <button
           type="button"
           onClick={() => {
@@ -514,6 +532,7 @@ export function MobileLabView({
           <button
             key={p.id}
             type="button"
+            aria-pressed={activePreset === p.id}
             onClick={() => applyPreset(p.id)}
             data-active={activePreset === p.id}
             className="ml-chip !min-h-[42px] !px-3.5 shrink-0"
@@ -525,7 +544,7 @@ export function MobileLabView({
 
       {/* Guided Labs Quick Switcher */}
       {onSelectExperiment && (
-        <label className="ml-card flex min-h-[46px] w-full items-center gap-2.5 rounded-xl border px-3.5 text-base text-[var(--ml-text-primary)]">
+        <label className="ml-card flex min-h-[46px] w-full items-center gap-2.5 rounded-xl border px-3.5 text-base text-[var(--ml-text-primary)] focus-within:ring-2 focus-within:ring-[var(--ml-accent)]">
           <Compass className="h-4 w-4 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
           <select
             value=""
@@ -560,7 +579,7 @@ export function MobileLabView({
           className="ml-reveal flex items-start justify-between gap-2.5 rounded-xl border border-amber-500/45 bg-amber-50 text-amber-900 dark:bg-amber-500/10 p-3.5 text-sm leading-relaxed dark:text-amber-100"
         >
           <div className="flex items-start gap-2 min-w-0">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <span>{demodMismatch}</span>
           </div>
           <button
@@ -575,24 +594,35 @@ export function MobileLabView({
 
       {/* LIVE STAGE FIRST: Tabbed Plots */}
       <section aria-label="Live signal plots" className="space-y-2.5">
-        <div className="ml-segmented !grid grid-cols-3 w-full">
+        <div
+          className="ml-segmented !grid grid-cols-3 w-full"
+          role="tablist"
+          aria-label="Live plot view"
+        >
           {(
             [
               { id: 'oscilloscope', label: 'Oscilloscope' },
               { id: 'spectrum', label: 'Spectrum' },
               { id: 'iq', label: 'I/Q Phasor' },
             ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setPlotTab(tab.id)}
-              data-active={plotTab === tab.id}
-              className="ml-segmented-tab !min-h-[42px] w-full !px-2"
-            >
-              {tab.label}
-            </button>
-          ))}
+          ).map((tab) => {
+            const active = plotTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                tabIndex={active ? 0 : -1}
+                onClick={() => setPlotTab(tab.id)}
+                onKeyDown={(e) => handleRovingTabKeyDown(e)}
+                data-active={active}
+                className="ml-segmented-tab !min-h-[42px] w-full !px-2"
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         <div key={plotTab} className="ml-tab-panel space-y-2.5">
@@ -910,6 +940,7 @@ export function MobileLabView({
       {/* Expandable Bottom Sheet for All Secondary Parameters */}
       {controlsSheetOpen && (
         <div
+          ref={sheetContainerRef}
           className="fixed inset-0 z-50 flex flex-col justify-end"
           role="dialog"
           aria-modal="true"
@@ -939,36 +970,50 @@ export function MobileLabView({
               </button>
             </div>
 
-            <div className="ml-segmented !grid grid-cols-3 w-full">
+            <div
+              className="ml-segmented !grid grid-cols-3 w-full"
+              role="tablist"
+              aria-label="Parameter categories"
+            >
               {(
                 [
                   { id: 'source', label: 'Source' },
                   { id: 'txrx', label: 'Tx & Rx' },
                   { id: 'channel', label: 'Channel' },
                 ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setSheetTab(tab.id)}
-                  data-active={sheetTab === tab.id}
-                  className="ml-segmented-tab !min-h-[42px] w-full"
-                >
-                  {tab.label}
-                </button>
-              ))}
+              ).map((tab) => {
+                const active = sheetTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    tabIndex={active ? 0 : -1}
+                    onClick={() => setSheetTab(tab.id)}
+                    onKeyDown={(e) => handleRovingTabKeyDown(e)}
+                    data-active={active}
+                    className="ml-segmented-tab !min-h-[42px] w-full"
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
 
             {sheetTab === 'source' && (
               <div className="ml-panel ml-tab-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm">
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[var(--ml-text-secondary)]">Message Frequency (fm)</span>
+                    <label htmlFor="sheet-fm-slider" className="font-medium text-[var(--ml-text-secondary)]">
+                      Message Frequency (fm)
+                    </label>
                     <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                       {config.source.frequencyHz} Hz
                     </span>
                   </div>
                   <input
+                    id="sheet-fm-slider"
                     type="range"
                     min={16}
                     max={128}
@@ -982,12 +1027,15 @@ export function MobileLabView({
                 </div>
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[var(--ml-text-secondary)]">Message Amplitude (Am)</span>
+                    <label htmlFor="sheet-am-slider" className="font-medium text-[var(--ml-text-secondary)]">
+                      Message Amplitude (Am)
+                    </label>
                     <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                       {config.source.amplitude.toFixed(1)} V
                     </span>
                   </div>
                   <input
+                    id="sheet-am-slider"
                     type="range"
                     min={0.5}
                     max={2.0}
@@ -1001,12 +1049,15 @@ export function MobileLabView({
                 </div>
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[var(--ml-text-secondary)]">Fourier Harmonics (N)</span>
+                    <label htmlFor="sheet-harmonics-slider" className="font-medium text-[var(--ml-text-secondary)]">
+                      Fourier Harmonics (N)
+                    </label>
                     <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                       {config.source.harmonicsCount}
                     </span>
                   </div>
                   <input
+                    id="sheet-harmonics-slider"
                     type="range"
                     min={1}
                     max={35}
@@ -1024,10 +1075,11 @@ export function MobileLabView({
             {sheetTab === 'txrx' && (
               <div className="ml-panel ml-tab-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm">
                 <div className="py-3">
-                  <label className="block font-medium text-[var(--ml-text-secondary)]">
+                  <label htmlFor="sheet-demod-select" className="block font-medium text-[var(--ml-text-secondary)]">
                     Demodulator Architecture
                   </label>
                   <select
+                    id="sheet-demod-select"
                     value={config.txRx.demodulation}
                     onChange={(e) =>
                       updateTxRx({
@@ -1046,12 +1098,15 @@ export function MobileLabView({
 
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[var(--ml-text-secondary)]">Carrier Frequency (fc)</span>
+                    <label htmlFor="sheet-fc-slider" className="font-medium text-[var(--ml-text-secondary)]">
+                      Carrier Frequency (fc)
+                    </label>
                     <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                       {config.txRx.carrierFrequencyHz} Hz
                     </span>
                   </div>
                   <input
+                    id="sheet-fc-slider"
                     type="range"
                     min={320}
                     max={1280}
@@ -1066,12 +1121,15 @@ export function MobileLabView({
 
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[var(--ml-text-secondary)]">LO Phase Sync Error (Δφ)</span>
+                    <label htmlFor="sheet-lo-phase-slider" className="font-medium text-[var(--ml-text-secondary)]">
+                      LO Phase Sync Error (Δφ)
+                    </label>
                     <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                       {config.txRx.localOscPhaseErrorDeg}°
                     </span>
                   </div>
                   <input
+                    id="sheet-lo-phase-slider"
                     type="range"
                     min={0}
                     max={90}
@@ -1092,12 +1150,15 @@ export function MobileLabView({
               <div className="ml-panel ml-tab-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm">
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[var(--ml-text-secondary)]">Path Attenuation</span>
+                    <label htmlFor="sheet-atten-slider" className="font-medium text-[var(--ml-text-secondary)]">
+                      Path Attenuation
+                    </label>
                     <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                       {config.channel.attenuationDb} dB
                     </span>
                   </div>
                   <input
+                    id="sheet-atten-slider"
                     type="range"
                     min={0}
                     max={18}
@@ -1110,9 +1171,13 @@ export function MobileLabView({
                   />
                 </div>
 
-                <label className="flex min-h-[48px] items-center justify-between py-2 font-medium text-[var(--ml-text-primary)] cursor-pointer">
+                <label
+                  htmlFor="sheet-multipath-checkbox"
+                  className="flex min-h-[48px] items-center justify-between py-2 font-medium text-[var(--ml-text-primary)] cursor-pointer"
+                >
                   <span>Multipath Echo Fading</span>
                   <input
+                    id="sheet-multipath-checkbox"
                     type="checkbox"
                     checked={config.channel.multipathEnabled}
                     onChange={(e) =>

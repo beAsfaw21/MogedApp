@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { MathFormula } from '../ui/MathFormula';
+import { handleRovingTabKeyDown } from '../../utils/a11y';
 import type { MediaProcessStageGuide } from '../../content/mediaProcessGuides';
 import type {
   AudioPipelineStageSnapshot,
@@ -73,8 +74,10 @@ export function ProcessExplanationPanel({
                 type="button"
                 role="tab"
                 aria-selected={active}
+                tabIndex={active ? 0 : -1}
                 data-active={active}
                 onClick={() => onSelectStageIdx(idx)}
+                onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
                 className="ml-segmented-tab shrink-0"
               >
                 {idx + 1}. {g.shortTitle}
@@ -116,7 +119,7 @@ export function ProcessExplanationPanel({
           className="ml-btn-secondary w-full !justify-between text-[var(--ml-accent-text)]"
         >
           <span>{mobileDetailsOpen ? 'Hide Step-by-Step Guide & Equations' : 'Show Step-by-Step Guide, Equations & Examples'}</span>
-          {mobileDetailsOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+          {mobileDetailsOpen ? <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" /> : <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />}
         </button>
       </div>
 

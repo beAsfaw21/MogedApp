@@ -94,7 +94,14 @@ export function AssessmentsView() {
                 {correctCount} / {questions.length}
               </span>
             </div>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ml-border)]/75" aria-hidden="true">
+            <div
+              className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ml-border)]/75"
+              role="progressbar"
+              aria-label="Assessment completion"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={completionPct}
+            >
               <div
                 className="h-full rounded-full bg-[var(--ml-accent)] transition-[width] duration-300"
                 style={{ width: `${completionPct}%` }}
@@ -117,9 +124,14 @@ export function AssessmentsView() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="ml-segmented mt-5 sm:mt-6 overflow-x-auto no-scrollbar max-w-full sm:w-fit sm:flex-wrap">
+      <div
+        className="ml-segmented mt-5 sm:mt-6 overflow-x-auto no-scrollbar max-w-full sm:w-fit sm:flex-wrap"
+        role="group"
+        aria-label="Filter assessments by chapter"
+      >
         <button
           type="button"
+          aria-pressed={chapterFilter === 'all'}
           data-active={chapterFilter === 'all'}
           onClick={() => setChapterFilter('all')}
           className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
@@ -130,6 +142,7 @@ export function AssessmentsView() {
           <button
             key={ch.id}
             type="button"
+            aria-pressed={chapterFilter === ch.id}
             data-active={chapterFilter === ch.id}
             onClick={() => setChapterFilter(ch.id)}
             className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
@@ -196,6 +209,7 @@ export function AssessmentsView() {
                       <button
                         key={opt}
                         type="button"
+                        aria-pressed={isSelected}
                         onClick={() =>
                           setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                         }
@@ -216,6 +230,8 @@ export function AssessmentsView() {
 
               {hasAnswered && (
                 <div
+                  role="status"
+                  aria-live="polite"
                   className={`mt-4 sm:mt-5 flex items-start gap-2.5 rounded-xl border px-3.5 py-3 sm:px-4 sm:py-3.5 text-sm sm:text-[15px] leading-relaxed ${
                     isCorrect
                       ? 'border-emerald-600/30 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'

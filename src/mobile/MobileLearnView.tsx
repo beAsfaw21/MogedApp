@@ -46,6 +46,10 @@ import {
   type MobileSimulationParamsState,
   type SimulationPresetMode,
 } from './mobileSimulationGuides';
+import {
+  handleRovingMenuKeyDown,
+  handleRovingTabKeyDown,
+} from '../utils/a11y';
 import { scrollToTopRespectingMotion } from '../utils/motion';
 
 interface MobileLearnViewProps {
@@ -282,9 +286,16 @@ function MobileChapterReader({
   const [plannedTab, setPlannedTab] = useState<'topics' | 'objectives'>('topics');
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const menuPopoverRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
+    const focusTimer = window.requestAnimationFrame(() => {
+      const items = menuPopoverRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]');
+      if (!items || items.length === 0) return;
+      const checked = Array.from(items).find((el) => el.getAttribute('aria-checked') === 'true');
+      (checked ?? items[0]).focus();
+    });
     const handlePointerDown = (e: PointerEvent) => {
       const target = e.target;
       if (target instanceof Node && !menuContainerRef.current?.contains(target)) {
@@ -300,6 +311,7 @@ function MobileChapterReader({
     document.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      window.cancelAnimationFrame(focusTimer);
       document.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -374,6 +386,7 @@ function MobileChapterReader({
         <div className="ml-segmented !grid grid-cols-2 w-full">
           <button
             type="button"
+            aria-pressed={plannedTab === 'topics'}
             onClick={() => setPlannedTab('topics')}
             data-active={plannedTab === 'topics'}
             className="ml-segmented-tab !min-h-[44px] w-full"
@@ -382,6 +395,7 @@ function MobileChapterReader({
           </button>
           <button
             type="button"
+            aria-pressed={plannedTab === 'objectives'}
             onClick={() => setPlannedTab('objectives')}
             data-active={plannedTab === 'objectives'}
             className="ml-segmented-tab !min-h-[44px] w-full"
@@ -499,8 +513,10 @@ function MobileChapterReader({
 
               {/* Compact Floating Dropdown Popover */}
               {menuOpen && (
-                <nav
+                <div
+                  ref={menuPopoverRef}
                   id="mobile-chapter-section-menu"
+                  role="menu"
                   aria-label="Chapter learning sections"
                   className="ml-card ml-popover-enter absolute right-0 top-full z-50 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--ml-border-strong)] p-1.5 shadow-xl shadow-[#17243a]/10 dark:shadow-2xl dark:shadow-black/80 backdrop-blur-md space-y-1"
                 >
@@ -511,8 +527,10 @@ function MobileChapterReader({
                       <button
                         key={item.id}
                         type="button"
+                        role="menuitemradio"
+                        aria-checked={isActive}
+                        onKeyDown={(e) => handleRovingMenuKeyDown(e, 'vertical')}
                         onClick={() => handleChangeSection(item.id)}
-                        aria-current={isActive ? 'page' : undefined}
                         className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors cursor-pointer ${
                           isActive
                             ? 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
@@ -537,7 +555,7 @@ function MobileChapterReader({
                       </button>
                     );
                   })}
-                </nav>
+                </div>
               )}
             </div>
           </div>
@@ -554,6 +572,7 @@ function MobileChapterReader({
 
             <button
               type="button"
+              aria-pressed={isCompleted}
               onClick={() => onToggleTopicComplete(activeTopic.id)}
               aria-label={isCompleted ? 'Mark topic incomplete' : 'Mark topic complete'}
               className={
@@ -1058,6 +1077,7 @@ function MobileTopicWorkspace({
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={demodOverride === opt.id}
                   onClick={() => setDemodOverride(opt.id)}
                   data-active={demodOverride === opt.id}
                   className="ml-segmented-tab !min-h-[44px] w-full !px-2 !text-xs"
@@ -1112,6 +1132,7 @@ function MobileTopicWorkspace({
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={schemeOverride === opt.id}
                   onClick={() => setSchemeOverride(opt.id)}
                   data-active={schemeOverride === opt.id}
                   className="ml-segmented-tab !min-h-[44px] w-full !px-2 !text-xs"
@@ -1300,24 +1321,35 @@ function MobileTopicWorkspace({
           <div className="space-y-3">
             {/* 1. Live Signal Visualization First */}
             <div className="space-y-2.5">
-              <div className="ml-segmented !grid grid-cols-3 w-full">
+              <div
+                className="ml-segmented !grid grid-cols-3 w-full"
+                role="tablist"
+                aria-label="Lesson signal plots"
+              >
                 {(
                   [
                     { id: 'time', label: 'Time Wave' },
                     { id: 'spectrum', label: 'Spectrum' },
                     { id: 'iq', label: 'I/Q Phasor' },
                   ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setChartTab(tab.id)}
-                    data-active={chartTab === tab.id}
-                    className="ml-segmented-tab !min-h-[42px] w-full !px-1.5 !text-xs min-[360px]:!text-sm"
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+                ).map((tab) => {
+                  const active = chartTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      tabIndex={active ? 0 : -1}
+                      onClick={() => setChartTab(tab.id)}
+                      onKeyDown={(e) => handleRovingTabKeyDown(e)}
+                      data-active={active}
+                      className="ml-segmented-tab !min-h-[42px] w-full !px-1.5 !text-xs min-[360px]:!text-sm"
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
 
               <div key={chartTab} className="ml-tab-panel">
@@ -1592,9 +1624,14 @@ function MobileTopicWorkspace({
       {lessonTab === 'math' && (
         <div key="math" className="ml-tab-panel space-y-4">
           {topic.id === 'ch3-topic-1' && (
-            <div className="ml-segmented !grid grid-cols-2 w-full">
+            <div
+              className="ml-segmented !grid grid-cols-2 w-full"
+              role="group"
+              aria-label="Angle modulation equation view"
+            >
               <button
                 type="button"
+                aria-pressed={angleMode === 'fm'}
                 onClick={() => setAngleMode('fm')}
                 data-active={angleMode === 'fm'}
                 className="ml-segmented-tab !min-h-[44px] w-full"
@@ -1603,6 +1640,7 @@ function MobileTopicWorkspace({
               </button>
               <button
                 type="button"
+                aria-pressed={angleMode === 'pm'}
                 onClick={() => setAngleMode('pm')}
                 data-active={angleMode === 'pm'}
                 className="ml-segmented-tab !min-h-[44px] w-full"
@@ -1819,6 +1857,7 @@ function MobileTopicWorkspace({
                       <button
                         key={opt}
                         type="button"
+                        aria-pressed={picked === optIdx}
                         onClick={() =>
                           setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                         }
@@ -1839,6 +1878,8 @@ function MobileTopicWorkspace({
                 </div>
                 {answered && (
                   <div
+                    role="status"
+                    aria-live="polite"
                     className={`ml-reveal flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[15px] leading-relaxed ${
                       isCorrect
                         ? 'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-200'
@@ -1880,6 +1921,7 @@ function MobileTopicWorkspace({
                       </p>
                       <button
                         type="button"
+                        aria-expanded={shown}
                         onClick={() =>
                           setRevealedExercises((prev) => ({
                             ...prev,

@@ -367,31 +367,36 @@ export function MobileMediaView({
               Transmitter &amp; Noise Config
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (mediaKind === 'audio') {
-                setAudioConfig(createDefaultAudioTransmissionConfig());
-              } else {
-                setVideoConfig(createDefaultVideoTransmissionConfig());
-              }
-              setJustReset(true);
-              if (resetTimerRef.current !== null) {
-                window.clearTimeout(resetTimerRef.current);
-              }
-              resetTimerRef.current = window.setTimeout(() => setJustReset(false), 1100);
-            }}
-            className={`ml-btn-quiet !min-h-[40px] !px-2.5 !text-xs font-semibold shrink-0 ${
-              justReset ? '!text-emerald-700 dark:!text-emerald-300' : ''
-            }`}
-          >
-            {justReset ? (
-              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-            ) : (
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            <span>Reset</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="sr-only" role="status" aria-live="polite">
+              {justReset ? 'Media transmission settings reset to defaults.' : ''}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                if (mediaKind === 'audio') {
+                  setAudioConfig(createDefaultAudioTransmissionConfig());
+                } else {
+                  setVideoConfig(createDefaultVideoTransmissionConfig());
+                }
+                setJustReset(true);
+                if (resetTimerRef.current !== null) {
+                  window.clearTimeout(resetTimerRef.current);
+                }
+                resetTimerRef.current = window.setTimeout(() => setJustReset(false), 1100);
+              }}
+              className={`ml-btn-quiet !min-h-[40px] !px-2.5 !text-xs font-semibold shrink-0 ${
+                justReset ? '!text-emerald-700 dark:!text-emerald-300' : ''
+              }`}
+            >
+              {justReset ? (
+                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              ) : (
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>Reset</span>
+            </button>
+          </div>
         </div>
 
         {mediaKind === 'audio' ? (
@@ -401,6 +406,7 @@ export function MobileMediaView({
                 <button
                   key={m.id}
                   type="button"
+                  aria-pressed={audioConfig.mode === m.id}
                   onClick={() =>
                     setAudioConfig((prev) => ({ ...prev, mode: m.id }))
                   }
@@ -414,7 +420,9 @@ export function MobileMediaView({
 
             <div>
               <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="font-medium text-[var(--ml-text-body)]">Channel AWGN SNR</span>
+                <label htmlFor="mobile-media-audio-snr" className="font-medium text-[var(--ml-text-body)]">
+                  Channel AWGN SNR
+                </label>
                 <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                   {audioConfig.channel.awgnEnabled
                     ? `${audioConfig.channel.snrDb.toFixed(1)} dB`
@@ -422,6 +430,7 @@ export function MobileMediaView({
                 </span>
               </div>
               <input
+                id="mobile-media-audio-snr"
                 type="range"
                 aria-label="Audio SNR dB"
                 min={0}
@@ -449,6 +458,7 @@ export function MobileMediaView({
                 <button
                   key={vm.id}
                   type="button"
+                  aria-pressed={videoConfig.modulation === vm.id}
                   onClick={() =>
                     setVideoConfig((prev) => ({ ...prev, modulation: vm.id }))
                   }
@@ -502,9 +512,9 @@ export function MobileMediaView({
             <span>Fine Parameters &amp; Impairments</span>
           </span>
           {showAdvancedParams ? (
-            <ChevronUp className="h-4 w-4 shrink-0" />
+            <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
           ) : (
-            <ChevronDown className="h-4 w-4 shrink-0" />
+            <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
           )}
         </button>
 
@@ -513,8 +523,11 @@ export function MobileMediaView({
             {mediaKind === 'audio' ? (
               <>
                 <div className="py-3">
-                  <label className="block font-medium text-[var(--ml-text-body)]">Sample Rate</label>
+                  <label htmlFor="mobile-media-sample-rate" className="block font-medium text-[var(--ml-text-body)]">
+                    Sample Rate
+                  </label>
                   <select
+                    id="mobile-media-sample-rate"
                     value={audioConfig.basebandSampleRateHz}
                     onChange={(e) =>
                       setAudioConfig((prev) => ({
@@ -533,7 +546,9 @@ export function MobileMediaView({
                 {audioConfig.mode === 'am' && (
                   <div className="py-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span>AM Index (μ)</span>
+                      <label htmlFor="mobile-media-am-index" className="font-medium text-[var(--ml-text-body)]">
+                        AM Index (μ)
+                      </label>
                       <span
                         className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
                           audioConfig.amModulationIndex > 1
@@ -545,6 +560,7 @@ export function MobileMediaView({
                       </span>
                     </div>
                     <input
+                      id="mobile-media-am-index"
                       type="range"
                       min={0.2}
                       max={1.4}
@@ -564,12 +580,15 @@ export function MobileMediaView({
                 {audioConfig.mode === 'fm' && (
                   <div className="py-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span>FM Index (β)</span>
+                      <label htmlFor="mobile-media-fm-beta" className="font-medium text-[var(--ml-text-body)]">
+                        FM Index (β)
+                      </label>
                       <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                         {audioConfig.fmBeta.toFixed(1)}
                       </span>
                     </div>
                     <input
+                      id="mobile-media-fm-beta"
                       type="range"
                       min={0.5}
                       max={5.0}
@@ -588,8 +607,11 @@ export function MobileMediaView({
 
                 {isDigitalAudio && (
                   <div className="py-3">
-                    <label className="block font-medium text-[var(--ml-text-body)]">PCM Depth</label>
+                    <label htmlFor="mobile-media-pcm-depth" className="block font-medium text-[var(--ml-text-body)]">
+                      PCM Depth
+                    </label>
                     <select
+                      id="mobile-media-pcm-depth"
                       value={audioConfig.bitsPerSample}
                       onChange={(e) =>
                         setAudioConfig((prev) => ({
@@ -608,12 +630,15 @@ export function MobileMediaView({
 
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span>Phase Offset</span>
+                    <label htmlFor="mobile-media-phase-offset" className="font-medium text-[var(--ml-text-body)]">
+                      Phase Offset
+                    </label>
                     <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                       {audioConfig.channel.phaseOffsetDeg}°
                     </span>
                   </div>
                   <input
+                    id="mobile-media-phase-offset"
                     type="range"
                     min={-90}
                     max={90}
@@ -636,12 +661,15 @@ export function MobileMediaView({
               <>
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span>2D-DCT Quality (Q)</span>
+                    <label htmlFor="mobile-media-dct-q" className="font-medium text-[var(--ml-text-body)]">
+                      2D-DCT Quality (Q)
+                    </label>
                     <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
                       {videoConfig.qualityFactor}
                     </span>
                   </div>
                   <input
+                    id="mobile-media-dct-q"
                     type="range"
                     min={15}
                     max={95}
@@ -658,12 +686,15 @@ export function MobileMediaView({
                 </div>
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span>Packet Drop (%)</span>
+                    <label htmlFor="mobile-media-pkt-drop" className="font-medium text-[var(--ml-text-body)]">
+                      Packet Drop (%)
+                    </label>
                     <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                       {videoConfig.channel.packetLossPct}%
                     </span>
                   </div>
                   <input
+                    id="mobile-media-pkt-drop"
                     type="range"
                     min={0}
                     max={30}
@@ -692,7 +723,14 @@ export function MobileMediaView({
               <span>{simProgressLabel || 'Processing...'}</span>
               <span className="font-mono tabular-nums">{simProgressPct}%</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--ml-border)]">
+            <div
+              className="h-2 w-full overflow-hidden rounded-full bg-[var(--ml-border)]"
+              role="progressbar"
+              aria-label={simProgressLabel || 'Simulation progress'}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={simProgressPct}
+            >
               <div
                 className="h-full rounded-full bg-[var(--ml-accent)] transition-all"
                 style={{ width: `${Math.min(100, Math.max(5, simProgressPct))}%` }}
@@ -796,9 +834,9 @@ export function MobileMediaView({
             <span>Stage-by-Stage Signal Explanation</span>
           </span>
           {showProcessGuide ? (
-            <ChevronUp className="h-4 w-4 shrink-0" />
+            <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
           ) : (
-            <ChevronDown className="h-4 w-4 shrink-0" />
+            <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
           )}
         </button>
 

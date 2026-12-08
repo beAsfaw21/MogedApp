@@ -5,6 +5,7 @@ import { MogedLabLogoMark } from '../components/ui/MogedLabLogo';
 import { ThemeSwitcher } from '../components/ui/ThemeSwitcher';
 import type { NavigateFn } from '../content/resourceNavigation';
 import { scrollToTopRespectingMotion } from '../utils/motion';
+import { formatRouteAnnouncement } from '../utils/a11y';
 
 export type MobileTabKey = 'home' | 'learn' | 'media' | 'explore';
 
@@ -71,6 +72,15 @@ export function MobileAppShell({
 
   return (
     <div className="flex min-h-screen flex-col ml-canvas pb-[calc(5rem+env(safe-area-inset-bottom,0px))] dark:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-xl focus:border focus:border-[var(--ml-accent)] focus:bg-[var(--ml-bg-surface)] focus:px-3.5 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--ml-text-primary)] focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {formatRouteAnnouncement(activeRoute)}
+      </div>
       {/* Distinctive compact shared engineering header */}
       <header className="relative overflow-visible ml-header px-2.5 min-[360px]:px-3 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1">
         <div className="relative mx-auto flex h-[3.25rem] max-w-xl sm:max-w-2xl items-center justify-between gap-1.5 min-[360px]:gap-2 overflow-hidden rounded-2xl px-2.5 min-[360px]:px-3 ml-header-surface">
@@ -176,7 +186,11 @@ export function MobileAppShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-xl sm:max-w-2xl flex-1 px-3.5 sm:px-5 pt-3.5 pb-6 min-w-0">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-xl sm:max-w-2xl flex-1 px-3.5 sm:px-5 pt-3.5 pb-6 min-w-0 focus:outline-none"
+      >
         {children}
       </main>
 

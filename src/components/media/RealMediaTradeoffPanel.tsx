@@ -46,7 +46,7 @@ const AUDIO_EXPERIMENTS: Array<{
   },
 ];
 
-function SampleFrameCanvas({ frame }: { frame: VideoFrameSample }) {
+function SampleFrameCanvas({ frame, label }: { frame: VideoFrameSample; label?: string }) {
   const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -63,6 +63,8 @@ function SampleFrameCanvas({ frame }: { frame: VideoFrameSample }) {
   return (
     <canvas
       ref={setCanvasEl}
+      role="img"
+      aria-label={label ? `Sample video frame for ${label}` : 'Sample video frame preview'}
       className="w-full rounded-xl border border-[var(--ml-border)] bg-black aspect-video object-contain"
     />
   );
@@ -222,6 +224,7 @@ export function RealMediaTradeoffPanel({
               <button
                 key={exp.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedAudioExp(exp.id)}
                 className={`shrink-0 w-[225px] snap-start sm:w-auto min-w-0 rounded-xl border p-3.5 sm:p-4 text-left transition-all cursor-pointer ${
                   active
@@ -285,7 +288,7 @@ export function RealMediaTradeoffPanel({
                       <div className="mt-0.5 text-xs sm:text-sm text-[var(--ml-text-muted)]">{run.subtitle}</div>
                     </div>
 
-                    {run.videoSampleFrame && <SampleFrameCanvas frame={run.videoSampleFrame} />}
+                    {run.videoSampleFrame && <SampleFrameCanvas frame={run.videoSampleFrame} label={run.label} />}
 
                     <dl className="divide-y divide-[var(--ml-border-subtle)] border-t border-[var(--ml-border)] pt-2 text-xs sm:text-sm">
                       {Object.entries(run.metrics).map(([k, v]) => (
@@ -315,7 +318,7 @@ export function RealMediaTradeoffPanel({
               className="ml-btn-secondary w-full !justify-between text-[var(--ml-accent-text)]"
             >
               <span>{mobileAnalysisOpen ? 'Hide Engineering Decision Breakdown' : 'Show Engineering Decision Breakdown'}</span>
-              {mobileAnalysisOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+              {mobileAnalysisOpen ? <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" /> : <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />}
             </button>
           </div>
 

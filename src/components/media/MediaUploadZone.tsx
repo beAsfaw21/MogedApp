@@ -106,6 +106,7 @@ export function MediaUploadZone({
               type="button"
               onClick={() => onMediaKindChange('audio')}
               disabled={isDecoding}
+              aria-pressed={mediaKind === 'audio'}
               data-active={mediaKind === 'audio'}
               className="ml-segmented-tab"
             >
@@ -116,6 +117,7 @@ export function MediaUploadZone({
               type="button"
               onClick={() => onMediaKindChange('video')}
               disabled={isDecoding}
+              aria-pressed={mediaKind === 'video'}
               data-active={mediaKind === 'video'}
               className="ml-segmented-tab"
             >
@@ -125,7 +127,7 @@ export function MediaUploadZone({
           </div>
 
           {/* Configurable Max File Size */}
-          <label className="ml-panel inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3 sm:px-3.5 py-2 text-sm sm:text-[15px] text-[var(--ml-text-secondary)]">
+          <label className="ml-panel inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3 sm:px-3.5 py-2 text-sm sm:text-[15px] text-[var(--ml-text-secondary)] focus-within:border-[var(--ml-accent)] focus-within:ring-2 focus-within:ring-[var(--ml-accent)]">
             <HardDrive className="h-4 w-4 text-[var(--ml-text-muted)]" aria-hidden="true" />
             <span>Limit:</span>
             <select
@@ -168,7 +170,7 @@ export function MediaUploadZone({
             aria-label="Dismiss error message"
             className="shrink-0 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg p-1.5 text-rose-700 hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-rose-900/40 cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -181,7 +183,14 @@ export function MediaUploadZone({
               <span className="font-medium text-[var(--ml-accent-text)]">{decodeStatusText || 'Decoding media locally...'}</span>
               <span className="font-mono text-[var(--ml-text-body)] tabular-nums">{decodeProgressPct}%</span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--ml-bg-inset)]">
+            <div
+              role="progressbar"
+              aria-label="Media decoding progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={decodeProgressPct}
+              className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--ml-bg-inset)]"
+            >
               <div
                 className="h-full rounded-full bg-[var(--ml-accent)] transition-all duration-150"
                 style={{ width: `${Math.min(100, Math.max(4, decodeProgressPct))}%` }}

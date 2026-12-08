@@ -29,6 +29,7 @@ import {
 } from '../../components/visualizations/OscilloscopePlot';
 import { SpectrumPlot } from '../../components/visualizations/SpectrumPlot';
 import { useChartTheme } from '../../context/ThemeContext';
+import { handleRovingTabKeyDown } from '../../utils/a11y';
 import {
   ALL_EXPERIMENT_DEFINITIONS,
   APPLICATION_EXPERIMENT_REGISTRY,
@@ -634,7 +635,7 @@ export function InteractiveLabView({
 
           <div className="flex w-full min-w-0 flex-wrap items-center gap-2.5 lg:w-auto">
             {onSelectExperiment && (
-              <label className="ml-select inline-flex w-full max-w-full min-w-0 items-center gap-2 sm:w-auto">
+              <label className="ml-select inline-flex w-full max-w-full min-w-0 items-center gap-2 sm:w-auto focus-within:border-[var(--ml-accent)] focus-within:ring-2 focus-within:ring-[var(--ml-accent)]">
                 <Compass className="h-4 w-4 text-[var(--ml-accent)] shrink-0" aria-hidden="true" />
                 <select
                   value=""
@@ -689,6 +690,9 @@ export function InteractiveLabView({
                 </>
               )}
             </button>
+            <span role="status" aria-live="polite" className="sr-only">
+              {justReset ? 'Laboratory parameters reset to defaults.' : ''}
+            </span>
           </div>
         </div>
 
@@ -697,7 +701,7 @@ export function InteractiveLabView({
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
             Signal Presets
           </div>
-          <div className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0">
+          <div className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0" role="group" aria-label="Signal presets">
             {(
               [
                 { id: 'am-linear', label: 'AM Linear' },
@@ -713,6 +717,7 @@ export function InteractiveLabView({
               <button
                 key={p.id}
                 type="button"
+                aria-pressed={activePreset === p.id}
                 data-active={activePreset === p.id}
                 onClick={() => applyPreset(p.id)}
                 className="ml-chip shrink-0"
@@ -840,7 +845,7 @@ export function InteractiveLabView({
             </div>
             <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[var(--ml-accent-text)]">
               <span>{mobileGuideOpen ? 'Hide' : 'Guide & Math'}</span>
-              {mobileGuideOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              {mobileGuideOpen ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
             </span>
           </button>
 
@@ -892,13 +897,17 @@ export function InteractiveLabView({
             </span>
             <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[#52647b] dark:text-slate-300">
               <span>{mobileControlsOpen ? 'Hide' : 'Controls'}</span>
-              {mobileControlsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              {mobileControlsOpen ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
             </span>
           </button>
 
           <div className={`${mobileControlsOpen ? 'ml-reveal block' : 'hidden'} space-y-4 lg:block`}>
             {/* Control Deck Stage Selector Tabs */}
-            <div className="ml-segmented flex w-full max-w-full flex-nowrap overflow-x-auto no-scrollbar">
+            <div
+              className="ml-segmented flex w-full max-w-full flex-nowrap overflow-x-auto no-scrollbar"
+              role="tablist"
+              aria-label="Laboratory control deck stages"
+            >
               {(
                 [
                   { id: 'source', label: '1. Source' },
@@ -910,8 +919,12 @@ export function InteractiveLabView({
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  tabIndex={activeTab === tab.id ? 0 : -1}
                   data-active={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
                   className="ml-segmented-tab flex-1 !px-2 lg:!px-1.5 xl:!px-2.5 lg:!text-[11.5px] xl:!text-[13px] whitespace-nowrap"
                 >
                   {tab.label}
@@ -1197,12 +1210,15 @@ export function InteractiveLabView({
                   />
                 )}
 
-                <div className="flex items-start justify-between gap-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-3.5">
+                <label
+                  htmlFor="lab-agc-toggle"
+                  className="flex min-h-[44px] items-start justify-between gap-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-3.5 cursor-pointer"
+                >
                   <div>
-                    <label htmlFor="lab-agc-toggle" className="font-medium text-[#243652] dark:text-slate-200">
+                    <span className="block font-medium text-[#243652] dark:text-slate-200">
                       Receiver Automatic Gain Control (AGC)
-                    </label>
-                    <p className="mt-1 text-[13px] leading-relaxed text-[#52647b] dark:text-[#8793a3]">
+                    </span>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[var(--ml-text-muted)]">
                       Compensates path loss so demodulated scale matches source amplitude.
                     </p>
                   </div>
@@ -1213,7 +1229,7 @@ export function InteractiveLabView({
                     onChange={(e) => updateTxRx({ receiverAgcEnabled: e.target.checked })}
                     className="mt-1 h-4 w-4 shrink-0 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                   />
-                </div>
+                </label>
               </div>
             </section>
           )}
@@ -1236,10 +1252,13 @@ export function InteractiveLabView({
                   onChange={(v) => updateChannel({ attenuationDb: v })}
                 />
 
-                <div className="flex items-center justify-between pt-1">
-                  <label htmlFor="lab-awgn-toggle" className="font-medium text-[#243652] dark:text-slate-200">
+                <label
+                  htmlFor="lab-awgn-toggle"
+                  className="flex min-h-[44px] items-center justify-between gap-3 cursor-pointer"
+                >
+                  <span className="font-medium text-[#243652] dark:text-slate-200">
                     Enable AWGN Noise
-                  </label>
+                  </span>
                   <input
                     id="lab-awgn-toggle"
                     type="checkbox"
@@ -1247,7 +1266,7 @@ export function InteractiveLabView({
                     onChange={(e) => updateChannel({ awgnEnabled: e.target.checked })}
                     className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                   />
-                </div>
+                </label>
 
                 {config.channel.awgnEnabled && (
                   <SliderControl
@@ -1262,10 +1281,13 @@ export function InteractiveLabView({
                   />
                 )}
 
-                <div className="flex items-center justify-between pt-1">
-                  <label htmlFor="lab-lpf-toggle" className="font-medium text-[#243652] dark:text-slate-200">
+                <label
+                  htmlFor="lab-lpf-toggle"
+                  className="flex min-h-[44px] items-center justify-between gap-3 cursor-pointer"
+                >
+                  <span className="font-medium text-[#243652] dark:text-slate-200">
                     Channel Bandlimit Filter
-                  </label>
+                  </span>
                   <input
                     id="lab-lpf-toggle"
                     type="checkbox"
@@ -1273,7 +1295,7 @@ export function InteractiveLabView({
                     onChange={(e) => updateChannel({ lowPassFilterEnabled: e.target.checked })}
                     className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                   />
-                </div>
+                </label>
 
                 {config.channel.lowPassFilterEnabled && (
                   <SliderControl
@@ -1288,10 +1310,13 @@ export function InteractiveLabView({
                   />
                 )}
 
-                <div className="flex items-center justify-between pt-1">
-                  <label htmlFor="lab-multipath-toggle" className="font-medium text-[#243652] dark:text-slate-200">
+                <label
+                  htmlFor="lab-multipath-toggle"
+                  className="flex min-h-[44px] items-center justify-between gap-3 cursor-pointer"
+                >
+                  <span className="font-medium text-[#243652] dark:text-slate-200">
                     Multipath Echo
-                  </label>
+                  </span>
                   <input
                     id="lab-multipath-toggle"
                     type="checkbox"
@@ -1299,7 +1324,7 @@ export function InteractiveLabView({
                     onChange={(e) => updateChannel({ multipathEnabled: e.target.checked })}
                     className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                   />
-                </div>
+                </label>
 
                 {config.channel.multipathEnabled && (
                   <SliderControl
@@ -1320,10 +1345,14 @@ export function InteractiveLabView({
         </aside>
 
         {/* Right Displays & Calibrated Telemetry */}
-        <main className="min-w-0 space-y-4 sm:space-y-6 lg:col-span-8">
+        <div className="min-w-0 space-y-4 sm:space-y-6 lg:col-span-8">
           {/* Actionable Receiver Compatibility Notice */}
           {demodMismatch && (
-            <div className="ml-reveal flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#087f8c]/45 bg-[#e3f4f6] px-4 py-3.5 text-sm text-[#17243a] dark:border-[#35c6c8]/45 dark:bg-[#35c6c8]/10 dark:text-[#f1f4f8]">
+            <div
+              role="status"
+              aria-live="polite"
+              className="ml-reveal flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#087f8c]/45 bg-[#e3f4f6] px-4 py-3.5 text-sm text-[#17243a] dark:border-[#35c6c8]/45 dark:bg-[#35c6c8]/10 dark:text-[#f1f4f8]"
+            >
               <div className="flex items-start gap-2.5">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
                 <span>{demodMismatch}</span>
@@ -1342,7 +1371,10 @@ export function InteractiveLabView({
           {(result.measurements.isOverModulated ||
             result.measurements.nyquistWarning ||
             lowCarrierRatioWarning) && (
-            <div className="ml-reveal flex flex-col gap-2 rounded-xl border border-amber-600/40 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+            <div
+              role="alert"
+              className="ml-reveal flex flex-col gap-2 rounded-xl border border-amber-600/40 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+            >
               {result.measurements.isOverModulated && (
                 <div className="flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
@@ -1383,7 +1415,7 @@ export function InteractiveLabView({
               </div>
 
               {/* Time Window Zoom */}
-              <div className="ml-segmented max-w-full flex-nowrap overflow-x-auto no-scrollbar">
+              <div className="ml-segmented max-w-full flex-nowrap overflow-x-auto no-scrollbar" role="group" aria-label="Time window duration">
                 {(
                   [
                     { val: 130, label: '16 ms' },
@@ -1394,6 +1426,7 @@ export function InteractiveLabView({
                   <button
                     key={w.val}
                     type="button"
+                    aria-pressed={timeWindow === w.val}
                     data-active={timeWindow === w.val}
                     onClick={() => setTimeWindow(w.val)}
                     className="ml-segmented-tab !min-h-[36px] font-mono text-xs"
@@ -1404,13 +1437,14 @@ export function InteractiveLabView({
               </div>
             </div>
 
-            <div className="mb-3.5 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:pb-0">
+            <div className="mb-3.5 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:pb-0" role="group" aria-label="Visible oscilloscope traces">
               {traceCatalog.map((t) => {
                 const active = visibleTraces.includes(t.key);
                 return (
                   <button
                     key={t.key}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleTrace(t.key)}
                     className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs sm:text-[13px] font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                       active
@@ -1451,7 +1485,7 @@ export function InteractiveLabView({
                 </div>
 
                 {/* Spectrum Frequency Span Selector */}
-                <div className="ml-segmented max-w-full flex-nowrap overflow-x-auto no-scrollbar">
+                <div className="ml-segmented max-w-full flex-nowrap overflow-x-auto no-scrollbar" role="group" aria-label="Spectrum frequency display span">
                   {(
                     [
                       { val: 'auto', label: 'Auto' },
@@ -1463,6 +1497,7 @@ export function InteractiveLabView({
                     <button
                       key={String(sp.val)}
                       type="button"
+                      aria-pressed={spectrumSpan === sp.val}
                       data-active={spectrumSpan === sp.val}
                       onClick={() => setSpectrumSpan(sp.val)}
                       className="ml-segmented-tab !min-h-[36px] !px-2.5 font-mono text-xs"
@@ -1668,7 +1703,7 @@ export function InteractiveLabView({
               </div>
             )}
           </section>
-        </main>
+        </div>
       </div>
     </div>
   );

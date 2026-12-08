@@ -41,6 +41,10 @@ import type {
   EngineeringApplication,
   ExternalLibraryCategory,
 } from '../types/curriculum';
+import {
+  handleRovingMenuKeyDown,
+  handleRovingTabKeyDown,
+} from '../utils/a11y';
 
 export type ExploreSectionKey = 'applications' | 'resources' | 'tradeoffs';
 
@@ -87,6 +91,7 @@ export function MobileExploreView({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const menuPopoverRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -94,6 +99,13 @@ export function MobileExploreView({
 
   useEffect(() => {
     if (!menuOpen) return;
+
+    const focusTimer = window.requestAnimationFrame(() => {
+      const items = menuPopoverRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]');
+      if (!items || items.length === 0) return;
+      const checked = Array.from(items).find((el) => el.getAttribute('aria-checked') === 'true');
+      (checked ?? items[0]).focus();
+    });
 
     const handlePointerDown = (e: PointerEvent) => {
       if (
@@ -114,6 +126,7 @@ export function MobileExploreView({
     document.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      window.cancelAnimationFrame(focusTimer);
       document.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -155,6 +168,7 @@ export function MobileExploreView({
 
         {menuOpen && (
           <div
+            ref={menuPopoverRef}
             role="menu"
             aria-label="Explore destinations"
             className="ml-card ml-popover-enter absolute right-0 top-full z-30 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--ml-border-strong)] p-1.5 shadow-xl shadow-[#17243a]/10 dark:shadow-2xl dark:shadow-black/70"
@@ -168,6 +182,7 @@ export function MobileExploreView({
                   type="button"
                   role="menuitemradio"
                   aria-checked={isSelected}
+                  onKeyDown={(e) => handleRovingMenuKeyDown(e, 'vertical')}
                   onClick={() => {
                     setMenuOpen(false);
                     onNavigate(item.id);
@@ -255,6 +270,7 @@ function MobileApplicationsPanel({
               type="button"
               role="tab"
               aria-selected={active}
+              tabIndex={active ? 0 : -1}
               data-active={active}
               onClick={() => {
                 setSelectedAppId(app.id);
@@ -263,6 +279,7 @@ function MobileApplicationsPanel({
                 setShowParametersExplorer(false);
                 setShowArchitectureDetails(false);
               }}
+              onKeyDown={(e) => handleRovingTabKeyDown(e)}
               className="ml-chip !min-h-[44px] !px-3.5 shrink-0"
             >
               {SHORT_APP_LABELS[app.id] ?? app.title}
@@ -586,7 +603,7 @@ function MobileApplicationsPanel({
                 href={res.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-panel ml-card-interactive flex items-start justify-between gap-3 rounded-xl border p-3.5"
+                className="relative ml-panel ml-card-interactive flex items-start justify-between gap-3 rounded-xl border p-3.5"
               >
                 <div className="min-w-0 flex-1">
                   <div className="ml-kicker !normal-case">
@@ -595,6 +612,7 @@ function MobileApplicationsPanel({
                   <div className="mt-1 text-[16px] font-semibold leading-snug text-[var(--ml-text-primary)]">
                     {res.title}
                   </div>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </div>
                 <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
               </a>
@@ -653,11 +671,16 @@ function MobileReferenceLibraryPanel() {
         )}
       </div>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      <div
+        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+        role="group"
+        aria-label="Filter reference library by category"
+      >
         {EXTERNAL_LIBRARY_CATEGORIES.map((cat) => (
           <button
             key={cat.id}
             type="button"
+            aria-pressed={libraryCategory === cat.id}
             onClick={() => setLibraryCategory(cat.id)}
             data-active={libraryCategory === cat.id}
             className="ml-chip !min-h-[44px] !px-3.5 shrink-0"
@@ -705,9 +728,10 @@ function MobileReferenceLibraryPanel() {
                 href={res.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-btn-quiet !min-h-[44px] !px-0 !text-[var(--ml-accent-text)] !font-semibold"
+                className="relative ml-btn-quiet !min-h-[44px] !px-0 !text-[var(--ml-accent-text)] !font-semibold"
               >
                 <span>Open External Resource</span>
+                <span className="sr-only"> (opens in a new tab)</span>
                 <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
             </article>
@@ -750,9 +774,14 @@ function MobileTradeoffsPanel({
 
   return (
     <div className="space-y-4">
-      <div className="ml-segmented !grid grid-cols-2 w-full">
+      <div
+        className="ml-segmented !grid grid-cols-2 w-full"
+        role="group"
+        aria-label="Trade-off view mode"
+      >
         <button
           type="button"
+          aria-pressed={labMode === 'curriculum'}
           onClick={() => setLabMode('curriculum')}
           data-active={labMode === 'curriculum'}
           className="ml-segmented-tab !min-h-[44px] w-full"
@@ -761,6 +790,7 @@ function MobileTradeoffsPanel({
         </button>
         <button
           type="button"
+          aria-pressed={labMode === 'real-media'}
           onClick={() => setLabMode('real-media')}
           data-active={labMode === 'real-media'}
           className="ml-segmented-tab !min-h-[44px] w-full"
@@ -802,6 +832,7 @@ function MobileTradeoffsPanel({
                 <button
                   key={cmp.id}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => setActiveId(cmp.id)}
                   className={`flex min-h-[56px] min-w-[185px] max-w-[265px] flex-col justify-center rounded-xl border px-3.5 py-2 text-left shrink-0 cursor-pointer transition-all ${
                     selected

@@ -239,7 +239,7 @@ export function HilbertTransformLabPanel({
               <option value="single-rect-pulse" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">3. Single Rectangular Pulse</option>
               <option value="periodic-square" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">4. Periodic Square Wave</option>
             </select>
-            <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-[var(--ml-text-body)] cursor-pointer">
+            <label className="mt-2 inline-flex min-h-[44px] items-center gap-2.5 text-sm text-[var(--ml-text-body)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={showEnvelope}

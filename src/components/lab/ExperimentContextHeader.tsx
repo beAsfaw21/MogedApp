@@ -92,7 +92,7 @@ export function ExperimentContextHeader({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 max-w-full">
-          <label className="ml-input inline-flex !min-h-[40px] max-w-full min-w-0 items-center gap-2 !py-1.5 text-xs sm:text-sm">
+          <label className="ml-input inline-flex !min-h-[40px] max-w-full min-w-0 items-center gap-2 !py-1.5 text-xs sm:text-sm focus-within:border-[var(--ml-accent)] focus-within:ring-2 focus-within:ring-[var(--ml-accent)]">
             <Compass className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
             <span className="sr-only">Change experiment</span>
             <select
@@ -117,6 +117,7 @@ export function ExperimentContextHeader({
             <button
               type="button"
               onClick={() => onToggleAdvancedMode(false)}
+              aria-pressed={!isAdvancedMode}
               data-active={!isAdvancedMode}
               className="ml-segmented-tab !min-h-[34px] !px-3 !py-1 !text-xs sm:!text-sm"
             >
@@ -125,6 +126,7 @@ export function ExperimentContextHeader({
             <button
               type="button"
               onClick={() => onToggleAdvancedMode(true)}
+              aria-pressed={isAdvancedMode}
               data-active={isAdvancedMode}
               className="ml-segmented-tab !min-h-[34px] !px-3 !py-1 !text-xs sm:!text-sm"
             >
@@ -151,6 +153,9 @@ export function ExperimentContextHeader({
               {justReset ? 'Defaults Restored' : 'Reset to Application Defaults'}
             </span>
           </button>
+          <span role="status" aria-live="polite" className="sr-only">
+            {justReset ? 'Application defaults restored.' : ''}
+          </span>
         </div>
       </div>
 
@@ -205,7 +210,7 @@ export function ExperimentContextHeader({
             >
               <Info className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
               <span>{showAssumptions ? 'Hide Guide & Assumptions' : 'Guided Steps & Assumptions'}</span>
-              {showAssumptions ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              {showAssumptions ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
             </button>
           </div>
         </div>

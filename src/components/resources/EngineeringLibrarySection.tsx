@@ -67,6 +67,7 @@ export function EngineeringLibrarySection({
             <button
               key={cat.id}
               type="button"
+              aria-pressed={active}
               data-active={active}
               onClick={() => setSelectedCategory(cat.id)}
               className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
@@ -89,7 +90,7 @@ export function EngineeringLibrarySection({
             {filteredResources.map((res) => (
               <article
                 key={res.id}
-                className="ml-card ml-card-interactive group flex w-[82vw] max-w-[315px] md:w-[345px] lg:w-[365px] xl:w-[385px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-4 sm:p-6 min-w-0"
+                className="relative ml-card ml-card-interactive group flex w-[82vw] max-w-[315px] md:w-[345px] lg:w-[365px] xl:w-[385px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-4 sm:p-6 min-w-0"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)]">
@@ -122,9 +123,10 @@ export function EngineeringLibrarySection({
                     href={res.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-[15px] font-semibold text-[var(--ml-accent-text)] hover:underline"
+                    className="relative inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-[15px] font-semibold text-[var(--ml-accent-text)] hover:underline"
                   >
                     <span>Open External Resource</span>
+                    <span className="sr-only"> (opens in a new tab)</span>
                     <ExternalLink className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </a>
                 </div>

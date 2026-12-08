@@ -77,6 +77,7 @@ export function AmComparisonLabPanel({
         <button
           key={m.scheme}
           type="button"
+          aria-pressed={inspectedScheme === m.scheme}
           data-active={inspectedScheme === m.scheme}
           onClick={() => setInspectedScheme(m.scheme)}
           className="ml-segmented-tab !min-h-[40px] shrink-0"
@@ -138,14 +139,22 @@ export function AmComparisonLabPanel({
                 }`}
               >
                 <td className="px-4 py-3 font-sans font-semibold text-[var(--ml-text-primary)]">
-                  <span className="inline-flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setInspectedScheme(meta.scheme);
+                    }}
+                    className="inline-flex min-h-[36px] items-center gap-2.5 text-left hover:underline cursor-pointer"
+                  >
                     <span
-                      className="h-3 w-3 rounded-sm"
+                      className="h-3 w-3 shrink-0 rounded-sm"
                       style={{ backgroundColor: isDark ? meta.color : meta.lightColor }}
                       aria-hidden="true"
                     />
                     <span>{meta.name}</span>
-                  </span>
+                  </button>
                 </td>
                 <td className="px-4 py-3 text-[var(--ml-accent-text)]">{meta.bwRule}</td>
                 <td className="px-4 py-3">{result.measurements.carsonBandwidthHz.toFixed(0)} Hz</td>
@@ -354,7 +363,7 @@ export function AmComparisonLabPanel({
               <option value="square" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Square Wave</option>
               <option value="pulse" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Pulse Train</option>
             </select>
-            <label className="mt-3.5 inline-flex items-center gap-2.5 text-sm text-[var(--ml-text-body)] cursor-pointer">
+            <label className="mt-2 inline-flex min-h-[44px] items-center gap-2.5 text-sm text-[var(--ml-text-body)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={awgnEnabled}

@@ -21,6 +21,7 @@ import { createDefaultSimulationConfig } from '../../simulation-engine/engine';
 import { generateFourierPartialSum, generateSignalSample } from '../../simulation-engine/signals';
 import type { EngineeringComparisonModule } from '../../types/tradeoff';
 import { useChartTheme } from '../../context/ThemeContext';
+import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { MathFormula } from '../ui/MathFormula';
 import { OscilloscopePlot, type TraceKey } from '../visualizations/OscilloscopePlot';
 import { SpectrumPlot } from '../visualizations/SpectrumPlot';
@@ -75,6 +76,7 @@ export function TradeoffComparisonModule({
   const [spectrumCompareMode, setSpectrumCompareMode] = useState<'single' | 'side-by-side'>('single');
   const [hoverSweepPoint, setHoverSweepPoint] = useState<SnrSweepPoint | null>(null);
   const [scenarioSelections, setScenarioSelections] = useState<Record<string, string>>({});
+  const [simResetStatus, setSimResetStatus] = useState(false);
   const [mobileIntroOpen, setMobileIntroOpen] = useState(false);
   const [mobileMethodsOpen, setMobileMethodsOpen] = useState(false);
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
@@ -458,13 +460,22 @@ export function TradeoffComparisonModule({
             </h3>
           </div>
           {ic.enabled && syncReport && (
-            <button
-              type="button"
-              onClick={() => setConditions(buildDefaultConditions(ic))}
-              className="ml-btn-secondary self-start whitespace-nowrap shrink-0"
-            >
-              Reset Defaults
-            </button>
+            <div className="flex items-center gap-2 self-start shrink-0">
+              <span className="sr-only" role="status" aria-live="polite">
+                {simResetStatus ? 'Simulator operating conditions reset to defaults.' : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setConditions(buildDefaultConditions(ic));
+                  setSimResetStatus(true);
+                  window.setTimeout(() => setSimResetStatus(false), 1200);
+                }}
+                className="ml-btn-secondary whitespace-nowrap shrink-0"
+              >
+                Reset Defaults
+              </button>
+            </div>
           )}
         </div>
 
@@ -1008,8 +1019,8 @@ export function TradeoffComparisonModule({
                   })}
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-4 text-xs sm:text-sm text-[var(--ml-text-muted)]">
-                  <span>Left bar: Occupied Bandwidth (Hz)</span>
-                  <span className="text-emerald-700 dark:text-emerald-400">Right bar: Output SINAD (dB)</span>
+                  <span>Left bar (Scheme hue): Occupied Bandwidth (Hz)</span>
+                  <span className="text-emerald-700 dark:text-emerald-400">Right bar (Green): Output SINAD (dB)</span>
                 </div>
               </div>
 
@@ -1163,7 +1174,7 @@ export function TradeoffComparisonModule({
 
                         {hoverSweepPoint && (
                           <div className="pointer-events-none absolute top-2 right-3 max-w-[calc(100%-1.5rem)] rounded-md border border-[#c2cfe0] bg-white/95 px-3 py-2 font-mono text-xs sm:text-sm text-[#17243a] shadow-lg dark:border-[#303945] dark:bg-[#1c222b]/95 dark:text-[#f1f4f8]">
-                            <div className="text-[#52647b] dark:text-slate-400">
+                            <div className="text-[#52647b] dark:text-[#9aa6b5]">
                               Channel SNR = {hoverSweepPoint.channelSnrDb} dB
                             </div>
                             {activeSimMethods.map((m) => (
@@ -1218,8 +1229,10 @@ export function TradeoffComparisonModule({
                         type="button"
                         role="tab"
                         aria-selected={active}
+                        tabIndex={active ? 0 : -1}
                         data-active={active}
                         onClick={() => setInspectedMethodId(entry.method.id)}
+                        onKeyDown={(e) => handleRovingTabKeyDown(e)}
                         className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
                       >
                         Inspect {entry.method.shortLabel}
@@ -1229,9 +1242,14 @@ export function TradeoffComparisonModule({
                 </div>
 
                 {syncReport.entries.length >= 2 && (
-                  <div className="ml-segmented max-w-full overflow-x-auto no-scrollbar self-start">
+                  <div
+                    className="ml-segmented max-w-full overflow-x-auto no-scrollbar self-start"
+                    role="group"
+                    aria-label="Comparison view mode"
+                  >
                     <button
                       type="button"
+                      aria-pressed={spectrumCompareMode === 'single'}
                       data-active={spectrumCompareMode === 'single'}
                       onClick={() => setSpectrumCompareMode('single')}
                       className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
@@ -1240,6 +1258,7 @@ export function TradeoffComparisonModule({
                     </button>
                     <button
                       type="button"
+                      aria-pressed={spectrumCompareMode === 'side-by-side'}
                       data-active={spectrumCompareMode === 'side-by-side'}
                       onClick={() => setSpectrumCompareMode('side-by-side')}
                       className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
@@ -1366,6 +1385,7 @@ export function TradeoffComparisonModule({
                       <button
                         key={opt.methodId}
                         type="button"
+                        aria-pressed={isPicked}
                         onClick={() =>
                           setScenarioSelections((prev) => ({
                             ...prev,
@@ -1397,7 +1417,11 @@ export function TradeoffComparisonModule({
                 </div>
 
                 {isAnswered && chosenId && (
-                  <div className="mt-5 space-y-3 border-t border-[var(--ml-border-subtle)] pt-4 text-sm">
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="mt-5 space-y-3 border-t border-[var(--ml-border-subtle)] pt-4 text-sm"
+                  >
                     <div
                       className={`font-medium leading-relaxed ${
                         isRecommended ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'

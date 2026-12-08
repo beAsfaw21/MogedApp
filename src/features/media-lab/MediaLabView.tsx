@@ -457,7 +457,7 @@ export function MediaLabView({
         );
 
   return (
-    <main className="moged-container py-5 sm:py-10 lg:py-12 space-y-5 sm:space-y-8">
+    <div className="moged-container py-5 sm:py-10 lg:py-12 space-y-5 sm:space-y-8">
       {/* Header */}
       <header className="ml-feature-band rounded-2xl border p-4 sm:p-8 lg:p-10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -520,33 +520,38 @@ export function MediaLabView({
               </h2>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (mediaKind === 'audio') {
-                  setAudioConfig(createDefaultAudioTransmissionConfig());
-                } else {
-                  setVideoConfig(createDefaultVideoTransmissionConfig());
-                }
-                setJustReset(true);
-                if (resetTimerRef.current !== null) {
-                  window.clearTimeout(resetTimerRef.current);
-                }
-                resetTimerRef.current = window.setTimeout(() => setJustReset(false), 1100);
-              }}
-              className={`ml-btn-quiet whitespace-nowrap shrink-0 ${
-                justReset
-                  ? '!text-emerald-700 dark:!text-emerald-300'
-                  : 'hover:text-[var(--ml-accent-text)]'
-              }`}
-            >
-              {justReset ? (
-                <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              ) : (
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              )}
-              <span>Reset Defaults</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="sr-only" role="status" aria-live="polite">
+                {justReset ? 'Transmitter and channel defaults restored.' : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (mediaKind === 'audio') {
+                    setAudioConfig(createDefaultAudioTransmissionConfig());
+                  } else {
+                    setVideoConfig(createDefaultVideoTransmissionConfig());
+                  }
+                  setJustReset(true);
+                  if (resetTimerRef.current !== null) {
+                    window.clearTimeout(resetTimerRef.current);
+                  }
+                  resetTimerRef.current = window.setTimeout(() => setJustReset(false), 1100);
+                }}
+                className={`ml-btn-quiet whitespace-nowrap shrink-0 ${
+                  justReset
+                    ? '!text-emerald-700 dark:!text-emerald-300'
+                    : 'hover:text-[var(--ml-accent-text)]'
+                }`}
+              >
+                {justReset ? (
+                  <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                ) : (
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>Reset Defaults</span>
+              </button>
+            </div>
           </div>
 
           {mediaKind === 'audio' ? (
@@ -591,6 +596,7 @@ export function MediaLabView({
                     <button
                       key={m.id}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setAudioConfig((prev) => ({ ...prev, mode: m.id }))}
                       className={`shrink-0 w-[205px] snap-start sm:w-auto min-w-0 min-h-[44px] rounded-xl border p-3 sm:p-3.5 text-left transition-all cursor-pointer ${
                         selected
@@ -621,7 +627,11 @@ export function MediaLabView({
                   className="ml-btn-secondary w-full !justify-between text-[var(--ml-accent-text)]"
                 >
                   <span>{mobileModParamsOpen ? 'Hide Modulation Parameters' : 'Adjust Modulation Parameters & Rate'}</span>
-                  {mobileModParamsOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+                  {mobileModParamsOpen ? (
+                    <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
                 </button>
               </div>
 
@@ -824,6 +834,7 @@ export function MediaLabView({
                     <button
                       key={vm.id}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setVideoConfig((prev) => ({ ...prev, modulation: vm.id }))}
                       className={`shrink-0 w-[215px] snap-start sm:w-auto min-w-0 rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
                         selected
@@ -846,7 +857,11 @@ export function MediaLabView({
                   className="ml-btn-secondary w-full !justify-between text-[var(--ml-accent-text)]"
                 >
                   <span>{mobileModParamsOpen ? 'Hide Video Coding Sliders' : 'Adjust Resolution, FPS & DCT Quality'}</span>
-                  {mobileModParamsOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+                  {mobileModParamsOpen ? (
+                    <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
                 </button>
               </div>
 
@@ -951,7 +966,11 @@ export function MediaLabView({
                 className="ml-btn-secondary w-full !justify-between text-amber-700 dark:text-amber-300"
               >
                 <span>{mobileChannelOpen ? 'Hide Channel Impairment Sliders' : 'Configure SNR, Bandwidth & Sync Errors'}</span>
-                {mobileChannelOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+                {mobileChannelOpen ? (
+                  <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
               </button>
             </div>
 
@@ -961,7 +980,7 @@ export function MediaLabView({
                 {/* SNR */}
                 <div className="space-y-2 p-3.5 sm:p-4">
                   <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
-                    <label className="inline-flex items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
+                    <label className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
                       <input
                         type="checkbox"
                         checked={audioConfig.channel.awgnEnabled}
@@ -1004,7 +1023,7 @@ export function MediaLabView({
                 {!isDigitalAudio && (
                   <div className="space-y-2 p-3.5 sm:p-4">
                     <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
-                      <label className="inline-flex items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
+                      <label className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
                         <input
                           type="checkbox"
                           checked={audioConfig.channel.bandwidthLimitEnabled}
@@ -1158,8 +1177,8 @@ export function MediaLabView({
                     />
                   </div>
 
-                  <div className="flex items-center justify-between rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-4 py-2.5 text-sm sm:text-[15px]">
-                    <label className="inline-flex items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
+                  <div className="flex items-center justify-between rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-4 py-1 text-sm sm:text-[15px]">
+                    <label className="inline-flex min-h-[44px] w-full items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
                       <input
                         type="checkbox"
                         checked={audioConfig.channel.multipathEnabled}
@@ -1181,7 +1200,7 @@ export function MediaLabView({
               <div className="ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)]">
                 <div className="space-y-2 p-3.5 sm:p-4">
                   <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
-                    <label className="inline-flex items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
+                    <label className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
                       <input
                         type="checkbox"
                         checked={videoConfig.channel.awgnEnabled}
@@ -1273,8 +1292,8 @@ export function MediaLabView({
                     />
                   </div>
 
-                  <div className="flex items-center justify-between rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-4 py-2.5 text-sm sm:text-[15px]">
-                    <label className="inline-flex items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
+                  <div className="flex items-center justify-between rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-4 py-1 text-sm sm:text-[15px]">
+                    <label className="inline-flex min-h-[44px] w-full items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
                       <input
                         type="checkbox"
                         checked={videoConfig.channel.multipathEnabled}
@@ -1303,7 +1322,14 @@ export function MediaLabView({
                   <span>{simProgressLabel || 'Simulating transmission...'}</span>
                   <span className="font-mono tabular-nums">{simProgressPct}%</span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--ml-bg-inset)]">
+                <div
+                  className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--ml-bg-inset)]"
+                  role="progressbar"
+                  aria-label={simProgressLabel || 'Simulation progress'}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={simProgressPct}
+                >
                   <div
                     className="h-full rounded-full bg-[var(--ml-accent)] transition-all duration-150"
                     style={{ width: `${Math.min(100, Math.max(5, simProgressPct))}%` }}
@@ -1431,6 +1457,6 @@ export function MediaLabView({
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
-    </main>
+    </div>
   );
 }

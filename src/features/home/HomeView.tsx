@@ -295,8 +295,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               return (
                 <article
                   key={preview.route}
-                  onClick={() => onNavigate(preview.route)}
-                  className="group ml-card ml-card-interactive flex w-[82vw] max-w-[305px] md:w-[340px] lg:w-[375px] xl:w-[395px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-5 sm:p-6 cursor-pointer min-w-0"
+                  className="group relative ml-card ml-card-interactive flex w-[82vw] max-w-[305px] md:w-[340px] lg:w-[375px] xl:w-[395px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-5 sm:p-6 min-w-0"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 sm:gap-4">
@@ -330,11 +329,9 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   <div className="mt-5 pt-3 border-t border-[var(--ml-border-subtle)]">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onNavigate(preview.route);
-                      }}
-                      className="ml-btn-quiet !min-h-[32px] !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent"
+                      onClick={() => onNavigate(preview.route)}
+                      aria-label={`${preview.actionLabel} — ${preview.title}`}
+                      className="ml-btn-quiet !min-h-[32px] !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent after:absolute after:inset-0 after:rounded-2xl after:content-['']"
                     >
                       <span>{preview.actionLabel}</span>
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
@@ -372,6 +369,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   <button
                     key={tab.id}
                     type="button"
+                    aria-pressed={chapterFilter === tab.id}
                     data-active={chapterFilter === tab.id}
                     onClick={() => setChapterFilter(tab.id as 'all' | ContentStatus)}
                     className="ml-segmented-tab shrink-0"
@@ -395,8 +393,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               return (
                 <article
                   key={chapter.id}
-                  onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
-                  className={`group ml-card ml-card-interactive flex w-[82vw] max-w-[305px] md:w-[340px] lg:w-[375px] xl:w-[395px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-5 sm:p-6 cursor-pointer min-w-0 ${
+                  className={`group relative ml-card ml-card-interactive flex w-[82vw] max-w-[305px] md:w-[340px] lg:w-[375px] xl:w-[395px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-5 sm:p-6 min-w-0 ${
                     !isPublished ? 'opacity-90' : ''
                   }`}
                 >
@@ -436,11 +433,9 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   <div className="mt-5 border-t border-[var(--ml-border-subtle)] pt-3.5">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onNavigate('chapter-detail', { chapterId: chapter.id });
-                      }}
-                      className={`ml-btn-quiet !min-h-[32px] !px-0 font-semibold hover:!bg-transparent ${
+                      onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
+                      aria-label={`${isPublished ? 'Explore Chapter' : 'View Planned Syllabus'}: Chapter ${chapter.number} ${chapter.title}`}
+                      className={`ml-btn-quiet !min-h-[32px] !px-0 font-semibold hover:!bg-transparent after:absolute after:inset-0 after:rounded-2xl after:content-[''] ${
                         isPublished
                           ? '!text-[var(--ml-accent-text)]'
                           : '!text-[var(--ml-text-secondary)]'
@@ -563,8 +558,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
             {engineeringApplications.map((app) => (
               <article
                 key={app.id}
-                onClick={() => onNavigate('applications')}
-                className="group ml-card ml-card-interactive w-[80vw] max-w-[305px] md:w-[335px] lg:w-[365px] xl:w-[385px] shrink-0 snap-start overflow-hidden rounded-2xl border flex flex-col cursor-pointer min-w-0"
+                className="group relative ml-card ml-card-interactive w-[80vw] max-w-[305px] md:w-[335px] lg:w-[365px] xl:w-[385px] shrink-0 snap-start overflow-hidden rounded-2xl border flex flex-col min-w-0"
               >
                 <div className="aspect-[16/9] w-full overflow-hidden ml-panel border-b border-[var(--ml-border-subtle)]">
                   <ResilientImage
@@ -589,11 +583,9 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   <div className="mt-5 pt-3 border-t border-[var(--ml-border-subtle)]">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onNavigate('applications');
-                      }}
-                      className="ml-btn-quiet !min-h-[32px] !px-0 font-semibold !text-[var(--ml-text-secondary)] group-hover:!text-[var(--ml-accent-text)] hover:!bg-transparent"
+                      onClick={() => onNavigate('applications')}
+                      aria-label={`Inspect Architecture — ${app.title}`}
+                      className="ml-btn-quiet !min-h-[32px] !px-0 font-semibold !text-[var(--ml-text-secondary)] group-hover:!text-[var(--ml-accent-text)] hover:!bg-transparent after:absolute after:inset-0 after:rounded-2xl after:content-['']"
                     >
                       <span>Inspect Architecture</span>
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
@@ -626,6 +618,8 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   <button
                     type="button"
                     onClick={() => setShowAiPayload((prev) => !prev)}
+                    aria-expanded={showAiPayload}
+                    aria-controls="home-ai-payload-preview"
                     className="ml-btn-secondary !rounded-xl"
                   >
                     <Cpu className="h-4 w-4 text-[var(--ml-indigo-text)]" aria-hidden="true" />
@@ -647,6 +641,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   type="button"
                   onClick={() => setShowAiCapabilitiesMobile((prev) => !prev)}
                   aria-expanded={showAiCapabilitiesMobile}
+                  aria-controls="home-ai-capabilities-panel"
                   className="ml-panel flex md:hidden min-h-[44px] w-full items-center justify-between rounded-xl border px-4 py-2.5 text-sm font-medium text-[var(--ml-text-secondary)] cursor-pointer"
                 >
                   <span>Planned AI Capabilities (4)</span>
@@ -657,6 +652,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                   )}
                 </button>
                 <div
+                  id="home-ai-capabilities-panel"
                   className={`${
                     showAiCapabilitiesMobile ? 'mt-3 grid' : 'hidden md:grid'
                   } grid-cols-1 sm:grid-cols-2 gap-3 text-sm sm:text-[15px]`}
@@ -680,7 +676,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
             </div>
 
             {showAiPayload && (
-              <div className="mt-5 sm:mt-6 border-t border-[var(--ml-border)] pt-4 sm:pt-5">
+              <div id="home-ai-payload-preview" className="mt-5 sm:mt-6 border-t border-[var(--ml-border)] pt-4 sm:pt-5">
                 <div className="mb-2 ml-label font-mono">
                   Sample grounded context generated by aiTutorService.buildContextPayload():
                 </div>

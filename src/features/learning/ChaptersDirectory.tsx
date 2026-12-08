@@ -81,6 +81,7 @@ export function ChaptersDirectory({
             <button
               key={tab.id}
               type="button"
+              aria-pressed={filter === tab.id}
               data-active={filter === tab.id}
               onClick={() => setFilter(tab.id as 'all' | ContentStatus)}
               className="ml-segmented-tab"

@@ -345,6 +345,7 @@ export function BesselCarsonLabPanel({
           <div className="ml-segmented max-w-full flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap">
             <button
               type="button"
+              aria-pressed={viewMode === 'compare'}
               onClick={() => setViewMode('compare')}
               data-active={viewMode === 'compare'}
               className={`ml-segmented-tab shrink-0 ${compactMobileMode ? '!min-h-[44px]' : ''}`}
@@ -353,6 +354,7 @@ export function BesselCarsonLabPanel({
             </button>
             <button
               type="button"
+              aria-pressed={viewMode === 'fm'}
               onClick={() => setViewMode('fm')}
               data-active={viewMode === 'fm'}
               className={`ml-segmented-tab shrink-0 ${compactMobileMode ? '!min-h-[44px]' : ''}`}
@@ -361,6 +363,7 @@ export function BesselCarsonLabPanel({
             </button>
             <button
               type="button"
+              aria-pressed={viewMode === 'pm'}
               onClick={() => setViewMode('pm')}
               data-active={viewMode === 'pm'}
               className={`ml-segmented-tab shrink-0 ${compactMobileMode ? '!min-h-[44px]' : ''} ${
@@ -382,6 +385,7 @@ export function BesselCarsonLabPanel({
               <button
                 key={preset}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => handleBetaSelect(preset)}
                 data-active={isSelected}
                 className={`ml-chip shrink-0 font-mono text-xs sm:text-[13px] ${compactMobileMode ? '!min-h-[44px]' : ''} ${
@@ -639,10 +643,13 @@ export function BesselCarsonLabPanel({
                 {cfg.couplingMode === 'independent' ? (
                   <div className="mt-3">
                     <div className="flex justify-between text-xs sm:text-sm">
-                      <span className="text-[var(--ml-indigo-text)]">PM Δφ (rad)</span>
+                      <label htmlFor="bessel-pm-delta-phi" className="text-[var(--ml-indigo-text)]">
+                        PM Δφ (rad)
+                      </label>
                       <span className="font-mono text-[var(--ml-indigo-text)]">{cfg.pmDeltaPhiRad.toFixed(2)}</span>
                     </div>
                     <input
+                      id="bessel-pm-delta-phi"
                       type="range"
                       min={0.2}
                       max={12}

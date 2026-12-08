@@ -98,6 +98,7 @@ export function MultiTraceSvgPlot({
       <svg
         viewBox="0 0 640 180"
         className={`w-full rounded-xl border ml-plot ${heightClass}`}
+        role="img"
         aria-label={ariaLabel}
       >
         <line x1="0" y1="45" x2="640" y2="45" stroke={palette.gridStrong} strokeDasharray="3 3" strokeWidth="1" />
@@ -162,6 +163,7 @@ export function IqScatterSvgPlot({
       <svg
         viewBox="0 0 220 220"
         className="mx-auto h-52 sm:h-68 w-full max-w-[300px] rounded-xl border ml-plot"
+        role="img"
         aria-label={ariaLabel}
       >
         <line x1="110" y1="10" x2="110" y2="210" stroke={palette.axis} strokeWidth="1" />

@@ -17,6 +17,7 @@ import {
 } from '../../content/resourceNavigation';
 import { formulaReferenceItems } from '../../content/resources';
 import type { FormulaReferenceItem } from '../../types/curriculum';
+import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { MathFormula, MathText } from '../ui/MathFormula';
 import { RelatedResourcesFooter } from './RelatedResourcesFooter';
 
@@ -170,8 +171,10 @@ export function FormulaExplorerSection({
               type="button"
               role="tab"
               aria-selected={active}
+              tabIndex={active ? 0 : -1}
               data-active={active}
               onClick={() => onSelectFormula(item.id)}
+              onKeyDown={(e) => handleRovingTabKeyDown(e)}
               className="ml-chip shrink-0"
             >
               {item.title}
@@ -200,6 +203,15 @@ export function FormulaExplorerSection({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="sr-only" role="status" aria-live="polite">
+              {copiedMode === 'latex'
+                ? 'Formula LaTeX copied to clipboard.'
+                : copiedMode === 'text'
+                  ? 'Formula text copied to clipboard.'
+                  : justReset
+                    ? 'Calculator parameters reset to default values.'
+                    : ''}
+            </span>
             <button
               type="button"
               onClick={() => handleCopy('latex')}
@@ -430,23 +442,23 @@ export function FormulaExplorerSection({
               </div>
             ) : (
               <div className="ml-panel rounded-xl border p-5">
-                <h4 className="font-display text-sm font-semibold text-[#066d78] dark:text-[#47d3d5]">
+                <h4 className="font-display text-sm font-semibold text-[var(--ml-accent-text)]">
                   Worked Numerical Verification
                 </h4>
-                <div className="mt-2 text-sm font-semibold text-[#17243a] dark:text-white">
+                <div className="mt-2 text-sm font-semibold text-[var(--ml-text-primary)]">
                   {formula.workedExample.title}
                 </div>
-                <div className="mt-2 text-xs text-[#52647b] dark:text-slate-400">
+                <div className="mt-2 text-xs text-[var(--ml-text-muted)]">
                   Given: {formula.workedExample.given.join(' · ')}
                 </div>
-                <ol className="mt-3 space-y-2 text-xs leading-relaxed text-[#344763] dark:text-slate-300">
+                <ol className="mt-3 space-y-2 text-xs leading-relaxed text-[var(--ml-text-body)]">
                   {formula.workedExample.steps.map((s, idx) => (
                     <li key={s}>
-                      <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">{idx + 1}.</span> <MathText text={s} />
+                      <span className="font-mono text-[var(--ml-accent-text)]">{idx + 1}.</span> <MathText text={s} />
                     </li>
                   ))}
                 </ol>
-                <div className="mt-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <div className="mt-3 border-t border-[var(--ml-border)] pt-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                   Result: <MathText text={formula.workedExample.finalResult} />
                 </div>
               </div>
@@ -455,18 +467,18 @@ export function FormulaExplorerSection({
             {/* Laboratory Connection Summary */}
             <div className="ml-panel rounded-lg border p-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[#17243a] dark:text-white">
+                <span className="font-semibold text-[var(--ml-text-primary)]">
                   Matching Simulation: {formula.labTarget.label}
                 </span>
                 <button
                   type="button"
                   onClick={() => openLabTarget(onNavigate, formula.labTarget, formula.id)}
-                  className="font-medium text-[#066d78] hover:text-[#087f8c] dark:text-[#47d3d5] dark:hover:text-[#5fe0e2] cursor-pointer"
+                  className="font-medium text-[var(--ml-accent-text)] hover:underline cursor-pointer"
                 >
                   Launch →
                 </button>
               </div>
-              <p className="mt-1 text-[#52647b] dark:text-slate-400">{formula.labTarget.description}</p>
+              <p className="mt-1 text-[var(--ml-text-muted)]">{formula.labTarget.description}</p>
             </div>
           </div>
         </div>

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { MogedLabLogoMark } from '../ui/MogedLabLogo';
 import { ThemeSwitcher } from '../ui/ThemeSwitcher';
+import { trapDialogFocusKeyDown } from '../../utils/a11y';
 
 export type AppRoute =
   | 'home'
@@ -258,6 +259,7 @@ export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreButtonRef = useRef<HTMLButtonElement | null>(null);
   const sheetCloseButtonRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const wasMoreOpenRef = useRef(false);
 
   useEffect(() => {
@@ -279,7 +281,12 @@ export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         setMoreOpen(false);
+        return;
+      }
+      if (e.key === 'Tab') {
+        trapDialogFocusKeyDown(e, dialogRef.current);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -350,6 +357,8 @@ export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
     <>
       {moreOpen && (
         <div
+          ref={dialogRef}
+          id="mobile-more-workspaces-dialog"
           className="fixed inset-0 z-50 lg:hidden flex flex-col justify-end"
           role="dialog"
           aria-modal="true"
@@ -439,6 +448,7 @@ export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
                 onClick={tab.onPress}
                 aria-current={tab.active && tab.key !== 'more' ? 'page' : undefined}
                 aria-expanded={tab.key === 'more' ? moreOpen : undefined}
+                aria-controls={tab.key === 'more' ? 'mobile-more-workspaces-dialog' : undefined}
                 className={`relative flex min-h-[54px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
                   tab.active
                     ? 'text-[var(--ml-accent-text)] bg-[#087f8c]/10 dark:bg-transparent'
