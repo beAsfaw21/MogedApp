@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -16,6 +16,11 @@ import {
 import { MogedLabLogoMark } from '../ui/MogedLabLogo';
 import { ThemeSwitcher } from '../ui/ThemeSwitcher';
 import { trapDialogFocusKeyDown } from '../../utils/a11y';
+import {
+  createInitialSmartHeaderState,
+  stepSmartHeaderScroll,
+  type SmartHeaderState,
+} from '../../utils/smartHeader';
 
 export type AppRoute =
   | 'home'
@@ -85,15 +90,158 @@ const MORE_SHEET_ROUTES: Array<{
   },
 ];
 
+const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
+
 export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
+  const headerRef = useRef<HTMLElement | null>(null);
+  const headerStateRef = useRef<SmartHeaderState>(createInitialSmartHeaderState(0));
+  const isHoveredRef = useRef(false);
+  const isKeyboardFocusWithinRef = useRef(false);
+
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return true;
+    }
+    return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+  });
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+
+  const revealHeaderNow = useCallback(() => {
+    const currentY = typeof window !== 'undefined' ? Math.max(0, window.scrollY) : 0;
+    headerStateRef.current = {
+      visible: true,
+      lastScrollY: currentY,
+      downProgress: 0,
+      upProgress: 0,
+    };
+    setIsHeaderVisible((prev) => (prev ? prev : true));
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+
+    const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    const updateMatch = () => {
+      const matches = mediaQuery.matches;
+      setIsDesktop(matches);
+      if (!matches) {
+        revealHeaderNow();
+      } else {
+        headerStateRef.current = createInitialSmartHeaderState(window.scrollY);
+      }
+    };
+    updateMatch();
+
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', updateMatch);
+      return () => mediaQuery.removeEventListener('change', updateMatch);
+    }
+
+    mediaQuery.addListener(updateMatch);
+    return () => mediaQuery.removeListener(updateMatch);
+  }, [revealHeaderNow]);
+
+  useEffect(() => {
+    revealHeaderNow();
+  }, [activeRoute, revealHeaderNow]);
+
+  useEffect(() => {
+    if (!isDesktop || typeof window === 'undefined') {
+      return;
+    }
+
+    headerStateRef.current = {
+      visible: true,
+      lastScrollY: Math.max(0, window.scrollY),
+      downProgress: 0,
+      upProgress: 0,
+    };
+
+    let rafId: number | null = null;
+
+    const evaluateScroll = () => {
+      rafId = null;
+      const maxScrollY = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const hasOpenMenu = Boolean(
+        headerRef.current?.querySelector('[aria-expanded="true"]')
+      );
+      const next = stepSmartHeaderScroll(headerStateRef.current, {
+        scrollY: window.scrollY,
+        maxScrollY,
+        isInteracting:
+          isHoveredRef.current ||
+          isKeyboardFocusWithinRef.current ||
+          hasOpenMenu,
+      });
+      headerStateRef.current = next;
+      setIsHeaderVisible((prev) => (prev === next.visible ? prev : next.visible));
+    };
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(evaluateScroll);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [isDesktop]);
+
   const isNavActive = (route: AppRoute) => {
     if (route === 'chapters' && activeRoute === 'chapter-detail') return true;
     return activeRoute === route;
   };
 
+  const isHiddenOnDesktop = isDesktop && !isHeaderVisible;
+
   return (
-    <header className="relative lg:sticky lg:top-0 z-40 ml-header px-3 sm:px-5 lg:px-3 xl:px-6 2xl:px-8 pt-2.5 pb-1">
-      <div className="moged-container relative overflow-hidden max-w-[1520px] flex h-[3.5rem] lg:h-[3.875rem] items-center justify-between gap-4 lg:gap-1.5 xl:gap-4 2xl:gap-7 rounded-2xl ml-header-surface">
+    <header
+      ref={headerRef}
+      data-header-visible={isHiddenOnDesktop ? 'false' : 'true'}
+      onFocusCapture={(e) => {
+        let keyboardFocused = false;
+        try {
+          keyboardFocused = e.target.matches(':focus-visible');
+        } catch {
+          keyboardFocused = true;
+        }
+        if (keyboardFocused) {
+          isKeyboardFocusWithinRef.current = true;
+          revealHeaderNow();
+        }
+      }}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          isKeyboardFocusWithinRef.current = false;
+        }
+      }}
+      className={`relative lg:sticky lg:top-0 z-40 ml-header px-3 sm:px-5 lg:px-3 xl:px-6 2xl:px-8 pt-2.5 pb-1 lg:will-change-[translate,opacity] motion-safe:lg:transition-[translate,transform,opacity] motion-safe:lg:duration-300 motion-safe:lg:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:lg:transition-none ${
+        isHiddenOnDesktop
+          ? 'lg:-translate-y-[calc(100%+12px)] lg:opacity-0 lg:pointer-events-none'
+          : 'lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto'
+      }`}
+    >
+      <div
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'touch') return;
+          isHoveredRef.current = true;
+          revealHeaderNow();
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'touch') return;
+          isHoveredRef.current = false;
+        }}
+        className="moged-container relative overflow-hidden max-w-[1520px] flex h-[3.5rem] lg:h-[3.875rem] items-center justify-between gap-4 lg:gap-1.5 xl:gap-4 2xl:gap-7 rounded-2xl ml-header-surface"
+      >
         {/* Light mode delicate pale-teal waveform backdrop & top specular hairline */}
         <svg
           aria-hidden="true"
