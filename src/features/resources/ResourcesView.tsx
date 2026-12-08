@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Check,
@@ -15,6 +15,7 @@ import { EngineeringLibrarySection } from '../../components/resources/Engineerin
 import { MathFormula, MathText } from '../../components/ui/MathFormula';
 import { openLabTarget, openLessonTarget, type NavigateFn } from '../../content/resourceNavigation';
 import { formulaReferenceItems } from '../../content/resources';
+import { scrollIntoViewRespectingMotion } from '../../utils/motion';
 import type { FormulaCategory } from '../../types/curriculum';
 
 interface ResourcesViewProps {
@@ -54,6 +55,15 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
   const [formulaChapter, setFormulaChapter] = useState<string>('all');
   const [expandedFormulaIds, setExpandedFormulaIds] = useState<Record<string, boolean>>({});
   const [copiedFormulaKey, setCopiedFormulaKey] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const filteredFormulas = useMemo(() => {
     const q = globalSearchQuery.trim().toLowerCase();
@@ -83,8 +93,12 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
       await navigator.clipboard.writeText(content);
       const key = `${id}-${mode}`;
       setCopiedFormulaKey(key);
-      window.setTimeout(() => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
         setCopiedFormulaKey((prev) => (prev === key ? null : prev));
+        copyTimerRef.current = null;
       }, 1800);
     } catch {
       setCopiedFormulaKey(null);
@@ -98,7 +112,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
   const jumpToSection = (sectionDomId: string) => {
     const el = document.getElementById(sectionDomId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollIntoViewRespectingMotion(el, 'start');
     }
   };
 
@@ -381,7 +395,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
 
                   {/* Expanded Worked Example, Practical Use & Mistakes */}
                   {isExpanded && (
-                    <div className="mt-5 space-y-4 border-t border-[var(--ml-border-subtle)] pt-4 text-[15px]">
+                    <div className="ml-reveal mt-5 space-y-4 border-t border-[var(--ml-border-subtle)] pt-4 text-[15px]">
                       <div className="ml-callout-accent">
                         <h4 className="ml-kicker">Practical Engineering Use</h4>
                         <p className="mt-1.5 leading-relaxed text-[var(--ml-text-body)]">

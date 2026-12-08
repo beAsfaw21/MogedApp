@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -256,16 +256,38 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
 
 export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const moreButtonRef = useRef<HTMLButtonElement | null>(null);
+  const sheetCloseButtonRef = useRef<HTMLButtonElement | null>(null);
+  const wasMoreOpenRef = useRef(false);
 
   useEffect(() => {
-    if (!moreOpen) return;
+    if (!moreOpen) {
+      if (wasMoreOpenRef.current) {
+        wasMoreOpenRef.current = false;
+        window.requestAnimationFrame(() => moreButtonRef.current?.focus());
+      }
+      return;
+    }
+
+    wasMoreOpenRef.current = true;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.requestAnimationFrame(() => {
+      sheetCloseButtonRef.current?.focus();
+    });
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMoreOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [moreOpen]);
 
   const isSecondaryRoute =
@@ -337,10 +359,10 @@ export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
             type="button"
             aria-label="Close workspace menu"
             onClick={() => setMoreOpen(false)}
-            className="absolute inset-0 bg-slate-950/45 dark:bg-black/65 backdrop-blur-[2px] cursor-pointer"
+            className="ml-overlay-backdrop absolute inset-0 bg-slate-950/45 dark:bg-black/65 backdrop-blur-[2px] cursor-pointer"
           />
 
-          <div className="relative z-10 max-h-[82vh] overflow-y-auto rounded-t-2xl border-t ml-card px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl">
+          <div className="ml-sheet-enter relative z-10 max-h-[82vh] overflow-y-auto rounded-t-2xl border-t ml-card px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--ml-border-strong)]" aria-hidden="true" />
 
             <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--ml-border)]">
@@ -353,10 +375,11 @@ export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
                 </p>
               </div>
               <button
+                ref={sheetCloseButtonRef}
                 type="button"
                 onClick={() => setMoreOpen(false)}
                 aria-label="Close menu"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border ml-panel text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)] cursor-pointer"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border ml-panel text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)] cursor-pointer active:scale-95 transition-transform"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -411,6 +434,7 @@ export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
             return (
               <button
                 key={tab.key}
+                ref={tab.key === 'more' ? moreButtonRef : undefined}
                 type="button"
                 onClick={tab.onPress}
                 aria-current={tab.active && tab.key !== 'more' ? 'page' : undefined}

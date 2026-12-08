@@ -190,7 +190,7 @@ export function TradeoffLabView({
       </header>
 
       {labMode === 'real-media' ? (
-        <div className="space-y-4">
+        <div key="real-media" className="ml-tab-panel space-y-4">
           {!hasSharedMedia && (
             <div className="flex flex-col gap-3.5 sm:gap-4 rounded-2xl border ml-card p-4 sm:p-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="ml-body-sm">
@@ -213,7 +213,7 @@ export function TradeoffLabView({
           />
         </div>
       ) : (
-      <div className="grid gap-5 lg:gap-8 lg:grid-cols-12">
+      <div key="curriculum" className="ml-tab-panel grid gap-5 lg:gap-8 lg:grid-cols-12">
         <aside className="min-w-0 lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 lg:self-start space-y-3 sm:space-y-4" aria-label="Trade-off comparison selector">
           <div className="rounded-2xl border ml-card p-4 sm:p-5 space-y-2.5 sm:space-y-3">
             <div className="ml-kicker px-1 border-b border-[var(--ml-border-subtle)] pb-2">
@@ -273,7 +273,11 @@ export function TradeoffLabView({
         </aside>
 
         <div className="min-w-0 lg:col-span-8 xl:col-span-9">
-          {activeComparison && <TradeoffComparisonModule comparison={activeComparison} />}
+          {activeComparison && (
+            <div key={activeComparison.id} className="ml-tab-panel">
+              <TradeoffComparisonModule comparison={activeComparison} />
+            </div>
+          )}
         </div>
       </div>
       )}
@@ -308,7 +312,7 @@ export function TradeoffLabView({
           </button>
         </div>
 
-        <div className={mobileRoadmapOpen ? 'mt-4 grid gap-4 md:grid-cols-3' : 'hidden md:grid mt-5 gap-5 md:grid-cols-3'}>
+        <div className={mobileRoadmapOpen ? 'ml-reveal mt-4 grid gap-4 md:grid-cols-3' : 'hidden md:grid mt-5 gap-5 md:grid-cols-3'}>
           {FUTURE_TRADEOFF_ROADMAP.map((item) => (
             <div
               key={item.chapterId}

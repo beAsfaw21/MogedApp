@@ -214,16 +214,28 @@ export function HeroSignalCanvas() {
         <button
           type="button"
           onClick={() => setIsPlaying((p) => !p)}
+          aria-pressed={isPlaying}
           aria-label={isPlaying ? 'Pause live waveform' : 'Play live waveform'}
           className="ml-btn-secondary !min-h-[38px] !rounded-lg !px-3.5 !py-1.5 !text-xs sm:!text-sm whitespace-nowrap shrink-0"
         >
           {isPlaying ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
           <span>{isPlaying ? 'Pause' : 'Play'}</span>
+          <span
+            aria-hidden="true"
+            className={`h-1.5 w-1.5 rounded-full transition-colors ${
+              isPlaying
+                ? 'bg-emerald-500 dark:bg-emerald-400 animate-pulse'
+                : 'bg-[var(--ml-text-muted)]/55'
+            }`}
+          />
         </button>
       </div>
 
       {/* Signal Flow Chain (Tx -> Channel -> Rx) */}
-      <div className="ml-panel mt-3.5 sm:mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 sm:px-3.5 py-2 text-xs sm:text-[13px]">
+      <div
+        key={preset}
+        className="ml-panel ml-tab-panel mt-3.5 sm:mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 sm:px-3.5 py-2 text-xs sm:text-[13px]"
+      >
         <span className="rounded-md bg-[var(--ml-bg-surface)] border border-[var(--ml-border)] px-2 py-0.5 font-mono font-medium text-[var(--ml-text-primary)] whitespace-nowrap">
           m(t) Input
         </span>

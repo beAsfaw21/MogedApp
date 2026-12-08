@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, FlaskConical, PlayCircle, Scale } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp, FlaskConical, Loader2, PlayCircle, Scale } from 'lucide-react';
 import { createWavObjectUrl } from '../../services/media/browserMediaDecoder';
 import {
   runAudioTradeoffExperiment,
@@ -78,7 +78,16 @@ export function RealMediaTradeoffPanel({
   >('exp-a-bw-vs-quality');
   const [experimentSnrDb, setExperimentSnrDb] = useState<number>(11);
   const [report, setReport] = useState<MediaTradeoffExperimentReport | null>(null);
+  const [isRunningExp, setIsRunningExp] = useState<boolean>(false);
   const [mobileAnalysisOpen, setMobileAnalysisOpen] = useState(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const canRunAudio = Boolean(audioAsset);
   const canRunVideo = Boolean(videoAsset);
@@ -105,15 +114,28 @@ export function RealMediaTradeoffPanel({
     setReport(null);
   }, [audioAsset, videoAsset, showingVideoExp]);
 
-  const handleRunExperiment = () => {
-    if (showingVideoExp && videoAsset) {
-      setReport(runVideoTradeoffExperiment(videoAsset, experimentSnrDb));
-    } else if (audioAsset) {
-      setReport(
-        runAudioTradeoffExperiment(selectedAudioExp, audioAsset, {
-          snrDb: experimentSnrDb,
-        })
-      );
+  const handleRunExperiment = async () => {
+    if (isRunningExp) return;
+    setIsRunningExp(true);
+    // Yield a single animation frame so the spinner/skeleton renders before synchronous batch DSP
+    await new Promise<void>((resolve) => {
+      window.requestAnimationFrame(() => resolve());
+    });
+    if (!mountedRef.current) return;
+    try {
+      if (showingVideoExp && videoAsset) {
+        setReport(runVideoTradeoffExperiment(videoAsset, experimentSnrDb));
+      } else if (audioAsset) {
+        setReport(
+          runAudioTradeoffExperiment(selectedAudioExp, audioAsset, {
+            snrDb: experimentSnrDb,
+          })
+        );
+      }
+    } finally {
+      if (mountedRef.current) {
+        setIsRunningExp(false);
+      }
     }
   };
 
@@ -171,11 +193,22 @@ export function RealMediaTradeoffPanel({
 
           <button
             type="button"
+            disabled={isRunningExp}
             onClick={handleRunExperiment}
             className="ml-btn-primary min-h-[44px] rounded-xl px-5 py-2.5 text-sm sm:text-[15px] whitespace-nowrap shrink-0"
           >
-            <PlayCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{showingVideoExp ? 'Run Experiment E' : 'Run Selected Experiment'}</span>
+            {isRunningExp ? (
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+            ) : (
+              <PlayCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            <span>
+              {isRunningExp
+                ? 'Running Experiment...'
+                : showingVideoExp
+                  ? 'Run Experiment E'
+                  : 'Run Selected Experiment'}
+            </span>
           </button>
         </div>
       </div>
@@ -205,8 +238,37 @@ export function RealMediaTradeoffPanel({
       )}
 
       {/* Results Comparison Cards + Structured Engineering Decision Matrix */}
+      {isRunningExp && !report && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Running trade-off experiment"
+          className="ml-reveal space-y-4 border-t border-[var(--ml-border)] pt-4 sm:pt-6"
+        >
+          <div className="ml-skeleton h-5 w-64 rounded-md" />
+          <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3">
+            {[0, 1, 2].map((idx) => (
+              <div key={idx} className="ml-panel rounded-xl border p-4 sm:p-5 space-y-3">
+                <div className="ml-skeleton h-5 w-36 rounded-md" />
+                <div className="ml-skeleton h-3.5 w-48 rounded-md" />
+                <div className="space-y-2 border-t border-[var(--ml-border)] pt-3">
+                  <div className="ml-skeleton h-4 w-full rounded" />
+                  <div className="ml-skeleton h-4 w-5/6 rounded" />
+                  <div className="ml-skeleton h-4 w-4/5 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {report && (
-        <div className="space-y-4 sm:space-y-6 border-t border-[var(--ml-border)] pt-4 sm:pt-6">
+        <div
+          aria-busy={isRunningExp}
+          className={`ml-reveal space-y-4 sm:space-y-6 border-t border-[var(--ml-border)] pt-4 sm:pt-6 transition-opacity duration-150 ${
+            isRunningExp ? 'opacity-60 pointer-events-none' : ''
+          }`}
+        >
           <h3 className="ml-h3">{report.title}</h3>
 
           <div className={`grid gap-3.5 sm:gap-4 ${report.runs.length === 2 ? 'md:grid-cols-2' : report.runs.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
@@ -257,7 +319,7 @@ export function RealMediaTradeoffPanel({
             </button>
           </div>
 
-          <div className={`ml-panel gap-4 rounded-xl border p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-3 text-sm sm:text-[15px] ${mobileAnalysisOpen ? 'grid' : 'hidden md:grid'}`}>
+          <div className={`ml-panel gap-4 rounded-xl border p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-3 text-sm sm:text-[15px] ${mobileAnalysisOpen ? 'grid ml-reveal' : 'hidden md:grid'}`}>
             <div className="min-w-0">
               <div className="font-semibold text-[var(--ml-accent-text)]">What Changed</div>
               <p className="mt-1 leading-relaxed text-[var(--ml-text-body)]">{report.analysis.whatChanged}</p>

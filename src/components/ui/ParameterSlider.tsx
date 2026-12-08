@@ -1,5 +1,5 @@
-import { useId } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Check, RotateCcw } from 'lucide-react';
 
 interface ParameterSliderProps {
   label: string;
@@ -32,6 +32,21 @@ export function ParameterSlider({
 }: ParameterSliderProps) {
   const sliderId = useId();
   const numId = useId();
+  const [draftText, setDraftText] = useState<string>(() => String(value));
+  const [justReset, setJustReset] = useState(false);
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setDraftText(String(value));
+  }, [value]);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   const formattedVal = Number.isInteger(step) && precision === 0
     ? value.toFixed(0)
@@ -40,10 +55,44 @@ export function ParameterSlider({
       : value.toFixed(precision);
 
   const handleNumericChange = (raw: string) => {
+    setDraftText(raw);
+    if (raw === '' || raw === '-' || raw.endsWith('.')) return;
     const parsed = Number(raw);
     if (!Number.isFinite(parsed)) return;
+    if (parsed >= min && parsed <= max) {
+      onChange(parsed);
+    }
+  };
+
+  const commitNumericDraft = () => {
+    const trimmed = draftText.trim();
+    if (trimmed === '' || trimmed === '-') {
+      setDraftText(String(value));
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      setDraftText(String(value));
+      return;
+    }
     const clamped = Math.min(max, Math.max(min, parsed));
-    onChange(clamped);
+    setDraftText(String(clamped));
+    if (clamped !== value) {
+      onChange(clamped);
+    }
+  };
+
+  const handleReset = () => {
+    if (defaultValue === undefined) return;
+    onChange(defaultValue);
+    setJustReset(true);
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      setJustReset(false);
+      resetTimerRef.current = null;
+    }, 1100);
   };
 
   const isDefault = defaultValue !== undefined && Math.abs(value - defaultValue) < 1e-6;
@@ -71,8 +120,18 @@ export function ParameterSlider({
                 min={min}
                 max={max}
                 step={step}
-                value={value}
+                value={draftText}
                 onChange={(e) => handleNumericChange(e.target.value)}
+                onBlur={commitNumericDraft}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    commitNumericDraft();
+                    e.currentTarget.blur();
+                  } else if (e.key === 'Escape') {
+                    setDraftText(String(value));
+                    e.currentTarget.blur();
+                  }
+                }}
                 className="ml-input !min-h-[36px] w-24 !px-2.5 !py-1 text-right font-mono text-sm font-semibold text-[var(--ml-accent-text)] tabular-nums"
               />
               {unit && <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-muted)]">{unit}</span>}
@@ -101,17 +160,28 @@ export function ParameterSlider({
         {defaultValue !== undefined && (
           <button
             type="button"
-            onClick={() => onChange(defaultValue)}
-            disabled={isDefault}
+            onClick={handleReset}
+            disabled={isDefault && !justReset}
             aria-label={`Reset ${label} to default ${defaultValue}${unit ? ` ${unit}` : ''}`}
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 transition-colors cursor-pointer ${
-              isDefault
-                ? 'border-transparent text-[var(--ml-text-muted)] opacity-60 cursor-default'
-                : 'border-[var(--ml-border)] bg-[var(--ml-bg-surface)] text-[var(--ml-text-body)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)]'
+            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 transition-colors cursor-pointer active:scale-[0.97] ${
+              justReset
+                ? 'border-emerald-500/45 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                : isDefault
+                  ? 'border-transparent text-[var(--ml-text-muted)] opacity-60 cursor-default'
+                  : 'border-[var(--ml-border)] bg-[var(--ml-bg-surface)] text-[var(--ml-text-body)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)]'
             } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]`}
           >
-            <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            <span>Def: {defaultValue}{unit ? ` ${unit}` : ''}</span>
+            {justReset ? (
+              <>
+                <Check className="h-3 w-3" aria-hidden="true" />
+                <span>Reset</span>
+              </>
+            ) : (
+              <>
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                <span>Def: {defaultValue}{unit ? ` ${unit}` : ''}</span>
+              </>
+            )}
           </button>
         )}
         <span>{max}{unit ? ` ${unit}` : ''}</span>

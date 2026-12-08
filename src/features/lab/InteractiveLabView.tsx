@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -291,6 +292,23 @@ export function InteractiveLabView({
   const [loadedFromApp, setLoadedFromApp] = useState<string | null>(null);
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const [mobileGuideOpen, setMobileGuideOpen] = useState(false);
+  const [justReset, setJustReset] = useState(false);
+  const resetTimerRef = useRef<number | null>(null);
+  const [draftFcText, setDraftFcText] = useState<string>(() =>
+    String(config.txRx.carrierFrequencyHz)
+  );
+
+  useEffect(() => {
+    setDraftFcText(String(config.txRx.carrierFrequencyHz));
+  }, [config.txRx.carrierFrequencyHz]);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!externalPreset) return;
@@ -551,7 +569,7 @@ export function InteractiveLabView({
       {unknownExperimentId && (
         <div
           role="alert"
-          className="mb-6 rounded-xl border border-amber-600/40 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100 space-y-3"
+          className="ml-reveal mb-6 rounded-xl border border-amber-600/40 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100 space-y-3"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-2.5">
@@ -642,11 +660,34 @@ export function InteractiveLabView({
 
             <button
               type="button"
-              onClick={() => applyPreset('am-linear')}
-              className="ml-btn-secondary whitespace-nowrap shrink-0"
+              onClick={() => {
+                applyPreset('am-linear');
+                setJustReset(true);
+                if (resetTimerRef.current !== null) {
+                  window.clearTimeout(resetTimerRef.current);
+                }
+                resetTimerRef.current = window.setTimeout(() => {
+                  setJustReset(false);
+                  resetTimerRef.current = null;
+                }, 1200);
+              }}
+              className={`ml-btn-secondary whitespace-nowrap shrink-0 ${
+                justReset
+                  ? '!border-emerald-500/55 !bg-emerald-500/12 !text-emerald-700 dark:!text-emerald-300'
+                  : ''
+              }`}
             >
-              <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Reset Defaults</span>
+              {justReset ? (
+                <>
+                  <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Defaults Restored</span>
+                </>
+              ) : (
+                <>
+                  <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Reset Defaults</span>
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -803,7 +844,7 @@ export function InteractiveLabView({
             </span>
           </button>
 
-          <div className={`${mobileGuideOpen ? 'mt-3 grid' : 'hidden'} gap-4 lg:grid lg:grid-cols-12 lg:items-center`}>
+          <div className={`${mobileGuideOpen ? 'ml-reveal mt-3 grid' : 'hidden'} gap-4 lg:grid lg:grid-cols-12 lg:items-center`}>
             <div className="min-w-0 lg:col-span-7">
               <div className="hidden lg:flex flex-wrap items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[var(--ml-accent)] shrink-0" aria-hidden="true" />
@@ -855,7 +896,7 @@ export function InteractiveLabView({
             </span>
           </button>
 
-          <div className={`${mobileControlsOpen ? 'block' : 'hidden'} space-y-4 lg:block`}>
+          <div className={`${mobileControlsOpen ? 'ml-reveal block' : 'hidden'} space-y-4 lg:block`}>
             {/* Control Deck Stage Selector Tabs */}
             <div className="ml-segmented flex w-full max-w-full flex-nowrap overflow-x-auto no-scrollbar">
               {(
@@ -880,7 +921,7 @@ export function InteractiveLabView({
 
           {/* Section 1: Input / Source */}
           {showSourceControls && (
-            <section className="ml-card rounded-2xl border p-4 sm:p-5">
+            <section className="ml-card ml-tab-panel rounded-2xl border p-4 sm:p-5">
               <h2 className="ml-h3 text-[var(--ml-accent-text)]">
                 1. Input / Source Parameters
               </h2>
@@ -975,7 +1016,7 @@ export function InteractiveLabView({
 
           {/* Section 2: Transmitter & Receiver */}
           {showTxRxControls && (
-            <section className="ml-card rounded-2xl border p-4 sm:p-5">
+            <section className="ml-card ml-tab-panel rounded-2xl border p-4 sm:p-5">
               <h2 className="ml-h3 text-[var(--ml-accent-text)]">
                 2. Transmitter &amp; Receiver
               </h2>
@@ -1044,11 +1085,34 @@ export function InteractiveLabView({
                             min={200}
                             max={2400}
                             step={20}
-                            value={config.txRx.carrierFrequencyHz}
+                            value={draftFcText}
                             onChange={(e) => {
-                              const v = Number(e.target.value);
-                              if (Number.isFinite(v)) {
-                                updateTxRx({ carrierFrequencyHz: Math.min(2400, Math.max(200, v)) });
+                              const raw = e.target.value;
+                              setDraftFcText(raw);
+                              if (raw === '' || raw === '-' || raw.endsWith('.')) return;
+                              const v = Number(raw);
+                              if (Number.isFinite(v) && v >= 200 && v <= 2400) {
+                                updateTxRx({ carrierFrequencyHz: v });
+                              }
+                            }}
+                            onBlur={() => {
+                              const parsed = Number(draftFcText);
+                              if (!Number.isFinite(parsed) || draftFcText.trim() === '') {
+                                setDraftFcText(String(config.txRx.carrierFrequencyHz));
+                                return;
+                              }
+                              const clamped = Math.min(2400, Math.max(200, parsed));
+                              setDraftFcText(String(clamped));
+                              if (clamped !== config.txRx.carrierFrequencyHz) {
+                                updateTxRx({ carrierFrequencyHz: clamped });
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.currentTarget.blur();
+                              } else if (e.key === 'Escape') {
+                                setDraftFcText(String(config.txRx.carrierFrequencyHz));
+                                e.currentTarget.blur();
                               }
                             }}
                             className="ml-input !min-h-[38px] w-24 !px-2.5 !py-1 text-right font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums"
@@ -1156,7 +1220,7 @@ export function InteractiveLabView({
 
           {/* Section 3: Channel */}
           {showChannelControls && (
-            <section className="ml-card rounded-2xl border p-4 sm:p-5">
+            <section className="ml-card ml-tab-panel rounded-2xl border p-4 sm:p-5">
               <h2 className="ml-h3 text-[var(--ml-accent-text)]">
                 3. Channel Impairments
               </h2>
@@ -1259,7 +1323,7 @@ export function InteractiveLabView({
         <main className="min-w-0 space-y-4 sm:space-y-6 lg:col-span-8">
           {/* Actionable Receiver Compatibility Notice */}
           {demodMismatch && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#087f8c]/45 bg-[#e3f4f6] px-4 py-3.5 text-sm text-[#17243a] dark:border-[#35c6c8]/45 dark:bg-[#35c6c8]/10 dark:text-[#f1f4f8]">
+            <div className="ml-reveal flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#087f8c]/45 bg-[#e3f4f6] px-4 py-3.5 text-sm text-[#17243a] dark:border-[#35c6c8]/45 dark:bg-[#35c6c8]/10 dark:text-[#f1f4f8]">
               <div className="flex items-start gap-2.5">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
                 <span>{demodMismatch}</span>
@@ -1278,7 +1342,7 @@ export function InteractiveLabView({
           {(result.measurements.isOverModulated ||
             result.measurements.nyquistWarning ||
             lowCarrierRatioWarning) && (
-            <div className="flex flex-col gap-2 rounded-xl border border-amber-600/40 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+            <div className="ml-reveal flex flex-col gap-2 rounded-xl border border-amber-600/40 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
               {result.measurements.isOverModulated && (
                 <div className="flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />

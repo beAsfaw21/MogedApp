@@ -162,7 +162,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
 
   return (
     <section
-      className="rounded-2xl border ml-card p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-6"
+      className="ml-reveal rounded-2xl border ml-card p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-6"
       aria-label="Audio transmission comparison results"
     >
       {/* Header + Quick Listen */}
@@ -349,7 +349,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
       </div>
 
       {/* Explicit Assumptions & Engineering Analysis Q&A */}
-      <div className={`gap-4 sm:gap-6 lg:grid-cols-12 ${mobileNotesOpen ? 'grid' : 'hidden md:grid'}`}>
+      <div className={`gap-4 sm:gap-6 lg:grid-cols-12 ${mobileNotesOpen ? 'grid ml-reveal' : 'hidden md:grid'}`}>
         <div className="min-w-0 lg:col-span-5 ml-callout-indigo space-y-2.5">
           <div className="text-[15px] sm:text-base font-semibold text-[var(--ml-indigo-text)]">Explicit Simulation Assumptions</div>
           <ul className="space-y-1.5 ml-body-sm">

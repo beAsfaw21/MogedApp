@@ -4,6 +4,7 @@ import type { AppRoute } from '../components/layout/Navbar';
 import { MogedLabLogoMark } from '../components/ui/MogedLabLogo';
 import { ThemeSwitcher } from '../components/ui/ThemeSwitcher';
 import type { NavigateFn } from '../content/resourceNavigation';
+import { scrollToTopRespectingMotion } from '../utils/motion';
 
 export type MobileTabKey = 'home' | 'learn' | 'media' | 'explore';
 
@@ -51,7 +52,7 @@ export function MobileAppShell({
       return;
     }
     if (isExploreSubRoute(activeRoute)) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollToTopRespectingMotion();
       return;
     }
     onNavigate('applications');

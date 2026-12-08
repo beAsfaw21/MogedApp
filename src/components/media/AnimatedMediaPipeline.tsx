@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Radio } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Loader2, Radio } from 'lucide-react';
 import { useChartTheme } from '../../context/ThemeContext';
 import type {
   AudioPipelineStageSnapshot,
@@ -114,6 +114,7 @@ export function AnimatedMediaPipeline({
 
   return (
     <section
+      aria-busy={isRunning}
       className="rounded-2xl border ml-card p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-5"
       aria-label="Animated end-to-end communication pipeline"
     >
@@ -128,12 +129,19 @@ export function AnimatedMediaPipeline({
           </h2>
         </div>
 
-        <div className="text-xs sm:text-sm font-mono text-[var(--ml-text-muted)]">
-          {isRunning
-            ? `Running: ${activeProgressLabel || 'Processing...'} (${activeProgressPct}%)`
-            : stages && stages.length > 0
-              ? 'Select any stage below to inspect measured waveforms & step guide'
-              : 'Swipe/tap any stage for its guide, or run simulation for telemetry'}
+        <div className="flex items-center gap-2 text-xs sm:text-sm font-mono text-[var(--ml-text-muted)]" aria-live="polite">
+          {isRunning ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--ml-accent-text)]" aria-hidden="true" />
+              <span className="text-[var(--ml-accent-text)] font-medium">
+                Running: {activeProgressLabel || 'Processing...'} ({activeProgressPct}%)
+              </span>
+            </>
+          ) : stages && stages.length > 0 ? (
+            'Select any stage below to inspect measured waveforms & step guide'
+          ) : (
+            'Swipe/tap any stage for its guide, or run simulation for telemetry'
+          )}
         </div>
       </div>
 
@@ -152,9 +160,10 @@ export function AnimatedMediaPipeline({
               type="button"
               onClick={() => setSelectedIdx(idx)}
               aria-pressed={isSelected}
+              aria-current={isActiveNow ? 'step' : undefined}
               className={`relative shrink-0 w-[195px] snap-start sm:w-auto min-w-0 flex flex-col justify-between rounded-xl border p-3.5 sm:p-4 text-left transition-all cursor-pointer ${
                 isActiveNow
-                  ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] shadow-sm ring-1 ring-[var(--ml-accent)]/30'
+                  ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] shadow-sm ring-2 ring-[var(--ml-accent)]/40'
                   : isSelected
                     ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/30 shadow-sm'
                     : 'ml-card ml-card-interactive'
@@ -164,9 +173,11 @@ export function AnimatedMediaPipeline({
                 <span className={isActiveNow || isSelected ? 'text-[var(--ml-accent-text)] font-semibold' : 'text-[var(--ml-text-muted)]'}>
                   STAGE 0{idx + 1}
                 </span>
-                {isCompleted && (
+                {isActiveNow ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
+                ) : isCompleted ? (
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-                )}
+                ) : null}
               </div>
               <div className="mt-1.5 sm:mt-2 ml-h3 leading-snug">
                 {label.replace(/^\d+\.\s*/, '')}
@@ -189,7 +200,10 @@ export function AnimatedMediaPipeline({
 
       {/* Selected Stage Deep Inspection Panel */}
       {selectedStage && (
-        <div className="rounded-xl border ml-panel p-4 sm:p-5 grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-center">
+        <div
+          key={`${kind}-${safeSelectedIdx}`}
+          className="ml-tab-panel rounded-xl border ml-panel p-4 sm:p-5 grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-center"
+        >
           <div className="min-w-0 lg:col-span-6 space-y-3">
             <div className="text-xs sm:text-sm font-mono font-semibold text-[var(--ml-accent-text)]">{selectedStage.label}</div>
             <p className="text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">{selectedStage.summary}</p>

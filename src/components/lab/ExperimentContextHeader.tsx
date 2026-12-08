@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
+  Check,
   ChevronDown,
   ChevronUp,
   Compass,
@@ -41,6 +42,28 @@ export function ExperimentContextHeader({
   onNavigate,
 }: ExperimentContextHeaderProps) {
   const [showAssumptions, setShowAssumptions] = useState(false);
+  const [justReset, setJustReset] = useState(false);
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleReset = () => {
+    onResetToDefaults();
+    setJustReset(true);
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      setJustReset(false);
+      resetTimerRef.current = null;
+    }, 1200);
+  };
 
   return (
     <header
@@ -111,12 +134,22 @@ export function ExperimentContextHeader({
 
           <button
             type="button"
-            onClick={onResetToDefaults}
-            className="ml-btn-secondary !min-h-[40px] !rounded-lg !px-3 !py-2 !text-xs sm:!text-sm whitespace-nowrap shrink-0"
+            onClick={handleReset}
+            className={`ml-btn-secondary !min-h-[40px] !rounded-lg !px-3 !py-2 !text-xs sm:!text-sm whitespace-nowrap shrink-0 ${
+              justReset
+                ? '!border-emerald-500/55 !bg-emerald-500/12 !text-emerald-700 dark:!text-emerald-300'
+                : ''
+            }`}
           >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <span className="sm:hidden">Reset</span>
-            <span className="hidden sm:inline">Reset to Application Defaults</span>
+            {justReset ? (
+              <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            <span className="sm:hidden">{justReset ? 'Restored' : 'Reset'}</span>
+            <span className="hidden sm:inline">
+              {justReset ? 'Defaults Restored' : 'Reset to Application Defaults'}
+            </span>
           </button>
         </div>
       </div>
@@ -180,7 +213,7 @@ export function ExperimentContextHeader({
 
       {/* Expandable Guided Experiment Steps & Model Assumptions */}
       {showAssumptions && (
-        <div className="grid gap-5 border-t border-[var(--ml-border)] pt-4 sm:pt-5 md:grid-cols-2 text-sm sm:text-[15px]">
+        <div className="ml-reveal grid gap-5 border-t border-[var(--ml-border)] pt-4 sm:pt-5 md:grid-cols-2 text-sm sm:text-[15px]">
           <div className="ml-callout-accent text-sm md:hidden">
             <div className="font-semibold text-[var(--ml-accent-text)]">Recommended Starting Conditions</div>
             <p className="mt-1 leading-relaxed text-[var(--ml-text-body)]">{experiment.recommendedConditions}</p>

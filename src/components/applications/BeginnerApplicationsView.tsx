@@ -26,6 +26,7 @@ import {
   getExperimentById,
 } from '../../content/experiments/experimentRegistry';
 import { getChapterById } from '../../content/registry/curriculumRegistry';
+import { prefersReducedMotion, scrollIntoViewRespectingMotion } from '../../utils/motion';
 import type { EngineeringApplication } from '../../types/curriculum';
 
 interface BeginnerApplicationsViewProps {
@@ -106,7 +107,7 @@ function ProgressiveGuideSection({
       </button>
 
       {/* Body: always rendered open on md+ desktop, progressively toggled on < md mobile */}
-      <div className={isOpen ? 'mt-4 md:mt-0 space-y-5' : 'hidden md:block space-y-5'}>
+      <div className={isOpen ? 'ml-reveal mt-4 md:mt-0 space-y-5' : 'hidden md:block space-y-5'}>
         <div className="hidden md:block">
           <div className="ml-kicker">
             {kicker}
@@ -181,7 +182,10 @@ export function BeginnerApplicationsView({
     if (!target) return;
     const offset =
       target.offsetLeft - (container.clientWidth - target.clientWidth) / 2;
-    container.scrollTo({ left: Math.max(0, offset), behavior: 'smooth' });
+    container.scrollTo({
+      left: Math.max(0, offset),
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   };
 
   const handleSelectApplication = (
@@ -203,14 +207,14 @@ export function BeginnerApplicationsView({
       centerMobileNavButton(appId);
       const rect = guidePanelRef.current?.getBoundingClientRect();
       if (rect && rect.top < 110) {
-        guidePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        scrollIntoViewRespectingMotion(guidePanelRef.current, 'start');
       }
       return;
     }
 
     if (options.scrollDesktopGrid) {
       window.requestAnimationFrame(() => {
-        guidePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        scrollIntoViewRespectingMotion(guidePanelRef.current, 'start');
       });
     }
   };
@@ -387,7 +391,7 @@ export function BeginnerApplicationsView({
         className="ml-card scroll-mt-4 md:scroll-mt-24 rounded-2xl border p-4 sm:p-6 lg:p-8 min-w-0"
       >
         {/* Visual Hero Introduction Banner */}
-        <div className="grid gap-5 sm:gap-6 border-b border-[var(--ml-border)] pb-6 sm:pb-8 lg:grid-cols-12 lg:items-center">
+        <div key={activeApp.id} className="ml-tab-panel grid gap-5 sm:gap-6 border-b border-[var(--ml-border)] pb-6 sm:pb-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5 lg:order-2">
             <ApplicationHeroVisual
               application={activeApp}
@@ -516,7 +520,7 @@ export function BeginnerApplicationsView({
               </div>
 
               {showTerms && (
-                <dl className="ml-panel rounded-xl border divide-y sm:divide-y-0 sm:grid sm:grid-cols-3 sm:divide-x divide-[var(--ml-border-subtle)]">
+                <dl className="ml-panel ml-reveal rounded-xl border divide-y sm:divide-y-0 sm:grid sm:grid-cols-3 sm:divide-x divide-[var(--ml-border-subtle)]">
                   {activeGuide.helpfulTerms.map((item) => (
                     <div key={item.term} className="p-4 min-w-0">
                       <dt className="text-[15px] font-semibold text-[var(--ml-accent-text)]">{item.term}</dt>
@@ -531,7 +535,7 @@ export function BeginnerApplicationsView({
 
             <div
               className={`lg:col-span-5 space-y-3.5 min-w-0 ${
-                showMobileUses ? 'block' : 'hidden md:block'
+                showMobileUses ? 'block ml-reveal' : 'hidden md:block'
               }`}
             >
               <p className="ml-body-sm text-[var(--ml-text-muted)]">
@@ -654,9 +658,9 @@ export function BeginnerApplicationsView({
           <div
             className={
               mobileOpenSections.components
-                ? 'mt-3.5 md:mt-5'
+                ? 'ml-reveal mt-3.5 md:mt-5'
                 : showComponents
-                  ? 'hidden md:block mt-5'
+                  ? 'hidden md:block md:ml-reveal mt-5'
                   : 'hidden'
             }
           >
@@ -727,7 +731,7 @@ export function BeginnerApplicationsView({
           <div
             className={
               showMethodDetailsMobile
-                ? 'space-y-4 md:space-y-5'
+                ? 'ml-reveal space-y-4 md:space-y-5'
                 : 'hidden md:block space-y-5'
             }
           >

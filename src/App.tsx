@@ -28,6 +28,7 @@ import { MobileHomeView } from './mobile/MobileHomeView';
 import { MobileLabView } from './mobile/MobileLabView';
 import { MobileLearnView } from './mobile/MobileLearnView';
 import { MobileMediaView } from './mobile/MobileMediaView';
+import { scrollToTopRespectingMotion } from './utils/motion';
 import type { EngineeringApplication } from './types/curriculum';
 import type { ApplicationExperimentId } from './types/experiments';
 
@@ -303,7 +304,7 @@ export default function App() {
     }
 
     if (!options?.sectionId) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollToTopRespectingMotion();
     }
   };
 
@@ -353,6 +354,7 @@ export default function App() {
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
       >
+        <div key={activeRoute} className="ml-page-enter">
         {activeRoute === 'home' ? (
           <MobileHomeView
             onNavigate={handleNavigate}
@@ -402,6 +404,7 @@ export default function App() {
             onNavigate={handleNavigate}
           />
         )}
+        </div>
       </MobileAppShell>
     );
   }
@@ -410,7 +413,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col ml-canvas pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
       <Navbar activeRoute={activeRoute} onNavigate={handleNavigate} />
 
-      <div className="flex-1">
+      <div key={activeRoute} className="flex-1 ml-page-enter">
         {activeRoute === 'home' && (
           <HomeView onNavigate={handleNavigate} recentTopicTitle={recentTopicTitle} />
         )}

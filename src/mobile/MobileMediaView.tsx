@@ -3,8 +3,10 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
+  Check,
   ChevronDown,
   ChevronUp,
+  Loader2,
   Play,
   RotateCcw,
   Sliders,
@@ -12,6 +14,7 @@ import {
 } from 'lucide-react';
 import { AnimatedMediaPipeline } from '../components/media/AnimatedMediaPipeline';
 import { AudioComparisonPanel } from '../components/media/AudioComparisonPanel';
+import { MediaComparisonSkeleton } from '../components/media/MediaLoadingSkeleton';
 import { MediaUploadZone } from '../components/media/MediaUploadZone';
 import { ProcessExplanationPanel } from '../components/media/ProcessExplanationPanel';
 import { VideoComparisonPanel } from '../components/media/VideoComparisonPanel';
@@ -95,14 +98,19 @@ export function MobileMediaView({
   const [selectedStageIdx, setSelectedStageIdx] = useState(0);
   const [showAdvancedParams, setShowAdvancedParams] = useState(false);
   const [showProcessGuide, setShowProcessGuide] = useState(false);
+  const [justReset, setJustReset] = useState(false);
 
   const decodeAbortRef = useRef<AbortController | null>(null);
   const simAbortRef = useRef<AbortController | null>(null);
+  const resetTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
       decodeAbortRef.current?.abort();
       simAbortRef.current?.abort();
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
     };
   }, []);
 
@@ -361,14 +369,27 @@ export function MobileMediaView({
           </div>
           <button
             type="button"
-            onClick={() =>
-              mediaKind === 'audio'
-                ? setAudioConfig(createDefaultAudioTransmissionConfig())
-                : setVideoConfig(createDefaultVideoTransmissionConfig())
-            }
-            className="ml-btn-quiet !min-h-[40px] !px-2.5 !text-xs font-semibold shrink-0"
+            onClick={() => {
+              if (mediaKind === 'audio') {
+                setAudioConfig(createDefaultAudioTransmissionConfig());
+              } else {
+                setVideoConfig(createDefaultVideoTransmissionConfig());
+              }
+              setJustReset(true);
+              if (resetTimerRef.current !== null) {
+                window.clearTimeout(resetTimerRef.current);
+              }
+              resetTimerRef.current = window.setTimeout(() => setJustReset(false), 1100);
+            }}
+            className={`ml-btn-quiet !min-h-[40px] !px-2.5 !text-xs font-semibold shrink-0 ${
+              justReset ? '!text-emerald-700 dark:!text-emerald-300' : ''
+            }`}
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            {justReset ? (
+              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            ) : (
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
             <span>Reset</span>
           </button>
         </div>
@@ -488,7 +509,7 @@ export function MobileMediaView({
         </button>
 
         {showAdvancedParams && (
-          <div className="ml-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm text-[var(--ml-text-secondary)]">
+          <div className="ml-reveal ml-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm text-[var(--ml-text-secondary)]">
             {mediaKind === 'audio' ? (
               <>
                 <div className="py-3">
@@ -666,7 +687,7 @@ export function MobileMediaView({
         )}
 
         {isRunningSim && (
-          <div className="space-y-1.5 text-sm">
+          <div className="ml-reveal space-y-1.5 text-sm">
             <div className="flex justify-between font-medium text-[var(--ml-accent-text)]">
               <span>{simProgressLabel || 'Processing...'}</span>
               <span className="font-mono tabular-nums">{simProgressPct}%</span>
@@ -729,11 +750,37 @@ export function MobileMediaView({
         onSelectStageIdx={setSelectedStageIdx}
       />
 
-      {mediaKind === 'audio' && audioResult && (
-        <AudioComparisonPanel result={audioResult} />
-      )}
-      {mediaKind === 'video' && videoResult && (
-        <VideoComparisonPanel result={videoResult} />
+      {isRunningSim && !(mediaKind === 'audio' ? audioResult : videoResult) ? (
+        <MediaComparisonSkeleton kind={mediaKind} />
+      ) : (
+        (mediaKind === 'audio' ? audioResult : videoResult) && (
+          <div aria-busy={isRunningSim} className="space-y-3">
+            {isRunningSim && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="ml-reveal inline-flex items-center gap-2 rounded-lg border border-[var(--ml-accent)]/30 bg-[var(--ml-accent-soft)] px-3 py-1.5 text-xs font-mono font-medium text-[var(--ml-accent-text)]"
+              >
+                <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" aria-hidden="true" />
+                <span>Updating {mediaKind} comparison results...</span>
+              </div>
+            )}
+            <div
+              className={
+                isRunningSim
+                  ? 'opacity-60 pointer-events-none transition-opacity duration-150'
+                  : 'transition-opacity duration-150'
+              }
+            >
+              {mediaKind === 'audio' && audioResult && (
+                <AudioComparisonPanel result={audioResult} />
+              )}
+              {mediaKind === 'video' && videoResult && (
+                <VideoComparisonPanel result={videoResult} />
+              )}
+            </div>
+          </div>
+        )
       )}
 
       {/* Collapsible Process Explanation & Trade-off Lab Link */}
@@ -756,14 +803,16 @@ export function MobileMediaView({
         </button>
 
         {showProcessGuide && (
-          <ProcessExplanationPanel
-            kind={mediaKind}
-            guides={processGuides}
-            selectedStageIdx={selectedStageIdx}
-            onSelectStageIdx={setSelectedStageIdx}
-            audioStages={mediaKind === 'audio' ? audioResult?.stages : undefined}
-            videoStages={mediaKind === 'video' ? videoResult?.stages : undefined}
-          />
+          <div className="ml-reveal">
+            <ProcessExplanationPanel
+              kind={mediaKind}
+              guides={processGuides}
+              selectedStageIdx={selectedStageIdx}
+              onSelectStageIdx={setSelectedStageIdx}
+              audioStages={mediaKind === 'audio' ? audioResult?.stages : undefined}
+              videoStages={mediaKind === 'video' ? videoResult?.stages : undefined}
+            />
+          </div>
         )}
 
         <button

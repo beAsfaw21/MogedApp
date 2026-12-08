@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { MediaKind, UploadedMediaMetadata } from '../../types/mediaLab';
 import { MAX_MEDIA_DURATION_SEC } from '../../services/media/browserMediaDecoder';
+import { MediaDecodePreviewSkeleton } from './MediaLoadingSkeleton';
 
 interface MediaUploadZoneProps {
   mediaKind: MediaKind;
@@ -155,7 +156,7 @@ export function MediaUploadZone({
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-xl border border-rose-300 bg-rose-50 p-3.5 sm:p-4 text-sm sm:text-[15px] text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-200"
+          className="ml-reveal flex items-start justify-between gap-3 rounded-xl border border-rose-300 bg-rose-50 p-3.5 sm:p-4 text-sm sm:text-[15px] text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-200"
         >
           <div className="flex items-start gap-2.5 min-w-0">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
@@ -174,30 +175,33 @@ export function MediaUploadZone({
 
       {/* Decoding Progress State */}
       {isDecoding ? (
-        <div className="rounded-xl border border-[var(--ml-accent)]/35 bg-[var(--ml-accent-soft)] p-4 sm:p-6 space-y-3">
-          <div className="flex items-center justify-between gap-3 text-sm sm:text-[15px]">
-            <span className="font-medium text-[var(--ml-accent-text)]">{decodeStatusText || 'Decoding media locally...'}</span>
-            <span className="font-mono text-[var(--ml-text-body)] tabular-nums">{decodeProgressPct}%</span>
+        <div role="status" aria-live="polite" className="ml-reveal space-y-4">
+          <div className="rounded-xl border border-[var(--ml-accent)]/35 bg-[var(--ml-accent-soft)] p-4 sm:p-6 space-y-3">
+            <div className="flex items-center justify-between gap-3 text-sm sm:text-[15px]">
+              <span className="font-medium text-[var(--ml-accent-text)]">{decodeStatusText || 'Decoding media locally...'}</span>
+              <span className="font-mono text-[var(--ml-text-body)] tabular-nums">{decodeProgressPct}%</span>
+            </div>
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--ml-bg-inset)]">
+              <div
+                className="h-full rounded-full bg-[var(--ml-accent)] transition-all duration-150"
+                style={{ width: `${Math.min(100, Math.max(4, decodeProgressPct))}%` }}
+              />
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={onCancelDecoding}
+                className="ml-btn-secondary"
+              >
+                Cancel Decoding
+              </button>
+            </div>
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--ml-bg-inset)]">
-            <div
-              className="h-full rounded-full bg-[var(--ml-accent)] transition-all duration-150"
-              style={{ width: `${Math.min(100, Math.max(4, decodeProgressPct))}%` }}
-            />
-          </div>
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={onCancelDecoding}
-              className="ml-btn-secondary"
-            >
-              Cancel Decoding
-            </button>
-          </div>
+          <MediaDecodePreviewSkeleton kind={mediaKind} />
         </div>
       ) : metadata ? (
         /* Uploaded & Decoded Preview Card */
-        <div className="ml-panel grid gap-4 sm:gap-6 rounded-xl border p-4 sm:p-6 lg:grid-cols-12 lg:items-center">
+        <div className="ml-panel ml-reveal grid gap-4 sm:gap-6 rounded-xl border p-4 sm:p-6 lg:grid-cols-12 lg:items-center">
           <div className="min-w-0 lg:col-span-6 space-y-3.5 sm:space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">

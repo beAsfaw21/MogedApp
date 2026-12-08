@@ -237,7 +237,7 @@ export function BeginnerParameterExplorer({
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-[var(--ml-border)] px-4 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-5 min-w-0">
+                  <div className="ml-reveal border-t border-[var(--ml-border)] px-4 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-5 min-w-0">
                     <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
                       <div className="min-w-0">
                         <div className="ml-kicker">
@@ -416,7 +416,7 @@ export function BeginnerParameterExplorer({
           </div>
         </div>
 
-        <div className={showSandboxMobile ? 'space-y-4 md:space-y-6' : 'hidden md:block space-y-6'}>
+        <div className={showSandboxMobile ? 'ml-reveal space-y-4 md:space-y-6' : 'hidden md:block space-y-6'}>
           {/* Visual Diagram */}
           <BeginnerConceptDiagram
             applicationId={application.id}

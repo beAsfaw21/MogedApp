@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Check,
   ChevronDown,
   ChevronUp,
   Cpu,
+  Loader2,
   Play,
   Radio,
   RotateCcw,
@@ -15,6 +17,7 @@ import {
 import type { AppRoute } from '../../components/layout/Navbar';
 import { AnimatedMediaPipeline } from '../../components/media/AnimatedMediaPipeline';
 import { AudioComparisonPanel } from '../../components/media/AudioComparisonPanel';
+import { MediaComparisonSkeleton } from '../../components/media/MediaLoadingSkeleton';
 import { MediaUploadZone } from '../../components/media/MediaUploadZone';
 import { ProcessExplanationPanel } from '../../components/media/ProcessExplanationPanel';
 import { RealMediaTradeoffPanel } from '../../components/media/RealMediaTradeoffPanel';
@@ -157,15 +160,20 @@ export function MediaLabView({
   const [selectedPipelineStageIdx, setSelectedPipelineStageIdx] = useState<number>(0);
   const [mobileModParamsOpen, setMobileModParamsOpen] = useState<boolean>(false);
   const [mobileChannelOpen, setMobileChannelOpen] = useState<boolean>(false);
+  const [justReset, setJustReset] = useState<boolean>(false);
 
   const decodeAbortRef = useRef<AbortController | null>(null);
   const simAbortRef = useRef<AbortController | null>(null);
+  const resetTimerRef = useRef<number | null>(null);
 
   // Cancel any in-flight work if view unmounts
   useEffect(() => {
     return () => {
       decodeAbortRef.current?.abort();
       simAbortRef.current?.abort();
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
     };
   }, []);
 
@@ -514,14 +522,29 @@ export function MediaLabView({
 
             <button
               type="button"
-              onClick={() =>
-                mediaKind === 'audio'
-                  ? setAudioConfig(createDefaultAudioTransmissionConfig())
-                  : setVideoConfig(createDefaultVideoTransmissionConfig())
-              }
-              className="ml-btn-quiet whitespace-nowrap shrink-0 hover:text-[var(--ml-accent-text)]"
+              onClick={() => {
+                if (mediaKind === 'audio') {
+                  setAudioConfig(createDefaultAudioTransmissionConfig());
+                } else {
+                  setVideoConfig(createDefaultVideoTransmissionConfig());
+                }
+                setJustReset(true);
+                if (resetTimerRef.current !== null) {
+                  window.clearTimeout(resetTimerRef.current);
+                }
+                resetTimerRef.current = window.setTimeout(() => setJustReset(false), 1100);
+              }}
+              className={`ml-btn-quiet whitespace-nowrap shrink-0 ${
+                justReset
+                  ? '!text-emerald-700 dark:!text-emerald-300'
+                  : 'hover:text-[var(--ml-accent-text)]'
+              }`}
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              {justReset ? (
+                <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              ) : (
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              )}
               <span>Reset Defaults</span>
             </button>
           </div>
@@ -603,7 +626,7 @@ export function MediaLabView({
               </div>
 
               {/* Mode-Specific Parameters */}
-              <div className={`ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)] ${mobileModParamsOpen ? 'block' : 'hidden lg:block'}`}>
+              <div className={`ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)] ${mobileModParamsOpen ? 'block ml-reveal' : 'hidden lg:block'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:p-4 text-sm sm:text-[15px]">
                   <label htmlFor="audio-sample-rate" className="text-[var(--ml-text-secondary)] font-medium">
                     Baseband Processing Rate
@@ -827,7 +850,7 @@ export function MediaLabView({
                 </button>
               </div>
 
-              <div className={`ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)] ${mobileModParamsOpen ? 'block' : 'hidden lg:block'}`}>
+              <div className={`ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)] ${mobileModParamsOpen ? 'block ml-reveal' : 'hidden lg:block'}`}>
                 <div className="grid gap-4 sm:grid-cols-2 p-3.5 sm:p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-[15px]">
                     <label htmlFor="video-res-tier" className="text-[var(--ml-text-secondary)] font-medium">
@@ -932,7 +955,7 @@ export function MediaLabView({
               </button>
             </div>
 
-            <div className={`${mobileChannelOpen ? 'block' : 'hidden lg:block'}`}>
+            <div className={`${mobileChannelOpen ? 'block ml-reveal' : 'hidden lg:block'}`}>
             {mediaKind === 'audio' ? (
               <div className="ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)]">
                 {/* SNR */}
@@ -1275,7 +1298,7 @@ export function MediaLabView({
           {/* Transmit & Demodulate Action Bar */}
           <div className="border-t border-[var(--ml-border)] pt-5 space-y-3">
             {isRunningSim && (
-              <div className="space-y-1.5">
+              <div className="ml-reveal space-y-1.5">
                 <div className="flex justify-between text-sm text-[var(--ml-accent-text)]">
                   <span>{simProgressLabel || 'Simulating transmission...'}</span>
                   <span className="font-mono tabular-nums">{simProgressPct}%</span>
@@ -1355,8 +1378,34 @@ export function MediaLabView({
       />
 
       {/* 5. Original vs Recovered Media Evaluation */}
-      {mediaKind === 'audio' && audioResult && <AudioComparisonPanel result={audioResult} />}
-      {mediaKind === 'video' && videoResult && <VideoComparisonPanel result={videoResult} />}
+      {isRunningSim && !(mediaKind === 'audio' ? audioResult : videoResult) ? (
+        <MediaComparisonSkeleton kind={mediaKind} />
+      ) : (
+        (mediaKind === 'audio' ? audioResult : videoResult) && (
+          <div aria-busy={isRunningSim} className="space-y-3">
+            {isRunningSim && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="ml-reveal inline-flex items-center gap-2 rounded-lg border border-[var(--ml-accent)]/30 bg-[var(--ml-accent-soft)] px-3 py-1.5 text-xs font-mono font-medium text-[var(--ml-accent-text)]"
+              >
+                <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" aria-hidden="true" />
+                <span>Updating {mediaKind} comparison results...</span>
+              </div>
+            )}
+            <div
+              className={
+                isRunningSim
+                  ? 'opacity-60 pointer-events-none transition-opacity duration-150'
+                  : 'transition-opacity duration-150'
+              }
+            >
+              {mediaKind === 'audio' && audioResult && <AudioComparisonPanel result={audioResult} />}
+              {mediaKind === 'video' && videoResult && <VideoComparisonPanel result={videoResult} />}
+            </div>
+          </div>
+        )
+      )}
 
       {/* 6. Controlled Real-Media Trade-off Experiments (A-E) */}
       <RealMediaTradeoffPanel

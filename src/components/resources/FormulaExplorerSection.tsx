@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -55,6 +55,16 @@ export function FormulaExplorerSection({
   });
 
   const [copiedMode, setCopiedMode] = useState<'latex' | 'text' | null>(null);
+  const [justReset, setJustReset] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!explorerModel) {
@@ -82,7 +92,13 @@ export function FormulaExplorerSection({
     try {
       await navigator.clipboard.writeText(content);
       setCopiedMode(mode);
-      window.setTimeout(() => setCopiedMode(null), 1800);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedMode(null);
+        copyTimerRef.current = null;
+      }, 1800);
     } catch {
       setCopiedMode(null);
     }
@@ -95,6 +111,14 @@ export function FormulaExplorerSection({
       defaults[inp.id] = inp.defaultValue;
     }
     setParamValues(defaults);
+    setJustReset(true);
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      setJustReset(false);
+      resetTimerRef.current = null;
+    }, 1100);
   };
 
   return (
@@ -158,6 +182,7 @@ export function FormulaExplorerSection({
 
       {/* Main Explorer Workspace */}
       <div className="ml-card mt-6 rounded-2xl border p-4 sm:p-6 lg:p-8">
+        <div key={formula.id} className="ml-tab-panel">
         <div className="flex flex-col gap-4 border-b border-[var(--ml-border)] pb-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -297,10 +322,23 @@ export function FormulaExplorerSection({
                   <button
                     type="button"
                     onClick={resetCalculator}
-                    className="ml-btn-secondary !min-h-[36px] !px-2.5 !py-1.5 !text-xs whitespace-nowrap shrink-0"
+                    className={`ml-btn-secondary !min-h-[36px] !px-2.5 !py-1.5 !text-xs whitespace-nowrap shrink-0 ${
+                      justReset
+                        ? '!border-emerald-500/55 !bg-emerald-500/12 !text-emerald-700 dark:!text-emerald-300'
+                        : ''
+                    }`}
                   >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Reset</span>
+                    {justReset ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Reset</span>
+                      </>
+                    ) : (
+                      <>
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Reset</span>
+                      </>
+                    )}
                   </button>
                 </div>
 
@@ -442,6 +480,7 @@ export function FormulaExplorerSection({
           onSelectFormula={onSelectFormula}
           onSelectGlossaryTerm={onSelectGlossaryTerm}
         />
+        </div>
       </div>
     </section>
   );

@@ -46,6 +46,7 @@ import {
   type MobileSimulationParamsState,
   type SimulationPresetMode,
 } from './mobileSimulationGuides';
+import { scrollToTopRespectingMotion } from '../utils/motion';
 
 interface MobileLearnViewProps {
   mode: 'directory' | 'reader';
@@ -280,6 +281,7 @@ function MobileChapterReader({
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [plannedTab, setPlannedTab] = useState<'topics' | 'objectives'>('topics');
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -292,6 +294,7 @@ function MobileChapterReader({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMenuOpen(false);
+        window.requestAnimationFrame(() => menuButtonRef.current?.focus());
       }
     };
     document.addEventListener('pointerdown', handlePointerDown);
@@ -387,33 +390,35 @@ function MobileChapterReader({
           </button>
         </div>
 
-        {plannedTab === 'topics' ? (
-          <ul className="ml-card divide-y divide-[var(--ml-border-subtle)] rounded-2xl border px-4 ml-body-sm">
-            {chapter.topicTitles.map((title, idx) => (
-              <li key={title} className="flex items-start gap-2.5 py-3">
-                <span className="font-mono text-xs font-semibold text-[var(--ml-accent-text)] mt-0.5">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <span>{title}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="ml-card space-y-3 rounded-2xl border p-4">
-            <ul className="divide-y divide-[var(--ml-border-subtle)] ml-body-sm">
-              {chapter.objectives.map((obj) => (
-                <li key={obj.id} className="py-2.5 first:pt-0 last:pb-0">
-                  <span className="font-mono text-xs font-semibold text-[var(--ml-accent-text)]">{obj.code}: </span>
-                  {obj.statement}
+        <div key={plannedTab} className="ml-tab-panel">
+          {plannedTab === 'topics' ? (
+            <ul className="ml-card divide-y divide-[var(--ml-border-subtle)] rounded-2xl border px-4 ml-body-sm">
+              {chapter.topicTitles.map((title, idx) => (
+                <li key={title} className="flex items-start gap-2.5 py-3">
+                  <span className="font-mono text-xs font-semibold text-[var(--ml-accent-text)] mt-0.5">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span>{title}</span>
                 </li>
               ))}
             </ul>
-            <div className="ml-callout-indigo ml-label">
-              <span className="font-semibold text-[var(--ml-indigo-text)]">Prerequisites: </span>
-              {chapter.prerequisites.join(' · ')}
+          ) : (
+            <div className="ml-card space-y-3 rounded-2xl border p-4">
+              <ul className="divide-y divide-[var(--ml-border-subtle)] ml-body-sm">
+                {chapter.objectives.map((obj) => (
+                  <li key={obj.id} className="py-2.5 first:pt-0 last:pb-0">
+                    <span className="font-mono text-xs font-semibold text-[var(--ml-accent-text)]">{obj.code}: </span>
+                    {obj.statement}
+                  </li>
+                ))}
+              </ul>
+              <div className="ml-callout-indigo ml-label">
+                <span className="font-semibold text-[var(--ml-indigo-text)]">Prerequisites: </span>
+                {chapter.prerequisites.join(' · ')}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     );
   }
@@ -436,7 +441,7 @@ function MobileChapterReader({
     setActiveTopicId(topicId);
     setLessonTab('simulate');
     setMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopRespectingMotion();
   };
 
   const handleChangeSection = (nextTab: LessonTab) => {
@@ -472,6 +477,7 @@ function MobileChapterReader({
 
             <div className="relative shrink-0" ref={menuContainerRef}>
               <button
+                ref={menuButtonRef}
                 type="button"
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
@@ -496,7 +502,7 @@ function MobileChapterReader({
                 <nav
                   id="mobile-chapter-section-menu"
                   aria-label="Chapter learning sections"
-                  className="ml-card absolute right-0 top-full z-50 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--ml-border-strong)] p-1.5 shadow-xl shadow-[#17243a]/10 dark:shadow-2xl dark:shadow-black/80 backdrop-blur-md space-y-1"
+                  className="ml-card ml-popover-enter absolute right-0 top-full z-50 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--ml-border-strong)] p-1.5 shadow-xl shadow-[#17243a]/10 dark:shadow-2xl dark:shadow-black/80 backdrop-blur-md space-y-1"
                 >
                   {CHAPTER_MENU_ITEMS.map((item) => {
                     const Icon = item.icon;
@@ -684,6 +690,16 @@ function MobileTopicWorkspace({
   const initialParams = useMemo(() => buildInitialParams(topic), [topic]);
 
   const [advancedControlsOpen, setAdvancedControlsOpen] = useState<boolean>(false);
+  const [justReset, setJustReset] = useState<boolean>(false);
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
   const [waveform, setWaveform] = useState<WaveformType>(initialParams.waveform);
   const [frequencyHz, setFrequencyHz] = useState<number>(initialParams.frequencyHz);
   const [carrierFreqHz, setCarrierFreqHz] = useState<number>(initialParams.carrierFreqHz);
@@ -726,6 +742,11 @@ function MobileTopicWorkspace({
   const handleResetSimulation = () => {
     applyParamPatch(initialParams);
     setAdvancedControlsOpen(false);
+    setJustReset(true);
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => setJustReset(false), 1100);
   };
 
   const isCustomLabPreset =
@@ -1205,9 +1226,17 @@ function MobileTopicWorkspace({
           <button
             type="button"
             onClick={handleResetSimulation}
-            className="ml-btn-secondary !min-h-[40px] !px-3 !text-xs"
+            className={`ml-btn-secondary !min-h-[40px] !px-3 !text-xs ${
+              justReset
+                ? '!border-emerald-500/50 !text-emerald-700 dark:!text-emerald-300'
+                : ''
+            }`}
           >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            {justReset ? (
+              <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            ) : (
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            )}
             <span>Reset</span>
           </button>
         </div>
@@ -1217,7 +1246,7 @@ function MobileTopicWorkspace({
         {advancedControls && (
           <>
             {advancedControlsOpen && (
-              <div className="space-y-3 pt-1">{advancedControls}</div>
+              <div className="ml-reveal space-y-3 pt-1">{advancedControls}</div>
             )}
 
             <button
@@ -1291,31 +1320,33 @@ function MobileTopicWorkspace({
                 ))}
               </div>
 
-              {chartTab === 'time' && (
-                <OscilloscopePlot
-                  samples={simData.result.samples}
-                  visibleTraces={visibleTraces}
-                  windowCycles={320}
-                  heightClass="h-56"
-                />
-              )}
-              {chartTab === 'spectrum' && (
-                <SpectrumPlot
-                  spectrum={simData.result.spectrum}
-                  carrierFreqHz={simData.cfg.txRx.carrierFrequencyHz}
-                  carsonBandwidthHz={simData.result.measurements.carsonBandwidthHz}
-                  bandwidthStartHz={simData.result.measurements.bandwidthStartHz}
-                  bandwidthEndHz={simData.result.measurements.bandwidthEndHz}
-                  maxDisplayFreqHz={maxSpectrumDisplayHz}
-                  heightClass="h-56"
-                />
-              )}
-              {chartTab === 'iq' && (
-                <IQPhasorPlot
-                  trajectory={simData.result.iqTrajectory}
-                  heightClass="h-60"
-                />
-              )}
+              <div key={chartTab} className="ml-tab-panel">
+                {chartTab === 'time' && (
+                  <OscilloscopePlot
+                    samples={simData.result.samples}
+                    visibleTraces={visibleTraces}
+                    windowCycles={320}
+                    heightClass="h-56"
+                  />
+                )}
+                {chartTab === 'spectrum' && (
+                  <SpectrumPlot
+                    spectrum={simData.result.spectrum}
+                    carrierFreqHz={simData.cfg.txRx.carrierFrequencyHz}
+                    carsonBandwidthHz={simData.result.measurements.carsonBandwidthHz}
+                    bandwidthStartHz={simData.result.measurements.bandwidthStartHz}
+                    bandwidthEndHz={simData.result.measurements.bandwidthEndHz}
+                    maxDisplayFreqHz={maxSpectrumDisplayHz}
+                    heightClass="h-56"
+                  />
+                )}
+                {chartTab === 'iq' && (
+                  <IQPhasorPlot
+                    trajectory={simData.result.iqTrajectory}
+                    heightClass="h-60"
+                  />
+                )}
+              </div>
 
               {/* Concise Live Readouts */}
               <div className="grid grid-cols-3 gap-2">
@@ -1386,7 +1417,7 @@ function MobileTopicWorkspace({
 
       {/* READ SECTION — Conceptual Intuition & Real-World Context */}
       {lessonTab === 'read' && (
-        <div className="space-y-4">
+        <div key="read" className="ml-tab-panel space-y-4">
           <section className="ml-card rounded-2xl border p-4 space-y-3">
             <p className="ml-body">
               <MathText text={topic.introduction} />
@@ -1409,7 +1440,7 @@ function MobileTopicWorkspace({
             </button>
 
             {showObjectives && (
-              <div className="ml-panel space-y-3 rounded-xl border p-3.5 text-[15px]">
+              <div className="ml-reveal ml-panel space-y-3 rounded-xl border p-3.5 text-[15px]">
                 <div>
                   <div className="font-semibold text-[var(--ml-text-primary)]">Learning Objectives</div>
                   <ul className="mt-1.5 space-y-2 text-[15px] leading-relaxed text-[var(--ml-text-body)]">
@@ -1483,7 +1514,7 @@ function MobileTopicWorkspace({
                   </button>
 
                   {isOpen && (
-                    <div className="ml-panel border-t border-[var(--ml-border-subtle)] p-4 space-y-3 text-[15px]">
+                    <div className="ml-reveal ml-panel border-t border-[var(--ml-border-subtle)] p-4 space-y-3 text-[15px]">
                       <p className="ml-body">
                         <MathText text={c.summary} />
                       </p>
@@ -1559,7 +1590,7 @@ function MobileTopicWorkspace({
 
       {/* MATHS SECTION — Authoritative Equations, Symbol Units, Derivations & Worked Examples */}
       {lessonTab === 'math' && (
-        <div className="space-y-4">
+        <div key="math" className="ml-tab-panel space-y-4">
           {topic.id === 'ch3-topic-1' && (
             <div className="ml-segmented !grid grid-cols-2 w-full">
               <button
@@ -1629,7 +1660,7 @@ function MobileTopicWorkspace({
               </button>
 
               {showDerivations && (
-                <div className="mt-3 space-y-3 border-t border-[var(--ml-border-subtle)] pt-3">
+                <div className="ml-reveal mt-3 space-y-3 border-t border-[var(--ml-border-subtle)] pt-3">
                   {displayedDerivations.map((step) => (
                     <div
                       key={step.stepNumber}
@@ -1670,7 +1701,7 @@ function MobileTopicWorkspace({
               </button>
 
               {showWorkedExamples && (
-                <div className="mt-3 space-y-3 border-t border-[var(--ml-border-subtle)] pt-3">
+                <div className="ml-reveal mt-3 space-y-3 border-t border-[var(--ml-border-subtle)] pt-3">
                   {topic.workedExamples.map((ex) => (
                     <div
                       key={ex.id}
@@ -1717,7 +1748,7 @@ function MobileTopicWorkspace({
 
       {/* CHECK SECTION — Knowledge Check, Exercises & Misconceptions */}
       {lessonTab === 'check' && (
-        <div className="space-y-4">
+        <div key="check" className="ml-tab-panel space-y-4">
           {topic.knowledgeCheck.length === 0 &&
             topic.exercises.length === 0 &&
             topic.misconceptions.length === 0 && (
@@ -1808,7 +1839,7 @@ function MobileTopicWorkspace({
                 </div>
                 {answered && (
                   <div
-                    className={`flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[15px] leading-relaxed ${
+                    className={`ml-reveal flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[15px] leading-relaxed ${
                       isCorrect
                         ? 'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-200'
                         : 'border-amber-500/40 bg-amber-50 text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200'
@@ -1860,7 +1891,7 @@ function MobileTopicWorkspace({
                         {shown ? 'Hide Hint & Solution' : 'Show Hint & Solution'}
                       </button>
                       {shown && (
-                        <div className="space-y-2 pt-1 text-[14px] leading-relaxed text-[var(--ml-text-body)]">
+                        <div className="ml-reveal space-y-2 pt-1 text-[14px] leading-relaxed text-[var(--ml-text-body)]">
                           <div className="ml-callout-indigo">
                             <span className="font-semibold text-[var(--ml-indigo-text)]">Hint: </span>
                             <MathText text={ex.hint} />
@@ -1897,7 +1928,7 @@ function MobileTopicWorkspace({
               </button>
 
               {showMisconceptions && (
-                <div className="mt-3 divide-y divide-[var(--ml-border-subtle)] border-t border-[var(--ml-border-subtle)] pt-1 text-[14.5px] leading-relaxed">
+                <div className="ml-reveal mt-3 divide-y divide-[var(--ml-border-subtle)] border-t border-[var(--ml-border-subtle)] pt-1 text-[14.5px] leading-relaxed">
                   {topic.misconceptions.map((m) => (
                     <div
                       key={m.id}

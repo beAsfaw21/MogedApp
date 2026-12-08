@@ -32,6 +32,7 @@ import {
   ensureAdequateSampling,
   runSimulation,
 } from '../../simulation-engine/engine';
+import { scrollIntoViewRespectingMotion } from '../../utils/motion';
 import type { TopicModule } from '../../types/curriculum';
 import type { SimulationConfig, WaveformType } from '../../types/simulation';
 
@@ -80,7 +81,7 @@ export function ChapterWorkspace({
     const t = window.setTimeout(() => {
       const el = document.getElementById(initialSectionId);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollIntoViewRespectingMotion(el, 'center');
         setHighlightedPlannedId(initialSectionId);
       }
     }, 90);
@@ -475,7 +476,7 @@ function MobileCollapsibleBlock({
         )}
       </button>
 
-      <div className={isOpen ? 'mt-3.5 md:mt-0 min-w-0' : 'hidden md:block min-w-0'}>
+      <div className={isOpen ? 'mt-3.5 ml-reveal md:mt-0 min-w-0' : 'hidden md:block min-w-0'}>
         {children}
       </div>
     </div>
@@ -617,7 +618,7 @@ function TopicRenderer({
     const scrollTimer = window.setTimeout(() => {
       const target = document.getElementById(initialSectionId);
       if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollIntoViewRespectingMotion(target, 'center');
         setHighlightedId(initialSectionId);
       }
     }, 90);
@@ -1440,10 +1441,12 @@ function TopicRenderer({
               ))}
             </div>
           )}
-          <TradeoffComparisonModule
-            comparison={topicComparisons[activeCmpIndex] ?? topicComparisons[0]}
-            onOpenInLabHub={onOpenInTradeoffLab}
-          />
+          <div key={(topicComparisons[activeCmpIndex] ?? topicComparisons[0])?.id} className="ml-tab-panel">
+            <TradeoffComparisonModule
+              comparison={topicComparisons[activeCmpIndex] ?? topicComparisons[0]}
+              onOpenInLabHub={onOpenInTradeoffLab}
+            />
+          </div>
         </section>
       )}
 
@@ -1498,7 +1501,7 @@ function TopicRenderer({
                       <span>{revealed ? 'Hide Hint & Solution' : 'Reveal Hint & Solution'}</span>
                     </button>
                     {revealed && (
-                      <div className="ml-callout-accent mt-2.5 space-y-1.5 text-sm leading-relaxed">
+                      <div className="ml-callout-accent ml-reveal mt-2.5 space-y-1.5 text-sm leading-relaxed">
                         <div className="text-[var(--ml-text-body)]"><strong className="text-[var(--ml-text-primary)]">Hint:</strong> <MathText text={exe.hint} /></div>
                         <div className="text-emerald-700 dark:text-emerald-300 font-medium"><strong>Solution:</strong> <MathText text={exe.solutionSummary} /></div>
                       </div>
@@ -1567,7 +1570,7 @@ function TopicRenderer({
                   </div>
                   {answered && (
                     <div
-                      className={`mt-3.5 sm:mt-4 rounded-xl border px-3.5 py-2.5 text-sm sm:text-[15px] leading-relaxed ${
+                      className={`ml-reveal mt-3.5 sm:mt-4 rounded-xl border px-3.5 py-2.5 text-sm sm:text-[15px] leading-relaxed ${
                         isCorrect
                           ? 'border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
                           : 'border-amber-600/30 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300'

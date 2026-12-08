@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  Check,
   ChevronDown,
   ChevronUp,
   Compass,
@@ -129,6 +130,19 @@ export function MobileLabView({
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [controlsSheetOpen, setControlsSheetOpen] = useState(false);
   const [sheetTab, setSheetTab] = useState<SheetTab>('txrx');
+  const [justReset, setJustReset] = useState(false);
+  const resetTimerRef = useRef<number | null>(null);
+  const allParamsBtnRef = useRef<HTMLButtonElement | null>(null);
+  const sheetCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const wasSheetOpenRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!externalPreset) return;
@@ -172,12 +186,31 @@ export function MobileLabView({
   }, [externalPreset]);
 
   useEffect(() => {
-    if (!controlsSheetOpen) return;
+    if (!controlsSheetOpen) {
+      if (wasSheetOpenRef.current) {
+        wasSheetOpenRef.current = false;
+        window.requestAnimationFrame(() => allParamsBtnRef.current?.focus());
+      }
+      return;
+    }
+
+    wasSheetOpenRef.current = true;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.requestAnimationFrame(() => {
+      sheetCloseBtnRef.current?.focus();
+    });
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setControlsSheetOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [controlsSheetOpen]);
 
   const effectiveConfig = useMemo(() => ensureAdequateSampling(config), [config]);
@@ -252,6 +285,17 @@ export function MobileLabView({
     setExperimentParamsById((prev) => ({ ...prev, [id]: next }));
   };
 
+  const triggerResetFeedback = () => {
+    setJustReset(true);
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      setJustReset(false);
+      resetTimerRef.current = null;
+    }, 1100);
+  };
+
   const resetActiveExperimentToDefaults = () => {
     if (!activeExperimentId) return;
     setExperimentParamsById((prev) => ({
@@ -260,6 +304,7 @@ export function MobileLabView({
         ...APPLICATION_EXPERIMENT_REGISTRY[activeExperimentId].defaultParams,
       },
     }));
+    triggerResetFeedback();
   };
 
   // Guided Application Experiment View
@@ -291,9 +336,17 @@ export function MobileLabView({
               type="button"
               onClick={resetActiveExperimentToDefaults}
               aria-label="Reset experiment defaults"
-              className="ml-btn-icon !h-11 !w-11 !rounded-xl"
+              className={`ml-btn-icon !h-11 !w-11 !rounded-xl ${
+                justReset
+                  ? '!border-emerald-500/55 !bg-emerald-500/12 !text-emerald-700 dark:!text-emerald-300'
+                  : ''
+              }`}
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              {justReset ? (
+                <Check className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
@@ -393,7 +446,7 @@ export function MobileLabView({
       {unknownExperimentId && (
         <div
           role="alert"
-          className="rounded-2xl border border-amber-500/45 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 p-3.5 text-sm dark:text-amber-100 space-y-2"
+          className="ml-reveal rounded-2xl border border-amber-500/45 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 p-3.5 text-sm dark:text-amber-100 space-y-2"
         >
           <div className="flex items-start justify-between gap-2">
             <span>
@@ -426,12 +479,28 @@ export function MobileLabView({
 
         <button
           type="button"
-          onClick={() => applyPreset('am-linear')}
+          onClick={() => {
+            applyPreset('am-linear');
+            triggerResetFeedback();
+          }}
           aria-label="Reset lab defaults"
-          className="ml-btn-secondary !min-h-[44px] !px-3 shrink-0"
+          className={`ml-btn-secondary !min-h-[44px] !px-3 shrink-0 ${
+            justReset
+              ? '!border-emerald-500/55 !bg-emerald-500/12 !text-emerald-700 dark:!text-emerald-300'
+              : ''
+          }`}
         >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          <span>Reset</span>
+          {justReset ? (
+            <>
+              <Check className="h-4 w-4" aria-hidden="true" />
+              <span>Reset</span>
+            </>
+          ) : (
+            <>
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Reset</span>
+            </>
+          )}
         </button>
       </div>
 
@@ -488,7 +557,7 @@ export function MobileLabView({
       {demodMismatch && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-2.5 rounded-xl border border-amber-500/45 bg-amber-50 text-amber-900 dark:bg-amber-500/10 p-3.5 text-sm leading-relaxed dark:text-amber-100"
+          className="ml-reveal flex items-start justify-between gap-2.5 rounded-xl border border-amber-500/45 bg-amber-50 text-amber-900 dark:bg-amber-500/10 p-3.5 text-sm leading-relaxed dark:text-amber-100"
         >
           <div className="flex items-start gap-2 min-w-0">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -526,6 +595,7 @@ export function MobileLabView({
           ))}
         </div>
 
+        <div key={plotTab} className="ml-tab-panel space-y-2.5">
         {plotTab === 'oscilloscope' && (
           <>
             <OscilloscopePlot
@@ -580,6 +650,7 @@ export function MobileLabView({
             heightClass="h-60"
           />
         )}
+        </div>
 
         {/* Compact 4-Metric Telemetry Strip */}
         <div className="ml-card grid grid-cols-2 gap-2.5 rounded-2xl border p-3.5 text-sm">
@@ -622,6 +693,7 @@ export function MobileLabView({
             </h2>
           </div>
           <button
+            ref={allParamsBtnRef}
             type="button"
             onClick={() => setControlsSheetOpen(true)}
             className="ml-btn-primary min-h-[42px] rounded-xl px-3.5 py-2 text-sm shrink-0"
@@ -824,7 +896,7 @@ export function MobileLabView({
           )}
         </button>
         {formulaOpen && (
-          <div className="mt-3 space-y-3 border-t border-[var(--ml-border-subtle)] pt-3">
+          <div className="ml-reveal mt-3 space-y-3 border-t border-[var(--ml-border-subtle)] pt-3">
             <div className="ml-plot min-w-0 rounded-xl border px-3 py-2.5">
               <MathFormula latex={activeFormula.latex} displayMode />
             </div>
@@ -847,9 +919,9 @@ export function MobileLabView({
             type="button"
             aria-label="Close parameters drawer"
             onClick={() => setControlsSheetOpen(false)}
-            className="absolute inset-0 bg-[#17243a]/45 dark:bg-black/70 backdrop-blur-[2px] cursor-pointer"
+            className="ml-overlay-backdrop absolute inset-0 bg-[#17243a]/45 dark:bg-black/70 backdrop-blur-[2px] cursor-pointer"
           />
-          <div className="ml-card relative z-10 max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-[var(--ml-border-strong)] text-[var(--ml-text-primary)] px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-4">
+          <div className="ml-card ml-sheet-enter relative z-10 max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-[var(--ml-border-strong)] text-[var(--ml-text-primary)] px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-4">
             <div className="mx-auto h-1 w-10 rounded-full bg-[var(--ml-border-strong)]" aria-hidden="true" />
 
             <div className="flex items-center justify-between border-b border-[var(--ml-border)] pb-3">
@@ -857,6 +929,7 @@ export function MobileLabView({
                 Simulation Parameters
               </h2>
               <button
+                ref={sheetCloseBtnRef}
                 type="button"
                 onClick={() => setControlsSheetOpen(false)}
                 aria-label="Close"
@@ -887,7 +960,7 @@ export function MobileLabView({
             </div>
 
             {sheetTab === 'source' && (
-              <div className="ml-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm">
+              <div className="ml-panel ml-tab-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm">
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-[var(--ml-text-secondary)]">Message Frequency (fm)</span>
@@ -949,7 +1022,7 @@ export function MobileLabView({
             )}
 
             {sheetTab === 'txrx' && (
-              <div className="ml-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm">
+              <div className="ml-panel ml-tab-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm">
                 <div className="py-3">
                   <label className="block font-medium text-[var(--ml-text-secondary)]">
                     Demodulator Architecture
@@ -1016,7 +1089,7 @@ export function MobileLabView({
             )}
 
             {sheetTab === 'channel' && (
-              <div className="ml-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm">
+              <div className="ml-panel ml-tab-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5 text-sm">
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-[var(--ml-text-secondary)]">Path Attenuation</span>

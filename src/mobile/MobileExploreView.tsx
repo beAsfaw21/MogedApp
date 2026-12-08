@@ -85,6 +85,7 @@ export function MobileExploreView({
 }: MobileExploreViewProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -105,6 +106,7 @@ export function MobileExploreView({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMenuOpen(false);
+        window.requestAnimationFrame(() => menuButtonRef.current?.focus());
       }
     };
 
@@ -131,6 +133,7 @@ export function MobileExploreView({
         </div>
 
         <button
+          ref={menuButtonRef}
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
           aria-expanded={menuOpen}
@@ -153,7 +156,7 @@ export function MobileExploreView({
           <div
             role="menu"
             aria-label="Explore destinations"
-            className="ml-card absolute right-0 top-full z-30 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--ml-border-strong)] p-1.5 shadow-xl shadow-[#17243a]/10 dark:shadow-2xl dark:shadow-black/70"
+            className="ml-card ml-popover-enter absolute right-0 top-full z-30 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--ml-border-strong)] p-1.5 shadow-xl shadow-[#17243a]/10 dark:shadow-2xl dark:shadow-black/70"
           >
             {EXPLORE_MENU_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -268,7 +271,7 @@ function MobileApplicationsPanel({
       </div>
 
       {/* Hero Summary & Simulation Launch */}
-      <article className="ml-card overflow-hidden rounded-2xl border">
+      <article key={activeApp.id} className="ml-card ml-tab-panel overflow-hidden rounded-2xl border">
         <ApplicationHeroVisual
           application={activeApp}
           className="aspect-[16/9] w-full border-b border-[var(--ml-border)]"
@@ -347,7 +350,7 @@ function MobileApplicationsPanel({
           </button>
 
           {showTermsAndUses && (
-            <div className="ml-panel space-y-4 rounded-xl border p-3.5">
+            <div className="ml-panel ml-reveal space-y-4 rounded-xl border p-3.5">
               <div>
                 <div className="ml-kicker !text-[10.5px]">Real-Life Uses</div>
                 <div className="mt-1.5 divide-y divide-[var(--ml-border-subtle)]">
@@ -395,7 +398,7 @@ function MobileApplicationsPanel({
           </button>
 
           {showHardwareParts && (
-            <div className="ml-panel divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5">
+            <div className="ml-panel ml-reveal divide-y divide-[var(--ml-border-subtle)] rounded-xl border px-3.5">
               {guide.components.map((comp) => (
                 <div
                   key={comp.name}
@@ -472,7 +475,7 @@ function MobileApplicationsPanel({
             </button>
 
             {showParametersExplorer && (
-              <div className="min-w-0 pt-1">
+              <div className="ml-reveal min-w-0 pt-1">
                 <BeginnerParameterExplorer
                   key={activeApp.id}
                   application={activeApp}
@@ -508,7 +511,7 @@ function MobileApplicationsPanel({
         </button>
 
         {showArchitectureDetails && (
-          <div className="space-y-3.5 border-t border-[var(--ml-border)] pt-3 leading-relaxed">
+          <div className="ml-reveal space-y-3.5 border-t border-[var(--ml-border)] pt-3 leading-relaxed">
             <div>
               <h4 className="ml-h3">
                 Engineering Challenge
@@ -759,7 +762,7 @@ function MobileTradeoffsPanel({
       </div>
 
       {labMode === 'real-media' ? (
-        <div className="space-y-3.5">
+        <div key="real-media" className="ml-tab-panel space-y-3.5">
           {!hasSharedMedia && (
             <div className="ml-card rounded-2xl border p-4 space-y-3">
               <p className="ml-body">
@@ -810,7 +813,9 @@ function MobileTradeoffsPanel({
           </div>
 
           {activeComparison && (
-            <TradeoffComparisonModule comparison={activeComparison} />
+            <div key={activeComparison.id} className="ml-tab-panel">
+              <TradeoffComparisonModule comparison={activeComparison} />
+            </div>
           )}
         </div>
       )}

@@ -162,7 +162,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
 
   return (
     <section
-      className="rounded-2xl border ml-card p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6"
+      className="ml-reveal rounded-2xl border ml-card p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6"
       aria-label="Video transmission comparison results"
     >
       {/* Header + Unified Playback Controls */}
@@ -398,7 +398,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           </button>
         </div>
 
-        <div className={`min-w-0 lg:col-span-6 rounded-xl border ml-panel p-4 sm:p-5 space-y-3 ${mobileNotesOpen ? 'block' : 'hidden md:block'}`}>
+        <div className={`min-w-0 lg:col-span-6 rounded-xl border ml-panel p-4 sm:p-5 space-y-3 ${mobileNotesOpen ? 'block ml-reveal' : 'hidden md:block'}`}>
           <div className="flex items-center gap-2 border-b border-[var(--ml-border-subtle)] pb-2.5 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)]">
             <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Video Transmission Analysis</span>
