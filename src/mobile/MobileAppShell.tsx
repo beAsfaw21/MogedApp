@@ -71,33 +71,45 @@ export function MobileAppShell({
   return (
     <div className="flex min-h-screen flex-col ml-canvas pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
       {/* Distinctive compact shared engineering header */}
-      <header className="relative overflow-hidden border-b ml-header px-3.5 dark:overflow-visible dark:border-b-0 dark:bg-none dark:px-3 dark:pt-[calc(0.5rem+env(safe-area-inset-top,0px))] dark:pb-1">
-        {/* Light mode full-bleed carrier-wave backdrop pattern */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 400 56"
-          preserveAspectRatio="none"
-          className="pointer-events-none dark:hidden absolute inset-0 h-full w-full text-[#087f8c]/22"
-        >
-          <path
-            d="M 110 28 Q 126 12, 142 28 T 174 28 T 206 28 T 238 28 T 270 28 T 302 28 T 334 28 T 366 28 T 398 28"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.25"
+      <header className="relative overflow-visible ml-header px-3 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1">
+        <div className="relative mx-auto flex h-[3.25rem] max-w-xl items-center justify-between gap-2 overflow-hidden rounded-2xl px-3 ml-header-surface">
+          {/* Light mode inset teal-to-indigo carrier wave */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 400 52"
+            preserveAspectRatio="none"
+            className="pointer-events-none dark:hidden absolute inset-0 h-full w-full"
+          >
+            <defs>
+              <linearGradient id="mlMobileLightHdrWave" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#087f8c" stopOpacity="0" />
+                <stop offset="28%" stopColor="#087f8c" stopOpacity="0.13" />
+                <stop offset="68%" stopColor="#5556b8" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#087f8c" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <line
+              x1="0"
+              y1="30"
+              x2="400"
+              y2="30"
+              stroke="#52647b"
+              strokeOpacity="0.11"
+              strokeDasharray="3 5"
+              strokeWidth="0.75"
+            />
+            <path
+              d="M 105 30 Q 123 16, 141 30 T 177 30 T 213 30 Q 231 15, 249 30 T 285 30 T 321 30 T 357 30 T 393 30"
+              fill="none"
+              stroke="url(#mlMobileLightHdrWave)"
+              strokeWidth="1.25"
+            />
+          </svg>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none dark:hidden absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
           />
-          <line
-            x1="0"
-            y1="28"
-            x2="400"
-            y2="28"
-            stroke="currentColor"
-            strokeDasharray="3 4"
-            strokeWidth="0.75"
-            opacity="0.35"
-          />
-        </svg>
 
-        <div className="relative mx-auto flex h-14 max-w-xl items-center justify-between gap-2 dark:h-[3.25rem] dark:overflow-hidden dark:rounded-2xl dark:px-3 ml-header-surface">
           {/* Dark mode inset aubergine-to-cyan carrier wave */}
           <svg
             aria-hidden="true"
@@ -138,7 +150,7 @@ export function MobileAppShell({
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="relative z-10 group inline-flex min-h-[44px] items-center gap-2.5 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] rounded-lg"
+            className="relative z-10 group inline-flex min-h-[44px] items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] rounded-lg"
           >
             {/* Precision Oscilloscope Wave Crest Emblem */}
             <MogedLabLogoMark
@@ -146,10 +158,13 @@ export function MobileAppShell({
               className="dark:border-[#745a7a]/65 dark:bg-[#2a1f2e]/90 dark:group-hover:border-[#35c6c8]/70"
             />
 
-            <span className="font-display text-[19px] font-bold dark:font-extrabold tracking-tight dark:tracking-[-0.025em] text-[var(--ml-text-primary)] dark:text-[#f8f2f7] whitespace-nowrap">
+            <span className="font-display text-[18px] font-extrabold tracking-[-0.025em] text-[#17243a] dark:text-[#f8f2f7] whitespace-nowrap">
               Moged
-              <span className="text-[var(--ml-accent-text)] dark:font-medium dark:tracking-[-0.01em] dark:bg-gradient-to-r dark:from-[#5eead4] dark:to-[#35c6c8] dark:bg-clip-text dark:text-transparent">
+              <span className="font-medium tracking-[-0.01em] text-[#087f8c] dark:bg-gradient-to-r dark:from-[#5eead4] dark:to-[#35c6c8] dark:bg-clip-text dark:text-transparent">
                 Lab
+              </span>{' '}
+              <span className="dark:hidden font-medium text-[0.78em] tracking-normal text-[#4b5f7a]">
+                (ሞገድ)
               </span>
             </span>
           </button>
@@ -158,12 +173,6 @@ export function MobileAppShell({
             <ThemeSwitcher compact />
           </div>
         </div>
-
-        {/* Light mode bottom accent hairline */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none dark:hidden absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#087f8c]/40 to-transparent"
-        />
       </header>
 
       <main className="mx-auto w-full max-w-xl flex-1 px-3.5 pt-3.5 pb-6 min-w-0">
