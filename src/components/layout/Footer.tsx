@@ -14,28 +14,28 @@ export function Footer({ onNavigate }: FooterProps) {
             <div className="flex items-center gap-2.5">
               <MogedLabLogoMark
                 size="md"
-                className="border-[#2dd4bf]/45 bg-[#0f1d32] shadow-none group-hover:border-[#2dd4bf]/70 dark:border-[#6e546b] dark:bg-[#322330] dark:group-hover:border-[#35c6c8]/65"
+                className="border-[#2dd4bf]/45 bg-[#0f1d32] shadow-none group-hover:border-[#2dd4bf]/70 dark:border-[#343a42] dark:bg-[#181b20] dark:group-hover:border-[#35c6c8]/65"
               />
               <div>
-                <div className="font-display text-lg sm:text-xl font-bold tracking-tight text-white dark:text-[#f6f1f5] leading-tight">
+                <div className="font-display text-lg sm:text-xl font-bold tracking-tight text-white dark:text-[#f1f4f8] leading-tight">
                   Moged<span className="text-[#2dd4bf] dark:text-[#47d3d5]">Lab</span>{' '}
-                  <span className="font-semibold text-[#5eead4] dark:text-[#b7aefb]">(ሞገድ)</span>
+                  <span className="font-semibold text-[#5eead4] dark:text-[#47d3d5]">(ሞገድ)</span>
                 </div>
-                <div className="text-xs font-medium italic text-[#9fb0c7] dark:text-[#cbbcc9]">
+                <div className="text-xs font-medium italic text-[#9fb0c7] dark:text-[#c1c7d0]">
                   Communications Engineering Studio
                 </div>
               </div>
             </div>
-            <p className="mt-3 sm:mt-3.5 max-w-xl text-sm sm:text-base leading-relaxed text-[#cbd5e1] dark:text-[#e2d8e1]">
+            <p className="mt-3 sm:mt-3.5 max-w-xl text-sm sm:text-base leading-relaxed text-[#cbd5e1] dark:text-[#c1c7d0]">
               An interactive Electrical and Computer Engineering platform built to help students understand the theory, visualize the science, and verify communication systems through real numerical simulation.
             </p>
           </div>
 
           <div>
-            <h3 className="font-display text-sm sm:text-base font-semibold text-white dark:text-[#f6f1f5]">
+            <h3 className="font-display text-sm sm:text-base font-semibold text-white dark:text-[#f1f4f8]">
               Platform
             </h3>
-            <ul className="mt-2 sm:mt-3 space-y-0.5 sm:space-y-2 text-sm sm:text-[15px] text-[#cbd5e1] dark:text-[#e2d8e1]">
+            <ul className="mt-2 sm:mt-3 space-y-0.5 sm:space-y-2 text-sm sm:text-[15px] text-[#cbd5e1] dark:text-[#c1c7d0]">
               <li>
                 <button
                   type="button"
@@ -94,10 +94,10 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
 
           <div>
-            <h3 className="font-display text-sm sm:text-base font-semibold text-white dark:text-[#f6f1f5]">
+            <h3 className="font-display text-sm sm:text-base font-semibold text-white dark:text-[#f1f4f8]">
               Reference &amp; Docs
             </h3>
-            <ul className="mt-2 sm:mt-3 space-y-0.5 sm:space-y-2 text-sm sm:text-[15px] text-[#cbd5e1] dark:text-[#e2d8e1]">
+            <ul className="mt-2 sm:mt-3 space-y-0.5 sm:space-y-2 text-sm sm:text-[15px] text-[#cbd5e1] dark:text-[#c1c7d0]">
               <li>
                 <button
                   type="button"
@@ -129,7 +129,7 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-7 sm:mt-9 border-t border-[var(--ml-border-footer)] pt-5 text-xs sm:text-sm text-[#9fb0c7] dark:text-[#cbbcc9]">
+        <div className="mt-7 sm:mt-9 border-t border-[var(--ml-border-footer)] pt-5 text-xs sm:text-sm text-[#9fb0c7] dark:text-[#c1c7d0]">
           <p>MogedLab (ሞገድ) — Interactive Engineering Learning &amp; Simulation Platform.</p>
         </div>
       </div>

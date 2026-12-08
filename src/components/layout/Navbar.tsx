@@ -100,7 +100,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
         >
           <MogedLabLogoMark
             size="md"
-            className="dark:border-[#3c6b58] dark:bg-[#183127] dark:group-hover:border-[#35c6c8]/70"
+            className="dark:border-[#343a42] dark:bg-[#1c2026] dark:group-hover:border-[#35c6c8]/70"
           />
           <span className="font-display text-lg sm:text-[21px] font-bold tracking-tight text-[var(--ml-text-primary)] transition-colors group-hover:text-[var(--ml-accent-text)]">
             Moged<span className="text-[var(--ml-accent)] dark:text-[#47d3d5]">Lab</span>
@@ -120,7 +120,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
                 className={`relative py-1.5 text-sm xl:text-[15px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] ${
                   active
                     ? 'font-semibold text-[#087f8c] dark:text-[#47d3d5]'
-                    : 'font-medium text-[#586779] hover:text-[#17243a] dark:text-[#d6e2dc] dark:hover:text-[#f4f8f6]'
+                    : 'font-medium text-[#586779] hover:text-[#17243a] dark:text-[#d1d6de] dark:hover:text-[#f1f4f8]'
                 }`}
               >
                 {item.label}

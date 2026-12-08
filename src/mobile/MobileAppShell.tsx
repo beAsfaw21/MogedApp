@@ -106,7 +106,7 @@ export function MobileAppShell({
             {/* Precision Oscilloscope Wave Crest Emblem */}
             <MogedLabLogoMark
               size="sm"
-              className="dark:border-[#3c6b58] dark:bg-[#183127] dark:group-hover:border-[#35c6c8]/70"
+              className="dark:border-[#343a42] dark:bg-[#1c2026] dark:group-hover:border-[#35c6c8]/70"
             />
 
             <span className="font-display text-[19px] font-bold tracking-tight text-[var(--ml-text-primary)] whitespace-nowrap">

@@ -64,10 +64,10 @@
     /* Dark Mode Semantic Tokens — Midnight Charcoal, Deep Slate, Electric Teal & Subtle Violet */
     --ml-bg-canvas: #101318;
     --ml-bg-section-alt: #141920;
-    --ml-bg-header-start: #244638;
-    --ml-bg-header: #244638;
-    --ml-bg-header-end: #244638;
-    --ml-bg-footer: #493747;
+    --ml-bg-header-start: #252a30;
+    --ml-bg-header: #252a30;
+    --ml-bg-header-end: #252a30;
+    --ml-bg-footer: #20242a;
     --ml-bg-nav-mobile: #171c24;
     --ml-bg-surface: #1c222b;
     --ml-bg-subtle: #202833;
@@ -84,8 +84,8 @@
     --ml-border: #303945;
     --ml-border-strong: #3e4856;
     --ml-border-subtle: rgba(48, 57, 69, 0.85);
-    --ml-border-header: #35614f;
-    --ml-border-footer: #614b5e;
+    --ml-border-header: #343a42;
+    --ml-border-footer: #343a42;
     --ml-border-nav-mobile: #303945;
 
     --ml-accent: #35c6c8;
