@@ -77,7 +77,7 @@ export function MobileAppShell({
           aria-hidden="true"
           viewBox="0 0 400 56"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full text-[#087f8c]/22 dark:text-[#35c6c8]/15"
+          className="pointer-events-none absolute inset-0 h-full w-full text-[#087f8c]/22 dark:text-[#35c6c8]/18"
         >
           <path
             d="M 110 28 Q 126 12, 142 28 T 174 28 T 206 28 T 238 28 T 270 28 T 302 28 T 334 28 T 366 28 T 398 28"
@@ -104,7 +104,10 @@ export function MobileAppShell({
             className="group inline-flex min-h-[44px] items-center gap-2.5 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] rounded-lg"
           >
             {/* Precision Oscilloscope Wave Crest Emblem */}
-            <MogedLabLogoMark size="sm" />
+            <MogedLabLogoMark
+              size="sm"
+              className="dark:border-[#3c6b58] dark:bg-[#183127] dark:group-hover:border-[#35c6c8]/70"
+            />
 
             <span className="font-display text-[19px] font-bold tracking-tight text-[var(--ml-text-primary)] whitespace-nowrap">
               Moged<span className="text-[var(--ml-accent-text)]">Lab</span>
@@ -117,7 +120,7 @@ export function MobileAppShell({
         {/* Crisp bottom accent hairline */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#087f8c]/40 to-transparent dark:via-[#35c6c8]/22"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#087f8c]/40 to-transparent dark:via-[#35c6c8]/28"
         />
       </header>
 

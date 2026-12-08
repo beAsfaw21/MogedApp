@@ -32,6 +32,7 @@
     --ml-border-subtle: #e3eaf4;
     --ml-border-header: #cbd9ec;
     --ml-border-footer: #cad5e5;
+    --ml-border-nav-mobile: #cbd9ec;
 
     --ml-accent: #087f8c;
     --ml-accent-hover: #066974;
@@ -63,10 +64,10 @@
     /* Dark Mode Semantic Tokens — Midnight Charcoal, Deep Slate, Electric Teal & Subtle Violet */
     --ml-bg-canvas: #101318;
     --ml-bg-section-alt: #141920;
-    --ml-bg-header-start: #191f28;
-    --ml-bg-header: #171c24;
-    --ml-bg-header-end: #151a22;
-    --ml-bg-footer: #171c24;
+    --ml-bg-header-start: #244638;
+    --ml-bg-header: #244638;
+    --ml-bg-header-end: #244638;
+    --ml-bg-footer: #493747;
     --ml-bg-nav-mobile: #171c24;
     --ml-bg-surface: #1c222b;
     --ml-bg-subtle: #202833;
@@ -83,8 +84,9 @@
     --ml-border: #303945;
     --ml-border-strong: #3e4856;
     --ml-border-subtle: rgba(48, 57, 69, 0.85);
-    --ml-border-header: #2a323d;
-    --ml-border-footer: #2a323d;
+    --ml-border-header: #35614f;
+    --ml-border-footer: #614b5e;
+    --ml-border-nav-mobile: #303945;
 
     --ml-accent: #35c6c8;
     --ml-accent-hover: #47d3d5;
@@ -139,6 +141,7 @@
       --ml-border-subtle: #e6eaee;
       --ml-border-header: #dce1e6;
       --ml-border-footer: #253652;
+      --ml-border-nav-mobile: #dce1e6;
 
       --ml-shadow-header: 0 1px 12px rgba(23, 36, 58, 0.05);
       --ml-shadow-card: 0 1px 2px rgba(23, 36, 58, 0.04), 0 10px 26px -18px rgba(23, 36, 58, 0.14);
@@ -207,7 +210,7 @@
 
   .ml-mobile-nav {
     background-color: color-mix(in srgb, var(--ml-bg-nav-mobile) 95%, transparent);
-    border-color: var(--ml-border-header);
+    border-color: var(--ml-border-nav-mobile);
     box-shadow: var(--ml-shadow-mobile-nav);
   }
 
