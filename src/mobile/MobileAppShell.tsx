@@ -73,7 +73,7 @@ export function MobileAppShell({
       {/* Distinctive compact shared engineering header */}
       <header className="relative overflow-visible ml-header px-3 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1">
         <div className="relative mx-auto flex h-[3.25rem] max-w-xl items-center justify-between gap-2 overflow-hidden rounded-2xl px-3 ml-header-surface">
-          {/* Light mode inset teal-to-indigo carrier wave */}
+          {/* Light mode inset pale-teal carrier wave */}
           <svg
             aria-hidden="true"
             viewBox="0 0 400 52"
@@ -82,10 +82,10 @@ export function MobileAppShell({
           >
             <defs>
               <linearGradient id="mlMobileLightHdrWave" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#087f8c" stopOpacity="0" />
-                <stop offset="28%" stopColor="#087f8c" stopOpacity="0.13" />
-                <stop offset="68%" stopColor="#5556b8" stopOpacity="0.14" />
-                <stop offset="100%" stopColor="#087f8c" stopOpacity="0" />
+                <stop offset="0%" stopColor="#a9d9cf" stopOpacity="0" />
+                <stop offset="28%" stopColor="#d5e3e1" stopOpacity="0.16" />
+                <stop offset="68%" stopColor="#a9d9cf" stopOpacity="0.24" />
+                <stop offset="100%" stopColor="#a9d9cf" stopOpacity="0" />
               </linearGradient>
             </defs>
             <line
@@ -93,8 +93,8 @@ export function MobileAppShell({
               y1="30"
               x2="400"
               y2="30"
-              stroke="#52647b"
-              strokeOpacity="0.11"
+              stroke="#f7f8f5"
+              strokeOpacity="0.1"
               strokeDasharray="3 5"
               strokeWidth="0.75"
             />
@@ -107,7 +107,7 @@ export function MobileAppShell({
           </svg>
           <div
             aria-hidden="true"
-            className="pointer-events-none dark:hidden absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
+            className="pointer-events-none dark:hidden absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#d5e3e1]/30 to-transparent"
           />
 
           {/* Dark mode inset aubergine-to-cyan carrier wave */}
@@ -150,20 +150,20 @@ export function MobileAppShell({
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="relative z-10 group inline-flex min-h-[44px] items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] rounded-lg"
+            className="relative z-10 group inline-flex min-h-[44px] items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8] rounded-lg"
           >
             {/* Precision Oscilloscope Wave Crest Emblem */}
             <MogedLabLogoMark
               size="sm"
-              className="dark:border-[#745a7a]/65 dark:bg-[#2a1f2e]/90 dark:group-hover:border-[#35c6c8]/70"
+              className="border-white/40 bg-[#f7f8f5] shadow-[0_2px_6px_rgba(10,28,31,0.22)] group-hover:border-[#a9d9cf] dark:border-[#745a7a]/65 dark:bg-[#2a1f2e]/90 dark:shadow-none dark:group-hover:border-[#35c6c8]/70"
             />
 
-            <span className="font-display text-[18px] font-extrabold tracking-[-0.025em] text-[#17243a] dark:text-[#f8f2f7] whitespace-nowrap">
+            <span className="font-display text-[18px] font-extrabold tracking-[-0.025em] text-[#f7f8f5] dark:text-[#f8f2f7] whitespace-nowrap">
               Moged
-              <span className="font-medium tracking-[-0.01em] text-[#087f8c] dark:bg-gradient-to-r dark:from-[#5eead4] dark:to-[#35c6c8] dark:bg-clip-text dark:text-transparent">
+              <span className="font-medium tracking-[-0.01em] text-[#a9d9cf] dark:bg-gradient-to-r dark:from-[#5eead4] dark:to-[#35c6c8] dark:bg-clip-text dark:text-transparent">
                 Lab
               </span>{' '}
-              <span className="dark:hidden font-medium text-[0.78em] tracking-normal text-[#4b5f7a]">
+              <span className="dark:hidden font-medium text-[0.78em] tracking-normal text-[#d5e3e1]">
                 (ሞገድ)
               </span>
             </span>
