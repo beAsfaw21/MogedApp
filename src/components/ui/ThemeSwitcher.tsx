@@ -21,10 +21,10 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
         onClick={() => setTheme('dark')}
         aria-pressed={theme === 'dark'}
         aria-label="Dark theme"
-        className={`inline-flex items-center justify-center gap-1 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] ${
+        className={`inline-flex items-center justify-center gap-1 rounded-lg font-medium dark:font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] ${
           compact
             ? 'min-h-[36px] px-2 text-xs'
-            : 'min-h-[36px] px-2.5 text-xs sm:text-[13px]'
+            : 'min-h-[36px] px-2.5 dark:lg:px-2 dark:xl:px-2.5 text-xs sm:text-[13px]'
         } ${
           theme === 'dark'
             ? 'bg-[#4e3b53] text-[#47d3d5] ring-1 ring-[#35c6c8]/40 shadow-[inset_0_1px_0_rgba(255,244,252,0.08)]'
@@ -43,7 +43,7 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
         className={`inline-flex items-center justify-center gap-1 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#087f8c] dark:focus-visible:outline-[#35c6c8] ${
           compact
             ? 'min-h-[36px] px-2 text-xs'
-            : 'min-h-[36px] px-2.5 text-xs sm:text-[13px]'
+            : 'min-h-[36px] px-2.5 dark:lg:px-2 dark:xl:px-2.5 text-xs sm:text-[13px]'
         } ${
           theme === 'light'
             ? 'bg-white text-[#087f8c] shadow-xs ring-1 ring-[#c2cfe0] md:ring-[#dce1e6]'

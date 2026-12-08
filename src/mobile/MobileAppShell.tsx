@@ -146,8 +146,11 @@ export function MobileAppShell({
               className="dark:border-[#745a7a]/65 dark:bg-[#2a1f2e]/90 dark:group-hover:border-[#35c6c8]/70"
             />
 
-            <span className="font-display text-[19px] font-bold tracking-tight text-[var(--ml-text-primary)] dark:text-[#f5edf4] whitespace-nowrap">
-              Moged<span className="text-[var(--ml-accent-text)] dark:text-[#47d3d5]">Lab</span>
+            <span className="font-display text-[19px] font-bold dark:font-extrabold tracking-tight dark:tracking-[-0.025em] text-[var(--ml-text-primary)] dark:text-[#f8f2f7] whitespace-nowrap">
+              Moged
+              <span className="text-[var(--ml-accent-text)] dark:font-medium dark:tracking-[-0.01em] dark:bg-gradient-to-r dark:from-[#5eead4] dark:to-[#35c6c8] dark:bg-clip-text dark:text-transparent">
+                Lab
+              </span>
             </span>
           </button>
 
