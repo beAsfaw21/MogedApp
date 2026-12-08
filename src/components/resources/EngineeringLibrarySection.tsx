@@ -4,6 +4,7 @@ import {
   EXTERNAL_LIBRARY_CATEGORIES,
   externalLibraryResources,
 } from '../../content/externalLibrary';
+import { HorizontalCarousel } from '../ui/HorizontalCarousel';
 import type { ExternalLibraryCategory } from '../../types/curriculum';
 
 interface EngineeringLibrarySectionProps {
@@ -73,13 +74,20 @@ export function EngineeringLibrarySection({
         ))}
       </div>
 
-      {/* Resource Grid */}
-      <div className="mt-4 sm:mt-6 grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {filteredResources.map((res) => (
-          <article
-            key={res.id}
-            className="ml-card flex flex-col justify-between rounded-2xl border p-4 sm:p-6 transition-colors hover:border-[#087f8c]/50 dark:hover:border-[#3e4856] min-w-0"
+      {/* Resource Carousel on Desktop / Vertical on Mobile */}
+      <div className="mt-4 sm:mt-6">
+        {filteredResources.length > 0 ? (
+          <HorizontalCarousel
+            ariaLabel="Curated engineering library resources"
+            mobileLayout="vertical"
+            recalcKey={`${selectedCategory}-${globalSearchQuery}-${filteredResources.length}`}
+            hintLabel={`${filteredResources.length} reference ${filteredResources.length === 1 ? 'source' : 'sources'}`}
           >
+            {filteredResources.map((res) => (
+              <article
+                key={res.id}
+                className="ml-card md:shrink-0 md:snap-start md:w-[345px] lg:w-[365px] xl:w-[375px] flex flex-col justify-between rounded-2xl border p-4 sm:p-6 transition-colors hover:border-[#087f8c]/50 dark:hover:border-[#3e4856] min-w-0"
+              >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#52647b] dark:text-slate-400">
                 <span className="font-mono font-medium text-[#066d78] dark:text-[#47d3d5]">{res.source}</span>
@@ -116,11 +124,11 @@ export function EngineeringLibrarySection({
                 <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
             </div>
-          </article>
-        ))}
-
-        {filteredResources.length === 0 && (
-          <div className="ml-card col-span-full rounded-2xl border p-6 sm:p-8 text-center text-base text-[#52647b] dark:text-slate-400">
+              </article>
+            ))}
+          </HorizontalCarousel>
+        ) : (
+          <div className="ml-card rounded-2xl border p-6 sm:p-8 text-center text-base text-[#52647b] dark:text-slate-400">
             No reference materials match the current filter and search query.
           </div>
         )}

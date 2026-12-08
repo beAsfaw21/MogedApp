@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { AppRoute } from '../../components/layout/Navbar';
 import { HeroSignalCanvas } from '../../components/visualizations/HeroSignalCanvas';
+import { HorizontalCarousel } from '../../components/ui/HorizontalCarousel';
 import { MogedLabLogoMark } from '../../components/ui/MogedLabLogo';
 import { ResilientImage } from '../../components/ui/ResilientImage';
 import {
@@ -312,54 +313,60 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
             </p>
           </div>
 
-          <div className="mt-5 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:gap-6 md:grid-cols-2 xl:grid-cols-3 md:overflow-visible">
-            {EXPERIENCE_PREVIEWS.map((preview) => {
-              const Icon = preview.icon;
-              return (
-                <article
-                  key={preview.route}
-                  className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-auto md:max-w-none flex-col justify-between rounded-2xl border ml-card p-4.5 sm:p-6 transition-[border-color,transform,box-shadow] duration-200 hover:border-[#087f8c]/55 md:hover:-translate-y-0.5 dark:hover:translate-y-0 dark:hover:border-[var(--ml-border-strong)]"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-3 sm:gap-4">
-                      <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-medium text-[var(--ml-text-muted)]">{preview.subtitle}</p>
-                        <h3 className="mt-1 font-display text-lg sm:text-xl font-semibold text-[var(--ml-text-primary)] leading-snug">
-                          {preview.title}
-                        </h3>
+          <div className="mt-5 sm:mt-8">
+            <HorizontalCarousel
+              ariaLabel="Platform workbenches"
+              mobileLayout="horizontal-strip"
+              hintLabel={`${EXPERIENCE_PREVIEWS.length} workbenches`}
+            >
+              {EXPERIENCE_PREVIEWS.map((preview) => {
+                const Icon = preview.icon;
+                return (
+                  <article
+                    key={preview.route}
+                    className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-[335px] lg:w-[355px] xl:w-[370px] md:max-w-none flex-col justify-between rounded-2xl border ml-card p-4.5 sm:p-6 transition-[border-color,transform,box-shadow] duration-200 hover:border-[#087f8c]/55 md:hover:-translate-y-0.5 dark:hover:translate-y-0 dark:hover:border-[var(--ml-border-strong)]"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-3 sm:gap-4">
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-medium text-[var(--ml-text-muted)]">{preview.subtitle}</p>
+                          <h3 className="mt-1 font-display text-lg sm:text-xl font-semibold text-[var(--ml-text-primary)] leading-snug">
+                            {preview.title}
+                          </h3>
+                        </div>
+                        <span className="inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border ml-panel">
+                          <Icon className={`h-4.5 w-4.5 sm:h-5 sm:w-5 ${preview.accent}`} aria-hidden="true" />
+                        </span>
                       </div>
-                      <span className="inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border ml-panel">
-                        <Icon className={`h-4.5 w-4.5 sm:h-5 sm:w-5 ${preview.accent}`} aria-hidden="true" />
-                      </span>
+
+                      <p className="mt-2.5 sm:mt-3 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">
+                        {preview.description}
+                      </p>
+
+                      <ul className="mt-3 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-[var(--ml-border)] pt-3 sm:pt-4 text-xs sm:text-[15px] text-[var(--ml-text-body)]">
+                        {preview.highlights.map((item) => (
+                          <li key={item} className="flex items-center gap-2">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[var(--ml-accent)] shrink-0" aria-hidden="true" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
 
-                    <p className="mt-2.5 sm:mt-3 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">
-                      {preview.description}
-                    </p>
-
-                    <ul className="mt-3 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-[var(--ml-border)] pt-3 sm:pt-4 text-xs sm:text-[15px] text-[var(--ml-text-body)]">
-                      {preview.highlights.map((item) => (
-                        <li key={item} className="flex items-center gap-2">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--ml-accent)] shrink-0" aria-hidden="true" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-4 sm:mt-6 pt-1 sm:pt-2">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(preview.route)}
-                      className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2] transition-colors cursor-pointer"
-                    >
-                      <span>{preview.actionLabel}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+                    <div className="mt-4 sm:mt-6 pt-1 sm:pt-2">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(preview.route)}
+                        className="inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-base font-semibold text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2] transition-colors cursor-pointer"
+                      >
+                        <span>{preview.actionLabel}</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </HorizontalCarousel>
           </div>
         </div>
       </section>
@@ -405,60 +412,67 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
             </div>
           </div>
 
-          <div className="mt-5 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:gap-6 md:grid-cols-2 xl:grid-cols-3 md:overflow-visible">
-            {chapters.map((chapter) => {
-              const isPublished = chapter.status === 'published';
-              return (
-                <article
-                  key={chapter.id}
-                  className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-auto md:max-w-none flex-col justify-between rounded-2xl border ml-card p-4.5 sm:p-6 transition-[border-color,transform] duration-200 hover:border-[#087f8c]/55 md:hover:-translate-y-0.5 dark:hover:translate-y-0 dark:hover:border-[var(--ml-border-strong)]"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
-                      <span className="font-mono font-semibold text-[var(--ml-accent-text)]">
-                        Chapter {chapter.number}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className={isPublished ? 'text-emerald-700 dark:text-emerald-400 font-medium' : 'text-[var(--ml-text-muted)]'}>
-                        {isPublished ? 'Available' : 'Planned'}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{chapter.topicTitles.length} Topics</span>
+          <div className="mt-5 sm:mt-8">
+            <HorizontalCarousel
+              ariaLabel="Course curriculum chapters"
+              mobileLayout="horizontal-strip"
+              recalcKey={`${chapterFilter}-${chapters.length}`}
+              hintLabel={`${chapters.length} chapters`}
+            >
+              {chapters.map((chapter) => {
+                const isPublished = chapter.status === 'published';
+                return (
+                  <article
+                    key={chapter.id}
+                    className="flex w-[82vw] max-w-[305px] shrink-0 snap-start md:w-[335px] lg:w-[355px] xl:w-[370px] md:max-w-none flex-col justify-between rounded-2xl border ml-card p-4.5 sm:p-6 transition-[border-color,transform] duration-200 hover:border-[#087f8c]/55 md:hover:-translate-y-0.5 dark:hover:translate-y-0 dark:hover:border-[var(--ml-border-strong)]"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+                        <span className="font-mono font-semibold text-[var(--ml-accent-text)]">
+                          Chapter {chapter.number}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className={isPublished ? 'text-emerald-700 dark:text-emerald-400 font-medium' : 'text-[var(--ml-text-muted)]'}>
+                          {isPublished ? 'Available' : 'Planned'}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{chapter.topicTitles.length} Topics</span>
+                      </div>
+
+                      <h3 className="mt-2 sm:mt-3 font-display text-lg sm:text-xl font-semibold text-[var(--ml-text-primary)] leading-snug">
+                        {chapter.title}
+                      </h3>
+                      <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)] line-clamp-3 md:line-clamp-none">
+                        {chapter.description}
+                      </p>
+
+                      <ul className="mt-3 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-[var(--ml-border)] pt-3 sm:pt-4 text-xs sm:text-[15px] text-[var(--ml-text-body)]">
+                        {chapter.topicTitles.slice(0, 3).map((title) => (
+                          <li key={title} className="truncate">
+                            • {title}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
 
-                    <h3 className="mt-2 sm:mt-3 font-display text-lg sm:text-xl font-semibold text-[var(--ml-text-primary)] leading-snug">
-                      {chapter.title}
-                    </h3>
-                    <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)] line-clamp-3 md:line-clamp-none">
-                      {chapter.description}
-                    </p>
-
-                    <ul className="mt-3 sm:mt-4 space-y-1.5 sm:space-y-2 border-t border-[var(--ml-border)] pt-3 sm:pt-4 text-xs sm:text-[15px] text-[var(--ml-text-body)]">
-                      {chapter.topicTitles.slice(0, 3).map((title) => (
-                        <li key={title} className="truncate">
-                          • {title}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-4 sm:mt-6 pt-1 sm:pt-2">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
-                      className={`inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-base font-semibold transition-colors cursor-pointer ${
-                        isPublished
-                          ? 'text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2]'
-                          : 'text-[var(--ml-text-secondary)] hover:text-[var(--ml-text-primary)]'
-                      }`}
-                    >
-                      <span>{isPublished ? 'Explore Chapter' : 'View Planned Syllabus'}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+                    <div className="mt-4 sm:mt-6 pt-1 sm:pt-2">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
+                        className={`inline-flex min-h-[44px] items-center gap-2 text-sm sm:text-base font-semibold transition-colors cursor-pointer ${
+                          isPublished
+                            ? 'text-[var(--ml-accent-text)] hover:text-[#055861] dark:hover:text-[#5fe0e2]'
+                            : 'text-[var(--ml-text-secondary)] hover:text-[var(--ml-text-primary)]'
+                        }`}
+                      >
+                        <span>{isPublished ? 'Explore Chapter' : 'View Planned Syllabus'}</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </HorizontalCarousel>
           </div>
         </div>
       </section>
@@ -553,41 +567,47 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
             </div>
           </div>
 
-          <div className="mt-5 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:gap-6 sm:grid-cols-2 xl:grid-cols-4 sm:overflow-visible">
-            {engineeringApplications.slice(0, 4).map((app) => (
-              <article
-                key={app.id}
-                className="w-[78vw] max-w-[295px] shrink-0 snap-start sm:w-auto sm:max-w-none overflow-hidden rounded-2xl border ml-card flex flex-col"
-              >
-                <div className="aspect-[16/9] sm:aspect-[4/3] w-full overflow-hidden ml-panel">
-                  <ResilientImage
-                    src={app.imageUrl}
-                    alt={app.title}
-                    fallbackTitle={app.domain}
-                    className="h-full w-full"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col justify-between p-4 sm:p-6">
-                  <div>
-                    <div className="text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">{app.domain}</div>
-                    <h3 className="mt-1 sm:mt-1.5 font-display text-base sm:text-[19px] font-semibold text-[var(--ml-text-primary)] leading-snug">
-                      {app.title}
-                    </h3>
-                    <p className="mt-2 text-xs sm:text-[15px] leading-relaxed text-[var(--ml-text-body)] line-clamp-3 sm:line-clamp-none">
-                      {app.summary}
-                    </p>
+          <div className="mt-5 sm:mt-8">
+            <HorizontalCarousel
+              ariaLabel="Real-world engineering applications"
+              mobileLayout="horizontal-strip"
+              hintLabel={`${engineeringApplications.length} engineering systems`}
+            >
+              {engineeringApplications.map((app) => (
+                <article
+                  key={app.id}
+                  className="w-[78vw] max-w-[295px] shrink-0 snap-start md:w-[330px] lg:w-[348px] xl:w-[360px] md:max-w-none overflow-hidden rounded-2xl border ml-card flex flex-col"
+                >
+                  <div className="aspect-[16/9] sm:aspect-[4/3] w-full overflow-hidden ml-panel">
+                    <ResilientImage
+                      src={app.imageUrl}
+                      alt={app.title}
+                      fallbackTitle={app.domain}
+                      className="h-full w-full"
+                    />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('applications')}
-                    className="mt-4 sm:mt-5 inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-[var(--ml-text-secondary)] hover:text-[var(--ml-accent-text)] cursor-pointer"
-                  >
-                    <span>Inspect Architecture</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </article>
-            ))}
+                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-6">
+                    <div>
+                      <div className="text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">{app.domain}</div>
+                      <h3 className="mt-1 sm:mt-1.5 font-display text-base sm:text-[19px] font-semibold text-[var(--ml-text-primary)] leading-snug">
+                        {app.title}
+                      </h3>
+                      <p className="mt-2 text-xs sm:text-[15px] leading-relaxed text-[var(--ml-text-body)] line-clamp-3 sm:line-clamp-none">
+                        {app.summary}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('applications')}
+                      className="mt-4 sm:mt-5 inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-[var(--ml-text-secondary)] hover:text-[var(--ml-accent-text)] cursor-pointer"
+                    >
+                      <span>Inspect Architecture</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </HorizontalCarousel>
           </div>
         </div>
       </section>
@@ -703,30 +723,36 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
             </div>
           </div>
 
-          <div className="mt-5 sm:mt-8 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:gap-5 sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible">
-            {ROADMAP_MILESTONES.map((ms) => (
-              <div
-                key={ms.number}
-                className="w-[78vw] max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl border ml-card p-4.5 sm:p-6"
-              >
-                <div className="flex items-center justify-between text-xs sm:text-sm">
-                  <span className="font-mono font-semibold text-[var(--ml-text-muted)]">
-                    Milestone {ms.number}
-                  </span>
-                  <span
-                    className={`font-semibold ${
-                      ms.status === 'Active' ? 'text-[var(--ml-accent-text)]' : 'text-[var(--ml-text-muted)]'
-                    }`}
-                  >
-                    {ms.status}
-                  </span>
+          <div className="mt-5 sm:mt-8">
+            <HorizontalCarousel
+              ariaLabel="Platform development roadmap"
+              mobileLayout="horizontal-strip"
+              hintLabel={`${ROADMAP_MILESTONES.length} milestones`}
+            >
+              {ROADMAP_MILESTONES.map((ms) => (
+                <div
+                  key={ms.number}
+                  className="w-[78vw] max-w-[290px] shrink-0 snap-start md:w-[330px] lg:w-[350px] xl:w-[365px] md:max-w-none rounded-2xl border ml-card p-4.5 sm:p-6"
+                >
+                  <div className="flex items-center justify-between text-xs sm:text-sm">
+                    <span className="font-mono font-semibold text-[var(--ml-text-muted)]">
+                      Milestone {ms.number}
+                    </span>
+                    <span
+                      className={`font-semibold ${
+                        ms.status === 'Active' ? 'text-[var(--ml-accent-text)]' : 'text-[var(--ml-text-muted)]'
+                      }`}
+                    >
+                      {ms.status}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 sm:mt-2.5 font-display text-base sm:text-[19px] font-semibold text-[var(--ml-text-primary)]">
+                    {ms.title}
+                  </h3>
+                  <p className="mt-1.5 sm:mt-2 text-xs sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">{ms.summary}</p>
                 </div>
-                <h3 className="mt-2 sm:mt-2.5 font-display text-base sm:text-[19px] font-semibold text-[var(--ml-text-primary)]">
-                  {ms.title}
-                </h3>
-                <p className="mt-1.5 sm:mt-2 text-xs sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">{ms.summary}</p>
-              </div>
-            ))}
+              ))}
+            </HorizontalCarousel>
           </div>
         </div>
       </section>

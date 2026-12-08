@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { AppRoute } from '../layout/Navbar';
+import { HorizontalCarousel } from '../ui/HorizontalCarousel';
 import { ApplicationHeroVisual } from './ApplicationHeroVisual';
 import { BeginnerParameterExplorer } from './BeginnerParameterExplorer';
 import { SignalFlowDiagram } from './SignalFlowDiagram';
@@ -294,88 +295,95 @@ export function BeginnerApplicationsView({
         </div>
       </div>
 
-      {/* Overview Selector Cards Grid (Desktop/Tablet md+ only — mobile uses horizontal switcher above) */}
-      <div className="hidden md:grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {applications.map((app) => {
-          const guide = getBeginnerGuideByApplicationId(app.id);
-          if (!guide) return null;
-          const isSelected = app.id === activeApp.id;
-          return (
-            <article
-              key={app.id}
-              className={`ml-card flex flex-col justify-between overflow-hidden rounded-2xl border transition-colors ${
-                isSelected
-                  ? 'border-[#087f8c]/75 ring-1 ring-[#087f8c]/25 dark:border-[#35c6c8]/70 dark:ring-[#35c6c8]/25'
-                  : 'hover:border-[#b4c3d8] dark:hover:border-[#3e4856]'
-              }`}
-            >
-              <div>
-                <ApplicationHeroVisual
-                  application={app}
-                  className="aspect-[16/9] w-full border-b border-[#d8e1ed] dark:border-[#303945]"
-                />
+      {/* Overview Selector Cards Carousel (Desktop/Tablet md+ only — mobile uses horizontal switcher above) */}
+      <div className="hidden md:block">
+        <HorizontalCarousel
+          ariaLabel="Engineering application beginner guides"
+          mobileLayout="vertical"
+          recalcKey={applications.length}
+          hintLabel={`${applications.length} real-world systems`}
+        >
+          {applications.map((app) => {
+            const guide = getBeginnerGuideByApplicationId(app.id);
+            if (!guide) return null;
+            const isSelected = app.id === activeApp.id;
+            return (
+              <article
+                key={app.id}
+                className={`ml-card shrink-0 snap-start md:w-[345px] lg:w-[365px] xl:w-[385px] flex flex-col justify-between overflow-hidden rounded-2xl border transition-colors ${
+                  isSelected
+                    ? 'border-[#087f8c]/75 ring-1 ring-[#087f8c]/25 dark:border-[#35c6c8]/70 dark:ring-[#35c6c8]/25'
+                    : 'hover:border-[#b4c3d8] dark:hover:border-[#3e4856]'
+                }`}
+              >
+                <div>
+                  <ApplicationHeroVisual
+                    application={app}
+                    className="aspect-[16/9] w-full border-b border-[#d8e1ed] dark:border-[#303945]"
+                  />
 
-                <div className="p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                    <span className="font-medium text-[#066d78] dark:text-[#47d3d5]">{app.domain}</span>
-                    <span
-                      className={`font-mono text-xs ${
-                        isSelected ? 'font-semibold text-[#066d78] dark:text-[#47d3d5]' : 'text-[#52647b] dark:text-slate-400'
-                      }`}
-                    >
-                      {isSelected ? 'Currently Viewing' : 'Select Guide'}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-2.5 font-display text-xl sm:text-[22px] font-bold text-[#17243a] dark:text-white leading-snug">
-                    {app.title}
-                  </h3>
-                  <p className="mt-2.5 text-[15px] leading-[1.65] text-[#52647b] dark:text-slate-300">
-                    {guide.friendlyTagline}
-                  </p>
-
-                  {/* Recommended Starting Method Callout */}
-                  <div className="ml-panel mt-5 rounded-xl border p-4">
-                    <div className="font-mono text-xs uppercase tracking-wider text-[#52647b] dark:text-slate-400">
-                      Recommended Starting Method
+                  <div className="p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                      <span className="font-medium text-[#066d78] dark:text-[#47d3d5]">{app.domain}</span>
+                      <span
+                        className={`font-mono text-xs ${
+                          isSelected ? 'font-semibold text-[#066d78] dark:text-[#47d3d5]' : 'text-[#52647b] dark:text-slate-400'
+                        }`}
+                      >
+                        {isSelected ? 'Currently Viewing' : 'Select Guide'}
+                      </span>
                     </div>
-                    <div className="mt-1.5 text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">
-                      {guide.recommendedMethod.methodName}
-                    </div>
-                    <p className="mt-1.5 text-sm leading-[1.6] text-[#52647b] dark:text-slate-300">
-                      {guide.recommendedMethod.whySuitableForBeginners}
+
+                    <h3 className="mt-2.5 font-display text-xl sm:text-[22px] font-bold text-[#17243a] dark:text-white leading-snug">
+                      {app.title}
+                    </h3>
+                    <p className="mt-2.5 text-[15px] leading-[1.65] text-[#52647b] dark:text-slate-300">
+                      {guide.friendlyTagline}
                     </p>
+
+                    {/* Recommended Starting Method Callout */}
+                    <div className="ml-panel mt-5 rounded-xl border p-4">
+                      <div className="font-mono text-xs uppercase tracking-wider text-[#52647b] dark:text-slate-400">
+                        Recommended Starting Method
+                      </div>
+                      <div className="mt-1.5 text-[15px] font-semibold text-[#066d78] dark:text-[#47d3d5]">
+                        {guide.recommendedMethod.methodName}
+                      </div>
+                      <p className="mt-1.5 text-sm leading-[1.6] text-[#52647b] dark:text-slate-300">
+                        {guide.recommendedMethod.whySuitableForBeginners}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-6 py-4 dark:border-[#303945] dark:bg-[#141920]">
-                <button
-                  type="button"
-                  onClick={() => handleSelectApplication(app.id, { scrollDesktopGrid: true })}
-                  aria-pressed={isSelected}
-                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#087f8c] text-white dark:bg-[#35c6c8] dark:text-[#0c1218]'
-                      : 'border border-[#c2cfe0] bg-white text-[#17243a] hover:border-[#087f8c]/60 hover:text-[#066974] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-200 dark:hover:border-[#35c6c8]/60 dark:hover:text-white'
-                  }`}
-                >
-                  <BookOpen className="h-4 w-4" aria-hidden="true" />
-                  <span>{isSelected ? 'Viewing Guide' : 'Open Beginner Guide'}</span>
-                </button>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-6 py-4 dark:border-[#303945] dark:bg-[#141920]">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectApplication(app.id, { scrollDesktopGrid: true })}
+                    aria-pressed={isSelected}
+                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#087f8c] text-white dark:bg-[#35c6c8] dark:text-[#0c1218]'
+                        : 'border border-[#c2cfe0] bg-white text-[#17243a] hover:border-[#087f8c]/60 hover:text-[#066974] dark:border-[#3e4856] dark:bg-[#202833] dark:text-slate-200 dark:hover:border-[#35c6c8]/60 dark:hover:text-white'
+                    }`}
+                  >
+                    <BookOpen className="h-4 w-4" aria-hidden="true" />
+                    <span>{isSelected ? 'Viewing Guide' : 'Open Beginner Guide'}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => onSimulateApplication(app)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#087f8c]/40 bg-[#e3f4f6] px-4 py-2 text-sm font-semibold text-[#066974] transition-colors hover:bg-[#087f8c] hover:text-white dark:border-[#35c6c8]/40 dark:bg-[#35c6c8]/10 dark:text-[#47d3d5] dark:hover:bg-[#35c6c8] dark:hover:text-[#0c1218] whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                  <span>Simulate in Lab</span>
-                </button>
-              </div>
-            </article>
-          );
-        })}
+                  <button
+                    type="button"
+                    onClick={() => onSimulateApplication(app)}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#087f8c]/40 bg-[#e3f4f6] px-4 py-2 text-sm font-semibold text-[#066974] transition-colors hover:bg-[#087f8c] hover:text-white dark:border-[#35c6c8]/40 dark:bg-[#35c6c8]/10 dark:text-[#47d3d5] dark:hover:bg-[#35c6c8] dark:hover:text-[#0c1218] whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                    <span>Simulate in Lab</span>
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </HorizontalCarousel>
       </div>
 
       {/* Detailed Step-by-Step Beginner Learning Guide Workspace */}

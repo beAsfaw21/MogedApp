@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp, Cpu, Radio, SlidersHorizontal } from 'lucide-react';
 import { BeginnerApplicationsView } from '../../components/applications/BeginnerApplicationsView';
 import type { AppRoute } from '../../components/layout/Navbar';
+import { HorizontalCarousel } from '../../components/ui/HorizontalCarousel';
 import { ResilientImage } from '../../components/ui/ResilientImage';
 import { engineeringApplications } from '../../content/applications';
 import {
@@ -157,17 +158,23 @@ export function ApplicationsView({
           onSimulateApplication={onSimulateApplication}
         />
       ) : (
-        <div className="mt-5 sm:mt-8 grid gap-4 sm:gap-7 md:grid-cols-2 xl:grid-cols-3">
-          {filteredApplications.map((app) => {
-          const isChainOpen = Boolean(expandedChainIds[app.id]);
-          const linkedExp = app.experimentId
-            ? getExperimentById(app.experimentId)
-            : getExperimentByApplicationId(app.id);
-          return (
-            <article
-              key={app.id}
-              className="flex flex-col justify-between overflow-hidden rounded-xl border ml-card hover:border-[#b6c6db] transition-colors dark:hover:border-[#3e4856] min-w-0"
-            >
+        <div className="mt-5 sm:mt-8">
+          <HorizontalCarousel
+            ariaLabel="Advanced communication system architectures"
+            mobileLayout="vertical"
+            recalcKey={`${selectedChapterFilter}-${filteredApplications.length}`}
+            hintLabel={`${filteredApplications.length} system architectures`}
+          >
+            {filteredApplications.map((app) => {
+            const isChainOpen = Boolean(expandedChainIds[app.id]);
+            const linkedExp = app.experimentId
+              ? getExperimentById(app.experimentId)
+              : getExperimentByApplicationId(app.id);
+            return (
+              <article
+                key={app.id}
+                className="md:shrink-0 md:snap-start md:w-[365px] lg:w-[395px] xl:w-[415px] flex flex-col justify-between overflow-hidden rounded-xl border ml-card hover:border-[#b6c6db] transition-colors dark:hover:border-[#3e4856] min-w-0"
+              >
               <div className="min-w-0">
                 {app.imageUrl && (
                   <div className="aspect-[16/9] w-full overflow-hidden bg-[#edf3fa] dark:bg-[#141920]">
@@ -309,6 +316,7 @@ export function ApplicationsView({
             </article>
           );
         })}
+          </HorizontalCarousel>
         </div>
       )}
     </main>

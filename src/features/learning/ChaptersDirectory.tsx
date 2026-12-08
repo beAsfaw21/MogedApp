@@ -5,6 +5,7 @@ import {
   getAllChapters,
   getAllSubjects,
 } from '../../content/registry/curriculumRegistry';
+import { HorizontalCarousel } from '../../components/ui/HorizontalCarousel';
 import type { ContentStatus } from '../../types/curriculum';
 
 interface ChaptersDirectoryProps {
@@ -87,22 +88,27 @@ export function ChaptersDirectory({
       </div>
 
       {/* Chapters List */}
-      <div className="mt-4 sm:mt-6 space-y-4 sm:space-y-6">
-        {chapters.map((chapter) => {
-          const isPublished = chapter.status === 'published';
-          const completedInChapter = chapter.topics.filter((t) =>
-            completedTopicIds.includes(t.id)
-          ).length;
-          const isTopicsExpanded = Boolean(expandedTopicsByChapter[chapter.id]);
-          const hasExtraTopics = chapter.topicTitles.length > 2;
+      <div className="mt-4 sm:mt-6">
+        <HorizontalCarousel
+          ariaLabel="Curriculum chapters"
+          mobileLayout="vertical"
+          recalcKey={`${filter}-${chapters.length}`}
+          hintLabel={`${chapters.length} course modules`}
+        >
+          {chapters.map((chapter) => {
+            const isPublished = chapter.status === 'published';
+            const completedInChapter = chapter.topics.filter((t) =>
+              completedTopicIds.includes(t.id)
+            ).length;
+            const isTopicsExpanded = Boolean(expandedTopicsByChapter[chapter.id]);
+            const hasExtraTopics = chapter.topicTitles.length > 2;
 
-          return (
-            <article
-              key={chapter.id}
-              className="rounded-2xl border ml-card p-4 sm:p-8 transition-colors hover:border-[#b6c6db] dark:hover:border-[#3e4856]"
-            >
-              <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-start lg:justify-between">
-                <div className="min-w-0 flex-1 max-w-5xl">
+            return (
+              <article
+                key={chapter.id}
+                className="md:shrink-0 md:snap-start md:w-[430px] lg:w-[465px] xl:w-[495px] flex flex-col justify-between rounded-2xl border ml-card p-4 sm:p-6 md:p-7 transition-colors hover:border-[#b6c6db] dark:hover:border-[#3e4856] min-w-0"
+              >
+                <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#344763] dark:text-slate-300">
                     <span className="font-mono font-semibold text-[#066d78] dark:text-[#47d3d5]">
                       Chapter {chapter.number}
@@ -125,16 +131,16 @@ export function ChaptersDirectory({
                     )}
                   </div>
 
-                  <h3 className="mt-1.5 sm:mt-2 font-display text-xl sm:text-[28px] font-bold text-[#17243a] dark:text-white leading-snug">
+                  <h3 className="mt-1.5 sm:mt-2 font-display text-xl sm:text-[24px] font-bold text-[#17243a] dark:text-white leading-snug">
                     {chapter.title}
                   </h3>
-                  <p className="mt-1 sm:mt-1.5 text-xs sm:text-base text-[#52647b] dark:text-slate-400">{chapter.subtitle}</p>
-                  <p className="mt-2 sm:mt-3 max-w-4xl text-sm sm:text-[17px] leading-[1.6] sm:leading-[1.68] text-[#344763] dark:text-slate-300">
+                  <p className="mt-1 sm:mt-1.5 text-xs sm:text-sm text-[#52647b] dark:text-slate-400">{chapter.subtitle}</p>
+                  <p className="mt-2 sm:mt-3 text-sm sm:text-[15.5px] leading-[1.6] sm:leading-[1.65] text-[#344763] dark:text-slate-300">
                     {chapter.description}
                   </p>
 
                   {/* Topics quick links: show top 2 on < sm unless expanded; always show all on sm+ */}
-                  <div className="mt-3.5 sm:mt-5 grid gap-2 sm:gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="mt-3.5 sm:mt-4 grid gap-2 sm:gap-2.5 sm:grid-cols-2">
                     {chapter.topicTitles.map((title, idx) => {
                       const topicObj = chapter.topics[idx];
                       const hiddenOnMobile = !isTopicsExpanded && idx >= 2;
@@ -188,7 +194,7 @@ export function ChaptersDirectory({
                   )}
                 </div>
 
-                <div className="flex shrink-0 flex-col items-stretch sm:items-start gap-3 lg:items-end">
+                <div className="mt-5 border-t border-[#d8e1ed] dark:border-[#303945] pt-4 flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
@@ -202,10 +208,10 @@ export function ChaptersDirectory({
                     <ArrowRight className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
                   </button>
                 </div>
-              </div>
-            </article>
-          );
-        })}
+              </article>
+            );
+          })}
+        </HorizontalCarousel>
       </div>
     </div>
   );
