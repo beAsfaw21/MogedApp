@@ -27,7 +27,15 @@ export function IQPhasorPlot({
 
   // Skip first/last 12 samples to avoid Hilbert boundary edge artifacts in trajectory display
   const cleanTraj = trajectory.length > 40 ? trajectory.slice(12, -12) : trajectory;
-  const pathData = cleanTraj
+  const activeTrajIdx =
+    cleanTraj.length > 0 && activeSampleIndex !== null
+      ? Math.min(cleanTraj.length - 1, Math.max(0, activeSampleIndex % cleanTraj.length))
+      : null;
+
+  const drawnTraj =
+    activeTrajIdx !== null ? cleanTraj.slice(0, activeTrajIdx + 1) : cleanTraj;
+
+  const pathData = drawnTraj
     .map((pt, idx) => {
       const x = cx + pt.i * scale;
       const y = cy - pt.q * scale;
@@ -37,8 +45,8 @@ export function IQPhasorPlot({
 
   const activePt =
     cleanTraj.length > 0
-      ? activeSampleIndex !== null
-        ? cleanTraj[Math.min(cleanTraj.length - 1, Math.max(0, activeSampleIndex % cleanTraj.length))]
+      ? activeTrajIdx !== null
+        ? cleanTraj[activeTrajIdx]
         : cleanTraj[cleanTraj.length - 1]
       : null;
 
@@ -66,7 +74,9 @@ export function IQPhasorPlot({
         </text>
 
         {/* Trajectory */}
-        <path d={pathData} fill="none" stroke={palette.traceEnvelope} strokeWidth="1.85" strokeLinecap="round" opacity={activeSampleIndex !== null ? 0.65 : 1} />
+        {pathData && (
+          <path d={pathData} fill="none" stroke={palette.traceEnvelope} strokeWidth="1.95" strokeLinecap="round" opacity={activeSampleIndex !== null ? 0.85 : 1} />
+        )}
 
         {/* Active Rotating Phasor Vector when dynamic or tip marker in static */}
         {activePt && (

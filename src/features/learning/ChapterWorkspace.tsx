@@ -1346,6 +1346,10 @@ function TopicRenderer({
                   onStepForward={() => topicPlayback.stepForward(4)}
                   speed={topicPlayback.speed}
                   onSpeedChange={topicPlayback.setSpeed}
+                  totalSteps={topicWindowSamples}
+                  currentStep={topicPlayback.cursorIndex}
+                  onSeekStep={topicPlayback.scrubToIndex}
+                  seekLabel="Timeline sample position"
                   progressPct={
                     topicWindowSamples > 1
                       ? (topicPlayback.cursorIndex / (topicWindowSamples - 1)) * 100

@@ -1448,6 +1448,10 @@ export function InteractiveLabView({
               onStepForward={() => playback.stepForward(4)}
               speed={playback.speed}
               onSpeedChange={playback.setSpeed}
+              totalSteps={windowSampleCount}
+              currentStep={playback.cursorIndex}
+              onSeekStep={playback.scrubToIndex}
+              seekLabel="Timeline sample position"
               progressPct={
                 windowSampleCount > 1
                   ? (playback.cursorIndex / (windowSampleCount - 1)) * 100

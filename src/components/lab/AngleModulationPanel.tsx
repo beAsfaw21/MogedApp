@@ -419,6 +419,10 @@ export function AngleModulationPanel({
         onStepForward={() => playback.stepForward(3)}
         speed={playback.speed}
         onSpeedChange={playback.setSpeed}
+        totalSteps={Math.max(1, carrierWavePoints.length)}
+        currentStep={playback.cursorIndex}
+        onSeekStep={playback.scrubToIndex}
+        seekLabel="Seek FM/PM angle modulation timeline"
         dynamicLabel="Angle Sweep"
         staticLabel="Static View"
         compact={compactMobileMode}
@@ -492,7 +496,9 @@ export function AngleModulationPanel({
                 -{maxAbsPhase.toFixed(1)}
               </text>
               <path
-                d={carrierWavePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${toIX(p.tMs).toFixed(1)} ${toPhaseDevY(p.instPhaseRad).toFixed(1)}`).join(' ')}
+                d={(activeIdx !== null ? carrierWavePoints.slice(0, activeIdx + 1) : carrierWavePoints)
+                  .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toIX(p.tMs).toFixed(1)} ${toPhaseDevY(p.instPhaseRad).toFixed(1)}`)
+                  .join(' ')}
                 fill="none"
                 stroke={palette.traceEnvelope}
                 strokeWidth="2.2"
@@ -539,7 +545,9 @@ export function AngleModulationPanel({
                 {minIf.toFixed(0)}Hz
               </text>
               <path
-                d={carrierWavePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${toIX(p.tMs).toFixed(1)} ${toIfY(p.instFreqHz).toFixed(1)}`).join(' ')}
+                d={(activeIdx !== null ? carrierWavePoints.slice(0, activeIdx + 1) : carrierWavePoints)
+                  .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toIX(p.tMs).toFixed(1)} ${toIfY(p.instFreqHz).toFixed(1)}`)
+                  .join(' ')}
                 fill="none"
                 stroke={palette.tracePrimary}
                 strokeWidth="2.2"

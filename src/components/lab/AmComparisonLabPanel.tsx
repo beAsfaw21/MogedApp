@@ -126,6 +126,10 @@ export function AmComparisonLabPanel({
         onStepForward={() => playback.stepForward(4)}
         speed={playback.speed}
         onSpeedChange={playback.setSpeed}
+        totalSteps={Math.max(1, windowLength)}
+        currentStep={playback.cursorIndex}
+        onSeekStep={playback.scrubToIndex}
+        seekLabel="Seek AM waveform timeline"
         compact={compactMobileMode}
         progressPct={
           windowLength > 1 ? (playback.cursorIndex / (windowLength - 1)) * 100 : 0

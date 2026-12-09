@@ -253,6 +253,10 @@ export function SdrExperimentPanel({
           onStepForward={() => playback.stepForward(2)}
           speed={playback.speed}
           onSpeedChange={playback.setSpeed}
+          totalSteps={sampleCount}
+          currentStep={playback.cursorIndex}
+          onSeekStep={playback.scrubToIndex}
+          seekLabel="DSP sample pipeline position"
           progressPct={
             sampleCount > 1 ? (playback.cursorIndex / (sampleCount - 1)) * 100 : 0
           }

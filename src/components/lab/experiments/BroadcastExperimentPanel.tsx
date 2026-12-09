@@ -314,6 +314,10 @@ export function BroadcastExperimentPanel({
             onStepForward={() => playback.stepForward(4)}
             speed={playback.speed}
             onSpeedChange={playback.setSpeed}
+            totalSteps={windowCount}
+            currentStep={playback.cursorIndex}
+            onSeekStep={playback.scrubToIndex}
+            seekLabel="Broadcast waveform timeline position"
             progressPct={
               windowCount > 1 ? (playback.cursorIndex / (windowCount - 1)) * 100 : 0
             }

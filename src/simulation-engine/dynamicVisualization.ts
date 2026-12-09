@@ -307,3 +307,164 @@ export function stepCursorDiscrete(
   }
   return Math.min(totalSteps - 1, Math.max(0, next));
 }
+
+export interface AmFormationPoint {
+  tMs: number;
+  message: number;
+  messageNorm: number;
+  carrier: number;
+  upperEnvelope: number;
+  lowerEnvelope: number;
+  modulated: number;
+  phaseInversionActive: boolean;
+}
+
+export interface AmFormationSnapshot {
+  points: AmFormationPoint[];
+  current: AmFormationPoint | null;
+  maxAbsY: number;
+}
+
+/**
+ * Extracts exact progressive AM/DSB/SSB signal formation components:
+ * message m(t), normalized m_n(t), carrier c(t), envelope A_c[1 + mu m_n(t)], and s(t)
+ * over the active prefix [0 .. activeIndex].
+ */
+export function computeAmFormationSnapshot(
+  samples: readonly TimeSample[],
+  config: SimulationConfig,
+  activeIndex: number | null,
+  windowLength = 320
+): AmFormationSnapshot {
+  const len = Math.min(windowLength, samples.length);
+  if (len === 0) {
+    return { points: [], current: null, maxAbsY: 1 };
+  }
+
+  const endIdx =
+    activeIndex === null
+      ? len - 1
+      : Math.min(len - 1, Math.max(0, activeIndex));
+
+  const ac = Math.max(0.05, config.txRx.carrierAmplitude);
+  const fc = config.txRx.carrierFrequencyHz;
+  const normRef = Math.max(0.1, config.source.amplitude);
+  const mu = config.txRx.amModulationIndex;
+  const mod = config.txRx.modulation;
+
+  let maxAbsY = Math.max(ac, config.source.amplitude);
+  for (let i = 0; i < len; i++) {
+    const s = samples[i];
+    const absS = Math.abs(s.transmitted);
+    if (absS > maxAbsY) maxAbsY = absS;
+    if (mod === 'am') {
+      const mNorm = s.message / normRef;
+      const envAbs = Math.abs(ac * (1 + mu * mNorm));
+      if (envAbs > maxAbsY) maxAbsY = envAbs;
+    }
+  }
+
+  const points: AmFormationPoint[] = new Array(endIdx + 1);
+  for (let i = 0; i <= endIdx; i++) {
+    const s = samples[i];
+    const mNorm = s.message / normRef;
+    const carrier = ac * Math.cos(2 * Math.PI * fc * s.t);
+    const signedEnv = mod === 'am' ? ac * (1 + mu * mNorm) : ac * Math.abs(mNorm);
+    points[i] = {
+      tMs: s.t * 1000,
+      message: s.message,
+      messageNorm: mNorm,
+      carrier,
+      upperEnvelope: signedEnv,
+      lowerEnvelope: -signedEnv,
+      modulated: s.transmitted,
+      phaseInversionActive: mod === 'am' && 1 + mu * mNorm < 0,
+    };
+  }
+
+  return {
+    points,
+    current: points[endIdx] ?? null,
+    maxAbsY: maxAbsY * 1.08,
+  };
+}
+
+export interface BesselPartialTimeWaveResult {
+  orderCap: number;
+  timesMs: number[];
+  partialWave: number[];
+  idealWave: number[];
+  rmsErrorV: number;
+  carrierAmpV: number;
+  cyclesShown: number;
+  displayCarrierHz: number;
+}
+
+/**
+ * Reconstructs the time-domain FM/PM signal s_k(t) using only Bessel sidebands |n| <= orderCap
+ * and compares it against the ideal constant-envelope angle-modulated waveform s_ideal(t).
+ */
+export function computeBesselPartialTimeWave(
+  summary: {
+    scheme: 'fm' | 'pm';
+    modIndex: number;
+    messageFreqHz: number;
+    carrierFreqHz: number;
+    components: Array<{
+      order: number;
+      amplitudeV: number;
+      phaseRad: number;
+    }>;
+  },
+  orderCap: number,
+  carrierAmpV = 1.0,
+  sampleCount = 320
+): BesselPartialTimeWaveResult {
+  const fm = Math.max(100, summary.messageFreqHz);
+  const cyclesShown = 1.5;
+  const durationSec = cyclesShown / fm;
+  const ratio = summary.carrierFreqHz / fm;
+  const displayMult = Math.min(12, Math.max(6, Math.round(ratio)));
+  const fcDisplay = displayMult * fm;
+  const kCap = Math.max(0, Math.round(orderCap));
+
+  const activeLines = summary.components.filter((c) => Math.abs(c.order) <= kCap);
+  const timesMs = new Array<number>(sampleCount);
+  const partialWave = new Array<number>(sampleCount);
+  const idealWave = new Array<number>(sampleCount);
+
+  let errSq = 0;
+  for (let i = 0; i < sampleCount; i++) {
+    const t = (i / Math.max(1, sampleCount - 1)) * durationSec;
+    timesMs[i] = t * 1000;
+
+    let partial = 0;
+    for (const line of activeLines) {
+      const freq = fcDisplay + line.order * fm;
+      partial += line.amplitudeV * Math.cos(2 * Math.PI * freq * t + line.phaseRad);
+    }
+
+    const phaseArg =
+      summary.scheme === 'fm'
+        ? summary.modIndex * Math.sin(2 * Math.PI * fm * t)
+        : summary.modIndex * Math.cos(2 * Math.PI * fm * t);
+    const ideal = carrierAmpV * Math.cos(2 * Math.PI * fcDisplay * t + phaseArg);
+
+    partialWave[i] = partial;
+    idealWave[i] = ideal;
+    const diff = ideal - partial;
+    errSq += diff * diff;
+  }
+
+  return {
+    orderCap: kCap,
+    timesMs,
+    partialWave,
+    idealWave,
+    rmsErrorV: sampleCount > 0 ? Math.sqrt(errSq / sampleCount) : 0,
+    carrierAmpV,
+    cyclesShown,
+    displayCarrierHz: fcDisplay,
+  };
+}
+

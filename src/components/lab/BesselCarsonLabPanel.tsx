@@ -11,6 +11,7 @@ import {
   type SchemeBesselSummary,
 } from '../../simulation-engine/besselCarsonLab';
 import { prefersReducedMotion } from '../../utils/motion';
+import { computeBesselPartialTimeWave } from '../../simulation-engine/dynamicVisualization';
 import { MathFormula } from '../ui/MathFormula';
 import { ParameterSlider } from '../ui/ParameterSlider';
 import { SimulationPlaybackBar } from './SimulationPlaybackBar';
@@ -341,6 +342,17 @@ export function BesselCarsonLabPanel({
     activeOrderCap !== null
       ? result.fm.pairRows[Math.min(activeOrderCap, result.fm.pairRows.length - 1)]
       : null;
+  const activeTimeSummary = viewMode === 'pm' ? result.pm : result.fm;
+  const besselTimeRecon = useMemo(
+    () =>
+      computeBesselPartialTimeWave(
+        activeTimeSummary,
+        activeOrderCap ?? activeTimeSummary.significantMaxOrder + 2,
+        cfg.carrierAmpV,
+        300
+      ),
+    [activeTimeSummary, activeOrderCap, cfg.carrierAmpV]
+  );
 
   const sharedMaxOffsetHz = useMemo(() => {
     const fmNeed = Math.max(
@@ -767,6 +779,10 @@ export function BesselCarsonLabPanel({
         onStepForward={() => playback.stepForward(1)}
         speed={playback.speed}
         onSpeedChange={playback.setSpeed}
+        totalSteps={maxBuildupOrder + 1}
+        currentStep={activeOrderCap ?? maxBuildupOrder}
+        onSeekStep={playback.scrubToIndex}
+        seekLabel="Step through Bessel sideband order |n|"
         dynamicLabel="Sideband Build"
         staticLabel="Static Full Spectrum"
         compact={compactMobileMode}
@@ -818,6 +834,55 @@ export function BesselCarsonLabPanel({
             activeOrderCap={activeOrderCap}
           />
         )}
+      </div>
+
+      {/* 2B. Time-Domain Sideband Synthesis (Converging toward Constant Envelope ±Ac) */}
+      <div className="rounded-2xl border ml-panel p-4 sm:p-5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="ml-h3">
+              {activeTimeSummary.scheme.toUpperCase()} Time-Domain Sum Across Sidebands |n| ≤{' '}
+              {besselTimeRecon.orderCap}
+            </h4>
+            <p className="mt-0.5 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+              Adding outer Bessel sideband pairs eliminates amplitude ripple and converges toward ideal constant envelope Ac = ±{cfg.carrierAmpV.toFixed(2)} V.
+            </p>
+          </div>
+          <span className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
+            RMSE = {besselTimeRecon.rmsErrorV.toFixed(4)} V
+          </span>
+        </div>
+
+        <svg
+          viewBox="0 0 640 164"
+          className="h-40 sm:h-48 w-full rounded-xl border ml-plot"
+          role="img"
+          aria-label="Time-domain Bessel sideband partial sum converging to constant-envelope FM/PM waveform"
+        >
+          {(() => {
+            const yMax = Math.max(0.5, cfg.carrierAmpV * 1.45);
+            const toX = (i: number) => 48 + (i / Math.max(1, besselTimeRecon.partialWave.length - 1)) * 576;
+            const toY = (v: number) => 82 - (Math.max(-yMax, Math.min(yMax, v)) / yMax) * 66;
+            const idealD = besselTimeRecon.idealWave
+              .map((v, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(v).toFixed(1)}`)
+              .join(' ');
+            const partD = besselTimeRecon.partialWave
+              .map((v, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(v).toFixed(1)}`)
+              .join(' ');
+            return (
+              <>
+                <line x1="48" y1={toY(cfg.carrierAmpV)} x2="624" y2={toY(cfg.carrierAmpV)} stroke={palette.gridStrong} strokeDasharray="3 3" />
+                <line x1="48" y1="82" x2="624" y2="82" stroke={palette.axis} />
+                <line x1="48" y1={toY(-cfg.carrierAmpV)} x2="624" y2={toY(-cfg.carrierAmpV)} stroke={palette.gridStrong} strokeDasharray="3 3" />
+                <text x="42" y={toY(cfg.carrierAmpV) + 4} textAnchor="end" fill={palette.tick} fontSize="11" fontFamily="IBM Plex Mono, monospace">+{cfg.carrierAmpV.toFixed(1)}V</text>
+                <text x="42" y="86" textAnchor="end" fill={palette.tick} fontSize="11" fontFamily="IBM Plex Mono, monospace">0</text>
+                <text x="42" y={toY(-cfg.carrierAmpV) + 4} textAnchor="end" fill={palette.tick} fontSize="11" fontFamily="IBM Plex Mono, monospace">-{cfg.carrierAmpV.toFixed(1)}V</text>
+                <path d={idealD} fill="none" stroke={palette.axis} strokeWidth="1.2" opacity="0.55" strokeDasharray="4 3" />
+                <path d={partD} fill="none" stroke={activeTimeSummary.scheme === 'fm' ? palette.tracePrimary : palette.traceEnvelope} strokeWidth="2.0" />
+              </>
+            );
+          })()}
+        </svg>
       </div>
 
       {/* 3. Carson's Rule vs. Selected Bandwidth Power Comparison Table */}

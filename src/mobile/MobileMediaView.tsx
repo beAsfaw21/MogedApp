@@ -17,6 +17,7 @@ import { AudioComparisonPanel } from '../components/media/AudioComparisonPanel';
 import { MediaComparisonSkeleton } from '../components/media/MediaLoadingSkeleton';
 import { MediaUploadZone } from '../components/media/MediaUploadZone';
 import { ProcessExplanationPanel } from '../components/media/ProcessExplanationPanel';
+import { StageComparisonPanel } from '../components/media/StageComparisonPanel';
 import { VideoComparisonPanel } from '../components/media/VideoComparisonPanel';
 import {
   getAudioProcessGuides,
@@ -24,29 +25,26 @@ import {
 } from '../content/mediaProcessGuides';
 import type { NavigateFn } from '../content/resourceNavigation';
 import type { SharedUploadedMediaState } from '../features/media-lab/MediaLabView';
+import { useSequentialMediaPipeline } from '../hooks/useSequentialMediaPipeline';
 import {
   decodeAudioFileInBrowser,
   decodeVideoFileInBrowser,
   validateMediaFileBasic,
 } from '../services/media/browserMediaDecoder';
 import {
-  executeAudioTransmissionAsync,
-  executeVideoTransmissionAsync,
-} from '../services/media/mediaWorkerClient';
-import {
   createDefaultAudioTransmissionConfig,
   isDigitalAudioMode,
 } from '../simulation-engine/mediaAudioDsp';
 import { createDefaultVideoTransmissionConfig } from '../simulation-engine/mediaVideoDsp';
 import type {
+  AudioPipelineStageSnapshot,
   AudioProcessingMode,
   AudioTransmissionConfig,
-  AudioTransmissionResult,
   MediaKind,
   UploadedMediaMetadata,
   VideoDigitalModulation,
+  VideoPipelineStageSnapshot,
   VideoTransmissionConfig,
-  VideoTransmissionResult,
 } from '../types/mediaLab';
 
 interface MobileMediaViewProps {
@@ -90,32 +88,44 @@ export function MobileMediaView({
     createDefaultVideoTransmissionConfig()
   );
 
-  const [isRunningSim, setIsRunningSim] = useState(false);
-  const [simProgressPct, setSimProgressPct] = useState(0);
-  const [simProgressLabel, setSimProgressLabel] = useState('');
-  const [audioResult, setAudioResult] = useState<AudioTransmissionResult | null>(null);
-  const [videoResult, setVideoResult] = useState<VideoTransmissionResult | null>(null);
-  const [selectedStageIdx, setSelectedStageIdx] = useState(0);
   const [showAdvancedParams, setShowAdvancedParams] = useState(false);
   const [showProcessGuide, setShowProcessGuide] = useState(false);
   const [justReset, setJustReset] = useState(false);
 
   const decodeAbortRef = useRef<AbortController | null>(null);
-  const simAbortRef = useRef<AbortController | null>(null);
   const resetTimerRef = useRef<number | null>(null);
+
+  const { mediaKind, file, metadata, audioAsset, videoAsset } = sharedMedia;
+  const isDigitalAudio = isDigitalAudioMode(audioConfig.mode);
+
+  const pipeline = useSequentialMediaPipeline({
+    mediaKind,
+    audioAsset,
+    videoAsset,
+    videoFile: file,
+    videoMetadata: metadata,
+    maxSizeMb,
+    audioConfig,
+    videoConfig,
+    onVideoReDecoded: (nextVideo, nextMeta) => {
+      onUpdateSharedMedia({
+        mediaKind: 'video',
+        file,
+        metadata: nextMeta,
+        audioAsset: null,
+        videoAsset: nextVideo,
+      });
+    },
+  });
 
   useEffect(() => {
     return () => {
       decodeAbortRef.current?.abort();
-      simAbortRef.current?.abort();
       if (resetTimerRef.current !== null) {
         window.clearTimeout(resetTimerRef.current);
       }
     };
   }, []);
-
-  const { mediaKind, file, metadata, audioAsset, videoAsset } = sharedMedia;
-  const isDigitalAudio = isDigitalAudioMode(audioConfig.mode);
 
   const revokeOldUrl = (meta: UploadedMediaMetadata | null) => {
     if (meta?.objectUrl) URL.revokeObjectURL(meta.objectUrl);
@@ -124,9 +134,7 @@ export function MobileMediaView({
   const handleMediaKindChange = (nextKind: MediaKind) => {
     if (nextKind === mediaKind) return;
     setErrorMessage(null);
-    setAudioResult(null);
-    setVideoResult(null);
-    setSelectedStageIdx(0);
+    pipeline.resetAll();
     revokeOldUrl(metadata);
     onUpdateSharedMedia({
       mediaKind: nextKind,
@@ -139,8 +147,7 @@ export function MobileMediaView({
 
   const handleFileSelected = async (selectedFile: File) => {
     setErrorMessage(null);
-    setAudioResult(null);
-    setVideoResult(null);
+    pipeline.resetPipeline();
 
     const basic = validateMediaFileBasic(selectedFile, mediaKind, maxSizeMb);
     if (!basic.ok) {
@@ -204,106 +211,6 @@ export function MobileMediaView({
     }
   };
 
-  const handleRunAudioSimulation = async () => {
-    if (!audioAsset) return;
-    setErrorMessage(null);
-    simAbortRef.current?.abort();
-    const ctrl = new AbortController();
-    simAbortRef.current = ctrl;
-
-    setIsRunningSim(true);
-    setSimProgressPct(5);
-    setSimProgressLabel('Preparing audio baseband');
-
-    try {
-      const res = await executeAudioTransmissionAsync(
-        audioAsset.samples,
-        audioAsset.sampleRateHz,
-        audioConfig,
-        {
-          signal: ctrl.signal,
-          onProgress: (pct, label) => {
-            setSimProgressPct(pct);
-            setSimProgressLabel(label);
-          },
-        }
-      );
-      setAudioResult(res);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Audio simulation failed.';
-      if (msg !== 'CANCELLED') setErrorMessage(msg);
-    } finally {
-      setIsRunningSim(false);
-    }
-  };
-
-  const handleRunVideoSimulation = async () => {
-    if (!videoAsset) return;
-    setErrorMessage(null);
-    simAbortRef.current?.abort();
-    const ctrl = new AbortController();
-    simAbortRef.current = ctrl;
-
-    setIsRunningSim(true);
-    setSimProgressPct(4);
-    setSimProgressLabel('Preparing video frames');
-
-    try {
-      let activeVideo = videoAsset;
-      const targetW =
-        videoConfig.resolutionTier === 'compact'
-          ? 128
-          : videoConfig.resolutionTier === 'standard'
-          ? 192
-          : 256;
-      if (
-        file &&
-        (Math.abs(videoAsset.fps - videoConfig.fps) > 0.75 ||
-          videoAsset.analysisWidth !== targetW)
-      ) {
-        const reDecoded = await decodeVideoFileInBrowser(
-          file,
-          maxSizeMb,
-          videoConfig.fps,
-          videoConfig.resolutionTier,
-          (pct, msg) => {
-            setSimProgressPct(Math.round(pct * 0.3));
-            setSimProgressLabel(msg);
-          },
-          ctrl.signal
-        );
-        revokeOldUrl(metadata);
-        onUpdateSharedMedia({
-          mediaKind: 'video',
-          file,
-          metadata: reDecoded.metadata,
-          audioAsset: null,
-          videoAsset: reDecoded.video,
-        });
-        activeVideo = reDecoded.video;
-      }
-
-      const res = await executeVideoTransmissionAsync(
-        activeVideo.frames,
-        activeVideo.audio,
-        videoConfig,
-        {
-          signal: ctrl.signal,
-          onProgress: (pct, label) => {
-            setSimProgressPct(Math.max(10, pct));
-            setSimProgressLabel(label);
-          },
-        }
-      );
-      setVideoResult(res);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Video simulation failed.';
-      if (msg !== 'CANCELLED') setErrorMessage(msg);
-    } finally {
-      setIsRunningSim(false);
-    }
-  };
-
   const processGuides =
     mediaKind === 'audio'
       ? getAudioProcessGuides(
@@ -316,6 +223,30 @@ export function MobileMediaView({
           videoConfig.fps,
           videoConfig.qualityFactor
         );
+
+  const liveAudioSnapshots: AudioPipelineStageSnapshot[] | undefined =
+    pipeline.audioResult?.stages ??
+    (pipeline.audioArtifacts.some(Boolean)
+      ? pipeline.audioArtifacts.filter(Boolean).map((a) => ({
+          id: a!.id as AudioPipelineStageSnapshot['id'],
+          label: a!.label,
+          summary: a!.summary,
+          metrics: a!.metrics,
+          waveformPreview: a!.waveformPreview,
+          spectrumPreviewDb: a!.spectrumDb,
+        }))
+      : undefined);
+
+  const liveVideoSnapshots: VideoPipelineStageSnapshot[] | undefined =
+    pipeline.videoResult?.stages ??
+    (pipeline.videoArtifacts.some(Boolean)
+      ? pipeline.videoArtifacts.filter(Boolean).map((v) => ({
+          id: v!.id as VideoPipelineStageSnapshot['id'],
+          label: v!.label,
+          summary: v!.summary,
+          metrics: v!.metrics,
+        }))
+      : undefined);
 
   return (
     <div className="space-y-4">
@@ -336,17 +267,18 @@ export function MobileMediaView({
         isDecoding={isDecoding}
         decodeProgressPct={decodeProgressPct}
         decodeStatusText={decodeStatusText}
-        errorMessage={errorMessage}
-        onDismissError={() => setErrorMessage(null)}
+        errorMessage={errorMessage ?? pipeline.simError}
+        onDismissError={() => {
+          setErrorMessage(null);
+          pipeline.setSimError(null);
+        }}
         onFileSelected={handleFileSelected}
         onCancelDecoding={() => {
           decodeAbortRef.current?.abort();
           setIsDecoding(false);
         }}
         onRemoveMedia={() => {
-          simAbortRef.current?.abort();
-          setAudioResult(null);
-          setVideoResult(null);
+          pipeline.resetPipeline();
           revokeOldUrl(metadata);
           onUpdateSharedMedia({
             mediaKind,
@@ -717,23 +649,23 @@ export function MobileMediaView({
           </div>
         )}
 
-        {isRunningSim && (
+        {pipeline.isRunning && (
           <div className="ml-reveal space-y-1.5 text-sm">
             <div className="flex justify-between font-medium text-[var(--ml-accent-text)]">
-              <span>{simProgressLabel || 'Processing...'}</span>
-              <span className="font-mono tabular-nums">{simProgressPct}%</span>
+              <span>{pipeline.progressLabel || 'Processing...'}</span>
+              <span className="font-mono tabular-nums">{pipeline.progressPct}%</span>
             </div>
             <div
               className="h-2 w-full overflow-hidden rounded-full bg-[var(--ml-border)]"
               role="progressbar"
-              aria-label={simProgressLabel || 'Simulation progress'}
+              aria-label={pipeline.progressLabel || 'Simulation progress'}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-valuenow={simProgressPct}
+              aria-valuenow={pipeline.progressPct}
             >
               <div
                 className="h-full rounded-full bg-[var(--ml-accent)] transition-all"
-                style={{ width: `${Math.min(100, Math.max(5, simProgressPct))}%` }}
+                style={{ width: `${Math.min(100, Math.max(5, pipeline.progressPct))}%` }}
               />
             </div>
           </div>
@@ -746,10 +678,10 @@ export function MobileMediaView({
           </div>
         )}
 
-        {isRunningSim ? (
+        {pipeline.isRunning ? (
           <button
             type="button"
-            onClick={() => simAbortRef.current?.abort()}
+            onClick={pipeline.cancelRun}
             className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-rose-500/50 bg-rose-50 text-rose-800 dark:bg-rose-950/40 px-4 text-base font-semibold dark:text-rose-200 cursor-pointer"
           >
             <Square className="h-4 w-4" aria-hidden="true" />
@@ -759,11 +691,7 @@ export function MobileMediaView({
           <button
             type="button"
             disabled={mediaKind === 'audio' ? !audioAsset : !videoAsset}
-            onClick={
-              mediaKind === 'audio'
-                ? handleRunAudioSimulation
-                : handleRunVideoSimulation
-            }
+            onClick={() => pipeline.runAllStages(true)}
             className="ml-btn-primary flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold disabled:opacity-40 cursor-pointer"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
@@ -779,21 +707,43 @@ export function MobileMediaView({
       {/* Pipeline Visualization */}
       <AnimatedMediaPipeline
         kind={mediaKind}
-        audioStages={mediaKind === 'audio' ? audioResult?.stages : undefined}
-        videoStages={mediaKind === 'video' ? videoResult?.stages : undefined}
-        isRunning={isRunningSim}
-        activeProgressPct={simProgressPct}
-        activeProgressLabel={simProgressLabel}
-        selectedStageIdx={selectedStageIdx}
-        onSelectStageIdx={setSelectedStageIdx}
+        hasMedia={mediaKind === 'audio' ? Boolean(audioAsset) : Boolean(videoAsset)}
+        audioStages={mediaKind === 'audio' ? liveAudioSnapshots : undefined}
+        videoStages={mediaKind === 'video' ? liveVideoSnapshots : undefined}
+        audioArtifacts={pipeline.audioArtifacts}
+        videoArtifacts={pipeline.videoArtifacts}
+        stageStatuses={pipeline.stageStatuses}
+        staleFromStage={pipeline.staleFromStage}
+        nextStageIdx={pipeline.nextStageIdx}
+        isRunning={pipeline.isRunning}
+        runMode={pipeline.runMode}
+        isPausedAuto={pipeline.isPausedAuto}
+        activeProgressPct={pipeline.progressPct}
+        activeProgressLabel={pipeline.progressLabel}
+        selectedStageIdx={pipeline.selectedStageIdx}
+        onSelectStageIdx={pipeline.setSelectedStageIdx}
+        onRunNextStage={pipeline.runNextStage}
+        onRunAllStages={() => pipeline.runAllStages(false)}
+        onPauseAuto={pipeline.pauseAuto}
+        onRestartPipeline={pipeline.resetPipeline}
+        defaultStageTitles={processGuides.map((g, i) => `${i + 1}. ${g.shortTitle}`)}
       />
 
-      {isRunningSim && !(mediaKind === 'audio' ? audioResult : videoResult) ? (
+      <StageComparisonPanel
+        kind={mediaKind}
+        selectedStageIdx={pipeline.selectedStageIdx}
+        audioArtifacts={pipeline.audioArtifacts}
+        videoArtifacts={pipeline.videoArtifacts}
+      />
+
+      {pipeline.isRunning &&
+      !(mediaKind === 'audio' ? pipeline.audioResult : pipeline.videoResult) &&
+      pipeline.selectedStageIdx === 3 ? (
         <MediaComparisonSkeleton kind={mediaKind} />
       ) : (
-        (mediaKind === 'audio' ? audioResult : videoResult) && (
-          <div aria-busy={isRunningSim} className="space-y-3">
-            {isRunningSim && (
+        (mediaKind === 'audio' ? pipeline.audioResult : pipeline.videoResult) && (
+          <div aria-busy={pipeline.isRunning} className="space-y-3">
+            {pipeline.isRunning && (
               <div
                 role="status"
                 aria-live="polite"
@@ -805,16 +755,16 @@ export function MobileMediaView({
             )}
             <div
               className={
-                isRunningSim
+                pipeline.isRunning
                   ? 'opacity-60 pointer-events-none transition-opacity duration-150'
                   : 'transition-opacity duration-150'
               }
             >
-              {mediaKind === 'audio' && audioResult && (
-                <AudioComparisonPanel result={audioResult} />
+              {mediaKind === 'audio' && pipeline.audioResult && (
+                <AudioComparisonPanel result={pipeline.audioResult} />
               )}
-              {mediaKind === 'video' && videoResult && (
-                <VideoComparisonPanel result={videoResult} />
+              {mediaKind === 'video' && pipeline.videoResult && (
+                <VideoComparisonPanel result={pipeline.videoResult} />
               )}
             </div>
           </div>
@@ -845,10 +795,10 @@ export function MobileMediaView({
             <ProcessExplanationPanel
               kind={mediaKind}
               guides={processGuides}
-              selectedStageIdx={selectedStageIdx}
-              onSelectStageIdx={setSelectedStageIdx}
-              audioStages={mediaKind === 'audio' ? audioResult?.stages : undefined}
-              videoStages={mediaKind === 'video' ? videoResult?.stages : undefined}
+              selectedStageIdx={pipeline.selectedStageIdx}
+              onSelectStageIdx={pipeline.setSelectedStageIdx}
+              audioStages={mediaKind === 'audio' ? liveAudioSnapshots : undefined}
+              videoStages={mediaKind === 'video' ? liveVideoSnapshots : undefined}
             />
           </div>
         )}

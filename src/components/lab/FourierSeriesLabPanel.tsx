@@ -377,6 +377,10 @@ export function FourierSeriesLabPanel({
         onStepForward={() => playback.stepForward(1)}
         speed={playback.speed}
         onSpeedChange={playback.setSpeed}
+        totalSteps={harmonicsCount + 1}
+        currentStep={activeHarmonicK}
+        onSeekStep={playback.scrubToIndex}
+        seekLabel="Step through Fourier series harmonic order k"
         dynamicLabel="Harmonic Build"
         staticLabel="Static Full Sum"
         compact={compactMobileMode}

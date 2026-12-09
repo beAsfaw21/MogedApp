@@ -68,10 +68,17 @@ export function MultiTraceSvgPlot({
       return h - 10 - ((clamped - lo) / span) * (h - 20);
     };
 
+    const activeCap =
+      activeIndex !== null && maxSeriesLen > 1
+        ? Math.min(maxSeriesLen - 1, Math.max(0, activeIndex % maxSeriesLen))
+        : null;
+
     const built = series.map((s) => {
       const len = s.values.length;
       if (len === 0) return { ...s, d: '' };
+      const limit = activeCap !== null ? Math.min(len - 1, activeCap) : len - 1;
       const d = s.values
+        .slice(0, limit + 1)
         .map((v, i) => {
           const x = (i / Math.max(1, len - 1)) * w;
           return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${toY(v).toFixed(1)}`;
@@ -81,8 +88,8 @@ export function MultiTraceSvgPlot({
     });
 
     let coords: { x: number; points: Array<{ label: string; color: string; y: number; val: number }> } | null = null;
-    if (activeIndex !== null && maxSeriesLen > 1) {
-      const idx = Math.min(maxSeriesLen - 1, Math.max(0, activeIndex % maxSeriesLen));
+    if (activeCap !== null && maxSeriesLen > 1) {
+      const idx = activeCap;
       const x = (idx / (maxSeriesLen - 1)) * w;
       coords = {
         x,
@@ -213,10 +220,12 @@ export function IqScatterSvgPlot({
   const bound = 1.6;
   const toCoord = (v: number) => 110 + (Math.max(-bound, Math.min(bound, v)) / bound) * 90;
   const slicedPts = points.slice(0, 180);
-  const activePt =
+  const activeIdx =
     activePointIndex !== null && slicedPts.length > 0
-      ? slicedPts[Math.min(slicedPts.length - 1, Math.max(0, activePointIndex % slicedPts.length))]
+      ? Math.min(slicedPts.length - 1, Math.max(0, activePointIndex % slicedPts.length))
       : null;
+  const visiblePts = activeIdx !== null ? slicedPts.slice(0, activeIdx + 1) : slicedPts;
+  const activePt = activeIdx !== null ? slicedPts[activeIdx] : null;
 
   return (
     <div className="min-w-0 rounded-2xl border ml-card p-4 sm:p-5 space-y-3">
@@ -241,7 +250,7 @@ export function IqScatterSvgPlot({
         <circle cx="110" cy="110" r="56" fill="none" stroke={palette.gridStrong} strokeDasharray="3 3" />
         <text x="198" y="104" textAnchor="end" fill={palette.tick} fontSize="11" fontFamily="IBM Plex Mono, monospace">I</text>
         <text x="116" y="22" fill={palette.tick} fontSize="11" fontFamily="IBM Plex Mono, monospace">Q</text>
-        {secondaryPoints?.slice(0, 140).map((pt, idx) => (
+        {(activeIdx !== null ? secondaryPoints?.slice(0, Math.min(140, activeIdx + 1)) : secondaryPoints?.slice(0, 140))?.map((pt, idx) => (
           <circle
             key={`s-${idx}`}
             cx={toCoord(pt.i)}
@@ -251,14 +260,14 @@ export function IqScatterSvgPlot({
             opacity="0.45"
           />
         ))}
-        {slicedPts.map((pt, idx) => (
+        {visiblePts.map((pt, idx) => (
           <circle
             key={`p-${idx}`}
             cx={toCoord(pt.i)}
             cy={220 - toCoord(pt.q)}
             r="2.5"
             fill={palette.tracePrimary}
-            opacity={activePt ? 0.45 : 0.9}
+            opacity={activePt ? 0.55 : 0.9}
           />
         ))}
         {activePt && (

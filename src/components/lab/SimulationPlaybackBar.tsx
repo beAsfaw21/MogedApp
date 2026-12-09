@@ -4,6 +4,7 @@ import {
   RotateCcw,
   SkipBack,
   SkipForward,
+  SlidersHorizontal,
 } from 'lucide-react';
 import type { SimulationViewMode } from '../../hooks/useSimulationPlayback';
 
@@ -17,6 +18,10 @@ export interface SimulationPlaybackBarProps {
   onStepForward?: () => void;
   speed?: 0.5 | 1 | 2;
   onSpeedChange?: (speed: 0.5 | 1 | 2) => void;
+  totalSteps?: number;
+  currentStep?: number;
+  onSeekStep?: (step: number) => void;
+  seekLabel?: string;
   stageLabel?: string;
   readoutText?: string;
   description?: string;
@@ -36,6 +41,10 @@ export function SimulationPlaybackBar({
   onStepForward,
   speed = 1,
   onSpeedChange,
+  totalSteps,
+  currentStep,
+  onSeekStep,
+  seekLabel = 'Timeline / step position',
   stageLabel,
   readoutText,
   description,
@@ -44,6 +53,21 @@ export function SimulationPlaybackBar({
   staticLabel = 'Static View',
   compact = false,
 }: SimulationPlaybackBarProps) {
+  const isFrozen = mode === 'dynamic' && !isPlaying;
+  const hasInteractiveSeek =
+    mode === 'dynamic' &&
+    typeof totalSteps === 'number' &&
+    totalSteps > 1 &&
+    typeof currentStep === 'number' &&
+    typeof onSeekStep === 'function';
+
+  const resolvedProgressPct =
+    typeof progressPct === 'number'
+      ? progressPct
+      : hasInteractiveSeek
+        ? (currentStep / Math.max(1, totalSteps - 1)) * 100
+        : undefined;
+
   return (
     <div className="rounded-xl border ml-panel p-3 sm:p-4 space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -51,7 +75,13 @@ export function SimulationPlaybackBar({
           <button
             type="button"
             onClick={onTogglePlay}
-            aria-label={isPlaying ? 'Pause simulation playback' : 'Play simulation playback'}
+            aria-label={
+              isPlaying && mode === 'dynamic'
+                ? 'Freeze simulation playback at current state'
+                : isFrozen
+                  ? 'Resume simulation playback'
+                  : 'Play dynamic simulation'
+            }
             className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
               isPlaying && mode === 'dynamic'
                 ? 'bg-[var(--ml-accent)] text-[var(--ml-on-accent)] shadow-xs'
@@ -61,12 +91,14 @@ export function SimulationPlaybackBar({
             {isPlaying && mode === 'dynamic' ? (
               <>
                 <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Pause &amp; Inspect</span>
+                <span>Freeze &amp; Inspect</span>
               </>
             ) : (
               <>
                 <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{mode === 'static' ? 'Play Dynamic' : 'Play'}</span>
+                <span>
+                  {mode === 'static' ? 'Play Dynamic' : isFrozen ? 'Resume' : 'Play'}
+                </span>
               </>
             )}
           </button>
@@ -100,12 +132,18 @@ export function SimulationPlaybackBar({
           <button
             type="button"
             onClick={onRestart}
-            aria-label="Restart simulation"
+            aria-label="Restart simulation from t = 0"
             className="ml-btn-secondary !min-h-[40px] !px-3 text-xs sm:text-sm whitespace-nowrap shrink-0"
           >
             <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Restart</span>
           </button>
+
+          {isFrozen && (
+            <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/45 bg-amber-500/12 px-2 py-1 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              Frozen State
+            </span>
+          )}
 
           {onSpeedChange && mode === 'dynamic' && (
             <div
@@ -155,16 +193,40 @@ export function SimulationPlaybackBar({
         </div>
       </div>
 
-      {(stageLabel || readoutText || description || typeof progressPct === 'number') && (
-        <div className="space-y-1.5 border-t border-[var(--ml-border-subtle)] pt-2.5">
-          {typeof progressPct === 'number' && mode === 'dynamic' && (
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--ml-border)]">
-              <div
-                className="h-full rounded-full bg-[var(--ml-accent)] transition-[width] duration-75"
-                style={{ width: `${Math.min(100, Math.max(0, progressPct))}%` }}
+      {(stageLabel || readoutText || description || typeof resolvedProgressPct === 'number') && (
+        <div className="space-y-2 border-t border-[var(--ml-border-subtle)] pt-2.5">
+          {hasInteractiveSeek ? (
+            <div className="flex items-center gap-3">
+              <SlidersHorizontal
+                className="h-3.5 w-3.5 shrink-0 text-[var(--ml-accent-text)]"
+                aria-hidden="true"
               />
+              <input
+                type="range"
+                min={0}
+                max={totalSteps - 1}
+                step={1}
+                value={Math.min(totalSteps - 1, Math.max(0, currentStep))}
+                onChange={(e) => onSeekStep(Number(e.target.value))}
+                aria-label={seekLabel}
+                className="h-2 w-full cursor-pointer accent-[var(--ml-accent)]"
+              />
+              <span className="font-mono text-[11px] font-semibold text-[var(--ml-text-muted)] tabular-nums whitespace-nowrap shrink-0">
+                {Math.round(resolvedProgressPct ?? 0)}%
+              </span>
             </div>
+          ) : (
+            typeof resolvedProgressPct === 'number' &&
+            mode === 'dynamic' && (
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--ml-border)]">
+                <div
+                  className="h-full rounded-full bg-[var(--ml-accent)] transition-[width] duration-75"
+                  style={{ width: `${Math.min(100, Math.max(0, resolvedProgressPct))}%` }}
+                />
+              </div>
+            )
           )}
+
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
             {stageLabel && (
               <span className="font-semibold text-[var(--ml-accent-text)]">

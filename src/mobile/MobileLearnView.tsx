@@ -1354,6 +1354,10 @@ function MobileTopicWorkspace({
                 onRestart={topicPlayback.restart}
                 onStepBackward={() => topicPlayback.stepBackward(4)}
                 onStepForward={() => topicPlayback.stepForward(4)}
+                totalSteps={mobileTopicWindow}
+                currentStep={topicPlayback.cursorIndex}
+                onSeekStep={topicPlayback.scrubToIndex}
+                seekLabel="Timeline sample position"
                 progressPct={
                   mobileTopicWindow > 1
                     ? (topicPlayback.cursorIndex / (mobileTopicWindow - 1)) * 100

@@ -242,6 +242,10 @@ export function OpticalExperimentPanel({
           onStepForward={() => playback.stepForward(2)}
           speed={playback.speed}
           onSpeedChange={playback.setSpeed}
+          totalSteps={pulseCount}
+          currentStep={playback.cursorIndex}
+          onSeekStep={playback.scrubToIndex}
+          seekLabel="Optical pulse time probe position"
           progressPct={
             pulseCount > 1 ? (playback.cursorIndex / (pulseCount - 1)) * 100 : 0
           }

@@ -283,6 +283,10 @@ export function SatelliteExperimentPanel({
           onStepForward={() => playback.stepForward(2)}
           speed={playback.speed}
           onSpeedChange={playback.setSpeed}
+          totalSteps={previewCount}
+          currentStep={playback.cursorIndex}
+          onSeekStep={playback.scrubToIndex}
+          seekLabel="Telemetry frame sample position"
           progressPct={
             previewCount > 1 ? (playback.cursorIndex / (previewCount - 1)) * 100 : 0
           }

@@ -78,26 +78,32 @@ export function HilbertTransformLabPanel({
     return tpT + tpH / 2 - (clamped / yMax) * (tpH / 2);
   };
 
+  const progressiveSamples = useMemo(() => {
+    if (!isDynamic || result.timeSamples.length === 0) return result.timeSamples;
+    const end = Math.min(result.timeSamples.length, playback.cursorIndex + 1);
+    return result.timeSamples.slice(0, Math.max(1, end));
+  }, [isDynamic, result.timeSamples, playback.cursorIndex]);
+
   const origTimePath = useMemo(
     () =>
-      result.timeSamples
+      progressiveSamples
         .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toTX(p.tMs).toFixed(1)} ${toTY(p.original).toFixed(1)}`)
         .join(' '),
-    [result.timeSamples, tMin, tMax, yMax]
+    [progressiveSamples, tMin, tMax, yMax]
   );
   const hilbTimePath = useMemo(
     () =>
-      result.timeSamples
+      progressiveSamples
         .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toTX(p.tMs).toFixed(1)} ${toTY(p.hilbert).toFixed(1)}`)
         .join(' '),
-    [result.timeSamples, tMin, tMax, yMax]
+    [progressiveSamples, tMin, tMax, yMax]
   );
   const envTimePath = useMemo(
     () =>
-      result.timeSamples
+      progressiveSamples
         .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toTX(p.tMs).toFixed(1)} ${toTY(p.envelope).toFixed(1)}`)
         .join(' '),
-    [result.timeSamples, tMin, tMax, yMax]
+    [progressiveSamples, tMin, tMax, yMax]
   );
 
   // Analytic Complex Plane z(t) = x(t) + j*x_hat(t)
@@ -110,13 +116,12 @@ export function HilbertTransformLabPanel({
 
   const trailPath = useMemo(() => {
     if (!isDynamic || result.timeSamples.length === 0) return '';
-    const count = result.timeSamples.length;
-    const trailLen = Math.min(90, count);
+    const endIdx = Math.min(result.timeSamples.length - 1, Math.max(0, playback.cursorIndex));
+    const startIdx = Math.max(0, endIdx - 110);
     const pts: string[] = [];
-    for (let k = trailLen - 1; k >= 0; k--) {
-      const idx = (playback.cursorIndex - k + count) % count;
+    for (let idx = startIdx; idx <= endIdx; idx++) {
       const pt = result.timeSamples[idx];
-      pts.push(`${k === trailLen - 1 ? 'M' : 'L'} ${toPlaneX(pt.original).toFixed(1)} ${toPlaneY(pt.hilbert).toFixed(1)}`);
+      pts.push(`${idx === startIdx ? 'M' : 'L'} ${toPlaneX(pt.original).toFixed(1)} ${toPlaneY(pt.hilbert).toFixed(1)}`);
     }
     return pts.join(' ');
   }, [isDynamic, result.timeSamples, playback.cursorIndex, yMax]);
@@ -342,6 +347,10 @@ export function HilbertTransformLabPanel({
         onStepForward={() => playback.stepForward(2)}
         speed={playback.speed}
         onSpeedChange={playback.setSpeed}
+        totalSteps={Math.max(1, result.timeSamples.length)}
+        currentStep={playback.cursorIndex}
+        onSeekStep={playback.scrubToIndex}
+        seekLabel="Seek Hilbert transform analytic sweep timeline"
         dynamicLabel="Analytic Sweep"
         staticLabel="Static View"
         compact={compactMobileMode}

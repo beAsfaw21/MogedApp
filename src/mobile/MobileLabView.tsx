@@ -623,6 +623,10 @@ export function MobileLabView({
           onRestart={playback.restart}
           onStepBackward={() => playback.stepBackward(4)}
           onStepForward={() => playback.stepForward(4)}
+          totalSteps={mobileWindowCount}
+          currentStep={playback.cursorIndex}
+          onSeekStep={playback.scrubToIndex}
+          seekLabel="Timeline sample position"
           progressPct={
             mobileWindowCount > 1
               ? (playback.cursorIndex / (mobileWindowCount - 1)) * 100

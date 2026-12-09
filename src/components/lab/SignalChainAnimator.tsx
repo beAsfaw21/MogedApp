@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useChartTheme } from '../../context/ThemeContext';
-import { describeSignalChainSnapshot } from '../../simulation-engine/dynamicVisualization';
+import {
+  computeAmFormationSnapshot,
+  describeSignalChainSnapshot,
+} from '../../simulation-engine/dynamicVisualization';
 import type { SimulationConfig, SimulationResult } from '../../types/simulation';
 
 interface SignalChainAnimatorProps {
@@ -27,8 +30,15 @@ export function SignalChainAnimator({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const sliceCount = Math.min(result.samples.length, windowSamples);
-  const safeCursor = sliceCount > 0 ? Math.min(sliceCount - 1, Math.max(0, cursorIndex % sliceCount)) : 0;
+  const safeCursor =
+    sliceCount > 0 ? Math.min(sliceCount - 1, Math.max(0, cursorIndex % sliceCount)) : 0;
   const activeSample = result.samples[safeCursor];
+  const isAmFamily =
+    config.txRx.modulation === 'am' ||
+    config.txRx.modulation === 'dsb-sc' ||
+    config.txRx.modulation === 'ssb-usb' ||
+    config.txRx.modulation === 'ssb-lsb' ||
+    config.txRx.modulation === 'vsb';
 
   const stages = useMemo(
     () =>
@@ -36,6 +46,14 @@ export function SignalChainAnimator({
         ? describeSignalChainSnapshot(config, result.measurements, activeSample)
         : [],
     [config, result.measurements, activeSample]
+  );
+
+  const amFormation = useMemo(
+    () =>
+      isAmFamily
+        ? computeAmFormationSnapshot(result.samples, config, safeCursor, sliceCount)
+        : null,
+    [isAmFamily, result.samples, config, safeCursor, sliceCount]
   );
 
   useEffect(() => {
@@ -144,7 +162,6 @@ export function SignalChainAnimator({
       const bx = padX + col * (boxW + colGap);
       const by = padY + row * (boxH + rowGap);
 
-      // Stage bay background & hairline border
       ctx.fillStyle =
         palette.mode === 'light'
           ? 'rgba(255, 255, 255, 0.72)'
@@ -156,7 +173,6 @@ export function SignalChainAnimator({
       ctx.fill();
       ctx.stroke();
 
-      // Two-line header strip inside bay (prevents title/badge collision in 4-col and 2-col widths)
       ctx.fillStyle = palette.tick;
       ctx.font = '600 11px "IBM Plex Mono", monospace';
       ctx.textAlign = 'left';
@@ -166,29 +182,27 @@ export function SignalChainAnimator({
       ctx.font = '600 10.5px "IBM Plex Mono", monospace';
       ctx.fillText(stage.badge, bx + 10, by + 31);
 
-      // Plot area
       const px = bx + 8;
       const py = by + 39;
       const pw = boxW - 16;
       const ph = boxH - 47;
       const midY = py + ph / 2;
 
-      // Zero axis
       ctx.strokeStyle = palette.grid;
       ctx.beginPath();
       ctx.moveTo(px, midY);
       ctx.lineTo(px + pw, midY);
       ctx.stroke();
 
-      // Reference overlay (AM envelope, unattenuated Tx, or original m(t) comparison)
+      // Progressively build reference overlay 0 -> safeCursor
       if (stage.refValues) {
         ctx.save();
         ctx.strokeStyle = stage.refColor;
-        ctx.globalAlpha = 0.45;
+        ctx.globalAlpha = 0.52;
         ctx.lineWidth = 1.25;
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
-        for (let i = 0; i < sliceCount; i++) {
+        for (let i = 0; i <= safeCursor; i++) {
           const x = px + (i / denom) * pw;
           const v = Math.max(-stage.yScale, Math.min(stage.yScale, stage.refValues[i]));
           const y = midY - (v / stage.yScale) * (ph * 0.43);
@@ -199,11 +213,11 @@ export function SignalChainAnimator({
         ctx.restore();
       }
 
-      // Main computed waveform trace
+      // Progressively build computed waveform 0 -> safeCursor from empty plot
       ctx.strokeStyle = stage.color;
-      ctx.lineWidth = 1.75;
+      ctx.lineWidth = 1.85;
       ctx.beginPath();
-      for (let i = 0; i < sliceCount; i++) {
+      for (let i = 0; i <= safeCursor; i++) {
         const x = px + (i / denom) * pw;
         const v = Math.max(-stage.yScale, Math.min(stage.yScale, stage.values[i]));
         const y = midY - (v / stage.yScale) * (ph * 0.43);
@@ -229,7 +243,7 @@ export function SignalChainAnimator({
       ctx.arc(cx, cy, 4, 0, Math.PI * 2);
       ctx.fill();
 
-      // Draw directional flow arrow between sequential bays in the same row
+      // Directional propagation arrow between bays
       if (col < cols - 1 && idx < 3) {
         const arrowX = bx + boxW + colGap / 2;
         const arrowY = by + boxH / 2;
@@ -245,7 +259,6 @@ export function SignalChainAnimator({
         ctx.stroke();
       }
 
-      // Visual attenuation gain label aligned on line 2 right of channel header
       if (idx === 2 && config.channel.attenuationDb > 0) {
         ctx.fillStyle = palette.tick;
         ctx.font = '10px "IBM Plex Mono", monospace';
@@ -278,6 +291,32 @@ export function SignalChainAnimator({
     }
   };
 
+  // AM Signal Formation compact progressive SVG (shows message -> carrier -> envelope -> modulated wave)
+  const amFormationSvg = useMemo(() => {
+    if (!amFormation || amFormation.points.length === 0) return null;
+    const pts = amFormation.points;
+    const w = 520;
+    const h = 110;
+    const midY = h / 2;
+    const denom = Math.max(1, sliceCount - 1);
+    const maxY = amFormation.maxAbsY;
+    const toY = (v: number) => midY - (Math.max(-maxY, Math.min(maxY, v)) / maxY) * (h * 0.41);
+
+    const buildPath = (pick: (p: typeof pts[number]) => number) =>
+      pts
+        .map((p, i) => `${i === 0 ? 'M' : 'L'}${((i / denom) * w).toFixed(1)},${toY(pick(p)).toFixed(1)}`)
+        .join(' ');
+
+    return {
+      carrierPath: buildPath((p) => p.carrier),
+      envUpperPath: buildPath((p) => p.upperEnvelope),
+      envLowerPath: buildPath((p) => p.lowerEnvelope),
+      modulatedPath: buildPath((p) => p.modulated),
+      cursorX: ((pts.length - 1) / denom) * w,
+      current: amFormation.current,
+    };
+  }, [amFormation, sliceCount]);
+
   return (
     <div className="space-y-3">
       <div className="rounded-xl border ml-plot p-1.5 sm:p-2">
@@ -285,10 +324,39 @@ export function SignalChainAnimator({
           ref={canvasRef}
           onClick={handleCanvasClick}
           role="img"
-          aria-label="Live end-to-end Source, Transmitter, Channel, and Receiver waveform flow"
+          aria-label="Live end-to-end Source, Transmitter, Channel, and Receiver progressive waveform flow"
           className={`block w-full ${compact ? 'h-[285px] sm:h-[235px]' : 'h-[290px] sm:h-[245px]'} cursor-pointer`}
         />
       </div>
+
+      {amFormationSvg && amFormationSvg.current && (
+        <div className="rounded-xl border ml-panel px-3.5 py-2.5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[var(--ml-accent-text)]">
+              AM Envelope &amp; Carrier Formation
+            </span>
+            <span className="font-mono text-[11px] text-[var(--ml-text-body)] tabular-nums">
+              c(t)={amFormationSvg.current.carrier.toFixed(2)}V · Env=
+              {amFormationSvg.current.upperEnvelope.toFixed(2)}V → s(t)=
+              {amFormationSvg.current.modulated.toFixed(2)}V
+              {amFormationSvg.current.phaseInversionActive ? ' · PHASE REVERSAL (μ>1)' : ''}
+            </span>
+          </div>
+          <svg
+            viewBox="0 0 520 110"
+            className="h-24 w-full rounded-lg border ml-plot"
+            role="img"
+            aria-label="Progressive AM formation showing unmodulated carrier, amplitude envelope, and modulated wave"
+          >
+            <line x1="0" y1="55" x2="520" y2="55" stroke={palette.grid} strokeWidth="1" />
+            <path d={amFormationSvg.carrierPath} fill="none" stroke={palette.axis} strokeWidth="1" opacity="0.5" />
+            <path d={amFormationSvg.envUpperPath} fill="none" stroke={palette.traceEnvelope} strokeWidth="1.5" strokeDasharray="4 3" />
+            <path d={amFormationSvg.envLowerPath} fill="none" stroke={palette.traceEnvelope} strokeWidth="1.5" strokeDasharray="4 3" />
+            <path d={amFormationSvg.modulatedPath} fill="none" stroke={palette.tracePrimary} strokeWidth="1.8" />
+            <line x1={amFormationSvg.cursorX} y1="4" x2={amFormationSvg.cursorX} y2="106" stroke={palette.crosshair} strokeWidth="1.2" />
+          </svg>
+        </div>
+      )}
 
       <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
         {stages.map((st, idx) => (

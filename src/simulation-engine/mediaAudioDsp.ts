@@ -175,7 +175,7 @@ export function applyBlockBandFilter(
 /**
  * Computes block Hilbert transform via overlap-add FFT for real signals of arbitrary length.
  */
-function computeBlockHilbert(samples: Float32Array): Float32Array {
+export function computeBlockHilbert(samples: Float32Array): Float32Array {
   const n = samples.length;
   if (n === 0) return new Float32Array(0);
   const blockSize = 1024;
@@ -295,14 +295,14 @@ export function computeAudioSpectrum(
   return out;
 }
 
-function computeMeanSquare(arr: Float32Array): number {
+export function computeMeanSquare(arr: Float32Array): number {
   if (arr.length === 0) return 0;
   let sum = 0;
   for (let i = 0; i < arr.length; i++) sum += arr[i] * arr[i];
   return sum / arr.length;
 }
 
-function computeSpectrumCorrelation(
+export function computeSpectrumCorrelation(
   specA: Array<{ freqHz: number; db: number }>,
   specB: Array<{ freqHz: number; db: number }>
 ): number {
@@ -332,7 +332,7 @@ function computeSpectrumCorrelation(
   return Math.max(0, Math.min(1, num / denom));
 }
 
-function computeSinadDb(reference: Float32Array, recovered: Float32Array): number {
+export function computeSinadDb(reference: Float32Array, recovered: Float32Array): number {
   const len = Math.min(reference.length, recovered.length);
   if (len < 16) return 0;
   // Gain-align recovered signal via optimal scalar projection to avoid minor gain bias
@@ -396,7 +396,7 @@ export function encodeWavBytes(samples: Float32Array, sampleRateHz: number): Uin
   return new Uint8Array(buffer);
 }
 
-function generateGaussianNoise(len: number, power: number, seed: number): Float32Array {
+export function generateGaussianNoise(len: number, power: number, seed: number): Float32Array {
   const out = new Float32Array(len);
   if (power <= 0) return out;
   const rng = createSeededRng(seed);

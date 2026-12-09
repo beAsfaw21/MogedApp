@@ -43,14 +43,19 @@ export function FourierTransformPulsePanel({
 
   const playback = useSimulationPlayback({
     totalSteps: result.spectrum.length,
-    stepsPerSecond: 26,
+    stepsPerSecond: 32,
     defaultMode: 'dynamic',
     wrap: true,
-    initialStep: Math.floor(result.spectrum.length / 2),
+    initialStep: 0,
     fpsCap: 24,
   });
 
   const isDynamic = playback.mode === 'dynamic';
+  const progressiveSpectrum = useMemo(() => {
+    if (!isDynamic || hoverFreqHz !== null) return result.spectrum;
+    const end = Math.min(result.spectrum.length, playback.cursorIndex + 1);
+    return result.spectrum.slice(0, Math.max(1, end));
+  }, [isDynamic, hoverFreqHz, result.spectrum, playback.cursorIndex]);
 
   const activePoint = useMemo(() => {
     if (result.spectrum.length === 0) return null;
@@ -158,24 +163,24 @@ export function FourierTransformPulsePanel({
 
   const rePath = useMemo(
     () =>
-      result.spectrum
+      progressiveSpectrum
         .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toFX(p.freqHz).toFixed(1)} ${toSignedY(p.real).toFixed(1)}`)
         .join(' '),
-    [result.spectrum, maxFreqHz, peakMag]
+    [progressiveSpectrum, maxFreqHz, peakMag]
   );
   const imPath = useMemo(
     () =>
-      result.spectrum
+      progressiveSpectrum
         .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toFX(p.freqHz).toFixed(1)} ${toSignedY(p.imag).toFixed(1)}`)
         .join(' '),
-    [result.spectrum, maxFreqHz, peakMag]
+    [progressiveSpectrum, maxFreqHz, peakMag]
   );
   const magPath = useMemo(
     () =>
-      result.spectrum
+      progressiveSpectrum
         .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toFX(p.freqHz).toFixed(1)} ${toMagY(p.magnitude).toFixed(1)}`)
         .join(' '),
-    [result.spectrum, maxFreqHz, peakMag]
+    [progressiveSpectrum, maxFreqHz, peakMag]
   );
 
   const handleSpecHover = (e: React.MouseEvent<SVGSVGElement>) => {
@@ -405,6 +410,10 @@ export function FourierTransformPulsePanel({
           onStepForward={() => playback.stepForward(4)}
           speed={playback.speed}
           onSpeedChange={playback.setSpeed}
+          totalSteps={result.spectrum.length}
+          currentStep={playback.cursorIndex}
+          onSeekStep={playback.scrubToIndex}
+          seekLabel="Sweep probe frequency f across spectrum"
           dynamicLabel="Probe Sweep"
           staticLabel="Static View"
           compact={compactMobileMode}
@@ -682,7 +691,7 @@ export function FourierTransformPulsePanel({
                 {f} Hz
               </text>
             ))}
-            {result.spectrum.map((pt) =>
+            {progressiveSpectrum.map((pt) =>
               pt.phaseDeg !== null ? (
                 <circle
                   key={pt.freqHz}

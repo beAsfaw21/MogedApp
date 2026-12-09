@@ -199,6 +199,10 @@ export function RadarExperimentPanel({
           onStepForward={() => playback.stepForward(2)}
           speed={playback.speed}
           onSpeedChange={playback.setSpeed}
+          totalSteps={rangeCount}
+          currentStep={playback.cursorIndex}
+          onSeekStep={playback.scrubToIndex}
+          seekLabel="Range gate sweep position"
           progressPct={
             rangeCount > 1 ? (playback.cursorIndex / (rangeCount - 1)) * 100 : 0
           }

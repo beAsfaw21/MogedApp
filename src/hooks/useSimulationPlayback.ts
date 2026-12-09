@@ -179,10 +179,18 @@ export function useSimulationPlayback({
       ? 0
       : Math.min(totalSteps - 1, Math.max(0, Math.round(cursorFloat)));
 
+  const isFrozen = mode === 'dynamic' && !isPlaying;
+
+  const returnToStatic = useCallback(() => {
+    setMode('static');
+  }, [setMode]);
+
   return {
     mode,
     setMode,
+    returnToStatic,
     isPlaying,
+    isFrozen,
     play,
     pause,
     togglePlay,
@@ -197,3 +205,4 @@ export function useSimulationPlayback({
     scrubToIndex,
   };
 }
+

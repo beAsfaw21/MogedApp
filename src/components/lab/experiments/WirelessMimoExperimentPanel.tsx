@@ -295,6 +295,10 @@ export function WirelessMimoExperimentPanel({
           onStepForward={() => playback.stepForward(2)}
           speed={playback.speed}
           onSpeedChange={playback.setSpeed}
+          totalSteps={beamCount}
+          currentStep={playback.cursorIndex}
+          onSeekStep={playback.scrubToIndex}
+          seekLabel="Beam scan angle position"
           progressPct={
             beamCount > 1 ? (playback.cursorIndex / (beamCount - 1)) * 100 : 0
           }
