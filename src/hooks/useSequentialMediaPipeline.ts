@@ -8,6 +8,7 @@ import {
   getEarliestInvalidatedAudioStage,
   getEarliestInvalidatedVideoStage,
 } from '../simulation-engine/mediaPipelineStages';
+import type { PlaybackSpeed } from '../simulation-engine/playbackClock';
 import type {
   AudioStageArtifact,
   AudioStageExecutionContext,
@@ -34,21 +35,44 @@ const INITIAL_STATUSES: [
 
 const INITIAL_NULLS = [null, null, null, null] as const;
 
-function waitMs(ms: number, signal?: AbortSignal): Promise<void> {
+function waitScaledMs(
+  baseMs: number,
+  getSpeed: () => PlaybackSpeed,
+  signal?: AbortSignal
+): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(new Error('CANCELLED'));
       return;
     }
-    const timer = window.setTimeout(() => {
-      signal?.removeEventListener('abort', onAbort);
-      resolve();
-    }, ms);
+    let accumulated = 0;
+    let last = performance.now();
+    let timerId: number | null = null;
+
+    const step = () => {
+      if (signal?.aborted) {
+        reject(new Error('CANCELLED'));
+        return;
+      }
+      const now = performance.now();
+      const dt = Math.max(0, Math.min(80, now - last));
+      last = now;
+      accumulated += dt * getSpeed();
+      if (accumulated >= baseMs) {
+        signal?.removeEventListener('abort', onAbort);
+        resolve();
+        return;
+      }
+      timerId = window.setTimeout(step, 24);
+    };
+
     const onAbort = () => {
-      window.clearTimeout(timer);
+      if (timerId !== null) window.clearTimeout(timerId);
       reject(new Error('CANCELLED'));
     };
+
     signal?.addEventListener('abort', onAbort, { once: true });
+    timerId = window.setTimeout(step, 24);
   });
 }
 
@@ -61,6 +85,7 @@ export interface UseSequentialMediaPipelineOptions {
   maxSizeMb: number;
   audioConfig: AudioTransmissionConfig;
   videoConfig: VideoTransmissionConfig;
+  playbackSpeed?: PlaybackSpeed;
   onVideoReDecoded: (nextVideo: DecodedVideoAsset, nextMeta: UploadedMediaMetadata) => void;
 }
 
@@ -73,6 +98,7 @@ export function useSequentialMediaPipeline({
   maxSizeMb,
   audioConfig,
   videoConfig,
+  playbackSpeed = 1,
   onVideoReDecoded,
 }: UseSequentialMediaPipelineOptions) {
   const [audioStatuses, setAudioStatuses] =
@@ -116,6 +142,8 @@ export function useSequentialMediaPipeline({
 
   const abortRef = useRef<AbortController | null>(null);
   const pauseRequestedRef = useRef(false);
+  const playbackSpeedRef = useRef<PlaybackSpeed>(playbackSpeed);
+  playbackSpeedRef.current = playbackSpeed;
 
   const commitAudioStatuses = useCallback(
     (
@@ -528,7 +556,7 @@ export function useSequentialMediaPipeline({
             break;
           }
           try {
-            await waitMs(150, ctrl.signal);
+            await waitScaledMs(320, () => playbackSpeedRef.current, ctrl.signal);
           } catch {
             break;
           }

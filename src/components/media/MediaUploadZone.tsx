@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import {
   AlertCircle,
   Film,
@@ -10,6 +10,7 @@ import {
   UploadCloud,
   X,
 } from 'lucide-react';
+import type { PlaybackSpeed } from '../../simulation-engine/playbackClock';
 import type { MediaKind, UploadedMediaMetadata } from '../../types/mediaLab';
 import { MAX_MEDIA_DURATION_SEC } from '../../services/media/browserMediaDecoder';
 import { MediaDecodePreviewSkeleton } from './MediaLoadingSkeleton';
@@ -28,6 +29,7 @@ interface MediaUploadZoneProps {
   onFileSelected: (file: File) => void;
   onCancelDecoding: () => void;
   onRemoveMedia: () => void;
+  playbackSpeed?: PlaybackSpeed;
 }
 
 function formatBytes(bytes: number): string {
@@ -50,9 +52,21 @@ export function MediaUploadZone({
   onFileSelected,
   onCancelDecoding,
   onRemoveMedia,
+  playbackSpeed = 1,
 }: MediaUploadZoneProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const previewVideoRef = useRef<HTMLVideoElement | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
+
+  useEffect(() => {
+    if (previewAudioRef.current) {
+      previewAudioRef.current.playbackRate = playbackSpeed;
+    }
+    if (previewVideoRef.current) {
+      previewVideoRef.current.playbackRate = playbackSpeed;
+    }
+  }, [playbackSpeed, metadata?.objectUrl]);
 
   const acceptAttr =
     mediaKind === 'audio'
@@ -296,16 +310,24 @@ export function MediaUploadZone({
               </div>
               {metadata.kind === 'audio' ? (
                 <audio
+                  ref={previewAudioRef}
                   controls
                   src={metadata.objectUrl}
+                  onLoadedMetadata={(e) => {
+                    e.currentTarget.playbackRate = playbackSpeed;
+                  }}
                   aria-label="Original uploaded audio preview"
                   className="w-full max-w-full min-w-0"
                 />
               ) : (
                 <video
+                  ref={previewVideoRef}
                   controls
                   playsInline
                   src={metadata.objectUrl}
+                  onLoadedMetadata={(e) => {
+                    e.currentTarget.playbackRate = playbackSpeed;
+                  }}
                   aria-label="Original uploaded video preview"
                   className="max-h-52 sm:max-h-56 w-full rounded-lg bg-black object-contain"
                 />

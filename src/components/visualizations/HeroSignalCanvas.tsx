@@ -2,6 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { useChartTheme } from '../../context/ThemeContext';
 import { createDefaultSimulationConfig, runSimulation } from '../../simulation-engine/engine';
+import {
+  advanceSimulationCursor,
+  type PlaybackSpeed,
+} from '../../simulation-engine/playbackClock';
+import { PlaybackSpeedSelector } from '../lab/PlaybackSpeedSelector';
 import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { prefersReducedMotion } from '../../utils/motion';
 import type { SimulationConfig } from '../../types/simulation';
@@ -13,6 +18,9 @@ export function HeroSignalCanvas() {
   const [preset, setPreset] = useState<HeroPreset>('am');
   const [paramValue, setParamValue] = useState<number>(0.8);
   const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotion());
+  const [speed, setSpeed] = useState<PlaybackSpeed>(1);
+  const speedRef = useRef<PlaybackSpeed>(1);
+  speedRef.current = speed;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const phaseOffsetRef = useRef<number>(0);
 
@@ -68,7 +76,14 @@ export function HeroSignalCanvas() {
       lastTime = now;
 
       if (isPlaying && !prefersReducedMotion) {
-        phaseOffsetRef.current = (phaseOffsetRef.current + dt * 48) % 256;
+        phaseOffsetRef.current = advanceSimulationCursor({
+          cursorFloat: phaseOffsetRef.current,
+          dtSec: dt,
+          stepsPerSecond: 48,
+          speed: speedRef.current,
+          totalSteps: 256,
+          wrap: true,
+        }).nextCursorFloat;
       }
 
       const dpr = window.devicePixelRatio || 1;
@@ -215,24 +230,32 @@ export function HeroSignalCanvas() {
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsPlaying((p) => !p)}
-          aria-pressed={isPlaying}
-          aria-label={isPlaying ? 'Pause live waveform' : 'Play live waveform'}
-          className="ml-btn-secondary !min-h-[38px] !rounded-lg !px-3.5 !py-1.5 !text-xs sm:!text-sm whitespace-nowrap shrink-0"
-        >
-          {isPlaying ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
-          <span>{isPlaying ? 'Pause' : 'Play'}</span>
-          <span
-            aria-hidden="true"
-            className={`h-1.5 w-1.5 rounded-full transition-colors ${
-              isPlaying
-                ? 'bg-emerald-500 dark:bg-emerald-400 motion-safe:animate-pulse'
-                : 'bg-[var(--ml-text-muted)]/55'
-            }`}
+        <div className="flex flex-wrap items-center gap-2">
+          <PlaybackSpeedSelector
+            speed={speed}
+            onSpeedChange={setSpeed}
+            compact
+            ariaLabel="Hero preview playback speed"
           />
-        </button>
+          <button
+            type="button"
+            onClick={() => setIsPlaying((p) => !p)}
+            aria-pressed={isPlaying}
+            aria-label={isPlaying ? 'Pause live waveform' : 'Play live waveform'}
+            className="ml-btn-secondary !min-h-[38px] !rounded-lg !px-3.5 !py-1.5 !text-xs sm:!text-sm whitespace-nowrap shrink-0"
+          >
+            {isPlaying ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
+            <span>{isPlaying ? 'Pause' : 'Play'}</span>
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                isPlaying
+                  ? 'bg-emerald-500 dark:bg-emerald-400 motion-safe:animate-pulse'
+                  : 'bg-[var(--ml-text-muted)]/55'
+              }`}
+            />
+          </button>
+        </div>
       </div>
 
       {/* Signal Flow Chain (Tx -> Channel -> Rx) */}

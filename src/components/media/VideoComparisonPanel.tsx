@@ -12,10 +12,17 @@ import {
 } from 'lucide-react';
 import { useChartTheme } from '../../context/ThemeContext';
 import { createWavObjectUrl } from '../../services/media/browserMediaDecoder';
+import {
+  advanceSimulationCursor,
+  type PlaybackSpeed,
+} from '../../simulation-engine/playbackClock';
+import { PlaybackSpeedSelector } from '../lab/PlaybackSpeedSelector';
 import type { VideoFrameSample, VideoTransmissionResult } from '../../types/mediaLab';
 
 interface VideoComparisonPanelProps {
   result: VideoTransmissionResult;
+  playbackSpeed?: PlaybackSpeed;
+  onPlaybackSpeedChange?: (speed: PlaybackSpeed) => void;
 }
 
 function drawFrameToCanvas(canvas: HTMLCanvasElement | null, frame: VideoFrameSample | undefined) {
@@ -59,19 +66,32 @@ function drawErrorHeatmapToCanvas(
   ctx.putImageData(img, 0, 0);
 }
 
-export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
+export function VideoComparisonPanel({
+  result,
+  playbackSpeed,
+  onPlaybackSpeedChange,
+}: VideoComparisonPanelProps) {
   const palette = useChartTheme();
   const [frameIdx, setFrameIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [mobileNotesOpen, setMobileNotesOpen] = useState(false);
+  const [internalSpeed, setInternalSpeed] = useState<PlaybackSpeed>(1);
+  const activeSpeed = playbackSpeed ?? internalSpeed;
+  const handleSpeedChange = onPlaybackSpeedChange ?? setInternalSpeed;
+  const speedRef = useRef<PlaybackSpeed>(activeSpeed);
+  speedRef.current = activeSpeed;
 
   const origCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const recCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const diffCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const origAudioRef = useRef<HTMLAudioElement | null>(null);
   const recAudioRef = useRef<HTMLAudioElement | null>(null);
+  const frameFloatRef = useRef<number>(0);
 
   const frameCount = Math.max(1, result.originalFrames.length);
   const safeFrameIdx = Math.min(frameIdx, frameCount - 1);
+  const safeFrameIdxRef = useRef<number>(safeFrameIdx);
+  safeFrameIdxRef.current = safeFrameIdx;
 
   const recoveredAudioUrl = useMemo(() => {
     if (!result.recoveredAudio || !result.audioSampleRateHz) return null;
@@ -82,6 +102,11 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
     if (!result.originalAudioResampled || !result.audioSampleRateHz) return null;
     return createWavObjectUrl(result.originalAudioResampled, result.audioSampleRateHz);
   }, [result.originalAudioResampled, result.audioSampleRateHz]);
+
+  useEffect(() => {
+    if (origAudioRef.current) origAudioRef.current.playbackRate = activeSpeed;
+    if (recAudioRef.current) recAudioRef.current.playbackRate = activeSpeed;
+  }, [activeSpeed, originalAudioUrl, recoveredAudioUrl]);
 
   useEffect(() => {
     return () => {
@@ -98,6 +123,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
   // Reset to frame 0 when a fresh simulation result arrives
   useEffect(() => {
     setFrameIdx(0);
+    frameFloatRef.current = 0;
     setIsPlaying(false);
   }, [result]);
 
@@ -110,36 +136,63 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
     drawErrorHeatmapToCanvas(diffCanvasRef.current, orig, rec);
   }, [result, safeFrameIdx]);
 
-  // Synchronized frame playback timer (+ synchronized recovered audio when available)
+  // Drift-free requestAnimationFrame frame playback (+ synchronized recovered audio when available)
   useEffect(() => {
     if (!isPlaying) {
       recAudioRef.current?.pause();
       return;
     }
     const fps = Math.max(1, result.config.fps);
-    const intervalMs = Math.round(1000 / fps);
+    frameFloatRef.current = safeFrameIdxRef.current;
 
     const audioEl = recAudioRef.current;
     if (audioEl && recoveredAudioUrl) {
-      const targetTime = result.originalFrames[safeFrameIdx]?.timestampSec ?? 0;
+      audioEl.playbackRate = speedRef.current;
+      const targetTime = result.originalFrames[safeFrameIdxRef.current]?.timestampSec ?? 0;
       if (Math.abs(audioEl.currentTime - targetTime) > 0.35) {
         audioEl.currentTime = targetTime;
       }
       audioEl.play().catch(() => {});
     }
 
-    const timer = window.setInterval(() => {
-      setFrameIdx((prev) => {
-        if (prev + 1 >= frameCount) {
-          setIsPlaying(false);
-          return 0;
-        }
-        return prev + 1;
-      });
-    }, intervalMs);
+    let rafId = 0;
+    let lastNow = performance.now();
 
-    return () => window.clearInterval(timer);
-  }, [isPlaying, frameCount, result.config.fps, recoveredAudioUrl]);
+    const tick = (now: number) => {
+      const dtSec = Math.max(0, Math.min(0.1, (now - lastNow) / 1000));
+      lastNow = now;
+
+      const rawNextFloat = frameFloatRef.current + dtSec * fps * speedRef.current;
+      if (rawNextFloat >= frameCount) {
+        frameFloatRef.current = 0;
+        setFrameIdx(0);
+        setIsPlaying(false);
+        return;
+      }
+
+      const step = advanceSimulationCursor({
+        cursorFloat: frameFloatRef.current,
+        dtSec,
+        stepsPerSecond: fps,
+        speed: speedRef.current,
+        totalSteps: frameCount,
+        wrap: false,
+      });
+      frameFloatRef.current = step.nextCursorFloat;
+      setFrameIdx((prev) => (prev === step.cursorIndex ? prev : step.cursorIndex));
+
+      if (audioEl && recoveredAudioUrl) {
+        if (Math.abs(audioEl.playbackRate - speedRef.current) > 0.01) {
+          audioEl.playbackRate = speedRef.current;
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlaying, frameCount, result.config.fps, result.originalFrames, recoveredAudioUrl]);
 
   const activeMetric = result.frameMetrics[safeFrameIdx];
   const m = result.metrics;
@@ -193,7 +246,11 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             type="button"
             onClick={() => {
               setIsPlaying(false);
-              setFrameIdx((prev) => Math.max(0, prev - 1));
+              setFrameIdx((prev) => {
+                const next = Math.max(0, prev - 1);
+                frameFloatRef.current = next;
+                return next;
+              });
             }}
             aria-label="Previous video frame"
             className="ml-btn-icon !h-11 !w-11 !rounded-xl"
@@ -204,7 +261,11 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             type="button"
             onClick={() => {
               setIsPlaying(false);
-              setFrameIdx((prev) => Math.min(frameCount - 1, prev + 1));
+              setFrameIdx((prev) => {
+                const next = Math.min(frameCount - 1, prev + 1);
+                frameFloatRef.current = next;
+                return next;
+              });
             }}
             aria-label="Next video frame"
             className="ml-btn-icon !h-11 !w-11 !rounded-xl"
@@ -215,6 +276,7 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             type="button"
             onClick={() => {
               setIsPlaying(false);
+              frameFloatRef.current = 0;
               setFrameIdx(0);
               if (recAudioRef.current) recAudioRef.current.currentTime = 0;
             }}
@@ -223,6 +285,11 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
           </button>
+          <PlaybackSpeedSelector
+            compact
+            speed={activeSpeed}
+            onSpeedChange={handleSpeedChange}
+          />
         </div>
       </div>
 
@@ -294,8 +361,10 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
           max={Math.max(0, frameCount - 1)}
           value={safeFrameIdx}
           onChange={(e) => {
+            const next = Number(e.target.value);
             setIsPlaying(false);
-            setFrameIdx(Number(e.target.value));
+            frameFloatRef.current = next;
+            setFrameIdx(next);
           }}
           className="moged-slider w-full cursor-pointer"
         />
@@ -348,7 +417,16 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
             <div className="text-xs sm:text-[15px] font-semibold text-[var(--ml-accent-text)]">
               Original Embedded Audio Track
             </div>
-            <audio controls src={originalAudioUrl} aria-label="Original video audio track" className="w-full max-w-full min-w-0" />
+            <audio
+              ref={origAudioRef}
+              controls
+              src={originalAudioUrl}
+              onLoadedMetadata={(e) => {
+                e.currentTarget.playbackRate = activeSpeed;
+              }}
+              aria-label="Original video audio track"
+              className="w-full max-w-full min-w-0"
+            />
           </div>
           <div className="min-w-0 rounded-xl border border-emerald-600/35 bg-emerald-50/40 p-3.5 sm:p-4 space-y-2 dark:border-emerald-500/30 dark:bg-[#141920]">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[15px]">
@@ -361,6 +439,9 @@ export function VideoComparisonPanel({ result }: VideoComparisonPanelProps) {
               ref={recAudioRef}
               controls
               src={recoveredAudioUrl}
+              onLoadedMetadata={(e) => {
+                e.currentTarget.playbackRate = activeSpeed;
+              }}
               aria-label="Recovered video audio track"
               className="w-full max-w-full min-w-0"
             />

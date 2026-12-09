@@ -1354,6 +1354,8 @@ function MobileTopicWorkspace({
                 onRestart={topicPlayback.restart}
                 onStepBackward={() => topicPlayback.stepBackward(4)}
                 onStepForward={() => topicPlayback.stepForward(4)}
+                speed={topicPlayback.speed}
+                onSpeedChange={topicPlayback.setSpeed}
                 totalSteps={mobileTopicWindow}
                 currentStep={topicPlayback.cursorIndex}
                 onSeekStep={topicPlayback.scrubToIndex}

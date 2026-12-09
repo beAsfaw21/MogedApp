@@ -38,6 +38,7 @@ import {
   isDigitalAudioMode,
 } from '../../simulation-engine/mediaAudioDsp';
 import { createDefaultVideoTransmissionConfig } from '../../simulation-engine/mediaVideoDsp';
+import type { PlaybackSpeed } from '../../simulation-engine/playbackClock';
 import type {
   AudioPipelineStageSnapshot,
   AudioProcessingMode,
@@ -152,6 +153,7 @@ export function MediaLabView({
   const [mobileModParamsOpen, setMobileModParamsOpen] = useState<boolean>(false);
   const [mobileChannelOpen, setMobileChannelOpen] = useState<boolean>(false);
   const [justReset, setJustReset] = useState<boolean>(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(1);
 
   const decodeAbortRef = useRef<AbortController | null>(null);
   const resetTimerRef = useRef<number | null>(null);
@@ -168,6 +170,7 @@ export function MediaLabView({
     maxSizeMb,
     audioConfig,
     videoConfig,
+    playbackSpeed,
     onVideoReDecoded: (nextVideo, nextMeta) => {
       onUpdateSharedMedia({
         mediaKind: 'video',
@@ -430,6 +433,7 @@ export function MediaLabView({
         onFileSelected={handleFileSelected}
         onCancelDecoding={handleCancelDecoding}
         onRemoveMedia={handleRemoveMedia}
+        playbackSpeed={playbackSpeed}
       />
 
       {/* 2. Communication System Configuration + Channel Impairments */}
@@ -1334,6 +1338,8 @@ export function MediaLabView({
         onPauseAuto={pipeline.pauseAuto}
         onRestartPipeline={pipeline.resetPipeline}
         defaultStageTitles={processGuides.map((g, i) => `${i + 1}. ${g.shortTitle}`)}
+        playbackSpeed={playbackSpeed}
+        onPlaybackSpeedChange={setPlaybackSpeed}
       />
 
       {/* 3b. Intermediate Stage Buffer Inspector & Any-Two-Stage A/B Diff */}
@@ -1342,6 +1348,9 @@ export function MediaLabView({
         selectedStageIdx={pipeline.selectedStageIdx}
         audioArtifacts={pipeline.audioArtifacts}
         videoArtifacts={pipeline.videoArtifacts}
+        playbackSpeed={playbackSpeed}
+        onPlaybackSpeedChange={setPlaybackSpeed}
+        videoFps={videoConfig.fps}
       />
 
       {/* 4. Synchronized Beginner-Friendly Step-by-Step Process Explanation */}
@@ -1380,10 +1389,18 @@ export function MediaLabView({
               }
             >
               {mediaKind === 'audio' && pipeline.audioResult && (
-                <AudioComparisonPanel result={pipeline.audioResult} />
+                <AudioComparisonPanel
+                  result={pipeline.audioResult}
+                  playbackSpeed={playbackSpeed}
+                  onPlaybackSpeedChange={setPlaybackSpeed}
+                />
               )}
               {mediaKind === 'video' && pipeline.videoResult && (
-                <VideoComparisonPanel result={pipeline.videoResult} />
+                <VideoComparisonPanel
+                  result={pipeline.videoResult}
+                  playbackSpeed={playbackSpeed}
+                  onPlaybackSpeedChange={setPlaybackSpeed}
+                />
               )}
             </div>
           </div>
@@ -1395,6 +1412,8 @@ export function MediaLabView({
         audioAsset={audioAsset}
         videoAsset={videoAsset}
         activeMediaKind={mediaKind}
+        playbackSpeed={playbackSpeed}
+        onPlaybackSpeedChange={setPlaybackSpeed}
       />
 
       {/* Quick Educational Footer Note */}

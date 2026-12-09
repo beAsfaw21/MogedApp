@@ -12,7 +12,13 @@ import { getAllChapters } from '../content/registry/curriculumRegistry';
 import type { NavigateFn } from '../content/resourceNavigation';
 import { useChartTheme } from '../context/ThemeContext';
 import { createDefaultSimulationConfig, runSimulation } from '../simulation-engine/engine';
+import {
+  advanceSimulationCursor,
+  type PlaybackSpeed,
+} from '../simulation-engine/playbackClock';
+import { PlaybackSpeedSelector } from '../components/lab/PlaybackSpeedSelector';
 import { handleRovingTabKeyDown } from '../utils/a11y';
+import { prefersReducedMotion } from '../utils/motion';
 import type { SimulationConfig } from '../types/simulation';
 
 interface MobileHomeViewProps {
@@ -34,6 +40,10 @@ export function MobileHomeView({
   );
 
   const [wavePreset, setWavePreset] = useState<HomeWavePreset>('am');
+  const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotion());
+  const [speed, setSpeed] = useState<PlaybackSpeed>(1);
+  const speedRef = useRef<PlaybackSpeed>(1);
+  speedRef.current = speed;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const phaseOffsetRef = useRef<number>(0);
   const palette = useChartTheme();
@@ -82,8 +92,15 @@ export function MobileHomeView({
       const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
       lastTime = now;
 
-      if (!prefersReducedMotion) {
-        phaseOffsetRef.current = (phaseOffsetRef.current + dt * 40) % 256;
+      if (isPlaying && !prefersReducedMotion) {
+        phaseOffsetRef.current = advanceSimulationCursor({
+          cursorFloat: phaseOffsetRef.current,
+          dtSec: dt,
+          stepsPerSecond: 40,
+          speed: speedRef.current,
+          totalSteps: 256,
+          wrap: true,
+        }).nextCursorFloat;
       }
 
       const dpr = window.devicePixelRatio || 1;
@@ -170,14 +187,14 @@ export function MobileHomeView({
         ctx.restore();
       }
 
-      if (!prefersReducedMotion) {
+      if (isPlaying && !prefersReducedMotion) {
         rafId = requestAnimationFrame(draw);
       }
     };
 
     rafId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafId);
-  }, [heroSimResult, wavePreset, palette]);
+  }, [heroSimResult, wavePreset, palette, isPlaying]);
 
   const {
     totalTopics,
@@ -288,6 +305,22 @@ export function MobileHomeView({
                 -- {wavePreset === 'am' ? 'Envelope' : 'm(t)'}
               </span>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <button
+              type="button"
+              onClick={() => setIsPlaying((p) => !p)}
+              aria-pressed={!isPlaying}
+              className="ml-btn-secondary !min-h-[38px] !rounded-lg !px-2.5 !text-xs whitespace-nowrap"
+            >
+              {isPlaying ? 'Pause' : 'Play'}
+            </button>
+            <PlaybackSpeedSelector
+              compact
+              speed={speed}
+              onSpeedChange={setSpeed}
+            />
           </div>
 
           {/* Signal Flow & Mini Spectrum Readout */}

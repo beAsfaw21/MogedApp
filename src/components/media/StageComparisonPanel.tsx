@@ -14,6 +14,11 @@ import {
 import { useChartTheme } from '../../context/ThemeContext';
 import { createWavObjectUrl } from '../../services/media/browserMediaDecoder';
 import { buildVideoStageComparisonMetrics } from '../../simulation-engine/mediaPipelineStages';
+import {
+  advanceSimulationCursor,
+  type PlaybackSpeed,
+} from '../../simulation-engine/playbackClock';
+import { PlaybackSpeedSelector } from '../lab/PlaybackSpeedSelector';
 import type {
   AudioStageArtifact,
   MediaStageIndex,
@@ -26,6 +31,9 @@ interface StageComparisonPanelProps {
   selectedStageIdx: MediaStageIndex;
   audioArtifacts: Array<AudioStageArtifact | null>;
   videoArtifacts: Array<VideoStageArtifact | null>;
+  playbackSpeed?: PlaybackSpeed;
+  onPlaybackSpeedChange?: (speed: PlaybackSpeed) => void;
+  videoFps?: number;
 }
 
 function drawFrameToCanvas(
@@ -107,14 +115,23 @@ function buildSpectrumPath(
 function AudioStageAudioPlayer({
   artifact,
   accentClass,
+  playbackSpeed,
 }: {
   artifact: AudioStageArtifact;
   accentClass: string;
+  playbackSpeed: PlaybackSpeed;
 }) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const wavUrl = useMemo(() => {
     if (!artifact.isPlayableAudio || !artifact.audioSamples) return null;
     return createWavObjectUrl(artifact.audioSamples, artifact.sampleRateHz);
   }, [artifact.audioSamples, artifact.isPlayableAudio, artifact.sampleRateHz]);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = playbackSpeed;
+    }
+  }, [playbackSpeed, wavUrl]);
 
   useEffect(() => {
     return () => {
@@ -143,8 +160,12 @@ function AudioStageAudioPlayer({
         </span>
       </div>
       <audio
+        ref={audioRef}
         controls
         src={wavUrl}
+        onLoadedMetadata={(e) => {
+          e.currentTarget.playbackRate = playbackSpeed;
+        }}
         aria-label={`${artifact.label} audio playback`}
         className="w-full max-w-full min-w-0"
       />
@@ -158,9 +179,17 @@ export function StageComparisonPanel({
   selectedStageIdx,
   audioArtifacts,
   videoArtifacts,
+  playbackSpeed,
+  onPlaybackSpeedChange,
+  videoFps,
 }: StageComparisonPanelProps) {
   const palette = useChartTheme();
   const isLight = palette.mode === 'light';
+  const [internalSpeed, setInternalSpeed] = useState<PlaybackSpeed>(1);
+  const activeSpeed = playbackSpeed ?? internalSpeed;
+  const handleSpeedChange = onPlaybackSpeedChange ?? setInternalSpeed;
+  const speedRef = useRef<PlaybackSpeed>(activeSpeed);
+  speedRef.current = activeSpeed;
 
   const completedIndices = useMemo(() => {
     const list: MediaStageIndex[] = [];
@@ -184,6 +213,10 @@ export function StageComparisonPanel({
   const compCanvasARef = useRef<HTMLCanvasElement | null>(null);
   const compCanvasBRef = useRef<HTMLCanvasElement | null>(null);
   const compDiffCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const frameFloatRef = useRef<number>(0);
+  const videoStageAudioRef = useRef<HTMLAudioElement | null>(null);
+  const videoAudioARef = useRef<HTMLAudioElement | null>(null);
+  const videoAudioBRef = useRef<HTMLAudioElement | null>(null);
 
   // Keep stageAIdx / stageBIdx pointing at valid completed stages
   useEffect(() => {
@@ -219,9 +252,19 @@ export function StageComparisonPanel({
       : 0;
   const safeFrameIdx = maxFrames > 0 ? Math.min(frameIdx, maxFrames - 1) : 0;
 
+  const inferredFps = useMemo(() => {
+    const art = effectiveMode === 'compare' ? videoA : activeVideoArt;
+    if (art && art.frameMetrics.length >= 2) {
+      const dt = art.frameMetrics[1].timestampSec - art.frameMetrics[0].timestampSec;
+      if (dt > 0.01) return Math.max(1, Math.min(30, 1 / dt));
+    }
+    return videoFps ?? 4;
+  }, [activeVideoArt, effectiveMode, videoA, videoFps]);
+
   useEffect(() => {
     setIsPlayingVideo(false);
     setFrameIdx(0);
+    frameFloatRef.current = 0;
   }, [kind, selectedStageIdx, stageAIdx, stageBIdx, effectiveMode]);
 
   // Video rendering effect
@@ -238,14 +281,31 @@ export function StageComparisonPanel({
     }
   }, [activeVideoArt, effectiveMode, kind, safeFrameIdx, videoA, videoB]);
 
-  // Video playback timer
+  // Drift-free requestAnimationFrame video playback timer scaled by activeSpeed
   useEffect(() => {
     if (!isPlayingVideo || maxFrames <= 1) return;
-    const timer = window.setInterval(() => {
-      setFrameIdx((prev) => (prev + 1 >= maxFrames ? 0 : prev + 1));
-    }, 320);
-    return () => window.clearInterval(timer);
-  }, [isPlayingVideo, maxFrames]);
+    let rafId = 0;
+    let lastNow = performance.now();
+
+    const tick = (now: number) => {
+      const dtSec = Math.max(0, Math.min(0.1, (now - lastNow) / 1000));
+      lastNow = now;
+      const step = advanceSimulationCursor({
+        cursorFloat: frameFloatRef.current,
+        dtSec,
+        stepsPerSecond: inferredFps,
+        speed: speedRef.current,
+        totalSteps: maxFrames,
+        wrap: true,
+      });
+      frameFloatRef.current = step.nextCursorFloat;
+      setFrameIdx((prev) => (prev === step.cursorIndex ? prev : step.cursorIndex));
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlayingVideo, maxFrames, inferredFps]);
 
   const videoStageAudioUrl = useMemo(() => {
     if (kind !== 'video' || !activeVideoArt?.audioSamples || !activeVideoArt.audioSampleRateHz) {
@@ -263,6 +323,12 @@ export function StageComparisonPanel({
     if (kind !== 'video' || !videoB?.audioSamples || !videoB.audioSampleRateHz) return null;
     return createWavObjectUrl(videoB.audioSamples, videoB.audioSampleRateHz);
   }, [kind, videoB]);
+
+  useEffect(() => {
+    if (videoStageAudioRef.current) videoStageAudioRef.current.playbackRate = activeSpeed;
+    if (videoAudioARef.current) videoAudioARef.current.playbackRate = activeSpeed;
+    if (videoAudioBRef.current) videoAudioBRef.current.playbackRate = activeSpeed;
+  }, [activeSpeed, videoStageAudioUrl, videoAudioUrlA, videoAudioUrlB]);
 
   useEffect(() => () => { if (videoStageAudioUrl) URL.revokeObjectURL(videoStageAudioUrl); }, [videoStageAudioUrl]);
   useEffect(() => () => { if (videoAudioUrlA) URL.revokeObjectURL(videoAudioUrlA); }, [videoAudioUrlA]);
@@ -376,6 +442,12 @@ export function StageComparisonPanel({
               </button>
             </>
           )}
+
+          <PlaybackSpeedSelector
+            compact
+            speed={activeSpeed}
+            onSpeedChange={handleSpeedChange}
+          />
         </div>
       </div>
 
@@ -442,6 +514,7 @@ export function StageComparisonPanel({
                   <AudioStageAudioPlayer
                     artifact={activeAudioArt}
                     accentClass="text-[var(--ml-accent-text)]"
+                    playbackSpeed={activeSpeed}
                   />
                 </div>
 
@@ -524,7 +597,11 @@ export function StageComparisonPanel({
                     type="button"
                     onClick={() => {
                       setIsPlayingVideo(false);
-                      setFrameIdx((f) => Math.max(0, f - 1));
+                      setFrameIdx((f) => {
+                        const next = Math.max(0, f - 1);
+                        frameFloatRef.current = next;
+                        return next;
+                      });
                     }}
                     aria-label="Previous stage video frame"
                     className="ml-btn-icon !h-10 !w-10 !rounded-xl"
@@ -535,7 +612,11 @@ export function StageComparisonPanel({
                     type="button"
                     onClick={() => {
                       setIsPlayingVideo(false);
-                      setFrameIdx((f) => Math.min(maxFrames - 1, f + 1));
+                      setFrameIdx((f) => {
+                        const next = Math.min(maxFrames - 1, f + 1);
+                        frameFloatRef.current = next;
+                        return next;
+                      });
                     }}
                     aria-label="Next stage video frame"
                     className="ml-btn-icon !h-10 !w-10 !rounded-xl"
@@ -570,8 +651,10 @@ export function StageComparisonPanel({
                       value={safeFrameIdx}
                       aria-label="Stage video frame scrubber"
                       onChange={(e) => {
+                        const next = Number(e.target.value);
                         setIsPlayingVideo(false);
-                        setFrameIdx(Number(e.target.value));
+                        frameFloatRef.current = next;
+                        setFrameIdx(next);
                       }}
                       className="moged-slider w-full"
                     />
@@ -598,8 +681,12 @@ export function StageComparisonPanel({
                         Stage Audio Stream
                       </div>
                       <audio
+                        ref={videoStageAudioRef}
                         controls
                         src={videoStageAudioUrl}
+                        onLoadedMetadata={(e) => {
+                          e.currentTarget.playbackRate = activeSpeed;
+                        }}
                         aria-label={`${activeVideoArt.label} audio track`}
                         className="w-full max-w-full min-w-0"
                       />
@@ -640,6 +727,7 @@ export function StageComparisonPanel({
                   <AudioStageAudioPlayer
                     artifact={audioA}
                     accentClass="text-[var(--ml-accent-text)]"
+                    playbackSpeed={activeSpeed}
                   />
                 </div>
 
@@ -655,6 +743,7 @@ export function StageComparisonPanel({
                   <AudioStageAudioPlayer
                     artifact={audioB}
                     accentClass="text-amber-800 dark:text-amber-300"
+                    playbackSpeed={activeSpeed}
                   />
                 </div>
               </div>
@@ -751,7 +840,11 @@ export function StageComparisonPanel({
                     type="button"
                     onClick={() => {
                       setIsPlayingVideo(false);
-                      setFrameIdx((f) => Math.max(0, f - 1));
+                      setFrameIdx((f) => {
+                        const next = Math.max(0, f - 1);
+                        frameFloatRef.current = next;
+                        return next;
+                      });
                     }}
                     aria-label="Previous compared video frame"
                     className="ml-btn-icon !h-10 !w-10 !rounded-xl"
@@ -762,7 +855,11 @@ export function StageComparisonPanel({
                     type="button"
                     onClick={() => {
                       setIsPlayingVideo(false);
-                      setFrameIdx((f) => Math.min(maxFrames - 1, f + 1));
+                      setFrameIdx((f) => {
+                        const next = Math.min(maxFrames - 1, f + 1);
+                        frameFloatRef.current = next;
+                        return next;
+                      });
                     }}
                     aria-label="Next compared video frame"
                     className="ml-btn-icon !h-10 !w-10 !rounded-xl"
@@ -773,6 +870,7 @@ export function StageComparisonPanel({
                     type="button"
                     onClick={() => {
                       setIsPlayingVideo(false);
+                      frameFloatRef.current = 0;
                       setFrameIdx(0);
                     }}
                     aria-label="Reset compared video frames to start"
@@ -855,8 +953,10 @@ export function StageComparisonPanel({
                   value={safeFrameIdx}
                   aria-label="Compared video frame scrubber"
                   onChange={(e) => {
+                    const next = Number(e.target.value);
                     setIsPlayingVideo(false);
-                    setFrameIdx(Number(e.target.value));
+                    frameFloatRef.current = next;
+                    setFrameIdx(next);
                   }}
                   className="moged-slider w-full"
                 />
@@ -869,7 +969,15 @@ export function StageComparisonPanel({
                       <div className="text-xs font-semibold text-[var(--ml-accent-text)]">
                         Stage A Embedded Audio
                       </div>
-                      <audio controls src={videoAudioUrlA} className="w-full max-w-full min-w-0" />
+                      <audio
+                        ref={videoAudioARef}
+                        controls
+                        src={videoAudioUrlA}
+                        onLoadedMetadata={(e) => {
+                          e.currentTarget.playbackRate = activeSpeed;
+                        }}
+                        className="w-full max-w-full min-w-0"
+                      />
                     </div>
                   )}
                   {videoAudioUrlB && (
@@ -877,7 +985,15 @@ export function StageComparisonPanel({
                       <div className="text-xs font-semibold text-amber-800 dark:text-amber-300">
                         Stage B Embedded Audio
                       </div>
-                      <audio controls src={videoAudioUrlB} className="w-full max-w-full min-w-0" />
+                      <audio
+                        ref={videoAudioBRef}
+                        controls
+                        src={videoAudioUrlB}
+                        onLoadedMetadata={(e) => {
+                          e.currentTarget.playbackRate = activeSpeed;
+                        }}
+                        className="w-full max-w-full min-w-0"
+                      />
                     </div>
                   )}
                 </div>

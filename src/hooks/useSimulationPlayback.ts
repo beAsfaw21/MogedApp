@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  advanceSimulationCursor,
+  type PlaybackSpeed,
+} from '../simulation-engine/playbackClock';
 import { prefersReducedMotion } from '../utils/motion';
 
 export type SimulationViewMode = 'dynamic' | 'static';
+export type { PlaybackSpeed };
 
 export interface UseSimulationPlaybackOptions {
   totalSteps: number;
@@ -24,13 +29,13 @@ export function useSimulationPlayback({
   const [isPlaying, setIsPlaying] = useState<boolean>(
     () => defaultMode === 'dynamic' && !prefersReducedMotion()
   );
-  const [speed, setSpeed] = useState<0.5 | 1 | 2>(1);
+  const [speed, setSpeed] = useState<PlaybackSpeed>(1);
   const [cursorFloat, setCursorFloat] = useState<number>(initialStep);
 
   const cursorFloatRef = useRef<number>(initialStep);
   const totalStepsRef = useRef<number>(totalSteps);
   const stepsPerSecondRef = useRef<number>(stepsPerSecond);
-  const speedRef = useRef<number>(speed);
+  const speedRef = useRef<PlaybackSpeed>(speed);
   const wrapRef = useRef<boolean>(wrap);
 
   totalStepsRef.current = Math.max(1, totalSteps);
@@ -138,24 +143,26 @@ export function useSimulationPlayback({
       const dtSec = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
       lastTime = now;
 
-      const total = totalStepsRef.current;
-      let next =
-        cursorFloatRef.current + dtSec * stepsPerSecondRef.current * speedRef.current;
+      const step = advanceSimulationCursor({
+        cursorFloat: cursorFloatRef.current,
+        dtSec,
+        stepsPerSecond: stepsPerSecondRef.current,
+        speed: speedRef.current,
+        totalSteps: totalStepsRef.current,
+        wrap: wrapRef.current,
+      });
 
-      if (wrapRef.current) {
-        next = ((next % total) + total) % total;
-      } else if (next >= total - 1) {
-        next = total - 1;
-        cursorFloatRef.current = next;
-        setCursorFloat(next);
+      cursorFloatRef.current = step.nextCursorFloat;
+
+      if (step.reachedEnd) {
+        setCursorFloat(step.nextCursorFloat);
         setIsPlaying(false);
         return;
       }
 
-      cursorFloatRef.current = next;
       if (now - lastCommitTime >= minFrameMs) {
         lastCommitTime = now;
-        setCursorFloat(next);
+        setCursorFloat(step.nextCursorFloat);
       }
 
       rafId = window.requestAnimationFrame(tick);

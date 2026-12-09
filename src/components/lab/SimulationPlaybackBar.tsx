@@ -6,7 +6,11 @@ import {
   SkipForward,
   SlidersHorizontal,
 } from 'lucide-react';
-import type { SimulationViewMode } from '../../hooks/useSimulationPlayback';
+import type {
+  PlaybackSpeed,
+  SimulationViewMode,
+} from '../../hooks/useSimulationPlayback';
+import { PlaybackSpeedSelector } from './PlaybackSpeedSelector';
 
 export interface SimulationPlaybackBarProps {
   mode: SimulationViewMode;
@@ -16,8 +20,8 @@ export interface SimulationPlaybackBarProps {
   onRestart: () => void;
   onStepBackward?: () => void;
   onStepForward?: () => void;
-  speed?: 0.5 | 1 | 2;
-  onSpeedChange?: (speed: 0.5 | 1 | 2) => void;
+  speed?: PlaybackSpeed;
+  onSpeedChange?: (speed: PlaybackSpeed) => void;
   totalSteps?: number;
   currentStep?: number;
   onSeekStep?: (step: number) => void;
@@ -146,24 +150,11 @@ export function SimulationPlaybackBar({
           )}
 
           {onSpeedChange && mode === 'dynamic' && (
-            <div
-              className="ml-segmented hidden sm:inline-flex"
-              role="group"
-              aria-label="Playback speed"
-            >
-              {([0.5, 1, 2] as const).map((sp) => (
-                <button
-                  key={sp}
-                  type="button"
-                  aria-pressed={speed === sp}
-                  data-active={speed === sp}
-                  onClick={() => onSpeedChange(sp)}
-                  className="ml-segmented-tab !min-h-[36px] !px-2 font-mono text-xs"
-                >
-                  {sp}x
-                </button>
-              ))}
-            </div>
+            <PlaybackSpeedSelector
+              speed={speed}
+              onSpeedChange={onSpeedChange}
+              compact={compact}
+            />
           )}
         </div>
 

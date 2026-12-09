@@ -2,10 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, ChevronDown, ChevronUp, HelpCircle, Play, Square, Volume2 } from 'lucide-react';
 import { useChartTheme } from '../../context/ThemeContext';
 import { createWavObjectUrl } from '../../services/media/browserMediaDecoder';
+import type { PlaybackSpeed } from '../../simulation-engine/playbackClock';
+import { PlaybackSpeedSelector } from '../lab/PlaybackSpeedSelector';
 import type { AudioTransmissionResult } from '../../types/mediaLab';
 
 interface AudioComparisonPanelProps {
   result: AudioTransmissionResult;
+  playbackSpeed?: PlaybackSpeed;
+  onPlaybackSpeedChange?: (speed: PlaybackSpeed) => void;
 }
 
 function formatModeTitle(mode: AudioTransmissionResult['config']['mode']): string {
@@ -29,13 +33,20 @@ function formatModeTitle(mode: AudioTransmissionResult['config']['mode']): strin
   }
 }
 
-export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
+export function AudioComparisonPanel({
+  result,
+  playbackSpeed,
+  onPlaybackSpeedChange,
+}: AudioComparisonPanelProps) {
   const palette = useChartTheme();
   const isLight = palette.mode === 'light';
   const originalAudioRef = useRef<HTMLAudioElement | null>(null);
   const recoveredAudioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlayingBoth, setIsPlayingBoth] = useState(false);
   const [mobileNotesOpen, setMobileNotesOpen] = useState(false);
+  const [internalSpeed, setInternalSpeed] = useState<PlaybackSpeed>(1);
+  const activeSpeed = playbackSpeed ?? internalSpeed;
+  const handleSpeedChange = onPlaybackSpeedChange ?? setInternalSpeed;
 
   const originalWavUrl = useMemo(
     () => createWavObjectUrl(result.originalResampled, result.sampleRateHz),
@@ -45,6 +56,15 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
     () => createWavObjectUrl(result.recoveredSamples, result.sampleRateHz),
     [result.recoveredSamples, result.sampleRateHz]
   );
+
+  useEffect(() => {
+    if (originalAudioRef.current) {
+      originalAudioRef.current.playbackRate = activeSpeed;
+    }
+    if (recoveredAudioRef.current) {
+      recoveredAudioRef.current.playbackRate = activeSpeed;
+    }
+  }, [activeSpeed, originalWavUrl, recoveredWavUrl]);
 
   useEffect(() => {
     return () => {
@@ -73,6 +93,7 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
     // Play recovered immediately after resetting both cleanly; user can inspect A/B players directly
     orig.pause();
     rec.currentTime = 0;
+    rec.playbackRate = activeSpeed;
     try {
       await rec.play();
       setIsPlayingBoth(true);
@@ -177,15 +198,22 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
           </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={handleTogglePlayComparison}
-          aria-pressed={isPlayingBoth}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 cursor-pointer self-start"
-        >
-          {isPlayingBoth ? <Square className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
-          <span>{isPlayingBoth ? 'Stop Recovered Playback' : 'Listen to Recovered Audio'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <PlaybackSpeedSelector
+            compact
+            speed={activeSpeed}
+            onSpeedChange={handleSpeedChange}
+          />
+          <button
+            type="button"
+            onClick={handleTogglePlayComparison}
+            aria-pressed={isPlayingBoth}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 sm:px-5 py-2.5 text-sm sm:text-[15px] font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 cursor-pointer"
+          >
+            {isPlayingBoth ? <Square className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+            <span>{isPlayingBoth ? 'Stop Recovered Playback' : 'Listen to Recovered Audio'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Side-by-Side Audio Players */}
@@ -199,6 +227,9 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
             ref={originalAudioRef}
             controls
             src={originalWavUrl}
+            onLoadedMetadata={(e) => {
+              e.currentTarget.playbackRate = activeSpeed;
+            }}
             aria-label="Original resampled audio player"
             className="w-full max-w-full min-w-0"
           />
@@ -213,6 +244,9 @@ export function AudioComparisonPanel({ result }: AudioComparisonPanelProps) {
             ref={recoveredAudioRef}
             controls
             src={recoveredWavUrl}
+            onLoadedMetadata={(e) => {
+              e.currentTarget.playbackRate = activeSpeed;
+            }}
             onEnded={() => setIsPlayingBoth(false)}
             onPause={() => setIsPlayingBoth(false)}
             aria-label="Recovered demodulated audio player"

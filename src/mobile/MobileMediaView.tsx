@@ -36,6 +36,7 @@ import {
   isDigitalAudioMode,
 } from '../simulation-engine/mediaAudioDsp';
 import { createDefaultVideoTransmissionConfig } from '../simulation-engine/mediaVideoDsp';
+import type { PlaybackSpeed } from '../simulation-engine/playbackClock';
 import type {
   AudioPipelineStageSnapshot,
   AudioProcessingMode,
@@ -91,6 +92,7 @@ export function MobileMediaView({
   const [showAdvancedParams, setShowAdvancedParams] = useState(false);
   const [showProcessGuide, setShowProcessGuide] = useState(false);
   const [justReset, setJustReset] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(1);
 
   const decodeAbortRef = useRef<AbortController | null>(null);
   const resetTimerRef = useRef<number | null>(null);
@@ -107,6 +109,7 @@ export function MobileMediaView({
     maxSizeMb,
     audioConfig,
     videoConfig,
+    playbackSpeed,
     onVideoReDecoded: (nextVideo, nextMeta) => {
       onUpdateSharedMedia({
         mediaKind: 'video',
@@ -288,6 +291,7 @@ export function MobileMediaView({
             videoAsset: null,
           });
         }}
+        playbackSpeed={playbackSpeed}
       />
 
       {/* Step 2: Compact Scheme & Channel Config */}
@@ -727,6 +731,8 @@ export function MobileMediaView({
         onPauseAuto={pipeline.pauseAuto}
         onRestartPipeline={pipeline.resetPipeline}
         defaultStageTitles={processGuides.map((g, i) => `${i + 1}. ${g.shortTitle}`)}
+        playbackSpeed={playbackSpeed}
+        onPlaybackSpeedChange={setPlaybackSpeed}
       />
 
       <StageComparisonPanel
@@ -734,6 +740,9 @@ export function MobileMediaView({
         selectedStageIdx={pipeline.selectedStageIdx}
         audioArtifacts={pipeline.audioArtifacts}
         videoArtifacts={pipeline.videoArtifacts}
+        playbackSpeed={playbackSpeed}
+        onPlaybackSpeedChange={setPlaybackSpeed}
+        videoFps={videoConfig.fps}
       />
 
       {pipeline.isRunning &&
@@ -761,10 +770,18 @@ export function MobileMediaView({
               }
             >
               {mediaKind === 'audio' && pipeline.audioResult && (
-                <AudioComparisonPanel result={pipeline.audioResult} />
+                <AudioComparisonPanel
+                  result={pipeline.audioResult}
+                  playbackSpeed={playbackSpeed}
+                  onPlaybackSpeedChange={setPlaybackSpeed}
+                />
               )}
               {mediaKind === 'video' && pipeline.videoResult && (
-                <VideoComparisonPanel result={pipeline.videoResult} />
+                <VideoComparisonPanel
+                  result={pipeline.videoResult}
+                  playbackSpeed={playbackSpeed}
+                  onPlaybackSpeedChange={setPlaybackSpeed}
+                />
               )}
             </div>
           </div>

@@ -12,6 +12,11 @@ import {
   StepForward,
 } from 'lucide-react';
 import { useChartTheme } from '../../context/ThemeContext';
+import {
+  formatPlaybackSpeed,
+  type PlaybackSpeed,
+} from '../../simulation-engine/playbackClock';
+import { PlaybackSpeedSelector } from '../lab/PlaybackSpeedSelector';
 import type {
   AudioPipelineStageSnapshot,
   AudioStageArtifact,
@@ -48,6 +53,8 @@ interface AnimatedMediaPipelineProps {
   onPauseAuto?: () => void;
   onRestartPipeline?: () => void;
   defaultStageTitles?: string[];
+  playbackSpeed?: PlaybackSpeed;
+  onPlaybackSpeedChange?: (speed: PlaybackSpeed) => void;
 }
 
 const DEFAULT_AUDIO_LABELS = [
@@ -156,6 +163,8 @@ export function AnimatedMediaPipeline({
   onPauseAuto,
   onRestartPipeline,
   defaultStageTitles,
+  playbackSpeed = 1,
+  onPlaybackSpeedChange,
 }: AnimatedMediaPipelineProps) {
   const fallbackLabels =
     defaultStageTitles ?? (kind === 'audio' ? DEFAULT_AUDIO_LABELS : DEFAULT_VIDEO_LABELS);
@@ -312,10 +321,19 @@ export function AnimatedMediaPipeline({
             )}
           </div>
 
-          <div className="font-mono text-xs text-[var(--ml-text-muted)]">
-            {!hasMedia
-              ? `Upload ${kind} above to enable sequential stages`
-              : `${completedCount} of 4 causal stages cached`}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {onPlaybackSpeedChange && (
+              <PlaybackSpeedSelector
+                compact
+                speed={playbackSpeed}
+                onSpeedChange={onPlaybackSpeedChange}
+              />
+            )}
+            <div className="font-mono text-xs text-[var(--ml-text-muted)]">
+              {!hasMedia
+                ? `Upload ${kind} above to enable sequential stages`
+                : `Worker DSP runs natively · Stage pacing & media playback: ${formatPlaybackSpeed(playbackSpeed)}`}
+            </div>
           </div>
         </div>
       )}

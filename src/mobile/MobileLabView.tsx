@@ -623,6 +623,8 @@ export function MobileLabView({
           onRestart={playback.restart}
           onStepBackward={() => playback.stepBackward(4)}
           onStepForward={() => playback.stepForward(4)}
+          speed={playback.speed}
+          onSpeedChange={playback.setSpeed}
           totalSteps={mobileWindowCount}
           currentStep={playback.cursorIndex}
           onSeekStep={playback.scrubToIndex}

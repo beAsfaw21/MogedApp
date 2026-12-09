@@ -5,6 +5,8 @@ import {
   runAudioTradeoffExperiment,
   runVideoTradeoffExperiment,
 } from '../../simulation-engine/mediaTradeoffExperiments';
+import type { PlaybackSpeed } from '../../simulation-engine/playbackClock';
+import { PlaybackSpeedSelector } from '../lab/PlaybackSpeedSelector';
 import type {
   DecodedAudioAsset,
   DecodedVideoAsset,
@@ -17,6 +19,8 @@ interface RealMediaTradeoffPanelProps {
   audioAsset: DecodedAudioAsset | null;
   videoAsset: DecodedVideoAsset | null;
   activeMediaKind: 'audio' | 'video';
+  playbackSpeed?: PlaybackSpeed;
+  onPlaybackSpeedChange?: (speed: PlaybackSpeed) => void;
 }
 
 const AUDIO_EXPERIMENTS: Array<{
@@ -74,6 +78,8 @@ export function RealMediaTradeoffPanel({
   audioAsset,
   videoAsset,
   activeMediaKind,
+  playbackSpeed,
+  onPlaybackSpeedChange,
 }: RealMediaTradeoffPanelProps) {
   const [selectedAudioExp, setSelectedAudioExp] = useState<
     Exclude<MediaTradeoffExperimentId, 'exp-e-video-bitrate-vs-quality'>
@@ -82,6 +88,10 @@ export function RealMediaTradeoffPanel({
   const [report, setReport] = useState<MediaTradeoffExperimentReport | null>(null);
   const [isRunningExp, setIsRunningExp] = useState<boolean>(false);
   const [mobileAnalysisOpen, setMobileAnalysisOpen] = useState(false);
+  const [internalSpeed, setInternalSpeed] = useState<PlaybackSpeed>(1);
+  const activeSpeed = playbackSpeed ?? internalSpeed;
+  const handleSpeedChange = onPlaybackSpeedChange ?? setInternalSpeed;
+  const audioElsRef = useRef<Array<HTMLAudioElement | null>>([]);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -102,6 +112,12 @@ export function RealMediaTradeoffPanel({
       r.audioSamples && r.sampleRateHz ? createWavObjectUrl(r.audioSamples, r.sampleRateHz) : null
     );
   }, [report]);
+
+  useEffect(() => {
+    audioElsRef.current.forEach((el) => {
+      if (el) el.playbackRate = activeSpeed;
+    });
+  }, [activeSpeed, runAudioUrls]);
 
   useEffect(() => {
     return () => {
@@ -272,7 +288,16 @@ export function RealMediaTradeoffPanel({
             isRunningExp ? 'opacity-60 pointer-events-none' : ''
           }`}
         >
-          <h3 className="ml-h3">{report.title}</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <h3 className="ml-h3">{report.title}</h3>
+            {runAudioUrls.some(Boolean) && (
+              <PlaybackSpeedSelector
+                compact
+                speed={activeSpeed}
+                onSpeedChange={handleSpeedChange}
+              />
+            )}
+          </div>
 
           <div className={`grid gap-3.5 sm:gap-4 ${report.runs.length === 2 ? 'md:grid-cols-2' : report.runs.length === 4 ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3'}`}>
             {report.runs.map((run, idx) => {
@@ -302,7 +327,18 @@ export function RealMediaTradeoffPanel({
 
                   {audioUrl && (
                     <div className="min-w-0 pt-2">
-                      <audio controls src={audioUrl} aria-label={`${run.label} recovered audio`} className="w-full max-w-full min-w-0" />
+                      <audio
+                        ref={(el) => {
+                          audioElsRef.current[idx] = el;
+                        }}
+                        controls
+                        src={audioUrl}
+                        onLoadedMetadata={(e) => {
+                          e.currentTarget.playbackRate = activeSpeed;
+                        }}
+                        aria-label={`${run.label} recovered audio`}
+                        className="w-full max-w-full min-w-0"
+                      />
                     </div>
                   )}
                 </div>
