@@ -103,7 +103,10 @@ export interface TopicSimulationLink {
     | 'fm-modulation'
     | 'pm-modulation'
     | 'awgn-snr'
-    | 'scheme-snr-compare';
+    | 'scheme-snr-compare'
+    | 'awgn-channel-lab'
+    | 'analog-noise-fom-lab'
+    | 'fm-pre-de-emphasis-lab';
   defaultParams: {
     waveform?: 'sine' | 'square' | 'triangle' | 'pulse';
     frequencyHz?: number;

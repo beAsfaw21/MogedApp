@@ -18,8 +18,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AmComparisonLabPanel } from '../components/lab/AmComparisonLabPanel';
+import { AnalogNoisePerformancePanel } from '../components/lab/AnalogNoisePerformancePanel';
 import { AngleModulationPanel } from '../components/lab/AngleModulationPanel';
+import { AwgnChannelLabPanel } from '../components/lab/AwgnChannelLabPanel';
 import { BesselCarsonLabPanel } from '../components/lab/BesselCarsonLabPanel';
+import { FmPreDeEmphasisLabPanel } from '../components/lab/FmPreDeEmphasisLabPanel';
 import { FourierSeriesLabPanel } from '../components/lab/FourierSeriesLabPanel';
 import { FourierTransformPulsePanel } from '../components/lab/FourierTransformPulsePanel';
 import { HilbertTransformLabPanel } from '../components/lab/HilbertTransformLabPanel';
@@ -103,6 +106,14 @@ function resolveTopicSimulationMeta(topic: TopicModule): {
   title: string;
   isSynthesized: boolean;
 } {
+  if (topic.id === 'ch4-topic-4') {
+    return {
+      preset: 'awgn-snr',
+      guideKey: 'fm-threshold-tradeoff',
+      title: 'FM Threshold & Noise-Drop Simulator',
+      isSynthesized: true,
+    };
+  }
   if (topic.simulation) {
     return {
       preset: topic.simulation.presetMode,
@@ -116,14 +127,6 @@ function resolveTopicSimulationMeta(topic: TopicModule): {
       preset: 'scheme-snr-compare',
       guideKey: 'pre-post-snr-explorer',
       title: 'Pre-Detection vs. Post-Detection SNR Explorer',
-      isSynthesized: true,
-    };
-  }
-  if (topic.id === 'ch4-topic-4') {
-    return {
-      preset: 'awgn-snr',
-      guideKey: 'fm-threshold-tradeoff',
-      title: 'FM Threshold & Noise-Drop Simulator',
       isSynthesized: true,
     };
   }
@@ -777,7 +780,10 @@ function MobileTopicWorkspace({
     simMeta.preset === 'hilbert-transform-lab' ||
     simMeta.preset === 'am-family-compare' ||
     simMeta.preset === 'angle-fundamentals' ||
-    simMeta.preset === 'bessel-carson-lab';
+    simMeta.preset === 'bessel-carson-lab' ||
+    simMeta.preset === 'awgn-channel-lab' ||
+    simMeta.preset === 'analog-noise-fom-lab' ||
+    simMeta.preset === 'fm-pre-de-emphasis-lab';
 
   const simData = useMemo(() => {
     const cfg: SimulationConfig = createDefaultSimulationConfig();
@@ -1340,6 +1346,15 @@ function MobileTopicWorkspace({
             {simData.preset === 'bessel-carson-lab' && (
               <BesselCarsonLabPanel compactMobileMode />
             )}
+            {simData.preset === 'awgn-channel-lab' && (
+              <AwgnChannelLabPanel compactMobileMode />
+            )}
+            {simData.preset === 'analog-noise-fom-lab' && (
+              <AnalogNoisePerformancePanel compactMobileMode />
+            )}
+            {simData.preset === 'fm-pre-de-emphasis-lab' && (
+              <FmPreDeEmphasisLabPanel compactMobileMode />
+            )}
           </div>
         ) : (
           <div className="space-y-3">
@@ -1516,6 +1531,20 @@ function MobileTopicWorkspace({
                 {observation.explanation}
               </p>
             </section>
+
+            {topic.id === 'ch4-topic-4' && (
+              <section className="ml-card rounded-2xl border p-4 space-y-3">
+                <div>
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                    Additional Simulation Subsection · Chapter 4 Part 3
+                  </div>
+                  <h2 className="ml-h2 mt-0.5">
+                    FM Pre-Emphasis &amp; De-Emphasis Channel Simulation
+                  </h2>
+                </div>
+                <FmPreDeEmphasisLabPanel compactMobileMode />
+              </section>
+            )}
           </div>
         )}
       </div>

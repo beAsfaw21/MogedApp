@@ -621,7 +621,7 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
   {
     id: 'cmp-ch4-schemes-awgn',
     chapterId: 'dc-ch4',
-    topicIds: ['ch4-topic-3'],
+    topicIds: ['ch4-topic-2'],
     title: 'Modulation Schemes Under Equivalent AWGN Conditions',
     subtitle:
       'Master comparison of Conventional AM, DSB-SC, SSB, and Wideband FM for power, bandwidth, and noise resistance',

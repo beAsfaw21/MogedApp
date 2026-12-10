@@ -674,7 +674,7 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
   {
     id: 'fr-fom',
     chapterId: 'dc-ch4',
-    topicId: 'ch4-topic-3',
+    topicId: 'ch4-topic-2',
     sectionId: 'eq-fom-fm',
     title: 'WBFM Figure of Merit & Output SNR',
     category: 'noise',
@@ -711,7 +711,7 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     lessonTarget: {
       chapterId: 'dc-ch4',
-      topicId: 'ch4-topic-3',
+      topicId: 'ch4-topic-2',
       sectionId: 'eq-fom-fm',
       label: 'Ch 4 · Figure of Merit Across Schemes',
     },
@@ -856,13 +856,13 @@ export const glossaryTerms: GlossaryTerm[] = [
     symbol: '\\text{SNR}_O / \\gamma',
     category: 'noise',
     chapterId: 'dc-ch4',
-    topicId: 'ch4-topic-3',
+    topicId: 'ch4-topic-2',
     sectionId: 'eq-fom-table',
     definition: 'Ratio of post-detection output SNR to baseband channel reference SNR γ = SR / (N0 W), benchmarking noise immunity across modulation schemes.',
     whyItMatters: 'Permits apples-to-apples comparison between baseband, AM, DSB-SC, SSB, PM, and WBFM under identical received power and noise density.',
     formulaLatex: '\\text{FoM} = \\frac{\\text{SNR}_O}{\\gamma}',
     relatedTermIds: ['gl-snr', 'gl-awgn', 'gl-fm'],
-    lessonTarget: { chapterId: 'dc-ch4', topicId: 'ch4-topic-3', sectionId: 'eq-fom-table', label: 'Ch 4 · Figure of Merit' },
+    lessonTarget: { chapterId: 'dc-ch4', topicId: 'ch4-topic-2', sectionId: 'eq-fom-table', label: 'Ch 4 · Figure of Merit' },
     labTarget: {
       mode: 'general-lab',
       presetKey: 'low-snr',

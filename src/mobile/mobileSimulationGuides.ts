@@ -595,6 +595,106 @@ export const MOBILE_SIMULATION_GUIDES: Partial<
       };
     },
   },
+
+  'awgn-channel-lab': {
+    exploreSummary:
+      'Trace r(t) = a·s(t) + n(t) through modulation, channel attenuation, and truly band-limited AWGN in time, frequency, and statistical histogram views.',
+    controlHints: {
+      waveform: 'Compare sine, triangle, unipolar pulse, and bipolar square waveforms.',
+      snrDb: 'Adjust noise PSD, variance, SNR, or thermal temperature kTB consistently.',
+    },
+    presets: {
+      basic: {
+        label: 'Basic',
+        summary: 'Conventional AM over a moderate AWGN channel.',
+        apply: () => ({ waveform: 'sine', frequencyHz: 48, snrDb: 16 }),
+      },
+      intermediate: {
+        label: 'Intermediate',
+        summary: 'Square wave modulation under higher attenuation.',
+        apply: () => ({ waveform: 'square', frequencyHz: 48, snrDb: 10 }),
+      },
+      custom: {
+        label: 'Custom',
+        summary: 'Configure full message, modulator, attenuation, and AWGN controls.',
+        apply: () => ({}),
+      },
+    },
+    observe: (_params, measurements) => ({
+      tone: 'nominal',
+      statusLabel: 'AWGN Channel',
+      headline: `Occupied BW ${measurements.carsonBandwidthHz.toFixed(0)} Hz`,
+      explanation:
+        'Noise is added after modulation and attenuation so attenuation reduces signal power a²Ps while receiver noise power remains independent of attenuation.',
+    }),
+  },
+
+  'analog-noise-fom-lab': {
+    exploreSummary:
+      'Benchmark AM, DSB-SC, SSB, PM, and FM side-by-side across Pre-Detection SNR, Post-Detection SNR, Reference SNR, and Figure of Merit.',
+    controlHints: {
+      schemeOverride: 'Inspect any of the 5 modulation schemes and compare measured vs theoretical FOM.',
+      snrDb: 'Increase attenuation or noise PSD to observe the ~10 dB FM/PM threshold.',
+    },
+    presets: {
+      basic: {
+        label: 'Basic',
+        summary: 'Baseline sinusoidal FOM comparison above threshold.',
+        apply: () => ({ waveform: 'sine', frequencyHz: 48, snrDb: 18 }),
+      },
+      intermediate: {
+        label: 'Intermediate',
+        summary: 'Inspect wideband FM gain vs threshold.',
+        apply: () => ({ waveform: 'sine', frequencyHz: 48, snrDb: 10, schemeOverride: 'fm' }),
+      },
+      custom: {
+        label: 'Custom',
+        summary: 'Run all 10 guided experiments and parameter sweeps.',
+        apply: () => ({}),
+      },
+    },
+    observe: (_params, measurements) => ({
+      tone: 'nominal',
+      statusLabel: 'Multi-Scheme FOM',
+      headline: `Reference comparison active · BW ${measurements.carsonBandwidthHz.toFixed(0)} Hz`,
+      explanation:
+        'Compare Pre-Detection, Post-Detection, and Reference SNR (dB) separately from linear Figure of Merit.',
+    }),
+  },
+
+  'fm-pre-de-emphasis-lab': {
+    exploreSummary:
+      'Compare Conventional FM against matched Pre-emphasis and De-emphasis across identical AWGN to observe message restoration and high-frequency noise reduction.',
+    controlHints: {
+      waveform: 'Test sine, triangle, square, and rectangular pulse signals.',
+      frequencyHz: 'Compare frequencies below vs. above cutoff f₁ = 1/(2πτ).',
+      snrDb: 'Increase channel noise PSD to inspect recovered waveform clarity.',
+    },
+    presets: {
+      basic: {
+        label: 'Basic',
+        summary: 'Matched 75 μs pre-emphasis and de-emphasis on a 5 kHz tone.',
+        apply: () => ({ waveform: 'sine', frequencyHz: 48, snrDb: 14 }),
+      },
+      intermediate: {
+        label: 'Intermediate',
+        summary: 'Triangle wave showing Case B spectral distortion vs. Case C restoration.',
+        apply: () => ({ waveform: 'triangle', frequencyHz: 48, snrDb: 14 }),
+      },
+      custom: {
+        label: 'Custom',
+        summary: 'Adjust τ (50 μs, 75 μs, custom), deviation, and channel noise.',
+        apply: () => ({}),
+      },
+    },
+    observe: (_params, measurements) => ({
+      tone: 'nominal',
+      statusLabel: 'Pre/De-Emphasis',
+      headline: `FM Bandwidth ${measurements.carsonBandwidthHz.toFixed(0)} Hz`,
+      explanation:
+        'De-emphasis alone suppresses high-frequency noise and message alike; matched pre-emphasis restores the message while keeping noise low.',
+    }),
+  },
 };
 
 export function getMobileSimulationGuide(

@@ -19,8 +19,11 @@ import { SpectrumPlot } from '../../components/visualizations/SpectrumPlot';
 import { IQPhasorPlot } from '../../components/visualizations/IQPhasorPlot';
 import { TradeoffComparisonModule } from '../../components/tradeoffs/TradeoffComparisonModule';
 import { AmComparisonLabPanel } from '../../components/lab/AmComparisonLabPanel';
+import { AnalogNoisePerformancePanel } from '../../components/lab/AnalogNoisePerformancePanel';
 import { AngleModulationPanel } from '../../components/lab/AngleModulationPanel';
+import { AwgnChannelLabPanel } from '../../components/lab/AwgnChannelLabPanel';
 import { BesselCarsonLabPanel } from '../../components/lab/BesselCarsonLabPanel';
+import { FmPreDeEmphasisLabPanel } from '../../components/lab/FmPreDeEmphasisLabPanel';
 import { FourierSeriesLabPanel } from '../../components/lab/FourierSeriesLabPanel';
 import { FourierTransformPulsePanel } from '../../components/lab/FourierTransformPulsePanel';
 import { HilbertTransformLabPanel } from '../../components/lab/HilbertTransformLabPanel';
@@ -766,7 +769,10 @@ function TopicRenderer({
     simData.preset === 'hilbert-transform-lab' ||
     simData.preset === 'am-family-compare' ||
     simData.preset === 'angle-fundamentals' ||
-    simData.preset === 'bessel-carson-lab';
+    simData.preset === 'bessel-carson-lab' ||
+    simData.preset === 'awgn-channel-lab' ||
+    simData.preset === 'analog-noise-fom-lab' ||
+    simData.preset === 'fm-pre-de-emphasis-lab';
 
   const topicWindowSamples = Math.min(320, simData.result.samples.length);
   const topicPlayback = useSimulationPlayback({
@@ -1054,6 +1060,11 @@ function TopicRenderer({
         >
           <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
             <div>
+              {simData.preset === 'fm-pre-de-emphasis-lab' && (
+                <div className="mb-1 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                  Additional Simulation Subsection · Chapter 4 Part 3
+                </div>
+              )}
               <h2 className="font-display text-xl sm:text-[28px] font-bold text-[#17243a] dark:text-white">
                 {topic.simulation.title}
               </h2>
@@ -1071,6 +1082,9 @@ function TopicRenderer({
                 <AngleModulationPanel activeMode={angleMode} onModeChange={setAngleMode} />
               )}
               {simData.preset === 'bessel-carson-lab' && <BesselCarsonLabPanel />}
+              {simData.preset === 'awgn-channel-lab' && <AwgnChannelLabPanel />}
+              {simData.preset === 'analog-noise-fom-lab' && <AnalogNoisePerformancePanel />}
+              {simData.preset === 'fm-pre-de-emphasis-lab' && <FmPreDeEmphasisLabPanel />}
             </div>
           ) : (
             <>
