@@ -113,7 +113,7 @@ test('all published chapters 1-4 include complete topics matching topicTitles', 
   const seenTopicIds = new Set<string>();
   for (const ch of published) {
     const expectedCount =
-      ch.id === 'dc-ch1' ? 6 : ch.id === 'dc-ch2' ? 5 : ch.id === 'dc-ch3' ? 6 : 3;
+      ch.id === 'dc-ch1' ? 6 : ch.id === 'dc-ch2' ? 5 : ch.id === 'dc-ch3' ? 6 : 6;
     assert.equal(ch.topics.length, expectedCount, `${ch.id} should have ${expectedCount} full topics`);
     assert.equal(ch.topics.length, ch.topicTitles.length, `${ch.id} topicTitles mismatch`);
     for (const topic of ch.topics) {
