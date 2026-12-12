@@ -22,8 +22,8 @@ test('curriculumRegistry exposes expandable subjects and chapters 1-7', () => {
 
   const published = getChaptersByStatus('published');
   const planned = getChaptersByStatus('planned');
-  assert.equal(published.length, 4);
-  assert.equal(planned.length, 3);
+  assert.equal(published.length, 5);
+  assert.equal(planned.length, 2);
 
   const ch1 = getChapterById('dc-ch1');
   assert.ok(ch1 && ch1.topics.length >= 4);
@@ -106,14 +106,22 @@ test('all engineering applications include valid signal chain steps and working 
   }
 });
 
-test('all published chapters 1-4 include complete topics matching topicTitles', () => {
+test('all published chapters 1-5 include complete topics matching topicTitles', () => {
   const published = getChaptersByStatus('published');
-  assert.equal(published.length, 4);
+  assert.equal(published.length, 5);
 
   const seenTopicIds = new Set<string>();
   for (const ch of published) {
     const expectedCount =
-      ch.id === 'dc-ch1' ? 6 : ch.id === 'dc-ch2' ? 5 : ch.id === 'dc-ch3' ? 6 : 6;
+      ch.id === 'dc-ch1'
+        ? 6
+        : ch.id === 'dc-ch2'
+          ? 5
+          : ch.id === 'dc-ch3'
+            ? 6
+            : ch.id === 'dc-ch4'
+              ? 6
+              : 10;
     assert.equal(ch.topics.length, expectedCount, `${ch.id} should have ${expectedCount} full topics`);
     assert.equal(ch.topics.length, ch.topicTitles.length, `${ch.id} topicTitles mismatch`);
     for (const topic of ch.topics) {

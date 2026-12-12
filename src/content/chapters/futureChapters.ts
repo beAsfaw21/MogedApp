@@ -1,4 +1,18 @@
 import type { ChapterModule } from '../../types/curriculum';
+import {
+  topic5DpcmAndDm,
+  topic5LineCoding,
+  topic5Pcm,
+  topic5Quantization,
+  topic5Sampling,
+} from './chapter5DigitalBaseband';
+import {
+  topic5Ask,
+  topic5Comparative,
+  topic5Fsk,
+  topic5Psk,
+  topic5Qam,
+} from './chapter5DigitalPassband';
 
 export const chapter5DigitalMod: ChapterModule = {
   id: 'dc-ch5',
@@ -7,13 +21,13 @@ export const chapter5DigitalMod: ChapterModule = {
   slug: 'digital-signal-and-modulation',
   title: 'Digital Signal & Modulation',
   subtitle: 'Sampling, quantization, PCM, DPCM, delta modulation, line coding, ASK, FSK, PSK, QPSK, QAM & constellations',
-  status: 'planned',
-  version: '0.1.0',
-  milestone: 'Milestone 4 — Planned Expansion',
+  status: 'published',
+  version: '2.0.0',
+  milestone: 'Milestone 4 Core',
   difficulty: 'intermediate',
   description:
-    'Bridge analog waveforms to digital bitstreams via Nyquist sampling, uniform/companded quantization, baseband line coding, and passband M-ary constellations (BPSK, QPSK, M-QAM).',
-  prerequisites: ['Chapters 1–4', 'Discrete Fourier & Nyquist sampling theory'],
+    'Bridge analog waveforms to digital bitstreams via Nyquist sampling, uniform/companded quantization, PCM/DPCM/Delta Modulation, baseband line coding, and passband digital constellations (ASK, FSK, BPSK, QPSK, M-PSK, M-QAM).',
+  prerequisites: ['Chapters 1–4', 'Fourier spectra, I/Q orthogonality & AWGN SNR'],
   objectives: [
     {
       id: 'ch5-obj-1',
@@ -27,14 +41,43 @@ export const chapter5DigitalMod: ChapterModule = {
       statement: 'Represent binary and M-ary digital modulation (ASK, FSK, PSK, QPSK, QAM) on 2D signal-space constellations.',
       bloomLevel: 'apply',
     },
+    {
+      id: 'ch5-obj-3',
+      code: 'LO-5.3',
+      statement: 'Evaluate baseband line coding waveforms (NRZ, RZ, Manchester, AMI, Pseudoternary) across DC wander, clock sync, and PSD.',
+      bloomLevel: 'analyze',
+    },
+    {
+      id: 'ch5-obj-4',
+      code: 'LO-5.4',
+      statement: 'Compare digital modulation schemes consistently across spectral efficiency, symbol rate, Eb/N0 AWGN BER, and receiver complexity.',
+      bloomLevel: 'evaluate',
+    },
   ],
   topicTitles: [
-    'Sampling Theorem & Quantization (PCM, DPCM, DM)',
-    'Baseband Line Coding & PSD',
-    'Binary Passband Modulation (ASK, FSK, BPSK)',
-    'Quadrature Constellations (QPSK & M-QAM)',
+    topic5Sampling.title,
+    topic5Quantization.title,
+    topic5Pcm.title,
+    topic5DpcmAndDm.title,
+    topic5LineCoding.title,
+    topic5Ask.title,
+    topic5Fsk.title,
+    topic5Psk.title,
+    topic5Qam.title,
+    topic5Comparative.title,
   ],
-  topics: [],
+  topics: [
+    topic5Sampling,
+    topic5Quantization,
+    topic5Pcm,
+    topic5DpcmAndDm,
+    topic5LineCoding,
+    topic5Ask,
+    topic5Fsk,
+    topic5Psk,
+    topic5Qam,
+    topic5Comparative,
+  ],
 };
 
 export const chapter6DigitalRx: ChapterModule = {
