@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { AdvancedApplicationGuideView } from '../components/applications/AdvancedApplicationGuideView';
 import { ApplicationHeroVisual } from '../components/applications/ApplicationHeroVisual';
 import { BeginnerParameterExplorer } from '../components/applications/BeginnerParameterExplorer';
 import { SignalFlowDiagram } from '../components/applications/SignalFlowDiagram';
@@ -237,6 +238,7 @@ function MobileApplicationsPanel({
   const [selectedAppId, setSelectedAppId] = useState<string>(
     engineeringApplications[0]?.id ?? 'app-satellite-comms'
   );
+  const [mobileLevel, setMobileLevel] = useState<'beginner' | 'advanced'>('beginner');
   const [showTermsAndUses, setShowTermsAndUses] = useState(false);
   const [showHardwareParts, setShowHardwareParts] = useState(false);
   const [showParametersExplorer, setShowParametersExplorer] = useState(false);
@@ -317,6 +319,41 @@ function MobileApplicationsPanel({
         </div>
       </article>
 
+      {/* Beginner vs. Undergraduate Engineering Depth Switcher */}
+      <div
+        className="ml-segmented !grid grid-cols-2 w-full"
+        role="group"
+        aria-label="Application explanation level"
+      >
+        <button
+          type="button"
+          onClick={() => setMobileLevel('beginner')}
+          aria-pressed={mobileLevel === 'beginner'}
+          data-active={mobileLevel === 'beginner'}
+          className="ml-segmented-tab !min-h-[44px] w-full"
+        >
+          Beginner Guide
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileLevel('advanced')}
+          aria-pressed={mobileLevel === 'advanced'}
+          data-active={mobileLevel === 'advanced'}
+          className="ml-segmented-tab !min-h-[44px] w-full"
+        >
+          Undergraduate Engineering
+        </button>
+      </div>
+
+      {mobileLevel === 'advanced' ? (
+        <AdvancedApplicationGuideView
+          application={activeApp}
+          onNavigate={onNavigate}
+          onSimulateApplication={onSimulateApplication}
+          compactHeader
+        />
+      ) : (
+        <>
       {/* Unified Overview & How the System Works */}
       {guide && (
         <section className="ml-card rounded-2xl border p-4 space-y-4">
@@ -620,6 +657,8 @@ function MobileApplicationsPanel({
           </div>
         )}
       </section>
+        </>
+      )}
     </div>
   );
 }

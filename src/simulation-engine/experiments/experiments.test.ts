@@ -179,4 +179,70 @@ test('SDR engine computes ADC quantization SQNR and I/Q imbalance image rejectio
     imbalanced.imageRejectionRatioDb < balanced.imageRejectionRatioDb - 20,
     'I/Q gain/phase mismatch must degrade Image Rejection Ratio'
   );
+
+  const aliased = runSdrPlatformSimulation({
+    ...defaults,
+    sampleRateKsps: 4096,
+    toneFreqHz: 3200,
+  });
+  assert.equal(aliased.nyquistFreqHz, 2048);
+  assert.equal(aliased.isAliased, true);
+  assert.equal(aliased.apparentToneHz, 896);
+  assert.equal(aliased.fftBinResolutionHz, 8);
+});
+
+test('Upgraded engines compute digital satellite Eb/N0, optical nonlinearity warning, MIMO path loss, Aviation AM, and Radar grating lobes', () => {
+  // Satellite: Eb/N0, delay, Doppler
+  const satDef = APPLICATION_EXPERIMENT_REGISTRY['satellite-telemetry'].defaultParams;
+  const satLowRate = runSatelliteLinkSimulation({
+    ...satDef,
+    modulation: 'qpsk',
+    dataRateKbps: 64,
+    radialVelocityKms: 4.5,
+  });
+  const satHighRate = runSatelliteLinkSimulation({
+    ...satDef,
+    modulation: 'qpsk',
+    dataRateKbps: 512,
+    radialVelocityKms: -4.5,
+  });
+  assert.ok(satLowRate.ebNoDb > satHighRate.ebNoDb + 8.5, '8x data rate must reduce Eb/N0 by ~9 dB');
+  assert.ok(satLowRate.propagationDelayMs > 0);
+  assert.ok(satLowRate.dopplerShiftKhz > 0 && satHighRate.dopplerShiftKhz < 0);
+
+  // Optical: launch power and nonlinear Kerr warning
+  const optDef = APPLICATION_EXPERIMENT_REGISTRY['optical-fiber'].defaultParams;
+  const optLinear = runOpticalFiberSimulation({ ...optDef, launchPowerDbm: 0 });
+  const optNonlinear = runOpticalFiberSimulation({ ...optDef, launchPowerDbm: 6 });
+  assert.equal(optLinear.nonlinearPenaltyWarning, null);
+  assert.ok(optNonlinear.nonlinearPenaltyWarning !== null);
+  assert.ok(optNonlinear.osnrDb > optLinear.osnrDb);
+
+  // MIMO: distance + NLOS penalty + Shannon capacity upper bound
+  const mimoDef = APPLICATION_EXPERIMENT_REGISTRY['massive-mimo'].defaultParams;
+  const mimoLos = runWirelessMimoSimulation({ ...mimoDef, userDistanceM: 100, channelCondition: 'los' });
+  const mimoNlos = runWirelessMimoSimulation({ ...mimoDef, userDistanceM: 300, channelCondition: 'nlos-blocked' });
+  assert.ok(mimoNlos.effectiveSnrDb < mimoLos.effectiveSnrDb - 15);
+  assert.ok(mimoLos.shannonBoundBpsHz >= mimoLos.spectralEfficiencyBpsHz);
+
+  // Broadcast: Aviation VHF AM service mode
+  const bcDef = APPLICATION_EXPERIMENT_REGISTRY['radio-broadcasting'].defaultParams;
+  const bcAv = runBroadcastRadioSimulation({ ...bcDef, mode: 'am', amService: 'vhf-aviation' });
+  assert.equal(bcAv.amService, 'vhf-aviation');
+  assert.ok(bcAv.stationLabel.includes('Aviation VHF AM'));
+  assert.equal(bcAv.occupiedBandwidthKhz, 8.33);
+
+  // Radar: ULA grating lobe at d/lambda = 0.9 steered to 45 deg, plus range folding
+  const radDef = APPLICATION_EXPERIMENT_REGISTRY['pulse-doppler-radar'].defaultParams;
+  const radGrating = runRadarPulseDopplerSimulation({
+    ...radDef,
+    elementSpacingLambda: 0.9,
+    steeringAngleDeg: 45,
+    prfKhz: 12,
+    targetRangeKm: 18,
+  });
+  assert.equal(radGrating.hasGratingLobe, true);
+  assert.ok(radGrating.gratingLobeAngleDeg !== null);
+  assert.equal(radGrating.isRangeAmbiguous, true);
+  assert.ok(radGrating.apparentRangeKm < radGrating.unambiguousRangeKm);
 });

@@ -3,6 +3,8 @@ import { fftInPlace } from '../fourier';
 import { createSeededRng } from '../signals';
 
 export interface OpticalSimulationOutput {
+  launchPowerDbm: number;
+  receivedOpticalPowerDbm: number;
   totalAttenuationDb: number;
   osnrDb: number;
   chromaticDispersionPsPerNm: number;
@@ -10,6 +12,7 @@ export interface OpticalSimulationOutput {
   bitRateGbps: number;
   evmPct: number;
   measuredBer: number;
+  nonlinearPenaltyWarning: string | null;
   txWavePreview: Array<{ idx: number; i: number; q: number }>;
   rxConstellation: Array<{ i: number; q: number }>;
   rawDispersedConstellation: Array<{ i: number; q: number }>;
@@ -20,12 +23,18 @@ export interface OpticalSimulationOutput {
 export function runOpticalFiberSimulation(
   params: OpticalExperimentParams
 ): OpticalSimulationOutput {
+  const launchPowerDbm = params.launchPowerDbm ?? 0;
   const totalAttenuationDb = params.fiberLengthKm * params.attenuationDbPerKm;
-  // Standard single-span OSNR formula at 0 dBm launch power (0.1 nm ref BW -> 58 dBm constant)
+  const receivedOpticalPowerDbm = launchPowerDbm - totalAttenuationDb;
+  // Standard single-span OSNR formula (0.1 nm ref BW -> 58 dBm constant at 1550 nm)
   const osnrDb = Math.max(
     4,
-    Math.min(55, 0 - totalAttenuationDb + 58 - params.edfaNoiseFigureDb)
+    Math.min(58, launchPowerDbm - totalAttenuationDb + 58 - params.edfaNoiseFigureDb)
   );
+  const nonlinearPenaltyWarning =
+    launchPowerDbm > 3
+      ? `High launch power (+${launchPowerDbm.toFixed(1)} dBm > +3 dBm) increases Kerr self-phase modulation (SPM) nonlinear phase noise—linear OSNR formula overstates real margin.`
+      : null;
   const chromaticDispersionPsPerNm = params.dispersionPsPerNmKm * params.fiberLengthKm;
 
   const bitsPerSym = params.modulation === 'qpsk' ? 2 : 4;
@@ -229,6 +238,8 @@ export function runOpticalFiberSimulation(
   }));
 
   return {
+    launchPowerDbm,
+    receivedOpticalPowerDbm,
     totalAttenuationDb,
     osnrDb,
     chromaticDispersionPsPerNm,
@@ -236,6 +247,7 @@ export function runOpticalFiberSimulation(
     bitRateGbps,
     evmPct,
     measuredBer,
+    nonlinearPenaltyWarning,
     txWavePreview,
     rxConstellation,
     rawDispersedConstellation,

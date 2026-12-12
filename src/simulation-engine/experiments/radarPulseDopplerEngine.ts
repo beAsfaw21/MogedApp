@@ -10,13 +10,36 @@ export interface RadarSimulationOutput {
   timeBandwidthProduct: number;
   compressionGainDb: number;
   unambiguousRangeKm: number;
+  unambiguousVelocityMps: number;
+  isRangeAmbiguous: boolean;
+  isVelocityAmbiguous: boolean;
+  apparentRangeKm: number;
   dopplerShiftHz: number;
   estimatedRangeKm: number;
   estimatedVelocityMps: number;
   peakToSidelobeDb: number;
+  beamwidthDeg: number;
+  hasGratingLobe: boolean;
+  gratingLobeAngleDeg: number | null;
+  clutterEnabled: boolean;
+  beamPattern: Array<{ angleDeg: number; gainDb: number }>;
   rangeProfile: Array<{ rangeKm: number; txEnv: number; echoEnv: number; compressedMag: number }>;
   chirpWaveform: Array<{ tUs: number; txRe: number; txIm: number; rxEchoRe: number }>;
   dopplerSpectrum: Array<{ velocityMps: number; magDb: number }>;
+}
+
+function computeUlaGain(
+  thetaDeg: number,
+  steerDeg: number,
+  elements: number,
+  dOverLambda: number
+): number {
+  const sinDiff =
+    Math.sin((thetaDeg * Math.PI) / 180) - Math.sin((steerDeg * Math.PI) / 180);
+  const psi = 2 * Math.PI * dOverLambda * sinDiff;
+  const denom = Math.sin(psi / 2);
+  if (Math.abs(denom) < 1e-6) return 1.0;
+  return Math.min(1.0, Math.abs(Math.sin((elements * psi) / 2) / (elements * denom)));
 }
 
 export function runRadarPulseDopplerSimulation(
@@ -33,8 +56,72 @@ export function runRadarPulseDopplerSimulation(
   const compressionGainDb = 10 * Math.log10(timeBandwidthProduct);
 
   const unambiguousRangeKm = SPEED_OF_LIGHT / (2 * params.prfKhz * 1e3 * 1000);
+  const lambdaM = SPEED_OF_LIGHT / (params.carrierFreqGhz * 1e9);
+  const unambiguousVelocityMps = (lambdaM * (params.prfKhz * 1e3)) / 4;
   const dopplerShiftHz =
     (2 * params.targetVelocityMps * (params.carrierFreqGhz * 1e9)) / SPEED_OF_LIGHT;
+
+  const isRangeAmbiguous = params.targetRangeKm > unambiguousRangeKm;
+  const apparentRangeKm = isRangeAmbiguous
+    ? params.targetRangeKm % unambiguousRangeKm
+    : params.targetRangeKm;
+  const isVelocityAmbiguous = Math.abs(params.targetVelocityMps) > unambiguousVelocityMps;
+
+  // ULA Phased-Array Angular Beamforming Pattern & Grating Lobe Analysis
+  const arrayElementCount = params.arrayElementCount ?? 16;
+  const elementSpacingLambda = params.elementSpacingLambda ?? 0.5;
+  const steeringAngleDeg = params.steeringAngleDeg ?? 15;
+  const clutterEnabled = params.clutterEnabled ?? true;
+
+  const beamPattern: RadarSimulationOutput['beamPattern'] = [];
+  for (let angleDeg = -90; angleDeg <= 90; angleDeg += 2) {
+    const af = computeUlaGain(
+      angleDeg,
+      steeringAngleDeg,
+      arrayElementCount,
+      elementSpacingLambda
+    );
+    beamPattern.push({
+      angleDeg,
+      gainDb: Math.max(-40, 20 * Math.log10(Math.max(1e-3, af))),
+    });
+  }
+
+  // Numerical 3-dB HPBW around steering angle using 0.5 deg grid
+  let leftEdge = steeringAngleDeg;
+  let rightEdge = steeringAngleDeg;
+  for (let a = steeringAngleDeg; a >= -90; a -= 0.5) {
+    const db =
+      20 *
+      Math.log10(
+        Math.max(1e-3, computeUlaGain(a, steeringAngleDeg, arrayElementCount, elementSpacingLambda))
+      );
+    if (db < -3) break;
+    leftEdge = a;
+  }
+  for (let a = steeringAngleDeg; a <= 90; a += 0.5) {
+    const db =
+      20 *
+      Math.log10(
+        Math.max(1e-3, computeUlaGain(a, steeringAngleDeg, arrayElementCount, elementSpacingLambda))
+      );
+    if (db < -3) break;
+    rightEdge = a;
+  }
+  const beamwidthDeg = Math.max(1.5, rightEdge - leftEdge);
+
+  let gratingLobeAngleDeg: number | null = null;
+  for (const m of [-1, 1]) {
+    const sinG = Math.sin((steeringAngleDeg * Math.PI) / 180) + m / elementSpacingLambda;
+    if (Math.abs(sinG) <= 0.995) {
+      const candidate = (Math.asin(sinG) * 180) / Math.PI;
+      if (Math.abs(candidate - steeringAngleDeg) > beamwidthDeg) {
+        gratingLobeAngleDeg = Math.round(candidate * 10) / 10;
+        break;
+      }
+    }
+  }
+  const hasGratingLobe = gratingLobeAngleDeg !== null;
 
   // Build 512 range bins spanning [0, 50 km]
   const nBins = 512;
@@ -48,7 +135,7 @@ export function runRadarPulseDopplerSimulation(
   );
   const targetBin = Math.max(
     10,
-    Math.min(nBins - pulseBins - 6, Math.round(params.targetRangeKm / kmPerBin))
+    Math.min(nBins - pulseBins - 6, Math.round(apparentRangeKm / kmPerBin))
   );
 
   const txRe = new Float64Array(nBins);
@@ -125,7 +212,7 @@ export function runRadarPulseDopplerSimulation(
     }
   }
 
-  // Measure sidelobe ratio outside +/- 6 bins of peak
+  // Measure sidelobe ratio outside +/- 10 bins of peak
   let maxNoiseSidelobe = 1e-6;
   for (let i = 0; i < nBins; i++) {
     if (Math.abs(i - peakBin) > 10 && mfMag[i] > maxNoiseSidelobe) {
@@ -159,10 +246,9 @@ export function runRadarPulseDopplerSimulation(
   const nDop = 64;
   const dopRe = new Float64Array(nDop);
   const dopIm = new Float64Array(nDop);
-  const lambdaM = SPEED_OF_LIGHT / (params.carrierFreqGhz * 1e9);
-  const vMax = (lambdaM * (params.prfKhz * 1e3)) / 4; // +/- unambiguous velocity
+  const vMax = unambiguousVelocityMps;
   const slowTimePulses = 16;
-  const pulseNormFreq = (dopplerShiftHz / (params.prfKhz * 1e3));
+  const pulseNormFreq = dopplerShiftHz / (params.prfKhz * 1e3);
 
   for (let p = 0; p < slowTimePulses; p++) {
     const win = 0.5 - 0.5 * Math.cos((2 * Math.PI * p) / (slowTimePulses - 1));
@@ -171,12 +257,14 @@ export function runRadarPulseDopplerSimulation(
     const g1 = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
     const g2 = Math.sqrt(-2 * Math.log(u1)) * Math.sin(2 * Math.PI * u2);
     const phi = 2 * Math.PI * pulseNormFreq * p;
-    dopRe[p] = win * Math.cos(phi) + g1 * noiseStd * 0.45;
+    const clutterRe = clutterEnabled ? 1.35 * win : 0;
+    dopRe[p] = win * Math.cos(phi) + clutterRe + g1 * noiseStd * 0.45;
     dopIm[p] = win * Math.sin(phi) + g2 * noiseStd * 0.45;
   }
   fftInPlace(dopRe, dopIm, false);
 
   let maxDop = 1e-6;
+  let maxMovingDop = 1e-6;
   let peakDopShiftIdx = nDop / 2;
   const shiftedMag = new Float64Array(nDop);
   for (let k = 0; k < nDop; k++) {
@@ -184,6 +272,10 @@ export function runRadarPulseDopplerSimulation(
     shiftedMag[k] = Math.hypot(dopRe[srcIdx], dopIm[srcIdx]);
     if (shiftedMag[k] > maxDop) {
       maxDop = shiftedMag[k];
+    }
+    const isZeroClutterNotch = clutterEnabled && Math.abs(k - nDop / 2) <= 2;
+    if (!isZeroClutterNotch && shiftedMag[k] > maxMovingDop) {
+      maxMovingDop = shiftedMag[k];
       peakDopShiftIdx = k;
     }
   }
@@ -206,10 +298,19 @@ export function runRadarPulseDopplerSimulation(
     timeBandwidthProduct,
     compressionGainDb,
     unambiguousRangeKm,
+    unambiguousVelocityMps,
+    isRangeAmbiguous,
+    isVelocityAmbiguous,
+    apparentRangeKm,
     dopplerShiftHz,
     estimatedRangeKm,
     estimatedVelocityMps,
     peakToSidelobeDb,
+    beamwidthDeg,
+    hasGratingLobe,
+    gratingLobeAngleDeg,
+    clutterEnabled,
+    beamPattern,
     rangeProfile,
     chirpWaveform,
     dopplerSpectrum,

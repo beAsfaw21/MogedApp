@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, Sliders } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import { useChartTheme } from '../../../context/ThemeContext';
 import { useSimulationPlayback } from '../../../hooks/useSimulationPlayback';
 import { runSdrPlatformSimulation } from '../../../simulation-engine/experiments/sdrPlatformEngine';
@@ -191,6 +191,17 @@ export function SdrExperimentPanel({
               </div>
 
               <SliderRow
+                id="sdr-tone"
+                label="Baseband Test Tone (f_m)"
+                value={params.toneFreqHz ?? 240}
+                min={120}
+                max={6000}
+                step={40}
+                unit="Hz"
+                onChange={(v) => onChange({ ...params, toneFreqHz: v })}
+              />
+
+              <SliderRow
                 id="sdr-snr"
                 label="RF Front-End SNR"
                 value={params.snrDb}
@@ -207,6 +218,15 @@ export function SdrExperimentPanel({
 
       {/* Right Displays & Telemetry */}
       <div className="min-w-0 lg:col-span-8 space-y-4 sm:space-y-5">
+        {sim.isAliased && (
+          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <span>
+              Spectral Aliasing Detected: Test tone {sim.toneFreqHz} Hz exceeds Nyquist limit ({sim.nyquistFreqHz.toFixed(0)} Hz) at {params.sampleRateKsps} sps and folds to an apparent ghost tone at {sim.apparentToneHz.toFixed(0)} Hz!
+            </span>
+          </div>
+        )}
+
         <section className="ml-card rounded-2xl border p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="ml-h3">
@@ -239,6 +259,15 @@ export function SdrExperimentPanel({
               accent={sim.outputSinadDb >= 15 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}
             />
           </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-xl border border-[var(--ml-border)] bg-[var(--ml-surface-soft)] px-3.5 py-2.5 font-mono text-xs text-[var(--ml-text-secondary)]">
+            <span>Nyquist fs/2 = {sim.nyquistFreqHz.toFixed(0)} Hz</span>
+            <span>Quant Step Δ = {sim.quantizationStepV.toFixed(4)} V</span>
+            <span>512-pt FFT Δf = {sim.fftBinResolutionHz.toFixed(1)} Hz/bin</span>
+          </div>
+          <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
+            Scope note: Models digital sampling, quantization, quadrature DDC, and FIR filtering on a normalized discrete DSP grid; RF front-end LNA saturation, local-oscillator phase noise, and real anti-aliasing analog filters are neglected.
+          </p>
         </section>
 
         <SimulationPlaybackBar

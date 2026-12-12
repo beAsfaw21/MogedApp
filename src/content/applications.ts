@@ -8,40 +8,40 @@ export const engineeringApplications: EngineeringApplication[] = [
     domain: 'Satellite Communications',
     imageUrl: '/src/assets/images/app_satellite_comms_1796219333851.jpg',
     summary:
-      'Long-haul Ka-band and S-band links connecting orbital spacecraft and ground stations under extreme path loss and thermal noise.',
+      'Long-haul S-band and Ka-band links connecting orbital spacecraft and ground stations under extreme path loss and thermal noise.',
     relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4', 'dc-ch5'],
-    keyConcepts: ['Constant-envelope angle modulation', 'Link budget SNR', 'Power-bandwidth trade-off'],
+    keyConcepts: ['Constant-envelope BPSK/QPSK & FM', 'Friis link budget & Eb/N0', 'Power-bandwidth trade-off'],
     typicalParameters: [
       { label: 'Carrier Band', value: '2.2 – 32 GHz' },
       { label: 'Free-Space Path Loss', value: '190 – 220 dB' },
       { label: 'Receiver Noise Temp', value: '20 – 75 K' },
     ],
     engineeringChallenge:
-      'Onboard traveling-wave tube amplifiers saturate easily, requiring constant-envelope modulation so amplitude nonlinearities do not distort the spectrum.',
+      'Onboard traveling-wave tube amplifiers (TWTAs) saturate easily, requiring constant-envelope modulation (modern CCSDS BPSK/QPSK or legacy analog FM/PM) so amplifier nonlinearities do not cause spectral regrowth.',
     systemRole:
-      'Combines narrowband/wideband phase and frequency modulation with low-noise cryogenic front ends to maintain positive post-detection SNR.',
+      'Combines coherent digital BPSK/QPSK (or introductory constant-envelope FM/PM) with forward error correction, large ground dishes, and cryogenic low-noise front ends to sustain positive Eb/N0 link margins.',
     signalChainSteps: [
       {
         stage: '1. Telemetry Source',
-        detail: 'Low-rate spacecraft sensor waveforms encoded as clean sinusoidal subcarriers.',
+        detail: 'Low-rate spacecraft sensor frames (CCSDS packets) or scaled analog test subcarriers.',
       },
       {
         stage: '2. Constant-Envelope Tx',
-        detail: 'Wideband FM (β = 3.2) keeps instantaneous amplitude flat so high-efficiency TWT amplifiers run near saturation.',
+        detail: 'Modern spacecraft use BPSK/QPSK/OQPSK with FEC; introductory lab preset uses Wideband FM (β = 3.2) to illustrate constant-envelope TWTA operation.',
       },
       {
         stage: '3. Deep-Space Channel',
-        detail: 'High path attenuation (6 dB scaled) and low pre-detection thermal AWGN (8 dB SNR).',
+        detail: 'Extreme free-space path loss, slant-range propagation delay, Doppler shift, and cryogenic thermal AWGN.',
       },
       {
-        stage: '4. FM Quadrature Rx',
-        detail: 'Frequency discrimination extracts positive post-detection SNR gain by trading wider Carson bandwidth for noise immunity.',
+        stage: '4. Coherent / FM Rx',
+        detail: 'Matched-filter coherent demodulation (for BPSK/QPSK) or quadrature FM discrimination recovers telemetry above threshold.',
       },
     ],
     labPreset: {
-      title: 'Satellite Wideband FM Telemetry',
+      title: 'Satellite Constant-Envelope Telemetry (FM Preset + BPSK/QPSK)',
       guide:
-        'Observe how constant-envelope FM (β = 3.2) maintains a flat I/Q circle and achieves higher post-detection SNR than the 8 dB noisy channel through frequency-deviation processing gain.',
+        'Observe constant-envelope amplitude stability in Wideband FM (β = 3.2), then switch to BPSK or QPSK in the Satellite Experiment to measure digital Eb/N0, bit-error rate, delay, and Doppler shift.',
       waveform: 'sine',
       frequencyHz: 40,
       modulation: 'fm',
@@ -62,8 +62,8 @@ export const engineeringApplications: EngineeringApplication[] = [
     imageUrl: '/src/assets/images/app_radar_array_1796219334729.jpg',
     summary:
       'Electromagnetically steered pulse trains and linear-FM chirps resolving target range, radial velocity, and azimuth simultaneously.',
-    relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4'],
-    keyConcepts: ['Rectangular pulse spectrum', 'Time-bandwidth product', 'Matched filter SNR'],
+    relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4', 'dc-ch5'],
+    keyConcepts: ['Phased-array beam steering', 'LFM pulse compression', 'Pulse-Doppler FFT & clutter rejection'],
     typicalParameters: [
       { label: 'Pulse Width τ', value: '0.5 – 20 μs' },
       { label: 'PRF', value: '1 – 50 kHz' },
@@ -271,8 +271,8 @@ export const engineeringApplications: EngineeringApplication[] = [
     domain: 'Digital Communication Systems',
     summary:
       'Programmable RF front ends where modulation, filtering, Hilbert splitting, and spectral analysis execute in real-time software.',
-    relatedChapterIds: ['dc-ch1', 'dc-ch2', 'dc-ch3', 'dc-ch4'],
-    keyConcepts: ['Analytic I/Q architecture', 'Digital down-conversion', 'Real-time FFT'],
+    relatedChapterIds: ['dc-ch1', 'dc-ch2', 'dc-ch3', 'dc-ch4', 'dc-ch5'],
+    keyConcepts: ['Analytic I/Q & Hilbert conversion', 'ADC quantization & Nyquist aliasing', 'Digital down-conversion & FIR filtering'],
     typicalParameters: [
       { label: 'Tuning Range', value: '70 MHz – 6 GHz' },
       { label: 'ADC Resolution', value: '12 – 16 bits' },

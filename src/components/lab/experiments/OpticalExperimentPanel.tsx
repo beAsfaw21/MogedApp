@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, Sliders } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import { useChartTheme } from '../../../context/ThemeContext';
 import { useSimulationPlayback } from '../../../hooks/useSimulationPlayback';
 import { runOpticalFiberSimulation } from '../../../simulation-engine/experiments/opticalFiberEngine';
@@ -161,6 +161,16 @@ export function OpticalExperimentPanel({
           {isAdvancedMode && (
             <div className="space-y-4 border-t border-[var(--ml-border)] pt-3">
               <OpticalSlider
+                id="opt-launch"
+                label="Tx Optical Launch Power"
+                value={params.launchPowerDbm ?? 0}
+                min={-6}
+                max={8}
+                step={0.5}
+                unit="dBm"
+                onChange={(v) => onChange({ ...params, launchPowerDbm: v })}
+              />
+              <OpticalSlider
                 id="opt-atten"
                 label="Fiber Attenuation (α)"
                 value={params.attenuationDbPerKm}
@@ -206,18 +216,26 @@ export function OpticalExperimentPanel({
       </aside>
 
       <div className="min-w-0 lg:col-span-8 space-y-4 sm:space-y-5">
+        {sim.nonlinearPenaltyWarning && (
+          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <span>{sim.nonlinearPenaltyWarning}</span>
+          </div>
+        )}
+
         <section className="ml-card rounded-2xl border p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="ml-h3">
               Optical Link OSNR, Chromatic Dispersion &amp; BER Telemetry
             </h2>
             <span className="font-mono text-xs sm:text-sm text-[var(--ml-accent-text)]">
-              λ = {params.wavelengthNm} nm · {sim.bitRateGbps} Gbps (Single-Pol Educational Model)
+              λ = {params.wavelengthNm} nm · Launch {sim.launchPowerDbm >= 0 ? '+' : ''}{sim.launchPowerDbm.toFixed(1)} dBm · {sim.bitRateGbps} Gbps (Single-Pol Model)
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <OpticalMetric label="OSNR (0.1 nm)" value={`${sim.osnrDb.toFixed(1)} dB`} accent="text-[var(--ml-accent-text)]" />
+            <OpticalMetric label="Rx Optical Power" value={`${sim.receivedOpticalPowerDbm.toFixed(1)} dBm`} />
             <OpticalMetric label="Span Loss" value={`${sim.totalAttenuationDb.toFixed(1)} dB`} />
             <OpticalMetric label="Accum. CD" value={`${sim.chromaticDispersionPsPerNm.toFixed(0)} ps/nm`} accent="text-amber-700 dark:text-amber-300" />
             <OpticalMetric label="Pulse Broaden" value={`${sim.pulseBroadeningFactor.toFixed(2)}×`} />

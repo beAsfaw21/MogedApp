@@ -2,10 +2,14 @@ import type { WirelessMimoExperimentParams } from '../../types/experiments';
 import { fftInPlace } from '../fourier';
 import { createSeededRng } from '../signals';
 
+const SPEED_OF_LIGHT = 299_792_458;
+
 export interface WirelessMimoSimulationOutput {
   arrayFactorPattern: Array<{ angleDeg: number; gainLinear: number; gainDb: number }>;
   beamGainDb: number;
   pointingErrorDeg: number;
+  fsplDb: number;
+  excessAttenuationDb: number;
   effectiveSnrDb: number;
   coherenceBandwidthMhz: number;
   ofdmSubcarriers: Array<{ subcarrierIdx: number; txMag: number; channelGainDb: number }>;
@@ -14,6 +18,8 @@ export interface WirelessMimoSimulationOutput {
   rawUnequalizedConstellation: Array<{ i: number; q: number }>;
   evmPct: number;
   measuredBer: number;
+  spectralEfficiencyBpsHz: number;
+  shannonBoundBpsHz: number;
   throughputMbps: number;
 }
 
@@ -50,7 +56,24 @@ export function runWirelessMimoSimulation(
   const maxArrayGainDb = 10 * Math.log10(nAnt);
   const beamGainDb = maxArrayGainDb + 20 * Math.log10(userAf);
   const pointingErrorDeg = Math.abs(params.steeringAngleDeg - params.userAngleDeg);
-  const effectiveSnrDb = params.channelSnrDb + beamGainDb;
+
+  // Path loss from user distance & carrier band, referenced to 100 m @ 28 GHz (101.39 dB)
+  const userDistanceM = Math.max(10, params.userDistanceM ?? 120);
+  const freqHz = params.carrierBandGhz * 1e9;
+  const fsplDb = 20 * Math.log10((4 * Math.PI * userDistanceM * freqHz) / SPEED_OF_LIGHT);
+  const cond = params.channelCondition ?? 'los';
+  const excessAttenuationDb =
+    cond === 'nlos-blocked'
+      ? params.carrierBandGhz === 28
+        ? 22
+        : 8
+      : cond === 'rain-fade'
+        ? params.carrierBandGhz === 28
+          ? 10
+          : 0.5
+        : 0;
+  const pathLossDeltaDb = fsplDb - 101.39 + excessAttenuationDb;
+  const effectiveSnrDb = params.channelSnrDb - pathLossDeltaDb + beamGainDb;
 
   // 2. Multipath Channel Impulse Response (4-tap exponential power delay profile)
   const nSub = 64;
@@ -155,36 +178,54 @@ export function runWirelessMimoSimulation(
     errPow += (eqI - txI[k]) ** 2 + (eqQ - txQ[k]) ** 2;
     refPow += txI[k] ** 2 + txQ[k] ** 2;
 
-    // Decision slicing along I and Q axes
-    const sliceAxis = (val: number) => {
+    // Gray-coded Hamming distance per axis (QPSK 1b, 16-QAM 2b, 64-QAM 3b)
+    const sliceAxisIndex = (val: number) => {
       const scaled = val / normScale;
-      let best = levels[0];
+      let bestIdx = 0;
       let bestDist = Infinity;
-      for (const lv of levels) {
-        const d = Math.abs(scaled - lv);
+      for (let idx = 0; idx < levels.length; idx++) {
+        const d = Math.abs(scaled - levels[idx]);
         if (d < bestDist) {
           bestDist = d;
-          best = lv;
+          bestIdx = idx;
         }
       }
-      return best;
+      return bestIdx;
     };
-    const decI = sliceAxis(eqI) * normScale;
-    const decQ = sliceAxis(eqQ) * normScale;
-    if (Math.abs(decI - txI[k]) > 1e-3) bitErrors += 1;
-    if (Math.abs(decQ - txQ[k]) > 1e-3) bitErrors += 1;
+    const grayCode = (idx: number) => idx ^ (idx >> 1);
+    const popCount = (v: number) => {
+      let c = 0;
+      let x = v;
+      while (x) {
+        c += x & 1;
+        x >>= 1;
+      }
+      return c;
+    };
+    const refIdxI = sliceAxisIndex(txI[k]);
+    const refIdxQ = sliceAxisIndex(txQ[k]);
+    const decIdxI = sliceAxisIndex(eqI);
+    const decIdxQ = sliceAxisIndex(eqQ);
+    bitErrors += popCount(grayCode(refIdxI) ^ grayCode(decIdxI));
+    bitErrors += popCount(grayCode(refIdxQ) ^ grayCode(decIdxQ));
   }
 
   const evmPct = Math.sqrt(errPow / Math.max(1e-9, refPow)) * 100;
   const measuredBer = bitErrors / totalBits;
   const coherenceBandwidthMhz = 1000 / Math.max(10, 5 * params.delaySpreadNs);
-  const spectralEff = bitsPerSym * 0.78 * Math.max(0, 1 - measuredBer * 4);
-  const throughputMbps = params.bandwidthMhz * spectralEff;
+  const shannonBoundBpsHz = Math.log2(1 + Math.max(0.05, effSnrLin));
+  const spectralEfficiencyBpsHz = Math.min(
+    shannonBoundBpsHz,
+    bitsPerSym * 0.78 * Math.max(0, 1 - measuredBer * 3.5)
+  );
+  const throughputMbps = params.bandwidthMhz * spectralEfficiencyBpsHz;
 
   return {
     arrayFactorPattern,
     beamGainDb,
     pointingErrorDeg,
+    fsplDb,
+    excessAttenuationDb,
     effectiveSnrDb,
     coherenceBandwidthMhz,
     ofdmSubcarriers,
@@ -193,6 +234,8 @@ export function runWirelessMimoSimulation(
     rawUnequalizedConstellation,
     evmPct,
     measuredBer,
+    spectralEfficiencyBpsHz,
+    shannonBoundBpsHz,
     throughputMbps,
   };
 }

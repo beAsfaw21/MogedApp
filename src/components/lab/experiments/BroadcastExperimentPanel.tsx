@@ -101,9 +101,37 @@ export function BroadcastExperimentPanel({
 
           {params.mode === 'am' ? (
             <>
+              <div className="space-y-2">
+                <div className="font-medium text-[var(--ml-text-secondary)]">AM Service Standard</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: 'mw-broadcast', label: 'MW Broadcast (540–1700 kHz)' },
+                      { id: 'vhf-aviation', label: 'Aviation VHF (118–137 MHz)' },
+                    ] as const
+                  ).map((svc) => (
+                    <button
+                      key={svc.id}
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          ...params,
+                          amService: svc.id,
+                          channelBandwidthKhz: svc.id === 'vhf-aviation' ? 8.33 : 10,
+                        })
+                      }
+                      data-active={(params.amService ?? 'mw-broadcast') === svc.id}
+                      className="ml-chip w-full !min-h-[42px] text-xs"
+                    >
+                      {svc.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <SliderRow
                 id="bcast-am-freq"
-                label="AM Station Carrier"
+                label={(params.amService ?? 'mw-broadcast') === 'vhf-aviation' ? 'MW Dial / VHF Channel Map' : 'AM Station Carrier'}
                 value={params.amStationKhz}
                 min={540}
                 max={1700}
@@ -275,7 +303,7 @@ export function BroadcastExperimentPanel({
               value={`${res.measurements.outputSinadDb.toFixed(1)} dB`}
               accent={res.measurements.outputSinadDb >= 14 ? 'text-[var(--ml-accent-text)]' : 'text-amber-700 dark:text-amber-300'}
             />
-            <MetricCard label="Occupied BW" value={`${sim.occupiedBandwidthKhz.toFixed(0)} kHz`} />
+            <MetricCard label="Occupied BW" value={`${sim.occupiedBandwidthKhz.toFixed(2).replace(/\.00$/, '')} kHz`} />
             <MetricCard
               label="Power Eff. η"
               value={`${res.measurements.modulationEfficiencyPct.toFixed(1)}%`}
@@ -290,6 +318,9 @@ export function BroadcastExperimentPanel({
               }
             />
           </div>
+          <p className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-surface-soft)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ml-text-body)]">
+            {sim.aviationSafetyNote}
+          </p>
         </section>
 
         <section className="ml-card rounded-2xl border p-4 sm:p-5 space-y-3">

@@ -11,14 +11,18 @@ export interface BroadcastSimulationOutput {
     occupiedBandwidthKhz: number;
     modulationEfficiencyPct: number;
   };
+  amService: 'mw-broadcast' | 'vhf-aviation';
   stationLabel: string;
   occupiedBandwidthKhz: number;
   fmBetaMapped: number;
+  aviationSafetyNote: string;
 }
 
 export function runBroadcastRadioSimulation(
   params: BroadcastExperimentParams
 ): BroadcastSimulationOutput {
+  const amService = params.amService ?? 'mw-broadcast';
+
   const buildConfig = (mode: 'am' | 'fm') => {
     const cfg = createDefaultSimulationConfig();
     cfg.source.waveform = 'sine';
@@ -42,12 +46,27 @@ export function runBroadcastRadioSimulation(
   const activeResult = runSimulation(active.cfg);
   const counterpartResult = runSimulation(counterpart.cfg);
 
+  const amBwKhz =
+    amService === 'vhf-aviation'
+      ? Math.min(params.channelBandwidthKhz, 8.33)
+      : Math.min(params.channelBandwidthKhz, 10);
+
   const activeOccupiedKhz =
-    params.mode === 'am'
-      ? Math.min(params.channelBandwidthKhz, 10)
-      : 2 * (params.fmDeviationKhz + 15);
+    params.mode === 'am' ? amBwKhz : 2 * (params.fmDeviationKhz + 15);
   const counterpartOccupiedKhz =
-    counterpartMode === 'am' ? 10 : 2 * (params.fmDeviationKhz + 15);
+    counterpartMode === 'am' ? amBwKhz : 2 * (params.fmDeviationKhz + 15);
+
+  const aviationMhz =
+    params.amStationKhz >= 100000
+      ? params.amStationKhz / 1000
+      : 118.0 + ((params.amStationKhz - 540) / 1160) * 18.975;
+
+  const stationLabel =
+    params.mode === 'am'
+      ? amService === 'vhf-aviation'
+        ? `${aviationMhz.toFixed(2)} MHz Aviation VHF AM`
+        : `${params.amStationKhz} kHz MW AM Broadcast`
+      : `${params.fmStationMhz.toFixed(1)} MHz VHF FM Broadcast`;
 
   return {
     activeResult,
@@ -58,11 +77,13 @@ export function runBroadcastRadioSimulation(
       occupiedBandwidthKhz: counterpartOccupiedKhz,
       modulationEfficiencyPct: counterpartResult.measurements.modulationEfficiencyPct,
     },
-    stationLabel:
-      params.mode === 'am'
-        ? `${params.amStationKhz} kHz AM Band`
-        : `${params.fmStationMhz.toFixed(1)} MHz FM Band`,
+    amService,
+    stationLabel,
     occupiedBandwidthKhz: activeOccupiedKhz,
     fmBetaMapped: active.fmBeta,
+    aviationSafetyNote:
+      amService === 'vhf-aviation'
+        ? 'Aviation VHF (118–137 MHz, 8.33/25 kHz DSB-AM) intentionally uses AM instead of FM because linear superposition allows pilots to hear two overlapping transmissions (no FM capture effect hiding an emergency call).'
+        : 'Medium-wave AM broadcast (540–1700 kHz, 10 kHz channels) prioritizes spectrum density and simple receivers, whereas 88–108 MHz FM trades 200 kHz channel width for wideband SNR gain.',
   };
 }

@@ -204,6 +204,26 @@ export function SatelliteExperimentPanel({
           {isAdvancedMode && (
             <div className="space-y-4 border-t border-[var(--ml-border)] pt-3">
               <SliderRow
+                id="sat-rate"
+                label="Telemetry Bit Rate (Rb)"
+                value={params.dataRateKbps ?? 64}
+                min={8}
+                max={2048}
+                step={8}
+                unit="kbps"
+                onChange={(v) => onChange({ ...params, dataRateKbps: v })}
+              />
+              <SliderRow
+                id="sat-vel"
+                label="Line-of-Sight Radial Velocity"
+                value={params.radialVelocityKms ?? 3.2}
+                min={-8}
+                max={8}
+                step={0.2}
+                unit="km/s"
+                onChange={(v) => onChange({ ...params, radialVelocityKms: v })}
+              />
+              <SliderRow
                 id="sat-fc"
                 label="Exact Carrier Frequency"
                 value={params.carrierFreqGHz}
@@ -251,11 +271,13 @@ export function SatelliteExperimentPanel({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <MetricCard label="Free-Space Path Loss" value={`${sim.fsplDb.toFixed(1)} dB`} accent="text-amber-700 dark:text-amber-300" />
             <MetricCard label="EIRP" value={`${sim.eirpDbw.toFixed(1)} dBW`} />
             <MetricCard label="Rx Power" value={`${sim.receivedPowerDbw.toFixed(1)} dBW`} />
-            <MetricCard label="Pre-Det SNR" value={`${sim.preDetectionSnrDb.toFixed(1)} dB`} accent="text-[var(--ml-accent-text)]" />
+            <MetricCard label="C / N0" value={`${sim.cn0DbHz.toFixed(1)} dB-Hz`} />
+            <MetricCard label={`Eb / N0 (${sim.dataRateKbps}k)`} value={`${sim.ebNoDb.toFixed(1)} dB`} accent="text-[var(--ml-accent-text)]" />
+            <MetricCard label="Pre-Det SNR" value={`${sim.preDetectionSnrDb.toFixed(1)} dB`} />
             <MetricCard
               label={sim.digitalBer !== null ? 'Uncoded BER' : 'Post-Det SNR'}
               value={
@@ -270,6 +292,11 @@ export function SatelliteExperimentPanel({
               value={`${sim.linkMarginDb >= 0 ? '+' : ''}${sim.linkMarginDb.toFixed(1)} dB`}
               accent={sim.linkMarginDb >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}
             />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-xl border border-[var(--ml-border)] bg-[var(--ml-surface-soft)] px-3.5 py-2.5 font-mono text-xs text-[var(--ml-text-secondary)]">
+            <span>N0 = {sim.noiseSpectralDensityDbwHz.toFixed(1)} dBW/Hz</span>
+            <span>One-Way Delay = {sim.propagationDelayMs.toFixed(1)} ms</span>
+            <span>Doppler Shift = {sim.dopplerShiftKhz >= 0 ? '+' : ''}{sim.dopplerShiftKhz.toFixed(1)} kHz</span>
           </div>
         </section>
 

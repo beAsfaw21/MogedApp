@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, Sliders } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import { useChartTheme } from '../../../context/ThemeContext';
 import { useSimulationPlayback } from '../../../hooks/useSimulationPlayback';
 import { runRadarPulseDopplerSimulation } from '../../../simulation-engine/experiments/radarPulseDopplerEngine';
@@ -88,7 +88,7 @@ export function RadarExperimentPanel({
             label="Target Range (R)"
             value={params.targetRangeKm}
             min={3}
-            max={40}
+            max={45}
             step={0.5}
             unit="km"
             onChange={(v) => onChange({ ...params, targetRangeKm: v })}
@@ -131,6 +131,60 @@ export function RadarExperimentPanel({
 
           {isAdvancedMode && (
             <div className="space-y-4 border-t border-[var(--ml-border)] pt-3">
+              <div className="space-y-2">
+                <div className="font-medium text-[var(--ml-text-secondary)]">Phased-Array Elements (N)</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {([8, 16, 32] as const).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => onChange({ ...params, arrayElementCount: n })}
+                      data-active={(params.arrayElementCount ?? 16) === n}
+                      className="ml-chip w-full !min-h-[40px] font-mono text-xs sm:text-sm"
+                    >
+                      {n} Elem
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <RadarSlider
+                id="radar-steer"
+                label="Electronic Beam Steering (θ0)"
+                value={params.steeringAngleDeg ?? 15}
+                min={-60}
+                max={60}
+                step={2}
+                unit="°"
+                onChange={(v) => onChange({ ...params, steeringAngleDeg: v })}
+              />
+
+              <RadarSlider
+                id="radar-spacing"
+                label="Element Spacing (d / λ)"
+                value={params.elementSpacingLambda ?? 0.5}
+                min={0.4}
+                max={1.2}
+                step={0.05}
+                unit="λ"
+                onChange={(v) => onChange({ ...params, elementSpacingLambda: v })}
+              />
+
+              <div className="ml-panel flex items-center justify-between rounded-xl border px-3.5 py-3">
+                <label htmlFor="radar-clutter-toggle" className="text-sm font-medium text-[var(--ml-text-secondary)] cursor-pointer">
+                  Stationary Ground Clutter (0 m/s)
+                </label>
+                <input
+                  id="radar-clutter-toggle"
+                  type="checkbox"
+                  checked={params.clutterEnabled ?? true}
+                  onChange={(e) =>
+                    onChange({ ...params, clutterEnabled: e.target.checked })
+                  }
+                  className="h-4 w-4 accent-[var(--ml-accent)] cursor-pointer"
+                />
+              </div>
+
               <RadarSlider
                 id="radar-tau"
                 label="Pulse Width (τ)"
@@ -167,22 +221,51 @@ export function RadarExperimentPanel({
       </aside>
 
       <div className="min-w-0 lg:col-span-8 space-y-4 sm:space-y-5">
+        {(sim.hasGratingLobe || sim.isRangeAmbiguous || sim.isVelocityAmbiguous) && (
+          <div className="space-y-2">
+            {sim.hasGratingLobe && (
+              <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <span>
+                  Spatial Grating Lobe Alert: Element spacing {(params.elementSpacingLambda ?? 0.5).toFixed(2)}λ steered to {params.steeringAngleDeg ?? 15}° creates an aliased mainbeam replica near {sim.gratingLobeAngleDeg}°. Reduce spacing to ≤ 0.50λ.
+                </span>
+              </div>
+            )}
+            {(sim.isRangeAmbiguous || sim.isVelocityAmbiguous) && (
+              <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <span>
+                  PRF Range–Doppler Dilemma:
+                  {sim.isRangeAmbiguous
+                    ? ` Target (${params.targetRangeKm} km) > R_unamb (${sim.unambiguousRangeKm.toFixed(1)} km), folding echo to ${sim.apparentRangeKm.toFixed(1)} km.`
+                    : ''}
+                  {sim.isVelocityAmbiguous
+                    ? ` |v| (${Math.abs(params.targetVelocityMps)} m/s) > v_unamb (±${sim.unambiguousVelocityMps.toFixed(1)} m/s), causing Doppler aliasing.`
+                    : ''}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
         <section className="ml-card rounded-2xl border p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="ml-h3">
-              Range Resolution, Pulse Compression &amp; Doppler Telemetry
+              Phased-Array, Pulse Compression &amp; Doppler Telemetry
             </h2>
             <span className="font-mono text-xs sm:text-sm text-[var(--ml-accent-text)]">
               BT = {sim.timeBandwidthProduct.toFixed(0)} · Gain +{sim.compressionGainDb.toFixed(1)} dB
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <RadarMetric label="Detected Range" value={`${sim.estimatedRangeKm.toFixed(1)} km`} accent="text-[var(--ml-accent-text)]" />
             <RadarMetric label="Range Resolution" value={`${sim.effectiveRangeResM.toFixed(1)} m`} accent="text-emerald-700 dark:text-emerald-300" />
             <RadarMetric label="Uncomp. Res." value={`${sim.uncompressedRangeResM.toFixed(0)} m`} />
             <RadarMetric label="Doppler Shift (fd)" value={`${(sim.dopplerShiftHz / 1000).toFixed(2)} kHz`} accent="text-amber-700 dark:text-amber-300" />
             <RadarMetric label="Max Unambig. R" value={`${sim.unambiguousRangeKm.toFixed(1)} km`} />
+            <RadarMetric label="Max Unambig. ±v" value={`±${sim.unambiguousVelocityMps.toFixed(1)} m/s`} />
+            <RadarMetric label="Array HPBW" value={`${sim.beamwidthDeg.toFixed(1)}°`} />
             <RadarMetric label="Peak/Sidelobe" value={`${sim.peakToSidelobeDb.toFixed(1)} dB`} />
           </div>
         </section>
@@ -251,7 +334,7 @@ export function RadarExperimentPanel({
 
           <MultiTraceSvgPlot
             title="Coherent Pulse-Doppler Velocity Spectrum (dB)"
-            subtitle={`Estimated Velocity: ${sim.estimatedVelocityMps.toFixed(0)} m/s`}
+            subtitle={`Moving Peak: ${sim.estimatedVelocityMps.toFixed(0)} m/s${sim.clutterEnabled ? ' · 0 m/s Stationary Clutter Active' : ' · Clutter Off'}`}
             series={[
               { label: 'Doppler Magnitude (dB)', color: palette.traceMessage, values: sim.dopplerSpectrum.map((p) => p.magDb) },
             ]}
@@ -263,6 +346,20 @@ export function RadarExperimentPanel({
             ariaLabel="Radar Doppler spectrum"
           />
         </div>
+
+        <MultiTraceSvgPlot
+          title="Phased-Array ULA Electronic Beam Pattern (dB)"
+          subtitle={`${params.arrayElementCount ?? 16}-element ULA · d/λ = ${(params.elementSpacingLambda ?? 0.5).toFixed(2)} · Steered to ${params.steeringAngleDeg ?? 15}° (HPBW ${sim.beamwidthDeg.toFixed(1)}°)`}
+          series={[
+            { label: 'Array Factor Gain (dB)', color: palette.tracePrimary, values: sim.beamPattern.map((p) => p.gainDb) },
+          ]}
+          minY={-40}
+          maxY={2}
+          xLeftLabel="-90°"
+          xMidLabel="0° Boresight"
+          xRightLabel="+90°"
+          ariaLabel="Radar phased array beam pattern"
+        />
       </div>
     </div>
   );
