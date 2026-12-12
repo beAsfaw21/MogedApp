@@ -1,4 +1,8 @@
 import type { ChapterModule } from '../../types/curriculum';
+import {
+  topic3BroadcastReceiversAndStereo,
+  topic3SuperhetReceivers,
+} from './chapter3Receivers';
 
 export const chapter2AM: ChapterModule = {
   id: 'dc-ch2',
@@ -6,38 +10,45 @@ export const chapter2AM: ChapterModule = {
   number: 2,
   slug: 'amplitude-modulation',
   title: 'Amplitude Modulation',
-  subtitle: 'Conventional AM, over-modulation, DSB-SC, SSB, VSB, envelope and coherent detection',
+  subtitle:
+    'Modulation necessity, Conventional AM, modulation index & power efficiency, DSB-SC, SSB, VSB, hardware generation, envelope & coherent detection',
   status: 'published',
-  version: '1.1.0',
+  version: '2.0.0',
   milestone: 'Milestone 1–3 Core',
   difficulty: 'intermediate',
   description:
-    'Analyze linear continuous-wave modulation schemes that encode message amplitude into carrier amplitude, examining spectral efficiency, carrier suppression, and receiver synchronization.',
-  prerequisites: ['Chapter 1: Signals & Fourier Transforms', 'Hilbert transforms and analytic envelopes'],
+    'Analyze linear continuous-wave amplitude modulation schemes (Conventional AM, DSB-SC, SSB, and VSB) across mathematical formulations, time/frequency behavior, power efficiency, transmitter generation circuits, envelope vs. coherent detection, and system trade-offs.',
+  prerequisites: [
+    'Chapter 1: Signals, Fourier Transforms & LTI Filters',
+    'Hilbert transforms and analytic envelopes',
+  ],
   objectives: [
     {
       id: 'ch2-obj-1',
       code: 'LO-2.1',
-      statement: 'Distinguish conventional AM, DSB-SC, SSB (USB/LSB), and VSB in both time and frequency domains.',
+      statement:
+        'Explain why modulation is required and contrast Conventional AM, DSB-SC, SSB (USB/LSB), and VSB in time and frequency domains.',
       bloomLevel: 'analyze',
     },
     {
       id: 'ch2-obj-2',
       code: 'LO-2.2',
-      statement: 'Evaluate power efficiency η, modulation index μ, and envelope distortion caused by over-modulation (μ > 1).',
+      statement:
+        'Evaluate modulation index μ, percentage modulation, power budgets, efficiency η for single-tone and multi-tone messages, and over-modulation (μ > 1).',
       bloomLevel: 'evaluate',
     },
     {
       id: 'ch2-obj-3',
       code: 'LO-2.3',
-      statement: 'Quantify attenuation and quadrature distortion caused by local oscillator phase and frequency errors in coherent receivers.',
+      statement:
+        'Design AM/DSB-SC/SSB/VSB generation and detection blocks (envelope RC bounds, balanced/ring modulators, Costas loop, Hartley/Weaver SSB) and quantify LO phase/frequency errors.',
       bloomLevel: 'apply',
     },
   ],
   topicTitles: [
-    'Conventional AM & Modulation Index',
-    'DSB-SC (Double-Sideband Suppressed Carrier)',
-    'SSB (Single-Sideband Modulation)',
+    'Conventional AM, Modulation Index & Envelope Detection',
+    'DSB-SC, Balanced Modulators & Coherent Synchronization',
+    'SSB (Single-Sideband Modulation & Phasing Methods)',
     'VSB (Vestigial Sideband Modulation)',
     'Conventional AM vs DSB-SC vs SSB vs VSB',
   ],
@@ -47,72 +58,135 @@ export const chapter2AM: ChapterModule = {
       slug: 'conventional-am-and-overmodulation',
       chapterId: 'dc-ch2',
       order: 1,
-      title: 'Conventional AM & Modulation Index',
+      title: 'Conventional AM, Modulation Index & Envelope Detection',
       status: 'published',
-      version: '1.1.0',
-      estimatedMinutes: 22,
+      version: '2.0.0',
+      estimatedMinutes: 32,
       introduction:
-        'Conventional Amplitude Modulation transmits a strong unmodulated carrier alongside two information-bearing sidebands. While this enables inexpensive diode envelope detectors in broadcast receivers, at least two-thirds of transmitter power is consumed by the carrier itself.',
+        'Before transmitting voice or telemetry wirelessly, a low-frequency baseband message m(t) must be translated onto a high-frequency carrier cos(2πfc t) so antennas remain compact, stations share spectrum via Frequency-Division Multiplexing, and propagation matches the channel. Conventional Amplitude Modulation achieves this while adding a strong unmodulated carrier so millions of low-cost receivers can recover m(t) using a simple diode and RC envelope detector.',
       objectives: [
         {
           id: 'ch2-t1-obj1',
           code: 'LO-2.1a',
-          statement: 'Compute modulation index μ and power efficiency η = μ²/(2 + μ²) for sinusoidal tone modulation.',
+          statement:
+            'Explain the physical necessity of modulation and distinguish under-modulation (μ < 1), 100% modulation (μ = 1), and over-modulation (μ > 1).',
+          bloomLevel: 'understand',
+        },
+        {
+          id: 'ch2-t1-obj2',
+          code: 'LO-2.1b',
+          statement:
+            'Derive carrier power, sideband power, occupied bandwidth 2W, and efficiency η for both single-tone and arbitrary/multi-tone messages.',
           bloomLevel: 'apply',
         },
+        {
+          id: 'ch2-t1-obj3',
+          code: 'LO-2.1c',
+          statement:
+            'Describe square-law/switching AM modulators and size an RC diode envelope detector (1/fc ≪ RC ≪ 1/W) to prevent ripple and diagonal clipping.',
+          bloomLevel: 'evaluate',
+        },
       ],
-      prerequisites: ['Chapter 1 Fourier Shift Property'],
+      prerequisites: ['Chapter 1 Communication Fundamentals & Fourier Shift Property'],
       concepts: [
         {
           id: 'ch2-c1',
-          title: 'Carrier Preservation vs. Over-Modulation',
-          summary: 'Keeping |μ m_norm(t)| ≤ 1 guarantees the envelope never crosses zero, preserving simple envelope detection.',
-          whyItExists: 'Millions of low-cost AM broadcast receivers require demodulation without carrier recovery.',
-          howItWorks: 'Adding DC offset 1 before carrier multiplication shifts the message strictly non-negative. Exceeding μ = 1 causes phase inversion and severe envelope distortion.',
+          title: 'Why Modulation Is Necessary & Carrier Preservation vs. Over-Modulation',
+          summary:
+            'Modulation enables practical quarter-wave antennas (L = c/(4fc)), multi-channel FDM sharing, and RF amplification. Keeping |μ m_norm(t)| ≤ 1 (percentage modulation ≤ 100%) ensures the AM envelope 1 + μ m_norm(t) stays strictly non-negative for distortionless diode envelope detection.',
+          whyItExists:
+            'Baseband audio (300 Hz–15 kHz) would collide on shared airwaves and demand kilometer-tall antennas; Conventional AM trades transmitter power efficiency for ultra-cheap broadcast receivers.',
+          howItWorks:
+            'Adding DC offset 1 before multiplying by carrier cos(2πfc t) shifts the message positive: μ < 1 (under-modulated) keeps a clear safety margin above zero; μ = 1 (100% modulation) drives envelope troughs smoothly to 0 V; μ > 1 (over-modulation) forces 1 + μ m_norm(t) < 0, inverting carrier phase by 180° and folding the rectified envelope upward.',
           keyTakeaways: [
-            'Maximum single-tone AM power efficiency at μ = 1 is 33.3%.',
-            'Bandwidth of conventional AM and DSB-SC is B = 2W (twice message bandwidth).',
-            'Over-modulation (μ > 1) flips carrier phase by 180° and clips negative envelope troughs.',
+            'Percentage modulation M = μ × 100% = [(E_max − E_min)/(E_max + E_min)] × 100% for symmetric tones.',
+            'Maximum single-tone AM power efficiency at μ = 1 (100% modulation) is η = 1/3 ≈ 33.3%; bandwidth is B = 2W.',
+            'Over-modulation (μ > 1) causes severe harmonic distortion in envelope detectors, though coherent detectors still recover m(t).',
+          ],
+        },
+        {
+          id: 'ch2-c1b',
+          title: 'AM Generation (Square-Law & Switching) and Envelope vs. Coherent Detection',
+          summary:
+            'Transmitters generate AM using either a nonlinear square-law device (v_out = a1 v_in + a2 v_in²) or a switching diode bridge driven by a strong carrier followed by a bandpass filter centered at fc. At the receiver, a diode + parallel RC low-pass network tracks the upper envelope cleanly if 1/fc ≪ RC ≪ 1/W.',
+          whyItExists:
+            'Ideal multipliers are harder to build at high RF power than nonlinear diodes, switching transistors, or collector-modulated Class-C amplifiers.',
+          howItWorks:
+            'In a switching modulator, gating [m(t) + A_c cos(ωc t)] with an ideal carrier-rate switch multiplies by a 50%-duty square wave (DC + (2/π)cos(ωc t) + odd harmonics), and a BPF centered at fc extracts pure AM. At the receiver, the diode charges capacitor C to the RF peak; if RC is too small (≪ 1/fc), carrier ripple leaks through; if RC is too large (> √(1−μ²)/(2πfm μ)), C discharges too slowly on falling slopes, causing diagonal clipping.',
+          keyTakeaways: [
+            'Square-law modulator works for small amplitudes; switching/collector modulators scale to multi-kilowatt AM broadcast stations.',
+            'Envelope detector RC rule: 1/fc ≪ RC ≪ 1/W, with diagonal clipping avoided when RC ≤ √(1 − μ²)/(2π fm μ).',
+            'Coherent detection (multiply by cos(ωc t) + LPF + DC block) recovers over-modulated AM (μ > 1) without distortion, at higher circuit cost.',
           ],
         },
       ],
       theoryParagraphs: [
-        'In conventional AM, a normalized message m_norm(t) scaled by modulation index μ modulates the carrier amplitude: s(t) = Ac[1 + μ m_norm(t)] cos(2πfc t). Its spectrum consists of carrier impulses at ±fc plus upper and lower sidebands spanning fc ± W.',
-        'When μ > 1 (over-modulation), the bracketed term 1 + μ m_norm(t) turns negative during message troughs. Because an envelope detector measures |1 + μ m_norm(t)|, the negative excursion folds upward, creating harmonic distortion and out-of-band splatter.',
+        'Modulation is essential in communication engineering for four physical reasons: (1) Radiation efficiency—quarter-wave antennas scale inversely with frequency ($L = c/(4f_c)$), shrinking from $25\\text{ km}$ at $3\\text{ kHz}$ to $75\\text{ m}$ at $1\\text{ MHz}$; (2) Frequency-Division Multiplexing (FDM)—translating independent messages to distinct carriers prevents signals from overlapping in shared air or cable; (3) Noise & interference mitigation; and (4) Channel matching across antennas and waveguides. In Conventional AM, a carrier $c(t) = A_c\\cos(2\\pi f_c t)$ is scaled by $1 + k_a m(t)$ where $k_a$ is amplitude sensitivity (V⁻¹). Normalizing by peak message magnitude $|m(t)|_{\\max}$ defines modulation index $\\mu = k_a |m(t)|_{\\max}$ and percentage modulation $M = \\mu \\times 100\\%$: $s_{\\text{AM}}(t) = A_c[1 + \\mu\\, m_{\\text{norm}}(t)]\\cos(2\\pi f_c t)$.',
+        'In frequency, $S_{\\text{AM}}(f) = \\frac{A_c}{2}[\\delta(f - f_c) + \\delta(f + f_c)] + \\frac{\\mu A_c}{2}[M_n(f - f_c) + M_n(f + f_c)]$, occupying RF bandwidth $B_{\\text{AM}} = 2W$ (sum of upper sideband $[f_c, f_c + W]$ and lower sideband $[f_c - W, f_c]$). Because carrier and sideband components occupy disjoint frequencies when $f_c > W$, total transmitted power into load $R$ equals $P_T = P_c + P_{\\text{sb}} = \\frac{A_c^2}{2R}\\big(1 + \\mu^2 P_{m_n}\\big)$, giving general efficiency $\\eta = \\frac{\\mu^2 P_{m_n}}{1 + \\mu^2 P_{m_n}}$. For a sinusoidal tone, $P_{m_n} = \\frac{1}{2}$, so $\\eta = \\frac{\\mu^2}{2 + \\mu^2} \\le 33.3\\%$. For multi-tone modulation $\\sum_k \\mu_k \\cos(2\\pi f_k t)$, effective modulation index is $\\mu_{\\text{eff}} = \\sqrt{\\sum_k \\mu_k^2}$ (while avoiding negative troughs requires $\\sum_k \\mu_k \\le 1$).',
+        'Generation uses square-law circuits (at low power) or switching/Class-C collector modulators (at broadcast power) followed by a bandpass filter of width $2W$ around $f_c$. Detection uses either a synchronous coherent demodulator or a simple half-wave diode + RC envelope detector: on each positive RF cycle, the diode charges $C$ to the peak envelope, and between peaks $C$ discharges slowly through $R$. Choosing $1/f_c \\ll RC \\ll 1/W$ suppresses RF carrier ripple while tracking the steepest downward slope of $m(t)$ without diagonal clipping—provided $\\mu \\le 1$ (since $\\mu > 1$ flips carrier phase $180^\\circ$ and folds $|1 + \\mu m_n(t)|$ upward).',
       ],
       equations: [
         {
           id: 'eq-am-time',
-          name: 'Conventional AM Time-Domain Signal',
-          latex: 's_{\\text{AM}}(t) = A_c \\big[1 + \\mu\\, m_{\\text{norm}}(t)\\big] \\cos(2\\pi f_c t)',
+          name: 'Conventional AM Time & Frequency Representation',
+          latex: 's_{\\text{AM}}(t) = A_c \\big[1 + \\mu\\, m_{\\text{norm}}(t)\\big] \\cos(2\\pi f_c t) \\iff S_{\\text{AM}}(f) = \\frac{A_c}{2}\\big[\\delta(f\\mp f_c)\\big] + \\frac{\\mu A_c}{2}\\big[M_n(f-f_c) + M_n(f+f_c)\\big]',
           variables: [
             { symbol: 'A_c', meaning: 'Unmodulated carrier amplitude', unit: 'V' },
-            { symbol: '\\mu', meaning: 'Modulation index (0 < μ ≤ 1 linear)', unit: 'dimensionless' },
+            { symbol: '\\mu', meaning: 'Modulation index ka·max|m(t)| (0 < μ ≤ 1 linear)', unit: 'dimensionless' },
+            { symbol: 'f_c', meaning: 'Carrier frequency', unit: 'Hz' },
           ],
-          assumptions: ['|m_norm(t)| ≤ 1 and fc >> W'],
-          physicalInterpretation: 'Envelope tracks message faithfully when μ ≤ 1; phase reverses when μ > 1.',
+          assumptions: ['|m_norm(t)| ≤ 1, zero DC mean in m_norm(t), and fc > W'],
+          physicalInterpretation: 'Envelope tracks message faithfully when μ ≤ 1; carrier flips phase by 180° when μ > 1.',
         },
         {
           id: 'eq-am-eff',
-          name: 'Single-Tone AM Power Efficiency',
-          latex: '\\eta = \\frac{P_{\\text{sidebands}}}{P_{\\text{total}}} = \\frac{\\mu^2}{2 + \\mu^2}',
+          name: 'Single-Tone & General AM Power Efficiency',
+          latex: 'P_T = P_c\\!\\left(1 + \\mu^2 P_{m_n}\\right), \\qquad \\eta = \\frac{P_{\\text{sb}}}{P_T} = \\frac{\\mu^2 P_{m_n}}{1 + \\mu^2 P_{m_n}} \\xrightarrow{\\text{tone}\\,(P_{m_n}=1/2)} \\frac{\\mu^2}{2 + \\mu^2}',
           variables: [
-            { symbol: '\\eta', meaning: 'Fraction of transmitted power carrying message information' },
+            { symbol: '\\eta', meaning: 'Fraction of transmitted power carrying message information', unit: 'dimensionless' },
+            { symbol: 'P_c', meaning: 'Unmodulated carrier power Ac²/(2R)', unit: 'W' },
+            { symbol: 'P_{m_n}', meaning: 'Mean-square power of normalized message m_norm(t)', unit: 'dimensionless' },
           ],
-          assumptions: ['Pure sinusoidal modulating tone m_norm(t) = cos(2πfmt)'],
-          physicalInterpretation: 'At μ = 1, only 1/3 of total power carries information; at μ = 0.5, only 11.1%.',
+          assumptions: ['Zero-mean message; linear modulation μ ≤ 1'],
+          physicalInterpretation: 'At μ = 1 for a single tone, only 1/3 (33.3%) of total power carries information; at μ = 0.5, only 11.1%.',
+        },
+        {
+          id: 'eq-am-env-rc',
+          name: 'Envelope Detector RC Time-Constant & Diagonal Clipping Bounds',
+          latex: '\\frac{1}{f_c} \\ll RC \\ll \\frac{1}{W}, \\qquad RC \\le \\frac{\\sqrt{1 - \\mu^2}}{2\\pi f_m \\mu} \\quad (\\text{no diagonal clipping})',
+          variables: [
+            { symbol: 'R, C', meaning: 'Envelope detector load resistance and hold capacitance', unit: 'Ω, F' },
+            { symbol: 'W, f_m', meaning: 'Baseband message / tone bandwidth', unit: 'Hz' },
+          ],
+          assumptions: ['Ideal diode forward drop neglected; sinusoidal envelope slope bound'],
+          physicalInterpretation: 'Balances high-frequency carrier ripple filtering (large RC) against rapid downward envelope tracking (small RC).',
         },
       ],
       derivations: [
         {
           stepNumber: 1,
           title: 'Deriving Sideband-to-Total Power Ratio',
-          explanation: 'Expand cos(ωmt)cos(ωct) = 0.5[cos((ωc+ωm)t) + cos((ωc-ωm)t)] and sum squared component powers.',
+          explanation:
+            'Expand cos(ωmt)cos(ωct) = 0.5[cos((ωc + ωm)t) + cos((ωc − ωm)t)] and sum squared component powers (into normalized 1 Ω load).',
           latex: 'P_{\\text{total}} = \\frac{A_c^2}{2} + 2\\left(\\frac{(\\mu A_c / 2)^2}{2}\\right) = \\frac{A_c^2}{2}\\left(1 + \\frac{\\mu^2}{2}\\right)',
+        },
+        {
+          stepNumber: 2,
+          title: 'Square-Law AM Generation & Bandpass Selection',
+          explanation:
+            'Apply v_in(t) = A_c cos(ωc t) + m(t) to a nonlinear device v_out = a1 v_in + a2 v_in² and expand the quadratic term.',
+          latex: 'v_{\\text{out}}(t) = a_1 A_c\\left[1 + \\frac{2 a_2}{a_1} m(t)\\right]\\cos(\\omega_c t) + \\underbrace{a_1 m(t) + a_2 m^2(t) + \\frac{a_2 A_c^2}{2}(1 + \\cos 2\\omega_c t)}_{\\text{removed by BPF at } f_c \\pm W}',
+        },
+        {
+          stepNumber: 3,
+          title: 'Deriving the Diagonal Clipping Condition for an RC Envelope Detector',
+          explanation:
+            'Equate the exponential RC discharge rate −E(t)/(RC) at envelope point E(t) = Ac[1 + μ cos(ωm t)] to the steepest negative envelope slope dE/dt = −Ac μ ωm sin(ωm t) and minimize over θ = ωm t.',
+          latex: '\\frac{1 + \\mu\\cos\\theta}{RC} \\ge \\mu\\omega_m\\sin\\theta \\;\\forall\\theta \\implies RC \\le \\min_\\theta \\frac{1 + \\mu\\cos\\theta}{\\mu\\omega_m\\sin\\theta} = \\frac{\\sqrt{1 - \\mu^2}}{2\\pi f_m \\mu}',
         },
       ],
       visualExplanationNote:
-        'Push the AM Modulation Index slider past μ = 1.0 below and watch the demodulated envelope fold upward while Output SINAD drops sharply.',
+        'Push the AM Modulation Index slider past μ = 1.0 below and watch the envelope pinch off and fold upward in the demodulated trace while Output SINAD collapses sharply.',
       simulation: {
         id: 'sim-ch2-am',
         title: 'Conventional AM & Over-Modulation Lab',
@@ -130,13 +204,17 @@ export const chapter2AM: ChapterModule = {
         },
       },
       practicalApplications: [
-        { system: 'AM Medium-Wave & Aviation VHF Voice', role: 'Simple envelope receivers operate reliably even with low-cost analog components.' },
+        {
+          system: 'AM Medium-Wave Broadcast (535–1705 kHz) & VHF Aviation Voice (118–137 MHz)',
+          role: 'Enables simple passive envelope receivers and eliminates the capture effect in aviation ATC so emergency break-in transmissions stay audible.',
+        },
       ],
       workedExamples: [
         {
           id: 'ex-ch2-1',
           title: 'AM Carrier & Sideband Power Budget',
-          problemStatement: 'An AM transmitter delivers 10 kW of total power at μ = 0.8 with a sinusoidal message. Calculate carrier power and power per sideband.',
+          problemStatement:
+            'An AM transmitter delivers 10 kW of total power at μ = 0.8 with a sinusoidal message. Calculate carrier power and power per sideband.',
           given: ['P_total = 10 kW', 'μ = 0.8'],
           steps: [
             {
@@ -152,21 +230,65 @@ export const chapter2AM: ChapterModule = {
           ],
           finalAnswer: 'Pc = 7.58 kW; P_USB = P_LSB = 1.21 kW.',
         },
+        {
+          id: 'ex-ch2-1b',
+          title: 'Multi-Tone AM Power Budget & Envelope Detector RC Sizing',
+          problemStatement:
+            'A carrier with Pc = 20 kW at fc = 1.0 MHz is amplitude-modulated simultaneously by two tones: 1 kHz at μ1 = 0.40 and 3 kHz at μ2 = 0.30. (a) Find effective modulation index μ_eff, occupied RF bandwidth, total power P_T, and efficiency η. (b) Design R for an envelope detector with C = 1 nF to avoid diagonal clipping at 3 kHz.',
+          given: ['Pc = 20 kW', 'fc = 1 MHz', 'μ1 = 0.40 (1 kHz)', 'μ2 = 0.30 (3 kHz)', 'C = 1 nF'],
+          steps: [
+            {
+              label: 'Compute effective modulation index, bandwidth, power, and efficiency',
+              mathLatex: '\\mu_{\\text{eff}} = \\sqrt{0.40^2 + 0.30^2} = 0.50, \\quad B = 2(3\\text{ kHz}) = 6\\text{ kHz}, \\quad P_T = 20\\left(1 + \\frac{0.50^2}{2}\\right) = 22.5\\text{ kW}',
+              explanation: 'Because μ1 + μ2 = 0.70 ≤ 1.0, the multi-tone envelope never dips negative; efficiency is η = 2.5 / 22.5 = 11.1%.',
+            },
+            {
+              label: 'Size RC within carrier-period and diagonal-clipping bounds',
+              mathLatex: '\\frac{1}{f_c} = 1\\text{ }\\mu\\text{s} \\ll RC \\le \\frac{\\sqrt{1 - 0.70^2}}{2\\pi(3000)(0.70)} = 54.1\\text{ }\\mu\\text{s}',
+              explanation: 'Choose geometric compromise RC ≈ 20 μs (20× above 1/fc and safely below 54.1 μs).',
+            },
+            {
+              label: 'Compute load resistance R for C = 1 nF',
+              mathLatex: 'R = \\frac{20\\times 10^{-6}\\text{ s}}{1\\times 10^{-9}\\text{ F}} = 20\\text{ k}\\Omega',
+              explanation: 'Provides clean RF ripple suppression with zero diagonal clipping.',
+            },
+          ],
+          finalAnswer: 'μ_eff = 0.50, B = 6 kHz, P_T = 22.5 kW, η = 11.1%; use R = 20 kΩ with C = 1 nF (RC = 20 μs).',
+        },
       ],
       misconceptions: [
         {
           id: 'misc-ch2-1',
           myth: 'Raising modulation index μ above 1 increases usable signal loudness cleanly.',
-          reality: 'Above μ = 1, envelope crossings invert the signal in envelope detectors and spread harmonics into adjacent channels.',
-          engineeringConsequence: 'Broadcast transmitters enforce strict negative-peak limiters to keep μ ≤ 0.95–1.0.',
+          reality:
+            'Above μ = 1, envelope crossings invert the signal in envelope detectors and spread harmonics into adjacent channels.',
+          engineeringConsequence:
+            'Broadcast transmitters enforce strict negative-peak limiters to keep μ ≤ 0.95–1.0.',
+        },
+        {
+          id: 'misc-ch2-1b',
+          myth: 'An AM signal with μ > 1 has permanently lost its message and cannot be demodulated by any receiver.',
+          reality:
+            'A synchronous coherent receiver multiplies by cos(2πfc t) and tracks carrier polarity reversals accurately, recovering m(t) without envelope folding—though spectral splatter still occurs if modulation limits are violated.',
+          engineeringConsequence:
+            'Envelope clipping is a property of noncoherent diode detection, not an inherent disappearance of message information.',
         },
       ],
       exercises: [
         {
           id: 'exe-ch2-1',
-          prompt: 'A Conventional AM transmitter outputs 12 kW total power using single-tone modulation at μ = 0.6. Find the carrier power Pc, total sideband power Psb, and efficiency η.',
+          prompt:
+            'A Conventional AM transmitter outputs 12 kW total power using single-tone modulation at μ = 0.6. Find the carrier power Pc, total sideband power Psb, and efficiency η.',
           hint: 'Use Pc = P_total / (1 + μ²/2) and η = μ² / (2 + μ²).',
           solutionSummary: 'Pc = 12 / 1.18 = 10.17 kW; Psb = 1.83 kW; η = 15.25%.',
+          difficulty: 'foundational',
+        },
+        {
+          id: 'exe-ch2-1b',
+          prompt:
+            'An AM oscilloscope trace measures E_max = 12 V peak and E_min = 4 V trough for a sinusoidal tone. Compute carrier amplitude Ac, modulation index μ, percentage modulation, and efficiency η.',
+          hint: 'Use Ac = (E_max + E_min)/2 and μ = (E_max − E_min)/(E_max + E_min).',
+          solutionSummary: 'Ac = 8 V; μ = 8/16 = 0.50 (50% modulation); η = 0.25/2.25 = 11.11%.',
           difficulty: 'foundational',
         },
       ],
@@ -176,20 +298,40 @@ export const chapter2AM: ChapterModule = {
           chapterId: 'dc-ch2',
           topicId: 'ch2-topic-1',
           type: 'numerical',
-          prompt: 'What is the maximum possible power efficiency η of conventional AM for sinusoidal single-tone modulation without over-modulation?',
+          prompt:
+            'What is the maximum possible power efficiency η of conventional AM for sinusoidal single-tone modulation without over-modulation?',
           options: ['25%', '33.3%', '50%', '66.7%'],
           correctIndex: 1,
           explanation: 'At μ = 1, η = 1² / (2 + 1²) = 1/3 ≈ 33.3%.',
           difficulty: 'foundational',
         },
+        {
+          id: 'kc-ch2-1b',
+          chapterId: 'dc-ch2',
+          topicId: 'ch2-topic-1',
+          type: 'conceptual',
+          prompt:
+            'What artifact appears in an AM diode envelope detector if its RC time constant is chosen much larger than 1/(2π fm)?',
+          options: [
+            'Excessive RF carrier ripple leaks into audio',
+            'Diagonal clipping: the capacitor cannot discharge fast enough on falling envelope slopes',
+            'The carrier frequency doubles to 2fc',
+            'Upper sidebands cancel lower sidebands',
+          ],
+          correctIndex: 1,
+          explanation:
+            'When RC exceeds √(1 − μ²)/(2π fm μ), the capacitor voltage decays more slowly than the falling envelope, slicing linearly across troughs (diagonal clipping).',
+          difficulty: 'intermediate',
+        },
       ],
       summary: [
-        'Conventional AM adds a strong unmodulated carrier to enable simple diode envelope detection.',
-        'Over-modulation (μ > 1) causes envelope folding distortion.',
-        'Bandwidth equals 2W for a baseband message of bandwidth W, and single-tone efficiency is μ²/(2 + μ²).',
+        'Modulation shrinks antenna sizes (λ/4) and enables FDM multi-user spectrum sharing.',
+        'Conventional AM (B = 2W) wastes at least 66.7% power in its unmodulated carrier (single-tone η = μ²/(2 + μ²)) to permit simple diode envelope detection.',
+        'Linear envelope detection requires μ ≤ 1 (percentage modulation ≤ 100%) and 1/fc ≪ RC ≤ √(1 − μ²)/(2π fm μ).',
       ],
       references: [
         { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
+        { title: 'Modern Digital and Analog Communication Systems (5th Ed.)', authorOrSource: 'B. P. Lathi & Zhi Ding' },
       ],
     },
     {
@@ -197,55 +339,64 @@ export const chapter2AM: ChapterModule = {
       slug: 'double-sideband-suppressed-carrier',
       chapterId: 'dc-ch2',
       order: 2,
-      title: 'DSB-SC (Double-Sideband Suppressed Carrier)',
+      title: 'DSB-SC, Balanced Modulators & Coherent Synchronization',
       status: 'published',
-      version: '1.2.0',
-      estimatedMinutes: 24,
+      version: '2.0.0',
+      estimatedMinutes: 28,
       introduction:
-        'Double-Sideband Suppressed-Carrier (DSB-SC) modulation multiplies the zero-mean baseband message m(t) directly by a high-frequency carrier cos(2πfc t). Because no unmodulated carrier term is added, 100% of transmitted power resides in the upper and lower sidebands, requiring synchronous coherent demodulation at the receiver.',
+        'Conventional AM spends two-thirds or more of transmitter power radiating a carrier wave that carries zero information. Double-Sideband Suppressed-Carrier (DSB-SC) modulation removes that DC carrier component entirely by multiplying m(t) directly by cos(2πfc t), devoting 100% of transmitted RF power to the sidebands at the cost of requiring coherent carrier recovery at the receiver.',
       objectives: [
         {
           id: 'ch2-t2-obj1',
           code: 'LO-2.2a',
-          statement: 'Formulate DSB-SC signals in time and frequency and verify 100% modulation power efficiency across symmetric sidebands spanning 2W.',
+          statement:
+            'Formulate DSB-SC signals in time and frequency and verify 100% modulation power efficiency across symmetric sidebands spanning 2W.',
           bloomLevel: 'apply',
         },
         {
           id: 'ch2-t2-obj2',
           code: 'LO-2.2b',
-          statement: 'Derive coherent synchronous demodulation and quantify cos(Δφ) attenuation and quadrature nulling under local oscillator phase or frequency offsets.',
+          statement:
+            'Explain balanced and ring modulators for DSB-SC generation and derive coherent demodulation, Costas loop phase tracking, and cos(Δφ) quadrature nulling.',
           bloomLevel: 'analyze',
         },
       ],
-      prerequisites: ['Chapter 1 Fourier Shift Property'],
+      prerequisites: ['Topic 2.1 Conventional AM', 'Chapter 1 Fourier Shift Property'],
       concepts: [
         {
           id: 'ch2-c2a',
           title: 'Suppressed-Carrier Mixing & Phase Reversals',
-          summary: 'Multiplying m(t) directly by cos(2πfc t) shifts the message spectrum equally to ±fc with zero spectral impulse at fc.',
-          whyItExists: 'Dedicates 100% of transmitter RF power strictly to message-bearing sidebands.',
-          howItWorks: 'Whenever m(t) crosses zero from positive to negative, the RF carrier undergoes an instantaneous 180° phase flip. Coherent multiplication by 2 cos(2πfc t + Δφ) followed by a low-pass filter recovers m(t) cos(Δφ).',
+          summary:
+            'Multiplying m(t) directly by cos(2πfc t) shifts the message spectrum equally to ±fc with zero spectral impulse at fc. Because 100% of power lies in the sidebands, DSB-SC achieves 100% power efficiency while keeping RF bandwidth at 2W.',
+          whyItExists:
+            'Dedicates 100% of transmitter RF power strictly to message-bearing sidebands—saving at least 4.8 dB of transmit power over 100%-modulated Conventional AM.',
+          howItWorks:
+            'Whenever m(t) crosses zero from positive to negative, the RF carrier undergoes an instantaneous 180° phase flip. Coherent multiplication by 2 cos(2πfc t + Δφ) followed by a low-pass filter recovers m(t) cos(Δφ).',
           keyTakeaways: [
-            'DSB-SC occupies RF bandwidth B = 2W centered at fc with zero carrier spike.',
-            '100% of transmitted RF power carries signal information.',
-            'Local oscillator phase offset Δφ scales recovered amplitude by cos(Δφ), causing a complete null at Δφ = ±90°.',
+            'DSB-SC occupies RF bandwidth B = 2W centered at fc with zero carrier spike (assuming zero-mean m(t)).',
+            '100% of transmitted RF power carries signal information (η = 100%).',
+            'LO phase offset Δφ scales recovered amplitude by cos(Δφ), causing a complete quadrature null at Δφ = ±90°.',
           ],
         },
         {
           id: 'ch2-c2b',
-          title: 'Costas Loop Carrier Synchronization',
-          summary: 'Because no pilot carrier exists at fc, DSB-SC receivers use I/Q feedback loops such as the Costas loop to lock local oscillator phase.',
-          whyItExists: 'Prevents quadrature nulling and slow amplitude beating caused by oscillator frequency drift Δf.',
-          howItWorks: 'In-phase and quadrature mixers multiply the incoming DSB-SC signal against cos and sin VCO outputs; multiplying both baseband branches generates an error voltage proportional to sin(2Δφ) that steers Δφ → 0°.',
+          title: 'Balanced/Ring Generation & Costas Loop Carrier Synchronization',
+          summary:
+            'Transmitters generate DSB-SC cleanly using a Balanced Modulator (two identical AM modulators driven by +m(t) and −m(t) whose difference cancels the carrier) or a Ring Diode Switching Modulator. Because no pilot carrier survives at fc, receivers regenerate carrier phase using a Squaring Loop (÷2) or a Costas I/Q Loop.',
+          whyItExists:
+            'Without phase locking, crystal drift Δf causes slow cyclic fading and Δφ = 90° erases the recovered output entirely.',
+          howItWorks:
+            'In a Costas loop, incoming r(t) feeds an In-phase (I) mixer driven by cos(ωc t + Δφ) and a Quadrature (Q) mixer driven by sin(ωc t + Δφ). After LPFs, y_I ∝ m(t)cos(Δφ) and y_Q ∝ −m(t)sin(Δφ); multiplying y_I · y_Q produces −½ m²(t) sin(2Δφ), steering the VCO monotonically to Δφ = 0° regardless of message polarity.',
           keyTakeaways: [
-            'Frequency offset Δf causes slow cyclic amplitude beating y(t) = Ac m(t) cos(2π Δf t + Δφ).',
-            'Phase-locking keeps |Δφ| small so signal power stays near maximum.',
+            'Balanced modulator subtraction cancels the carrier term Ac cos(ωc t) identically while doubling sideband output.',
+            'Squaring loop computes s²_DSB(t) = ½ Ac² m²(t)[1 + cos(4πfc t)], picks off 2fc with a narrow BPF, and divides frequency by 2.',
+            'Costas loop performs carrier sync at baseband I/Q without a high-frequency 2fc BPF, and forms the foundation of BPSK/QPSK carrier recovery.',
           ],
         },
       ],
       theoryParagraphs: [
-        'In Double-Sideband Suppressed-Carrier (DSB-SC) modulation, the transmitter forms the product s_DSB(t) = Ac m_norm(t) cos(2πfc t). Taking the Fourier transform gives S_DSB(f) = (Ac/2)[M_norm(f − fc) + M_norm(f + fc)], translating the baseband spectrum symmetrically around ±fc over a total occupied bandwidth of 2W without any carrier delta at fc.',
-        'Recovering m(t) from DSB-SC requires a synchronous (coherent) receiver that multiplies r(t) by a locally generated oscillator 2 cos(2π(fc + Δf)t + Δφ) and passes the product through a baseband low-pass filter to reject the 2fc sum component. The recovered baseband signal equals y(t) = Ac m_norm(t) cos(2π Δf t + Δφ). When Δf = 0 and Δφ = 0°, exact distortion-free recovery occurs; at Δφ = 90°, cos(90°) = 0 produces total quadrature nulling.',
+        'In Double-Sideband Suppressed-Carrier (DSB-SC) modulation, the transmitter forms the product $s_{\\text{DSB}}(t) = A_c m_{\\text{norm}}(t)\\cos(2\\pi f_c t)$. Taking the Fourier transform gives $S_{\\text{DSB}}(f) = \\frac{A_c}{2}[M_n(f - f_c) + M_n(f + f_c)]$: the baseband spectrum translates symmetrically around $\\pm f_c$ over transmission bandwidth $B = 2W$ with zero carrier line at $f_c$. Since no power is wasted in an unmodulated carrier, modulation efficiency is $100\\%$ and average power equals $P_{\\text{DSB}} = \\frac{1}{2} A_c^2 P_{m_n} / R$.',
+        'In hardware, two matched AM modulators fed in push-pull ($+m(t)$ and $-m(t)$) subtract their outputs to cancel the common carrier ($s_1 - s_2 = 2 k_a A_c m(t)\\cos(2\\pi f_c t)$); alternatively, a four-diode ring modulator commutes $\\pm m(t)$ at carrier rate $f_c$ and a bandpass filter strips odd harmonics $3f_c, 5f_c$. At the receiver, an envelope detector fails completely because it outputs $|m(t)|$ (rectifying every polarity flip). Coherent detection multiplies $r(t)$ by $2\\cos(2\\pi(f_c + \\Delta f)t + \\Delta\\phi)$ and low-pass filters out $2f_c$, leaving $y(t) = A_c m_n(t)\\cos(2\\pi\\Delta f\\,t + \\Delta\\phi)$. Either a squaring loop or an I/Q Costas loop locks $\\Delta f \\to 0$ and $\\Delta\\phi \\to 0^\\circ$ automatically.',
       ],
       equations: [
         {
@@ -271,21 +422,47 @@ export const chapter2AM: ChapterModule = {
           assumptions: ['LPF cutoff W < f_LPF < 2fc − W'],
           physicalInterpretation: 'Phase error scales output by cos(Δφ) with complete null at ±90°; nonzero Δf creates cyclic amplitude beating.',
         },
+        {
+          id: 'eq-costas-error',
+          name: 'Costas Loop Phase-Error Control Signal',
+          latex: 'e_{\\text{Costas}}(t) = y_I(t)\\cdot y_Q(t) = -\\frac{A_c^2}{8} m_{\\text{norm}}^2(t)\\sin(2\\Delta\\phi) \\approx -\\frac{A_c^2}{4} m_{\\text{norm}}^2(t)\\,\\Delta\\phi',
+          variables: [
+            { symbol: 'y_I(t), y_Q(t)', meaning: 'Low-pass filtered in-phase and quadrature mixer outputs', unit: 'V' },
+            { symbol: 'e_{\\text{Costas}}(t)', meaning: 'Loop-filter input voltage driving VCO phase toward 0° (or 180°)', unit: 'V²' },
+          ],
+          assumptions: ['Small phase error Δφ ≪ 1 rad; m²(t) is non-negative so polarity flips do not invert loop feedback'],
+          physicalInterpretation: 'Squaring via I×Q removes random message sign flips and locks the VCO onto the suppressed carrier.',
+        },
       ],
       derivations: [
         {
           stepNumber: 1,
           title: 'Coherent Mixer & Low-Pass Filter Derivation',
-          explanation: 'Multiply DSB-SC by 2 cos(ωc t + Δφ), apply 2 cos(A)cos(B) = cos(A−B) + cos(A+B), and low-pass filter out the 2fc component.',
+          explanation:
+            'Multiply DSB-SC by 2 cos(ωc t + Δφ), apply 2 cos(A)cos(B) = cos(A − B) + cos(A + B), and low-pass filter out the 2fc component.',
           latex: '2 A_c m_n(t)\\cos(\\omega_c t)\\cos(\\omega_c t + \\Delta\\phi) = A_c m_n(t)\\big[\\cos(\\Delta\\phi) + \\cos(2\\omega_c t + \\Delta\\phi)\\big] \\xrightarrow{\\text{LPF}} A_c m_n(t)\\cos(\\Delta\\phi)',
+        },
+        {
+          stepNumber: 2,
+          title: 'Balanced Modulator Carrier Cancellation',
+          explanation:
+            'Form s1(t) = Ac[1 + ka m(t)]cos(ωc t) and s2(t) = Ac[1 − ka m(t)]cos(ωc t) using a center-tapped transformer or differential pair, and subtract.',
+          latex: 's_{\\text{bal}}(t) = s_1(t) - s_2(t) = A_c\\big[(1 + k_a m(t)) - (1 - k_a m(t))\\big]\\cos(\\omega_c t) = 2 k_a A_c m(t)\\cos(\\omega_c t)',
+        },
+        {
+          stepNumber: 3,
+          title: 'Deriving the Costas Loop Phase Detector Output',
+          explanation:
+            'Mix s_DSB(t) with cos(ωc t + Δφ) in branch I and −sin(ωc t + Δφ) in branch Q, low-pass filter both at W, and multiply y_I by y_Q.',
+          latex: 'y_I = \\frac{A_c}{2}m_n(t)\\cos(\\Delta\\phi), \\quad y_Q = \\frac{A_c}{2}m_n(t)\\sin(\\Delta\\phi) \\implies y_I y_Q = \\frac{A_c^2}{8}m_n^2(t)\\sin(2\\Delta\\phi)',
         },
       ],
       visualExplanationNote:
-        'Explore the DSB-SC lab below: adjust carrier frequency fc manually, observe the absent carrier spike at fc on the FFT spectrum, and sweep LO Phase Sync Error Δφ toward 90° to verify the cos(Δφ) quadrature null.',
+        'Explore the DSB-SC lab below: adjust carrier frequency fc manually, observe the absent carrier spike at fc on the FFT spectrum, switch between Coherent LO and Envelope Detector to verify |m(t)| rectification distortion, and sweep LO Phase Sync Error Δφ toward 90° to verify the cos(Δφ) quadrature null.',
       simulation: {
         id: 'sim-ch2-dsbsc',
         title: 'DSB-SC Modulator & Coherent Synchronization Lab',
-        description: 'Inspect suppressed-carrier spectrum, manual fc tuning, and coherent LO phase error Δφ.',
+        description: 'Inspect suppressed-carrier spectrum, manual fc tuning, envelope failure, and coherent LO phase error Δφ.',
         presetMode: 'dsb-sc',
         defaultParams: {
           waveform: 'sine',
@@ -299,13 +476,21 @@ export const chapter2AM: ChapterModule = {
         },
       },
       practicalApplications: [
-        { system: 'Balanced Ring Modulators & Costas-Loop Links', role: 'Used in telemetry transceivers and quadrature carrier legs where maximum power efficiency per watt is essential.' },
+        {
+          system: 'FM Stereo (L − R) Subcarrier & Balanced Ring Mixers',
+          role: 'The 38 kHz stereo difference channel in commercial FM radio is transmitted as DSB-SC and coherently demodulated using a 19 kHz pilot doubled to 38 kHz.',
+        },
+        {
+          system: 'Precision Telemetry & Optical/RF Quadrature Legs',
+          role: 'Used whenever maximum power efficiency per watt is required and a Costas or pilot-aided loop maintains carrier lock.',
+        },
       ],
       workedExamples: [
         {
           id: 'ex-ch2-2',
           title: 'Coherent DSB-SC Loss Under 60° Phase Error & Crystal Drift',
-          problemStatement: 'A 100 MHz DSB-SC coherent receiver operates with a fixed Δφ = 60° local oscillator phase error. Find the recovered output voltage scaling and power loss in dB.',
+          problemStatement:
+            'A 100 MHz DSB-SC coherent receiver operates with a fixed Δφ = 60° local oscillator phase error. Find the recovered output voltage scaling and power loss in dB.',
           given: ['Δφ = 60°', 'Δf = 0 Hz'],
           steps: [
             {
@@ -321,21 +506,52 @@ export const chapter2AM: ChapterModule = {
           ],
           finalAnswer: 'Voltage scale = 0.5; recovered baseband power drops by 6.02 dB.',
         },
+        {
+          id: 'ex-ch2-2b',
+          title: 'Transmit Power Savings: DSB-SC vs. Conventional AM at Identical Sideband Power',
+          problemStatement:
+            'A telemetry station delivers 4 kW of total sideband power to achieve a target link SNR. Compare total RF transmitter power required using (a) Conventional AM at μ = 0.80 vs. (b) DSB-SC.',
+          given: ['Required P_sb = 4.0 kW', 'μ = 0.80'],
+          steps: [
+            {
+              label: 'Compute Conventional AM total transmit power',
+              mathLatex: '\\eta_{\\text{AM}} = \\frac{\\mu^2}{2 + \\mu^2} = \\frac{0.64}{2.64} = 0.2424 \\implies P_{T,\\text{AM}} = \\frac{4.0\\text{ kW}}{0.2424} = 16.50\\text{ kW}',
+              explanation: '12.50 kW is spent solely on the unmodulated carrier to support 4.0 kW of sidebands.',
+            },
+            {
+              label: 'Compare against DSB-SC (100% sideband efficiency)',
+              mathLatex: 'P_{T,\\text{DSB}} = P_{\\text{sb}} = 4.00\\text{ kW}, \\qquad \\text{Power Saving} = 10\\log_{10}\\!\\left(\\frac{16.50}{4.00}\\right) = 6.15\\text{ dB}',
+              explanation: 'DSB-SC achieves the exact same sideband power and coherent SNR using less than a quarter of the RF power.',
+            },
+          ],
+          finalAnswer: 'AM requires 16.50 kW vs. 4.00 kW for DSB-SC—a 6.15 dB (75.8%) transmitter power savings.',
+        },
       ],
       misconceptions: [
         {
           id: 'misc-ch2-2',
           myth: 'Suppressing the carrier removes critical information needed to reconstruct the baseband waveform.',
-          reality: 'An unmodulated carrier carries zero message information; 100% of message energy is contained inside the upper and lower sidebands.',
-          engineeringConsequence: 'Receivers simply recover carrier phase locally using a Costas loop or squaring loop before synchronous mixing.',
+          reality:
+            'An unmodulated carrier carries zero message information; 100% of message energy is contained inside the upper and lower sidebands.',
+          engineeringConsequence:
+            'Receivers simply recover carrier phase locally using a Costas loop or squaring loop before synchronous mixing.',
         },
       ],
       exercises: [
         {
           id: 'exe-ch2-2',
-          prompt: 'How tightly must local oscillator phase error |Δφ| be held in a DSB-SC receiver so coherent output power stays within 0.5 dB of ideal?',
+          prompt:
+            'How tightly must local oscillator phase error |Δφ| be held in a DSB-SC receiver so coherent output power stays within 0.5 dB of ideal?',
           hint: 'Solve 20 log10(cos Δφ) ≥ −0.5 dB.',
           solutionSummary: 'cos(Δφ) ≥ 10^(-0.025) = 0.9441, requiring |Δφ| ≤ 19.25°.',
+          difficulty: 'intermediate',
+        },
+        {
+          id: 'exe-ch2-2b',
+          prompt:
+            'In a DSB-SC link, a 2 Hz crystal frequency drift Δf = 2 Hz occurs between transmitter and receiver LOs while sending a 500 Hz tone. Describe the resulting baseband distortion.',
+          hint: 'Substitute Δf = 2 Hz into y(t) = Ac cos(2π·500 t) cos(2π·2 t).',
+          solutionSummary: 'The 500 Hz tone splits into two tones at 498 Hz and 502 Hz (4 Hz amplitude beating), reversing phase twice per second.',
           difficulty: 'intermediate',
         },
       ],
@@ -345,8 +561,9 @@ export const chapter2AM: ChapterModule = {
           chapterId: 'dc-ch2',
           topicId: 'ch2-topic-2',
           type: 'numerical',
-          prompt: 'If a coherent DSB-SC receiver has a local oscillator phase error Δφ = 60° (with Δf = 0), by what factor is recovered baseband signal power reduced?',
-          options: ['1/2 (-3 dB)', '1/4 (-6 dB)', '1/8 (-9 dB)', 'Complete null (0)'],
+          prompt:
+            'If a coherent DSB-SC receiver has a local oscillator phase error Δφ = 60° (with Δf = 0), by what factor is recovered baseband signal power reduced?',
+          options: ['1/2 (−3 dB)', '1/4 (−6 dB)', '1/8 (−9 dB)', 'Complete null (0)'],
           correctIndex: 1,
           explanation: 'Output voltage scales by cos(60°) = 0.5, so baseband power scales by (0.5)² = 1/4 (−6.02 dB).',
           difficulty: 'intermediate',
@@ -354,11 +571,12 @@ export const chapter2AM: ChapterModule = {
       ],
       summary: [
         'DSB-SC multiplies m(t) directly by cos(2πfc t), dedicating 100% of transmit power to sidebands across 2W.',
-        'Carrier phase flips 180° at message zero crossings, requiring coherent LO synchronization.',
+        'Balanced and ring modulators cancel the carrier at the transmitter; Costas or squaring loops recover carrier phase at the receiver.',
         'LO phase error Δφ scales output by cos(Δφ), reaching a quadrature null at Δφ = ±90°.',
       ],
       references: [
         { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
+        { title: 'Modern Digital and Analog Communication Systems (5th Ed.)', authorOrSource: 'B. P. Lathi & Zhi Ding' },
       ],
     },
     {
@@ -366,55 +584,65 @@ export const chapter2AM: ChapterModule = {
       slug: 'single-sideband-modulation',
       chapterId: 'dc-ch2',
       order: 3,
-      title: 'SSB (Single-Sideband Modulation)',
+      title: 'SSB (Single-Sideband Modulation & Phasing Methods)',
       status: 'published',
-      version: '1.2.0',
-      estimatedMinutes: 24,
+      version: '2.0.0',
+      estimatedMinutes: 30,
       introduction:
         'For any real baseband signal m(t), the upper and lower frequency sidebands around fc are conjugate mirror images carrying identical information. Single-Sideband (SSB) modulation transmits only one sideband—either Upper (USB) or Lower (LSB)—cutting occupied RF bandwidth strictly down to W while maintaining 100% power efficiency.',
       objectives: [
         {
           id: 'ch2-t3-obj1',
           code: 'LO-2.3a',
-          statement: 'Derive the Hilbert phasing equations for SSB-USB and SSB-LSB and verify exact cancellation of the unwanted sideband.',
+          statement:
+            'Derive the Hilbert phasing equations for SSB-USB and SSB-LSB in both time and frequency domains.',
           bloomLevel: 'analyze',
         },
         {
           id: 'ch2-t3-obj2',
           code: 'LO-2.3b',
-          statement: 'Analyze spectral occupancy [fc, fc + W] / [fc − W, fc] and the impact of receiver frequency/phase offsets on coherent SSB recovery.',
+          statement:
+            'Contrast the Filter Method, Hartley Phase-Shift Method, and Weaver’s Third Method for SSB generation, plus coherent vs. BFO detection under Δf pitch shifts.',
           bloomLevel: 'apply',
         },
       ],
-      prerequisites: ['Chapter 1 Hilbert Transform & Analytic Signals'],
+      prerequisites: ['Chapter 1 Hilbert Transform & Analytic Signals', 'Topic 2.2 DSB-SC'],
       concepts: [
         {
           id: 'ch2-c3a',
-          title: 'Hilbert Quadrature Phasing & Sideband Filtering',
-          summary: 'Combining m(t) cos(ωc t) with ∓ m̂(t) sin(ωc t) constructively reinforces one sideband and cancels the other identically.',
-          whyItExists: 'Halves RF spectrum consumption to W Hz, doubling the number of voice or telemetry channels inside congested spectrum.',
-          howItWorks: 'Because the Hilbert transform shifts positive frequencies by −90°, subtracting the quadrature term eliminates all frequencies below fc (yielding USB), while adding eliminates frequencies above fc (yielding LSB).',
+          title: 'Hilbert Quadrature Phasing & Three SSB Generation Architectures',
+          summary:
+            'SSB is generated via (1) Frequency Discrimination (DSB-SC followed by a steep crystal/SAW bandpass filter), (2) Phase Discrimination / Hartley Method (m(t)cos ωct ∓ m̂(t)sin ωct), or (3) Weaver’s Method (two-stage quadrature mixing around W/2 avoiding wideband 90° Hilbert networks).',
+          whyItExists:
+            'Halves RF spectrum consumption to W Hz, doubling the number of voice or telemetry channels inside congested spectrum.',
+          howItWorks:
+            'In the filter method, a voiceband gap around 0–300 Hz provides a 600 Hz transition guard for a steep crystal BPF to pass USB and reject LSB. In the Hartley method, wideband 90° phase splitting produces m̂(t) so the unwanted sideband cancels by destructive interference. Weaver’s method centers the baseband around 0 Hz using sin/cos at W/2 before I/Q upconversion, keeping phase errors inside the band rather than leaking unwanted sidebands.',
           keyTakeaways: [
-            'SSB-USB occupies [fc, fc + W]; SSB-LSB occupies [fc − W, fc], both with bandwidth B = W.',
-            'Zero carrier component is transmitted (100% sideband power efficiency).',
-            'SSB requires signals with minimal energy near 0 Hz (such as 300–3400 Hz speech) so sideband transitions are physically realizable.',
+            'SSB-USB occupies [fc, fc + W]; SSB-LSB occupies [fc − W, fc], both with minimum bandwidth B = W.',
+            'Zero carrier component is transmitted (100% sideband power efficiency, or reduced pilot carrier in some HF links).',
+            'SSB requires messages with minimal energy near 0 Hz (such as 300–3400 Hz speech) so physical filters and phase networks avoid DC singularities.',
           ],
         },
         {
           id: 'ch2-c3b',
           title: 'Coherent SSB Reception & Frequency Offset Pitch Shift',
-          summary: 'Multiplying SSB by cos(2π(fc + Δf)t + Δφ) and low-pass filtering recovers the baseband spectrum shifted by Δf.',
-          whyItExists: 'Even small oscillator frequency errors warp speech harmonics linearly rather than simply scaling amplitude.',
-          howItWorks: 'A phase offset Δφ mixes m(t) cos(Δφ) with m̂(t) sin(Δφ), distorting time-domain shape without collapsing total RMS power; a frequency offset Δf shifts every tone by Δf Hz.',
+          summary:
+            'Multiplying SSB by 2 cos(2π(fc + Δf)t + Δφ) and low-pass filtering recovers the baseband signal shifted by Δf in frequency and rotated in phase by Δφ.',
+          whyItExists:
+            'Unlike DSB-SC where Δφ = 90° nulls the output, SSB rotates phase uniformly without collapsing power, whereas small Δf errors warp speech pitch linearly.',
+          howItWorks:
+            'A phase offset Δφ produces y(t) = Ac[m(t)cos(Δφ) ∓ m̂(t)sin(Δφ)]—preserving signal energy while distorting pulse shapes (acceptable for voice, unacceptable for digital pulses). A frequency offset Δf shifts every audio tone f_m to f_m ∓ Δf, creating the classic "Donald Duck" effect when Δf exceeds ±20 Hz.',
           keyTakeaways: [
             'SSB does not suffer a complete quadrature null at Δφ = 90° because m̂(t) retains full signal power.',
-            'Speech links tolerate tiny Δφ errors well but require tight frequency stability Δf ≲ ±10 Hz.',
+            'Speech links tolerate arbitrary Δφ well but require tight frequency accuracy Δf ≲ ±10–20 Hz (e.g., via BFO or pilot reference).',
+            'Simple envelope detection fails on SSB (flat envelope for a single tone, severe harmonic distortion for multi-tone signals).',
           ],
         },
       ],
       theoryParagraphs: [
-        'A real signal m(t) has conjugate-symmetric spectrum M(−f) = M*(f). Consequently, shifting M(f) to ±fc creates redundant upper and lower frequency bands on either side of the carrier. Single-Sideband (SSB) transmitters eliminate this redundancy either by passing the signal through a steep crystal/SAW bandpass filter or by using Hartley/Weaver quadrature phasing with the Hilbert transform m̂(t): s_SSB(t) = Ac [m_norm(t) cos(2πfc t) ∓ m̂_norm(t) sin(2πfc t)].',
-        'For SSB-USB (minus sign), all spectral energy resides strictly inside [fc, fc + W] (and symmetric negative bands), giving minimum analog transmission bandwidth B = W. Coherent demodulation translates the surviving sideband directly back to baseband [0, W]. Because practical phase shifters and filters require a finite transition width around fc, SSB works best on bandpass messages like telephone/HF speech (300–3400 Hz) that naturally avoid DC.',
+        'A real signal $m(t)$ has conjugate-symmetric spectrum $M(-f) = M^*(f)$. Translating $M(f)$ to $\\pm f_c$ via DSB-SC therefore transmits two completely redundant copies of the message. Single-Sideband (SSB) transmitters transmit only one sideband—either Upper $[f_c, f_c + W]$ or Lower $[f_c - W, f_c]$—reducing occupied RF bandwidth to the theoretical minimum $B_{\\text{SSB}} = W$ while preserving $100\\%$ modulation power efficiency.',
+        'Three hardware architectures generate SSB: (1) the Frequency-Discrimination (Filter) Method passes DSB-SC through a razor-sharp crystal, mechanical, or SAW bandpass filter—practical only when $m(t)$ has a spectral gap near DC (e.g., $300\\text{–}3400\\text{ Hz}$ speech) and often implemented in two IF stages; (2) the Phase-Discrimination (Hartley) Method directly synthesizes $s_{\\text{SSB}}(t) = A_c[m_n(t)\\cos(2\\pi f_c t) \\mp \\hat{m}_n(t)\\sin(2\\pi f_c t)]$ using a broadband $90^\\circ$ Hilbert phase-shift network; and (3) Weaver’s Method mixes $m(t)$ with quadrature subcarriers at $W/2$, low-pass filters to $W/2$, and mixes again to $f_c$, replacing broadband $90^\\circ$ phase shifters with easy LPF stages.',
+        'Demodulation requires coherent product detection (or Beat-Frequency Oscillator carrier reinsertion). Because the upper/lower sidebands are shifted back to baseband asymmetrically, any phase error $\\Delta\\phi$ mixes $m(t)$ with its Hilbert transform $\\hat{m}(t)$, altering pulse shapes without causing a zero null, while any frequency error $\\Delta f$ translates every frequency component uniformly by $\\Delta f$.',
       ],
       equations: [
         {
@@ -438,17 +666,36 @@ export const chapter2AM: ChapterModule = {
           assumptions: ['Zero frequency error (Δf = 0); minus for USB, plus for LSB'],
           physicalInterpretation: 'Phase error introduces phase distortion via Hilbert mixing while keeping average power constant.',
         },
+        {
+          id: 'eq-ssb-irr',
+          name: 'Hartley SSB Sideband Suppression Ratio (Phase & Gain Mismatch)',
+          latex: '\\text{IRR} = \\frac{1 + \\epsilon^2 + 2\\epsilon\\cos(\\theta_{\\text{err}})}{1 + \\epsilon^2 - 2\\epsilon\\cos(\\theta_{\\text{err}})} \\approx \\frac{4}{\\delta_g^2 + \\theta_{\\text{err}}^2} \\quad (\\epsilon = 1 + \\delta_g)',
+          variables: [
+            { symbol: '\\delta_g', meaning: 'Fractional I/Q amplitude mismatch (|δg| ≪ 1)', unit: 'dimensionless' },
+            { symbol: '\\theta_{\\text{err}}', meaning: 'Quadrature phase mismatch away from 90°', unit: 'rad' },
+          ],
+          assumptions: ['Small amplitude and phase imbalances in Hartley I/Q branches'],
+          physicalInterpretation: 'Shows why analog I/Q imbalance limits unwanted sideband suppression to ~30–40 dB without digital calibration.',
+        },
       ],
       derivations: [
         {
           stepNumber: 1,
           title: 'Cancellation of the Lower Sideband for a Cosine Tone',
-          explanation: 'Set m_norm(t) = cos(2πfm t), whose Hilbert transform is m̂_norm(t) = sin(2πfm t). Substitute into the USB equation.',
+          explanation:
+            'Set m_norm(t) = cos(2πfm t), whose Hilbert transform is m̂_norm(t) = sin(2πfm t). Substitute into the USB equation.',
           latex: 's_{\\text{USB}}(t) = A_c\\big[\\cos(\\omega_m t)\\cos(\\omega_c t) - \\sin(\\omega_m t)\\sin(\\omega_c t)\\big] = A_c\\cos\\big(2\\pi(f_c + f_m)t\\big)',
+        },
+        {
+          stepNumber: 2,
+          title: 'General Frequency-Domain Proof of SSB-USB Phasing',
+          explanation:
+            'Transform s_USB(t) using M̂(f) = −j sgn(f) M(f) and sin(2πfc t) = (e^{j2πfc t} − e^{−j2πfc t})/(2j).',
+          latex: 'S_{\\text{USB}}(f) = \\frac{A_c}{2}\\Big[\\big(1 + \\text{sgn}(f - f_c)\\big)M(f - f_c) + \\big(1 - \\text{sgn}(f + f_c)\\big)M(f + f_c)\\Big]',
         },
       ],
       visualExplanationNote:
-        'Toggle between Upper Sideband (fc + fm) and Lower Sideband (fc − fm) and adjust Carrier Frequency fc manually below: verify on the FFT spectrum that only a single sideband spike survives.',
+        'Toggle between Upper Sideband (fc + fm) and Lower Sideband (fc − fm) and adjust Carrier Frequency fc manually below: verify on the FFT spectrum that only a single sideband spike survives, and observe that SSB has a constant envelope for a single tone (making envelope detection impossible).',
       simulation: {
         id: 'sim-ch2-ssb',
         title: 'SSB-USB / SSB-LSB Hilbert Sideband Lab',
@@ -465,13 +712,21 @@ export const chapter2AM: ChapterModule = {
         },
       },
       practicalApplications: [
-        { system: 'HF Aviation, Maritime Voice & FDM Trunking', role: 'Packs twice as many 3 kHz speech channels into crowded shortwave and microwave bands with zero carrier waste.' },
+        {
+          system: 'HF Aviation, Maritime Voice & Amateur Shortwave Radio',
+          role: 'Packs twice as many 3 kHz speech channels into crowded shortwave bands with zero carrier waste (USB above 10 MHz, LSB below 10 MHz by convention).',
+        },
+        {
+          system: 'Legacy FDM Telephone Trunking & SDR Direct-Conversion Image Rejection',
+          role: 'Hartley and Weaver architectures directly underpin modern I/Q image-reject RF integrated circuits.',
+        },
       ],
       workedExamples: [
         {
           id: 'ex-ch2-3',
           title: 'Single-Sideband Channel Allocation in FDM',
-          problemStatement: 'An HF/microwave allocation spans 360 kHz total bandwidth. Each voice message is bandlimited to W = 4 kHz with a 0.5 kHz guard band between adjacent SSB channels. How many independent SSB channels fit?',
+          problemStatement:
+            'An HF/microwave allocation spans 360 kHz total bandwidth. Each voice message is bandlimited to W = 4 kHz with a 0.5 kHz guard band between adjacent SSB channels. How many independent SSB channels fit?',
           given: ['B_total = 360 kHz', 'W = 4 kHz', 'Guard band = 0.5 kHz'],
           steps: [
             {
@@ -482,26 +737,57 @@ export const chapter2AM: ChapterModule = {
             {
               label: 'Divide total allocation by per-channel spacing',
               mathLatex: 'N_{\\text{channels}} = \\left\\lfloor \\frac{360\\text{ kHz}}{4.5\\text{ kHz}} \\right\\rfloor = 80\\text{ channels}',
-              explanation: 'Minimal spectral footprint permits 80 simultaneous channels.',
+              explanation: 'Minimal spectral footprint permits 80 simultaneous channels (nearly double DSB-SC/AM).',
             },
           ],
           finalAnswer: '80 independent SSB voice channels fit inside the 360 kHz band.',
+        },
+        {
+          id: 'ex-ch2-3b',
+          title: 'Hartley SSB Modulator Sideband Suppression Under I/Q Imbalance',
+          problemStatement:
+            'An analog Hartley SSB transmitter has a 2% I/Q gain mismatch (δ_g = 0.02) and a 1.5° phase-shifter error (θ_err = 0.0262 rad). Calculate the unwanted Image Rejection Ratio (IRR) in dB.',
+          given: ['δ_g = 0.02', 'θ_err = 1.5° = 0.02618 rad'],
+          steps: [
+            {
+              label: 'Apply small-error IRR approximation',
+              mathLatex: '\\text{IRR} \\approx \\frac{4}{\\delta_g^2 + \\theta_{\\text{err}}^2} = \\frac{4}{(0.02)^2 + (0.02618)^2} = \\frac{4}{0.001085} = 3685',
+              explanation: 'Gain error and phase error add in quadrature in the denominator.',
+            },
+            {
+              label: 'Convert linear IRR to decibels',
+              mathLatex: '\\text{IRR}_{\\text{dB}} = 10\\log_{10}(3685) = 35.66\\text{ dB}',
+              explanation: 'Unwanted sideband leaks at −35.7 dB below the desired sideband unless calibrated in DSP.',
+            },
+          ],
+          finalAnswer: 'Image sideband suppression is 35.7 dB (Explore live I/Q imbalance effects in the SDR Experiment).',
         },
       ],
       misconceptions: [
         {
           id: 'misc-ch2-3',
           myth: 'Discarding one of the two sidebands throws away half of the message waveform’s information.',
-          reality: 'Because m(t) is real-valued, its upper and lower sidebands are exact complex conjugates; a single sideband preserves 100% of the message completely.',
-          engineeringConsequence: 'Coherent detection reconstructs m(t) faithfully from just one sideband as long as the low-frequency gap near fc is respected.',
+          reality:
+            'Because m(t) is real-valued, its upper and lower sidebands are exact complex conjugates; a single sideband preserves 100% of the message completely.',
+          engineeringConsequence:
+            'Coherent detection reconstructs m(t) faithfully from just one sideband as long as the low-frequency gap near fc is respected.',
         },
       ],
       exercises: [
         {
           id: 'exe-ch2-3',
-          prompt: 'Derive s_LSB(t) when m(t) = cos(2πfm t) using s_LSB(t) = Ac[m(t) cos(ωc t) + m̂(t) sin(ωc t)].',
+          prompt:
+            'Derive s_LSB(t) when m(t) = cos(2πfm t) using s_LSB(t) = Ac[m(t) cos(ωc t) + m̂(t) sin(ωc t)].',
           hint: 'Substitute m̂(t) = sin(2πfm t) and apply cos(A − B) = cos A cos B + sin A sin B.',
           solutionSummary: 's_LSB(t) = Ac cos(2π(fc − fm)t), isolating the lower sideband.',
+          difficulty: 'foundational',
+        },
+        {
+          id: 'exe-ch2-3b',
+          prompt:
+            'Why does a single-tone SSB-USB signal s(t) = Ac cos(2π(fc + fm)t) fail completely in an envelope detector?',
+          hint: 'Examine the instantaneous envelope of a pure unmodulated sinusoid at frequency fc + fm.',
+          solutionSummary: 'Its envelope is strictly constant at Ac, so the envelope detector outputs a flat DC voltage with zero message tone.',
           difficulty: 'foundational',
         },
       ],
@@ -511,21 +797,23 @@ export const chapter2AM: ChapterModule = {
           chapterId: 'dc-ch2',
           topicId: 'ch2-topic-3',
           type: 'numerical',
-          prompt: 'An SSB-USB transmitter sends a 3 kHz tone at fm = 3 kHz on a reference carrier fc = 1200 kHz. At what frequency does the transmitted spectral line appear?',
+          prompt:
+            'An SSB-USB transmitter sends a 3 kHz tone at fm = 3 kHz on a reference carrier fc = 1200 kHz. At what frequency does the transmitted spectral line appear?',
           options: ['1197 kHz', '1200 kHz', '1203 kHz', 'Both 1197 kHz and 1203 kHz'],
           correctIndex: 2,
-          explanation: 'SSB-USB cancels both the carrier (1200 kHz) and lower sideband (1197 kHz), transmitting strictly at fc + fm = 1203 kHz.',
+          explanation:
+            'SSB-USB cancels both the carrier (1200 kHz) and lower sideband (1197 kHz), transmitting strictly at fc + fm = 1203 kHz.',
           difficulty: 'foundational',
         },
       ],
       summary: [
-        'SSB eliminates both the carrier and one redundant sideband, achieving minimum bandwidth B = W.',
-        'Hilbert quadrature phasing cancels the unwanted sideband via cos/sin combination.',
-        'Best suited to signals without strong DC/very-low-frequency spectral components.',
+        'SSB eliminates both the carrier and one redundant sideband, achieving minimum bandwidth B = W and 100% power efficiency.',
+        'Generated via steep crystal/SAW bandpass filters, Hartley Hilbert phasing, or Weaver’s two-stage quadrature architecture.',
+        'Requires signals without strong DC energy and coherent BFO/carrier recovery with tight frequency tolerance (Δf ≲ ±15 Hz).',
       ],
       references: [
         { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
-        { title: 'Modern Digital and Analog Communication Systems', authorOrSource: 'B. P. Lathi & Zhi Ding' },
+        { title: 'Modern Digital and Analog Communication Systems (5th Ed.)', authorOrSource: 'B. P. Lathi & Zhi Ding' },
       ],
     },
     {
@@ -535,42 +823,47 @@ export const chapter2AM: ChapterModule = {
       order: 4,
       title: 'VSB (Vestigial Sideband Modulation)',
       status: 'published',
-      version: '1.2.0',
-      estimatedMinutes: 22,
+      version: '2.0.0',
+      estimatedMinutes: 26,
       introduction:
         'Broadband waveforms such as television video and high-speed baseband pulses carry vital energy right down to 0 Hz (DC), making an infinitely sharp filter cutoff at fc physically impossible. Vestigial Sideband (VSB) modulation resolves this by passing one complete sideband plus a controlled, odd-symmetric vestige fv of the opposite sideband across fc.',
       objectives: [
         {
           id: 'ch2-t4-obj1',
           code: 'LO-2.4a',
-          statement: 'State and verify the VSB complementary odd-symmetry filter condition H(fc + f) + H(fc − f) = 1 for |f| ≤ fv.',
+          statement:
+            'State and verify the VSB complementary odd-symmetry filter condition H(fc + f) + H(fc − f) = 1 for |f| ≤ fv.',
           bloomLevel: 'analyze',
         },
         {
           id: 'ch2-t4-obj2',
           code: 'LO-2.4b',
-          statement: 'Compute VSB occupied bandwidth B = W + fv and trace distortion-free coherent recovery across the vestigial transition.',
+          statement:
+            'Derive the quadrature time-domain model of VSB, compute occupied bandwidth B = W + fv, and contrast coherent 8-VSB vs. VSB + Carrier.',
           bloomLevel: 'apply',
         },
       ],
-      prerequisites: ['Chapter 1 Fourier Transforms & Filtering'],
+      prerequisites: ['Topic 2.3 SSB', 'Chapter 1 Fourier Transforms & Filtering'],
       concepts: [
         {
           id: 'ch2-c4a',
-          title: 'Odd-Symmetric Vestigial Filter Shaping',
-          summary: 'A gradual roll-off filter across [fc − fv, fc + fv] replaces an unphysical brick-wall transition at fc without introducing baseband distortion.',
-          whyItExists: 'Video sync pulses and baseband data carry essential DC and low-frequency energy that cannot tolerate sharp filter roll-offs near fc.',
-          howItWorks: 'As frequencies just above fc experience partial attenuation by the filter slope, corresponding mirror frequencies just below fc survive in the vestige so their sum after coherent mixing equals exactly 1.',
+          title: 'Odd-Symmetric Vestigial Filter Shaping & Time-Domain Model',
+          summary:
+            'A gradual roll-off filter across [fc − fv, fc + fv] replaces an unphysical brick-wall transition at fc without introducing baseband distortion, provided H(fc + f) + H(fc − f) = 1.',
+          whyItExists:
+            'Video sync pulses and multi-level baseband data carry essential DC and low-frequency energy that cannot tolerate sharp filter roll-offs near fc.',
+          howItWorks:
+            'As frequencies just above fc experience partial attenuation by the filter slope, corresponding mirror frequencies just below fc survive in the vestige so their sum after coherent mixing equals exactly 1. In time, VSB takes the form Ac[m(t)cos(ωc t) − m_q(t)sin(ωc t)], where quadrature component m_q(t) filters m(t) through H_q(f) = j[H(f + fc) − H(f − fc)].',
           keyTakeaways: [
             'VSB occupied bandwidth equals B = W + fv, where fv is the vestigial transition width.',
             'Filter symmetry H(fc + f) + H(fc − f) = 1 for |f| ≤ fv guarantees flat baseband frequency response.',
-            'Coherent demodulation followed by an ideal LPF at W reconstructs m(t) without DC loss.',
+            'Adding a carrier component (VSB+C) allows envelope detection when μ is kept moderate so quadrature distortion m_q(t) stays small.',
           ],
         },
       ],
       theoryParagraphs: [
-        'Generating a vestigial sideband signal begins by modulating m(t) onto cos(2πfc t) and passing the modulated spectrum through a bandpass shaping filter H_VSB(f) whose upper passband covers [fc + fv, fc + W] at unity gain and tapers smoothly down across the vestige zone [fc − fv, fc + fv] to zero below fc − fv.',
-        'When the received VSB signal is coherently multiplied by 2 cos(2πfc t) and low-pass filtered to bandwidth W, the positive-frequency contribution at baseband frequency f sums two terms: H_VSB(fc + f) M(f) from the main sideband and H_VSB(fc − f) M(f) from the vestige. Ensuring complementary odd symmetry H_VSB(fc + f) + H_VSB(fc − f) = 1 across |f| ≤ fv forces the net transfer function to unity at every frequency—preserving DC and sharp pulse edges cleanly.',
+        'Generating a vestigial sideband signal begins by DSB-SC modulating $m(t)$ onto $\\cos(2\\pi f_c t)$ and passing the spectrum through a bandpass shaping filter $H_{\\text{VSB}}(f)$ whose upper passband covers $[f_c + f_v, f_c + W]$ at unity gain and tapers smoothly down across the vestige zone $[f_c - f_v, f_c + f_v]$ to zero below $f_c - f_v$.',
+        'When the received VSB signal is coherently multiplied by $2\\cos(2\\pi f_c t)$ and low-pass filtered to bandwidth $W$, the positive-frequency output at frequency $f$ sums two terms: $H_{\\text{VSB}}(f_c + f) M(f)$ from the main sideband and $H_{\\text{VSB}}(f_c - f) M(f)$ from the vestige. Enforcing complementary odd symmetry $H_{\\text{VSB}}(f_c + f) + H_{\\text{VSB}}(f_c - f) = 1$ across $|f| \\le f_v$ forces the net transfer function to unity at every frequency—preserving DC and sharp pulse edges cleanly. In analog NTSC/PAL broadcast television, a carrier was transmitted alongside VSB (VSB+C) so cheap envelope detectors could track luminance, whereas modern ATSC 8-VSB digital TV uses suppressed carrier (plus a small pilot) with coherent equalization.',
       ],
       equations: [
         {
@@ -600,8 +893,16 @@ export const chapter2AM: ChapterModule = {
         {
           stepNumber: 1,
           title: 'Verifying Distortionless Baseband Reconstruction',
-          explanation: 'Coherently mix S_VSB(f) = (Ac/2) H_VSB(f)[M(f − fc) + M(f + fc)] with cos(2πfc t) and retain |f| ≤ W.',
+          explanation:
+            'Coherently mix S_VSB(f) = (Ac/2) H_VSB(f)[M(f − fc) + M(f + fc)] with cos(2πfc t) and retain |f| ≤ W.',
           latex: 'Y(f) = \\frac{A_c}{2}\\big[H_{\\text{VSB}}(f_c + f) + H_{\\text{VSB}}(f_c - f)\\big] M(f) = \\frac{A_c}{2} M(f)',
+        },
+        {
+          stepNumber: 2,
+          title: 'Deriving the VSB Quadrature Filter H_q(f)',
+          explanation:
+            'Split H_VSB(f) shifted around fc into an even-symmetric real part H_I(f) = ½[H(f + fc) + H(f − fc)] = ½ and an odd-symmetric quadrature part H_Q(f) = ½[H(f + fc) − H(f − fc)]. Notice that as fv → 0, H_q(f) reduces identically to the Hilbert transform −j sgn(f)!',
+          latex: 'H_q(f) = j\\big[H_{\\text{VSB}}(f + f_c) - H_{\\text{VSB}}(f - f_c)\\big] \\xrightarrow{f_v \\to 0} -j\\,\\text{sgn}(f)',
         },
       ],
       visualExplanationNote:
@@ -609,7 +910,8 @@ export const chapter2AM: ChapterModule = {
       simulation: {
         id: 'sim-ch2-vsb',
         title: 'Vestigial Sideband (VSB) Shaping & Recovery Lab',
-        description: 'Inspect VSB spectral shaping around fc, manual carrier frequency control, and coherent baseband reconstruction.',
+        description:
+          'Inspect VSB spectral shaping around fc, manual carrier frequency control, and coherent baseband reconstruction.',
         presetMode: 'vsb-modulation',
         defaultParams: {
           waveform: 'pulse',
@@ -622,13 +924,17 @@ export const chapter2AM: ChapterModule = {
         },
       },
       practicalApplications: [
-        { system: 'ATSC 8-VSB Digital Television & Broadcast Video', role: 'Preserves low-frequency luminance, sync, and multi-level data pulses inside a standardized 6 MHz RF channel.' },
+        {
+          system: 'ATSC 8-VSB Digital Television & Analog Broadcast TV (VSB+C)',
+          role: 'Preserves low-frequency luminance, sync, and 8-level digital symbols inside a standardized 6 MHz RF channel.',
+        },
       ],
       workedExamples: [
         {
           id: 'ex-ch2-4',
           title: 'Calculating Broadcast VSB Channel Bandwidth',
-          problemStatement: 'A composite video signal has maximum baseband bandwidth W = 4.5 MHz. If the vestigial shaping filter rolls off linearly over fv = 0.75 MHz around fc, find the total VSB RF bandwidth.',
+          problemStatement:
+            'A composite video signal has maximum baseband bandwidth W = 4.5 MHz. If the vestigial shaping filter rolls off linearly over fv = 0.75 MHz around fc, find the total VSB RF bandwidth.',
           given: ['W = 4.5 MHz', 'fv = 0.75 MHz'],
           steps: [
             {
@@ -639,19 +945,42 @@ export const chapter2AM: ChapterModule = {
           ],
           finalAnswer: 'Total VSB video RF bandwidth = 5.25 MHz.',
         },
+        {
+          id: 'ex-ch2-4b',
+          title: 'Envelope Error Estimate in VSB + Carrier (VSB+C) Broadcast Receivers',
+          problemStatement:
+            'A VSB+C signal adds a large carrier term so s(t) = Ac{[1 + μ m(t)]cos(ωc t) − μ m_q(t)sin(ωc t)}. Derive the envelope E(t) and show why keeping μ moderate (e.g. μ ≤ 0.5) keeps quadrature envelope distortion negligible.',
+          given: ['s(t) = Ac{[1 + μ m(t)]cos(ωc t) − μ m_q(t)sin(ωc t)}', 'fc >> W'],
+          steps: [
+            {
+              label: 'Compute exact instantaneous envelope √(I² + Q²)',
+              mathLatex: 'E(t) = A_c\\sqrt{\\big[1 + \\mu m(t)\\big]^2 + \\big[\\mu m_q(t)\\big]^2} = A_c\\big[1 + \\mu m(t)\\big]\\sqrt{1 + \\left(\\frac{\\mu m_q(t)}{1 + \\mu m(t)}\\right)^2}',
+              explanation: 'Unlike Conventional AM where Q(t) = 0, VSB retains a residual quadrature component m_q(t).',
+            },
+            {
+              label: 'Expand for small quadrature ratio',
+              mathLatex: 'E(t) \\approx A_c\\big[1 + \\mu m(t)\\big] + \\frac{A_c \\mu^2 m_q^2(t)}{2[1 + \\mu m(t)]}',
+              explanation: 'Second-order distortion scales as μ², so keeping μ moderate (and preserving a larger carrier) suppresses envelope error in cheap TV sets.',
+            },
+          ],
+          finalAnswer: 'Envelope distortion scales quadratically with μ m_q(t); keeping μ ≤ 0.5 (or using coherent detection) ensures clean video recovery.',
+        },
       ],
       misconceptions: [
         {
           id: 'misc-ch2-4',
           myth: 'The partial vestige around fc in VSB distorts low-frequency components after demodulation.',
-          reality: 'Because H_VSB(fc + f) + H_VSB(fc − f) = 1 across |f| ≤ fv, the upper- and lower-sideband contributions add back to flat unity gain at baseband.',
-          engineeringConsequence: 'Filter design must enforce exact odd symmetry at the −6 dB (0.5 amplitude) crossover point fc.',
+          reality:
+            'Because H_VSB(fc + f) + H_VSB(fc − f) = 1 across |f| ≤ fv, the upper- and lower-sideband contributions add back to flat unity gain at baseband.',
+          engineeringConsequence:
+            'Filter design must enforce exact odd symmetry at the −6 dB (0.5 amplitude) crossover point fc.',
         },
       ],
       exercises: [
         {
           id: 'exe-ch2-4',
-          prompt: 'If a VSB filter has magnitude 0.72 at fc + 150 kHz (inside the vestigial band), what must its magnitude be at fc − 150 kHz for distortionless coherent recovery?',
+          prompt:
+            'If a VSB filter has magnitude 0.72 at fc + 150 kHz (inside the vestigial band), what must its magnitude be at fc − 150 kHz for distortionless coherent recovery?',
           hint: 'Use H(fc + f) + H(fc − f) = 1.',
           solutionSummary: 'H(fc − 150 kHz) = 1 − 0.72 = 0.28.',
           difficulty: 'foundational',
@@ -663,7 +992,8 @@ export const chapter2AM: ChapterModule = {
           chapterId: 'dc-ch2',
           topicId: 'ch2-topic-4',
           type: 'numerical',
-          prompt: 'A baseband signal with W = 50 kHz is transmitted using VSB with vestige transition width fv = 10 kHz. What is the occupied VSB transmission bandwidth?',
+          prompt:
+            'A baseband signal with W = 50 kHz is transmitted using VSB with vestige transition width fv = 10 kHz. What is the occupied VSB transmission bandwidth?',
           options: ['40 kHz', '50 kHz', '60 kHz', '100 kHz'],
           correctIndex: 2,
           explanation: 'VSB transmits one full sideband (W = 50 kHz) plus the vestige (fv = 10 kHz), giving B = W + fv = 60 kHz.',
@@ -672,12 +1002,12 @@ export const chapter2AM: ChapterModule = {
       ],
       summary: [
         'VSB transmits one full sideband plus a small vestige fv to handle baseband messages with DC/low-frequency content.',
-        'Odd filter symmetry H(fc + f) + H(fc − f) = 1 guarantees flat distortionless reconstruction.',
-        'Occupied VSB bandwidth equals B = W + fv.',
+        'Odd filter symmetry H(fc + f) + H(fc − f) = 1 guarantees flat distortionless reconstruction under coherent detection.',
+        'Occupied VSB bandwidth equals B = W + fv; VSB+C trades carrier power for envelope compatibility.',
       ],
       references: [
         { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
-        { title: 'Modern Digital and Analog Communication Systems', authorOrSource: 'B. P. Lathi & Zhi Ding' },
+        { title: 'Modern Digital and Analog Communication Systems (5th Ed.)', authorOrSource: 'B. P. Lathi & Zhi Ding' },
       ],
     },
     {
@@ -687,21 +1017,23 @@ export const chapter2AM: ChapterModule = {
       order: 5,
       title: 'Conventional AM vs DSB-SC vs SSB vs VSB',
       status: 'published',
-      version: '1.2.0',
-      estimatedMinutes: 25,
+      version: '2.0.0',
+      estimatedMinutes: 28,
       introduction:
-        'Now that you have studied Conventional AM, DSB-SC, SSB, and VSB individually, bring all four linear amplitude modulation techniques side by side. Every architectural choice trades transmitter power efficiency, occupied RF bandwidth, low-frequency fidelity, noise behavior, and receiver synchronization complexity.',
+        'Now that you have studied Conventional AM, DSB-SC, SSB, and VSB individually, bring all four linear amplitude modulation techniques side by side. Every architectural choice trades transmitter power efficiency, occupied RF bandwidth, low-frequency DC fidelity, hardware complexity, and noise performance.',
       objectives: [
         {
           id: 'ch2-t5-obj1',
           code: 'LO-2.5a',
-          statement: 'Compare Conventional AM, DSB-SC, SSB, and VSB across bandwidth (2W, 2W, W, W + vestigial), power efficiency, transmitted spectral components, and hardware complexity.',
+          statement:
+            'Compare Conventional AM, DSB-SC, SSB, and VSB across bandwidth (2W, 2W, W, W + fv), power efficiency, generation/detection hardware, DC support, and applications.',
           bloomLevel: 'evaluate',
         },
         {
           id: 'ch2-t5-obj2',
           code: 'LO-2.5b',
-          statement: 'Select and justify the optimal AM-family scheme given real constraints on spectrum, power budget, DC content, and receiver count.',
+          statement:
+            'Select and justify the optimal AM-family scheme given real constraints on spectrum, power budget, DC content, and receiver cost.',
           bloomLevel: 'evaluate',
         },
       ],
@@ -710,9 +1042,12 @@ export const chapter2AM: ChapterModule = {
         {
           id: 'ch2-c5a',
           title: 'Power vs. Bandwidth vs. Hardware Complexity Matrix',
-          summary: 'No single AM technique dominates every metric: Conventional AM optimizes receiver simplicity, DSB-SC removes carrier overhead, SSB minimizes bandwidth, and VSB preserves DC with near-SSB efficiency.',
-          whyItExists: 'System architects must match modulation structure to physical link constraints—one broadcast tower vs. millions of radios, power-starved sensors, congested HF voice bands, or broadband video.',
-          howItWorks: 'Conventional AM retains a carrier + two sidebands (2W); DSB-SC strips the carrier (2W); SSB prunes one sideband (W); VSB retains one sideband plus a controlled vestige (W + fv).',
+          summary:
+            'No single AM technique dominates every metric: Conventional AM optimizes receiver simplicity, DSB-SC removes carrier overhead, SSB minimizes bandwidth, and VSB preserves DC with near-SSB efficiency.',
+          whyItExists:
+            'System architects must match modulation structure to physical link constraints—one broadcast tower vs. millions of radios, power-starved sensors, congested HF voice bands, or broadband video.',
+          howItWorks:
+            '• Conventional AM: B = 2W, η ≤ 33.3% (tone), carrier present, diode envelope Rx, broadcast/ATC. • DSB-SC: B = 2W, η = 100%, balanced/ring Tx, coherent Costas Rx, FM-stereo/telemetry. • SSB: B = W, η = 100%, filter/Hartley/Weaver Tx, coherent BFO Rx, HF voice/FDM (no DC). • VSB: B = W + fv, η ≈ 100% (or reduced with VSB+C), vestigial BPF Tx, coherent Rx, TV/broadband DC.',
           keyTakeaways: [
             'Bandwidth hierarchy: SSB (W) < VSB (W + fv) < DSB-SC (2W) = Conventional AM (2W).',
             'Power efficiency: DSB-SC, SSB, and VSB reach ~100% sideband efficiency vs. ≤ 33.3% (single-tone) for Conventional AM.',
@@ -721,8 +1056,8 @@ export const chapter2AM: ChapterModule = {
         },
       ],
       theoryParagraphs: [
-        'Each member of the amplitude modulation family solves a specific engineering bottleneck. Conventional AM transmits carrier plus two sidebands (2W) so millions of inexpensive broadcast receivers can recover audio using a passive diode and RC network, provided μ ≤ 1. DSB-SC discards the carrier (2W) to achieve 100% power efficiency, shifting synchronization to a coherent receiver.',
-        'SSB cuts bandwidth in half (W) by removing both carrier and one mirror sideband via Hilbert phasing or crystal filtering, ideal for voice channels with natural low-frequency gaps. VSB restores low-frequency and DC fidelity for video and pulse waveforms by shaping a complementary vestige across fc (W + fv). Evaluate all four live under identical message, carrier, and noise conditions below.',
+        'Each member of the amplitude modulation family solves a specific engineering bottleneck. Conventional AM transmits carrier plus two sidebands (2W) so millions of inexpensive broadcast receivers can recover audio using a passive diode and RC network, provided μ ≤ 1. DSB-SC discards the carrier (2W) via balanced/ring modulators to achieve 100% power efficiency, shifting synchronization to a Costas or squaring coherent receiver.',
+        'SSB cuts bandwidth in half (W) by removing both carrier and one mirror sideband via crystal filtering, Hartley phasing, or Weaver mixing—ideal for voice channels with natural low-frequency gaps (300–3400 Hz). VSB restores low-frequency and DC fidelity for video and pulse waveforms by shaping a complementary vestige across fc (W + fv). Evaluate all four live under identical message, carrier, and noise conditions below.',
       ],
       equations: [
         {
@@ -734,14 +1069,16 @@ export const chapter2AM: ChapterModule = {
             { symbol: 'f_v', meaning: 'VSB vestigial transition width', unit: 'Hz' },
           ],
           assumptions: ['Single-tone or bandlimited baseband message of width W'],
-          physicalInterpretation: 'SSB achieves the 50% minimum spectral footprint; VSB adds only fv to preserve DC and realizable filter transitions.',
+          physicalInterpretation:
+            'SSB achieves the 50% minimum spectral footprint; VSB adds only fv to preserve DC and realizable filter transitions.',
         },
       ],
       derivations: [
         {
           stepNumber: 1,
           title: 'Comparing Ideal AWGN Figure of Merit Across AM Schemes',
-          explanation: 'Compute post-detection SNR_O relative to baseband benchmark γ = S_R / (N0 W) assuming matched coherent detection where applicable.',
+          explanation:
+            'Compute post-detection SNR_O relative to baseband benchmark γ = S_R / (N0 W) assuming matched coherent detection where applicable.',
           latex: '\\text{FoM}_{\\text{AM}} = \\frac{\\mu^2 P_{m_n}}{1 + \\mu^2 P_{m_n}} \\le \\frac{1}{3}\\text{ (tone)}, \\qquad \\text{FoM}_{\\text{DSB-SC}} = \\text{FoM}_{\\text{SSB}} = 1',
         },
       ],
@@ -765,13 +1102,17 @@ export const chapter2AM: ChapterModule = {
         },
       },
       practicalApplications: [
-        { system: 'AM Broadcast (Conventional AM) vs. HF Voice (SSB) vs. ATSC TV (8-VSB)', role: 'Demonstrates how real-world standards pick the exact AM family member matching receiver cost, power budget, and baseband DC content.' },
+        {
+          system: 'AM Broadcast (Conventional AM) vs. HF Voice (SSB) vs. ATSC TV (8-VSB)',
+          role: 'Demonstrates how real-world standards pick the exact AM family member matching receiver cost, power budget, and baseband DC content.',
+        },
       ],
       workedExamples: [
         {
           id: 'ex-ch2-5',
           title: 'Selecting an AM Scheme for a 50 kHz Speech-plus-Telemetry Band',
-          problemStatement: 'A baseband signal occupies 0–10 kHz with crucial DC telemetry levels. Compare occupied RF bandwidth for Conventional AM, DSB-SC, SSB, and VSB (fv = 2 kHz), and choose the best scheme.',
+          problemStatement:
+            'A baseband signal occupies 0–10 kHz with crucial DC telemetry levels. Compare occupied RF bandwidth for Conventional AM, DSB-SC, SSB, and VSB (fv = 2 kHz), and choose the best scheme.',
           given: ['W = 10 kHz', 'DC component essential', 'fv = 2 kHz'],
           steps: [
             {
@@ -792,16 +1133,20 @@ export const chapter2AM: ChapterModule = {
         {
           id: 'misc-ch2-5',
           myth: 'SSB always delivers strictly higher post-detection SNR than DSB-SC because SSB uses half the RF bandwidth.',
-          reality: 'Although SSB admits half the RF noise power (N0 W vs. 2 N0 W), DSB-SC coherently adds its correlated upper and lower sidebands while noise adds incoherently—giving identical Figure of Merit FoM = 1 at equal received power.',
-          engineeringConsequence: 'Choose SSB over DSB-SC primarily for 50% spectrum conservation, not an inherent ideal-AWGN SNR advantage.',
+          reality:
+            'Although SSB admits half the RF noise power (N0 W vs. 2 N0 W), DSB-SC coherently adds its correlated upper and lower sidebands while noise adds incoherently—giving identical Figure of Merit FoM = 1 at equal received power.',
+          engineeringConsequence:
+            'Choose SSB over DSB-SC primarily for 50% spectrum conservation, not an inherent ideal-AWGN SNR advantage.',
         },
       ],
       exercises: [
         {
           id: 'exe-ch2-5',
-          prompt: 'Rank Conventional AM (μ = 0.8), DSB-SC, SSB, and VSB (fv = 0.2 W) from lowest to highest occupied RF bandwidth and identify which allows passive diode envelope detection.',
+          prompt:
+            'Rank Conventional AM (μ = 0.8), DSB-SC, SSB, and VSB (fv = 0.2 W) from lowest to highest occupied RF bandwidth and identify which allows passive diode envelope detection.',
           hint: 'Compare W, 1.2W, and 2W; check which carries an unmodulated carrier component.',
-          solutionSummary: 'Bandwidth: SSB (W) < VSB (1.2W) < Conventional AM = DSB-SC (2W). Only Conventional AM supports simple diode envelope detection.',
+          solutionSummary:
+            'Bandwidth: SSB (W) < VSB (1.2W) < Conventional AM = DSB-SC (2W). Only Conventional AM supports simple diode envelope detection.',
           difficulty: 'foundational',
         },
       ],
@@ -811,10 +1156,12 @@ export const chapter2AM: ChapterModule = {
           chapterId: 'dc-ch2',
           topicId: 'ch2-topic-5',
           type: 'conceptual',
-          prompt: 'Which AM-family modulation scheme requires coherent demodulation, occupies B = W + fv, and preserves baseband DC/low-frequency energy cleanly?',
+          prompt:
+            'Which AM-family modulation scheme requires coherent demodulation, occupies B = W + fv, and preserves baseband DC/low-frequency energy cleanly?',
           options: ['Conventional AM', 'DSB-SC', 'SSB', 'VSB'],
           correctIndex: 3,
-          explanation: 'VSB uses an odd-symmetric vestige fv around fc so DC and low frequencies reconstruct accurately under coherent detection.',
+          explanation:
+            'VSB uses an odd-symmetric vestige fv around fc so DC and low frequencies reconstruct accurately under coherent detection.',
           difficulty: 'intermediate',
         },
       ],
@@ -825,7 +1172,7 @@ export const chapter2AM: ChapterModule = {
       ],
       references: [
         { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
-        { title: 'Modern Digital and Analog Communication Systems', authorOrSource: 'B. P. Lathi & Zhi Ding' },
+        { title: 'Modern Digital and Analog Communication Systems (5th Ed.)', authorOrSource: 'B. P. Lathi & Zhi Ding' },
       ],
     },
   ],
@@ -836,14 +1183,15 @@ export const chapter3Angle: ChapterModule = {
   subjectId: 'digital-communications',
   number: 3,
   slug: 'angle-modulation',
-  title: 'Angle Modulation',
-  subtitle: 'FM, PM, frequency deviation, Bessel sidebands, Carson’s rule, PLL demodulation & threshold effect',
+  title: 'Angle Modulation & Communication Receivers',
+  subtitle:
+    'FM, PM, Bessel sidebands, Carson’s rule, Direct & Indirect FM generation, discriminators, PLL, threshold, Superheterodyne & FM Stereo receivers',
   status: 'published',
-  version: '1.1.0',
+  version: '2.0.0',
   milestone: 'Milestone 1–3 Core',
   difficulty: 'intermediate',
   description:
-    'Investigate nonlinear constant-envelope frequency and phase modulation, Bessel spectral sidebands, wideband noise immunity, and phase-locked loop (PLL) / discriminator recovery.',
+    'Investigate nonlinear constant-envelope frequency and phase modulation, Bessel spectral sidebands, Carson’s rule, direct and indirect FM generation, discriminators, PLL tracking, and superheterodyne AM/FM/FM-Stereo broadcast receivers.',
   prerequisites: ['Chapter 1: Analytic Signal & Instantaneous Phase', 'Chapter 2: Linear Modulation'],
   objectives: [
     {
@@ -861,15 +1209,23 @@ export const chapter3Angle: ChapterModule = {
     {
       id: 'ch3-obj-3',
       code: 'LO-3.3',
-      statement: 'Explain frequency discriminators, PLL tracking, and the FM threshold effect at low pre-detection SNR.',
+      statement: 'Analyze direct varactor FM, Armstrong indirect FM, frequency discriminators, PLL tracking, and the FM threshold effect.',
       bloomLevel: 'analyze',
+    },
+    {
+      id: 'ch3-obj-4',
+      code: 'LO-3.4',
+      statement: 'Design and evaluate superheterodyne communication receivers (sensitivity, selectivity, dynamic range, image rejection) and AM/FM/FM-Stereo broadcast architectures.',
+      bloomLevel: 'evaluate',
     },
   ],
   topicTitles: [
     'Frequency & Phase Modulation Principles',
     'Bessel Sidebands & Carson’s Rule',
-    'Narrowband vs. Wideband FM',
+    'Narrowband vs. Wideband FM, Generation & AM/FM/PM Comparison',
     'FM Discriminators, PLL & Threshold Effect',
+    'Communication Receivers, Metrics & Superheterodyne Architecture',
+    'AM, FM & FM Stereo Broadcast Receivers',
   ],
   topics: [
     {
@@ -879,8 +1235,8 @@ export const chapter3Angle: ChapterModule = {
       order: 1,
       title: 'Frequency & Phase Modulation Principles',
       status: 'published',
-      version: '1.1.0',
-      estimatedMinutes: 20,
+      version: '2.0.0',
+      estimatedMinutes: 26,
       introduction:
         'Imagine a high-frequency radio wave carrying music or voice. Every carrier wave has a height (amplitude) and an angle (phase) that ticks forward steadily like a clock hand. Rather than stretching the carrier height up and down, Angle Modulation keeps the carrier amplitude strictly constant at Ac and encodes information by speeding up, slowing down, or twisting the carrier’s instantaneous angle θ(t).',
       objectives: [
@@ -893,8 +1249,14 @@ export const chapter3Angle: ChapterModule = {
         {
           id: 'ch3-t1-obj2',
           code: 'LO-3.1b',
-          statement: 'Distinguish Frequency Modulation (FM, phase integrates m(t)) from Phase Modulation (PM, phase tracks m(t) directly).',
+          statement: 'Distinguish Frequency Modulation (FM, phase integrates m(t)) from Phase Modulation (PM, phase tracks m(t) directly) and exploit their integrator–differentiator duality.',
           bloomLevel: 'analyze',
+        },
+        {
+          id: 'ch3-t1-obj3',
+          code: 'LO-3.1c',
+          statement: 'Define frequency deviation Δf, phase deviation Δθ, sinusoidal modulation index β, and general bandlimited deviation ratio D = Δf / W.',
+          bloomLevel: 'apply',
         },
       ],
       prerequisites: ['Chapter 1 Analytic Signal & Instantaneous Phase'],
@@ -911,10 +1273,23 @@ export const chapter3Angle: ChapterModule = {
             'In FM, peak frequency deviation Δf = kf Am stays fixed when fm changes, while modulation index β = Δf / fm shrinks as fm grows.',
           ],
         },
+        {
+          id: 'ch3-c1b',
+          title: 'FM & PM Duality and Deviation Ratio D for Arbitrary Messages',
+          summary: 'An FM modulator driven by m(t) produces the exact same waveform as a PM modulator driven by ∫ m(τ)dτ (and vice versa with d/dt), while arbitrary bandlimited signals generalize β = Δf/fm into the deviation ratio D = Δf/W.',
+          whyItExists: 'Hardware transmitters often build phase modulators from crystal oscillators and place a simple RC integrator ahead of them to synthesize rock-stable Indirect FM.',
+          howItWorks: 'Setting φ_FM(t) = 2π kf ∫ m(τ) dτ directly matches φ_PM(t) = kp g(t) whenever g(t) = (2π kf / kp) ∫ m(τ) dτ. For non-sinusoidal speech or music of highest frequency W Hz, peak frequency deviation is Δf = kf max|m(t)| and the deviation ratio D = Δf / W replaces single-tone β.',
+          keyTakeaways: [
+            'FM of m(t) ≡ PM of ∫ m(τ) dτ; PM of m(t) ≡ FM of dm(t)/dt.',
+            'Single-tone modulation index β = Δf / fm generalizes to deviation ratio D = Δf / W for multi-tone audio.',
+            'Because phase is continuous inside the sine/cosine argument, angle modulation is fundamentally nonlinear: s(m1 + m2) ≠ s(m1) + s(m2).',
+          ],
+        },
       ],
       theoryParagraphs: [
-        'Write any carrier wave as s(t) = Ac cos[θ(t)], where Ac is the constant carrier amplitude and θ(t) = 2πfc t + φ(t) is the instantaneous angle in radians. Without modulation (φ(t) = 0), the angle grows linearly at 2πfc rad/s, producing uniform cycles spaced by 1/fc seconds. Changing the angle means adding a message-dependent phase shift φ(t) that squeezes wave crests closer together or stretches them farther apart.',
-        'Instantaneous frequency fi(t) = (1/2π) dθ(t)/dt = fc + (1/2π) dφ(t)/dt measures how fast that angle advances at instant t. Frequency Modulation (FM) sets fi(t) = fc + kf m(t), so phase equals the integral of the message; Phase Modulation (PM) sets φ(t) = kp m(t) directly. Both produce constant-envelope signals of identical average power Ac²/2, yet behave differently when modulating frequency fm varies.',
+        'Write any carrier wave as $s(t) = A_c\\cos[\\theta(t)]$, where $A_c$ is the constant carrier amplitude and $\\theta(t) = 2\\pi f_c t + \\phi(t)$ is the instantaneous angle in radians. Without modulation ($\\phi(t) = 0$), the angle grows linearly at $2\\pi f_c\\text{ rad/s}$, producing uniform cycles spaced by $1/f_c$ seconds. Changing the angle means adding a message-dependent phase shift $\\phi(t)$ that squeezes wave crests closer together or stretches them farther apart.',
+        'Instantaneous frequency $f_i(t) = \\frac{1}{2\\pi}\\frac{d\\theta(t)}{dt} = f_c + \\frac{1}{2\\pi}\\frac{d\\phi(t)}{dt}$ measures how fast that angle advances at instant $t$. Frequency Modulation (FM) sets $f_i(t) = f_c + k_f m(t)$, so phase equals the integral of the message; Phase Modulation (PM) sets $\\phi(t) = k_p m(t)$ directly. Both produce constant-envelope signals of identical average power $A_c^2/2$, yet behave differently when modulating frequency $f_m$ varies.',
+        'FM and PM are exact mathematical duals: feeding the time integral $\\int_{-\\infty}^t m(\\tau)\\,d\\tau$ into a PM modulator generates pure FM, whereas feeding the derivative $dm(t)/dt$ into an FM modulator generates pure PM. For multi-tone or continuous baseband waveforms limited to $W\\text{ Hz}$, peak frequency deviation $\\Delta f = k_f \\max_t |m(t)|$ defines the general deviation ratio $D = \\Delta f / W$, replacing the single-tone index $\\beta = \\Delta f / f_m$.',
       ],
       equations: [
         {
@@ -951,6 +1326,18 @@ export const chapter3Angle: ChapterModule = {
           assumptions: ['PM mode active'],
           physicalInterpretation: 'Carrier phase shifts linearly with m(t); instantaneous frequency tracks dm(t)/dt.',
         },
+        {
+          id: 'eq-deviation-ratio-d',
+          name: 'General Peak Deviation & Deviation Ratio D',
+          latex: '\\Delta f = k_f \\max_t |m(t)|, \\qquad D = \\frac{\\Delta f}{W}, \\qquad \\Delta\\theta_{\\text{PM}} = k_p \\max_t |m(t)|',
+          variables: [
+            { symbol: '\\Delta f', meaning: 'Peak frequency deviation from fc', unit: 'Hz' },
+            { symbol: 'W', meaning: 'Highest baseband message frequency', unit: 'Hz' },
+            { symbol: 'D', meaning: 'Multi-tone / wideband FM deviation ratio', unit: 'dimensionless' },
+          ],
+          assumptions: ['Message m(t) bandlimited to W Hz with finite peak amplitude'],
+          physicalInterpretation: 'Generalizes sinusoidal β = Δf / fm to arbitrary voice, music, and composite baseband waveforms.',
+        },
       ],
       derivations: [
         {
@@ -964,6 +1351,12 @@ export const chapter3Angle: ChapterModule = {
           title: 'PM Instantaneous Frequency via Derivative',
           explanation: 'Set φ_PM(t) = kp Am sin(2πfm t) and differentiate with respect to time to find PM peak frequency deviation.',
           latex: 'f_i(t) = f_c + \\frac{1}{2\\pi}\\frac{d}{dt}[k_p A_m \\sin(2\\pi f_m t)] = f_c + (k_p A_m f_m)\\cos(2\\pi f_m t) \\implies \\Delta f_{\\text{PM}} = k_p A_m f_m',
+        },
+        {
+          stepNumber: 3,
+          title: 'FM & PM Duality: Integrator and Differentiator Equivalence',
+          explanation: 'Match the phase terms of an FM modulator driven by m(t) and a PM modulator driven by g(t) to convert between FM and PM architectures.',
+          latex: '2\\pi k_f \\int_{-\\infty}^t m(\\tau)\\,d\\tau = k_p\\,g(t) \\iff g(t) = \\frac{2\\pi k_f}{k_p}\\int_{-\\infty}^t m(\\tau)\\,d\\tau, \\qquad \\text{FM}\\big[m(t)\\big] \\equiv \\text{PM}\\!\\left[\\int m\\right]',
         },
       ],
       visualExplanationNote:
@@ -1008,6 +1401,25 @@ export const chapter3Angle: ChapterModule = {
           ],
           finalAnswer: 'FM: Δf remains 10 kHz; PM: Δf doubles to 20 kHz.',
         },
+        {
+          id: 'ex-ch3-1b',
+          title: 'Multi-Tone FM Peak Deviation & Deviation Ratio D',
+          problemStatement: 'A two-tone signal m(t) = 3 cos(2π·2000t) + 2 cos(2π·5000t) V drives an FM modulator with kf = 8 kHz/V. Find peak deviation Δf, baseband width W, and deviation ratio D.',
+          given: ['m(t) = 3 cos(2π·2kHz t) + 2 cos(2π·5kHz t) V', 'kf = 8 kHz/V'],
+          steps: [
+            {
+              label: 'Find peak message voltage and peak frequency deviation',
+              mathLatex: '\\max|m(t)| = 3 + 2 = 5\\text{ V} \\implies \\Delta f = k_f \\max|m(t)| = (8\\text{ kHz/V})(5\\text{ V}) = 40\\text{ kHz}',
+              explanation: 'Because 2 kHz and 5 kHz reach +1 simultaneously, peak amplitude equals 3 + 2 = 5 V.',
+            },
+            {
+              label: 'Compute deviation ratio D',
+              mathLatex: 'W = \\max(2\\text{ kHz}, 5\\text{ kHz}) = 5\\text{ kHz} \\implies D = \\frac{\\Delta f}{W} = \\frac{40\\text{ kHz}}{5\\text{ kHz}} = 8.0',
+              explanation: 'D = 8.0 governs the multi-tone Carson bandwidth BT ≈ 2(Δf + W) = 90 kHz.',
+            },
+          ],
+          finalAnswer: 'Δf = 40 kHz, W = 5 kHz, deviation ratio D = 8.0.',
+        },
       ],
       misconceptions: [
         {
@@ -1047,10 +1459,11 @@ export const chapter3Angle: ChapterModule = {
       summary: [
         'Angle modulation encodes messages in phase (PM) or its integral/frequency (FM).',
         'Constant envelope Ac maximizes RF power amplifier efficiency.',
-        'FM and PM are duals linked by time differentiation/integration of m(t).',
+        'FM and PM are duals linked by time differentiation/integration of m(t), and D = Δf / W generalizes β to multi-tone waveforms.',
       ],
       references: [
         { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
+        { title: 'Modern Digital and Analog Communication Systems (5th Ed.)', authorOrSource: 'B. P. Lathi & Zhi Ding' },
       ],
     },
     {
@@ -1264,38 +1677,104 @@ export const chapter3Angle: ChapterModule = {
           finalAnswer: 'β_PM = 3.0, Δf_PM = 15 kHz, Carson BT = 40 kHz (98.89% power), 1% Bessel BW = 60 kHz.',
         },
       ],
-      misconceptions: [],
-      exercises: [],
-      knowledgeCheck: [],
-      summary: [],
-      references: [],
+      misconceptions: [
+        {
+          id: 'misc-ch3-2',
+          myth: 'Carson’s Rule gives the exact cutoff beyond which all FM sidebands equal strictly zero.',
+          reality:
+            'Because Jn(β) never stays identically zero for finite β, exact FM bandwidth is theoretically infinite; Carson’s Rule BT ≈ 2(Δf + fm) captures ~98–99% of signal power, while 1%-amplitude truncation |Jn(β)| ≥ 0.01 can be slightly wider at moderate β.',
+          engineeringConsequence:
+            'Verify adjacent-channel interference against exact Bessel lines (especially for moderate β = 2–5), not solely Carson’s Rule.',
+        },
+      ],
+      exercises: [
+        {
+          id: 'exe-ch3-2',
+          prompt:
+            'A non-sinusoidal voice/music message bandlimited to W = 12 kHz produces peak FM frequency deviation Δf = 48 kHz. Compute the deviation ratio D and multi-tone Carson bandwidth BT = 2(Δf + W).',
+          hint: 'Substitute W = 12 kHz in place of fm: D = Δf / W and BT = 2(D + 1)W.',
+          solutionSummary: 'D = 48 / 12 = 4.0; Carson bandwidth BT = 2(48 + 12) = 120 kHz.',
+          difficulty: 'foundational',
+        },
+      ],
+      knowledgeCheck: [
+        {
+          id: 'kc-ch3-2a',
+          chapterId: 'dc-ch3',
+          topicId: 'ch3-topic-2',
+          type: 'numerical',
+          prompt:
+            'A single-tone FM signal has peak frequency deviation Δf = 45 kHz and modulating frequency fm = 15 kHz. What are β and Carson’s Rule bandwidth BT?',
+          options: [
+            'β = 3.0, BT = 90 kHz',
+            'β = 3.0, BT = 120 kHz',
+            'β = 0.33, BT = 30 kHz',
+            'β = 4.0, BT = 150 kHz',
+          ],
+          correctIndex: 1,
+          explanation: 'β = Δf / fm = 45 / 15 = 3.0; Carson’s Rule gives BT = 2(Δf + fm) = 2(45 + 15) = 120 kHz.',
+          difficulty: 'foundational',
+        },
+        {
+          id: 'kc-ch3-2b',
+          chapterId: 'dc-ch3',
+          topicId: 'ch3-topic-2',
+          type: 'conceptual',
+          prompt:
+            'Why does the carrier component at fc vanish in single-tone FM when β ≈ 2.405?',
+          options: [
+            'Transmitted power drops to zero',
+            'J0(2.405) ≈ 0, so 100% of the constant total power Ac²/2 sits in the sidebands',
+            'The modulating signal switches off',
+            'Frequency deviation collapses to zero',
+          ],
+          correctIndex: 1,
+          explanation: 'Total power Ac²/2 is conserved; at roots of J0(β), all energy transfers into ±n fm Bessel sidebands.',
+          difficulty: 'intermediate',
+        },
+      ],
+      summary: [
+        'Jacobi–Anger expansion expresses single-tone FM/PM as discrete sidebands at fc ± n·fm weighted by Jn(β).',
+        'Total power Ac²/(2R) stays strictly conserved across all sidebands for every modulation index β.',
+        'Carson’s Rule BT ≈ 2(Δf + W) = 2(D + 1)W estimates ≥ 98%-power transmission bandwidth across NBFM and WBFM.',
+      ],
+      references: [
+        { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
+        { title: 'Modern Digital and Analog Communication Systems (5th Ed.)', authorOrSource: 'B. P. Lathi & Zhi Ding' },
+      ],
     },
     {
       id: 'ch3-topic-3',
       slug: 'narrowband-vs-wideband-fm',
       chapterId: 'dc-ch3',
       order: 3,
-      title: 'Narrowband vs. Wideband FM',
+      title: 'Narrowband vs. Wideband FM, Generation & AM/FM/PM Comparison',
       status: 'published',
-      version: '1.0.0',
-      estimatedMinutes: 20,
+      version: '2.0.0',
+      estimatedMinutes: 30,
       introduction:
-        'Depending on modulation index β, Frequency Modulation splits into two distinct regimes. Narrowband FM (β ≪ 1) matches AM bandwidth (2W) for voice dispatch, whereas Wideband FM (β > 1) intentionally expands RF bandwidth—typically generated via Armstrong indirect synthesis—to gain dramatic noise immunity.',
+        'Depending on modulation index β, Frequency Modulation splits into Narrowband FM (β ≪ 1, bandwidth 2W) and Wideband FM (β > 1). Real transmitters synthesize FM via either Direct FM (varactor VCO + AFC loop) or Indirect Armstrong synthesis (crystal NBFM + multipliers), and knowing when to pick AM, FM, or PM is a cornerstone of RF system engineering.',
       objectives: [
         {
           id: 'ch3-t3-obj1',
           code: 'LO-3.2b',
-          statement: 'Linearize Narrowband FM for β << 1 and contrast its phasor diagram with Conventional AM.',
+          statement: 'Linearize Narrowband FM for β << 1 and contrast its quadrature sideband phasor with Conventional AM.',
           bloomLevel: 'analyze',
         },
         {
           id: 'ch3-t3-obj2',
           code: 'LO-3.2c',
-          statement: 'Design an Armstrong indirect WBFM transmitter chain using frequency multipliers and local oscillator mixers.',
+          statement: 'Compare Direct FM generation (varactor VCO with AFC stabilization) against Armstrong Indirect FM synthesis (multipliers and mixers).',
           bloomLevel: 'apply',
         },
+        {
+          id: 'ch3-t3-obj3',
+          code: 'LO-3.2d',
+          statement: 'Evaluate AM, FM, and PM side by side across bandwidth, envelope constancy, PA efficiency, noise immunity, and hardware complexity.',
+          bloomLevel: 'evaluate',
+        },
       ],
-      prerequisites: ['Topic 3.2 Bessel Sidebands & Carson’s Rule'],
+      prerequisites: ['Topic 3.2 Bessel Sidebands & Carson’s Rule', 'Topic 2.5 AM Family Comparison'],
       concepts: [
         {
           id: 'ch3-c3a',
@@ -1306,13 +1785,38 @@ export const chapter3Angle: ChapterModule = {
           keyTakeaways: [
             'NBFM occupies BT ≈ 2W (only J0 and ±J1 sidebands are significant).',
             'Odd-order sideband symmetry in NBFM has a minus sign relative to AM.',
-            'Armstrong indirect FM generates stable NBFM using a crystal oscillator, then scales β and Δf via ×N frequency multipliers.',
+            'Because NBFM neglects quadratic φ²/2 terms, small amplitude ripple ΔA/A ≈ β²/4 exists before limiting.',
+          ],
+        },
+        {
+          id: 'ch3-c3b',
+          title: 'Direct FM (Varactor VCO + AFC) vs. Indirect FM (Armstrong Synthesis)',
+          summary: 'Direct FM varies the tank capacitance/inductance of an LC oscillator directly with m(t) (using a varactor diode + AFC loop), whereas Indirect FM generates crystal-stable NBFM and scales β via ×N frequency multipliers.',
+          whyItExists: 'LC VCOs achieve huge linear Δf swings effortlessly but drift with temperature; crystal oscillators hold ppm accuracy but tolerate only tiny frequency pulls.',
+          howItWorks: 'In Direct FM, reverse-biasing a varactor diode changes tank capacitance C(t) = C0 − ΔC(t); keeping ΔC/C0 ≪ 1 linearizes resonant frequency f0(t) ≈ fc + kf m(t), while a crystal-referenced Automatic Frequency Control (AFC) feedback loop locks the long-term average carrier to fc. In Armstrong Indirect FM, a balanced modulator adds ±90°-shifted phase terms to a crystal carrier to form NBFM (β ≈ 0.2), then ×n multipliers scale fc and Δf while mixers translate fc without changing Δf.',
+          keyTakeaways: [
+            'Direct Varactor FM: simple wideband swing, linearized for ΔC/C0 ≪ 1, needs AFC loop to stop carrier thermal drift.',
+            'Indirect Armstrong FM: crystal-locked carrier accuracy without AFC; multipliers scale both fc and Δf/β, mixers shift fc only.',
+            'Both Direct PLL-synthesized VCOs and Indirect Armstrong transmitters power modern commercial FM and VHF radios.',
+          ],
+        },
+        {
+          id: 'ch3-c3c',
+          title: 'Comprehensive Comparison: AM vs. FM vs. PM',
+          summary: 'Conventional AM minimizes receiver cost at fixed 2W bandwidth; FM trades extra bandwidth 2(Δf+W) for constant-envelope PA efficiency, limiter immunity, and quadratic β² noise gain; PM offers constant phase deviation ideal for digital phase modulation and indirect FM.',
+          whyItExists: 'No single modulation optimizes bandwidth, power efficiency, transmitter nonlinearity tolerance, and noise resilience simultaneously.',
+          howItWorks: '• Bandwidth: AM/DSB = 2W (SSB = W) vs. FM/PM = 2(Δf + W). • Envelope & Amplifier: AM varies envelope (linear Class-A/AB PA required); FM/PM hold constant Ac (high-efficiency Class-C/E nonlinear PA allowed). • AWGN Performance: AM FOM ≤ 1/3 (DSB/SSB = 1); FM FOM = (3/2)β² above ~10 dB threshold (3× PM’s ½β² for tones). • Interference: AM signals mix audibly; FM exhibits strong Capture Effect.',
+          keyTakeaways: [
+            'Choose SSB/AM when RF spectrum is tightly scarce (e.g., HF voice, 10 kHz MW broadcast) or ultra-cheap diode receivers dominate.',
+            'Choose WBFM when power efficiency, high audio fidelity, and interference capture outweigh channel width (88–108 MHz radio).',
+            'Choose PM (and its discrete cousins BPSK/QPSK) when digital symbol phase states or indirect crystal frequency synthesis are needed.',
           ],
         },
       ],
       theoryParagraphs: [
-        'Expanding Ac cos(2πfc t + φ(t)) via cos(A+B) = cos A cos B − sin A sin B gives Ac cos(ωct)cos(φ) − Ac sin(ωct)sin(φ). When maximum phase deviation satisfies |φ(t)| ≪ 1 rad (Narrowband FM, β ≤ 0.3), small-angle approximations cos(φ) ≈ 1 and sin(φ) ≈ φ(t) simplify the signal to Ac cos(ωct) − Ac φ(t) sin(ωct), occupying only 2W bandwidth—identical to AM.',
-        'Generating Wideband FM (β = 5+) directly with a variable-capacitance VCO can suffer center-frequency thermal drift. Instead, Armstrong’s indirect FM method begins with a rock-solid crystal oscillator producing NBFM (β1 ≈ 0.2), passes it through a chain of nonlinear frequency multipliers (×n, scaling both fc and Δf/β by n), and uses an intermediate mixer to translate the carrier to the final RF channel without altering Δf.',
+        'Expanding $A_c\\cos(2\\pi f_c t + \\phi(t))$ via $\\cos(A+B) = \\cos A\\cos B - \\sin A\\sin B$ gives $A_c\\cos(\\omega_c t)\\cos(\\phi) - A_c\\sin(\\omega_c t)\\sin(\\phi)$. When maximum phase deviation satisfies $|\\phi(t)| \\ll 1\\text{ rad}$ (Narrowband FM, $\\beta \\le 0.3$), small-angle approximations $\\cos(\\phi) \\approx 1$ and $\\sin(\\phi) \\approx \\phi(t)$ simplify the signal to $A_c\\cos(\\omega_c t) - A_c\\phi(t)\\sin(\\omega_c t)$, occupying only $2W$ bandwidth—identical to AM, but with sidebands rotated $90^\\circ$ into quadrature.',
+        'Engineers generate Wideband FM ($\\beta = 5+$) using two classic architectures. Direct FM modulates the resonant frequency $f_i(t) = 1/(2\\pi\\sqrt{L C(t)})$ of a Voltage-Controlled Oscillator (VCO) directly via a reverse-biased varactor diode; provided fractional capacitance swing $\\Delta C/C_0 \\ll 1$, frequency deviation is linear in $m(t)$, and an Automatic Frequency Control (AFC) loop comparing the average VCO frequency against a crystal reference eliminates thermal center-frequency drift. Conversely, Armstrong’s Indirect FM begins with a rock-solid crystal NBFM stage ($\\beta_1 \\approx 0.2$), passes it through nonlinear frequency multipliers ($\\times n$, scaling both $f_c$ and $\\Delta f/\\beta$ by $n$), and uses a mixer to shift $f_c$ to the target RF channel without changing $\\Delta f$.',
+        'Comparing AM, FM, and PM highlights the classic power–bandwidth–hardware trade-off. Conventional AM occupies $2W$ and allows diode envelope detection, but wastes $\\ge 67\\%$ of power in its carrier and requires linear RF power amplifiers. FM and PM hold constant envelope $A_c$—enabling saturating high-efficiency Class-C RF power amplifiers and receiver hard limiters—and exchange wider Carson bandwidth $2(\\Delta f + W)$ for quadratic SNR gain above the ~10 dB threshold.',
       ],
       equations: [
         {
@@ -1326,8 +1830,19 @@ export const chapter3Angle: ChapterModule = {
           physicalInterpretation: 'Sideband vector sits orthogonal (90°) to carrier, creating pure angle wobble with negligible envelope variation.',
         },
         {
+          id: 'eq-direct-varactor-fm',
+          name: 'Direct Varactor LC Oscillator FM Linearization',
+          latex: 'C(t) = C_0 - \\Delta C(t), \\quad \\left|\\frac{\\Delta C}{C_0}\\right| \\ll 1 \\implies f_i(t) = \\frac{1}{2\\pi\\sqrt{LC(t)}} \\approx f_c\\left(1 + \\frac{\\Delta C(t)}{2 C_0}\\right)',
+          variables: [
+            { symbol: 'C_0', meaning: 'Quiescent varactor + tank capacitance', unit: 'F' },
+            { symbol: '\\Delta C(t)', meaning: 'Message-driven capacitance variation proportional to m(t)', unit: 'F' },
+          ],
+          assumptions: ['Abrupt/hyperabrupt varactor operating in small fractional swing |ΔC/C0| << 1'],
+          physicalInterpretation: 'First-order binomial expansion yields linear frequency modulation kf proportional to f_c/(2 C0), stabilized by an AFC crystal loop.',
+        },
+        {
           id: 'eq-armstrong-mult',
-          name: 'Frequency Multiplier & Mixer Scaling',
+          name: 'Armstrong Multiplier & Mixer Scaling',
           latex: 'f_{c,\\text{out}} = n f_{c,\\text{in}} \\pm f_{\\text{LO}}, \\qquad \\Delta f_{\\text{out}} = n \\Delta f_{\\text{in}}, \\qquad \\beta_{\\text{out}} = n \\beta_{\\text{in}}',
           variables: [
             { symbol: 'n', meaning: 'Frequency multiplier integer factor' },
@@ -1340,9 +1855,15 @@ export const chapter3Angle: ChapterModule = {
       derivations: [
         {
           stepNumber: 1,
-          title: 'Deviation Ratio in Multi-Stage Armstrong Synthesis',
+          title: 'Deviation Ratio in Multi-Stage Armstrong Indirect FM Synthesis',
           explanation: 'Apply a ×N1 multiplier, heterodyne mix with f_LO, and apply a ×N2 multiplier.',
           latex: '\\beta_{\\text{final}} = (N_1 N_2) \\beta_{\\text{NBFM}}, \\qquad f_{c,\\text{final}} = N_2 |N_1 f_{c0} \\pm f_{\\text{LO}}|',
+        },
+        {
+          stepNumber: 2,
+          title: 'Small-Swing Binomial Linearization of Direct Varactor FM',
+          explanation: 'Substitute C(t) = C0(1 − k m(t)) into resonant frequency f_i(t) = f_c (1 − k m(t))^{−1/2} and expand via (1 − x)^{−1/2} ≈ 1 + x/2.',
+          latex: 'f_i(t) = f_c\\big(1 - k\\,m(t)\\big)^{-1/2} \\approx f_c + \\left(\\frac{k f_c}{2}\\right) m(t) \\implies k_f = \\frac{k f_c}{2}',
         },
       ],
       visualExplanationNote:
@@ -1363,7 +1884,7 @@ export const chapter3Angle: ChapterModule = {
         },
       },
       practicalApplications: [
-        { system: 'Armstrong Indirect FM Broadcast Transmitters', role: 'Synthesizes ultra-stable 88–108 MHz wideband FM starting from low-drift crystal NBFM oscillators.' },
+        { system: 'Armstrong Indirect FM vs. PLL-Stabilized Varactor VCOs', role: 'Modern broadcast and RF ICs pair a varactor VCO inside a fractional-N PLL (combining direct FM wideband swing with crystal AFC stability).' },
       ],
       workedExamples: [
         {
@@ -1385,6 +1906,25 @@ export const chapter3Angle: ChapterModule = {
           ],
           finalAnswer: 'Use ×60 → mixer (f_LO = 10.176 MHz, difference) → ×50.',
         },
+        {
+          id: 'ex-ch3-3b',
+          title: 'Direct Varactor FM Sensitivity & Linearity Bound',
+          problemStatement: 'A 10 MHz LC oscillator has quiescent tank capacitance C0 = 40 pF. A baseband message varies capacitance by ΔC_max = ±0.4 pF. Find peak frequency deviation Δf and verify small-swing linearity.',
+          given: ['fc = 10 MHz', 'C0 = 40 pF', 'ΔC_max = 0.4 pF'],
+          steps: [
+            {
+              label: 'Check fractional capacitance swing',
+              mathLatex: '\\frac{\\Delta C_{\\max}}{C_0} = \\frac{0.4\\text{ pF}}{40\\text{ pF}} = 0.01\\; (1\\% \\ll 1)',
+              explanation: 'Second-order distortion term ~ (ΔC/C0)² ≈ 10⁻⁴ is negligible.',
+            },
+            {
+              label: 'Compute peak frequency deviation Δf',
+              mathLatex: '\\Delta f \\approx f_c \\frac{\\Delta C_{\\max}}{2 C_0} = (10\\text{ MHz})(0.005) = 50\\text{ kHz}',
+              explanation: 'A tiny 1% capacitance swing yields ±50 kHz FM deviation directly.',
+            },
+          ],
+          finalAnswer: 'Δf = 50 kHz with < 0.01% second-order harmonic nonlinearity.',
+        },
       ],
       misconceptions: [
         {
@@ -1397,9 +1937,9 @@ export const chapter3Angle: ChapterModule = {
       exercises: [
         {
           id: 'exe-ch3-3',
-          prompt: 'Compare the Carson bandwidth of an NBFM signal (β = 0.2, fm = 3 kHz) vs. WBFM (β = 5, fm = 3 kHz).',
-          hint: 'Apply BT = 2(β + 1)fm.',
-          solutionSummary: 'NBFM: 2(1.2)(3) = 7.2 kHz (≈ 2fm = 6 kHz); WBFM: 2(6)(3) = 36 kHz.',
+          prompt: 'Compare the Carson bandwidth and RF amplifier class choice for Conventional AM (W = 15 kHz) vs. WBFM (Δf = 75 kHz, W = 15 kHz).',
+          hint: 'Evaluate 2W vs. 2(Δf + W) and check whether envelope variations require linear amplification.',
+          solutionSummary: 'AM needs 30 kHz and a linear amplifier (to avoid clipping envelope peaks); WBFM needs 180 kHz and permits a high-efficiency nonlinear Class-C amplifier.',
           difficulty: 'foundational',
         },
       ],
@@ -1423,11 +1963,12 @@ export const chapter3Angle: ChapterModule = {
       ],
       summary: [
         'NBFM (β ≪ 1) occupies ≈ 2W bandwidth with quadrature sidebands.',
-        'Armstrong synthesis scales NBFM deviation via multipliers and shifts carrier via mixers.',
-        'WBFM exchanges wider RF channels for huge SNR processing gain.',
+        'Direct FM uses a varactor VCO + crystal AFC loop; Indirect Armstrong FM uses crystal NBFM + ×n multipliers + mixer.',
+        'AM conserves RF spectrum and receiver cost; FM/PM hold constant envelope Ac for Class-C efficiency and trade Carson bandwidth for high SNR.',
       ],
       references: [
         { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
+        { title: 'Modern Digital and Analog Communication Systems (5th Ed.)', authorOrSource: 'B. P. Lathi & Zhi Ding' },
       ],
     },
     {
@@ -1437,21 +1978,21 @@ export const chapter3Angle: ChapterModule = {
       order: 4,
       title: 'FM Discriminators, PLL & Threshold Effect',
       status: 'published',
-      version: '1.0.0',
-      estimatedMinutes: 24,
+      version: '2.0.0',
+      estimatedMinutes: 30,
       introduction:
-        'Recovering an FM message requires converting instantaneous frequency variations back into baseband voltage. Practical receivers pair a bandpass hard limiter with either a frequency discriminator or a Phase-Locked Loop (PLL), though both encounter a sharp FM threshold below roughly 10–12 dB pre-detection SNR.',
+        'Recovering an FM message requires converting instantaneous frequency variations back into baseband voltage. Practical receivers pair a bandpass hard limiter with analog frequency discriminators (slope, balanced Foster–Seeley, or ratio detectors), zero-crossing counters, quadrature DSP algorithms, or a Phase-Locked Loop (PLL)—each bounded at low SNR by the sharp FM threshold.',
       objectives: [
         {
           id: 'ch3-t4-obj1',
           code: 'LO-3.3a',
-          statement: 'Explain how a hard limiter followed by differentiation and envelope detection demodulates FM.',
+          statement: 'Compare limiter-differentiator, slope/balanced discriminators, zero-crossing detectors, and discrete quadrature FM demodulation.',
           bloomLevel: 'understand',
         },
         {
           id: 'ch3-t4-obj2',
           code: 'LO-3.3b',
-          statement: 'Analyze linearized PLL tracking and identify the physical cause of the FM threshold click-noise phenomenon.',
+          statement: 'Analyze linearized PLL transfer functions, lock vs. capture range, and the physical origin of FM threshold click noise.',
           bloomLevel: 'analyze',
         },
       ],
@@ -1459,31 +2000,33 @@ export const chapter3Angle: ChapterModule = {
       concepts: [
         {
           id: 'ch3-c4a',
-          title: 'Limiter-Discriminator & Quadrature DSP Detection',
-          summary: 'A hard limiter strips amplitude noise spikes; differentiating FM yields an AM envelope proportional to fc + kf m(t).',
-          whyItExists: 'Envelope variations from fading or ignition noise must be erased before frequency detection.',
-          howItWorks: 'DSP receivers instead compute the analytic signal z(t) and take Im{ z*(t) dz/dt } / |z(t)|² (quadrature FM discrimination) without analog inductors.',
+          title: 'Slope, Balanced Discriminators, Limiter-Differentiator & Quadrature DSP',
+          summary: 'A slope detector converts Δf into ΔA on the skirt of a detuned LC filter, balanced/ratio discriminators cancel DC carrier offset and amplitude noise, limiter-differentiators turn d/dt into linear envelope, and DSP receivers compute arg(z[n] z*[n−1]).',
+          whyItExists: 'Envelope variations from fading or ignition noise must be erased before frequency detection so amplitude perturbations are not misread as frequency swings.',
+          howItWorks: 'Single-slope LC tuning suffers narrow linearity and AM sensitivity. Placing two LC tanks symmetrically at fc ± δf (balanced/Foster–Seeley discriminator) gives an S-curve with zero DC output at fc and doubled linear range; a Ratio Detector adds a large stabilizing capacitor for built-in AM limiting. In SDR/DSP, analytic samples z[n] recover Δθ[n] = atan2(Im{z[n]z*[n−1]}, Re{z[n]z*[n−1]}), while zero-crossing detectors fire constant-area pulses at every positive crossing followed by an LPF.',
           keyTakeaways: [
-            'Hard limiters enforce constant amplitude without disturbing zero crossings.',
-            'Differentiating s_FM(t) turns frequency deviation into linear envelope variation.',
-            'Below ~10–12 dB pre-detection SNR, noise vectors occasionally encircle the origin, creating 2π phase clicks (FM threshold).',
+            'Hard limiters enforce constant amplitude without disturbing zero crossings (where 100% of FM phase resides).',
+            'Balanced discriminators produce a symmetric S-curve centered at fc for linear Δf-to-voltage conversion.',
+            'Below ~10–12 dB pre-detection SNR, noise vectors occasionally encircle the origin, creating ±2π phase clicks (FM threshold).',
           ],
         },
         {
           id: 'ch3-c4b',
-          title: 'Phase-Locked Loop (PLL) Demodulation',
-          summary: 'A feedback loop adjusts a Voltage-Controlled Oscillator (VCO) to match incoming carrier phase; its control voltage equals m(t).',
-          whyItExists: 'PLLs track narrowband signals dynamically and extend the FM threshold 3–5 dB lower than slope discriminators.',
-          howItWorks: 'Phase detector × Loop filter × VCO forces VCO frequency fi(t) = fc + kf m(t), making the filtered error voltage directly proportional to m(t).',
+          title: 'Linearized Phase-Locked Loop (PLL), Lock Range & Capture Range',
+          summary: 'A PLL locks an internal VCO onto incoming carrier phase via negative feedback (Phase Detector → Loop Filter F(s) → VCO); its closed-loop response acts as a tracking LPF while its VCO control voltage reproduces m(t) linearly.',
+          whyItExists: 'PLLs eliminate bulky tuned discriminator transformers, track drifting carriers dynamically, and extend the FM threshold 3–5 dB lower than open-loop discriminators.',
+          howItWorks: 'In the locked state, small phase errors linearize the multiplier phase detector to gain Kd (V/rad) and the VCO acts as an integrator Kv/s, giving H_PLL(s) = Kd Kv F(s) / (s + Kd Kv F(s)). Two frequency bounds characterize PLLs: Lock (Hold-in) Range Δω_L = ±Kd Kv |F(0)| (how far an already-locked VCO tracks before losing lock) and Capture (Pull-in) Range Δω_C ≤ Δω_L (how close an unlocked signal must come for beat notes passing through F(s) to pull the VCO into lock).',
           keyTakeaways: [
-            'Linearized PLL acts as a low-pass tracking filter on phase variations.',
-            'No tuned slope-discriminator transformer is needed—ideal for integrated chips.',
+            'In lock, VCO control voltage equals (2π kf / Kv) m(t)—independent of input carrier amplitude.',
+            'Capture range Δω_C is narrower than lock range Δω_L because the loop filter attenuates high-frequency beat notes prior to lock.',
+            'Choosing loop natural frequency ωn just above message width W gives high-linearity FM tracking with low noise bandwidth.',
           ],
         },
       ],
       theoryParagraphs: [
-        'Taking the time derivative of s_FM(t) = Ac cos(2πfc t + 2π kf ∫ m(τ)dτ) produces ds/dt = -Ac [2πfc + 2π kf m(t)] sin(θi(t)). Provided fc > kf |m(t)|, the instantaneous envelope of this differentiated waveform equals 2π Ac [fc + kf m(t)]. Passing the differentiated signal through a simple envelope detector and DC blocker recovers kf m(t)—preceded by a bandpass hard limiter that removes spurious channel amplitude fluctuations.',
-        'In modern DSP and SDR hardware, quadrature FM demodulation extracts instantaneous frequency directly from consecutive analytic I/Q samples: Δθ[n] = arg(z[n] z*[n-1]). Alternatively, a Phase-Locked Loop locks an internal VCO onto the incoming phase via negative feedback. However, when input SNR drops below ~10–12 dB, noise phasors occasionally surpass the carrier amplitude Ac and encircle the I/Q origin, producing sudden ±2π phase jumps whose derivatives manifest as loud impulsive "click" spikes—the FM threshold effect.',
+        'Every FM demodulator translates instantaneous frequency deviation $k_f m(t)$ into baseband voltage after a bandpass hard limiter removes channel amplitude fluctuations. Classic analog receivers achieve this either with a limiter-differentiator ($d s_{\\text{FM}}/dt$ has envelope $2\\pi A_c[f_c + k_f m(t)]$), a zero-crossing counter (triggering fixed-width pulses whose low-pass average scales with $f_i(t)$), or a balanced discriminator pairing two off-tuned LC branches at $f_c \\pm \\delta f$ so the difference of their envelope detectors yields a zero-centered linear S-curve.',
+        'In modern DSP and SDR hardware, quadrature FM demodulation extracts instantaneous frequency directly from consecutive analytic I/Q samples: $\\Delta\\theta[n] = \\arg(z[n] z^*[n-1])$. Alternatively, a Phase-Locked Loop (PLL) forces an internal VCO to track $\\theta_i(t)$ via negative feedback: once locked, the linearized phase-domain model has closed-loop transfer function $H_{\\text{PLL}}(s) = \\frac{K_d K_v F(s)}{s + K_d K_v F(s)}$ and outputs $v_{\\text{ctrl}}(t) = (2\\pi k_f / K_v) m(t)$. If the loop begins unlocked, the beat frequency $|f_i - f_{\\text{VCO}}|$ must lie inside the narrower Capture Range $\\Delta\\omega_C$ before the loop pulls into sync, after which it tracks across the wider Lock Range $\\Delta\\omega_L$.',
+        'Regardless of detector topology, dropping pre-detection SNR below roughly $10\\text{–}12\\text{ dB}$ triggers the nonlinear FM threshold effect: noise phasors occasionally surpass the carrier amplitude $A_c$ and encircle the I/Q origin, producing sudden $\\pm 2\\pi$ phase slips whose derivatives appear as loud impulsive "clicks" that rapidly collapse output SNR.',
       ],
       equations: [
         {
@@ -1506,13 +2049,31 @@ export const chapter3Angle: ChapterModule = {
           assumptions: ['Phase step between samples stays within (-π, +π)'],
           physicalInterpretation: 'Measures exact sample-to-sample phase velocity without analog slope filters.',
         },
+        {
+          id: 'eq-pll-transfer',
+          name: 'Linearized PLL Transfer Function & Lock/Capture Bounds',
+          latex: 'H_{\\text{PLL}}(s) = \\frac{\\Theta_o(s)}{\\Theta_i(s)} = \\frac{K_d K_v F(s)}{s + K_d K_v F(s)}, \\qquad \\Delta\\omega_C \\le \\Delta\\omega_L = K_d K_v |F(0)|',
+          variables: [
+            { symbol: 'K_d', meaning: 'Phase detector conversion gain', unit: 'V/rad' },
+            { symbol: 'K_v', meaning: 'VCO frequency sensitivity', unit: 'rad/(s·V)' },
+            { symbol: 'F(s)', meaning: 'Loop low-pass filter transfer function', unit: 'dimensionless' },
+          ],
+          assumptions: ['Small phase error |θ_e| << 1 rad (sin θ_e ≈ θ_e) in locked tracking mode'],
+          physicalInterpretation: 'Acts as a narrowband tracking filter around the carrier while extracting m(t) directly from the VCO control node.',
+        },
       ],
       derivations: [
         {
           stepNumber: 1,
           title: 'PLL Demodulator Loop Equilibrium',
-          explanation: 'In lock, VCO instantaneous frequency equals incoming carrier frequency fc + kf m(t). Since VCO frequency shift equals kv v_ctrl(t), solve for control voltage.',
-          latex: 'k_v v_{\\text{ctrl}}(t) = 2\\pi k_f m(t) \\implies v_{\\text{ctrl}}(t) = \\frac{2\\pi k_f}{k_v} m(t)',
+          explanation: 'In lock, VCO instantaneous frequency equals incoming carrier frequency fc + kf m(t). Since VCO frequency shift equals Kv v_ctrl(t), solve for control voltage.',
+          latex: 'K_v v_{\\text{ctrl}}(t) = 2\\pi k_f m(t) \\implies v_{\\text{ctrl}}(t) = \\frac{2\\pi k_f}{K_v} m(t)',
+        },
+        {
+          stepNumber: 2,
+          title: 'Second-Order PLL Natural Frequency & Damping with Lag-Lead Filter',
+          explanation: 'Insert F(s) = (1 + s τ2)/(1 + s τ1) into H_PLL(s) to obtain a classic 2nd-order control loop whose damping ζ and bandwidth ωn control FM tracking vs. noise rejection.',
+          latex: 'H_{\\text{PLL}}(s) = \\frac{2\\zeta\\omega_n s + \\omega_n^2}{s^2 + 2\\zeta\\omega_n s + \\omega_n^2}, \\qquad \\omega_n = \\sqrt{\\frac{K_d K_v}{\\tau_1}}',
         },
       ],
       visualExplanationNote:
@@ -1552,6 +2113,25 @@ export const chapter3Angle: ChapterModule = {
           ],
           finalAnswer: 'Peak recovered output voltage = 3.0 V.',
         },
+        {
+          id: 'ex-ch3-4b',
+          title: 'PLL Lock Range vs. Capture Range Sizing',
+          problemStatement: 'A first-order-filtered PLL has Kd = 0.4 V/rad, Kv = 2π × 50 kHz/V, and DC loop filter gain F(0) = 1, while at the beat offset |F(j Δω_C)| = 0.35. Estimate the one-sided lock range Δf_L and approximate capture range Δf_C.',
+          given: ['Kd = 0.4 V/rad', 'Kv/(2π) = 50 kHz/V', '|F(j Δω_C)| ≈ 0.35'],
+          steps: [
+            {
+              label: 'Compute one-sided lock range Δf_L = Kd Kv / (2π)',
+              mathLatex: '\\Delta f_L = (0.4\\text{ rad}^{-1})\\cdot(50\\text{ kHz}) = 20\\text{ kHz}',
+              explanation: 'Once locked, the PLL holds sync across fc ± 20 kHz.',
+            },
+            {
+              label: 'Estimate approximate capture range Δf_C ≈ Δf_L |F(j Δω_C)|',
+              mathLatex: '\\Delta f_C \\approx 20\\text{ kHz} \\times 0.35 = 7.0\\text{ kHz}',
+              explanation: 'Attenuation of the beat note through F(s) makes the capture band narrower than the lock band.',
+            },
+          ],
+          finalAnswer: 'One-sided lock range ≈ ±20 kHz; capture range ≈ ±7 kHz.',
+        },
       ],
       misconceptions: [
         {
@@ -1589,8 +2169,8 @@ export const chapter3Angle: ChapterModule = {
         },
       ],
       summary: [
-        'Limiters erase AM noise; discriminators or PLLs convert frequency back to voltage.',
-        'Quadrature DSP discriminators compute arg(z[n] z*[n-1]).',
+        'Limiters erase AM noise; balanced discriminators, zero-crossing counters, quadrature DSP, or PLLs convert frequency back to voltage.',
+        'Linearized PLLs track carrier phase within Δω_L and pull in signals inside the narrower capture range Δω_C.',
         'Below ~10–12 dB pre-detection SNR, 2π phase clicks trigger rapid FM threshold breakdown.',
       ],
       references: [
@@ -1598,6 +2178,8 @@ export const chapter3Angle: ChapterModule = {
         { title: 'Modern Digital and Analog Communication Systems', authorOrSource: 'B. P. Lathi & Zhi Ding' },
       ],
     },
+    topic3SuperhetReceivers,
+    topic3BroadcastReceiversAndStereo,
   ],
 };
 
@@ -1703,6 +2285,18 @@ export const chapter4Noise: ChapterModule = {
           assumptions: ['Receiver-generated noise n(t) added after path attenuation'],
           physicalInterpretation: 'Path attenuation reduces signal power quadratically (a²) while receiver noise Pn stays constant.',
         },
+        {
+          id: 'eq-friis-noise-figure',
+          name: 'Receiver Noise Figure & Friis Cascaded Formula',
+          latex: 'F = \\frac{\\text{SNR}_{\\text{in}}}{\\text{SNR}_{\\text{out}}} = 1 + \\frac{T_e}{T_0}, \\qquad F_{\\text{total}} = F_1 + \\frac{F_2 - 1}{G_1} + \\frac{F_3 - 1}{G_1 G_2} + \\cdots',
+          variables: [
+            { symbol: 'F', meaning: 'Linear noise factor (NF_dB = 10 log10 F)', unit: 'dimensionless' },
+            { symbol: 'T_e', meaning: 'Effective input noise temperature (T0 = 290 K)', unit: 'K' },
+            { symbol: 'G_k', meaning: 'Linear power gain of stage k', unit: 'dimensionless' },
+          ],
+          assumptions: ['Linear cascaded stages matched across bandwidth B at reference T0 = 290 K'],
+          physicalInterpretation: 'First-stage LNA noise F1 and gain G1 dominate total receiver sensitivity by dividing down downstream mixer/IF noise.',
+        },
       ],
       derivations: [
         {
@@ -1710,6 +2304,12 @@ export const chapter4Noise: ChapterModule = {
           title: 'Two-Sided PSD Integration Over Passband B',
           explanation: 'An ideal real bandpass filter of width B passes both [+fc − B/2, +fc + B/2] and [−fc − B/2, −fc + B/2], giving total two-sided support width 2B.',
           latex: 'P_n = 2 \\cdot B \\cdot \\left(\\frac{N_0}{2}\\right) = N_0 B = k_B T B',
+        },
+        {
+          stepNumber: 2,
+          title: 'Friis Cascaded Noise Temperature & Factor Derivation',
+          explanation: 'Refer output noise added by stage 1 (gain G1, T_e1) and stage 2 (T_e2) back to the receiver input by dividing stage-2 input noise by G1.',
+          latex: 'T_{e,\\text{total}} = T_{e1} + \\frac{T_{e2}}{G_1} \\implies F_{\\text{total}} = 1 + \\frac{T_{e,\\text{total}}}{T_0} = F_1 + \\frac{F_2 - 1}{G_1}',
         },
       ],
       visualExplanationNote:
@@ -1754,12 +2354,81 @@ export const chapter4Noise: ChapterModule = {
           ],
           finalAnswer: 'N = 4.0 × 10⁻¹⁴ W (-104 dBm).',
         },
+        {
+          id: 'ex-ch4-1b',
+          title: 'Two-Stage Receiver LNA + Mixer Cascaded Noise Figure',
+          problemStatement: 'A superheterodyne front end cascades a low-noise RF amplifier (NF1 = 2 dB, G1 = 20 dB) into a noisy mixer (NF2 = 10 dB). Find overall noise figure NF_total in dB and effective noise temperature T_e.',
+          given: ['F1 = 10^0.2 = 1.585', 'G1 = 10^2 = 100', 'F2 = 10^1.0 = 10.0'],
+          steps: [
+            {
+              label: 'Apply Friis formula in linear units',
+              mathLatex: 'F_{\\text{total}} = 1.585 + \\frac{10.0 - 1}{100} = 1.585 + 0.090 = 1.675',
+              explanation: 'The 20 dB LNA gain suppresses the mixer’s 10 dB noise penalty by a factor of 100.',
+            },
+            {
+              label: 'Convert back to dB and Kelvin',
+              mathLatex: '\\text{NF}_{\\text{total}} = 10\\log_{10}(1.675) = 2.24\\text{ dB}, \\qquad T_e = (1.675 - 1)(290\\text{ K}) = 195.8\\text{ K}',
+              explanation: 'Putting the LNA first lowers cascaded NF from 10 dB down to 2.24 dB.',
+            },
+          ],
+          finalAnswer: 'Cascaded NF = 2.24 dB (T_e = 195.8 K).',
+        },
       ],
-      misconceptions: [],
-      exercises: [],
-      knowledgeCheck: [],
-      summary: [],
-      references: [],
+      misconceptions: [
+        {
+          id: 'misc-ch4-1',
+          myth: 'Channel attenuation shrinks receiver thermal noise along with the signal, leaving SNR unaffected.',
+          reality: 'Path loss only attenuates transmitted signal power (a² Ps); thermal agitation inside the receiver LNA and antenna stays fixed at kB T_sys B, so SNR_pre drops dB-for-dB with path attenuation.',
+          engineeringConsequence: 'Low-noise amplification belongs directly at the antenna feed before coaxial cable loss degrades F_total.',
+        },
+      ],
+      exercises: [
+        {
+          id: 'exe-ch4-1',
+          prompt: 'Swap the LNA (NF = 2 dB, G = 20 dB) and a 3 dB passive coaxial feed cable (F = 2, G = 0.5) at the front of a receiver. How much worse does NF_total become if the lossy cable comes BEFORE the LNA?',
+          hint: 'Loss before the LNA adds directly in dB: F_cable + (F_LNA − 1)/G_cable = 2 F_LNA.',
+          solutionSummary: 'Cable first gives NF ≈ 3 + 2 = 5.0 dB; LNA first gives F = 1.585 + (2−1)/100 = 1.595 (2.03 dB)—a 3 dB sensitivity loss.',
+          difficulty: 'intermediate',
+        },
+      ],
+      knowledgeCheck: [
+        {
+          id: 'kc-ch4-1a',
+          chapterId: 'dc-ch4',
+          topicId: 'ch4-topic-1',
+          type: 'numerical',
+          prompt: 'A receiver at T0 = 290 K has noise bandwidth B = 100 kHz and overall Noise Figure NF = 4 dB. What is its input-referred noise floor in dBm?',
+          options: ['−174 dBm', '−124 dBm', '−120 dBm', '−114 dBm'],
+          correctIndex: 2,
+          explanation: 'N_floor = −174 dBm/Hz + 10 log10(10⁵) + 4 dB = −174 + 50 + 4 = −120 dBm.',
+          difficulty: 'foundational',
+        },
+        {
+          id: 'kc-ch4-1b',
+          chapterId: 'dc-ch4',
+          topicId: 'ch4-topic-1',
+          type: 'conceptual',
+          prompt: 'According to Friis’s cascaded noise figure formula, which receiver stage must simultaneously have the lowest noise figure and high gain?',
+          options: [
+            'The final baseband audio power amplifier',
+            'The first RF Low-Noise Amplifier (LNA) ahead of the mixer',
+            'The IF ceramic bandpass filter',
+            'The demodulator DC blocker',
+          ],
+          correctIndex: 1,
+          explanation: 'Stage-1 noise F1 adds directly without gain division, while G1 divides down all subsequent stages’ excess noise.',
+          difficulty: 'foundational',
+        },
+      ],
+      summary: [
+        'Filtered white noise inside bandwidth B has zero-mean Gaussian distribution and variance σ² = N0 B = kB T B.',
+        'Path attenuation reduces received signal power to a²Ps without attenuating receiver thermal noise.',
+        'Friis’s formula F_total = F1 + (F2−1)/G1 + ... explains why front-end LNA noise figure dominates receiver sensitivity.',
+      ],
+      references: [
+        { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
+        { title: 'Microwave Engineering / RF Receiver Design', authorOrSource: 'David M. Pozar' },
+      ],
     },
     {
       id: 'ch4-topic-2',
@@ -2096,11 +2765,71 @@ export const chapter4Noise: ChapterModule = {
           finalAnswer: 'De-emphasis improves output SNR by +13.2 dB.',
         },
       ],
-      misconceptions: [],
-      exercises: [],
-      knowledgeCheck: [],
-      summary: [],
-      references: [],
+      misconceptions: [
+        {
+          id: 'misc-ch4-4',
+          myth: 'Pre-emphasis and de-emphasis eliminate FM threshold click noise below 10 dB pre-detection SNR.',
+          reality:
+            'Pre/de-emphasis reshapes smooth parabolic (f²) noise above threshold (+10–13 dB audio gain), whereas threshold clicks depend on RF pre-detection SNR = SR/(N0 BT) ahead of the discriminator.',
+          engineeringConsequence:
+            'Pair pre/de-emphasis for fidelity above threshold with PLL/FMFB threshold extension when links operate near 8–10 dB.',
+        },
+      ],
+      exercises: [
+        {
+          id: 'exe-ch4-4',
+          prompt:
+            'European FM broadcast uses τ = 50 μs instead of North America’s 75 μs. Compute the corner frequency f1 = 1/(2π τ) for τ = 50 μs.',
+          hint: 'Substitute τ = 50 × 10⁻⁶ s into 1/(2π τ).',
+          solutionSummary: 'f1 = 1 / (2π × 50 × 10⁻⁶) ≈ 3.18 kHz (vs. 2.12 kHz for 75 μs).',
+          difficulty: 'foundational',
+        },
+      ],
+      knowledgeCheck: [
+        {
+          id: 'kc-ch4-4a',
+          chapterId: 'dc-ch4',
+          topicId: 'ch4-topic-4',
+          type: 'conceptual',
+          prompt:
+            'Why does pairing transmitter Pre-Emphasis with receiver De-Emphasis boost FM post-detection SNR without distorting music?',
+          options: [
+            'It doubles transmitter RF carrier power',
+            'H_pe(f)·H_de(f) = 1 leaves the audio flat, while H_de(f) attenuates the demodulator’s high-frequency f² noise alone',
+            'It halves Carson bandwidth BT',
+            'It replaces the RF bandpass filter',
+          ],
+          correctIndex: 1,
+          explanation: 'The audio passes through both filters (flat net response), whereas discriminator noise enters after modulation and sees only the low-pass H_de(f).',
+          difficulty: 'foundational',
+        },
+        {
+          id: 'kc-ch4-4b',
+          chapterId: 'dc-ch4',
+          topicId: 'ch4-topic-4',
+          type: 'conceptual',
+          prompt:
+            'What happens if a receiver applies 75 μs de-emphasis without matching transmitter pre-emphasis?',
+          options: [
+            'Audio above 2.12 kHz rolls off at −20 dB/decade, sounding muffled despite lower noise',
+            'Audio treble increases by +20 dB/decade',
+            'FM becomes Conventional AM',
+            'Total RF bandwidth doubles',
+          ],
+          correctIndex: 0,
+          explanation: 'Without pre-emphasis compensation, H_de(f) attenuates genuine treble audio above f1 ≈ 2.12 kHz alongside noise.',
+          difficulty: 'intermediate',
+        },
+      ],
+      summary: [
+        'FM demodulator output noise PSD grows parabolically as f², hurting upper audio frequencies most.',
+        'Matched Pre-Emphasis (H_pe) and De-Emphasis (H_de) preserve flat signal response while cutting high-frequency FM hiss by ~10–13 dB.',
+        'Useful bandwidth expansion β is capped by the requirement that pre-detection SNR stay above the ~10–12 dB threshold.',
+      ],
+      references: [
+        { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
+        { title: 'Modern Digital and Analog Communication Systems (5th Ed.)', authorOrSource: 'B. P. Lathi & Zhi Ding' },
+      ],
     },
   ],
 };

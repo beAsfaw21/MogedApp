@@ -112,7 +112,8 @@ test('all published chapters 1-4 include complete topics matching topicTitles', 
 
   const seenTopicIds = new Set<string>();
   for (const ch of published) {
-    const expectedCount = ch.id === 'dc-ch2' ? 5 : ch.id === 'dc-ch4' ? 3 : 4;
+    const expectedCount =
+      ch.id === 'dc-ch1' ? 6 : ch.id === 'dc-ch2' ? 5 : ch.id === 'dc-ch3' ? 6 : 3;
     assert.equal(ch.topics.length, expectedCount, `${ch.id} should have ${expectedCount} full topics`);
     assert.equal(ch.topics.length, ch.topicTitles.length, `${ch.id} topicTitles mismatch`);
     for (const topic of ch.topics) {
@@ -121,21 +122,11 @@ test('all published chapters 1-4 include complete topics matching topicTitles', 
       assert.ok(topic.equations.length >= 1, `${topic.id} missing equations`);
       assert.ok(topic.derivations.length >= 1, `${topic.id} missing derivations`);
       assert.ok(topic.workedExamples.length >= 1, `${topic.id} missing workedExamples`);
-      if (
-        topic.id === 'ch1-topic-2' ||
-        topic.id === 'ch1-topic-3' ||
-        topic.id === 'ch3-topic-2' ||
-        topic.id === 'ch4-topic-1' ||
-        topic.id === 'ch4-topic-4'
-      ) {
-        assert.equal(topic.misconceptions.length, 0, `${topic.id} misconceptions should be removed`);
-        assert.equal(topic.exercises.length, 0, `${topic.id} exercises should be removed`);
-        assert.equal(topic.knowledgeCheck.length, 0, `${topic.id} knowledgeCheck should be removed`);
-        assert.equal(topic.summary.length, 0, `${topic.id} summary should be removed`);
-        assert.equal(topic.references.length, 0, `${topic.id} references should be removed`);
-      } else {
-        assert.ok(topic.knowledgeCheck.length >= 1, `${topic.id} missing knowledgeCheck`);
-      }
+      assert.ok(topic.misconceptions.length >= 1, `${topic.id} missing misconceptions`);
+      assert.ok(topic.exercises.length >= 1, `${topic.id} missing exercises`);
+      assert.ok(topic.knowledgeCheck.length >= 1, `${topic.id} missing knowledgeCheck`);
+      assert.ok(topic.summary.length >= 1, `${topic.id} missing summary`);
+      assert.ok(topic.references.length >= 1, `${topic.id} missing references`);
       assert.ok(topic.simulation, `${topic.id} missing simulation`);
       if (topic.id === 'ch3-topic-2') {
         assert.equal(topic.simulation.presetMode, 'bessel-carson-lab');
