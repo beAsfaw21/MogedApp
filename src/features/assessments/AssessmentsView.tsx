@@ -166,18 +166,21 @@ const SUPPLEMENTAL_QUESTIONS: AssessmentQuestion[] = [
     id: 'assess-ch5-sampling-aliasing',
     chapterId: 'dc-ch5',
     type: 'numerical',
-    prompt: 'A continuous-time signal containing tones at 1.2 kHz and 5.4 kHz is sampled directly at fs = 8.0 kHz without an anti-aliasing filter. What apparent frequency does the 5.4 kHz tone produce inside [0, 4.0 kHz]?',
-    equationLatex: 'f_{\\text{alias}} = \\min_{k\\in\\mathbb{Z}} |f_0 - k f_s|',
-    options: ['1.2 kHz', '2.6 kHz', '3.4 kHz', '5.4 kHz'],
-    correctIndex: 1,
-    explanation: 'Because 5.4 kHz exceeds fs/2 = 4.0 kHz, the k = 1 spectral copy folds down to |5.4 − 8.0| = 2.6 kHz.',
-    difficulty: 'foundational',
+    prompt:
+      'A telephone speech band spans [0, 3.4 kHz] and is sampled at fs = 8.0 kHz. Up to what maximum stopband-edge frequency f_stop can a practical anti-aliasing lowpass filter attenuate out-of-band energy before aliasing folds directly into the 0–3.4 kHz voice band?',
+    equationLatex: 'f_s - f_{\\text{stop}} \\ge W \\implies f_{\\text{stop}} \\le f_s - W',
+    options: ['3.4 kHz', '4.0 kHz', '4.6 kHz', '8.0 kHz'],
+    correctIndex: 2,
+    explanation:
+      'Any out-of-band component above f_stop = fs − W = 8.0 − 3.4 = 4.6 kHz aliases into fs − f < 3.4 kHz and corrupts speech. Energy in [3.4, 4.6 kHz] falls into the upper guard band [3.4, 4.0 kHz] and can be removed digitally after sampling.',
+    difficulty: 'intermediate',
   },
   {
     id: 'assess-ch5-companding-pcm',
     chapterId: 'dc-ch5',
     type: 'conceptual',
-    prompt: 'Why do digital telephone trunks (G.711 at 64 kbps) apply μ-law or A-law companding before 8-bit quantization instead of using uniform 8-bit quantization?',
+    prompt:
+      'Why do digital telephone trunks (G.711 at 64 kbps) apply μ-law or A-law companding before 8-bit quantization instead of using uniform 8-bit quantization?',
     options: [
       'To eliminate the need for an anti-aliasing filter before sampling',
       'To allocate narrower quantization steps near 0 V and coarser steps near peak scale, keeping quiet-speaker SQNR steady across ~40 dB of loudness variation',
@@ -185,29 +188,43 @@ const SUPPLEMENTAL_QUESTIONS: AssessmentQuestion[] = [
       'To guarantee zero bit rate expansion compared to analog voice',
     ],
     correctIndex: 1,
-    explanation: 'Human speech spends most of its time at low amplitudes; logarithmic companding keeps quantization error proportional to signal amplitude so quiet talkers do not drown in fixed Δ²/12 noise.',
+    explanation:
+      'Human speech spends most of its time at low amplitudes; logarithmic companding (Topic 5.2) keeps quantization error proportional to signal amplitude inside 8-bit PCM trunks (Topic 5.3) so quiet talkers do not drown in fixed Δ²/12 noise.',
     difficulty: 'intermediate',
   },
   {
     id: 'assess-ch5-linecode-ami',
     chapterId: 'dc-ch5',
     type: 'conceptual',
-    prompt: 'Which baseband line code removes DC power (S(0) = 0) to cross transformer-coupled lines while keeping the compact first-null bandwidth Rb Hz of NRZ (instead of doubling to 2Rb like Manchester)?',
-    equationLatex: 'S_{\\text{AMI}}(f) = V^2 T_b\\,\\text{sinc}^2(f T_b)\\sin^2(\\pi f T_b)',
-    options: ['Unipolar NRZ', 'Polar NRZ-L', 'Bipolar AMI', 'Polar RZ'],
-    correctIndex: 2,
-    explanation: 'Bipolar AMI keeps full-width Tb pulses (first null at Rb) while alternating ±V on 1s multiplies the PSD by sin²(πfTb), creating an exact zero at f = 0 Hz.',
+    prompt:
+      'Besides removing DC power (Topic 5.5), what built-in physical-layer diagnostic advantage does Bipolar AMI offer over Polar NRZ-L when a single isolated bit error occurs on a cable?',
+    options: [
+      'It automatically doubles the bit rate without changing symbol width',
+      'A dropped or falsely inserted binary 1 breaks strict +V/−V pulse alternation, creating an immediately detectable bipolar violation without extra parity bits',
+      'It guarantees clock transitions during unlimited consecutive 0s with zero scrambling',
+      'It eliminates all thermal noise in the receiver equalizer',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Because valid binary 1s strictly alternate between +V and −V, any isolated mark deletion or insertion causes two consecutive non-zero pulses of the same polarity (a bipolar violation) that line repeaters flag immediately.',
     difficulty: 'intermediate',
   },
   {
     id: 'assess-ch5-qpsk-qam-link',
     chapterId: 'dc-ch5',
-    type: 'numerical',
-    prompt: 'An RF receiver measures passband C/N = 19.0 dB across a 10 MHz channel carrying 16-QAM with α = 0.25 raised-cosine shaping (Rs = 8 MBaud, Rb = 32 Mbps, η_s = 3.2 bps/Hz). What is the available Eb/N0 in dB?',
-    equationLatex: '\\frac{C}{N} = \\left(\\frac{E_b}{N_0}\\right)\\eta_s',
-    options: ['11.2 dB', '13.95 dB', '19.0 dB', '24.05 dB'],
+    type: 'conceptual',
+    prompt:
+      'When both deliver 4 bits/symbol at identical average symbol energy Es, why do broadband RF modems choose 16-QAM over 16-PSK even though 16-QAM requires a more linear power amplifier?',
+    equationLatex: 'd_{\\min,\\text{16-PSK}} = 2\\sqrt{E_s}\\sin\\!\\left(\\frac{\\pi}{16}\\right) < d_{\\min,\\text{16-QAM}} = \\sqrt{\\frac{2}{5}E_s}',
+    options: [
+      '16-QAM occupies one-quarter of the symbol bandwidth of 16-PSK',
+      '16-PSK crowds all 16 points onto one circle, shrinking d_min and costing ~4.2 dB more Eb/N0 than 16-QAM’s uniform 2D amplitude-and-phase grid',
+      '16-QAM uses non-coherent envelope detection with zero carrier phase sync',
+      '16-PSK cannot be Gray-coded',
+    ],
     correctIndex: 1,
-    explanation: '10 log10(3.2) = 5.05 dB, so Eb/N0 (dB) = C/N (dB) − 10 log10(η_s) = 19.0 − 5.05 = 13.95 dB (exceeding ~13.4 dB needed for 10⁻⁵ uncoded 16-QAM BER).',
+    explanation:
+      'At equal average energy and bandwidth (Topics 5.8–5.10), spreading 16 points across a 4×4 I/Q lattice yields much larger Euclidean spacing d_min than packing 16 phases onto a single ring (g_mod = 0.80 vs. ~0.305 for 16-PSK), saving over 4 dB of transmit power despite higher PAPR.',
     difficulty: 'advanced',
   },
 ];

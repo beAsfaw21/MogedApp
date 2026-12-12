@@ -34,43 +34,47 @@ export const topic5Ask: TopicModule = {
       bloomLevel: 'evaluate',
     },
   ],
-  prerequisites: ['Chapter 2: Conventional AM & Envelope Detection', 'Topic 5.5 Line Coding'],
+  prerequisites: [
+    'Topic 2.1–2.2: Conventional AM & Envelope vs. Coherent Detection (eq-am-time)',
+    'Topic 4.1–4.2: Gaussian Q-Function (eq-gaussian-pdf) & Two-Sided AWGN N0/2 (eq-awgn-power)',
+    'Topic 5.5: Unipolar NRZ Spectrum (eq-linecode-ami-unipolar)',
+  ],
   concepts: [
     {
       id: 'ch5-c6a',
-      title: 'Binary ASK, On–Off Keying (OOK) & Signal-Space Geometry',
+      title: 'Binary ASK, On–Off Keying (OOK) & 1D Orthonormal Signal Space',
       summary:
-        'BASK multiplies a unipolar or discrete baseband pulse train by cos(2πfc t), shifting carrier amplitude between A1 and A0; setting A0 = 0 produces On–Off Keying (OOK), which occupies a single 1D orthonormal basis vector φ1(t) = √(2/Tb) cos(2πfc t).',
+        'BASK multiplies a discrete baseband pulse train by cos(2πfc t), shifting carrier amplitude between A0 and A1; setting A0 = 0 yields On–Off Keying (OOK) on a single 1D basis vector φ1(t) = √(2/Tb) cos(2πfc t).',
       whyItExists:
-        'OOK is the simplest passband modulation to generate and detect—requiring only an RF switch and a diode envelope detector for ultra-low-cost tags and optical transmitters.',
+        'OOK is the simplest passband modulation to generate and detect—requiring only an RF switch and a diode envelope detector (Topic 2.1) for ultra-low-cost tags and optical transmitters.',
       howItWorks:
-        'Because information resides exclusively along cos(2πfc t), the OOK signal constellation consists of two points on the horizontal axis: s0 = 0 and s1 = √(2Eb) for equiprobable bits (average bit energy Eb = ½(0 + E1) = ¼ A² Tb). Like Conventional AM, its passband null-to-null bandwidth spans [fc − Rb, fc + Rb], or 2Rb Hz for rectangular pulses.',
+        'Constellation points sit at s0 = 0 and s1 = √(2Eb) along φ1(t), because equiprobable bits give average energy Eb = ½(0 + E1) = ¼ A² Tb. Upconverting Topic 5.5 unipolar NRZ to ±fc produces carrier spikes at ±fc plus a 2Rb Hz null-to-null main lobe, analogous to Topic 2.1 AM bandwidth 2W.',
       keyTakeaways: [
-        'BASK waveform: s(t) = A_m cos(2πfc t) for 0 ≤ t < Tb; OOK sets A_0 = 0, A_1 = A.',
-        'Signal space is 1-dimensional (only I axis φ1(t)); Euclidean distance between 0 and 1 at equal average Eb is d_min = √(2Eb), 3 dB smaller than antipodal BPSK.',
-        'Null-to-null passband bandwidth for rectangular bit pulses equals 2 Rb Hz centered at fc (connecting directly to Ch 2 AM 2W width).',
+        'BASK waveform: s(t) = A_m cos(2πfc t) on [0, Tb); OOK sets A0 = 0, A1 = A.',
+        '1D constellation spacing d_min = √(2Eb) is 3.01 dB smaller than antipodal BPSK (Topic 5.8).',
+        'Null-to-null passband bandwidth for rectangular bit pulses equals 2Rb Hz centered at fc.',
       ],
     },
     {
       id: 'ch5-c6b',
-      title: 'Coherent vs. Non-Coherent ASK Detection & AWGN Behavior',
+      title: 'Coherent vs. Non-Coherent ASK Detection & Fading Sensitivity',
       summary:
-        'Coherent ASK multiplies by φ1(t), integrates across [0, Tb], and slices against threshold √(Eb/2) (yielding Pb = Q(√(Eb/N0))); non-coherent ASK uses a bandpass filter + envelope detector without needing carrier phase lock.',
+        'Coherent ASK correlates against φ1(t) with midpoint threshold √(Eb/2) (Pb = Q(√(Eb/N0))), whereas non-coherent ASK uses a bandpass filter + diode envelope detector (Topic 2.1) without carrier phase lock.',
       whyItExists:
-        'Eliminating carrier-phase recovery makes RFID readers, remote key fobs, and optical intensity receivers dramatically cheaper, at a modest low-SNR penalty.',
+        'Eliminating carrier-phase recovery makes RFID readers, remote key fobs, and optical IM/DD receivers cheap, trading ~1 dB high-SNR sensitivity for zero PLL hardware.',
       howItWorks:
-        'Under AWGN (two-sided PSD N0/2), the coherent matched/correlator decision variable for OOK is Gaussian with mean 0 (for bit 0) or √(2Eb) (for bit 1) and variance N0/2. Non-coherent envelope detection observes a Rayleigh magnitude for bit 0 and a Rician magnitude for bit 1, requiring adaptive threshold slicing that shifts with received signal strength.',
+        'Under AWGN (Topic 4.2 · two-sided N0/2), the coherent decision statistic is Gaussian with mean 0 or √(2Eb) and variance N0/2. Non-coherent envelope detection observes a Rayleigh noise magnitude for bit 0 and a Rician magnitude for bit 1, approaching ½ exp(−Eb/(2N0)) at high SNR while requiring adaptive threshold tracking under amplitude fading.',
       keyTakeaways: [
-        'Coherent OOK BER: Pb = Q(√(Eb/N0))—losing 3.01 dB compared to antipodal BPSK Q(√(2Eb/N0)) because half the bits transmit zero energy.',
-        'Non-coherent OOK BER asymptote at high SNR approaches ½ exp(−Eb/(2N0)), ~1 dB worse than coherent OOK.',
-        'Major weakness: non-constant envelope and fixed envelope threshold suffer severely under amplitude fading or impulse noise.',
+        'Coherent OOK BER: Pb = Q(√(Eb/N0)) — 3.01 dB behind antipodal BPSK (Topic 5.8 · eq-bpsk-qpsk).',
+        'Non-coherent OOK BER asymptote: ≈ ½ exp(−Eb/(2N0)), ~1 dB worse than coherent OOK near 10⁻⁵.',
+        'Non-constant envelope requires linear amplification and makes fixed-threshold envelope slicing fragile under fading.',
       ],
     },
   ],
   theoryParagraphs: [
-    'Think of Binary Amplitude Shift Keying (BASK) as Conventional AM from Chapter 2 driven by a binary baseband sequence $b_k \\in \\{0, 1\\}$ instead of smooth speech. In general BASK, bit $0$ transmits $s_0(t) = A_0\\cos(2\\pi f_c t)$ and bit $1$ transmits $s_1(t) = A_1\\cos(2\\pi f_c t)$ across bit interval $0 \\le t < T_b$ ($T_b = 1/R_b$, $f_c \\gg R_b$). Setting $A_0 = 0$ produces On–Off Keying (OOK), written $s_{\\text{OOK}}(t) = A\\,d(t)\\cos(2\\pi f_c t)$ where $d(t) = \\sum_k b_k\\,\\text{rect}\\!\\left(\\frac{t - k T_b}{T_b}\\right)$ is a unipolar NRZ line code. By Chapter 1 modulation duality, translating the unipolar NRZ spectrum from Topic 5.5 up to $\\pm f_c$ gives discrete carrier spikes at $\\pm f_c$ plus a continuous $\\text{sinc}^2((f - f_c)T_b)$ lobe of null-to-null width $2 R_b\\text{ Hz}$.',
-    'In geometric signal space using unit-energy basis $\\phi_1(t) = \\sqrt{2/T_b}\\cos(2\\pi f_c t)$, OOK places $s_0 = 0$ at the origin and $s_1 = \\sqrt{E_1} = A\\sqrt{T_b/2}$ on the positive axis. Because equiprobable bits spend half the time at zero energy, average energy per bit is $E_b = \\frac{1}{2}(E_1 + 0) = \\frac{E_1}{2}$, so $s_1 = \\sqrt{2 E_b}$ and constellation spacing is $d_{\\min} = \\sqrt{2 E_b}$. Coherent detection correlates $r(t)$ with $\\phi_1(t)$ and compares against the midpoint threshold $\\gamma_{\\text{th}} = \\sqrt{E_b/2}$, giving exact AWGN error probability $P_b = Q\\!\\left(\\frac{d_{\\min}}{2\\sqrt{N_0/2}}\\right) = Q\\!\\left(\\sqrt{\\frac{E_b}{N_0}}\\right)$.',
-    'Alternatively, a non-coherent receiver simply passes $r(t)$ through a BPF around $f_c$, rectifies and low-pass filters the envelope (just like Chapter 2’s diode envelope detector), and samples at $t = T_b$. While wonderfully simple, OOK carries two drawbacks in RF links: its envelope switches sharply between $0$ and $A$ (forcing linear power amplifiers and causing spectral splatter unless pulse-shaped), and fading/attenuation shifts the optimal $0/1$ slicing threshold dynamically. Consequently, OOK thrives primarily in short-range ISM remotes ($315/433\\text{ MHz}$), passive RFID backscatter, and Intensity-Modulated Direct-Detection (IM/DD) optical fiber/free-space links.',
+    'Think of Binary Amplitude Shift Keying (BASK) as Conventional AM from Topic 2.1 driven by discrete binary pulses $b_k \\in \\{0, 1\\}$ rather than smooth analog speech. In general BASK, bit $0$ transmits $s_0(t) = A_0\\cos(2\\pi f_c t)$ and bit $1$ transmits $s_1(t) = A_1\\cos(2\\pi f_c t)$ over $0 \\le t < T_b$ ($T_b = 1/R_b$, $f_c \\gg R_b$). Setting $A_0 = 0$ produces On–Off Keying (OOK), $s_{\\text{OOK}}(t) = A\\,d(t)\\cos(2\\pi f_c t)$, where $d(t)$ is the Unipolar NRZ waveform from Topic 5.5 (`eq-linecode-ami-unipolar`). Translating $d(t)$ to $\\pm f_c$ creates discrete carrier lines at $\\pm f_c$ plus a $\\text{sinc}^2((f - f_c)T_b)$ lobe of null-to-null width $2 R_b\\text{ Hz}$.',
+    'In geometric signal space using unit-energy basis $\\phi_1(t) = \\sqrt{2/T_b}\\cos(2\\pi f_c t)$, OOK places $s_0 = 0$ and $s_1 = \\sqrt{E_1} = A\\sqrt{T_b/2}$. Because equiprobable bits spend half their time silent, average bit energy is $E_b = E_1 / 2$, so $s_1 = \\sqrt{2 E_b}$ and $d_{\\min} = \\sqrt{2 E_b}$. Coherent correlation (Topic 2.2) against midpoint threshold $\\gamma_{\\text{th}} = \\sqrt{E_b/2}$ in AWGN (variance $N_0/2$, Topic 4.1 `eq-gaussian-pdf`) gives exact BER $P_b = Q\\!\\left(\\frac{d_{\\min}}{2\\sqrt{N_0/2}}\\right) = Q\\!\\left(\\sqrt{\\frac{E_b}{N_0}}\\right)$.',
+    'Alternatively, a non-coherent receiver simply runs a BPF + diode envelope detector (Topic 2.1) and slices at $t = T_b$. While low-cost, OOK carries two drawbacks in RF links: sharp $0\\leftrightarrow A$ envelope jumps force linear power amplifiers unless pulse-shaped, and channel attenuation shifts the optimal envelope threshold continuously—confining OOK largely to short-range ISM fobs ($315/433\\text{ MHz}$), passive RFID backscatter, and Intensity-Modulated Direct-Detection (IM/DD) optical fiber links.',
   ],
   equations: [
     {
@@ -270,7 +274,11 @@ export const topic5Fsk: TopicModule = {
       bloomLevel: 'evaluate',
     },
   ],
-  prerequisites: ['Chapter 3: FM & Constant Envelope', 'Topic 5.6 ASK'],
+  prerequisites: [
+    'Topic 3.1–3.2: Instantaneous Frequency, Constant Envelope & Carson Bandwidth (eq-carson)',
+    'Topic 2.1: Non-Coherent Envelope Detection (ch2-topic-1)',
+    'Topic 5.6: Binary ASK Signal Space & AWGN BER (ch5-topic-6)',
+  ],
   concepts: [
     {
       id: 'ch5-c7a',
@@ -278,35 +286,35 @@ export const topic5Fsk: TopicModule = {
       summary:
         'BFSK assigns equal-amplitude sinusoids at mark frequency f1 and space frequency f2 = f1 − Δf; choosing tone spacing Δf = k/(2Tb) (coherent) or Δf = k/Tb (non-coherent) makes the two pulses orthogonal in 2D signal space.',
       whyItExists:
-        'Orthogonal tones produce zero cross-correlation in a dual correlator/filter bank so bit `1` creates zero response in the bit `0` branch (and vice versa).',
+        'Orthogonal tones produce zero cross-correlation in a dual correlator/filter bank so bit `1` induces zero response in the bit `0` branch (and vice versa).',
       howItWorks:
-        'Integrate cos(2π f1 t + φ1) cos(2π f2 t + φ2) over [0, Tb]. When phases are known and locked (φ1 = φ2), the difference-frequency term sin(2π(f1−f2)Tb) vanishes whenever Δf = f1 − f2 = k/(2Tb), giving minimum coherent spacing Δf = 1/(2Tb) = 0.5 Rb (which with continuous phase gives Minimum Shift Keying, MSK!). When receiver phases are unknown (non-coherent), BOTH sine and cosine terms must vanish simultaneously, requiring Δf = k/Tb (minimum non-coherent spacing Δf = Rb = 1/Tb, known as Sunde’s BFSK).',
+        'Integrating cos(2π f1 t + φ1) cos(2π f2 t + φ2) over [0, Tb] shows that when receiver phases match (coherent, φ1 = φ2), the difference term sin(2πΔf Tb) vanishes at Δf = k/(2Tb), yielding minimum spacing Δf = 1/(2Tb) = 0.5 Rb (Minimum Shift Keying, MSK, when phase-continuous). Without phase sync (non-coherent), BOTH sine and cosine projections must vanish, doubling minimum spacing to Δf = 1/Tb = Rb (Sunde’s BFSK).',
       keyTakeaways: [
-        'Minimum coherent orthogonal BFSK separation: Δf_min,coh = 1/(2Tb) = 0.5 Rb (modulation index h = Δf Tb = 0.5).',
+        'Minimum coherent orthogonal BFSK separation: Δf_min,coh = 1/(2Tb) = 0.5 Rb (h = Δf Tb = 0.5).',
         'Minimum non-coherent orthogonal BFSK separation: Δf_min,noncoh = 1/Tb = Rb (Sunde’s BFSK, h = 1.0).',
-        'BFSK lives in 2D orthogonal space: s1 = √Eb φ1(t), s0 = √Eb φ2(t), separated by d = √(2Eb).',
+        '2D orthogonal constellation: s1 = √Eb φ1(t), s0 = √Eb φ2(t), separated by d = √(2Eb).',
       ],
     },
     {
       id: 'ch5-c7b',
       title: 'Coherent vs. Non-Coherent FSK Receivers, Bandwidth & Noise Performance',
       summary:
-        'Coherent BFSK uses two phase-locked correlators and a difference comparator (Pb = Q(√(Eb/N0))); non-coherent BFSK simply compares the envelopes of two bandpass filters centered at f1 and f2 (Pb = ½ exp(−Eb/(2N0))), eliminating carrier phase recovery entirely.',
+        'Coherent BFSK uses two phase-locked correlators (Pb = Q(√(Eb/N0))), whereas non-coherent BFSK compares two symmetric BPF + envelope detector branches (Topic 2.1) with zero threshold drift (Pb = ½ exp(−Eb/(2N0))).',
       whyItExists:
-        'Non-coherent dual-envelope or FM-discriminator detection cuts receiver power, startup latency, and LO complexity—essential for battery-powered wireless sensors and Bluetooth/FSK pagers.',
+        'Dual-envelope comparison eliminates both carrier PLLs (Topics 2.2, 3.4) and OOK’s fading-sensitive amplitude threshold—making FSK a workhorse for battery-powered IoT sensors and pagers.',
       howItWorks:
-        'Approximate passband null-to-null bandwidth spans from (f2 − Rb) to (f1 + Rb), giving B_BFSK ≈ Δf + 2Rb (analogous to Carson’s 2(Δf_peak + W) with Δf_peak = Δf/2!). Because orthogonal BFSK symbols lie at 90° in signal space rather than 180° (antipodal BPSK), orthogonal coherent BFSK requires +3 dB more Eb/N0 than BPSK, while non-coherent BFSK costs only ~1 dB extra at BER = 10⁻⁵.',
+        'Null-to-null passband width spans from (f2 − Rb) to (f1 + Rb), giving B_BFSK ≈ Δf + 2Rb—matching the structure of Topic 3.2 Carson bandwidth 2(Δf_peak + W) with Δf_peak = Δf/2. Because orthogonal BFSK symbols sit at 90° rather than 180°, coherent BFSK shares OOK’s BER formula while gaining constant-envelope Class-C PA efficiency.',
       keyTakeaways: [
-        'Coherent orthogonal BFSK BER: Pb = Q(√(Eb/N0)) — identical in power efficiency to coherent OOK, but with constant envelope!',
-        'Non-coherent orthogonal BFSK BER: Pb = ½ exp(−Eb / (2 N0)) — requires no phase lock and fixed 0 threshold (comparing branch 1 vs. branch 2)!',
-        'Occupied null-to-null bandwidth: B_BFSK ≈ Δf + 2Rb (wider than BPSK’s 2Rb; M-FSK trades even wider bandwidth M·Δf for lower required Eb/N0).',
+        'Coherent orthogonal BFSK BER: Pb = Q(√(Eb/N0)) — identical average-Eb BER to coherent OOK, but constant envelope.',
+        'Non-coherent orthogonal BFSK BER: Pb = ½ exp(−Eb / (2 N0)) — zero phase sync and 0-differential threshold comparison.',
+        'Occupied bandwidth B_BFSK ≈ Δf + 2Rb is wider than ASK/BPSK; M-FSK trades wider bandwidth (M·Δf) for lower required Eb/N0.',
       ],
     },
   ],
   theoryParagraphs: [
-    'In Binary Frequency Shift Keying (BFSK), digital bits toggle carrier frequency between mark $f_1 = f_c + \\Delta f/2$ (bit $1$) and space $f_2 = f_c - \\Delta f/2$ (bit $0$) at constant amplitude $A$: $s_1(t) = A\\cos(2\\pi f_1 t)$ and $s_0(t) = A\\cos(2\\pi f_2 t)$ for $0 \\le t < T_b$, so both symbols carry identical bit energy $E_b = A^2 T_b / 2$. Unlike OOK, BFSK keeps constant envelope just like analog FM from Chapter 3, allowing Class-C saturated power amplifiers without amplitude distortion and avoiding fixed-threshold fading problems.',
-    'Evaluating symbol correlation $\\rho = \\frac{1}{E_b}\\int_0^{T_b} s_1(t)s_0(t)\\,dt$ reveals the exact tone-spacing condition. Assuming $f_1 + f_2 \\gg 1/T_b$ so double-frequency integrals vanish, the coherent inner product reduces to $\\rho_{\\text{coh}} = \\text{sinc}(2\\,\\Delta f\\,T_b) = 0 \\iff \\Delta f = \\frac{k}{2 T_b}$ ($k \\in \\mathbb{Z}^+$). Setting $k=1$ gives minimum coherent orthogonal spacing $\\Delta f = \\frac{1}{2 T_b} = \\frac{R_b}{2}$ (which, with continuous phase across bit boundaries, forms MSK). If the receiver lacks carrier phase synchronization (non-coherent detection), orthogonality must hold for arbitrary phase offsets $\\theta_1, \\theta_2$, requiring $\\int_0^{T_b}\\cos(2\\pi f_1 t)\\sin(2\\pi f_2 t)\\,dt = 0$ as well—which forces $\\Delta f = \\frac{k}{T_b}$, so minimum non-coherent orthogonal spacing doubles to $\\Delta f = \\frac{1}{T_b} = R_b$ (Sunde’s BFSK).',
-    'Graphically, orthogonal BFSK maps to two perpendicular axes $\\phi_1(t) = \\sqrt{2/T_b}\\cos(2\\pi f_1 t)$ and $\\phi_2(t) = \\sqrt{2/T_b}\\cos(2\\pi f_2 t)$ at distance $d = \\sqrt{(\\sqrt{E_b})^2 + (\\sqrt{E_b})^2} = \\sqrt{2 E_b}$. Coherent ML detection compares $(r, \\phi_1) - (r, \\phi_2) \\gtrless 0$, yielding $P_b = Q(\\sqrt{E_b/N_0})$ (note: choosing $\\Delta f = 0.715/T_b$ achieves slightly negative correlation $\\rho \\approx -0.217$, shaving 0.85 dB off $E_b/N_0$). Non-coherent BFSK compares two symmetric BPF + envelope detector branches (choosing whichever tone envelope is larger—zero threshold drift!), yielding exact AWGN BER $P_b = \\frac{1}{2}\\exp(-E_b/(2N_0))$. Because the spectrum superimposes two shifted sinc lobes at $f_1$ and $f_2$, null-to-null BFSK bandwidth scales as $B_{\\text{BFSK}} \\approx \\Delta f + 2 R_b$ (e.g., $3 R_b$ for Sunde’s BFSK).',
+    'In Binary Frequency Shift Keying (BFSK), digital bits toggle carrier frequency between mark $f_1 = f_c + \\Delta f/2$ (bit $1$) and space $f_2 = f_c - \\Delta f/2$ (bit $0$) at constant amplitude $A$: $s_1(t) = A\\cos(2\\pi f_1 t)$ and $s_0(t) = A\\cos(2\\pi f_2 t)$ for $0 \\le t < T_b$, so both symbols carry identical bit energy $E_b = A^2 T_b / 2$. Retaining the constant envelope of analog FM (Topic 3.1) lets BFSK drive saturated Class-C amplifiers without distortion and eliminates OOK’s amplitude-threshold vulnerability.',
+    'Evaluating normalized correlation $\\rho = \\frac{1}{E_b}\\int_0^{T_b} s_1(t)s_0(t)\\,dt$ (assuming $f_1 + f_2 \\gg 1/T_b$) yields $\\rho_{\\text{coh}} = \\text{sinc}(2\\,\\Delta f\\,T_b) = 0 \\iff \\Delta f = \\frac{k}{2 T_b}$, giving minimum coherent spacing $\\Delta f = \\frac{1}{2 T_b} = 0.5 R_b$. When receiver carrier phase is unknown (non-coherent), orthogonality must hold across arbitrary phase offset $\\theta$, forcing $\\Delta f = \\frac{k}{T_b}$—doubling minimum spacing to $\\Delta f = R_b$ (Sunde’s BFSK).',
+    'Graphically, orthogonal BFSK sits on two perpendicular axes $\\phi_1(t)$ (at $f_1$) and $\\phi_2(t)$ (at $f_2$) at Euclidean spacing $d = \\sqrt{2 E_b}$. Coherent detection matches Topic 5.6’s $P_b = Q(\\sqrt{E_b/N_0})$ (note: choosing $\\Delta f = 0.715/T_b$ attains slightly negative correlation $\\rho \\approx -0.217$, saving $0.85\\text{ dB}$). Non-coherent detection compares two symmetric BPF + envelope outputs (`Topic 2.1`), achieving $P_b = \\frac{1}{2}\\exp(-E_b/(2N_0))$ without a PLL, while two shifted sinc lobes span null bandwidth $B_{\\text{BFSK}} \\approx \\Delta f + 2 R_b$ (echoing Topic 3.2 · `eq-carson`).',
   ],
   equations: [
     {
@@ -506,58 +514,62 @@ export const topic5Psk: TopicModule = {
       bloomLevel: 'evaluate',
     },
   ],
-  prerequisites: ['Chapter 3: Phase Modulation', 'Chapter 1: I/Q & Hilbert Orthogonality', 'Topic 5.6–5.7'],
+  prerequisites: [
+    'Topic 1.6: Analytic I/Q Orthonormal Basis (eq-iq-envelope)',
+    'Topic 2.2: DSB-SC Coherent Sync & Costas Loop (eq-costas-error)',
+    'Topic 3.1: Carrier Phase Modulation (eq-pm-waveform)',
+  ],
   concepts: [
     {
       id: 'ch5-c8a',
-      title: 'BPSK: Antipodal Phase Reversal & Maximum 1D Noise Margin',
+      title: 'Common 2D PSK Framework & Antipodal BPSK (M = 2)',
       summary:
-        'BPSK maps bit `1` to +cos(2πfc t) and bit `0` to −cos(2πfc t) (180° phase reversal), placing constellation points at ±√Eb with maximum separation d = 2√Eb and benchmark AWGN BER Pb = Q(√(2Eb/N0)).',
+        'Using the Topic 1.6 orthogonal I/Q basis {φ1(t), φ2(t)}, general M-PSK places M constant-energy symbols s_m = √Es (cos θ_m, sin θ_m) around a circle at symbol rate Rs = Rb/log2 M; specializing M = 2 gives antipodal BPSK along φ1(t) alone with d_min = 2√Eb.',
       whyItExists:
-        'Among all binary modulation schemes in AWGN, antipodal BPSK maximizes Euclidean spacing for a fixed average bit energy—serving as the gold-standard power-efficiency baseline.',
+        'Defining the 2D basis and k = log2 M symbol-rate law once lets BPSK, QPSK, and M-PSK share one unified geometry; antipodal BPSK sets the gold-standard binary AWGN BER baseline.',
       howItWorks:
-        'Writing s(t) = b_k A cos(2πfc t) with polar NRZ b_k ∈ {−1, +1} shows BPSK is literally Polar NRZ DSB-SC modulation from Chapter 2! Null-to-null passband bandwidth is 2Rb Hz, and because the carrier is suppressed, receivers recover phase via a Costas loop or squaring loop (where cos²(ωc t + φ) produces a 2ωc reference, resolved with differential encoding or preamble framing).',
+        'Writing s_BPSK(t) = b_k A cos(2πfc t) with Polar NRZ b_k ∈ {±1} reveals BPSK is suppressed-carrier DSB-SC modulation (Topic 2.2). Receivers recover carrier phase via a Costas or squaring loop (eq-costas-error), resolving 180° polarity ambiguity via framing preambles or Differential BPSK (DBPSK).',
       keyTakeaways: [
-        'BPSK constellation: 1D antipodal points (+√Eb, 0) and (−√Eb, 0), d_min = 2√Eb.',
-        'Exact coherent AWGN BER: Pb = Q(√(2Eb/N0)) — 3.01 dB better than coherent OOK and coherent orthogonal BFSK.',
-        'Requires coherent LO synchronization; 180° phase ambiguity in Costas/squaring loops is solved via frame sync words or Differential BPSK (DBPSK).',
+        'Unified M-PSK basis: φ1(t) = √(2/Ts) cos(2πfc t), φ2(t) = −√(2/Ts) sin(2πfc t), Es = k Eb, Rs = Rb / k.',
+        'BPSK (M = 2): 1D antipodal points (±√Eb, 0), d_min = 2√Eb, null bandwidth 2Rb, exact AWGN BER Pb = Q(√(2Eb/N0)).',
+        '3.01 dB more power-efficient than coherent OOK and orthogonal BFSK (Topics 5.6–5.7).',
       ],
     },
     {
       id: 'ch5-c8b',
-      title: 'QPSK: Why Two Orthogonal Carriers Send 2 Bits/Symbol in the Same Bandwidth',
+      title: 'QPSK (M = 4): Doubling Spectral Efficiency Without BER Penalty',
       summary:
-        'QPSK splits the serial bit stream into even (I) and odd (Q) streams at half rate Rs = Rb/2, modulating orthogonal cos(2πfc t) and −sin(2πfc t) carriers to place 4 symbols at (±√Eb, ±√Eb) on a constant-radius √(2Eb) circle.',
+        'QPSK splits incoming bits via Serial-to-Parallel demultiplexing into I and Q streams at Rs = Rb/2 (Ts = 2Tb), mapping dibits onto (±√Eb, ±√Eb) along the common {φ1, φ2} basis so Gray-coded BER equals BPSK identically in half the bandwidth.',
       whyItExists:
-        'Doubles bit rate (2 bits/symbol, halving occupied bandwidth to Rb Hz) at ZERO Eb/N0 BER penalty compared to BPSK because I and Q channels are strictly orthogonal!',
+        'Doubles bits per Hertz (null bandwidth drops from 2Rb to Rb) at zero Eb/N0 energy cost because I and Q channels never interfere in coherent detection.',
       howItWorks:
-        'A Serial-to-Parallel (S/P) splitter slows symbol duration to Ts = 2Tb (Rs = Rb/2). Because cos(2πfc t) and sin(2πfc t) integrate to zero against each other over Ts, the I correlator recovers bit b_I without crosstalk from b_Q (just like QAM in Ch 1/2). Using Gray coding (`00`, `01`, `11`, `10` around the circle), any noisy jump to an adjacent quadrant flips only 1 bit out of 2, making Gray QPSK BER equal to BPSK BER identically!',
+        'Holding each dibit over Ts = 2Tb makes symbol energy Es = 2Eb while keeping average power P = Es Rs = Eb Rb unchanged. With Gray bit assignment (`11`, `01`, `00`, `10` around quadrants), I and Q slicers decide independently just like two orthogonal BPSK links. Offset-QPSK (OQPSK) staggers Q by Tb to prevent 180° zero-crossings and reduce PA envelope regrowth.',
       keyTakeaways: [
-        'QPSK maps k = log2(4) = 2 bits/symbol, cutting symbol rate to Rs = Rb/2 and null bandwidth to 2Rs = Rb (2× BPSK efficiency).',
-        'Constant symbol energy Es = 2Eb (circle radius √Es = √(2Eb)); Gray-coded BER = Q(√(2Eb/N0)) = BPSK BER.',
-        'Variants like Offset-QPSK (OQPSK) delay Q by Tb so phase never jumps 180° through zero, reducing PA envelope regrowth.',
+        'QPSK packs k = 2 bits/sym at Rs = Rb/2 (passband null bandwidth 2Rs = Rb Hz — 2× BPSK efficiency).',
+        'Constant radius √Es = √(2Eb); Gray-coded AWGN BER = Q(√(2Eb/N0)) = BPSK BER.',
+        'Staggering Q by Tb (OQPSK) limits maximum phase transitions to ±90°.',
       ],
     },
     {
       id: 'ch5-c8c',
-      title: 'General M-PSK: Packing More Phases Around the Circle',
+      title: 'Higher-Order M-PSK (8-PSK, 16-PSK): Circular Crowding Limit',
       summary:
-        'M-PSK places M = 2^k equal-energy symbols uniformly around a circle at angles 2πm/M, transmitting k = log2 M bits/symbol in bandwidth 2Rs = 2Rb/k while shrinking neighbor distance d_min = 2√Es sin(π/M).',
+        'Increasing M to 8 or 16 around the same circle raises spectral efficiency to k = 3 or 4 bits/symbol (B_null = 2Rb/k) while compressing chord spacing d_min = 2√Es sin(π/M).',
       whyItExists:
-        'Squeezes higher bit rates (e.g., 8-PSK = 3 bits/sym) into constant-envelope amplifiers without needing linear amplitude control.',
+        'Squeezes extra throughput through nonlinear constant-envelope PAs (e.g., satellite 8-PSK) before excessive SNR penalties force a switch to 2D QAM grids (Topic 5.9).',
       howItWorks:
-        'Doubling M from 4 (QPSK) to 8 (8-PSK) raises k from 2 to 3 bits/symbol (+50% throughput), yet cuts angular spacing from 90° to 45°. Applying d_min = 2√(k Eb) sin(π/M) shows 8-PSK needs roughly +3.6 dB higher Eb/N0 than QPSK for the same BER, and 16-PSK suffers ~8.2 dB penalty—which explains why M > 8 switches from constant-circle M-PSK to 2D grid M-QAM!',
+        'Evaluating d_min² = 4 k Eb sin²(π/M) shows 8-PSK sacrifices +3.57 dB Eb/N0 relative to QPSK, and 16-PSK loses +8.17 dB—making perimeter-only circular constellations inefficient beyond M = 8.',
       keyTakeaways: [
-        'Bits/symbol k = log2 M; symbol rate Rs = Rb / k; passband null bandwidth ≈ 2 Rb / log2 M.',
-        'Minimum Euclidean distance on circle radius √Es: d_min = 2√Es sin(π/M).',
-        'Above M = 8, M-PSK points crowd too tightly on the perimeter; M-QAM uses interior area far more efficiently.',
+        'M-PSK bandwidth drops as 2Rb / log2(M), keeping constant carrier envelope.',
+        'Minimum Euclidean distance on circle √Es: d_min = 2√Es sin(π/M).',
+        'Past M = 8, M-QAM (Topic 5.9) fills the interior 2D plane far more power-efficiently.',
       ],
     },
   ],
   theoryParagraphs: [
-    'Phase Shift Keying encodes digital information into discrete phase states $\\theta_m$ of a constant-amplitude carrier $s_m(t) = \\sqrt{\\frac{2E_s}{T_s}}\\cos(2\\pi f_c t + \\theta_m)$ over symbol duration $T_s$. Expanding $\\cos(2\\pi f_c t + \\theta_m) = \\cos\\theta_m\\cos(2\\pi f_c t) - \\sin\\theta_m\\sin(2\\pi f_c t)$ expresses every PSK symbol on the orthonormal 2D basis $\\{\\phi_1(t), \\phi_2(t)\\}$ as $(s_{I,m}, s_{Q,m}) = (\\sqrt{E_s}\\cos\\theta_m, \\sqrt{E_s}\\sin\\theta_m)$. For BPSK ($M=2$, $\\theta_m \\in \\{0, \\pi\\}$, $E_s = E_b$), $\\sin\\theta_m = 0$ collapses the signal onto the single horizontal axis $\\pm\\sqrt{E_b}$, maximizing separation $d_{\\min} = 2\\sqrt{E_b}$ and yielding $P_b = Q\\!\\left(\\sqrt{\\frac{2E_b}{N_0}}\\right)$.',
-    'How does QPSK transmit $2$ bits per symbol ($M=4$) inside half the bandwidth of BPSK? A serial-to-parallel demultiplexer groups incoming bits into dibits $(b_I, b_Q) \\in \\{\\pm 1\\}^2$ held for duration $T_s = 2 T_b$ ($R_s = R_b / 2$). Modulating independent BPSK waveforms onto orthogonal cosine and sine carriers gives $s_{\\text{QPSK}}(t) = b_I\\sqrt{E_b}\\phi_1(t) + b_Q\\sqrt{E_b}\\phi_2(t)$—four constant-envelope phases at $\\pm 45^\\circ, \\pm 135^\\circ$ with symbol energy $E_s = (\\sqrt{E_b})^2 + (\\sqrt{E_b})^2 = 2 E_b$. Because $\\phi_1(t)$ and $\\phi_2(t)$ are orthogonal, the receiver’s $I$-correlator sees only $b_I\\sqrt{E_b} + n_I$ (with variance $N_0/2$) and zero $Q$ interference. With Gray coding (`11`, `01`, `00`, `10` around quadrants), each axis behaves identically to an independent BPSK link, so QPSK achieves $P_b = Q(\\sqrt{2E_b/N_0})$ while halving null-to-null bandwidth to $2R_s = R_b$.',
-    'Extending to general $M$-PSK ($M = 2^k$, $k = \\log_2 M$) places $M$ equally spaced phases $\\theta_m = \\frac{2\\pi m}{M}$ around a circle of radius $\\sqrt{E_s} = \\sqrt{k E_b}$, further compressing null bandwidth to $2 R_b / k$. By chord geometry on the circle, adjacent symbols sit separated by $d_{\\min} = 2\\sqrt{E_s}\\sin(\\pi/M) = 2\\sqrt{k E_b}\\sin(\\pi/M)$. Thus Gray-coded coherent $M$-PSK ($M \\ge 4$) satisfies the high-SNR BER bound $P_b \\approx \\frac{2}{k}Q\\!\\left(\\sqrt{\\frac{2k E_b}{N_0}}\\sin\\frac{\\pi}{M}\\right)$. As $M$ climbs beyond $8$, $\\sin(\\pi/M) \\approx \\pi/M$ shrinks rapidly—demanding an extra $\\sim 6\\text{ dB}$ of $E_b/N_0$ every time $k$ adds one phase bit on the circle.',
+    'Building on Topic 1.6 (`eq-iq-envelope`) and Topic 3.1 (`eq-pm-waveform`), $M$-ary Phase Shift Keying encodes $k = \\log_2 M$ bits onto discrete phase states $\\theta_m = \\frac{2\\pi m}{M} + \\theta_0$ over symbol duration $T_s = k T_b$ ($R_s = R_b / k$): $s_m(t) = \\sqrt{\\frac{2E_s}{T_s}}\\cos(2\\pi f_c t + \\theta_m)$. Expanding $\\cos(2\\pi f_c t + \\theta_m)$ onto the common 2D orthonormal basis $\\{\\phi_1(t), \\phi_2(t)\\}$ projects every $M$-PSK symbol onto a circle of radius $\\sqrt{E_s} = \\sqrt{k E_b}$ at coordinates $(\\sqrt{E_s}\\cos\\theta_m, \\sqrt{E_s}\\sin\\theta_m)$ with null-to-null bandwidth $2 R_s = 2 R_b / k$.',
+    'Specializing to $M = 2$ (BPSK, $\\theta_m \\in \\{0, \\pi\\}$, $E_s = E_b$) collapses the constellation onto $\\pm\\sqrt{E_b}\\phi_1(t)$ ($d_{\\min} = 2\\sqrt{E_b}$), maximizing binary noise immunity at $P_b = Q(\\sqrt{2E_b/N_0})$ using Costas-loop carrier recovery (Topic 2.2 · `eq-costas-error`). Specializing to $M = 4$ (QPSK, $\\theta_m \\in \\{\\pm 45^\\circ, \\pm 135^\\circ\\}$) demultiplexes even/odd bits onto $\\phi_1$ and $\\phi_2$: because orthogonal I and Q projections decouple cleanly and Gray coding isolates single-bit boundary flips, QPSK achieves identical $P_b = Q(\\sqrt{2E_b/N_0})$ inside half the bandwidth ($R_b\\text{ Hz}$).',
+    'Extending further to $M \\ge 8$ packs more bits per symbol around the same constant-energy ring, shrinking adjacent chord spacing to $d_{\\min} = 2\\sqrt{k E_b}\\sin(\\pi/M)$. Coherent Gray-coded $M$-PSK satisfies the high-SNR BER bound $P_b \\approx \\frac{2}{k}Q\\!\\left(\\sqrt{\\frac{2k E_b}{N_0}}\\sin\\frac{\\pi}{M}\\right)$. Above $M = 8$, $\\sin(\\pi/M)$ shrinks rapidly ($\\sim 6\\text{ dB}$ SNR penalty per added circular bit), motivating the 2D amplitude-plus-phase constellations of Topic 5.9.',
   ],
   equations: [
     {
@@ -794,43 +806,46 @@ export const topic5Qam: TopicModule = {
       bloomLevel: 'evaluate',
     },
   ],
-  prerequisites: ['Chapter 1: I/Q Representation', 'Chapter 2: DSB-SC Coherent Recovery', 'Topic 5.8 PSK & QPSK'],
+  prerequisites: [
+    'Topic 1.6: Analytic I/Q Quadrature Carriers (eq-iq-envelope)',
+    'Topic 2.2: Suppressed-Carrier Coherent Mixing (ch2-topic-2)',
+    'Topic 5.8: 2D Orthonormal Signal Space, Symbol Rate & QPSK Baseline (eq-symbol-bit-rate, eq-bpsk-qpsk)',
+  ],
   concepts: [
     {
       id: 'ch5-c9a',
-      title: 'Simultaneous Amplitude + Phase Encoding on Orthogonal I/Q Carriers',
+      title: 'Multi-Level I/Q Rectangular Grids: Amplitude + Phase Beyond M-PSK',
       summary:
-        'Rectangular M-QAM pairs two independent √M-level Polar PAM streams—a_I along cos(2πfc t) and a_Q along −sin(2πfc t)—causing every constellation point to carry a unique amplitude r_m = √(a_I² + a_Q²) and phase θ_m = atan2(a_Q, a_I).',
+        'Rectangular M-QAM extends Topic 5.8’s 2D I/Q basis {φ1, φ2} from ±1 binary levels to two independent √M-level Polar PAM streams—making 4-QAM equivalent to QPSK while packing 16, 64, 256+ symbols across multiple amplitude rings and phases.',
       whyItExists:
-        'Fills the interior of the I/Q plane uniformly rather than crowding points onto a single ring, giving +4.2 dB better power efficiency at M = 16 than 16-PSK!',
+        'Using the interior of the 2D I/Q plane instead of a single ring improves 16-QAM power efficiency by +4.19 dB over 16-PSK at equal symbol rate!',
       howItWorks:
-        'In square M-QAM (M = 4, 16, 64, 256), k = log2 M bits split evenly into k/2 bits selecting an odd I level {±1, ±3, …, ±(√M − 1)}d0 and k/2 bits selecting an odd Q level. Notice 4-QAM ({±1, ±1}d0) is mathematically identical to QPSK, whereas 16-QAM creates 3 distinct amplitude rings and 12 phases, and 64-QAM packs 6 bits/symbol across an 8×8 grid.',
+        'For square M-QAM (M = 4, 16, 64, 256), k = log2 M bits split evenly into k/2 bits selecting an odd I coordinate and k/2 bits selecting an odd Q coordinate from {±1, ±3, …, ±(√M − 1)}d0. Every point carries unique radius r_m = √(a_I² + a_Q²) and phase θ_m = atan2(a_Q, a_I), yet ML detection stays simple: separate Gray coding along I and Q reduces 2D demodulation to independent rectilinear threshold slicers.',
       keyTakeaways: [
-        '4-QAM = 2 bits/sym (2×2 grid); 16-QAM = 4 bits/sym (4×4 grid); 64-QAM = 6 bits/sym (8×8 grid); 256-QAM = 8 bits/sym; 1024-QAM = 10 bits/sym (Wi-Fi 6/7).',
-        'Because I and Q axes carry independent √M-PAM streams, coherent ML slicing uses simple vertical and horizontal rectilinear decision thresholds!',
-        'Independent Gray coding along I and Q separately ensures every horizontal or vertical neighbor differs by exactly 1 bit.',
+        '4-QAM (2 bits/sym) matches QPSK; 16-QAM (4 bits/sym) forms a 4×4 grid (3 amplitude rings, 12 phases); 64-QAM (6 bits/sym) forms an 8×8 grid; Wi-Fi 6/7 reaches 1024/4096-QAM.',
+        'Rectilinear Gray coding on I and Q separately ensures any nearest-neighbor slip flips just 1 bit.',
       ],
     },
     {
       id: 'ch5-c9b',
-      title: 'Average Energy Es, d_min, Power Efficiency vs. Spectral Efficiency',
+      title: 'Average Energy Es, d_min, PAPR & Linear Hardware Constraints',
       summary:
-        'With neighbor spacing d_min = 2 d0, square M-QAM average symbol energy equals Es = 2(M − 1) d0² / 3; increasing M packs more bps/Hz (η_s = log2 M / (1 + α)) while forcing tighter decision boxes and linear RF amplifiers.',
+        'With half-spacing d0 (d_min = 2d0), square M-QAM requires average energy Es = 2(M − 1) d0² / 3; quadrupling M adds +2 bits/symbol (~2× spectral efficiency) while shrinking d_min², raising PAPR, and demanding linear PAs and exact AGC.',
       whyItExists:
-        'Quantifies why wireless standards switch dynamically (Adaptive Modulation & Coding): 64-QAM or 256-QAM close to a base station, falling back to 16-QAM or QPSK at cell edge.',
+        'Explains why wireless standards use Adaptive Modulation & Coding: 64/256-QAM near the base station, falling back to 16-QAM or QPSK (Topic 5.8) at noisy cell edges.',
       howItWorks:
-        'Using d_min² = 4 d0² = 6 Es/(M − 1) = 6 k Eb/(M − 1) at equal bit energy Eb: QPSK (M = 4, k = 2) gives 12/3 = 4.00 Eb; 16-QAM (M = 16, k = 4) shrinks d_min² to 24/15 = 1.60 Eb (−3.98 dB vs. QPSK); and 64-QAM (M = 64, k = 6) shrinks d_min² to 36/63 = 0.571 Eb (−8.45 dB vs. QPSK). Moreover, unlike constant-envelope PSK, M-QAM exhibits high Peak-to-Average Power Ratio (PAPR), requiring linear back-off in PAs and exact Automatic Gain Control (AGC) at the receiver.',
+        'Using d_min² = 4 d0² = 6 Es/(M − 1) = 6 k Eb/(M − 1) at equal bit energy Eb: QPSK (M = 4, k = 2) gives 4.00 Eb; 16-QAM (M = 16, k = 4) shrinks d_min² to 1.60 Eb (−3.98 dB vs. QPSK); and 64-QAM (M = 64, k = 6) shrinks d_min² to 0.571 Eb (−8.45 dB vs. QPSK). Unlike constant-envelope M-PSK, multi-ring QAM exhibits high Peak-to-Average Power Ratio (PAPR = 2.55 dB for 16-QAM, 3.68 dB for 64-QAM single-carrier), requiring linear PA back-off and tight receiver AGC scaling.',
       keyTakeaways: [
-        'Each step from QPSK → 16-QAM → 64-QAM adds +2 bits/symbol while costing ~4–4.5 dB extra Eb/N0 (and ~6–7 dB extra Es/N0!).',
-        'Coherent QAM requires BOTH precise phase lock (no I/Q rotation) AND precise amplitude AGC scaling (so inner vs. outer decision boxes align).',
-        'High PAPR in 16/64/256-QAM (2.55 dB for 16-QAM, 3.68 dB for 64-QAM single-carrier; higher with OFDM) demands linear amplifiers.',
+        'Moving QPSK → 16-QAM → 64-QAM adds +2 bits/symbol while costing ~3.8–4.4 dB extra Eb/N0 per step.',
+        'Coherent M-QAM requires BOTH tight LO phase lock (preventing grid rotation) AND precise AGC gain (aligning inner/outer decision boxes).',
+        'Single-carrier PAPR rises to 2.55 dB (16-QAM) and 3.68 dB (64-QAM), forbidding saturated Class-C amplification.',
       ],
     },
   ],
   theoryParagraphs: [
-    'Extending QPSK from two amplitude levels $\\{\\pm d_0\\}$ per axis to $\\sqrt{M}$ symmetric levels $\\{\\pm 1, \\pm 3, \\dots, \\pm(\\sqrt{M}-1)\\}d_0$ yields square $M$-ary Quadrature Amplitude Modulation ($M = 4, 16, 64, 256, \\dots$). The passband waveform $s_m(t) = A_{I,m}\\cos(2\\pi f_c t) - A_{Q,m}\\sin(2\\pi f_c t) = \\sqrt{A_{I,m}^2 + A_{Q,m}^2}\\cos(2\\pi f_c t + \\theta_m)$ is synthesized by modulating two Chapter 2 DSB-SC branches in phase quadrature and summing them. Thus QAM encodes $k = \\log_2 M$ bits onto simultaneous variations in both carrier amplitude and phase, reducing symbol rate to $R_s = R_b / \\log_2 M$ and ideal Nyquist passband bandwidth to $B_{\\min} = R_s$ (or $(1+\\alpha)R_s$ with raised-cosine pulse shaping of roll-off $\\alpha$).',
-    'At the receiver, coherent I/Q correlation projects $r(t)$ onto $\\phi_1(t) = \\sqrt{2/T_s}\\cos(2\\pi f_c t)$ and $\\phi_2(t) = -\\sqrt{2/T_s}\\sin(2\\pi f_c t)$, yielding noisy grid coordinates $(r_I, r_Q) = (a_I + n_I, a_Q + n_Q)$ with independent Gaussian noise variance $N_0/2$ per axis. Because the constellation forms a separable Cartesian product, maximum-likelihood detection reduces to independent 1D threshold slicing on $r_I$ and $r_Q$ (e.g., thresholds $0$ and $\\pm 2 d_0$ for 16-QAM). Importantly, any receiver Automatic Gain Control (AGC) mismatch scales outer vs. inner decision boxes asymmetrically, while any carrier phase error $\\Delta\\phi$ rotates the entire grid and mixes $I$ into $Q$!',
-    'To evaluate noise tolerance fairly, we express minimum constellation spacing $d_{\\min} = 2 d_0$ in terms of average symbol energy $E_s$. Averaging $d_0^2(2i-1)^2$ across $i=1\\dots\\sqrt{M}/2$ on both $I$ and $Q$ axes yields $E_s = \\frac{2(M-1)}{3}d_0^2$, so $d_{\\min} = \\sqrt{\\frac{6 k E_b}{M - 1}}$. Counting nearest-neighbor boundaries on the square grid gives the Gray-coded AWGN BER approximation $P_b \\approx \\frac{4}{k}\\left(1 - \\frac{1}{\\sqrt{M}}\\right)Q\\!\\left(\\sqrt{\\frac{3 k}{M - 1}\\frac{E_b}{N_0}}\\right)$. Beyond 64-QAM, modern Wi-Fi 6/7 (1024-QAM, 4096-QAM) and DOCSIS 3.1/4.0 cable links operate inside shielded or short-range channels exceeding $30\\text{–}40\\text{ dB}$ SNR.',
+    'Reusing the 2D orthonormal I/Q carrier basis $\\{\\phi_1(t), \\phi_2(t)\\}$ and symbol-rate law $R_s = R_b / \\log_2 M$ established in Topic 5.8 (`eq-symbol-bit-rate`), square $M$-ary QAM ($M = 4, 16, 64, 256, \\dots$) generalizes QPSK’s two levels $\\{\\pm d_0\\}$ per axis to $\\sqrt{M}$ symmetric Polar PAM levels $\\{\\pm 1, \\pm 3, \\dots, \\pm(\\sqrt{M}-1)\\}d_0$. Synthesized by summing two suppressed-carrier DSB-SC branches in phase quadrature (Topic 1.6 & Topic 2.2), $s_m(t) = a_{I,m}\\phi_1(t) + a_{Q,m}\\phi_2(t)$ conveys $k = \\log_2 M$ bits via simultaneous amplitude $\\sqrt{a_I^2 + a_Q^2}$ and phase $\\text{atan2}(a_Q, a_I)$ variations inside raised-cosine bandwidth $B_{\\text{RC}} = (1+\\alpha)R_s$.',
+    'At the receiver, coherent I/Q correlation outputs $(r_I, r_Q) = (a_I + n_I, a_Q + n_Q)$ with independent Gaussian noise variance $N_0/2$ per axis (as shown in Topic 5.8). Because the constellation is a separable Cartesian product, maximum-likelihood detection reduces to independent 1D threshold slicing on $r_I$ and $r_Q$ (e.g., thresholds $0$ and $\\pm 2 d_0$ for 16-QAM). However, multi-ring amplitudes introduce two vulnerabilities absent in constant-envelope PSK: any Automatic Gain Control (AGC) gain error misaligns inner vs. outer square boxes, and any carrier phase error $\\Delta\\phi$ rotates outer corner points strongly across thresholds.',
+    'Evaluating noise margin via the odd-square sum gives average symbol energy $E_s = \\frac{2(M-1)}{3}d_0^2$, so $d_{\\min} = 2d_0 = \\sqrt{\\frac{6 k E_b}{M - 1}}$. Counting interior/edge/corner nearest neighbors on the square grid yields the Gray-coded AWGN BER approximation $P_b \\approx \\frac{4}{k}\\left(1 - \\frac{1}{\\sqrt{M}}\\right)Q\\!\\left(\\sqrt{\\frac{3 k}{M - 1}\\frac{E_b}{N_0}}\\right)$, supporting up to 1024/4096-QAM in high-SNR Wi-Fi 6/7 and DOCSIS cable channels.',
   ],
   equations: [
     {
@@ -1054,43 +1069,46 @@ export const topic5Comparative: TopicModule = {
       bloomLevel: 'evaluate',
     },
   ],
-  prerequisites: ['Topics 5.6–5.9: ASK, FSK, PSK/QPSK, QAM', 'Chapter 4: AWGN, N0 & SNR'],
+  prerequisites: [
+    'Topics 5.6–5.9: ASK/OOK, BFSK, BPSK/QPSK/M-PSK & M-QAM BER and Bandwidth Laws',
+    'Topic 4.2 & Topic 4.6: C/N0, Receiver Noise Floor N = N0 B & Link Budgets (eq-narrowband-noise, eq-link-budget-margin)',
+  ],
   concepts: [
     {
       id: 'ch5-c10a',
-      title: 'Connecting Chapter 4 Channel SNR (C/N) to Digital Eb/N0 and Spectral Efficiency',
+      title: 'Synthesizing Chapter 4 Link Budgets (C/N) with Digital Eb/N0 and η_s',
       summary:
-        'Linking Chapter 4’s carrier-to-noise ratio C/N inside passband B to digital bit energy yields C/N = (Eb/N0) · (Rb/B) = (Eb/N0) · η_s, unifying analog link budgets directly with digital BER.',
+        'Connecting Topic 4.2 carrier-to-noise ratio C/N inside passband B to digital bit energy yields C/N = (Eb/N0) · η_s, separating bit-energy efficiency (Eb/N0) from spectral packing density (η_s = Rb/B).',
       whyItExists:
-        'Prevents the classic trap of comparing C/N directly across schemes with different bit rates or bandwidths; Eb/N0 measures energy efficiency per transmitted bit, while η_s = Rb/B measures spectral packing.',
+        'Comparing passband C/N directly across schemes with different bit rates or bandwidths misleads designers; normalizing to Eb/N0 isolates energy efficiency while η_s tracks spectral cost.',
       howItWorks:
-        'Write received carrier power C = Eb Rb and thermal noise power N = N0 B (from Chapter 4). Dividing C/N = (Eb Rb)/(N0 B) = (Eb/N0) η_s shows why 64-QAM (η_s = 6 bps/Hz ideal) demands BOTH ~18 dB Eb/N0 AND +7.8 dB extra C/N (total SNR ≈ 25.8 dB!) inside the RF passband.',
+        'Writing received carrier power C = Eb Rb and receiver AWGN power N = N0 B (Topic 4.2 · eq-awgn-power) gives C/N = (Eb Rb)/(N0 B) = (Eb/N0) η_s. Consequently, moving from QPSK (η_s = 2 bps/Hz Nyquist) to 64-QAM (η_s = 6 bps/Hz) raises required passband C/N by both the Eb/N0 distance penalty (+8.2 dB) AND the 3× spectral density factor (+4.77 dB)—nearly +13 dB higher total RF SNR!',
       keyTakeaways: [
-        'Link-budget bridge: (SNR_pre) = C/N = (Eb / N0) × (Rb / B) = (Eb / N0) × η_s.',
-        'Ideal Nyquist passband spectral efficiency η_s,Nyq = Rb / Rs = log2 M bps/Hz (for ASK/PSK/QAM with sinc/RC α=0 pulses); practical RC α reduces η_s by 1/(1+α).',
-        'Coherent Gray-coded QPSK achieves double BPSK’s η_s at zero extra Eb/N0 (only +3 dB more total carrier power C if Rb doubles).',
+        'Link-budget bridge: C/N = (Eb / N0) × η_s, or (Eb/N0)_dB = (C/N0)_dB−Hz − 10 log10(Rb).',
+        'Ideal Nyquist efficiency η_s,Nyq = log2 M bps/Hz (ASK/PSK/QAM); raised-cosine roll-off α scales η_s by 1/(1 + α).',
+        'Coherent Gray QPSK doubles BPSK’s η_s at identical Eb/N0 (only +3 dB more C when Rb doubles at fixed B).',
       ],
     },
     {
       id: 'ch5-c10b',
-      title: 'Consistent AWGN BER & Six-Scheme Engineering Matrix',
+      title: 'Six-Scheme Comparative Synthesis Matrix (Topics 5.6–5.9)',
       summary:
-        'At fixed average Eb/N0 and two-sided AWGN PSD N0/2, BPSK and Gray QPSK tie for best binary power efficiency (~9.6 dB for 10⁻⁵ BER), coherent OOK/BFSK sit 3 dB higher (~12.6 dB), non-coherent BFSK sits near ~13.3 dB, 16-QAM near ~13.4 dB, and 64-QAM near ~17.8 dB.',
+        'Synthesizes OOK, Orthogonal BFSK, BPSK, QPSK, 16-QAM, and 64-QAM side by side under consistent average Eb and two-sided AWGN N0/2—showing the exact trade-off among bandwidth efficiency, Eb/N0 margin, envelope constancy, and receiver complexity.',
       whyItExists:
-        'Mixing Es/N0 with Eb/N0—or comparing coherent with non-coherent formulas without stating assumptions—produces false rankings.',
+        'Putting all six core schemes on a single normalized yardstick eliminates confusion between Es/N0 vs. Eb/N0 and coherent vs. non-coherent assumptions.',
       howItWorks:
-        '• OOK (1 bit/sym, non-constant env., 2Rb null / 1 bps/Hz Nyq): Coherent Q(√(Eb/N0)); Non-coh ~½exp(−Eb/(2N0)); simplest Rx, fading-sensitive. • Orthogonal BFSK (1 bit/sym, constant env., ~3Rb null / ≤0.5–1 bps/Hz): Coherent Q(√(Eb/N0)); Non-coh ½exp(−Eb/(2N0)); zero phase sync, IoT/telemetry. • BPSK (1 bit/sym, constant env. w/ RC note, 2Rb null / 1 bps/Hz Nyq): Coherent Q(√(2Eb/N0)); deep-space & GPS baseline. • QPSK (2 bits/sym, near-constant env., Rb null / 2 bps/Hz Nyq): Coherent Gray Q(√(2Eb/N0)); satellite & LTE/optical workhorse. • 16-QAM (4 bits/sym, PAPR 2.55 dB, 0.5Rb null / 4 bps/Hz Nyq): (3/4)Q(√(0.8 Eb/N0)); 5G/Wi-Fi/cable mid-SNR. • 64-QAM (6 bits/sym, PAPR 3.68 dB, 0.33Rb null / 6 bps/Hz Nyq): (7/12)Q(√((2/7) Eb/N0)); high-SNR broadband.',
+        'Matrix (Scheme | k bits/sym | Null BW / Nyq η_s | Envelope | Rx Sync | Req. Eb/N0 @ 10⁻⁵ BER | Best Fit): [1] OOK (Topic 5.6): k=1, 2Rb / 1.0 bps/Hz, On-Off (linear/switch), Coh or Diode Env., 12.6 dB coh (~13.4 nc), RFID & IM/DD fiber. [2] Orthog. BFSK (Topic 5.7): k=1, Δf+2Rb / ≤0.5–1.0, Constant, Coh or Dual-BPF nc, 12.6 dB coh (13.35 nc), IoT/telemetry. [3] BPSK (Topic 5.8): k=1, 2Rb / 1.0, Constant (before RC), Coh Costas/squaring, 9.59 dB, Deep-space/GPS. [4] QPSK (Topic 5.8): k=2, Rb / 2.0, Near-constant (OQPSK), Coh I/Q, 9.59 dB, Satellite/LTE/100G optical. [5] 16-QAM (Topic 5.9): k=4, 0.5Rb / 4.0, Multi-ring (PAPR 2.55 dB), Coh I/Q + AGC, 13.43 dB, 5G/Wi-Fi/cable. [6] 64-QAM (Topic 5.9): k=6, 0.33Rb / 6.0, Multi-ring (PAPR 3.68 dB), Coh I/Q + tight AGC, 17.79 dB, High-SNR broadband.',
       keyTakeaways: [
-        'Best power efficiency (lowest required Eb/N0): BPSK and Gray QPSK (~9.6 dB at 10⁻⁵ uncoded BER).',
-        'Best spectral efficiency: 64-QAM (6 bps/Hz Nyquist) > 16-QAM (4) > QPSK (2) > BPSK/OOK (1) > BFSK (≤ 1).',
-        'Simplest non-coherent hardware: OOK (amplitude threshold) and Sunde BFSK (constant envelope, dual BPF comparator).',
+        'Lowest required Eb/N0 (~9.6 dB @ 10⁻⁵): BPSK & Gray QPSK (QPSK wins 2× spectral efficiency for free).',
+        'Highest spectral density (4–6 bps/Hz Nyquist): 16-QAM & 64-QAM (requiring linear PAs, AGC, and high C/N).',
+        'Simplest non-coherent hardware: OOK (amplitude threshold) and Sunde BFSK (constant envelope, zero PLL).',
       ],
     },
   ],
   theoryParagraphs: [
-    'When comparing digital modulation schemes rigorously, engineers enforce two strict normalization rules: (1) all energy comparisons express SNR per information bit $E_b / N_0 = \\frac{C / R_b}{N_0}$ rather than per symbol $E_s / N_0 = (\\log_2 M) E_b / N_0$, and (2) bandwidth comparisons state the exact spectral convention—either null-to-null rectangular-pulse bandwidth $B_{\\text{null}}$ or Nyquist/raised-cosine passband bandwidth $B_{\\text{RC}} = (1 + \\alpha) R_s$. Under Chapter 4 AWGN ($S_n(f) = N_0/2$), received RF carrier-to-noise ratio connects directly via $C/N = (E_b/N_0)\\,\\eta_s$, demonstrating that moving up to $64\\text{-QAM}$ raises required $C/N$ even faster than $E_b/N_0$ because $6\\times$ more bits pack into each Hertz.',
-    'Evaluating all six core schemes at a benchmark uncoded AWGN bit error probability of $P_b = 10^{-5}$ reveals the exact physical trade-off curve. Coherent antipodal **BPSK** and coherent Gray-coded **QPSK** both require $E_b/N_0 = 9.59\\text{ dB}$ ($Q(4.265) = 10^{-5}$)—making QPSK strictly superior to BPSK in spectral efficiency ($2\\text{ vs. } 1\\text{ bps/Hz}$) at zero energy penalty, provided a dual-branch coherent demodulator is acceptable. Coherent **OOK** and coherent orthogonal **BFSK** lose $3.01\\text{ dB}$ ($12.60\\text{ dB}$ required) because their constellations sit orthogonal/unipolar rather than antipodal; switching to phase-free **non-coherent BFSK** costs just $0.75\\text{ dB}$ more ($13.35\\text{ dB}$) while granting constant-envelope immunity to nonlinear PAs.',
-    'Meanwhile, Gray-coded **16-QAM** ($13.39\\text{ dB}$ required $E_b/N_0$) achieves nearly identical bit-energy efficiency to non-coherent BFSK while delivering $4\\times$ to $6\\times$ higher spectral efficiency ($4\\text{ bps/Hz}$ Nyquist)! **64-QAM** pushes Nyquist density to $6\\text{ bps/Hz}$, requiring $17.78\\text{ dB}$ $E_b/N_0$ (which corresponds to $C/N \\approx 25.6\\text{ dB}$ in passband) plus tight linear PA back-off ($\\text{PAPR} = 3.68\\text{ dB}$) and low oscillator phase noise. Thus real-world systems pair constant-envelope **BPSK/QPSK/BFSK** with power-starved satellite, deep-space, and battery IoT links, and deploy **16-QAM / 64-QAM** on high-SNR terrestrial wireless, fiber, and broadband links.',
+    'Comparing digital modulation rigorously requires two strict normalizations: (1) measure signal energy per information bit $E_b / N_0 = \\frac{C/R_b}{N_0}$ rather than per symbol $E_s/N_0 = (\\log_2 M)E_b/N_0$, and (2) specify the exact spectral metric—rectangular null bandwidth $B_{\\text{null}}$ or raised-cosine passband $B_{\\text{RC}} = (1 + \\alpha)R_s$. Connecting directly to Chapter 4 (`Topic 4.2 · eq-narrowband-noise`, `Topic 4.6 · eq-link-budget-margin`), received RF carrier-to-noise ratio converts via $C/N = (E_b/N_0)\\,\\eta_s$, showing why high-order constellations demand dramatically cleaner RF channels ($C/N$).',
+    'Writing the coherent high-SNR AWGN BER formulas from Topics 5.6–5.9 in unified normalized form $P_b \\approx \\alpha_M Q\\!\\left(\\sqrt{g_{\\text{mod}}\\,\\frac{E_b}{N_0}}\\right)$ immediately exposes the bit-energy efficiency factor $g_{\\text{mod}} = d_{\\min}^2 / (2 E_b)$: **BPSK** and **Gray QPSK** lead at $g_{\\text{mod}} = 2.0$ ($9.59\\text{ dB}$ for $P_b = 10^{-5}$), **coherent OOK** and **coherent orthogonal BFSK** drop $-3.01\\text{ dB}$ to $g_{\\text{mod}} = 1.0$ ($12.60\\text{ dB}$), **Gray 16-QAM** drops $-3.98\\text{ dB}$ to $g_{\\text{mod}} = 0.80$ ($13.43\\text{ dB}$), and **Gray 64-QAM** drops $-8.45\\text{ dB}$ to $g_{\\text{mod}} = 2/7 \\approx 0.286$ ($17.79\\text{ dB}$). Meanwhile, phase-free **non-coherent BFSK** achieves $P_b = \\frac{1}{2}e^{-E_b/(2N_0)}$ ($13.35\\text{ dB}$ at $10^{-5}$)—matching 16-QAM in bit-energy efficiency without needing carrier lock, at the price of much lower bps/Hz.',
+    'These quantitative trade-offs dictate real system architecture: constant-envelope **BPSK, QPSK, and BFSK** dominate power-limited satellite, deep-space, and IoT links with nonlinear Class-C/TWTA amplifiers, whereas **16-QAM and 64-QAM** (up to 1024-QAM) power bandwidth-starved 5G, Wi-Fi, cable, and coherent optical links whenever SNR and PA linearity allow.',
   ],
   equations: [
     {
@@ -1108,33 +1126,34 @@ export const topic5Comparative: TopicModule = {
     },
     {
       id: 'eq-ber-unified-suite',
-      name: 'Consistent AWGN Uncoded BER Suite (Two-Sided PSD N0/2, Average Eb)',
-      latex: 'P_{b,\\text{BPSK/QPSK}} = Q\\!\\left(\\sqrt{\\frac{2E_b}{N_0}}\\right), \\quad P_{b,\\text{coh OOK/BFSK}} = Q\\!\\left(\\sqrt{\\frac{E_b}{N_0}}\\right), \\quad P_{b,\\text{nc-BFSK}} = \\frac{1}{2}e^{-\\frac{E_b}{2N_0}}, \\quad P_{b,\\text{16QAM}} \\approx \\frac{3}{4}Q\\!\\left(\\sqrt{\\frac{4E_b}{5N_0}}\\right)',
+      name: 'Normalized AWGN Bit-Energy Efficiency Factor g_mod & Non-Coherent Asymptote',
+      latex: 'P_{b,\\text{coh}} \\approx \\alpha_M Q\\!\\left(\\sqrt{g_{\\text{mod}}\\frac{E_b}{N_0}}\\right), \\quad g_{\\text{mod}} = \\frac{d_{\\min}^2}{2E_b} = \\begin{cases} 2.0 & \\text{BPSK, QPSK } (\\alpha_M=1) \\\\ 1.0 & \\text{coh OOK/BFSK } (\\alpha_M=1) \\\\ 0.80 & \\text{16-QAM } (\\alpha_M=3/4) \\\\ 2/7 & \\text{64-QAM } (\\alpha_M=7/12) \\end{cases} \\qquad P_{b,\\text{nc-BFSK}} = \\frac{1}{2}e^{-\\frac{E_b}{2N_0}}',
       variables: [
-        { symbol: 'E_b/N_0', meaning: 'Average energy per bit divided by one-sided AWGN PSD' },
+        { symbol: 'g_{\\text{mod}}', meaning: 'Normalized squared-distance bit-energy efficiency factor relative to N0/2' },
+        { symbol: '\\alpha_M', meaning: 'Effective Gray-coded nearest-neighbor bit-error multiplicity' },
       ],
       assumptions: [
-        'Coherent ML detection (except nc-BFSK dual-envelope detector)',
-        'Orthogonal tones for BFSK; Gray coding for QPSK and 16-QAM; uncoded symbols',
+        'Coherent ML detection (except dual-envelope non-coherent BFSK) under two-sided AWGN N0/2',
+        'Uncoded symbols normalized by average bit energy Eb = Es / log2(M)',
       ],
       physicalInterpretation:
-        'BPSK/QPSK lead in energy efficiency; non-coherent BFSK avoids phase sync; 16-QAM/64-QAM trade higher Eb/N0 for massive bps/Hz gains.',
+        'Directly ranks modulation power efficiency on one Eb/N0 axis without re-deriving individual constellation formulas from Topics 5.6–5.9.',
     },
   ],
   derivations: [
     {
       stepNumber: 1,
-      title: 'Deriving the Link-Budget Conversion Between C/N (dB) and Eb/N0 (dB)',
+      title: 'Bridging Chapter 4 Link Budgets (C/N0, C/N) to Digital Eb/N0',
       explanation:
-        'Substitute received carrier power C = Eb · Rb and receiver AWGN power N = N0 · B into C/N and express in decibels.',
-      latex: '\\frac{C}{N} = \\frac{E_b R_b}{N_0 B} \\implies \\left(\\frac{E_b}{N_0}\\right)_{\\text{dB}} = \\left(\\frac{C}{N}\\right)_{\\text{dB}} + 10\\log_{10}(B) - 10\\log_{10}(R_b)',
+        'Combine C/N0 = S_R / N0 (Topic 4.2 · eq-narrowband-noise) and C = Eb · Rb, N = N0 · B to express digital Eb/N0 cleanly in decibels.',
+      latex: '\\frac{C}{N} = \\frac{E_b R_b}{N_0 B} = \\left(\\frac{E_b}{N_0}\\right)\\eta_s \\implies \\left(\\frac{E_b}{N_0}\\right)_{\\text{dB}} = \\left(\\frac{C}{N_0}\\right)_{\\text{dB-Hz}} - 10\\log_{10}(R_b)',
     },
     {
       stepNumber: 2,
-      title: 'Checking Fair Comparison Penalty: 16-QAM vs. Non-Coherent BFSK vs. QPSK',
+      title: 'Quantifying Normalized Eb/N0 Penalties via g_mod Ratios',
       explanation:
-        'Compare inner Q-function energy coefficients inside Q(√(c · Eb/N0)): QPSK has c = 2.0, coherent BFSK/OOK have c = 1.0 (−3.01 dB), 16-QAM has c = 0.80 (−3.98 dB), and 64-QAM has c = 2/7 = 0.2857 (−8.45 dB).',
-      latex: '\\Delta_{\\text{16QAM vs QPSK}} = 10\\log_{10}\\!\\left(\\frac{2.0}{0.80}\\right) = +3.98\\text{ dB}, \\qquad \\Delta_{\\text{64QAM vs QPSK}} = 10\\log_{10}\\!\\left(\\frac{2.0}{2/7}\\right) = +8.45\\text{ dB}',
+        'Divide QPSK’s efficiency factor g = 2.0 by each scheme’s g_mod (from eq-mqam-ber and eq-ask-ber-bw) to obtain exact asymptotic SNR penalties in dB.',
+      latex: '\\Delta_{\\text{OOK/BFSK}} = 10\\log_{10}\\!\\left(\\frac{2.0}{1.0}\\right) = +3.01\\text{ dB}, \\quad \\Delta_{\\text{16QAM}} = 10\\log_{10}\\!\\left(\\frac{2.0}{0.80}\\right) = +3.98\\text{ dB}, \\quad \\Delta_{\\text{64QAM}} = 10\\log_{10}\\!\\left(\\frac{2.0}{2/7}\\right) = +8.45\\text{ dB}',
     },
   ],
   visualExplanationNote:
@@ -1171,29 +1190,29 @@ export const topic5Comparative: TopicModule = {
   workedExamples: [
     {
       id: 'ex-ch5-10a',
-      title: 'Consistent Uncoded BER Benchmark Across OOK, BFSK, BPSK, QPSK, 16-QAM & 64-QAM at Eb/N0 = 12 dB',
+      title: 'Inverse Benchmark at Target BER = 10⁻⁵: Required Eb/N0 and Passband C/N Across Six Schemes',
       problemStatement:
-        'An AWGN link operates at fixed Eb/N0 = 12 dB (15.85 linear). Compute uncoded Bit Error Rate across all six schemes under explicit assumptions (coherent Gray-coded ML for BPSK/QPSK/16-QAM/64-QAM, coherent OOK, and non-coherent orthogonal BFSK), and state why only BPSK/QPSK clear BER < 10⁻⁷.',
-      given: ['Eb/N0 = 12 dB = 15.85 linear', 'Consistent average energy per bit Eb and two-sided AWGN N0/2'],
+        'An engineer compares uncoded OOK, orthogonal BFSK (coherent and non-coherent Sunde), BPSK, Gray QPSK, Gray 16-QAM, and Gray 64-QAM for a link requiring BER = 10⁻⁵ over AWGN (with raised-cosine α = 0.25 pulse shaping on single-carrier ASK/PSK/QAM). Determine required (Eb/N0) in dB and corresponding passband SNR (C/N) in dB for each scheme.',
+      given: ['Target uncoded BER Pb = 10⁻⁵', 'α = 0.25 RC pulse shaping (η_s = log2 M / 1.25)', 'Sunde nc-BFSK Δf = Rb (B_null = 3Rb, η_s ≈ 1/3 bps/Hz)'],
       steps: [
         {
-          label: '1. Evaluate coherent BPSK & Gray QPSK (c = 2.0)',
-          mathLatex: 'P_{b,\\text{BPSK/QPSK}} = Q(\\sqrt{2\\cdot 15.85}) = Q(5.63) \\approx 9.0\\times 10^{-9}',
-          explanation: 'Maximum 180° antipodal separation yields ~10⁻⁸ error rate at 12 dB.',
+          label: '1. Invert Q(√(g_mod · Eb/N0)) = 10⁻⁵ for BPSK/QPSK (g=2) and Coherent OOK/BFSK (g=1)',
+          mathLatex: 'Q(4.265)=10^{-5} \\implies \\left(\\frac{E_b}{N_0}\\right)_{\\text{BPSK/QPSK}} = \\frac{4.265^2}{2} = 9.095\\;(9.59\\text{ dB}), \\quad \\left(\\frac{E_b}{N_0}\\right)_{\\text{coh OOK/BFSK}} = 12.60\\text{ dB}',
+          explanation: 'Converting Eb/N0 to passband C/N = (Eb/N0)·η_s gives 8.62 dB for BPSK (η_s=0.8) and 11.63 dB for QPSK (η_s=1.6).',
         },
         {
-          label: '2. Evaluate coherent OOK / coherent BFSK (c = 1.0) vs. non-coherent BFSK',
-          mathLatex: 'P_{b,\\text{coh OOK/BFSK}} = Q(\\sqrt{15.85}) = Q(3.98) = 3.4\\times 10^{-5}; \\qquad P_{b,\\text{nc-BFSK}} = 0.5 e^{-15.85/2} = 1.8\\times 10^{-4}',
-          explanation: '3 dB distance penalty shifts BER upward by >3 orders of magnitude at 12 dB.',
+          label: '2. Invert Non-Coherent BFSK ½ exp(−Eb/(2N0)) = 10⁻⁵',
+          mathLatex: '\\frac{E_b}{N_0} = 2\\ln(50{,}000) = 21.64\\;(13.35\\text{ dB}), \\qquad \\frac{C}{N} \\approx 13.35 + 10\\log_{10}(0.333) = 8.58\\text{ dB}',
+          explanation: 'Wide 3Rb null bandwidth lowers required RF C/N despite 13.35 dB Eb/N0, trading spectrum for PLL-free simplicity.',
         },
         {
-          label: '3. Evaluate Gray 16-QAM and Gray 64-QAM',
-          mathLatex: 'P_{b,\\text{16QAM}} \\approx 0.75 Q(\\sqrt{0.8\\cdot 15.85}) = 0.75 Q(3.56) = 1.4\\times 10^{-4}; \\qquad P_{b,\\text{64QAM}} \\approx \\frac{7}{12}Q(\\sqrt{4.53}) = 9.7\\times 10^{-3}',
-          explanation: 'At 12 dB Eb/N0, 64-QAM drops nearly 1 in 100 bits uncoded—requiring either ~18 dB Eb/N0 or strong forward error correction!',
+          label: '3. Invert Gray 16-QAM and 64-QAM and scale to passband C/N',
+          mathLatex: '\\text{16-QAM: } \\frac{E_b}{N_0}=13.43\\text{ dB}\\;(\\eta_s=3.2 \\Rightarrow \\frac{C}{N}=18.49\\text{ dB}); \\qquad \\text{64-QAM: } \\frac{E_b}{N_0}=17.79\\text{ dB}\\;(\\eta_s=4.8 \\Rightarrow \\frac{C}{N}=24.60\\text{ dB})',
+          explanation: 'Notice 64-QAM needs 13 dB higher passband C/N than QPSK at identical BER because it packs 3× as many bits/Hz.',
         },
       ],
       finalAnswer:
-        '12 dB BER ranking: BPSK/QPSK (9×10⁻⁹) ≪ coh-OOK/BFSK (3.4×10⁻⁵) < 16-QAM (1.4×10⁻⁴) < nc-BFSK (1.8×10⁻⁴) ≪ 64-QAM (9.7×10⁻³).',
+        'Req. Eb/N0 @ 10⁻⁵: BPSK/QPSK (9.59 dB) < coh-OOK/BFSK (12.60 dB) < nc-BFSK (13.35 dB) ≈ 16-QAM (13.43 dB) < 64-QAM (17.79 dB); passband C/N spans 8.6 dB (BPSK) → 11.6 dB (QPSK) → 18.5 dB (16-QAM) → 24.6 dB (64-QAM).',
     },
     {
       id: 'ex-ch5-10b',

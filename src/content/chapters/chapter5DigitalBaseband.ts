@@ -35,60 +35,60 @@ export const topic5Sampling: TopicModule = {
     },
   ],
   prerequisites: [
-    'Chapter 1: Continuous-Time vs. Discrete-Time Signals',
-    'Chapter 1: Fourier Transform, Sinc Pulses & Impulse Train Spectra',
+    'Topic 1.1–1.2: Baseband/Passband Links & Continuous vs. Discrete-Time Signals (x[n] = x(nTs))',
+    'Topic 1.3–1.4: Impulse/Pulse Train Fourier Series (eq-pulse-train-cn) & Rectangular-Sinc Duality (eq-rect-sinc)',
+    'Topic 1.5: Ideal vs. Causal LTI Low-Pass Filters (ch1-topic-lti)',
   ],
   concepts: [
     {
       id: 'ch5-c1a',
       title: 'Analog vs. Digital & Continuous-Time vs. Discrete-Time',
       summary:
-        'Discretizing time produces a discrete-time signal x[n] = x(nTs) whose amplitude can still be continuous (PAM); additionally discretizing amplitude produces a true digital signal.',
+        'Extending Topic 1.2 (ch1-topic-1), time discretization produces a discrete-time signal x[n] = x(nTs) whose amplitudes may still be continuous (PAM); adding amplitude quantization yields a true digital signal.',
       whyItExists:
-        'Separating time sampling from amplitude quantization reveals exactly which distortion comes from sampling rate (aliasing) versus bit depth (quantization noise).',
+        'Separating time sampling from amplitude quantization isolates which distortion stems from sampling rate (aliasing) versus bit depth (quantization noise, Topic 5.2).',
       howItWorks:
-        'An analog signal takes uncountably continuous values over continuous time t ∈ ℝ. Periodic sampling captures values every Ts = 1/fs seconds (discrete time, continuous amplitude). A quantizer and encoder then map each sample into one of 2^n finite binary codewords (discrete time, discrete amplitude = digital signal).',
+        'An analog signal varies continuously over t ∈ ℝ and V ∈ ℝ. Periodic sampling captures snapshots every Ts = 1/fs seconds (discrete time, continuous amplitude). A quantizer and binary encoder (Topics 5.2–5.3) then map each sample into 2^n discrete codewords for regenerative transmission (Topic 1.1).',
       keyTakeaways: [
-        'Discrete-time ≠ digital: sampled analog values (PAM) are discrete in time but still continuous in voltage.',
-        'Digital signals can be regenerated identically at repeaters against moderate noise, whereas analog signals accumulate noise irreversibly.',
-        'Sampling connects directly to Chapter 1 signal representation: x_s(t) samples x(t) on a uniform time grid.',
+        'Discrete-time ≠ digital: sampled analog pulses (PAM) are discrete in time yet continuous in amplitude.',
+        'Sampling links directly to Topic 1.2–1.3: multiplying x(t) by a periodic comb shifts spectra onto a uniform frequency grid.',
       ],
     },
     {
       id: 'ch5-c1b',
       title: 'Sampling Theorem, Spectral Replication & Aliasing',
       summary:
-        'Multiplying a bandlimited signal x(t) (X(f) = 0 for |f| > W) by a periodic impulse train shifts copies of X(f) to every integer multiple k fs; if fs ≥ 2W, copies stay separated and an ideal LPF recovers x(t) identically.',
+        'Multiplying a bandlimited signal x(t) (X(f) = 0 for |f| > W) by an impulse train shifts copies of X(f) to every multiple k fs; if fs ≥ 2W, copies stay disjoint so an ideal LPF recovers x(t) exactly.',
       whyItExists:
-        'Defines the exact minimum sampling speed needed so no information disappears between sample instants—and predicts what false frequencies appear if you sample too slowly.',
+        'Fixes the minimum sampling speed required to avoid irreversible frequency fold-back (aliasing).',
       howItWorks:
-        'From Chapter 1 Fourier theory, an impulse train ∑ δ(t − nTs) transforms into a frequency comb fs ∑ δ(f − k fs). Multiplication in time becomes convolution in frequency, placing copies X(f − k fs) every fs Hz. When fs < 2W (under-sampling), adjacent spectral copies overlap and high frequencies fold down into [−fs/2, +fs/2] as indistinguishable aliases.',
+        'Expanding the periodic impulse comb via Topic 1.3 Fourier series (eq-pulse-train-cn) gives frequency comb fs ∑ δ(f − k fs). Time multiplication convolves X(f) with that comb, placing replicas X(f − k fs) every fs Hz. When fs < 2W, adjacent replicas invade [−fs/2, +fs/2], folding high tones to f_alias = min_k |f0 − k fs|.',
       keyTakeaways: [
-        'Nyquist frequency (maximum recoverable signal bandwidth at fixed fs): f_Nyq = fs / 2.',
-        'Nyquist rate (minimum sampling rate for bandwidth W): f_s,min = 2W (strictly > 2W if X(f) has an impulse or line at W).',
-        'Over-sampling (fs ≫ 2W) widens spectral guard bands, letting practical analog anti-aliasing filters roll off gently instead of requiring unphysical brick-wall cutoffs.',
+        'Nyquist frequency (max recoverable bandwidth at fixed fs): f_Nyq = fs / 2.',
+        'Nyquist rate (minimum sampling rate for bandwidth W): f_s,min = 2W (strictly > 2W if X(f) has a line at W).',
+        'Over-sampling (fs ≫ 2W) opens a transition guard band so causal analog anti-aliasing LPFs (Topic 1.5) roll off cleanly.',
       ],
     },
     {
       id: 'ch5-c1c',
       title: 'Ideal, Natural & Flat-Top Sampling plus Reconstruction',
       summary:
-        'Real sample-and-hold circuits capture finite pulses rather than zero-width Dirac impulses: natural sampling gates x(t) directly, whereas flat-top sampling holds each sample value across width τ, multiplying the spectrum by a sinc(fτ) aperture roll-off.',
+        'Real sample-and-hold circuits capture finite pulses rather than zero-width impulses: natural sampling gates x(t) directly, whereas flat-top sampling holds each sample across width τ, imposing a sinc(fτ) aperture roll-off (eq-rect-sinc).',
       whyItExists:
-        'Zero-width impulses carry zero energy and cannot be held steady for an ADC conversion cycle; sample-and-hold flat-top pulses give the quantizer constant voltage to convert.',
+        'Zero-width Dirac impulses carry zero energy and cannot sit steady for an ADC conversion; flat-top holding keeps voltage constant during conversion.',
       howItWorks:
-        'Flat-top sampling models a zero-order hold pulse p_τ(t) convolved with ideally sampled impulses: X_flat(f) = (τ/Ts) sinc(fτ) e^{−jπfτ} ∑ X(f − k fs). Because sinc(fτ) gently droops at higher passband frequencies (aperture effect), a small post-LPF inverse-sinc equalizer restores flat response. Ideal reconstruction sums shifted sinc(t/Ts) pulses; practical DACs use Zero-Order Hold (staircase) followed by an analog smoothing LPF.',
+        'Convolving ideally sampled impulses with a hold pulse rect((t − τ/2)/τ) multiplies the replicated spectrum by P_τ(f) = τ sinc(fτ) e^{−jπfτ} (Topic 1.4 · eq-rect-sinc), creating gentle high-frequency droop corrected via an inverse-sinc equalizer if τ ~ Ts. Ideal sinc interpolation sums shifted sinc(t/Ts) kernels; real DACs use a Zero-Order Hold staircase plus analog smoothing LPF.',
       keyTakeaways: [
-        'Ideal impulse sampling yields flat periodic copies of X(f) scaled by fs = 1/Ts.',
-        'Natural sampling gates x(t) with pulse train p(t), scaling copy k by Fourier series coefficient c_k (no baseband sinc droop on the k=0 copy).',
-        'Flat-top (sample-and-hold) sampling introduces aperture attenuation sinc(fτ), easily corrected if τ ≪ Ts or with an equalizer.',
+        'Ideal impulse sampling replicates flat copies scaled by fs = 1/Ts.',
+        'Natural sampling scales replica k by pulse-train Fourier coefficient c_k (no baseband sinc droop on k = 0).',
+        'Flat-top sampling applies sinc(fτ) aperture attenuation across all copies, negligible when τ ≪ Ts.',
       ],
     },
   ],
   theoryParagraphs: [
-    'To bridge continuous-time waveforms from Chapter 1 into digital bitstreams, consider a real message $x(t)$ strictly bandlimited to $W\\text{ Hz}$ ($X(f) = 0$ for $|f| > W$). Ideal impulse sampling multiplies $x(t)$ by the periodic Dirac comb $\\delta_{T_s}(t) = \\sum_{n=-\\infty}^{\\infty} \\delta(t - n T_s)$, producing $x_\\delta(t) = \\sum_{n=-\\infty}^{\\infty} x(nT_s)\\delta(t - nT_s)$. By Chapter 1 Fourier duality, the transform of $\\delta_{T_s}(t)$ is a frequency comb spaced by $f_s = 1/T_s$, so time-domain multiplication convolves $X(f)$ with $f_s\\sum_k \\delta(f - k f_s)$, replicating $X(f)$ at every harmonic $k f_s$.',
-    'Inspecting the replicated spectrum $X_\\delta(f) = f_s \\sum_{k=-\\infty}^{\\infty} X(f - k f_s)$ proves the Whittaker–Kotelnikov–Nyquist–Shannon sampling theorem directly: the baseband copy ($k = 0$, spanning $[-W, +W]$) remains disjoint from its nearest neighbor ($k = \\pm 1$, centered at $\\pm f_s$) if and only if $f_s - W \\ge W$, i.e., $f_s \\ge 2W$. Passing $x_\\delta(t)$ through an ideal low-pass reconstruction filter of gain $T_s$ and cutoff $B_r \\in [W, f_s - W]$ extracts the $k=0$ copy identically, yielding the Whittaker–Shannon interpolation formula $x(t) = \\sum_{n=-\\infty}^{\\infty} x(nT_s)\\,\\text{sinc}(f_s t - n)$.',
-    'If $f_s < 2W$, the $k=\\pm 1$ replicas invade $[-f_s/2, +f_s/2]$—a nonlinear irreversible error called aliasing, because an aliased frequency $f_{\\text{alias}} = |f_0 - k f_s| \\le f_s/2$ becomes indistinguishable from a genuine low-frequency tone. Consequently, every practical ADC front end places an analog anti-aliasing low-pass filter before the sampler to strip energy above $f_s/2$, and engineers routinely over-sample ($f_s \\approx 2.2W\\text{ to }10W$) so transition-band attenuation of real Butterworth or Chebyshev filters reaches $-60\\text{ dB}$ before $f_s - W$. Furthermore, practical ADC sample-and-hold hardware produces flat-top pulses of width $\\tau$, introducing a mild $\\text{sinc}(f\\tau)$ aperture droop that stays small when $\\tau \\ll T_s$.',
+    'To bridge continuous-time waveforms from Topic 1.2 into digital bitstreams, consider a real message $x(t)$ strictly bandlimited to $W\\text{ Hz}$ ($X(f) = 0$ for $|f| > W$). Ideal impulse sampling multiplies $x(t)$ by the periodic Dirac comb $\\delta_{T_s}(t) = \\sum_{n=-\\infty}^{\\infty} \\delta(t - n T_s)$, producing $x_\\delta(t) = \\sum_{n=-\\infty}^{\\infty} x(nT_s)\\delta(t - nT_s)$. By Topic 1.3–1.4 Fourier duality (expanding $\\delta_{T_s}(t)$ into harmonics at $k f_s$ via `eq-pulse-train-cn`), time multiplication becomes frequency convolution with $f_s\\sum_k \\delta(f - k f_s)$, replicating $X(f)$ at every harmonic $k f_s$.',
+    'Inspecting the replicated spectrum $X_\\delta(f) = f_s \\sum_{k=-\\infty}^{\\infty} X(f - k f_s)$ proves the Whittaker–Kotelnikov–Nyquist–Shannon sampling theorem: the baseband copy ($k = 0$, spanning $[-W, +W]$) remains disjoint from its nearest neighbor ($k = \\pm 1$, centered at $\\pm f_s$) if and only if $f_s - W \\ge W$, i.e., $f_s \\ge 2W$. Passing $x_\\delta(t)$ through an ideal reconstruction filter (Topic 1.5) of gain $T_s$ and cutoff $B_r \\in [W, f_s - W]$ extracts the $k=0$ copy identically, yielding the Whittaker–Shannon interpolation formula $x(t) = \\sum_{n=-\\infty}^{\\infty} x(nT_s)\\,\\text{sinc}(f_s t - n)$.',
+    'If $f_s < 2W$, the $k=\\pm 1$ replicas invade $[-f_s/2, +f_s/2]$—an irreversible error called aliasing, because $f_{\\text{alias}} = \\min_k |f_0 - k f_s| \\le f_s/2$ becomes indistinguishable from a genuine low-frequency tone. Consequently, practical ADC front ends place a causal anti-aliasing LPF (Topic 1.5) before the sampler and routinely over-sample ($f_s \\approx 2.2W\\text{ to }10W$) so filter roll-off clears $f_s - W$ cleanly. Furthermore, sample-and-hold hardware produces flat-top pulses of width $\\tau$, multiplying the spectrum by $\\text{sinc}(f\\tau)$ aperture droop (from `eq-rect-sinc` in Topic 1.4), which stays tiny when $\\tau \\ll T_s$.',
   ],
   equations: [
     {
@@ -338,7 +338,10 @@ export const topic5Quantization: TopicModule = {
       bloomLevel: 'evaluate',
     },
   ],
-  prerequisites: ['Topic 5.1 Sampling', 'Chapter 4: Random Variables, Uniform PDF & Signal Power'],
+  prerequisites: [
+    'Topic 5.1: Periodic Sampling (ch5-topic-1)',
+    'Topic 4.1–4.2: Random Variables, Moments (eq-rv-pdf-moments) & AWGN Channel Noise (ch4-topic-1)',
+  ],
   concepts: [
     {
       id: 'ch5-c2a',
@@ -363,7 +366,7 @@ export const topic5Quantization: TopicModule = {
       whyItExists:
         'Gives engineers an instant link between ADC bit depth n and achievable signal-to-noise quality before any channel transmission begins.',
       howItWorks:
-        'Integrating e²/Δ from −Δ/2 to +Δ/2 gives noise variance N_q = Δ²/12. Dividing signal power S_m (e.g., Vp²/2 for a full-scale sine) by N_q = (2Vp/2^n)²/12 = Vp²/(3·4^n) yields SQNR = (3/2)·4^n, or 10 log10(1.5) + 20 n log10(2) = 1.76 + 6.02n dB.',
+        'Applying the variance integral from Topic 4.1 (eq-rv-pdf-moments) across p(e) = 1/Δ on [−Δ/2, +Δ/2] gives N_q = Δ²/12. Dividing signal power S_m (e.g., Vp²/2 for a full-scale sine) by N_q = (2Vp/2^n)²/12 = Vp²/(3·4^n) yields SQNR = (3/2)·4^n, or 1.76 + 6.02n dB.',
       keyTakeaways: [
         'Each additional bit doubles L, halves Δ, cuts quantization noise power by 4×, and adds +6.02 dB SQNR.',
         'Assumptions: (1) no overload clipping |m| ≤ Vp, (2) many levels L ≫ 1 so error spans [−Δ/2, Δ/2] uniformly, and (3) error is uncorrelated across samples.',
@@ -387,9 +390,9 @@ export const topic5Quantization: TopicModule = {
     },
   ],
   theoryParagraphs: [
-    'Once sampled, each continuous voltage $m(k T_s)$ inside $[-V_p, +V_p]$ is mapped by a scalar quantizer $Q(\\cdot)$ into one of $L = 2^n$ discrete reconstruction levels separated by uniform step size $\\Delta = \\frac{2V_p}{L}$. Notice from Chapter 4 that while channel thermal noise is random external agitation, quantization error $e_q = Q(m) - m$ is a deterministic distortion completely fixed by the input waveform—yet when $L$ is moderately large and $m(t)$ traverses many steps smoothly without saturating $|m| > V_p$, Bennett’s theorem proves $e_q$ is accurately modeled as zero-mean white noise uniformly distributed on $[-\\Delta/2, +\\Delta/2]$.',
-    'Evaluating the variance of a uniform random variable on $[-\\Delta/2, +\\Delta/2]$ gives average quantization noise power $N_q = \\frac{1}{\\Delta}\\int_{-\\Delta/2}^{\\Delta/2} e^2\\,de = \\frac{\\Delta^2}{12}$. For an arbitrary signal of average power $P_m = \\sigma_m^2$ and peak loading factor $K = V_p / \\sigma_m$ (meaning $\\Delta = 2 K \\sigma_m / 2^n$), the Signal-to-Quantization-Noise Ratio becomes $\\text{SQNR} = \\frac{\\sigma_m^2}{\\Delta^2/12} = \\frac{3\\cdot 2^{2n}}{K^2}$, or $\\text{SQNR}_{\\text{dB}} = 6.02n + 4.77 - 20\\log_{10}(K)$. Specializing to a full-scale sinusoid ($K = \\sqrt{2}$, $20\\log_{10}\\sqrt{2} = 3.01\\text{ dB}$) yields the famous benchmark $\\text{SQNR}_{\\text{dB}} = 6.02n + 1.76\\text{ dB}$.',
-    'When the input signal is speech rather than a full-scale sine wave, amplitude peaks may be $12\\text{–}15\\text{ dB}$ higher than RMS levels ($K \\approx 4\\text{–}6$), and quiet talkers operate $30\\text{–}40\\text{ dB}$ below full scale. Under uniform quantization, $N_q = \\Delta^2/12$ stays fixed while $P_m$ plunges, collapsing quiet-speech SQNR. Non-uniform companding solves this by spacing quantization thresholds tightly near $0\\text{ V}$ and coarsely near $\\pm V_p$ via $\\mu$-law ($\\mu = 255$) or $A$-law ($A = 87.6$) logarithmic compression—keeping quantization error proportional to signal amplitude rather than fixed to peak scale.',
+    'Once Topic 5.1 samples are captured, each continuous voltage $m(k T_s)$ inside $[-V_p, +V_p]$ is mapped by a scalar quantizer $Q(\\cdot)$ into one of $L = 2^n$ discrete reconstruction levels separated by uniform step size $\\Delta = \\frac{2V_p}{L}$. Unlike external thermal AWGN studied in Topic 4.2, quantization error $e_q = Q(m) - m$ is deterministic distortion created inside the ADC—yet when $L$ is moderately large and $m(t)$ traverses many steps without saturating $|m| > V_p$, Bennett’s theorem models $e_q$ as zero-mean white noise uniformly distributed on $[-\\Delta/2, +\\Delta/2]$.',
+    'Evaluating the uniform variance integral (Topic 4.1 · `eq-rv-pdf-moments`) on $[-\\Delta/2, +\\Delta/2]$ gives average quantization noise power $N_q = \\frac{1}{\\Delta}\\int_{-\\Delta/2}^{\\Delta/2} e^2\\,de = \\frac{\\Delta^2}{12}$. For a signal of average power $P_m = \\sigma_m^2$ and peak factor $K = V_p / \\sigma_m$ (so $\\Delta = 2 K \\sigma_m / 2^n$), the Signal-to-Quantization-Noise Ratio becomes $\\text{SQNR}_{\\text{dB}} = 6.02n + 4.77 - 20\\log_{10}(K)$. Specializing to a full-scale sinusoid ($K = \\sqrt{2}$, $20\\log_{10}\\sqrt{2} = 3.01\\text{ dB}$) yields the benchmark $\\text{SQNR}_{\\text{dB}} = 6.02n + 1.76\\text{ dB}$.',
+    'When the input is speech rather than a full-scale tone, amplitude peaks sit $12\\text{–}15\\text{ dB}$ above RMS ($K \\approx 4\\text{–}6$) and quiet talkers drop $30\\text{–}40\\text{ dB}$ below full scale. Under uniform quantization, fixed $N_q = \\Delta^2/12$ drowns quiet whispers. Non-uniform companding solves this by spacing thresholds tightly near $0\\text{ V}$ and coarsely near $\\pm V_p$ via $\\mu$-law ($\\mu = 255$) or $A$-law ($A = 87.6$) compression—keeping error proportional to instantaneous signal magnitude.',
   ],
   equations: [
     {
@@ -551,10 +554,11 @@ export const topic5Quantization: TopicModule = {
     {
       id: 'exe-ch5-2a',
       prompt:
-        'Compact Disc audio uses n = 16 bits/sample. Compute L, the step size Δ across [−1 V, +1 V], and the ideal full-scale sinusoidal SQNR.',
-      hint: 'Compute 2¹⁶ and apply 6.02n + 1.76 dB.',
-      solutionSummary: 'L = 65,536 levels; Δ = 2/65536 = 30.52 μV; full-scale SQNR = 6.02(16) + 1.76 = 98.08 dB.',
-      difficulty: 'foundational',
+        'A precision sensor spanning [−2 V, +2 V] must keep uniform quantization rounding error |e_q| ≤ 0.5 mV without overload. Find the minimum required bit depth n and resulting levels L = 2^n, then explain why a mid-tread quantizer rejects small idle noise near 0 V better than a mid-rise quantizer.',
+      hint: 'Enforce Δ/2 ≤ 0.5 mV (so Δ ≤ 1.0 mV) across total span 4 V, and compare reconstruction levels near 0 V.',
+      solutionSummary:
+        'L ≥ 4 V / 1.0 mV = 4000 ⇒ n = 12 bits (L = 4096 levels, Δ = 0.977 mV, |e_q|_max = 0.488 mV). Mid-tread assigns a flat 0 V output deadzone across [−Δ/2, +Δ/2], whereas mid-rise toggles between ±Δ/2 on tiny thermal noise around 0 V.',
+      difficulty: 'intermediate',
     },
     {
       id: 'exe-ch5-2b',
@@ -642,21 +646,25 @@ export const topic5Pcm: TopicModule = {
       bloomLevel: 'evaluate',
     },
   ],
-  prerequisites: ['Topic 5.1 Sampling Theorem', 'Topic 5.2 Quantization, SQNR & Companding'],
+  prerequisites: [
+    'Topic 5.1: Sampling Theorem & Anti-Aliasing Filtering (eq-nyquist-sampling)',
+    'Topic 5.2: Quantization Levels, SQNR & Companding (eq-quant-step-power, eq-companding-laws)',
+    'Topic 1.1: Digital Regenerative Repeaters (ch1-topic-0)',
+  ],
   concepts: [
     {
       id: 'ch5-c3a',
-      title: 'End-to-End PCM Architecture & Regenerative Repeaters',
+      title: 'Binary Encoding, Parallel-to-Serial Framing & Regenerative Repeaters',
       summary:
-        'A PCM transmitter passes m(t) through an anti-aliasing LPF, sampler (fs ≥ 2W), compander/quantizer (L = 2^n levels), and binary n-bit encoder; the receiver reverses this via regenerative slicing, D/A decoding, expansion, and a smoothing LPF.',
+        'PCM completes digitization by encoding each quantized level from Topic 5.2 into an n-bit serial word for transmission, letting intermediate repeaters slice noisy pulses back into clean binary symbols.',
       whyItExists:
-        'Unlike analog amplifiers that boost signal AND accumulated line noise together, digital regenerative repeaters inspect distorted 1/0 pulses and transmit brand-new clean pulses before errors accumulate.',
+        'Unlike analog repeaters that amplify prior-hop noise alongside signal, digital regenerative repeaters reset channel noise to zero at every hop whenever bit error rate stays low.',
       howItWorks:
-        'Each quantized index k ∈ {0, …, 2^n − 1} becomes an n-bit serial word (natural binary, offset binary, or signed magnitude). Over long cables, noise drops out at each repeater so end-to-end quality is bounded primarily by quantization SQNR rather than repeater chain length.',
+        'Building on Topic 5.1 (anti-aliasing + sampler at fs) and Topic 5.2 (companded or uniform 2^n quantizer), PCM assigns an n-bit codeword (natural, offset, or signed binary) and serializes bits onto the line (via Topic 5.5 line coding). Each receiver/repeater recovers bit timing, slices 1/0 pulses, reconstructs fresh pulses, and finally runs a DAC + expander + smoothing LPF.',
       keyTakeaways: [
-        'Tx chain: Anti-aliasing LPF → Sampler (fs) → Compander & Quantizer (2^n levels) → Parallel-to-Serial Encoder.',
-        'Rx chain: Regenerative Repeater / Clock & Bit Recovery → Binary Decoder (DAC) → Expander → Reconstruction LPF.',
-        'Provided channel SNR keeps repeater BER negligible (< 10⁻⁶), output SNR equals ADC quantization SQNR regardless of distance.',
+        'PCM Tx adds binary encoding & parallel-to-serial framing onto Topic 5.1–5.2 sampling and quantization.',
+        'Regenerative repeaters prevent cumulative hop-by-hop noise buildup over long cables.',
+        'When channel BER < 10⁻⁶, total PCM fidelity is governed cleanly by ADC SQNR (Topic 5.2) rather than link length.',
       ],
     },
     {
@@ -667,18 +675,18 @@ export const topic5Pcm: TopicModule = {
       whyItExists:
         'Shows the core price of PCM: replacing 1 analog sample with n binary pulses expands required baseband bandwidth by at least n× (e.g. 64 kbps telephony needing ≥ 32 kHz vs. 3.4 kHz analog voice).',
       howItWorks:
-        'From Nyquist’s first ISI criterion (introduced further in Chapter 6), the minimum baseband bandwidth carrying Rb binary pulses/s is Rb/2 Hz using ideal sinc pulses, or Rb Hz for practical first-null rectangular NRZ pulses. Multiplexing M channels (TDM, as in 24-channel T1 at 1.544 Mbps or 30-channel E1 at 2.048 Mbps) scales Rb by M plus framing bits.',
+        'Under Nyquist’s baseband pulse-rate limit (developed further in Chapter 6), the minimum baseband bandwidth carrying Rb binary pulses/s is Rb/2 Hz using ideal sinc pulses, or Rb Hz for first-null rectangular NRZ pulses (Topic 5.5). Time-Division Multiplexing M channels (e.g., 24-channel T1 at 1.544 Mbps or 30-channel E1 at 2.048 Mbps) scales Rb by M plus framing bits.',
       keyTakeaways: [
         'PCM bit rate: Rb = n · fs = n · (2W · over-sampling factor) bps.',
-        'Minimum baseband Nyquist bandwidth: B_PCM,min = Rb / 2 = ½ n fs Hz (and practical NRZ null bandwidth = Rb Hz).',
-        'PCM trades bandwidth expansion (n×) for exponential SQNR gain (6.02 dB/bit) and repeater regeneration.',
+        'Minimum baseband Nyquist bandwidth: B_PCM,min = Rb / 2 = ½ n fs Hz (NRZ null bandwidth = Rb Hz).',
+        'PCM trades linear bandwidth expansion (n×) for exponential SQNR growth (+6.02 dB/bit) and repeater regeneration.',
       ],
     },
   ],
   theoryParagraphs: [
-    'Pulse Code Modulation combines Topic 5.1 (Nyquist sampling) and Topic 5.2 (amplitude quantization) with binary encoding to convert an analog message $m(t)$ of bandwidth $W$ into a serial bit stream. First, an anti-aliasing LPF removes spectrum above $W$. A sample-and-hold circuit extracts samples every $T_s = 1/f_s$ seconds ($f_s > 2W$). Next, an $n$-bit uniform or companded ($\mu$-law / $A$-law) quantizer maps each voltage into one of $L = 2^n$ levels, and an encoder emits an $n$-bit codeword per sample at aggregate bit rate $R_b = n f_s\\text{ bps}$.',
-    'At the receiver, a regenerative detector samples each incoming pulse at symbol center, makes a hard $0/1$ decision, and feeds the $n$-bit word to a Digital-to-Analog Converter (DAC) that restores the quantized voltage level, followed by an expander (if companded) and a reconstruction LPF of cutoff $W$. Because each sample duration $T_s$ must now accommodate $n$ binary pulses of duration $T_b = T_s / n$, minimum distortionless baseband transmission bandwidth expands from $W$ to at least $B_{\\text{PCM,min}} = \\frac{R_b}{2} = \\frac{n f_s}{2} \\ge n W$. In M-ary PCM using $M_L$-level line pulses, symbol rate shrinks to $R_s = R_b / \\log_2 M_L$ and minimum bandwidth drops to $R_s / 2$.',
-    'Dynamic range $\\text{DR}_{\\text{dB}} = 20\\log_{10}(V_{\\max}/\\Delta) \\approx 6.02n\\text{ dB}$ defines the ratio between maximum unclipped amplitude and smallest resolvable step. Crucially, if channel bit errors occur ($P_b > 0$), flipping a Most Significant Bit (MSB) creates an error jump of $V_p$—turning bit errors into audible pops unless BER stays below $\\sim 10^{-5}$ to $10^{-6}$, which demonstrates why PCM links connect directly to the digital modulation and SNR theory in Topics 5.6–5.10 and Chapter 4.',
+    'Pulse Code Modulation unites sampling (Topic 5.1 · `eq-nyquist-sampling`) and quantization/companding (Topic 5.2 · `eq-quant-step-power`, `eq-companding-laws`) with binary codeword serialization to turn an analog message $m(t)$ of bandwidth $W$ into a serial bit stream. Briefly, the front end bandlimits $m(t)$ to $W$, samples at $f_s > 2W$, and rounds each voltage to one of $2^n$ levels; the PCM encoder then converts each quantized index into an $n$-bit binary word transmitted sequentially at aggregate bit rate $R_b = n f_s\\text{ bps}$.',
+    'At the receiver (or intermediate regenerative repeater), a bit slicer samples each incoming pulse at symbol center, decides $0$ vs. $1$, and drives a Digital-to-Analog Converter (DAC), inverse expander (if companded), and smoothing LPF of cutoff $W$. Because each sample interval $T_s$ must now carry $n$ binary pulses of duration $T_b = T_s / n$, minimum distortionless baseband bandwidth expands from $W$ to $B_{\\text{PCM,min}} = \\frac{R_b}{2} = \\frac{n f_s}{2} \\ge n W$ (or $M_L$-ary pulses reduce symbol rate to $R_b / \\log_2 M_L$).',
+    'Dynamic range $\\text{DR}_{\\text{dB}} = 20\\log_{10}(V_{\\max}/\\Delta) \\approx 6.02n\\text{ dB}$ measures the span from peak amplitude down to one LSB step. Crucially, channel bit errors ($P_b > 0$) strike differently from quantization noise: flipping a Most Significant Bit (MSB) creates an error spike of size $V_p$—driving output SNR sharply downward once $P_b > 10^{-5}$, which motivates the baseband line codes and passband modulation schemes in Topics 5.5–5.10 and the link budgets of Topic 4.6.',
   ],
   equations: [
     {
@@ -909,43 +917,46 @@ export const topic5DpcmAndDm: TopicModule = {
       bloomLevel: 'evaluate',
     },
   ],
-  prerequisites: ['Topic 5.2 Quantization', 'Topic 5.3 PCM'],
+  prerequisites: [
+    'Topic 5.2–5.3: Quantization Noise & PCM Bit Rate (eq-quant-step-power, eq-pcm-rate-bw)',
+    'Topic 4.1: WSS Autocorrelation R_X(τ) (eq-wss-autocorr)',
+  ],
   concepts: [
     {
       id: 'ch5-c4a',
       title: 'Differential PCM (DPCM): Predictive Coding & Error Quantization',
       summary:
-        'DPCM predicts the next sample m̂[n] from past reconstructed samples, quantizes only the prediction residual e[n] = m[n] − m̂[n] with fewer bits, and updates an identical local predictor inside both Tx and Rx loops so quantization errors do not drift.',
+        'DPCM predicts the next sample m̂[n] from past reconstructed samples, quantizes only the prediction residual e[n] = m[n] − m̂[n] with fewer bits than PCM, and runs an identical local predictor inside both Tx and Rx loops so errors never accumulate.',
       whyItExists:
-        'Because adjacent samples of voice, audio, and video are strongly correlated, variance σ_e² of the residual is typically 4×–16× smaller than σ_m², saving 1–3 bits per sample at equal SQNR.',
+        'Adjacent voice and sensor samples exhibit strong statistical correlation (Topic 4.1 · eq-wss-autocorr), so residual variance σ_e² is typically 4×–16× smaller than raw sample variance σ_m²—saving 1–3 bits/sample vs. Topic 5.3 PCM at equal SQNR.',
       howItWorks:
-        'Crucially, the transmitter feeds the QUANTIZED sum m_q[n] = m̂[n] + e_q[n] (not raw m[n]) into its predictor. That ensures m_q[n] − m[n] = e_q[n] − e[n] = q[n], keeping Tx and Rx predictors synchronized without runaway drift.',
+        'Crucially, the transmitter feeds the QUANTIZED sum m_q[n] = m̂[n] + e_q[n] (never raw m[n]) into its predictor. That keeps Tx and Rx predictors synchronized identically so total reconstructed error equals only the single-step rounding error q[n].',
       keyTakeaways: [
-        'Prediction error e[n] = m[n] − m̂[n] has smaller peak range and smaller variance σ_e² ≪ σ_m².',
-        'Putting the quantizer inside the prediction feedback loop prevents quantization error accumulation.',
-        'At equal n bits/sample, DPCM achieves +6 to +12 dB higher SQNR than raw uniform PCM (or cuts bit rate by 25–40%).',
+        'Prediction error e[n] = m[n] − m̂[n] has smaller peak swing and smaller variance σ_e² ≪ σ_m².',
+        'Putting the quantizer inside the prediction feedback loop prevents quantization error drift.',
+        'At equal n bits/sample, DPCM achieves +6 to +12 dB higher SQNR than memoryless PCM (or cuts bit rate 25–40%).',
       ],
     },
     {
       id: 'ch5-c4b',
       title: 'Delta Modulation (DM): 1-Bit Staircase, Slope Overload & Granular Noise',
       summary:
-        'Delta Modulation is the simplest 1-bit DPCM special case using a 1-tap delay predictor and high over-sampling (fs ≫ 2W): each bit simply commands the staircase reconstruction to step +δ or −δ.',
+        'Delta Modulation reduces DPCM to 1 bit/sample using high over-sampling (fs ≫ 2W) and a unit-delay integrator: each transmitted bit simply commands the staircase reconstruction to step +δ or −δ.',
       whyItExists:
-        'Eliminates multi-bit flash/SAR ADCs and DACs entirely—building a complete digital voice encoder from one comparator, one flip-flop, and a simple integrator.',
+        'Replaces multi-bit ADCs/DACs (Topic 5.2–5.3) with one comparator, one flip-flop, and a simple integrator for ultra-low-cost voice links.',
       howItWorks:
-        'If input m(t) exceeds staircase m̂(t), DM outputs bit 1 and steps up +δ; otherwise it outputs 0 and steps down −δ. If m(t) rises faster than maximum tracking slew rate δ fs, the staircase lags behind (slope overload distortion). Conversely, when m(t) is nearly flat, the staircase hunts back and forth by ±δ around the constant level (granular noise).',
+        'If m(t) exceeds staircase m̂(t), DM emits bit 1 and steps +δ; otherwise it emits 0 and steps −δ. If m(t) rises faster than slew rate δ fs, the staircase lags behind (slope overload). Conversely, across flat plateaus the staircase hunts ±δ around the steady voltage (granular noise). Adaptive DM (ADM/CVSD) scales δ dynamically between steep ramps and quiet segments.',
       keyTakeaways: [
         'Slope overload occurs whenever |dm(t)/dt|_max > δ · fs.',
-        'Increasing δ fixes slope overload but worsens granular noise (δ²/3); raising fs fixes both at the expense of higher bit rate Rb = fs.',
-        'Adaptive Delta Modulation (ADM / CVSD) scales step size δ dynamically up during steep ramps and down during quiet plateaus.',
+        'Raising δ clears slope overload but worsens granular noise (∝ δ²); raising fs fixes both while raising bit rate Rb = fs.',
+        'Adaptive DM (ADM) grows δ on repeated `111`/`000` runs and shrinks δ on alternating `1010` idle runs.',
       ],
     },
   ],
   theoryParagraphs: [
-    'When a baseband message $m(t)$ is bandlimited to $W$ and sampled at or above Nyquist, adjacent samples $m[n]$ and $m[n-1]$ are highly correlated (correlation coefficient $\\rho_1 \\to 0.8\\text{–}0.95$). In Differential PCM, an $N$-tap linear predictor forms estimate $\\hat{m}[n] = \\sum_{k=1}^{N} a_k m_q[n-k]$ from previously decoded values. The difference $e[n] = m[n] - \\hat{m}[n]$ has much lower variance $\\sigma_e^2$ than $\\sigma_m^2$: even an optimal 1-tap predictor $a_1 = R_m(T_s)/R_m(0) = \\rho_1$ achieves prediction gain $G_p = \\sigma_m^2 / \\sigma_e^2 = (1 - \\rho_1^2)^{-1}$. Passing $e[n]$ through an $n_e$-bit quantizer yields total SQNR $\\text{SQNR}_{\\text{DPCM}} = G_p \\cdot \\text{SQNR}_{e}$, saving roughly $\\frac{1}{2}\\log_2 G_p$ bits per sample at fixed quality.',
-    'Delta Modulation pushes this principle to its 1-bit hardware limit ($n_e = 1$ bit/sample) while greatly increasing sampling rate $f_s \\gg 2W$. Using $m_q[n] = m_q[n-1] + \\delta\\,\\text{sgn}(m[n] - m_q[n-1])$, the transmitter requires no multi-level quantizer—only a 1-bit comparator—and the receiver is a simple accumulator (integrator) plus low-pass smoothing filter of cutoff $W$. Because the staircase can change by at most $\\pm\\delta$ every $T_s = 1/f_s$ seconds, its maximum tracking slope is $\\delta f_s\\text{ V/s}$.',
-    'Consequently, DM faces a sharp dual-distortion trade-off: slope overload ($\\max|dm/dt| > \\delta f_s$) introduces severe amplitude lag and harmonic clipping, whereas excessive $\\delta$ generates irritating granular noise inside baseband $[0, W]$. Maximizing DM SQNR requires choosing $\\delta$ near the onset of slope overload for typical slopes, or deploying Adaptive Delta Modulation (ADM), which inspects consecutive identical bits (e.g., `111` or `000`) to multiply $\\delta$ upward during fast transients and decay $\\delta$ downward during quiet passages.',
+    'Unlike Topic 5.3 memoryless PCM—which quantizes every sample independently at rate $R_b = n f_s$—Differential PCM exploits temporal correlation $R_m(\\tau)$ (Topic 4.1 · `eq-wss-autocorr`) between adjacent samples ($\\rho_1 = R_m(T_s)/R_m(0) \\to 0.8\\text{–}0.95$). An $N$-tap linear predictor forms $\\hat{m}[n] = \\sum_{k=1}^{N} a_k m_q[n-k]$ from previously decoded values. The residual $e[n] = m[n] - \\hat{m}[n]$ has reduced variance $\\sigma_e^2$: an optimal 1-tap predictor $a_1 = \\rho_1$ delivers prediction gain $G_p = \\sigma_m^2 / \\sigma_e^2 = (1 - \\rho_1^2)^{-1}$, boosting total SQNR to $G_p \\cdot \\text{SQNR}_{e}$ and saving $\\approx \\frac{1}{2}\\log_2 G_p$ bits per sample.',
+    'Delta Modulation pushes predictive coding to its 1-bit hardware limit ($n_e = 1\\text{ bit/sample}$) paired with heavy over-sampling ($f_s \\gg 2W$). Using $m_q[n] = m_q[n-1] + \\delta\\,\\text{sgn}(m[n] - m_q[n-1])$, the transmitter reduces to a 1-bit comparator and the receiver to a simple accumulator plus smoothing LPF (Topic 1.5). Because the staircase changes by at most $\\pm\\delta$ every $T_s = 1/f_s$ seconds, its maximum tracking slew rate is $\\delta f_s\\text{ V/s}$.',
+    'Consequently, DM balances two opposing distortions: slope overload ($\\max|dm/dt| > \\delta f_s$) causes lagging amplitude clipping on fast edges, whereas oversized $\\delta$ raises granular hunting noise inside $[0, W]$. Linear DM SQNR scales cubically with over-sampling ($+9\\text{ dB}$ per doubling of $f_s$, vs. PCM’s exponential $+6.02\\text{ dB}$ per added bit), while Adaptive DM resolves the fixed-step trade-off dynamically across wide speech swings.',
   ],
   equations: [
     {
@@ -1190,57 +1201,61 @@ export const topic5LineCoding: TopicModule = {
       bloomLevel: 'evaluate',
     },
   ],
-  prerequisites: ['Chapter 1: Rectangular Pulses & Sinc Transforms', 'Topic 5.3 PCM'],
+  prerequisites: [
+    'Topic 1.4: Rectangular Pulse Sinc Transform (eq-rect-sinc)',
+    'Topic 4.1: Wiener–Khinchin PSD Theorem (eq-wiener-khinchin)',
+    'Topic 5.3: PCM Serial Bitstreams & Bandwidth Expansion (eq-pcm-rate-bw)',
+  ],
   concepts: [
     {
       id: 'ch5-c5a',
-      title: 'Line Coding vs. Pulse Modulation vs. Passband Carrier Modulation',
+      title: 'Line-Coding Categories vs. Analog Pulse & Passband Carrier Modulation',
       summary:
-        'Line coding converts logical 1/0 bits into baseband voltage pulse trains centered at 0 Hz; analog pulse modulation (PAM/PWM/PPM) encodes unquantized analog samples; passband keying (ASK/FSK/PSK/QAM) translates symbols onto a high-frequency sinusoid fc.',
+        'Line coding maps binary 1/0 digits into shaped baseband voltage pulses around 0 Hz (Unipolar, Polar, Bipolar/Ternary, Biphase/Differential)—distinct from unquantized analog pulse modulation (PAM/PWM/PPM) and RF carrier keying (Topics 5.6–5.9).',
       whyItExists:
-        'Separating baseband pulse shaping from RF frequency translation avoids confusing wired Ethernet/T1 baseband spectra around 0 Hz with passband spectra around fc.',
+        'Establishing signaling polarities and baseband-vs.-passband boundaries once prevents conflating Ethernet/T1 baseband spectra at DC with RF passband spectra centered at fc (Topic 1.1).',
       howItWorks:
-        'In unipolar signaling, voltage switches between +V and 0; in polar signaling, +V and −V eliminate DC bias for equiprobable bits; in bipolar (ternary) signaling, three levels (+V, 0, −V) alternate mark polarity to guarantee zero DC even during long runs of 1s.',
+        'Unipolar codes use {0, +V} (retaining DC); Polar codes use {±V} (eliminating average DC for balanced bits and saving 3 dB power); Bipolar/Ternary codes use {−V, 0, +V} to cancel DC deterministically; Biphase/Differential codes guarantee transitions or polarity-inversion immunity for clock recovery.',
       keyTakeaways: [
-        'Line coding operates at baseband (0 Hz up to ~Rb or 2Rb); passband modulation shifts energy to fc ≫ Rb.',
-        'Key design goals: minimal bandwidth, zero DC (no transformer/AC-coupling baseline wander), high transition density for clock recovery, and low error propagation.',
+        'Baseband line coding occupies [0, ~Rb or 2Rb] around 0 Hz; passband modulation shifts symbols to ±fc.',
+        'Core evaluation axes: spectral bandwidth, DC wander rejection, bit-transition density for clock recovery, and error sensitivity.',
       ],
     },
     {
       id: 'ch5-c5b',
-      title: 'NRZ-L, NRZ-I, RZ, Manchester & Differential Manchester',
+      title: 'Two-Level Formats: NRZ-L, NRZ-I, Polar RZ, Manchester & Differential Manchester',
       summary:
-        'NRZ holds voltage across the full bit Tb (compact bandwidth Rb Hz, poor clock sync on long runs); RZ drops back to 0 at Tb/2 (doubles bandwidth to 2Rb Hz); Manchester forces a mid-bit edge on every single bit (guaranteed clock recovery, zero DC).',
+        'Full-bit NRZ formats hold pulses across Tb for compact Rb Hz null bandwidth, whereas half-bit RZ and Manchester schemes inject intra-bit transitions that double null bandwidth to 2Rb Hz to guarantee clock sync.',
       whyItExists:
-        'Transformers and AC-coupled links block DC, causing baseline wander during long runs of 1s or 0s while starved receivers lose bit-clock lock.',
+        'Transformer-coupled copper links block DC (causing baseline wander on unbalanced runs) while phase-locked clock extractors lose sync across long strings of identical bits.',
       howItWorks:
-        '• Unipolar NRZ: 1 → +V, 0 → 0 V (large DC + baseline wander). • Polar NRZ-L: 1 → +V, 0 → −V (or vice versa); zero DC on average, loses clock on long strings. • NRZ-I: 1 toggles polarity, 0 holds polarity (polarity-inversion immune). • Polar RZ: 1 → +V for Tb/2 then 0, 0 → −V for Tb/2 then 0 (transition every bit, 2× BW). • Manchester (IEEE 802.3): 0 → High-to-Low, 1 → Low-to-High at Tb/2 (or IEEE inverse convention—always zero DC, self-clocking, 2Rb null BW). • Differential Manchester: mid-bit edge ALWAYS occurs for clock; start-of-bit transition encodes 0 while no start transition encodes 1.',
+        '• Unipolar NRZ: 1 → +V, 0 → 0 V (DC spike + baseline wander). • Polar NRZ-L: 1 → +V, 0 → −V (zero average DC, loses clock on long runs). • Polar NRZ-I: 1 toggles polarity, 0 holds (polarity-inversion immune). • Polar RZ: ±V for Tb/2 then 0 V (transition every bit, 2Rb width). • Manchester (IEEE 802.3): 0 → High-to-Low, 1 → Low-to-High at Tb/2 (self-clocking, exact 0 DC). • Differential Manchester: always toggles mid-bit for clock; start-of-bit edge encodes 0 while no start edge encodes 1 (polarity-inversion immune).',
       keyTakeaways: [
-        'Manchester and Differential Manchester guarantee ≥ 1 transition per bit and 0 DC component regardless of bit pattern.',
-        'NRZ achieves half the main-lobe bandwidth of Manchester/RZ (Rb vs. 2Rb) when paired with external scrambling (e.g., 8b/10b or B8ZS).',
-        'Differential schemes (NRZ-I, Diff. Manchester) tolerate inverted wire pairs cleanly, though a single bit error flips two adjacent decoded bits if decoded differentially.',
+        'Manchester and Differential Manchester guarantee ≥ 1 transition per bit and exact 0 DC for any data pattern.',
+        'NRZ achieves half the bandwidth of Manchester/RZ (Rb vs. 2Rb) when paired with scramblers or block codes (e.g., 8b/10b).',
+        'Differential rules (NRZ-I, Diff. Manchester) resist swapped wire pairs, though one channel bit flip can affect two decoded bits.',
       ],
     },
     {
       id: 'ch5-c5c',
-      title: 'Bipolar AMI & Pseudoternary Signaling plus Baseband PSD',
+      title: 'Bipolar AMI, Pseudoternary & Baseband Power Spectral Density',
       summary:
-        'Bipolar AMI maps 0 → 0 V and alternates 1s between +V and −V, crushing DC to zero inside the same Rb Hz bandwidth as NRZ while allowing single-bit violation detection; Pseudoternary reverses the rule (1 → 0 V, 0 alternates ±V).',
+        'Bipolar AMI maps 0 → 0 V and alternates 1s between +V and −V—eliminating DC inside the tight Rb Hz NRZ null bandwidth while enabling bipolar-violation error detection; Pseudoternary inverts the rule (1 → 0 V, 0 alternates ±V).',
       whyItExists:
-        'Telecom trunks (T1/E1) need zero DC to pass through repeater isolation transformers without paying the 2× bandwidth penalty of Manchester.',
+        'Telecom trunks (T1/E1) require transformer isolation (zero DC) without paying Manchester’s 2× bandwidth penalty.',
       howItWorks:
-        'By Chapter 1 Fourier pulse shaping, rectangular NRZ of width Tb has sinc²(f Tb) envelope peaking at DC (null at f = Rb). AMI multiplies by (1 − cos 2πfTb) = 2 sin²(πfTb), forcing a clean zero at f = 0 Hz and peaking near Rb/2! Long runs of 0s in AMI still lack transitions, solved in T1/E1 using B8ZS or HDB3 intentional bipolar violations.',
+        'Combining Topic 1.4 pulse spectrum |P(f)|² (eq-rect-sinc) with Topic 4.1 Wiener–Khinchin symbol autocorrelation (eq-wiener-khinchin) governs every line-code PSD. Full-width Tb pulses give sinc²(fTb) (null at Rb), while AMI’s alternating mark polarity multiplies by 2 sin²(πfTb) to force a clean spectral zero at f = 0 Hz. Long runs of 0s in AMI are broken via B8ZS/HDB3 zero-substitution.',
       keyTakeaways: [
-        'AMI achieves zero DC AND compact first-null bandwidth Rb Hz (same null as NRZ), plus parity error detection on bipolar violations.',
+        'AMI achieves zero DC AND compact first-null bandwidth Rb Hz, plus built-in single-error violation checks.',
         'Pseudoternary maps 1 → 0 V and alternates 0 → ±V (used in ISDN basic rate).',
-        'NRZ power peaks at 0 Hz (sinc²(fTb)); Manchester & AMI place a spectral null at 0 Hz (peaking near ~0.75 Rb and 0.5 Rb).',
+        'Polar NRZ peaks at 0 Hz (sinc²(fTb)); Manchester & AMI place exact nulls at 0 Hz (peaking near ~0.75 Rb and 0.5 Rb).',
       ],
     },
   ],
   theoryParagraphs: [
-    'Consider an uncorrelated equiprobable bit stream at bit rate $R_b = 1/T_b$. Expressing a baseband pulse train as $s(t) = \\sum_{k=-\\infty}^{\\infty} a_k p(t - k T_b)$ links Chapter 1 rectangular pulse transforms directly to Chapter 4 stochastic power spectral density: $S_s(f) = \\frac{1}{T_b}|P(f)|^2 \\sum_{m=-\\infty}^{\\infty} R_a[m] e^{-j 2\\pi f m T_b}$, where $R_a[m] = \\mathbb{E}[a_k a_{k+m}]$ is the symbol autocorrelation sequence.',
-    'For Polar NRZ ($a_k = \\pm V$ independent, $R_a[0]=V^2$, $R_a[m\\neq 0]=0$) using pulse $p(t) = \\text{rect}(t/T_b)$, the continuous PSD is $S_{\\text{NRZ}}(f) = V^2 T_b\\,\\text{sinc}^2(f T_b)$—peaking sharply at DC ($f = 0$) with first spectral null at $f = R_b\\text{ Hz}$. Unipolar NRZ ($a_k \\in \\{0, V\\}$) has nonzero mean $V/2$, creating a discrete DC impulse $\\frac{V^2}{4}\\delta(f)$ plus $\\frac{V^2 T_b}{4}\\text{sinc}^2(f T_b)$—so AC-coupled circuits drift downward during long strings of $1$s (baseline wander).',
-    'Manchester replaces the flat pulse with a split bi-phase pulse ($+V$ on $[0, T_b/2]$, $-V$ on $[T_b/2, T_b]$), turning $|P(f)|^2$ into $T_b^2\\,\\text{sinc}^2(f T_b/2)\\sin^2(\\pi f T_b/2)$: guaranteed zero at $f = 0\\text{ Hz}$, peak energy near $0.75 R_b$, first null at $2 R_b\\text{ Hz}$, and a mid-bit edge in every single bit for effortless clock recovery. Bipolar AMI keeps full-width $T_b$ pulses yet enforces negative correlation $R_a[\\pm 1] = -V^2/4$ via alternating mark polarity, yielding $S_{\\text{AMI}}(f) = V^2 T_b\\,\\text{sinc}^2(f T_b)\\sin^2(\\pi f T_b)$—achieving zero DC inside the tight $R_b\\text{ Hz}$ NRZ null width (at the cost of needing 3 voltage levels and losing clock sync during long runs of 0s unless B8ZS/HDB3 substitution is added).',
+    'Consider an uncorrelated equiprobable bit stream at bit rate $R_b = 1/T_b$ (from Topic 5.3 PCM). Expressing any baseband pulse train as $s(t) = \\sum_{k=-\\infty}^{\\infty} a_k p(t - k T_b)$ connects Topic 1.4 rectangular pulse transforms (`eq-rect-sinc`) directly to Topic 4.1 stochastic PSD (`eq-wiener-khinchin`): $S_s(f) = \\frac{1}{T_b}|P(f)|^2 \\sum_{m=-\\infty}^{\\infty} R_a[m] e^{-j 2\\pi f m T_b}$, where $R_a[m] = \\mathbb{E}[a_k a_{k+m}]$ is the discrete symbol autocorrelation.',
+    'For Polar NRZ ($a_k = \\pm V$ independent, $R_a[0]=V^2$, $R_a[m\\neq 0]=0$) with pulse $p(t) = \\text{rect}(t/T_b)$, the continuous PSD is $S_{\\text{NRZ}}(f) = V^2 T_b\\,\\text{sinc}^2(f T_b)$—peaking sharply at DC ($f = 0$) with first spectral null at $f = R_b\\text{ Hz}$. Unipolar NRZ ($a_k \\in \\{0, V\\}$) has nonzero mean $V/2$, creating a discrete DC impulse $\\frac{V^2}{4}\\delta(f)$ plus $\\frac{V^2 T_b}{4}\\text{sinc}^2(f T_b)$—inducing baseline wander across AC-coupled transformers.',
+    'Manchester replaces the flat pulse with a split bi-phase pulse ($+V$ on $[0, T_b/2]$, $-V$ on $[T_b/2, T_b]$), turning $|P(f)|^2$ into $T_b^2\\,\\text{sinc}^2(f T_b/2)\\sin^2(\\pi f T_b/2)$: zero at $f = 0\\text{ Hz}$, peak energy near $0.75 R_b$, first null at $2 R_b\\text{ Hz}$, and a guaranteed mid-bit edge for clock extraction. Bipolar AMI retains full-width $T_b$ pulses yet enforces negative lag-1 correlation $R_a[\\pm 1] = -V^2/4$ via alternating marks, yielding $S_{\\text{AMI}}(f) = V^2 T_b\\,\\text{sinc}^2(f T_b)\\sin^2(\\pi f T_b)$—achieving zero DC inside the compact $R_b\\text{ Hz}$ NRZ null width (requiring 3 voltage levels and B8ZS/HDB3 substitution for long 0-runs).',
   ],
   equations: [
     {
