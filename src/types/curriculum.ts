@@ -1,5 +1,4 @@
-import type { ApplicationExperimentId, ExperimentParamsById } from './experiments';
-import type { SimulationConfig } from './simulation';
+import type { ApplicationExperimentId } from './experiments';
 
 export type ContentStatus = 'published' | 'draft' | 'planned';
 
@@ -41,45 +40,11 @@ export interface ConceptBlock {
   keyTakeaways: string[];
 }
 
-export interface WorkedExample {
-  id: string;
-  title: string;
-  problemStatement: string;
-  given: string[];
-  steps: Array<{
-    label: string;
-    mathLatex?: string;
-    explanation: string;
-  }>;
-  finalAnswer: string;
-}
-
 export interface MisconceptionItem {
   id: string;
   myth: string;
   reality: string;
   engineeringConsequence: string;
-}
-
-export interface ExerciseItem {
-  id: string;
-  prompt: string;
-  hint: string;
-  solutionSummary: string;
-  difficulty: DifficultyLevel;
-}
-
-export interface AssessmentQuestion {
-  id: string;
-  chapterId: string;
-  topicId?: string;
-  type: 'multiple-choice' | 'numerical' | 'conceptual';
-  prompt: string;
-  equationLatex?: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
-  difficulty: DifficultyLevel;
 }
 
 export interface TopicSimulationLink {
@@ -88,22 +53,37 @@ export interface TopicSimulationLink {
   description: string;
   presetMode:
     | 'waveform-explorer'
+    | 'signals-energy-power-symmetry'
     | 'fourier-gibbs'
+    | 'fourier-series-complex'
+    | 'fourier-transform-pulse'
+    | 'continuous-convolution-lab'
+    | 'hilbert-transform-lab'
     | 'hilbert-iq'
     | 'am-modulation'
     | 'dsb-sc'
     | 'ssb-usb'
+    | 'vsb-modulation'
+    | 'am-family-compare'
     | 'lo-phase-error'
+    | 'angle-fundamentals'
+    | 'bessel-carson-lab'
     | 'fm-modulation'
     | 'pm-modulation'
     | 'awgn-snr'
-    | 'scheme-snr-compare';
+    | 'scheme-snr-compare'
+    | 'awgn-channel-lab'
+    | 'analog-noise-fom-lab'
+    | 'fm-pre-de-emphasis-lab'
+    | 'pll-fm-threshold-lab'
+    | 'superhet-receiver-lab'
+    | 'radio-link-budget-lab';
   defaultParams: {
     waveform?: 'sine' | 'square' | 'triangle' | 'pulse';
     frequencyHz?: number;
     amplitude?: number;
     harmonicsCount?: number;
-    modulationScheme?: 'baseband' | 'am' | 'dsb-sc' | 'ssb-usb' | 'ssb-lsb' | 'fm' | 'pm';
+    modulationScheme?: 'baseband' | 'am' | 'dsb-sc' | 'ssb-usb' | 'ssb-lsb' | 'vsb' | 'fm' | 'pm';
     demodulationScheme?: 'none' | 'envelope' | 'coherent' | 'quadrature-fm' | 'phase-pm';
     modulationIndex?: number;
     localOscPhaseErrorDeg?: number;
@@ -135,10 +115,7 @@ export interface TopicModule {
     system: string;
     role: string;
   }>;
-  workedExamples: WorkedExample[];
   misconceptions: MisconceptionItem[];
-  exercises: ExerciseItem[];
-  knowledgeCheck: AssessmentQuestion[];
   summary: string[];
   references: Array<{
     title: string;
@@ -200,7 +177,7 @@ export interface EngineeringApplication {
     waveform: 'sine' | 'square' | 'triangle' | 'pulse';
     frequencyHz: number;
     dutyCycle?: number;
-    modulation: 'baseband' | 'am' | 'dsb-sc' | 'ssb-usb' | 'ssb-lsb' | 'fm' | 'pm';
+    modulation: 'baseband' | 'am' | 'dsb-sc' | 'ssb-usb' | 'ssb-lsb' | 'vsb' | 'fm' | 'pm';
     demodulation: 'none' | 'envelope' | 'coherent' | 'quadrature-fm' | 'phase-pm';
     amModulationIndex?: number;
     fmBeta?: number;
@@ -213,111 +190,112 @@ export interface EngineeringApplication {
   };
 }
 
-export type GeneralSignalLabPresetId =
-  | 'am-linear'
-  | 'am-overmod'
-  | 'ssb-usb'
-  | 'dsb-phase-err'
-  | 'wbfm'
-  | 'pm-phase'
-  | 'gibbs-square'
-  | 'low-snr';
-
-export type ExperimentLabLaunchConfig = {
-  [K in ApplicationExperimentId]: {
-    mode: 'experiment';
-    experimentId: K;
-    experimentTitle: string;
-    experimentParamsOverride: Partial<ExperimentParamsById[K]>;
-    forceAdvancedMode?: boolean;
-    summaryText: string;
-    calibratedModelLabel: string;
-    equationLatex: string;
-    parameterBadges: Array<{ label: string; value: string }>;
-  };
-}[ApplicationExperimentId];
-
-export interface SignalLabLaunchConfig {
-  mode: 'signal-lab';
-  presetId: GeneralSignalLabPresetId;
-  configPatch?: {
-    source?: Partial<SimulationConfig['source']>;
-    txRx?: Partial<SimulationConfig['txRx']>;
-    channel?: Partial<SimulationConfig['channel']>;
-  };
-  visibleTraces?: Array<
-    'message' | 'fourierApprox' | 'transmitted' | 'received' | 'envelope' | 'demodulated'
-  >;
-  activeTab?: 'source' | 'txrx' | 'channel' | 'all';
-  summaryText: string;
-  calibratedModelLabel: string;
-  equationLatex: string;
-  parameterBadges: Array<{ label: string; value: string }>;
-}
-
-export type ResourceLabLaunchConfig = ExperimentLabLaunchConfig | SignalLabLaunchConfig;
-
-export type FormulaCalculatorId =
-  | 'parseval-power'
-  | 'rect-sinc'
-  | 'analytic-iq'
-  | 'am-efficiency'
-  | 'lo-phase-error'
-  | 'carson-fm'
-  | 'awgn-wbfm'
-  | 'ssb-hilbert'
-  | 'pm-deviation'
-  | 'snr-processing';
-
-export interface FormulaReferenceItem {
-  id: string;
-  chapterId: string;
-  topicId?: string;
-  sectionId: string;
-  lessonLabel: string;
-  chapterReferenceLabel: string;
-  title: string;
-  category:
-    | 'signals'
-    | 'fourier'
-    | 'hilbert'
-    | 'amplitude-modulation'
-    | 'angle-modulation'
-    | 'noise';
-  latex: string;
-  plainTextFormula: string;
-  notes: string;
-  physicalMeaning: string;
-  variables: Array<{
-    symbol: string;
-    meaning: string;
-    unit: string;
-  }>;
-  assumptions: string[];
-  practicalApplication: string;
-  workedExample: {
-    problem: string;
-    steps: string[];
-    result: string;
-  };
-  commonMistakes: string[];
-  calculatorId?: FormulaCalculatorId;
-  labLaunch: ResourceLabLaunchConfig;
-  relatedFormulaIds: string[];
-  relatedGlossaryIds: string[];
-  relatedTradeoffIds: string[];
-  relatedExternalIds: string[];
-}
-
-export type GlossaryCategory =
+export type FormulaCategory =
   | 'signals'
   | 'fourier'
   | 'hilbert'
   | 'amplitude-modulation'
   | 'angle-modulation'
-  | 'noise'
-  | 'digital-comms'
-  | 'rf-systems';
+  | 'noise';
+
+export type GlossaryCategory =
+  | FormulaCategory
+  | 'digital-systems';
+
+export interface ResourceLessonTarget {
+  chapterId: string;
+  topicId?: string;
+  sectionId: string;
+  label: string;
+}
+
+export type ResourceLabTarget =
+  | {
+      mode: 'experiment';
+      experimentId: ApplicationExperimentId;
+      label: string;
+      description: string;
+      experimentOverrides?: Record<string, unknown>;
+    }
+  | {
+      mode: 'general-lab';
+      presetKey: string;
+      label: string;
+      description: string;
+      labPreset: NonNullable<EngineeringApplication['labPreset']> & {
+        localOscPhaseErrorDeg?: number;
+        harmonicsCount?: number;
+        initialTab?: 'source' | 'txrx' | 'channel' | 'all';
+      };
+    };
+
+export interface ResourceRelatedLinks {
+  formulaIds?: string[];
+  glossaryIds?: string[];
+  lessonTarget?: ResourceLessonTarget;
+  labTarget?: ResourceLabTarget;
+  tradeoffId?: string;
+  applicationId?: string;
+}
+
+export interface FormulaVariableItem {
+  symbol: string;
+  meaning: string;
+  unit?: string;
+}
+
+export interface FormulaExplorerInput {
+  id: string;
+  label: string;
+  symbol: string;
+  unit: string;
+  min: number;
+  max: number;
+  step: number;
+  defaultValue: number;
+  description?: string;
+}
+
+export interface FormulaExplorerOutput {
+  label: string;
+  value: string;
+  unit?: string;
+  highlight?: boolean;
+  statusNote?: string;
+  statusTone?: 'nominal' | 'warning' | 'danger';
+}
+
+export interface FormulaExplorerModel {
+  id: string;
+  summary: string;
+  inputs: FormulaExplorerInput[];
+  compute: (values: Record<string, number>) => {
+    outputs: FormulaExplorerOutput[];
+    interpretation: string;
+  };
+}
+
+export interface FormulaReferenceItem {
+  id: string;
+  chapterId: string;
+  topicId: string;
+  sectionId: string;
+  title: string;
+  category: FormulaCategory;
+  latex: string;
+  plainText: string;
+  notes: string;
+  physicalMeaning: string;
+  variables: FormulaVariableItem[];
+  assumptions: string[];
+  practicalApplication: string;
+  commonMistakes: string[];
+  lessonTarget: ResourceLessonTarget;
+  labTarget: ResourceLabTarget;
+  related: ResourceRelatedLinks;
+  explorerId?: string;
+  externalRefIds?: string[];
+}
 
 export interface GlossaryTerm {
   id: string;
@@ -328,17 +306,16 @@ export interface GlossaryTerm {
   chapterId: string;
   topicId?: string;
   sectionId: string;
-  lessonLabel: string;
   definition: string;
   whyItMatters: string;
   formulaLatex?: string;
   relatedTermIds: string[];
-  relatedFormulaIds: string[];
-  relatedTradeoffIds: string[];
-  labLaunch: ResourceLabLaunchConfig;
+  lessonTarget: ResourceLessonTarget;
+  labTarget: ResourceLabTarget;
+  related: ResourceRelatedLinks;
 }
 
-export type ExternalResourceCategory =
+export type ExternalLibraryCategory =
   | 'textbooks'
   | 'standards'
   | 'signal-processing'
@@ -346,12 +323,15 @@ export type ExternalResourceCategory =
   | 'simulation-docs'
   | 'oer';
 
-export interface ExternalEngineeringResource {
+export interface ExternalLibraryResource {
   id: string;
   title: string;
-  category: ExternalResourceCategory;
-  sourceAttribution: string;
+  category: ExternalLibraryCategory;
+  source: string;
+  accessLabel: string;
+  relevantChapterOrTopic: string;
   description: string;
   url: string;
-  relatedChapterIds: string[];
+  topics: string[];
 }
+

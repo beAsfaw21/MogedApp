@@ -6,98 +6,96 @@ interface ArchitectureDocsViewProps {
 
 export function ArchitectureDocsView({ onNavigate }: ArchitectureDocsViewProps) {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="border-b border-slate-800 pb-6">
-        <h1 className="moged-page-title text-white">
-          Platform Architecture, Growth &amp; Cost Guide
+    <div className="moged-container py-5 sm:py-10">
+      <div className="border-b border-[var(--ml-border)] pb-4 sm:pb-6">
+        <h1 className="ml-h1">
+          Platform Architecture, Expansion &amp; Cost Guide
         </h1>
-        <p className="mt-2.5 moged-lead text-slate-300">
-          Technical guide for expanding MogedLab with Chapters 5–7, new electrical engineering subjects, future AI tutoring, and cloud database storage.
+        <p className="ml-body mt-2 sm:mt-2.5 max-w-4xl">
+          Technical blueprint for extending MogedLab with Chapters 5–7, additional ECE subjects, Milestone 5 AI tutoring, and progressive backend storage.
         </p>
       </div>
 
-      <div className="mt-8 space-y-8">
-        {/* 1. How to Add Another Chapter */}
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6">
-          <h2 className="moged-section-title text-white">
-            1. Adding Chapters 5–7 or a New Engineering Subject
-          </h2>
-          <p className="mt-3 moged-body text-slate-300">
-            Lesson chapters stay separate from page layout components through{' '}
-            <code className="text-cyan-300">src/types/curriculum.ts</code> and{' '}
-            <code className="text-cyan-300">src/content/registry/curriculumRegistry.ts</code>. To publish a new chapter:
-          </p>
-          <ol className="mt-4 list-decimal space-y-2.5 pl-6 moged-body text-slate-300">
-            <li>Create a typed <code className="text-cyan-300">ChapterModule</code> file in <code className="text-cyan-300">src/content/chapters/</code> with learning goals, KaTeX equations, derivations, worked examples, and practice questions.</li>
-            <li>Register the chapter in <code className="text-cyan-300">CHAPTERS_REGISTRY</code> inside <code className="text-cyan-300">curriculumRegistry.ts</code>.</li>
-            <li>If the chapter covers a new math area (such as Quadrature Amplitude Modulation (QAM) constellations or matched-filter Bit Error Rate (BER)), add pure math functions in <code className="text-cyan-300">src/simulation-engine/</code> along with <code className="text-cyan-300">node:test</code> unit tests.</li>
-          </ol>
-        </section>
+      <div className="mt-5 sm:mt-8 space-y-5 sm:space-y-8">
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+          {/* 1. How to Add Another Chapter */}
+          <section className="rounded-2xl border ml-card p-4 sm:p-6 lg:p-7 min-w-0 break-words">
+            <h2 className="ml-h2">
+              1. Adding Chapters 5–7 or a New Engineering Subject
+            </h2>
+            <p className="ml-body mt-2.5 sm:mt-3">
+              Chapters are decoupled from UI components through <code className="text-[var(--ml-accent-text)] break-all sm:break-normal">src/types/curriculum.ts</code> and <code className="text-[var(--ml-accent-text)] break-all sm:break-normal">src/content/registry/curriculumRegistry.ts</code>. To publish a new chapter:
+            </p>
+            <ol className="ml-body-sm mt-3.5 sm:mt-4 list-decimal space-y-2 sm:space-y-2.5 pl-5">
+              <li>Create a typed <code className="text-[var(--ml-accent-text)]">ChapterModule</code> file in <code className="text-[var(--ml-accent-text)] break-all sm:break-normal">src/content/chapters/</code> containing its learning objectives, KaTeX equations, derivations, and interactive simulations.</li>
+              <li>Register the chapter in <code className="text-[var(--ml-accent-text)] break-all sm:break-normal">CHAPTERS_REGISTRY</code> inside <code className="text-[var(--ml-accent-text)] break-all sm:break-normal">curriculumRegistry.ts</code>.</li>
+              <li>If the chapter introduces a new mathematical domain (such as QAM constellations or matched filter BER), add a pure calculation module in <code className="text-[var(--ml-accent-text)] break-all sm:break-normal">src/simulation-engine/</code> with accompanying <code className="text-[var(--ml-accent-text)]">node:test</code> unit tests.</li>
+            </ol>
+          </section>
 
-        {/* 2. AI Integration Strategy */}
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6">
-          <h2 className="moged-section-title text-white">
-            2. Milestone 5 AI Tutor Integration Design
-          </h2>
-          <p className="mt-3 moged-body text-slate-300">
-            Live AI language model calls are reserved for Milestone 5. The{' '}
-            <code className="text-cyan-300">src/services/ai/aiTutorService.ts</code> file already provides the{' '}
-            <code className="text-cyan-300">AITutorClient</code> interface so any model provider can plug in cleanly:
-          </p>
-          <ul className="mt-4 space-y-2.5 moged-body text-slate-300">
-            <li>• <strong className="text-white">No Browser Secrets:</strong> API keys never go into browser code; Milestone 5 sends requests through an Express <code className="text-cyan-300">/api/ai-tutor</code> server route.</li>
-            <li>• <strong className="text-white">Grounded Context:</strong> Each request includes the active subject, chapter, topic, equation IDs, and current lab measurements.</li>
-            <li>• <strong className="text-white">Exact Math First:</strong> All simulation numbers are calculated inside <code className="text-cyan-300">src/simulation-engine/</code>; the AI tutor only explains those real results instead of guessing math.</li>
-          </ul>
-        </section>
+          {/* 2. AI Integration Strategy */}
+          <section className="rounded-2xl border ml-card p-4 sm:p-6 lg:p-7 min-w-0 break-words">
+            <h2 className="ml-h2">
+              2. Milestone 5 AI Tutor Integration Boundary
+            </h2>
+            <p className="ml-body mt-2.5 sm:mt-3">
+              Live LLM calls are intentionally deferred until Milestone 5. The <code className="text-[var(--ml-accent-text)] break-all sm:break-normal">src/services/ai/aiTutorService.ts</code> module already implements the provider-independent <code className="text-[var(--ml-accent-text)]">AITutorClient</code> interface:
+            </p>
+            <ul className="ml-body-sm mt-3.5 sm:mt-4 space-y-2 sm:space-y-2.5">
+              <li>• <strong className="text-[var(--ml-text-primary)]">Zero Frontend Secrets:</strong> API keys never enter browser bundles; Milestone 5 routes requests through an Express <code className="text-[var(--ml-accent-text)]">/api/ai-tutor</code> proxy.</li>
+              <li>• <strong className="text-[var(--ml-text-primary)]">Grounded Context:</strong> Every request attaches active subject, chapter, topic, equation IDs, and live simulation measurements.</li>
+              <li>• <strong className="text-[var(--ml-text-primary)]">Deterministic Math First:</strong> Numerical outputs are computed strictly in <code className="text-[var(--ml-accent-text)] break-all sm:break-normal">src/simulation-engine/</code>; AI explains observed results rather than fabricating calculations.</li>
+            </ul>
+          </section>
+        </div>
 
         {/* 3. Deployment & Free-Tier Cost Transparency */}
-        <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6">
-          <h2 className="moged-section-title text-white">
-            3. Hosting &amp; Free-Tier Cost Overview
+        <section className="rounded-2xl border ml-card p-4 sm:p-6 lg:p-7 min-w-0">
+          <h2 className="ml-h2">
+            3. Deployment &amp; Free-Tier Cost Analysis
           </h2>
-          <p className="mt-3 moged-body text-slate-300">
-            MogedLab runs 100% locally in your browser without paid services or credit cards for Chapters 1–4. Before adding saved user accounts or server AI later in Milestones 5–6, keep these free-tier limits in mind:
+          <p className="ml-body mt-2.5 sm:mt-3 max-w-4xl">
+            MogedLab runs 100% locally without requiring paid external services or credit cards during Chapters 1–4. When scaling to persistent accounts or server-side AI in Milestones 5–6, evaluate these free-tier boundaries:
           </p>
 
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[15px] leading-relaxed">
+          <div className="mt-4 sm:mt-5 overflow-x-auto">
+            <table className="w-full min-w-[700px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-300">
+                <tr className="border-b border-[var(--ml-border)] text-[var(--ml-text-muted)]">
                   <th className="py-3 pr-4 font-semibold">Service Layer</th>
                   <th className="py-3 pr-4 font-semibold">Free-Tier Limits &amp; Quotas</th>
                   <th className="py-3 pr-4 font-semibold">Card / Storage Limits</th>
                   <th className="py-3 font-semibold">Unexpected Charge Risk</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80 text-slate-300">
+              <tbody className="divide-y divide-[var(--ml-border)] text-[var(--ml-text-body)]">
                 <tr>
-                  <td className="py-3.5 pr-4 font-semibold text-white">Static Frontend + Browser DSP</td>
-                  <td className="py-3.5 pr-4">Unlimited local runs; free static hosting bandwidth on Cloudflare Pages or Vercel Hobby</td>
-                  <td className="py-3.5 pr-4">No credit card needed locally or on Hobby; zero server compute cost</td>
-                  <td className="py-3.5">None locally; watch bandwidth limits if hosting commercially</td>
+                  <td className="py-3.5 pr-4 font-medium text-[var(--ml-text-primary)]">Static Frontend + Browser DSP</td>
+                  <td className="py-3.5 pr-4">Unlimited local dev; Cloudflare Pages / Vercel Hobby free static bandwidth</td>
+                  <td className="py-3.5 pr-4">No credit card for Hobby/local; zero server compute cost</td>
+                  <td className="py-3.5">None locally; monitor commercial bandwidth limits on public launch</td>
                 </tr>
                 <tr>
-                  <td className="py-3.5 pr-4 font-semibold text-white">PostgreSQL + Drizzle ORM (Milestone 6)</td>
-                  <td className="py-3.5 pr-4">Neon / Supabase free tier: about 0.5 GB storage, pauses when idle</td>
-                  <td className="py-3.5 pr-4">No card needed for free sandbox; stops after storage or activity cap</td>
-                  <td className="py-3.5">Low with hard caps; paid plan needed above 500 MB of saved snapshots</td>
+                  <td className="py-3.5 pr-4 font-medium text-[var(--ml-text-primary)]">PostgreSQL + Drizzle ORM (Milestone 6)</td>
+                  <td className="py-3.5 pr-4">Neon / Supabase free tier: ~0.5 GB storage, scale-to-zero compute hours</td>
+                  <td className="py-3.5 pr-4">No card on free sandbox; pauses after inactivity or row/storage cap</td>
+                  <td className="py-3.5">Low if hard-capped; upgrading required beyond 500 MB saved lab snapshots</td>
                 </tr>
                 <tr>
-                  <td className="py-3.5 pr-4 font-semibold text-white">Node/Express API + AI Provider (Milestone 5)</td>
-                  <td className="py-3.5 pr-4">Gemini API free tier with rate limits; Cloud Run monthly free CPU/request quota</td>
-                  <td className="py-3.5 pr-4">Billing account may be required above free limits; set budget alerts</td>
-                  <td className="py-3.5">High if open AI endpoints lack rate limits—always cap tokens and requests</td>
+                  <td className="py-3.5 pr-4 font-medium text-[var(--ml-text-primary)]">Node/Express API + AI Provider (Milestone 5)</td>
+                  <td className="py-3.5 pr-4">Gemini API free tier rate-limited by RPM/TPM; Cloud Run free monthly CPU/request quota</td>
+                  <td className="py-3.5 pr-4">Cloud billing account may be required above free tier; set budget alerts</td>
+                  <td className="py-3.5">High if unauthenticated AI routes are exposed—enforce rate limits &amp; token caps</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <div className="mt-6">
+          <div className="mt-5 sm:mt-6">
             <button
               type="button"
               onClick={() => onNavigate('laboratory')}
-              className="inline-flex min-h-[42px] items-center rounded-lg bg-cyan-500 px-5 py-2.5 moged-control font-semibold text-slate-950 hover:bg-cyan-400 cursor-pointer"
+              className="ml-btn-primary min-h-[44px] w-full sm:w-auto rounded-xl px-5 py-2.5 text-sm"
             >
               Return to Interactive Laboratory
             </button>

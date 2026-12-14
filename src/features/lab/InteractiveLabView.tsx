@@ -1,52 +1,49 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Compass,
   Info,
   RotateCcw,
+  Sliders,
   Sparkles,
 } from 'lucide-react';
 import { ExperimentContextHeader } from '../../components/lab/ExperimentContextHeader';
+import { ModulationSchemeLabPanel } from '../../components/lab/ModulationSchemeLabPanel';
+import { SignalChainAnimator } from '../../components/lab/SignalChainAnimator';
+import { SimulationPlaybackBar } from '../../components/lab/SimulationPlaybackBar';
 import { BroadcastExperimentPanel } from '../../components/lab/experiments/BroadcastExperimentPanel';
 import { OpticalExperimentPanel } from '../../components/lab/experiments/OpticalExperimentPanel';
 import { RadarExperimentPanel } from '../../components/lab/experiments/RadarExperimentPanel';
 import { SatelliteExperimentPanel } from '../../components/lab/experiments/SatelliteExperimentPanel';
 import { SdrExperimentPanel } from '../../components/lab/experiments/SdrExperimentPanel';
 import { WirelessMimoExperimentPanel } from '../../components/lab/experiments/WirelessMimoExperimentPanel';
-import type { AppNavigateFn } from '../../utils/navigation';
-import {
-  navigateToLesson,
-  navigateToResourceItem,
-} from '../../utils/navigation';
+import type { AppRoute } from '../../components/layout/Navbar';
 import { MathFormula } from '../../components/ui/MathFormula';
-import { ParameterSlider } from '../../components/ui/ParameterSlider';
 import { IQPhasorPlot } from '../../components/visualizations/IQPhasorPlot';
+import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
 import {
   OscilloscopePlot,
-  TRACE_CATALOG,
+  getTraceCatalog,
   type TraceKey,
 } from '../../components/visualizations/OscilloscopePlot';
 import { SpectrumPlot } from '../../components/visualizations/SpectrumPlot';
+import { useChartTheme } from '../../context/ThemeContext';
+import { handleRovingTabKeyDown } from '../../utils/a11y';
 import {
   ALL_EXPERIMENT_DEFINITIONS,
   APPLICATION_EXPERIMENT_REGISTRY,
 } from '../../content/experiments/experimentRegistry';
 import {
-  getFormulaById,
-  getResourceLabConfigById,
-} from '../../content/resources';
-import {
   createDefaultSimulationConfig,
+  ensureAdequateSampling,
   runSimulation,
 } from '../../simulation-engine/engine';
-import type {
-  EngineeringApplication,
-  GeneralSignalLabPresetId,
-  ResourceLabLaunchConfig,
-  SignalLabLaunchConfig,
-} from '../../types/curriculum';
+import type { EngineeringApplication } from '../../types/curriculum';
 import type {
   ApplicationExperimentId,
   ExperimentParamsById,
@@ -61,22 +58,24 @@ import type {
 export interface ExternalLabPresetPayload {
   nonce: number;
   sourceAppTitle: string;
-  preset: NonNullable<EngineeringApplication['labPreset']>;
+  preset: NonNullable<EngineeringApplication['labPreset']> & {
+    localOscPhaseErrorDeg?: number;
+    harmonicsCount?: number;
+    initialTab?: ControlTab;
+  };
 }
 
 interface InteractiveLabViewProps {
   externalPreset?: ExternalLabPresetPayload | null;
   activeExperimentId?: ApplicationExperimentId | null;
+  experimentParamOverrides?: Record<string, unknown> | null;
   unknownExperimentId?: string | null;
   experimentLaunchNonce?: number;
-  initialPresetId?: GeneralSignalLabPresetId;
-  launchedResourceId?: string | null;
-  resourceLaunchNonce?: number;
   onSelectExperiment?: (id: ApplicationExperimentId) => void;
   onExitExperiment?: () => void;
   onBackToApplications?: () => void;
   onDismissUnknownExperiment?: () => void;
-  onNavigate?: AppNavigateFn;
+  onNavigate?: (route: AppRoute, options?: { chapterId?: string }) => void;
 }
 
 type LabPresetId =
@@ -90,6 +89,7 @@ type LabPresetId =
   | 'low-snr'
   | 'custom';
 
+type LabWorkspaceMode = 'general' | 'scheme-analysis';
 type ControlTab = 'source' | 'txrx' | 'channel' | 'all';
 type TimeWindowOption = 130 | 320 | 640;
 type SpectrumSpanOption = 'auto' | 600 | 1600 | 3200;
@@ -101,44 +101,44 @@ interface GuideMetadata {
 
 const PRESET_GUIDES: Record<Exclude<LabPresetId, 'custom'>, GuideMetadata> = {
   'am-linear': {
-    title: 'Clean AM Radio Signal (μ = 0.75)',
+    title: 'Conventional Linear AM (μ = 0.75)',
     description:
-      'The outer signal outline smoothly follows your message without crossing zero. Look at the Carrier vs. Sideband power below to see why standard AM puts most energy into the carrier wave instead of the message.',
+      'Envelope |z(t)| cleanly tracks m(t) without zero-crossing reversal. Inspect Carrier vs. Sideband power below to see why AM efficiency stays below 33.3%.',
   },
   'am-overmod': {
-    title: 'Over-Modulated AM Distortion (μ = 1.45)',
+    title: 'AM Over-Modulation Distortion (μ = 1.45)',
     description:
-      'When modulation index μ goes above 1.0, the signal outline flips past zero and turns upside down. Even with zero noise, a simple envelope detector produces distorted sound.',
+      'When μ > 1.0, 1 + μ·m(t)/Am drops below zero and reverses carrier phase. Notice Output SINAD collapsing even without channel noise.',
   },
   'ssb-usb': {
-    title: 'Single-Sideband Upper Band (50% Less Bandwidth)',
+    title: 'Hilbert-Phasing SSB-USB (50% Bandwidth Saving)',
     description:
-      'A 90° phase shift (Hilbert transform) removes both the carrier wave and the lower sideband. Only one upper frequency band remains, saving half the spectrum.',
+      'Using the 90° Hilbert transform cancels the carrier and lower sideband, leaving only [fc, fc + fm] on the FFT spectrum with 100% power efficiency.',
   },
   'dsb-phase-err': {
-    title: 'Receiver Phase Mismatch Error (65° Offset)',
+    title: 'DSB-SC Coherent LO Phase Error (Δφ = 65°)',
     description:
-      'Suppressed-carrier AM needs the receiver oscillator to stay synced with the transmitter. When the phase angle is off by 65°, the recovered signal drops to cos(65°) ≈ 42% strength.',
+      'Suppressed-carrier DSB-SC requires phase synchronization. A 65° local oscillator offset attenuates demodulated output by cos(65°) ≈ 0.42.',
   },
   wbfm: {
-    title: 'Wideband FM & Sideband Spread (β = 3.5)',
+    title: 'Wideband FM & Bessel Sidebands (β = 3.5)',
     description:
-      'Notice the signal height stays flat (a circle on the I/Q diagram) while the message hides in changing frequency. Multiple sidebands fill the shaded Carson bandwidth window.',
+      'Observe constant-envelope amplitude on the I/Q circle alongside multiple Bessel sideband pairs filling the Carson Bandwidth window.',
   },
   'pm-phase': {
-    title: 'Phase Modulation & Phase Recovery (Δθ = 1.8 rad)',
+    title: 'Phase Modulation & Unwrapped Discriminator',
     description:
-      'Carrier phase angle shifts directly with message height m(t). An unwrapped phase detector reads those angle shifts cleanly to recover the message.',
+      'Phase deviation Δθ = 1.8 rad shifts carrier angle directly proportional to m(t); unwrapped phase demodulation tracks baseband transitions accurately.',
   },
   'gibbs-square': {
-    title: 'Building a Square Wave from Sine Waves (Gibbs Effect, N = 7)',
+    title: 'Fourier Partial Sum & Gibbs Phenomenon (N = 7)',
     description:
-      'Adding 7 sine harmonics approximates a square wave, but notice the ~9% overshoot spikes near every sharp vertical jump.',
+      'Compare the ideal square wave against its 7-harmonic Fourier series synthesis—notice the ~9% ringing overshoot near sharp discontinuities.',
   },
   'low-snr': {
-    title: 'Noise Resistance in Wideband FM (6 dB Channel SNR)',
+    title: 'Low-SNR AWGN Processing Gain (FM vs. 6 dB Channel)',
     description:
-      'Even when heavy white noise covers the received radio wave r(t), wideband FM spreads the signal over more bandwidth so the recovered audio stays much cleaner.',
+      'Despite heavy additive noise in Rx r(t), wideband FM quadrature discrimination yields significantly higher Post-Detection SNR than the channel.',
   },
 };
 
@@ -151,6 +151,7 @@ function getRecommendedDemodulator(mod: ModulationScheme): DemodulationScheme {
     case 'dsb-sc':
     case 'ssb-usb':
     case 'ssb-lsb':
+    case 'vsb':
       return 'coherent';
     case 'fm':
       return 'quadrature-fm';
@@ -164,19 +165,19 @@ function getDemodMismatchReason(
   demod: DemodulationScheme
 ): string | null {
   if (mod === 'baseband' && demod !== 'none') {
-    return 'Baseband signals do not use a high-frequency carrier—switch the receiver to Direct Low-Pass Filter.';
+    return 'Baseband signals have no RF carrier—use Direct / LPF instead of a carrier demodulator.';
   }
   if (mod === 'am' && (demod === 'quadrature-fm' || demod === 'phase-pm' || demod === 'none')) {
-    return 'Standard AM stores information in signal height (amplitude)—use an Envelope Detector or Coherent Sync receiver.';
+    return 'Conventional AM carries information in signal amplitude—use Envelope Detector or Coherent LO.';
   }
-  if ((mod === 'dsb-sc' || mod === 'ssb-usb' || mod === 'ssb-lsb') && demod !== 'coherent') {
-    return `${mod.toUpperCase()} removes the carrier wave and flips phase at zero crossings—switch to Coherent Sync (Local Oscillator) to recover it cleanly.`;
+  if ((mod === 'dsb-sc' || mod === 'ssb-usb' || mod === 'ssb-lsb' || mod === 'vsb') && demod !== 'coherent') {
+    return `${mod.toUpperCase()} suppresses the carrier and requires synchronous recovery—use Coherent LO for faithful demodulation.`;
   }
   if (mod === 'fm' && demod !== 'quadrature-fm') {
-    return 'FM stores information in changing frequency, not height—use Quadrature FM detection for clean recovery.';
+    return 'FM encodes message amplitude in instantaneous frequency—Envelope and Coherent detectors cannot recover FM linearly; use Quadrature FM.';
   }
   if (mod === 'pm' && demod !== 'phase-pm') {
-    return 'PM stores information directly in carrier phase angle—use the Phase Detector (PM) for accurate recovery.';
+    return 'PM encodes message directly in carrier phase—use Phase Discriminator (PM) for distortion-free demodulation.';
   }
   return null;
 }
@@ -208,6 +209,11 @@ function getActiveModulationLatex(mod: ModulationScheme): { label: string; latex
         label: 'Hilbert Lower Sideband (LSB)',
         latex: String.raw`s_{\text{LSB}}(t)=A_c\big[m_n(t)\cos(\omega_c t)+\hat{m}_n(t)\sin(\omega_c t)\big]`,
       };
+    case 'vsb':
+      return {
+        label: 'Vestigial Sideband (VSB)',
+        latex: String.raw`H_{\text{VSB}}(f_c + f) + H_{\text{VSB}}(f_c - f) = 1 \;(|f| \le f_v), \quad B = W + f_v`,
+      };
     case 'fm':
       return {
         label: 'Frequency Modulation & Carson BW',
@@ -221,94 +227,8 @@ function getActiveModulationLatex(mod: ModulationScheme): { label: string; latex
   }
 }
 
-function buildPresetSetup(
-  id: Exclude<LabPresetId, 'custom'>,
-  patch?: SignalLabLaunchConfig['configPatch']
-): {
-  config: SimulationConfig;
-  traces: TraceKey[];
-  tab: ControlTab;
-} {
-  const next = createDefaultSimulationConfig();
-  let traces: TraceKey[] = ['transmitted', 'envelope', 'demodulated'];
-  let tab: ControlTab = 'txrx';
-
-  if (id === 'am-linear') {
-    next.txRx.modulation = 'am';
-    next.txRx.amModulationIndex = 0.75;
-    next.txRx.demodulation = 'envelope';
-    next.channel.awgnEnabled = true;
-    next.channel.snrDb = 22;
-    traces = ['transmitted', 'envelope', 'demodulated'];
-    tab = 'txrx';
-  } else if (id === 'am-overmod') {
-    next.txRx.modulation = 'am';
-    next.txRx.amModulationIndex = 1.45;
-    next.txRx.demodulation = 'envelope';
-    next.channel.awgnEnabled = false;
-    traces = ['transmitted', 'envelope', 'demodulated'];
-    tab = 'txrx';
-  } else if (id === 'ssb-usb') {
-    next.source.frequencyHz = 64;
-    next.txRx.modulation = 'ssb-usb';
-    next.txRx.demodulation = 'coherent';
-    next.channel.awgnEnabled = true;
-    next.channel.snrDb = 24;
-    traces = ['message', 'demodulated', 'transmitted'];
-    tab = 'txrx';
-  } else if (id === 'dsb-phase-err') {
-    next.txRx.modulation = 'dsb-sc';
-    next.txRx.demodulation = 'coherent';
-    next.txRx.localOscPhaseErrorDeg = 65;
-    next.channel.awgnEnabled = false;
-    traces = ['message', 'demodulated', 'transmitted'];
-    tab = 'txrx';
-  } else if (id === 'wbfm') {
-    next.txRx.modulation = 'fm';
-    next.txRx.fmBeta = 3.5;
-    next.txRx.demodulation = 'quadrature-fm';
-    next.channel.awgnEnabled = true;
-    next.channel.snrDb = 20;
-    traces = ['transmitted', 'message', 'demodulated'];
-    tab = 'txrx';
-  } else if (id === 'pm-phase') {
-    next.txRx.modulation = 'pm';
-    next.txRx.pmDeviationRad = 1.8;
-    next.txRx.demodulation = 'phase-pm';
-    next.channel.awgnEnabled = true;
-    next.channel.snrDb = 22;
-    traces = ['message', 'demodulated', 'transmitted'];
-    tab = 'txrx';
-  } else if (id === 'gibbs-square') {
-    next.source.waveform = 'square';
-    next.source.frequencyHz = 32;
-    next.source.harmonicsCount = 7;
-    next.txRx.modulation = 'baseband';
-    next.txRx.demodulation = 'none';
-    next.channel.awgnEnabled = false;
-    traces = ['message', 'fourierApprox'];
-    tab = 'source';
-  } else if (id === 'low-snr') {
-    next.txRx.modulation = 'fm';
-    next.txRx.fmBeta = 2.5;
-    next.txRx.demodulation = 'quadrature-fm';
-    next.channel.awgnEnabled = true;
-    next.channel.snrDb = 6;
-    traces = ['received', 'message', 'demodulated'];
-    tab = 'channel';
-  }
-
-  if (patch?.source) next.source = { ...next.source, ...patch.source };
-  if (patch?.txRx) next.txRx = { ...next.txRx, ...patch.txRx };
-  if (patch?.channel) next.channel = { ...next.channel, ...patch.channel };
-
-  return { config: next, traces, tab };
-}
-
-function createInitialExperimentParams(
-  launchedResourceId?: string | null
-): ExperimentParamsById {
-  const base: ExperimentParamsById = {
+function createInitialExperimentParams(): ExperimentParamsById {
+  return {
     'satellite-telemetry': { ...APPLICATION_EXPERIMENT_REGISTRY['satellite-telemetry'].defaultParams },
     'pulse-doppler-radar': { ...APPLICATION_EXPERIMENT_REGISTRY['pulse-doppler-radar'].defaultParams },
     'optical-fiber': { ...APPLICATION_EXPERIMENT_REGISTRY['optical-fiber'].defaultParams },
@@ -316,181 +236,92 @@ function createInitialExperimentParams(
     'radio-broadcasting': { ...APPLICATION_EXPERIMENT_REGISTRY['radio-broadcasting'].defaultParams },
     sdr: { ...APPLICATION_EXPERIMENT_REGISTRY.sdr.defaultParams },
   };
-  const resource = getResourceLabConfigById(launchedResourceId ?? undefined);
-  if (resource?.labLaunch.mode === 'experiment') {
-    const launch = resource.labLaunch;
-    switch (launch.experimentId) {
-      case 'satellite-telemetry':
-        base['satellite-telemetry'] = {
-          ...base['satellite-telemetry'],
-          ...launch.experimentParamsOverride,
-        };
-        break;
-      case 'pulse-doppler-radar':
-        base['pulse-doppler-radar'] = {
-          ...base['pulse-doppler-radar'],
-          ...launch.experimentParamsOverride,
-        };
-        break;
-      case 'optical-fiber':
-        base['optical-fiber'] = {
-          ...base['optical-fiber'],
-          ...launch.experimentParamsOverride,
-        };
-        break;
-      case 'massive-mimo':
-        base['massive-mimo'] = {
-          ...base['massive-mimo'],
-          ...launch.experimentParamsOverride,
-        };
-        break;
-      case 'radio-broadcasting':
-        base['radio-broadcasting'] = {
-          ...base['radio-broadcasting'],
-          ...launch.experimentParamsOverride,
-        };
-        break;
-      case 'sdr':
-        base.sdr = {
-          ...base.sdr,
-          ...launch.experimentParamsOverride,
-        };
-        break;
-    }
-  }
-  return base;
 }
 
 export function InteractiveLabView({
   externalPreset,
   activeExperimentId = null,
+  experimentParamOverrides = null,
   unknownExperimentId = null,
   experimentLaunchNonce = 0,
-  initialPresetId,
-  launchedResourceId = null,
-  resourceLaunchNonce = 0,
   onSelectExperiment,
   onExitExperiment,
   onBackToApplications,
   onDismissUnknownExperiment,
   onNavigate,
 }: InteractiveLabViewProps) {
-  const resolvedResource = useMemo(
-    () => getResourceLabConfigById(launchedResourceId ?? undefined),
-    [launchedResourceId]
-  );
+  const chartTheme = useChartTheme();
+  const traceCatalog = useMemo(() => getTraceCatalog(chartTheme), [chartTheme]);
 
   const [experimentParamsById, setExperimentParamsById] = useState<ExperimentParamsById>(
-    () => createInitialExperimentParams(launchedResourceId)
+    () => {
+      const base = createInitialExperimentParams();
+      if (activeExperimentId && experimentParamOverrides) {
+        return {
+          ...base,
+          [activeExperimentId]: {
+            ...base[activeExperimentId],
+            ...experimentParamOverrides,
+          },
+        };
+      }
+      return base;
+    }
   );
-  const [isAdvancedMode, setIsAdvancedMode] = useState<boolean>(() =>
-    Boolean(
-      resolvedResource?.labLaunch.mode === 'experiment' &&
-        resolvedResource.labLaunch.forceAdvancedMode
-    )
-  );
+  const [isAdvancedMode, setIsAdvancedMode] = useState(false);
+  const [labMode, setLabMode] = useState<LabWorkspaceMode>('general');
+
+  useEffect(() => {
+    if (externalPreset || activeExperimentId) {
+      setLabMode('general');
+    }
+  }, [externalPreset, activeExperimentId]);
 
   useEffect(() => {
     if (!activeExperimentId) return;
-    const matchingResource =
-      resolvedResource?.labLaunch.mode === 'experiment' &&
-      resolvedResource.labLaunch.experimentId === activeExperimentId
-        ? resolvedResource.labLaunch
-        : null;
-
-    if (matchingResource) {
-      setExperimentParamsById((prev) => ({
-        ...prev,
-        [activeExperimentId]: {
-          ...APPLICATION_EXPERIMENT_REGISTRY[activeExperimentId].defaultParams,
-          ...matchingResource.experimentParamsOverride,
-        },
-      }));
-      if (matchingResource.forceAdvancedMode) {
-        setIsAdvancedMode(true);
-      }
-      return;
-    }
-
-    if (experimentLaunchNonce === 0) return;
+    if (experimentLaunchNonce === 0 && !experimentParamOverrides) return;
     setExperimentParamsById((prev) => ({
       ...prev,
       [activeExperimentId]: {
         ...APPLICATION_EXPERIMENT_REGISTRY[activeExperimentId].defaultParams,
+        ...(experimentParamOverrides ?? {}),
       },
     }));
-  }, [activeExperimentId, experimentLaunchNonce, resourceLaunchNonce, resolvedResource]);
+  }, [activeExperimentId, experimentLaunchNonce, experimentParamOverrides]);
 
-  const initialSignalSetup = useMemo(() => {
-    if (resolvedResource?.labLaunch.mode === 'signal-lab') {
-      const setup = buildPresetSetup(
-        resolvedResource.labLaunch.presetId,
-        resolvedResource.labLaunch.configPatch
-      );
-      return {
-        preset: resolvedResource.labLaunch.presetId as LabPresetId,
-        config: setup.config,
-        traces: (resolvedResource.labLaunch.visibleTraces as TraceKey[] | undefined) ?? setup.traces,
-        tab: resolvedResource.labLaunch.activeTab ?? setup.tab,
-        guide: {
-          title: `${resolvedResource.title} · Lab Model`,
-          description: resolvedResource.labLaunch.summaryText,
-        },
-      };
-    }
-    if (initialPresetId) {
-      const setup = buildPresetSetup(initialPresetId);
-      return {
-        preset: initialPresetId as LabPresetId,
-        config: setup.config,
-        traces: setup.traces,
-        tab: setup.tab,
-        guide: PRESET_GUIDES[initialPresetId],
-      };
-    }
-    return {
-      preset: 'am-linear' as LabPresetId,
-      config: createDefaultSimulationConfig(),
-      traces: ['transmitted', 'envelope', 'demodulated'] as TraceKey[],
-      tab: 'txrx' as ControlTab,
-      guide: PRESET_GUIDES['am-linear'],
-    };
-  }, []);
-
-  const [config, setConfig] = useState<SimulationConfig>(() => initialSignalSetup.config);
-  const [visibleTraces, setVisibleTraces] = useState<TraceKey[]>(() => initialSignalSetup.traces);
-  const [activePreset, setActivePreset] = useState<LabPresetId>(() => initialSignalSetup.preset);
-  const [activeTab, setActiveTab] = useState<ControlTab>(() => initialSignalSetup.tab);
+  const [config, setConfig] = useState<SimulationConfig>(() =>
+    createDefaultSimulationConfig()
+  );
+  const [visibleTraces, setVisibleTraces] = useState<TraceKey[]>([
+    'transmitted',
+    'envelope',
+    'demodulated',
+  ]);
+  const [activePreset, setActivePreset] = useState<LabPresetId>('am-linear');
+  const [activeTab, setActiveTab] = useState<ControlTab>('txrx');
   const [timeWindow, setTimeWindow] = useState<TimeWindowOption>(320);
   const [spectrumSpan, setSpectrumSpan] = useState<SpectrumSpanOption>('auto');
-  const [guide, setGuide] = useState<GuideMetadata>(() => initialSignalSetup.guide);
+  const [guide, setGuide] = useState<GuideMetadata>(PRESET_GUIDES['am-linear']);
   const [loadedFromApp, setLoadedFromApp] = useState<string | null>(null);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
+  const [mobileGuideOpen, setMobileGuideOpen] = useState(false);
+  const [justReset, setJustReset] = useState(false);
+  const resetTimerRef = useRef<number | null>(null);
+  const [draftFcText, setDraftFcText] = useState<string>(() =>
+    String(config.txRx.carrierFrequencyHz)
+  );
 
   useEffect(() => {
-    if (activeExperimentId) return;
-    if (resolvedResource?.labLaunch.mode === 'signal-lab') {
-      const launch = resolvedResource.labLaunch;
-      const setup = buildPresetSetup(launch.presetId, launch.configPatch);
-      setConfig(setup.config);
-      setActivePreset(launch.presetId);
-      setVisibleTraces((launch.visibleTraces as TraceKey[] | undefined) ?? setup.traces);
-      setActiveTab(launch.activeTab ?? setup.tab);
-      setLoadedFromApp(null);
-      setGuide({
-        title: `${resolvedResource.title} · Calibrated Model`,
-        description: launch.summaryText,
-      });
-      return;
-    }
-    if (initialPresetId && resourceLaunchNonce > 0) {
-      const setup = buildPresetSetup(initialPresetId);
-      setConfig(setup.config);
-      setActivePreset(initialPresetId);
-      setVisibleTraces(setup.traces);
-      setActiveTab(setup.tab);
-      setGuide(PRESET_GUIDES[initialPresetId]);
-    }
-  }, [activeExperimentId, resolvedResource, resourceLaunchNonce, initialPresetId]);
+    setDraftFcText(String(config.txRx.carrierFrequencyHz));
+  }, [config.txRx.carrierFrequencyHz]);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!externalPreset) return;
@@ -499,11 +330,15 @@ export function InteractiveLabView({
     next.source.waveform = p.waveform;
     next.source.frequencyHz = p.frequencyHz;
     if (p.dutyCycle !== undefined) next.source.dutyCycle = p.dutyCycle;
+    if (p.harmonicsCount !== undefined) next.source.harmonicsCount = p.harmonicsCount;
     next.txRx.modulation = p.modulation;
     next.txRx.demodulation = p.demodulation;
     if (p.amModulationIndex !== undefined) next.txRx.amModulationIndex = p.amModulationIndex;
     if (p.fmBeta !== undefined) next.txRx.fmBeta = p.fmBeta;
     if (p.pmDeviationRad !== undefined) next.txRx.pmDeviationRad = p.pmDeviationRad;
+    if (p.localOscPhaseErrorDeg !== undefined) {
+      next.txRx.localOscPhaseErrorDeg = p.localOscPhaseErrorDeg;
+    }
     if (p.carrierFrequencyHz !== undefined) next.txRx.carrierFrequencyHz = p.carrierFrequencyHz;
     if (p.attenuationDb !== undefined) next.channel.attenuationDb = p.attenuationDb;
     next.channel.awgnEnabled = p.awgnEnabled;
@@ -514,27 +349,111 @@ export function InteractiveLabView({
     setActivePreset('custom');
     setLoadedFromApp(externalPreset.sourceAppTitle);
     setGuide({ title: p.title, description: p.guide });
-    setActiveTab('txrx');
+    setActiveTab(p.initialTab ?? 'txrx');
 
     if (p.modulation === 'baseband') {
-      setVisibleTraces(['message', 'received', 'fourierApprox']);
+      setVisibleTraces(['message', 'fourierApprox']);
     } else if (p.modulation === 'am') {
       setVisibleTraces(['transmitted', 'envelope', 'demodulated']);
+    } else if (p.awgnEnabled) {
+      setVisibleTraces(['received', 'message', 'demodulated']);
     } else {
       setVisibleTraces(['message', 'demodulated', 'transmitted']);
     }
   }, [externalPreset]);
 
-  const result = useMemo(() => runSimulation(config), [config]);
+  const effectiveConfig = useMemo(() => ensureAdequateSampling(config), [config]);
+  const result = useMemo(() => runSimulation(effectiveConfig), [effectiveConfig]);
+
+  const windowSampleCount = Math.min(timeWindow, result.samples.length);
+  const playback = useSimulationPlayback({
+    totalSteps: Math.max(1, windowSampleCount),
+    stepsPerSecond: Math.max(18, Math.round(windowSampleCount / 5)),
+    defaultMode: 'dynamic',
+    wrap: true,
+    fpsCap: 30,
+  });
+  const activeSampleIndex = playback.mode === 'dynamic' ? playback.cursorIndex : null;
+  const activeSample =
+    activeSampleIndex !== null
+      ? result.samples[Math.min(result.samples.length - 1, activeSampleIndex)]
+      : undefined;
+  const playbackReadout = activeSample
+    ? `t = ${(activeSample.t * 1000).toFixed(2)} ms · m(t) = ${activeSample.message.toFixed(2)} V · s(t) = ${activeSample.transmitted.toFixed(2)} V · r(t) = ${activeSample.received.toFixed(2)} V · m̂(t) = ${activeSample.demodulated.toFixed(2)} V`
+    : 'Static complete waveform view — switch to Dynamic Flow to inspect propagation sample by sample';
 
   const applyPreset = (id: Exclude<LabPresetId, 'custom'>) => {
     setActivePreset(id);
     setLoadedFromApp(null);
     setGuide(PRESET_GUIDES[id]);
-    const setup = buildPresetSetup(id);
-    setVisibleTraces(setup.traces);
-    setActiveTab(setup.tab);
-    setConfig(setup.config);
+    const next = createDefaultSimulationConfig();
+
+    if (id === 'am-linear') {
+      next.txRx.modulation = 'am';
+      next.txRx.amModulationIndex = 0.75;
+      next.txRx.demodulation = 'envelope';
+      next.channel.awgnEnabled = true;
+      next.channel.snrDb = 22;
+      setVisibleTraces(['transmitted', 'envelope', 'demodulated']);
+      setActiveTab('txrx');
+    } else if (id === 'am-overmod') {
+      next.txRx.modulation = 'am';
+      next.txRx.amModulationIndex = 1.45;
+      next.txRx.demodulation = 'envelope';
+      next.channel.awgnEnabled = false;
+      setVisibleTraces(['transmitted', 'envelope', 'demodulated']);
+      setActiveTab('txrx');
+    } else if (id === 'ssb-usb') {
+      next.source.frequencyHz = 64;
+      next.txRx.modulation = 'ssb-usb';
+      next.txRx.demodulation = 'coherent';
+      next.channel.awgnEnabled = true;
+      next.channel.snrDb = 24;
+      setVisibleTraces(['message', 'demodulated', 'transmitted']);
+      setActiveTab('txrx');
+    } else if (id === 'dsb-phase-err') {
+      next.txRx.modulation = 'dsb-sc';
+      next.txRx.demodulation = 'coherent';
+      next.txRx.localOscPhaseErrorDeg = 65;
+      next.channel.awgnEnabled = false;
+      setVisibleTraces(['message', 'demodulated', 'transmitted']);
+      setActiveTab('txrx');
+    } else if (id === 'wbfm') {
+      next.txRx.modulation = 'fm';
+      next.txRx.fmBeta = 3.5;
+      next.txRx.demodulation = 'quadrature-fm';
+      next.channel.awgnEnabled = true;
+      next.channel.snrDb = 20;
+      setVisibleTraces(['transmitted', 'message', 'demodulated']);
+      setActiveTab('txrx');
+    } else if (id === 'pm-phase') {
+      next.txRx.modulation = 'pm';
+      next.txRx.pmDeviationRad = 1.8;
+      next.txRx.demodulation = 'phase-pm';
+      next.channel.awgnEnabled = true;
+      next.channel.snrDb = 22;
+      setVisibleTraces(['message', 'demodulated', 'transmitted']);
+      setActiveTab('txrx');
+    } else if (id === 'gibbs-square') {
+      next.source.waveform = 'square';
+      next.source.frequencyHz = 32;
+      next.source.harmonicsCount = 7;
+      next.txRx.modulation = 'baseband';
+      next.txRx.demodulation = 'none';
+      next.channel.awgnEnabled = false;
+      setVisibleTraces(['message', 'fourierApprox']);
+      setActiveTab('source');
+    } else if (id === 'low-snr') {
+      next.txRx.modulation = 'fm';
+      next.txRx.fmBeta = 2.5;
+      next.txRx.demodulation = 'quadrature-fm';
+      next.channel.awgnEnabled = true;
+      next.channel.snrDb = 6;
+      setVisibleTraces(['received', 'message', 'demodulated']);
+      setActiveTab('channel');
+    }
+
+    setConfig(next);
   };
 
   const toggleTrace = (key: TraceKey) => {
@@ -572,20 +491,24 @@ export function InteractiveLabView({
 
   const computedMaxDisplayFreqHz = useMemo(() => {
     if (spectrumSpan !== 'auto') return spectrumSpan;
-    if (config.txRx.modulation === 'baseband') {
-      return Math.max(600, Math.min(2400, config.source.frequencyHz * 12));
+    if (effectiveConfig.txRx.modulation === 'baseband') {
+      return Math.max(600, Math.min(2400, effectiveConfig.source.frequencyHz * 12));
     }
     const targetEnd = Math.max(
       result.measurements.bandwidthEndHz,
-      config.txRx.carrierFrequencyHz + 320
+      effectiveConfig.txRx.carrierFrequencyHz + 320
     );
-    return Math.min(4000, Math.max(1200, Math.ceil((targetEnd + 240) / 200) * 200));
+    return Math.min(
+      result.measurements.nyquistLimitHz ?? 4096,
+      Math.max(1200, Math.ceil((targetEnd + 240) / 200) * 200)
+    );
   }, [
     spectrumSpan,
-    config.txRx.modulation,
-    config.txRx.carrierFrequencyHz,
-    config.source.frequencyHz,
+    effectiveConfig.txRx.modulation,
+    effectiveConfig.txRx.carrierFrequencyHz,
+    effectiveConfig.source.frequencyHz,
     result.measurements.bandwidthEndHz,
+    result.measurements.nyquistLimitHz,
   ]);
 
   const showSourceControls = activeTab === 'source' || activeTab === 'all';
@@ -611,13 +534,8 @@ export function InteractiveLabView({
 
   if (activeExperimentId) {
     const activeExperiment = APPLICATION_EXPERIMENT_REGISTRY[activeExperimentId];
-    const activeResourceLaunch =
-      resolvedResource?.labLaunch.mode === 'experiment' &&
-      resolvedResource.labLaunch.experimentId === activeExperimentId
-        ? resolvedResource
-        : null;
     return (
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+      <div className="moged-container py-4 sm:py-10 space-y-4 sm:space-y-6">
         <ExperimentContextHeader
           experiment={activeExperiment}
           isAdvancedMode={isAdvancedMode}
@@ -628,18 +546,6 @@ export function InteractiveLabView({
           onExitToGeneralLab={() => onExitExperiment?.()}
           onNavigate={(route, opts) => onNavigate?.(route, opts)}
         />
-
-        {activeResourceLaunch && (
-          <ResourceCalibratedModelBanner
-            resourceId={activeResourceLaunch.id}
-            resourceTitle={activeResourceLaunch.title}
-            chapterId={activeResourceLaunch.chapterId}
-            topicId={activeResourceLaunch.topicId}
-            sectionId={activeResourceLaunch.sectionId}
-            labLaunch={activeResourceLaunch.labLaunch}
-            onNavigate={onNavigate}
-          />
-        )}
 
         {activeExperimentId === 'satellite-telemetry' && (
           <SatelliteExperimentPanel
@@ -688,31 +594,31 @@ export function InteractiveLabView({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="moged-container py-4 sm:py-10">
       {/* Unknown / Invalid Experiment Fallback Banner */}
       {unknownExperimentId && (
         <div
           role="alert"
-          className="mb-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-5 text-amber-100 space-y-3"
+          className="ml-reveal mb-6 rounded-xl border border-amber-600/40 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100 space-y-3"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="mt-1 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               <div>
-                <div className="text-base font-semibold text-amber-200">
-                  Could not find experiment &ldquo;{unknownExperimentId}&rdquo;
+                <div className="font-semibold text-amber-900 dark:text-amber-200">
+                  Requested experiment &ldquo;{unknownExperimentId}&rdquo; was not found
                 </div>
-                <p className="mt-1 moged-body text-slate-200">
-                  We opened the General Signal Laboratory instead. You can choose any engineering experiment below or go back to Applications.
+                <p className="mt-1 text-[#344763] dark:text-slate-300 leading-relaxed">
+                  Loaded the General Signal Engineering Laboratory instead. Select any domain-specific application experiment below or return to Applications.
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {onBackToApplications && (
                 <button
                   type="button"
                   onClick={onBackToApplications}
-                  className="min-h-[40px] rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-[15px] font-medium text-slate-200 hover:border-cyan-500/50 cursor-pointer"
+                  className="ml-card min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-[#c2cfe0] px-3.5 py-2 text-sm font-medium text-[#243652] hover:border-[#087f8c]/50 dark:border-[#3e4856] dark:bg-[#202833] dark:text-[#f1f4f8] dark:hover:border-[#35c6c8]/55 cursor-pointer"
                 >
                   Back to Applications
                 </button>
@@ -721,7 +627,7 @@ export function InteractiveLabView({
                 <button
                   type="button"
                   onClick={onDismissUnknownExperiment}
-                  className="min-h-[40px] rounded-lg border border-amber-500/40 px-3.5 py-2 text-[15px] font-medium text-amber-200 hover:bg-amber-500/20 cursor-pointer"
+                  className="min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-amber-600/40 px-3.5 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-500/40 dark:text-amber-200 dark:hover:bg-amber-500/20 cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -735,7 +641,7 @@ export function InteractiveLabView({
                 key={exp.experimentId}
                 type="button"
                 onClick={() => onSelectExperiment?.(exp.experimentId)}
-                className="min-h-[38px] rounded-lg border border-slate-700 bg-[#0b1120] px-3 py-1.5 text-[15px] font-medium text-cyan-300 hover:border-cyan-500/60 cursor-pointer"
+                className="ml-card min-h-[40px] whitespace-nowrap shrink-0 rounded-md border border-[#c2cfe0] px-3 py-2 text-sm font-medium text-[#066d78] hover:border-[#087f8c]/60 dark:border-[#3e4856] dark:text-[#47d3d5] dark:hover:border-[#35c6c8]/60 cursor-pointer"
               >
                 {exp.experimentTitle}
               </button>
@@ -744,22 +650,63 @@ export function InteractiveLabView({
         </div>
       )}
 
+      {/* Laboratory Mode Switcher */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ml-border)] pb-4">
+        <div
+          className="ml-segmented"
+          role="tablist"
+          aria-label="Laboratory mode"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={labMode === 'general'}
+            data-active={labMode === 'general'}
+            onClick={() => setLabMode('general')}
+            onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
+            className="ml-segmented-tab whitespace-nowrap"
+          >
+            General Laboratory
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={labMode === 'scheme-analysis'}
+            data-active={labMode === 'scheme-analysis'}
+            onClick={() => setLabMode('scheme-analysis')}
+            onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
+            className="ml-segmented-tab whitespace-nowrap"
+          >
+            Modulation/Demodulation Scheme Analysis
+          </button>
+        </div>
+        <div className="text-xs font-mono text-[var(--ml-text-muted)]">
+          {labMode === 'general'
+            ? 'Full Tx/Channel/Rx DSP workbench & application experiments'
+            : 'Analog communication schemes · Interactive block diagrams & node probes'}
+        </div>
+      </div>
+
+      {labMode === 'scheme-analysis' ? (
+        <ModulationSchemeLabPanel />
+      ) : (
+        <>
       {/* Header & Experiment Presets */}
-      <div className="border-b border-slate-800 pb-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h1 className="moged-page-title text-white headline-balance">
+      <div className="border-b border-[var(--ml-border)] pb-5 sm:pb-7">
+        <div className="flex flex-col gap-3.5 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="ml-h1">
               Interactive Signal Engineering Laboratory
             </h1>
-            <p className="mt-1.5 moged-page-subtitle text-slate-300">
-              Change signal, transmitter, channel, and receiver settings to watch waveforms, frequency spectra, and signal quality respond live.
+            <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl text-[var(--ml-text-muted)]">
+              Explore time, FFT spectral, and I/Q phasor behavior step by step across Source, Transmitter, Channel, and Receiver.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2.5 lg:w-auto">
             {onSelectExperiment && (
-              <label className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-700 bg-[#0b1120] px-3.5 py-2 text-[15px] text-slate-200">
-                <Compass className="h-4 w-4 text-cyan-400 shrink-0" aria-hidden="true" />
+              <label className="ml-select inline-flex w-full max-w-full min-w-0 items-center gap-2 sm:w-auto focus-within:border-[var(--ml-accent)] focus-within:ring-2 focus-within:ring-[var(--ml-accent)]">
+                <Compass className="h-4 w-4 text-[var(--ml-accent)] shrink-0" aria-hidden="true" />
                 <select
                   value=""
                   aria-label="Open application-specific experiment"
@@ -768,13 +715,13 @@ export function InteractiveLabView({
                       onSelectExperiment(e.target.value as ApplicationExperimentId);
                     }
                   }}
-                  className="bg-transparent text-[15px] font-medium text-cyan-300 focus:outline-none cursor-pointer"
+                  className="w-full min-w-0 flex-1 truncate bg-transparent font-medium text-[var(--ml-accent-text)] focus:outline-none cursor-pointer sm:w-auto"
                 >
-                  <option value="" disabled className="bg-[#0b1120]">
-                    Open Real-World Experiment...
+                  <option value="" disabled className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">
+                    Launch Application Experiment...
                   </option>
                   {ALL_EXPERIMENT_DEFINITIONS.map((exp) => (
-                    <option key={exp.experimentId} value={exp.experimentId} className="bg-[#0b1120]">
+                    <option key={exp.experimentId} value={exp.experimentId} className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">
                       {exp.experimentTitle}
                     </option>
                   ))}
@@ -784,119 +731,168 @@ export function InteractiveLabView({
 
             <button
               type="button"
-              onClick={() => applyPreset('am-linear')}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-[15px] font-medium text-slate-200 hover:border-slate-600 whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => {
+                applyPreset('am-linear');
+                setJustReset(true);
+                if (resetTimerRef.current !== null) {
+                  window.clearTimeout(resetTimerRef.current);
+                }
+                resetTimerRef.current = window.setTimeout(() => {
+                  setJustReset(false);
+                  resetTimerRef.current = null;
+                }, 1200);
+              }}
+              className={`ml-btn-secondary whitespace-nowrap shrink-0 ${
+                justReset
+                  ? '!border-emerald-500/55 !bg-emerald-500/12 !text-emerald-700 dark:!text-emerald-300'
+                  : ''
+              }`}
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>Reset Defaults</span>
+              {justReset ? (
+                <>
+                  <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Defaults Restored</span>
+                </>
+              ) : (
+                <>
+                  <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Reset Defaults</span>
+                </>
+              )}
             </button>
+            <span role="status" aria-live="polite" className="sr-only">
+              {justReset ? 'Laboratory parameters reset to defaults.' : ''}
+            </span>
           </div>
         </div>
 
         {/* Presets Bar */}
-        <div className="mt-5 flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-900 p-1.5 w-fit max-w-full">
-          {(
-            [
-              { id: 'am-linear', label: 'Clean AM' },
-              { id: 'am-overmod', label: 'AM Over-Mod' },
-              { id: 'ssb-usb', label: 'SSB-USB (Half BW)' },
-              { id: 'dsb-phase-err', label: 'Phase Sync Error' },
-              { id: 'wbfm', label: 'Wideband FM' },
-              { id: 'pm-phase', label: 'Phase Mod (PM)' },
-              { id: 'gibbs-square', label: 'Fourier Gibbs' },
-              { id: 'low-snr', label: 'Noisy Channel' },
-            ] as const
-          ).map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => applyPreset(p.id)}
-              className={`min-h-[38px] rounded-md px-3 py-1.5 text-[15px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activePreset === p.id
-                  ? 'bg-cyan-500 text-slate-950 font-semibold'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
+        <div className="mt-4 sm:mt-5 space-y-2">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+            Signal Presets
+          </div>
+          <div className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0" role="group" aria-label="Signal presets">
+            {(
+              [
+                { id: 'am-linear', label: 'AM Linear' },
+                { id: 'am-overmod', label: 'AM Over-Mod' },
+                { id: 'ssb-usb', label: 'SSB-USB (Hilbert)' },
+                { id: 'dsb-phase-err', label: 'LO Phase Error' },
+                { id: 'wbfm', label: 'Wideband FM' },
+                { id: 'pm-phase', label: 'PM Phase' },
+                { id: 'gibbs-square', label: 'Fourier Gibbs' },
+                { id: 'low-snr', label: 'Low-SNR AWGN' },
+              ] as const
+            ).map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                aria-pressed={activePreset === p.id}
+                data-active={activePreset === p.id}
+                onClick={() => applyPreset(p.id)}
+                className="ml-chip shrink-0"
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Interactive 4-Stage Signal Chain Flow */}
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-3.5 sm:mt-5 flex overflow-x-auto snap-x snap-mandatory gap-2.5 pb-1 no-scrollbar sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-3 sm:overflow-visible sm:pb-0">
           <button
             type="button"
-            onClick={() => setActiveTab('source')}
-            className={`flex items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors cursor-pointer ${
+            onClick={() => {
+              setActiveTab('source');
+              setMobileControlsOpen(true);
+            }}
+            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-3 sm:px-4 text-left transition-all cursor-pointer ${
               activeTab === 'source'
-                ? 'border-cyan-500/60 bg-cyan-500/10'
-                : 'border-slate-800 bg-[#0b1120] hover:border-slate-700'
+                ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/25'
+                : 'ml-card ml-card-interactive'
             }`}
           >
-            <div>
-              <div className="text-[14px] font-semibold text-cyan-300">1. Message Source m(t)</div>
-              <div className="mt-0.5 font-mono text-[14px] text-slate-200">
+            <div className="min-w-0 pr-2">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                01 · Source m(t)
+              </div>
+              <div className="mt-1 truncate font-mono text-xs sm:text-sm font-medium text-[var(--ml-text-primary)]">
                 {config.source.waveform} · {config.source.frequencyHz} Hz · {config.source.amplitude.toFixed(1)} V
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('txrx')}
-            className={`flex items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors cursor-pointer ${
+            onClick={() => {
+              setActiveTab('txrx');
+              setMobileControlsOpen(true);
+            }}
+            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-3 sm:px-4 text-left transition-all cursor-pointer ${
               activeTab === 'txrx'
-                ? 'border-cyan-500/60 bg-cyan-500/10'
-                : 'border-slate-800 bg-[#0b1120] hover:border-slate-700'
+                ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/25'
+                : 'ml-card ml-card-interactive'
             }`}
           >
-            <div>
-              <div className="text-[14px] font-semibold text-cyan-300">2. Transmitter s(t)</div>
-              <div className="mt-0.5 font-mono text-[14px] text-slate-200">
+            <div className="min-w-0 pr-2">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                02 · Tx Modulator s(t)
+              </div>
+              <div className="mt-1 truncate font-mono text-xs sm:text-sm font-medium text-[var(--ml-text-primary)]">
                 {config.txRx.modulation.toUpperCase()}
-                {config.txRx.modulation !== 'baseband' ? ` · fc = ${config.txRx.carrierFrequencyHz} Hz` : ' · Direct'}
+                {config.txRx.modulation !== 'baseband' ? ` · fc=${config.txRx.carrierFrequencyHz} Hz` : ' · Direct'}
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('channel')}
-            className={`flex items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors cursor-pointer ${
+            onClick={() => {
+              setActiveTab('channel');
+              setMobileControlsOpen(true);
+            }}
+            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-3 sm:px-4 text-left transition-all cursor-pointer ${
               activeTab === 'channel'
-                ? 'border-cyan-500/60 bg-cyan-500/10'
-                : 'border-slate-800 bg-[#0b1120] hover:border-slate-700'
+                ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/25'
+                : 'ml-card ml-card-interactive'
             }`}
           >
-            <div>
-              <div className="text-[14px] font-semibold text-cyan-300">3. Channel &amp; Noise</div>
-              <div className="mt-0.5 font-mono text-[14px] text-slate-200">
-                {config.channel.awgnEnabled ? `Noise SNR ${config.channel.snrDb} dB` : 'Clean (No Noise)'} · Loss {config.channel.attenuationDb} dB
+            <div className="min-w-0 pr-2">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                03 · Physical Channel
+              </div>
+              <div className="mt-1 truncate font-mono text-xs sm:text-sm font-medium text-[var(--ml-text-primary)]">
+                {config.channel.awgnEnabled ? `AWGN ${config.channel.snrDb} dB` : 'Noiseless'} · Atten {config.channel.attenuationDb} dB
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('txrx')}
-            className={`flex items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors cursor-pointer ${
+            onClick={() => {
+              setActiveTab('txrx');
+              setMobileControlsOpen(true);
+            }}
+            className={`min-w-[72%] shrink-0 snap-start sm:min-w-0 flex items-center justify-between rounded-xl border px-3.5 py-3 sm:px-4 text-left transition-all cursor-pointer ${
               activeTab === 'txrx'
-                ? 'border-cyan-500/60 bg-cyan-500/10'
-                : 'border-slate-800 bg-[#0b1120] hover:border-slate-700'
+                ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] ring-1 ring-[var(--ml-accent)]/25'
+                : 'ml-card ml-card-interactive'
             }`}
           >
-            <div>
-              <div className="text-[14px] font-semibold text-cyan-300">4. Receiver Output</div>
-              <div className="mt-0.5 font-mono text-[14px] text-slate-200">
-                {config.txRx.demodulation} · {config.txRx.receiverAgcEnabled ? 'Auto Gain On' : 'Auto Gain Off'}
+            <div className="min-w-0 pr-2">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                04 · Rx Demodulator
+              </div>
+              <div className="mt-1 truncate font-mono text-xs sm:text-sm font-medium text-[var(--ml-text-primary)]">
+                {config.txRx.demodulation} · {config.txRx.receiverAgcEnabled ? 'AGC On' : 'AGC Off'}
               </div>
             </div>
             <CheckCircle2
               className={`h-4 w-4 shrink-0 ${
-                demodMismatch ? 'text-amber-400' : 'text-emerald-400'
+                demodMismatch ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
               }`}
               aria-hidden="true"
             />
@@ -904,192 +900,197 @@ export function InteractiveLabView({
         </div>
 
         {/* Active Experiment Guide + Live Math Card */}
-        <div className="mt-4 grid gap-4 rounded-xl border border-slate-800 bg-[#0b1120] p-4 sm:p-5 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-2">
-              <Sparkles className="h-5 w-5 text-cyan-400 shrink-0" aria-hidden="true" />
-              <span className="moged-card-title text-white">
+        <div className="ml-feature-band mt-3.5 sm:mt-5 rounded-2xl border p-4 sm:p-6">
+          <button
+            type="button"
+            onClick={() => setMobileGuideOpen((v) => !v)}
+            aria-expanded={mobileGuideOpen}
+            className="flex min-h-[44px] w-full items-center justify-between gap-2 text-left lg:hidden cursor-pointer"
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <Sparkles className="h-4 w-4 text-[var(--ml-accent)] shrink-0" aria-hidden="true" />
+              <span className="truncate font-display text-base font-semibold text-[var(--ml-text-primary)]">
                 {guide.title}
               </span>
-              {loadedFromApp && (
-                <span className="font-mono moged-support text-cyan-300">
-                  · Loaded from {loadedFromApp}
-                </span>
-              )}
             </div>
-            <p className="mt-1.5 moged-body text-slate-300">
-              {guide.description}
-            </p>
-          </div>
+            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[var(--ml-accent-text)]">
+              <span>{mobileGuideOpen ? 'Hide' : 'Guide & Math'}</span>
+              {mobileGuideOpen ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
+            </span>
+          </button>
 
-          <div className="moged-math-box lg:col-span-5">
-            <div className="moged-support font-medium text-slate-400">
-              Active Equation · {activeFormula.label}
+          <div className={`${mobileGuideOpen ? 'ml-reveal mt-3 grid' : 'hidden'} gap-4 lg:grid lg:grid-cols-12 lg:items-center`}>
+            <div className="min-w-0 lg:col-span-7">
+              <div className="hidden lg:flex flex-wrap items-center gap-2">
+                <Sparkles className="h-4 w-4 text-[var(--ml-accent)] shrink-0" aria-hidden="true" />
+                <span className="ml-h3">
+                  {guide.title}
+                </span>
+                {loadedFromApp && (
+                  <span className="font-mono text-xs sm:text-[13px] text-[var(--ml-accent-text)]">
+                    · Loaded from {loadedFromApp}
+                  </span>
+                )}
+              </div>
+              <p className="ml-body-sm lg:mt-2">
+                {guide.description}
+              </p>
             </div>
-            <div className="mt-1.5 text-cyan-200">
-              <MathFormula latex={activeFormula.latex} displayMode variant="display" />
+
+            <div className="ml-plot min-w-0 rounded-xl border px-3.5 sm:px-4 py-2.5 sm:py-3 lg:col-span-5">
+              <div className="ml-label font-medium">
+                Active Model · {activeFormula.label}
+              </div>
+              <div className="mt-1.5 overflow-x-auto text-sm sm:text-base text-[var(--ml-accent-text)]">
+                <MathFormula latex={activeFormula.latex} />
+              </div>
             </div>
           </div>
         </div>
-
-        {resolvedResource?.labLaunch.mode === 'signal-lab' && (
-          <div className="mt-4">
-            <ResourceCalibratedModelBanner
-              resourceId={resolvedResource.id}
-              resourceTitle={resolvedResource.title}
-              chapterId={resolvedResource.chapterId}
-              topicId={resolvedResource.topicId}
-              sectionId={resolvedResource.sectionId}
-              labLaunch={resolvedResource.labLaunch}
-              onNavigate={onNavigate}
-            />
-          </div>
-        )}
       </div>
 
       {/* Main Two-Zone Workbench */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        {/* Left Control Deck */}
-        <aside className="space-y-4 lg:col-span-4">
-          {/* Control Deck Stage Selector Tabs */}
-          <div className="flex items-center justify-between gap-1 rounded-lg bg-slate-900 p-1">
-            {(
-              [
-                { id: 'source', label: '1. Source' },
-                { id: 'txrx', label: '2. Tx & Rx' },
-                { id: 'channel', label: '3. Channel' },
-                { id: 'all', label: 'All' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[38px] flex-1 rounded-md px-2.5 py-1.5 text-[15px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                  activeTab === tab.id
-                    ? 'bg-cyan-500 text-slate-950 font-semibold'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+      <div className="mt-4 sm:mt-6 grid gap-4 sm:gap-6 lg:grid-cols-12">
+        {/* Left Compact Control Deck */}
+        <aside className="min-w-0 space-y-4 lg:col-span-4">
+          <button
+            type="button"
+            onClick={() => setMobileControlsOpen((v) => !v)}
+            aria-expanded={mobileControlsOpen}
+            className="ml-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-[#c2cfe0] px-4 py-2.5 text-left text-sm font-semibold text-[#066d78] dark:border-[#3e4856] dark:text-[#47d3d5] lg:hidden cursor-pointer"
+          >
+            <span className="inline-flex min-w-0 items-center gap-2">
+              <Sliders className="h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
+              <span className="truncate">
+                Adjust Parameters ({config.txRx.modulation.toUpperCase()} · {config.source.waveform})
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[#52647b] dark:text-slate-300">
+              <span>{mobileControlsOpen ? 'Hide' : 'Controls'}</span>
+              {mobileControlsOpen ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
+            </span>
+          </button>
+
+          <div className={`${mobileControlsOpen ? 'ml-reveal block' : 'hidden'} space-y-4 lg:block`}>
+            {/* Control Deck Stage Selector Tabs */}
+            <div
+              className="ml-segmented flex w-full max-w-full flex-nowrap overflow-x-auto no-scrollbar"
+              role="tablist"
+              aria-label="Laboratory control deck stages"
+            >
+              {(
+                [
+                  { id: 'source', label: '1. Source' },
+                  { id: 'txrx', label: '2. Tx & Rx' },
+                  { id: 'channel', label: '3. Channel' },
+                  { id: 'all', label: 'All' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  tabIndex={activeTab === tab.id ? 0 : -1}
+                  data-active={activeTab === tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
+                  className="ml-segmented-tab flex-1 !px-2 lg:!px-1.5 xl:!px-2.5 lg:!text-[11.5px] xl:!text-[13px] whitespace-nowrap"
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
 
           {/* Section 1: Input / Source */}
           {showSourceControls && (
-            <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5">
-              <h2 className="moged-card-title text-cyan-300">
-                1. Message Source Settings
+            <section className="ml-card ml-tab-panel rounded-2xl border p-4 sm:p-5">
+              <h2 className="ml-h3 text-[var(--ml-accent-text)]">
+                1. Input / Source Parameters
               </h2>
-              <p className="mt-1 moged-support text-slate-400">
-                Choose the baseband message signal you want to send.
-              </p>
-              <div className="mt-4 space-y-4">
+              <div className="mt-4 space-y-4 text-[15px]">
                 <div>
-                  <label htmlFor="lab-waveform" className="block moged-control font-medium text-slate-200">
-                    Waveform Shape
+                  <label htmlFor="lab-waveform" className="block font-medium text-[var(--ml-text-secondary)]">
+                    Signal Type
                   </label>
                   <select
                     id="lab-waveform"
                     value={config.source.waveform}
                     onChange={(e) => updateSource({ waveform: e.target.value as WaveformType })}
-                    className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-[15px] text-slate-100"
+                    className="ml-select mt-1.5 w-full"
                   >
-                    <option value="sine">Sine Wave (Single Tone)</option>
-                    <option value="square">Square Wave (Sharp Jumps)</option>
-                    <option value="triangle">Triangle Wave (Linear Ramps)</option>
-                    <option value="pulse">Rectangular Pulse (On / Off)</option>
+                    <option value="sine" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Sinusoidal</option>
+                    <option value="square" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Square Wave</option>
+                    <option value="triangle" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Triangle Wave</option>
+                    <option value="pulse" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Rectangular Pulse</option>
                   </select>
                 </div>
 
-                <ParameterSlider
+                <SliderControl
+                  id="lab-amp"
                   label="Message Amplitude (Am)"
                   value={config.source.amplitude}
-                  displayValue={`${config.source.amplitude.toFixed(2)} V`}
                   min={0.2}
                   max={2.0}
                   step={0.1}
                   unit="V"
-                  defaultValue={1.0}
-                  description="Peak height of the original baseband message wave."
-                  higherEffect="Increases message power and boosts signal strength relative to noise."
-                  lowerEffect="Makes the signal weaker and lowers AM modulation depth."
                   onChange={(v) => updateSource({ amplitude: v })}
                 />
 
-                <ParameterSlider
+                <SliderControl
+                  id="lab-freq"
                   label="Message Frequency (fm)"
                   value={config.source.frequencyHz}
-                  displayValue={`${config.source.frequencyHz} Hz`}
                   min={16}
                   max={120}
                   step={4}
                   unit="Hz"
-                  defaultValue={40}
-                  description="How fast the original message waveform repeats each second."
-                  higherEffect="Spreads sidebands further apart and increases required signal bandwidth."
-                  lowerEffect="Produces slower waves and narrower sideband spacing."
                   onChange={(v) => updateSource({ frequencyHz: v })}
                 />
 
-                <ParameterSlider
-                  label="Starting Phase Shift"
+                <SliderControl
+                  id="lab-phase"
+                  label="Initial Phase"
                   value={config.source.phaseDeg}
-                  displayValue={`${config.source.phaseDeg}°`}
                   min={0}
                   max={180}
                   step={15}
                   unit="deg"
-                  defaultValue={0}
-                  compact
-                  description="Shifts the starting horizontal position of the message wave in degrees."
                   onChange={(v) => updateSource({ phaseDeg: v })}
                 />
 
                 {config.source.waveform === 'pulse' && (
-                  <ParameterSlider
+                  <SliderControl
+                    id="lab-duty"
                     label="Pulse Duty Cycle"
                     value={config.source.dutyCycle}
-                    displayValue={`${Math.round(config.source.dutyCycle * 100)}%`}
                     min={0.1}
                     max={0.9}
                     step={0.05}
-                    unit="ratio"
-                    defaultValue={0.5}
-                    description="Fraction of each cycle where the rectangular pulse stays high."
-                    higherEffect="Widens the time pulse and narrows the frequency main lobe."
-                    lowerEffect="Makes pulses narrower in time and spreads frequency energy wider."
+                    unit=""
                     onChange={(v) => updateSource({ dutyCycle: v })}
                   />
                 )}
 
-                <ParameterSlider
-                  label="DC Offset (Constant Bias)"
+                <SliderControl
+                  id="lab-dc"
+                  label="DC Offset"
                   value={config.source.dcOffset}
-                  displayValue={`${config.source.dcOffset.toFixed(1)} V`}
                   min={-1.0}
                   max={1.0}
                   step={0.1}
                   unit="V"
-                  defaultValue={0}
-                  compact
-                  description="Shifts the entire waveform up or down by a steady DC voltage."
                   onChange={(v) => updateSource({ dcOffset: v })}
                 />
 
-                <ParameterSlider
-                  label="Fourier Sine Harmonics (N)"
+                <SliderControl
+                  id="lab-harmonics"
+                  label="Fourier Harmonics (N)"
                   value={config.source.harmonicsCount}
-                  displayValue={`${config.source.harmonicsCount} terms`}
                   min={1}
                   max={35}
                   step={1}
                   unit="terms"
-                  defaultValue={9}
-                  description="Number of sine waves added together to build square, triangle, or pulse shapes."
-                  higherEffect="Makes sharp corners cleaner and pushes Gibbs ringing closer to the edge."
-                  lowerEffect="Produces smoother, rounder edges with fewer high-frequency components."
                   onChange={(v) => updateSource({ harmonicsCount: v })}
                 />
               </div>
@@ -1098,18 +1099,15 @@ export function InteractiveLabView({
 
           {/* Section 2: Transmitter & Receiver */}
           {showTxRxControls && (
-            <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5">
-              <h2 className="moged-card-title text-cyan-300">
+            <section className="ml-card ml-tab-panel rounded-2xl border p-4 sm:p-5">
+              <h2 className="ml-h3 text-[var(--ml-accent-text)]">
                 2. Transmitter &amp; Receiver
               </h2>
-              <p className="mt-1 moged-support text-slate-400">
-                Choose how the message rides on a carrier wave and how the receiver recovers it.
-              </p>
-              <div className="mt-4 space-y-4">
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                  <div>
-                    <label htmlFor="lab-mod" className="block moged-control font-medium text-slate-200">
-                      Modulation Type
+              <div className="mt-4 space-y-4 text-[15px]">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2 min-w-0">
+                  <div className="min-w-0">
+                    <label htmlFor="lab-mod" className="block font-medium text-[var(--ml-text-secondary)]">
+                      Modulation Scheme
                     </label>
                     <select
                       id="lab-mod"
@@ -1121,21 +1119,22 @@ export function InteractiveLabView({
                           demodulation: getRecommendedDemodulator(mod),
                         });
                       }}
-                      className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-[15px] text-slate-100"
+                      className="ml-select mt-1.5 w-full"
                     >
-                      <option value="baseband">Baseband (No Carrier)</option>
-                      <option value="am">Conventional AM</option>
-                      <option value="dsb-sc">DSB-SC (Suppressed Carrier)</option>
-                      <option value="ssb-usb">SSB-USB (Upper Sideband)</option>
-                      <option value="ssb-lsb">SSB-LSB (Lower Sideband)</option>
-                      <option value="fm">FM (Frequency Mod)</option>
-                      <option value="pm">PM (Phase Mod)</option>
+                      <option value="baseband" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Baseband</option>
+                      <option value="am" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Conventional AM</option>
+                      <option value="dsb-sc" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">DSB-SC</option>
+                      <option value="ssb-usb" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">SSB-USB (Upper)</option>
+                      <option value="ssb-lsb" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">SSB-LSB (Lower)</option>
+                      <option value="vsb" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">VSB (Vestigial Sideband)</option>
+                      <option value="fm" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">FM (Frequency)</option>
+                      <option value="pm" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">PM (Phase)</option>
                     </select>
                   </div>
 
                   <div>
-                    <label htmlFor="lab-demod" className="block moged-control font-medium text-slate-200">
-                      Receiver Detector
+                    <label htmlFor="lab-demod" className="block font-medium text-[var(--ml-text-secondary)]">
+                      Demodulator
                     </label>
                     <select
                       id="lab-demod"
@@ -1143,127 +1142,154 @@ export function InteractiveLabView({
                       onChange={(e) =>
                         updateTxRx({ demodulation: e.target.value as DemodulationScheme })
                       }
-                      className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-700 bg-[#070b16] px-3 py-2 text-[15px] text-slate-100"
+                      className="ml-select mt-1.5 w-full"
                     >
-                      <option value="none">Direct Low-Pass Filter</option>
-                      <option value="envelope">Envelope Detector</option>
-                      <option value="coherent">Coherent Sync (LO)</option>
-                      <option value="quadrature-fm">Quadrature FM Detector</option>
-                      <option value="phase-pm">Phase Detector (PM)</option>
+                      <option value="none" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Direct / LPF</option>
+                      <option value="envelope" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Envelope Detector</option>
+                      <option value="coherent" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Coherent LO</option>
+                      <option value="quadrature-fm" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Quadrature FM</option>
+                      <option value="phase-pm" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Phase Discriminator (PM)</option>
                     </select>
                   </div>
                 </div>
 
                 {config.txRx.modulation !== 'baseband' && (
                   <>
-                    <ParameterSlider
-                      label="Carrier Frequency (fc)"
-                      value={config.txRx.carrierFrequencyHz}
-                      displayValue={`${config.txRx.carrierFrequencyHz} Hz`}
-                      min={256}
-                      max={1280}
-                      step={32}
-                      unit="Hz"
-                      defaultValue={640}
-                      description="Center frequency of the high-speed radio carrier wave."
-                      higherEffect="Shifts the signal spectrum higher in frequency, away from 0 Hz."
-                      lowerEffect="Moves the spectrum closer to baseband; too low can overlap with message frequencies."
-                      onChange={(v) => updateTxRx({ carrierFrequencyHz: v })}
-                    />
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label htmlFor="lab-fc" className="font-medium text-[var(--ml-text-secondary)]">
+                          Carrier Frequency (fc)
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            id="lab-fc-number"
+                            aria-label="Carrier Frequency (fc) in Hz"
+                            type="number"
+                            min={200}
+                            max={2400}
+                            step={20}
+                            value={draftFcText}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              setDraftFcText(raw);
+                              if (raw === '' || raw === '-' || raw.endsWith('.')) return;
+                              const v = Number(raw);
+                              if (Number.isFinite(v) && v >= 200 && v <= 2400) {
+                                updateTxRx({ carrierFrequencyHz: v });
+                              }
+                            }}
+                            onBlur={() => {
+                              const parsed = Number(draftFcText);
+                              if (!Number.isFinite(parsed) || draftFcText.trim() === '') {
+                                setDraftFcText(String(config.txRx.carrierFrequencyHz));
+                                return;
+                              }
+                              const clamped = Math.min(2400, Math.max(200, parsed));
+                              setDraftFcText(String(clamped));
+                              if (clamped !== config.txRx.carrierFrequencyHz) {
+                                updateTxRx({ carrierFrequencyHz: clamped });
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.currentTarget.blur();
+                              } else if (e.key === 'Escape') {
+                                setDraftFcText(String(config.txRx.carrierFrequencyHz));
+                                e.currentTarget.blur();
+                              }
+                            }}
+                            className="ml-input !min-h-[38px] w-24 !px-2.5 !py-1 text-right font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums"
+                          />
+                          <span className="font-mono text-xs text-[var(--ml-text-muted)]">Hz</span>
+                        </div>
+                      </div>
+                      <input
+                        id="lab-fc"
+                        type="range"
+                        min={200}
+                        max={2400}
+                        step={20}
+                        value={config.txRx.carrierFrequencyHz}
+                        onChange={(e) => updateTxRx({ carrierFrequencyHz: Number(e.target.value) })}
+                        className="moged-slider w-full"
+                      />
+                    </div>
 
-                    <ParameterSlider
+                    <SliderControl
+                      id="lab-ac"
                       label="Carrier Amplitude (Ac)"
                       value={config.txRx.carrierAmplitude}
-                      displayValue={`${config.txRx.carrierAmplitude.toFixed(1)} V`}
                       min={0.4}
                       max={2.0}
                       step={0.1}
                       unit="V"
-                      defaultValue={1.0}
-                      compact
-                      description="Peak voltage strength of the transmitted carrier wave."
-                      higherEffect="Increases transmitted RF power without changing bandwidth."
-                      lowerEffect="Reduces transmitted signal power relative to channel noise."
                       onChange={(v) => updateTxRx({ carrierAmplitude: v })}
                     />
                   </>
                 )}
 
                 {config.txRx.modulation === 'am' && (
-                  <ParameterSlider
+                  <SliderControl
+                    id="lab-mu"
                     label="AM Modulation Index (μ)"
                     value={config.txRx.amModulationIndex}
-                    displayValue={config.txRx.amModulationIndex.toFixed(2)}
                     min={0.1}
                     max={1.8}
                     step={0.05}
-                    unit="ratio"
-                    defaultValue={0.75}
-                    description="Controls how strongly the message changes the AM wave height. Keep μ ≤ 1.0 for clean envelope detection."
-                    higherEffect="Boosts useful sideband power efficiency, but going above 1.0 flips the envelope and causes severe distortion."
-                    lowerEffect="Produces a safe envelope, but wastes more transmitter power in the unmodulated carrier."
+                    unit=""
                     onChange={(v) => updateTxRx({ amModulationIndex: v })}
                   />
                 )}
 
                 {config.txRx.modulation === 'fm' && (
-                  <ParameterSlider
+                  <SliderControl
+                    id="lab-beta"
                     label="FM Modulation Index (β)"
                     value={config.txRx.fmBeta}
-                    displayValue={config.txRx.fmBeta.toFixed(1)}
                     min={0.2}
                     max={6.0}
                     step={0.1}
-                    unit="rad"
-                    defaultValue={2.5}
-                    description="Sets how far the FM frequency swings (β = Δf / fm)."
-                    higherEffect="Uses wider spectrum bandwidth, but strongly improves noise immunity above threshold."
-                    lowerEffect="Keeps signal bandwidth narrow (Narrowband FM), with less noise-reduction gain."
+                    unit=""
                     onChange={(v) => updateTxRx({ fmBeta: v })}
                   />
                 )}
 
                 {config.txRx.modulation === 'pm' && (
-                  <ParameterSlider
-                    label="Peak Phase Deviation (Δθ)"
+                  <SliderControl
+                    id="lab-pm"
+                    label="PM Phase Deviation (kp·Am)"
                     value={config.txRx.pmDeviationRad}
-                    displayValue={`${config.txRx.pmDeviationRad.toFixed(1)} rad`}
                     min={0.2}
                     max={4.0}
                     step={0.1}
                     unit="rad"
-                    defaultValue={1.8}
-                    description="Maximum carrier phase shift caused by the message signal."
-                    higherEffect="Creates larger phase swings and spreads frequency sidebands wider."
-                    lowerEffect="Narrows the occupied spectrum and reduces phase swing."
                     onChange={(v) => updateTxRx({ pmDeviationRad: v })}
                   />
                 )}
 
                 {config.txRx.demodulation === 'coherent' && (
-                  <ParameterSlider
-                    label="Local Oscillator Phase Error (Δφ)"
+                  <SliderControl
+                    id="lab-lo-err"
+                    label="LO Phase Sync Error (Δφ)"
                     value={config.txRx.localOscPhaseErrorDeg}
-                    displayValue={`${config.txRx.localOscPhaseErrorDeg}°`}
                     min={0}
                     max={90}
                     step={5}
                     unit="deg"
-                    defaultValue={0}
-                    description="Phase angle mismatch between the transmitter carrier and receiver reference clock."
-                    higherEffect="Weakens the recovered DSB-SC signal by cos(Δφ)—reaching complete zero output at 90°."
-                    lowerEffect="Restores full signal strength; 0° gives perfect synchronized recovery."
                     onChange={(v) => updateTxRx({ localOscPhaseErrorDeg: v })}
                   />
                 )}
 
-                <div className="flex items-start justify-between gap-3 rounded-lg border border-slate-800/80 bg-[#070b16] p-3">
+                <label
+                  htmlFor="lab-agc-toggle"
+                  className="flex min-h-[44px] items-start justify-between gap-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-3.5 cursor-pointer"
+                >
                   <div>
-                    <label htmlFor="lab-agc-toggle" className="moged-control font-medium text-slate-200 cursor-pointer">
-                      Automatic Gain Control (AGC)
-                    </label>
-                    <p className="mt-1 moged-support text-slate-400">
-                      Automatically rescales weak received signals back to normal volume after path loss.
+                    <span className="block font-medium text-[#243652] dark:text-slate-200">
+                      Receiver Automatic Gain Control (AGC)
+                    </span>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[var(--ml-text-muted)]">
+                      Compensates path loss so demodulated scale matches source amplitude.
                     </p>
                   </div>
                   <input
@@ -1271,162 +1297,142 @@ export function InteractiveLabView({
                     type="checkbox"
                     checked={config.txRx.receiverAgcEnabled}
                     onChange={(e) => updateTxRx({ receiverAgcEnabled: e.target.checked })}
-                    className="mt-1 h-5 w-5 shrink-0 accent-cyan-500 cursor-pointer"
+                    className="mt-1 h-4 w-4 shrink-0 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                   />
-                </div>
+                </label>
               </div>
             </section>
           )}
 
           {/* Section 3: Channel */}
           {showChannelControls && (
-            <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5">
-              <h2 className="moged-card-title text-cyan-300">
-                3. Channel Conditions
+            <section className="ml-card ml-tab-panel rounded-2xl border p-4 sm:p-5">
+              <h2 className="ml-h3 text-[var(--ml-accent-text)]">
+                3. Channel Impairments
               </h2>
-              <p className="mt-1 moged-support text-slate-400">
-                Simulate real-world distance loss, random thermal noise, filtering, and echoes.
-              </p>
-              <div className="mt-4 space-y-4">
-                <ParameterSlider
-                  label="Signal Path Loss (Attenuation)"
+              <div className="mt-4 space-y-4 text-[15px]">
+                <SliderControl
+                  id="lab-atten"
+                  label="Path Attenuation"
                   value={config.channel.attenuationDb}
-                  displayValue={`${config.channel.attenuationDb} dB`}
                   min={0}
                   max={18}
                   step={1}
                   unit="dB"
-                  defaultValue={0}
-                  description="Signal strength lost while traveling through air, cables, or distance."
-                  higherEffect="Shrinks the received waveform amplitude r(t) before it enters the receiver."
-                  lowerEffect="Delivers stronger received signal power to the detector."
                   onChange={(v) => updateChannel({ attenuationDb: v })}
                 />
 
-                <div className="flex items-start justify-between gap-3 rounded-lg border border-slate-800/80 bg-[#070b16] p-3">
-                  <div>
-                    <label htmlFor="lab-awgn-toggle" className="moged-control font-medium text-slate-200 cursor-pointer">
-                      Add Thermal Noise (AWGN)
-                    </label>
-                    <p className="mt-1 moged-support text-slate-400">
-                      Adds flat random electronic noise across all frequencies.
-                    </p>
-                  </div>
+                <label
+                  htmlFor="lab-awgn-toggle"
+                  className="flex min-h-[44px] items-center justify-between gap-3 cursor-pointer"
+                >
+                  <span className="font-medium text-[#243652] dark:text-slate-200">
+                    Enable AWGN Noise
+                  </span>
                   <input
                     id="lab-awgn-toggle"
                     type="checkbox"
                     checked={config.channel.awgnEnabled}
                     onChange={(e) => updateChannel({ awgnEnabled: e.target.checked })}
-                    className="mt-1 h-5 w-5 shrink-0 accent-cyan-500 cursor-pointer"
+                    className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                   />
-                </div>
+                </label>
 
                 {config.channel.awgnEnabled && (
-                  <ParameterSlider
-                    label="Channel Signal-to-Noise Ratio (SNR)"
+                  <SliderControl
+                    id="lab-snr"
+                    label="Target Channel SNR"
                     value={config.channel.snrDb}
-                    displayValue={`${config.channel.snrDb} dB`}
                     min={-2}
                     max={32}
                     step={1}
                     unit="dB"
-                    defaultValue={22}
-                    description="Compares signal power against background noise power in decibels."
-                    higherEffect="Produces a cleaner signal and higher recovered audio/data quality."
-                    lowerEffect="Raises the blue noise floor; below ~10 dB FM hits sudden click-noise threshold."
                     onChange={(v) => updateChannel({ snrDb: v })}
                   />
                 )}
 
-                <div className="flex items-start justify-between gap-3 rounded-lg border border-slate-800/80 bg-[#070b16] p-3">
-                  <div>
-                    <label htmlFor="lab-lpf-toggle" className="moged-control font-medium text-slate-200 cursor-pointer">
-                      Channel Bandwidth Limit Filter
-                    </label>
-                    <p className="mt-1 moged-support text-slate-400">
-                      Cuts off frequencies above the filter limit to test bandlimiting distortion.
-                    </p>
-                  </div>
+                <label
+                  htmlFor="lab-lpf-toggle"
+                  className="flex min-h-[44px] items-center justify-between gap-3 cursor-pointer"
+                >
+                  <span className="font-medium text-[#243652] dark:text-slate-200">
+                    Channel Bandlimit Filter
+                  </span>
                   <input
                     id="lab-lpf-toggle"
                     type="checkbox"
                     checked={config.channel.lowPassFilterEnabled}
                     onChange={(e) => updateChannel({ lowPassFilterEnabled: e.target.checked })}
-                    className="mt-1 h-5 w-5 shrink-0 accent-cyan-500 cursor-pointer"
+                    className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                   />
-                </div>
+                </label>
 
                 {config.channel.lowPassFilterEnabled && (
-                  <ParameterSlider
+                  <SliderControl
+                    id="lab-cutoff"
                     label="Filter Cutoff Frequency"
                     value={config.channel.cutoffFrequencyHz}
-                    displayValue={`${config.channel.cutoffFrequencyHz} Hz`}
                     min={200}
                     max={3000}
                     step={100}
                     unit="Hz"
-                    defaultValue={1200}
-                    description="Highest frequency allowed to pass through the channel without blocking."
-                    higherEffect="Lets wide sidebands pass freely with minimal distortion."
-                    lowerEffect="Cuts off outer sidebands, blurring sharp signal edges."
                     onChange={(v) => updateChannel({ cutoffFrequencyHz: v })}
                   />
                 )}
 
-                <div className="flex items-start justify-between gap-3 rounded-lg border border-slate-800/80 bg-[#070b16] p-3">
-                  <div>
-                    <label htmlFor="lab-multipath-toggle" className="moged-control font-medium text-slate-200 cursor-pointer">
-                      Multipath Echo Reflections
-                    </label>
-                    <p className="mt-1 moged-support text-slate-400">
-                      Simulates signals bouncing off buildings or terrain and arriving slightly late.
-                    </p>
-                  </div>
+                <label
+                  htmlFor="lab-multipath-toggle"
+                  className="flex min-h-[44px] items-center justify-between gap-3 cursor-pointer"
+                >
+                  <span className="font-medium text-[#243652] dark:text-slate-200">
+                    Multipath Echo
+                  </span>
                   <input
                     id="lab-multipath-toggle"
                     type="checkbox"
                     checked={config.channel.multipathEnabled}
                     onChange={(e) => updateChannel({ multipathEnabled: e.target.checked })}
-                    className="mt-1 h-5 w-5 shrink-0 accent-cyan-500 cursor-pointer"
+                    className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8] cursor-pointer"
                   />
-                </div>
+                </label>
 
                 {config.channel.multipathEnabled && (
-                  <ParameterSlider
-                    label="Echo Reflection Strength"
+                  <SliderControl
+                    id="lab-multipath-gain"
+                    label="Echo Reflection Gain"
                     value={config.channel.multipathGain}
-                    displayValue={config.channel.multipathGain.toFixed(2)}
                     min={0.1}
                     max={0.8}
                     step={0.05}
-                    unit="gain"
-                    defaultValue={0.35}
-                    description="Strength of the delayed reflected copy relative to the main direct path."
-                    higherEffect="Creates deeper frequency notches and stronger waveform interference."
-                    lowerEffect="Reduces echo ripples so the main signal path dominates."
+                    unit=""
                     onChange={(v) => updateChannel({ multipathGain: v })}
                   />
                 )}
               </div>
             </section>
           )}
+          </div>
         </aside>
 
         {/* Right Displays & Calibrated Telemetry */}
-        <main className="space-y-6 lg:col-span-8">
+        <div className="min-w-0 space-y-4 sm:space-y-6 lg:col-span-8">
           {/* Actionable Receiver Compatibility Notice */}
           {demodMismatch && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-4 py-3.5 text-cyan-100">
+            <div
+              role="status"
+              aria-live="polite"
+              className="ml-reveal flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#087f8c]/45 bg-[#e3f4f6] px-4 py-3.5 text-sm text-[#17243a] dark:border-[#35c6c8]/45 dark:bg-[#35c6c8]/10 dark:text-[#f1f4f8]"
+            >
               <div className="flex items-start gap-2.5">
-                <Info className="mt-1 h-5 w-5 shrink-0 text-cyan-400" aria-hidden="true" />
-                <span className="moged-body">{demodMismatch}</span>
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#087f8c] dark:text-[#47d3d5]" aria-hidden="true" />
+                <span>{demodMismatch}</span>
               </div>
               <button
                 type="button"
                 onClick={() => updateTxRx({ demodulation: optimalDemod })}
-                className="min-h-[40px] rounded-lg bg-cyan-500 px-3.5 py-2 text-[15px] font-semibold text-slate-950 hover:bg-cyan-400 whitespace-nowrap shrink-0 cursor-pointer"
+                className="ml-btn-primary min-h-[44px] sm:min-h-[40px] rounded-lg px-3.5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Use Recommended Receiver
+                Match Optimal Receiver
               </button>
             </div>
           )}
@@ -1435,48 +1441,104 @@ export function InteractiveLabView({
           {(result.measurements.isOverModulated ||
             result.measurements.nyquistWarning ||
             lowCarrierRatioWarning) && (
-            <div className="flex flex-col gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3.5 text-amber-100">
+            <div
+              role="alert"
+              className="ml-reveal flex flex-col gap-2 rounded-xl border border-amber-600/40 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+            >
               {result.measurements.isOverModulated && (
-                <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="mt-1 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
-                  <span className="moged-body">
-                    <strong>Over-Modulation Warning (μ = {config.txRx.amModulationIndex.toFixed(2)} &gt; 1.0):</strong> The AM wave crosses zero and flips upside down, causing heavy distortion in envelope detection (Output quality SINAD: {result.measurements.outputSinadDb.toFixed(1)} dB).
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  <span>
+                    Over-Modulation Detected (μ = {config.txRx.amModulationIndex.toFixed(2)} &gt; 1.0): Envelope reversal introduces diode detector distortion (Output SINAD: {result.measurements.outputSinadDb.toFixed(1)} dB).
                   </span>
                 </div>
               )}
               {result.measurements.nyquistWarning && (
-                <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="mt-1 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
-                  <span className="moged-body">
-                    <strong>Sampling Aliasing Warning:</strong> Sidebands reach {result.measurements.bandwidthEndHz.toFixed(0)} Hz near the half-sample Nyquist limit ({config.sampleRateHz / 2} Hz). Lower carrier frequency or β to avoid folding.
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  <span>
+                    Aliasing Caution: Carrier sidebands extend to {result.measurements.bandwidthEndHz.toFixed(0)} Hz near Nyquist ({effectiveConfig.sampleRateHz / 2} Hz).
                   </span>
                 </div>
               )}
               {lowCarrierRatioWarning && (
-                <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="mt-1 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
-                  <span className="moged-body">
-                    <strong>Carrier Too Close to Message:</strong> Carrier ({config.txRx.carrierFrequencyHz} Hz) is near message frequency ({config.source.frequencyHz} Hz), so sidebands may overlap baseband.
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  <span>
+                    Low Carrier-to-Message Ratio (fc = {config.txRx.carrierFrequencyHz} Hz vs. fm = {config.source.frequencyHz} Hz): Sidebands overlap near baseband.
                   </span>
                 </div>
               )}
             </div>
           )}
 
-          {/* Time-Domain Oscilloscope */}
-          <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="moged-card-title text-white">
-                  Time-Domain Oscilloscope (Voltage vs. Time)
+          {/* Live End-to-End Signal Propagation (Tx -> Channel -> Rx) */}
+          <section className="ml-card rounded-2xl border p-4 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="ml-h3">
+                  Live End-to-End Signal Chain (Tx → Channel → Rx)
                 </h2>
-                <p className="mt-0.5 moged-support text-slate-400">
-                  Move your cursor across the graph to read exact voltages at any millisecond.
+                <p className="mt-0.5 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+                  Follow computed samples from baseband source m(t) through modulation, channel impairments, and demodulation. Click any waveform to pause and inspect that instant.
+                </p>
+              </div>
+              <span className="font-mono text-xs text-[var(--ml-accent-text)]">
+                {effectiveConfig.txRx.modulation.toUpperCase()} → {effectiveConfig.txRx.demodulation}
+              </span>
+            </div>
+
+            <SimulationPlaybackBar
+              mode={playback.mode}
+              onModeChange={playback.setMode}
+              isPlaying={playback.isPlaying}
+              onTogglePlay={playback.togglePlay}
+              onRestart={playback.restart}
+              onStepBackward={() => playback.stepBackward(4)}
+              onStepForward={() => playback.stepForward(4)}
+              speed={playback.speed}
+              onSpeedChange={playback.setSpeed}
+              totalSteps={windowSampleCount}
+              currentStep={playback.cursorIndex}
+              onSeekStep={playback.scrubToIndex}
+              seekLabel="Timeline sample position"
+              progressPct={
+                windowSampleCount > 1
+                  ? (playback.cursorIndex / (windowSampleCount - 1)) * 100
+                  : 0
+              }
+              stageLabel={
+                effectiveConfig.txRx.modulation === 'baseband'
+                  ? 'Baseband Fourier Synthesis → Channel → Receiver Filter'
+                  : `Source m(t) → ${effectiveConfig.txRx.modulation.toUpperCase()} Tx → Channel (${effectiveConfig.channel.awgnEnabled ? `${effectiveConfig.channel.snrDb} dB AWGN` : 'Clean'}) → ${effectiveConfig.txRx.demodulation} Rx`
+              }
+              readoutText={playbackReadout}
+            />
+
+            <SignalChainAnimator
+              config={effectiveConfig}
+              result={result}
+              cursorIndex={playback.cursorIndex}
+              isPlaying={playback.isPlaying && playback.mode === 'dynamic'}
+              windowSamples={windowSampleCount}
+              onSelectSampleIndex={playback.scrubToIndex}
+            />
+          </section>
+
+          {/* Time-Domain Oscilloscope */}
+          <section className="ml-card rounded-2xl border p-4 sm:p-6">
+            <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+              <div className="min-w-0">
+                <h2 className="ml-h3">
+                  Time-Domain Oscilloscope
+                </h2>
+                <p className="ml-label mt-0.5 hidden sm:block">
+                  Hover or click waveform for calibrated voltage &amp; millisecond probe
                 </p>
               </div>
 
               {/* Time Window Zoom */}
-              <div className="flex items-center gap-1 rounded-lg bg-slate-900 p-1">
+              <div className="ml-segmented max-w-full flex-nowrap overflow-x-auto no-scrollbar" role="group" aria-label="Time window duration">
                 {(
                   [
                     { val: 130, label: '16 ms' },
@@ -1487,12 +1549,10 @@ export function InteractiveLabView({
                   <button
                     key={w.val}
                     type="button"
+                    aria-pressed={timeWindow === w.val}
+                    data-active={timeWindow === w.val}
                     onClick={() => setTimeWindow(w.val)}
-                    className={`min-h-[34px] rounded-md px-3 py-1 font-mono text-[14px] transition-colors cursor-pointer ${
-                      timeWindow === w.val
-                        ? 'bg-cyan-500 text-slate-950 font-semibold'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
+                    className="ml-segmented-tab !min-h-[36px] font-mono text-xs"
                   >
                     {w.label}
                   </button>
@@ -1500,22 +1560,23 @@ export function InteractiveLabView({
               </div>
             </div>
 
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              {TRACE_CATALOG.map((t) => {
+            <div className="mb-3.5 flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:pb-0" role="group" aria-label="Visible oscilloscope traces">
+              {traceCatalog.map((t) => {
                 const active = visibleTraces.includes(t.key);
                 return (
                   <button
                     key={t.key}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleTrace(t.key)}
-                    className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-[14px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs sm:text-[13px] font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'border-slate-500 bg-slate-800 text-white'
-                        : 'border-slate-800 bg-[#070b16] text-slate-400 hover:text-slate-200'
+                        ? 'border-[var(--ml-accent)]/55 bg-[var(--ml-accent-soft)] text-[var(--ml-text-primary)] shadow-2xs'
+                        : 'ml-panel text-[var(--ml-text-muted)] hover:border-[var(--ml-border-strong)] hover:text-[var(--ml-text-primary)]'
                     }`}
                   >
                     <span
-                      className="mr-2 inline-block h-2.5 w-2.5 rounded-full"
+                      className="mr-1.5 inline-block h-2 w-3 rounded-[2px]"
                       style={{ backgroundColor: t.color }}
                       aria-hidden="true"
                     />
@@ -1529,26 +1590,27 @@ export function InteractiveLabView({
               samples={result.samples}
               visibleTraces={visibleTraces}
               windowCycles={timeWindow}
-              heightClass="h-72"
-              observationNote="Compare the green Original Message m(t) with the amber Recovered Output to spot noise, delay, or phase distortion."
+              heightClass="h-56 sm:h-84"
+              activeSampleIndex={activeSampleIndex}
+              onSelectSampleIndex={playback.scrubToIndex}
             />
           </section>
 
           {/* Frequency Domain + I/Q Diagrams */}
-          <div className="grid gap-6 md:grid-cols-12">
-            <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 md:col-span-7">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="moged-card-title text-white">
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-12 lg:grid-cols-1 xl:grid-cols-12">
+            <section className="ml-card min-w-0 rounded-2xl border p-4 sm:p-6 md:col-span-7 lg:col-span-1 xl:col-span-7">
+              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="ml-h3">
                     Frequency Spectrum (FFT)
                   </h2>
-                  <div className="mt-0.5 font-mono moged-support text-cyan-300">
-                    Active Band: {result.measurements.bandwidthStartHz.toFixed(0)}–{result.measurements.bandwidthEndHz.toFixed(0)} Hz (Width {result.measurements.carsonBandwidthHz.toFixed(0)} Hz)
+                  <div className="mt-0.5 font-mono text-xs sm:text-[13px] text-[var(--ml-accent-text)]">
+                    Band: {result.measurements.bandwidthStartHz.toFixed(0)}–{result.measurements.bandwidthEndHz.toFixed(0)} Hz (BW {result.measurements.carsonBandwidthHz.toFixed(0)} Hz)
                   </div>
                 </div>
 
                 {/* Spectrum Frequency Span Selector */}
-                <div className="flex items-center gap-1 rounded-lg bg-slate-900 p-1">
+                <div className="ml-segmented max-w-full flex-nowrap overflow-x-auto no-scrollbar" role="group" aria-label="Spectrum frequency display span">
                   {(
                     [
                       { val: 'auto', label: 'Auto' },
@@ -1560,12 +1622,10 @@ export function InteractiveLabView({
                     <button
                       key={String(sp.val)}
                       type="button"
+                      aria-pressed={spectrumSpan === sp.val}
+                      data-active={spectrumSpan === sp.val}
                       onClick={() => setSpectrumSpan(sp.val)}
-                      className={`min-h-[32px] rounded-md px-2.5 py-1 font-mono text-[13px] transition-colors cursor-pointer ${
-                        spectrumSpan === sp.val
-                          ? 'bg-cyan-500 text-slate-950 font-semibold'
-                          : 'text-slate-300 hover:text-white'
-                      }`}
+                      className="ml-segmented-tab !min-h-[36px] !px-2.5 font-mono text-xs"
                     >
                       {sp.label}
                     </button>
@@ -1584,67 +1644,63 @@ export function InteractiveLabView({
                 bandwidthStartHz={result.measurements.bandwidthStartHz}
                 bandwidthEndHz={result.measurements.bandwidthEndHz}
                 maxDisplayFreqHz={computedMaxDisplayFreqHz}
-                heightClass="h-64"
-                observationNote="Cyan peaks show transmitted carrier & sidebands. Shaded region marks occupied bandwidth; blue line shows received noise floor."
+                heightClass="h-52 sm:h-76"
               />
             </section>
 
-            <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 md:col-span-5">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <h2 className="moged-card-title text-white">
-                  I/Q Signal Map
+            <section className="ml-card min-w-0 rounded-2xl border p-4 sm:p-6 md:col-span-5 lg:col-span-1 xl:col-span-5">
+              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="ml-h3">
+                  I/Q Complex Envelope
                 </h2>
-                <span className="font-mono moged-support text-violet-300">z̃(t) = I + jQ</span>
+                <span className="font-mono text-xs sm:text-sm text-[var(--ml-indigo-text)]">z̃(t) = I + jQ</span>
               </div>
               <IQPhasorPlot
                 trajectory={result.iqTrajectory}
-                heightClass="h-64"
-                observationNote="FM/PM trace a steady circle (constant amplitude), while AM moves inward and outward along the I-axis."
+                heightClass="h-52 sm:h-76"
+                activeSampleIndex={activeSampleIndex}
               />
             </section>
           </div>
 
           {/* Numerical Measurements Grid */}
-          <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-5">
-            <h2 className="moged-card-title text-white">
-              Live Signal &amp; Link Measurements
+          <section className="ml-card rounded-2xl border p-4 sm:p-6">
+            <h2 className="ml-h3">
+              Calibrated Signal &amp; Link Measurements
             </h2>
-            <p className="mt-1 moged-support text-slate-400">
-              Key numbers comparing signal power, bandwidth, and recovered output quality.
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="mt-3 sm:mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
               <MetricBox
-                label="RF Channel SNR (Pre-Det)"
+                label="Pre-Detection SNR"
                 value={
                   config.channel.awgnEnabled
                     ? result.measurements.preDetectionSnrDb.toFixed(2)
                     : '∞'
                 }
                 unit={config.channel.awgnEnabled ? 'dB' : 'Noiseless'}
-                accent="text-cyan-300"
+                accent="text-[#066d78] dark:text-[#47d3d5]"
               />
               <MetricBox
-                label="Recovered SNR (Post-Det)"
+                label="Post-Detection SNR"
                 value={
                   config.channel.awgnEnabled
                     ? result.measurements.postDetectionSnrDb.toFixed(2)
                     : '∞'
                 }
                 unit={config.channel.awgnEnabled ? 'dB' : 'Noiseless'}
-                accent="text-emerald-400"
+                accent="text-emerald-700 dark:text-emerald-400"
               />
               <MetricBox
-                label="Output Quality (SINAD)"
+                label="Output SINAD"
                 value={result.measurements.outputSinadDb.toFixed(1)}
                 unit="dB"
                 accent={
                   result.measurements.outputSinadDb < 12
-                    ? 'text-amber-300'
-                    : 'text-emerald-300'
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : 'text-emerald-700 dark:text-emerald-300'
                 }
               />
               <MetricBox
-                label="Occupied Bandwidth"
+                label="Theoretical BW"
                 value={result.measurements.carsonBandwidthHz.toFixed(0)}
                 unit="Hz"
               />
@@ -1654,7 +1710,7 @@ export function InteractiveLabView({
                 unit="W"
               />
               <MetricBox
-                label="Transmitted Power"
+                label="Tx Signal Power"
                 value={result.measurements.txPowerW.toFixed(3)}
                 unit="W"
               />
@@ -1664,7 +1720,7 @@ export function InteractiveLabView({
                 unit="W"
               />
               <MetricBox
-                label="Strongest Tx Peak"
+                label="Dominant Tx Peak"
                 value={result.measurements.dominantTxFreqHz.toFixed(0)}
                 unit="Hz"
               />
@@ -1672,38 +1728,38 @@ export function InteractiveLabView({
 
             {/* AM Carrier vs Sideband Power Breakdown */}
             {config.txRx.modulation === 'am' && (
-              <div className="mt-5 border-t border-slate-800 pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="moged-control font-medium text-slate-200">
-                    AM Power Split: Carrier Wave vs. Useful Sidebands
+              <div className="mt-5 border-t border-[#d8e1ed] dark:border-[#303945] pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="font-medium text-[#243652] dark:text-slate-200">
+                    AM Power Budget: Carrier vs. Useful Sidebands
                   </span>
-                  <span className="font-mono moged-control font-semibold text-cyan-300">
-                    Power Efficiency η = {result.measurements.modulationEfficiencyPct.toFixed(1)}%
+                  <span className="font-mono text-[#066d78] dark:text-[#47d3d5]">
+                    Efficiency η = {result.measurements.modulationEfficiencyPct.toFixed(1)}%
                   </span>
                 </div>
-                <div className="mt-3 grid gap-3 sm:grid-cols-3 font-mono">
-                  <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5">
-                    <div className="moged-support text-slate-400">Carrier Power (Pc)</div>
-                    <div className="mt-1 text-base font-semibold text-slate-200 tabular-nums">
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  <div className="ml-panel rounded-lg border px-3.5 py-2.5 font-mono text-sm">
+                    <div className="text-xs text-[#52647b] dark:text-[#8793a3]">Carrier Power (Pc)</div>
+                    <div className="mt-1 text-base font-semibold text-[#17243a] dark:text-slate-200 tabular-nums">
                       {result.measurements.carrierPowerW.toFixed(3)} W
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5">
-                    <div className="moged-support text-slate-400">Sideband Power (Psb)</div>
-                    <div className="mt-1 text-base font-semibold text-cyan-300 tabular-nums">
+                  <div className="ml-panel rounded-lg border px-3.5 py-2.5 font-mono text-sm">
+                    <div className="text-xs text-[#52647b] dark:text-[#8793a3]">Sideband Power (Psb)</div>
+                    <div className="mt-1 text-base font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                       {result.measurements.sidebandPowerW.toFixed(3)} W
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5">
-                    <div className="moged-support text-slate-400">Peak Tx Voltage</div>
-                    <div className="mt-1 text-base font-semibold text-white tabular-nums">
+                  <div className="ml-panel rounded-lg border px-3.5 py-2.5 font-mono text-sm">
+                    <div className="text-xs text-[#52647b] dark:text-[#8793a3]">Peak Tx Voltage</div>
+                    <div className="mt-1 text-base font-semibold text-[#17243a] dark:text-white tabular-nums">
                       {result.measurements.peakTxAmplitudeV.toFixed(3)} V
                     </div>
                   </div>
                 </div>
-                <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[#d8e1ed] dark:bg-[#232b35]">
                   <div
-                    className="h-full bg-cyan-400 transition-all"
+                    className="h-full bg-[#087f8c] dark:bg-[#35c6c8] transition-all"
                     style={{
                       width: `${Math.min(100, Math.max(2, result.measurements.modulationEfficiencyPct))}%`,
                     }}
@@ -1714,16 +1770,16 @@ export function InteractiveLabView({
 
             {/* FM Bessel Sidebands */}
             {config.txRx.modulation === 'fm' && (
-              <div className="mt-5 border-t border-slate-800 pt-4">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className="moged-control font-medium text-slate-200">
-                    FM Sideband Strengths |Ac · Jn(β)|
+              <div className="mt-5 border-t border-[#d8e1ed] dark:border-[#303945] pt-4">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="font-medium text-[#243652] dark:text-slate-200">
+                    FM Bessel Sideband Magnitudes |Ac·Jn(β)|
                   </span>
-                  <span className="font-mono moged-support text-slate-400">
-                    Carrier Power Pc: {result.measurements.carrierPowerW.toFixed(3)} W
+                  <span className="font-mono text-[#52647b] dark:text-[#8793a3]">
+                    Carrier Pc: {result.measurements.carrierPowerW.toFixed(3)} W
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2.5 text-center font-mono sm:grid-cols-7">
+                <div className="grid grid-cols-3 gap-2.5 text-center font-mono text-xs sm:grid-cols-4 xl:grid-cols-7">
                   {result.besselSidebands.map((b) => {
                     const pct = Math.min(
                       100,
@@ -1732,14 +1788,14 @@ export function InteractiveLabView({
                     return (
                       <div
                         key={b.order}
-                        className="rounded-lg border border-slate-800 bg-[#070b16] p-2.5"
+                        className="ml-panel rounded-lg border p-2.5"
                       >
-                        <div className="moged-support text-slate-400">J{b.order}(β)</div>
-                        <div className="mt-1 text-base font-semibold text-cyan-300 tabular-nums">
+                        <div className="text-xs text-[#52647b] dark:text-[#8793a3]">J{b.order}(β)</div>
+                        <div className="mt-1 text-sm font-semibold text-[#066d78] dark:text-[#47d3d5] tabular-nums">
                           {b.amplitude.toFixed(2)}
                         </div>
-                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded bg-slate-800">
-                          <div className="h-full bg-cyan-400" style={{ width: `${pct}%` }} />
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded bg-[#d8e1ed] dark:bg-[#232b35]">
+                          <div className="h-full bg-[#087f8c] dark:bg-[#35c6c8]" style={{ width: `${pct}%` }} />
                         </div>
                       </div>
                     );
@@ -1751,33 +1807,81 @@ export function InteractiveLabView({
             {/* SSB Spectral Summary */}
             {(config.txRx.modulation === 'ssb-usb' ||
               config.txRx.modulation === 'ssb-lsb') && (
-              <div className="mt-5 grid gap-3 border-t border-slate-800 pt-4 sm:grid-cols-3 font-mono">
-                <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5">
-                  <div className="moged-support text-slate-400">Active Sideband</div>
-                  <div className="mt-1 text-base font-semibold text-cyan-300">
+              <div className="mt-5 grid gap-3 border-t border-[#d8e1ed] dark:border-[#303945] pt-4 sm:grid-cols-3 font-mono text-sm">
+                <div className="ml-panel rounded-lg border px-3.5 py-2.5">
+                  <div className="text-xs text-[#52647b] dark:text-[#8793a3]">Active Sideband</div>
+                  <div className="mt-1 font-semibold text-[#066d78] dark:text-[#47d3d5]">
                     {config.txRx.modulation === 'ssb-usb'
-                      ? `Upper [fc, fc + fm]`
-                      : `Lower [fc − fm, fc]`}
+                      ? `USB [fc, fc + fm]`
+                      : `LSB [fc − fm, fc]`}
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5">
-                  <div className="moged-support text-slate-400">Used Frequency Band</div>
-                  <div className="mt-1 text-base font-semibold text-white">
+                <div className="ml-panel rounded-lg border px-3.5 py-2.5">
+                  <div className="text-xs text-[#52647b] dark:text-[#8793a3]">Occupied Spectral Band</div>
+                  <div className="mt-1 font-semibold text-[#17243a] dark:text-white">
                     {result.measurements.bandwidthStartHz.toFixed(0)} –{' '}
                     {result.measurements.bandwidthEndHz.toFixed(0)} Hz
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2.5">
-                  <div className="moged-support text-slate-400">Bandwidth vs. AM / DSB</div>
-                  <div className="mt-1 text-base font-semibold text-emerald-400">
+                <div className="ml-panel rounded-lg border px-3.5 py-2.5">
+                  <div className="text-xs text-[#52647b] dark:text-[#8793a3]">Bandwidth vs. AM/DSB</div>
+                  <div className="mt-1 font-semibold text-emerald-700 dark:text-emerald-400">
                     50% Saved (B = fm)
                   </div>
                 </div>
               </div>
             )}
           </section>
-        </main>
+        </div>
       </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+interface SliderControlProps {
+  id: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  onChange: (value: number) => void;
+}
+
+function SliderControl({
+  id,
+  label,
+  value,
+  min,
+  max,
+  step,
+  unit,
+  onChange,
+}: SliderControlProps) {
+  const formatted = Number.isInteger(step) ? value.toFixed(0) : value.toFixed(2);
+  return (
+    <div className="pt-1">
+      <div className="mb-2 flex items-center justify-between gap-2 text-sm">
+        <label htmlFor={id} className="font-medium text-[var(--ml-text-secondary)]">
+          {label}
+        </label>
+        <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs sm:text-sm font-semibold text-[var(--ml-accent-text)] tabular-nums">
+          {formatted} {unit}
+        </span>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="moged-slider w-full"
+      />
     </div>
   );
 }
@@ -1786,7 +1890,7 @@ function MetricBox({
   label,
   value,
   unit,
-  accent = 'text-white',
+  accent = 'text-[var(--ml-text-primary)]',
 }: {
   label: string;
   value: string;
@@ -1794,99 +1898,14 @@ function MetricBox({
   accent?: string;
 }) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#070b16] p-3.5">
-      <div className="moged-support text-slate-400">{label}</div>
-      <div className={`mt-1 font-mono text-lg font-semibold tabular-nums ${accent}`}>
+    <div className="ml-metric-tile">
+      <div className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+        {label}
+      </div>
+      <div className={`mt-1.5 truncate font-mono text-lg sm:text-xl font-bold tabular-nums ${accent}`}>
         {value}
-        {unit && <span className="ml-1.5 text-[14px] font-normal text-slate-400">{unit}</span>}
+        {unit && <span className="ml-1 text-xs font-medium text-[var(--ml-text-muted)]">{unit}</span>}
       </div>
     </div>
   );
 }
-
-function ResourceCalibratedModelBanner({
-  resourceId,
-  resourceTitle,
-  chapterId,
-  topicId,
-  sectionId,
-  labLaunch,
-  onNavigate,
-}: {
-  resourceId: string;
-  resourceTitle: string;
-  chapterId: string;
-  topicId?: string;
-  sectionId: string;
-  labLaunch: ResourceLabLaunchConfig;
-  onNavigate?: AppNavigateFn;
-}) {
-  const isFormula = Boolean(getFormulaById(resourceId));
-  return (
-    <div className="rounded-xl border border-cyan-500/35 bg-cyan-500/[0.06] p-4 sm:p-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded bg-cyan-500/20 px-2.5 py-0.5 font-mono text-[13px] font-semibold text-cyan-200">
-              Loaded from Resources
-            </span>
-            <span className="text-base font-semibold text-white">{resourceTitle}</span>
-            <span className="text-slate-500" aria-hidden="true">·</span>
-            <span className="font-mono moged-support text-cyan-300">
-              {labLaunch.calibratedModelLabel}
-            </span>
-          </div>
-          <p className="moged-body text-slate-300">{labLaunch.summaryText}</p>
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            {labLaunch.parameterBadges.map((b) => (
-              <span
-                key={b.label}
-                className="rounded border border-slate-700 bg-[#070b16] px-2.5 py-1 font-mono text-[14px] text-slate-200"
-              >
-                <span className="text-slate-400">{b.label}:</span> {b.value}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col items-stretch gap-3 lg:items-end shrink-0">
-          <div className="moged-math-box text-cyan-200">
-            <MathFormula latex={labLaunch.equationLatex} />
-          </div>
-          {onNavigate && (
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  navigateToLesson(onNavigate, {
-                    chapterId,
-                    topicId,
-                    sectionId,
-                  })
-                }
-                className="min-h-[40px] rounded-lg border border-slate-700 bg-[#0b1120] px-3.5 py-2 text-[15px] font-medium text-slate-200 hover:border-cyan-500/50 hover:text-cyan-200 cursor-pointer"
-              >
-                Open Lesson Section
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  navigateToResourceItem(
-                    onNavigate,
-                    isFormula
-                      ? { resourceTab: 'explorer', formulaId: resourceId }
-                      : { resourceTab: 'glossary', glossaryId: resourceId }
-                  )
-                }
-                className="min-h-[40px] rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3.5 py-2 text-[15px] font-medium text-cyan-200 hover:bg-cyan-500/20 cursor-pointer"
-              >
-                Back to Resources
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-

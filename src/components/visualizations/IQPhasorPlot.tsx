@@ -1,17 +1,19 @@
+import { useChartTheme } from '../../context/ThemeContext';
 import type { IQSample } from '../../types/simulation';
 
 interface IQPhasorPlotProps {
   trajectory: IQSample[];
   heightClass?: string;
-  observationNote?: string;
+  activeSampleIndex?: number | null;
 }
 
 export function IQPhasorPlot({
   trajectory,
-  heightClass = 'h-64',
-  observationNote,
+  heightClass = 'h-72 sm:h-80',
+  activeSampleIndex = null,
 }: IQPhasorPlotProps) {
-  const size = 260;
+  const palette = useChartTheme();
+  const size = 240;
   const cx = size / 2;
   const cy = size / 2;
 
@@ -21,11 +23,19 @@ export function IQPhasorPlot({
     if (r > maxMag) maxMag = r;
   }
   maxMag *= 1.15;
-  const scale = (size * 0.39) / maxMag;
+  const scale = (size * 0.42) / maxMag;
 
   // Skip first/last 12 samples to avoid Hilbert boundary edge artifacts in trajectory display
   const cleanTraj = trajectory.length > 40 ? trajectory.slice(12, -12) : trajectory;
-  const pathData = cleanTraj
+  const activeTrajIdx =
+    cleanTraj.length > 0 && activeSampleIndex !== null
+      ? Math.min(cleanTraj.length - 1, Math.max(0, activeSampleIndex % cleanTraj.length))
+      : null;
+
+  const drawnTraj =
+    activeTrajIdx !== null ? cleanTraj.slice(0, activeTrajIdx + 1) : cleanTraj;
+
+  const pathData = drawnTraj
     .map((pt, idx) => {
       const x = cx + pt.i * scale;
       const y = cy - pt.q * scale;
@@ -33,73 +43,77 @@ export function IQPhasorPlot({
     })
     .join(' ');
 
+  const activePt =
+    cleanTraj.length > 0
+      ? activeTrajIdx !== null
+        ? cleanTraj[activeTrajIdx]
+        : cleanTraj[cleanTraj.length - 1]
+      : null;
+
+  const tipX = activePt ? cx + activePt.i * scale : cx;
+  const tipY = activePt ? cy - activePt.q * scale : cy;
+  const envMag = activePt ? Math.hypot(activePt.i, activePt.q) : 0;
+  const phaseDeg = activePt ? (Math.atan2(activePt.q, activePt.i) * 180) / Math.PI : 0;
+
   return (
-    <div className="space-y-2">
-      <div
-        className={`relative flex items-center justify-center rounded-lg border border-slate-800 bg-[#060913] p-2.5 ${heightClass}`}
-      >
-        <svg
-          viewBox={`0 0 ${size} ${size}`}
-          className="h-full max-h-full w-auto"
-          role="img"
-          aria-label="In-Phase and Quadrature (I/Q) complex signal path diagram"
-        >
-          {/* Reference Circles */}
-          <circle cx={cx} cy={cy} r={scale * 0.5} fill="none" stroke="rgba(148,163,184,0.14)" strokeDasharray="3 3" />
-          <circle cx={cx} cy={cy} r={scale * 1.0} fill="none" stroke="rgba(148,163,184,0.24)" />
+    <div className={`relative flex items-center justify-center rounded-xl border ml-plot p-3 ${heightClass}`}>
+      <svg viewBox={`0 0 ${size} ${size}`} className="h-full max-h-full w-auto" role="img" aria-label="I/Q Complex Envelope Phasor Diagram">
+        {/* Reference Circles */}
+        <circle cx={cx} cy={cy} r={scale * 0.5} fill="none" stroke={palette.grid} strokeDasharray="3 3" />
+        <circle cx={cx} cy={cy} r={scale * 1.0} fill="none" stroke={palette.gridStrong} />
 
-          {/* Orthogonal Axes */}
-          <line x1={14} y1={cy} x2={size - 14} y2={cy} stroke="rgba(148,163,184,0.28)" />
-          <line x1={cx} y1={14} x2={cx} y2={size - 14} stroke="rgba(148,163,184,0.28)" />
+        {/* Orthogonal Axes */}
+        <line x1={12} y1={cy} x2={size - 12} y2={cy} stroke={palette.axis} />
+        <line x1={cx} y1={12} x2={cx} y2={size - 12} stroke={palette.axis} />
 
-          <text
-            x={size - 12}
-            y={cy - 8}
-            textAnchor="end"
-            fill="#cbd5e1"
-            fontSize="13"
-            fontFamily="IBM Plex Mono, monospace"
-          >
-            +I (In-Phase)
-          </text>
-          <text
-            x={cx + 8}
-            y={22}
-            fill="#cbd5e1"
-            fontSize="13"
-            fontFamily="IBM Plex Mono, monospace"
-          >
-            +Q (Quad)
-          </text>
-          <text
-            x={cx + scale * 1.0 + 4}
-            y={cy + 14}
-            fill="#94a3b8"
-            fontSize="12"
-            fontFamily="IBM Plex Mono, monospace"
-          >
-            1.0
-          </text>
+        <text x={size - 14} y={cy - 8} textAnchor="end" fill={palette.tick} fontSize="12" fontFamily="IBM Plex Mono, monospace">
+          I(t)
+        </text>
+        <text x={cx + 8} y={22} fill={palette.tick} fontSize="12" fontFamily="IBM Plex Mono, monospace">
+          Q(t)
+        </text>
 
-          {/* Trajectory */}
-          <path d={pathData} fill="none" stroke="#a78bfa" strokeWidth="2" strokeLinecap="round" />
+        {/* Trajectory */}
+        {pathData && (
+          <path d={pathData} fill="none" stroke={palette.traceEnvelope} strokeWidth="1.95" strokeLinecap="round" opacity={activeSampleIndex !== null ? 0.85 : 1} />
+        )}
 
-          {/* Active tip sample */}
-          {cleanTraj.length > 0 && (
-            <circle
-              cx={cx + cleanTraj[cleanTraj.length - 1].i * scale}
-              cy={cy - cleanTraj[cleanTraj.length - 1].q * scale}
-              r="4.5"
-              fill="#22d3ee"
-            />
-          )}
-        </svg>
-      </div>
-      <p className="moged-support text-slate-400">
-        <span className="font-semibold text-violet-300">How to read:</span>{' '}
-        {observationNote ??
-          'Distance from the center shows signal strength (amplitude), and angle shows carrier phase.'}
-      </p>
+        {/* Active Rotating Phasor Vector when dynamic or tip marker in static */}
+        {activePt && (
+          <g>
+            {activeSampleIndex !== null && (
+              <>
+                <line
+                  x1={cx}
+                  y1={cy}
+                  x2={tipX}
+                  y2={tipY}
+                  stroke={palette.tracePrimary}
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx={tipX}
+                  cy={tipY}
+                  r="6.5"
+                  fill="none"
+                  stroke={palette.tracePrimary}
+                  strokeWidth="1.2"
+                  opacity="0.65"
+                />
+              </>
+            )}
+            <circle cx={tipX} cy={tipY} r="4" fill={palette.tracePrimary} />
+          </g>
+        )}
+      </svg>
+
+      {activeSampleIndex !== null && activePt && (
+        <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex items-center justify-between font-mono text-[11px] text-[var(--ml-text-muted)] tabular-nums">
+          <span>|z̃| = {envMag.toFixed(2)} V</span>
+          <span>∠z̃ = {phaseDeg.toFixed(0)}°</span>
+        </div>
+      )}
     </div>
   );
 }

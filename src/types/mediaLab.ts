@@ -224,3 +224,127 @@ export interface MediaTradeoffExperimentReport {
     engineerChoice: string;
   };
 }
+
+export type MediaPipelineStageStatus =
+  | 'pending'
+  | 'running'
+  | 'completed'
+  | 'stale'
+  | 'error';
+
+export type MediaStageIndex = 0 | 1 | 2 | 3;
+
+export interface AudioStageArtifact {
+  stageIndex: MediaStageIndex;
+  id: string;
+  shortTitle: string;
+  label: string;
+  summary: string;
+  isPlayableAudio: boolean;
+  audioNote: string;
+  sampleRateHz: number;
+  audioSamples?: Float32Array;
+  waveformPreview: number[];
+  envelope: Float32Array;
+  spectrumDb: Array<{ freqHz: number; db: number }>;
+  metrics: Array<{ label: string; value: string }>;
+  durationMs: number;
+}
+
+export interface AudioStageExecutionContext {
+  configSnapshot: AudioTransmissionConfig;
+  isDigital: boolean;
+  fsBase: number;
+  fsRf: number;
+  safeFc: number;
+  ac: number;
+  baseCutoff: number;
+  fmPeakFreqDevHz: number;
+  originalResampled: Float32Array;
+  sourceMessage?: Float32Array;
+  quantizedClean?: Float32Array;
+  txRf?: Float32Array;
+  rxRf?: Float32Array;
+  rxSignalPowerW?: number;
+  txPowerW?: number;
+  preDetectionSnrDb?: number;
+  txBits?: Uint8Array;
+  rxBits?: Uint8Array;
+  rxUnpackedRaw?: Float32Array;
+  quantizationSnrDb?: number;
+  effSnrDb?: number;
+  bitErrors?: number;
+  totalBits?: number;
+  totalPackets?: number;
+  lostPackets?: number;
+  symbolRateHz?: number;
+  bitRateBps?: number;
+  recoveredSamples?: Float32Array;
+  result?: AudioTransmissionResult;
+}
+
+export interface AudioStageExecutionOutput {
+  stageIndex: MediaStageIndex;
+  artifact: AudioStageArtifact;
+  context: AudioStageExecutionContext;
+  finalResult?: AudioTransmissionResult;
+}
+
+export interface VideoStageArtifact {
+  stageIndex: MediaStageIndex;
+  id: string;
+  shortTitle: string;
+  label: string;
+  summary: string;
+  frames: VideoFrameSample[];
+  frameMetrics: VideoFrameMetric[];
+  audioSamples: Float32Array | null;
+  audioSampleRateHz: number | null;
+  audioNote: string;
+  metrics: Array<{ label: string; value: string }>;
+  durationMs: number;
+}
+
+export interface VideoStageExecutionContext {
+  configSnapshot: VideoTransmissionConfig;
+  width: number;
+  height: number;
+  blocksX: number;
+  blocksY: number;
+  yCoeffsKeep: number;
+  cCoeffsKeep: number;
+  bytesPerBlock: number;
+  qMatrix: Float64Array;
+  effSnrDb: number;
+  sourceFrames: VideoFrameSample[];
+  encodedPackets?: Uint8Array[][];
+  compressedFrames?: VideoFrameSample[];
+  compressedFrameMetrics?: VideoFrameMetric[];
+  rxPackets?: Array<Array<{ bytes: Uint8Array; dropped: boolean; bitErrors: number }>>;
+  channelFrames?: VideoFrameSample[];
+  channelFrameMetrics?: VideoFrameMetric[];
+  totalPackets?: number;
+  lostPackets?: number;
+  totalBits?: number;
+  totalBitErrors?: number;
+  audioResampled?: Float32Array | null;
+  audioSampleRateHz?: number | null;
+  audioQuantizedClean?: Float32Array | null;
+  audioTxBits?: Uint8Array | null;
+  audioRxBits?: Uint8Array | null;
+  audioRxRaw?: Float32Array | null;
+  audioRecovered?: Float32Array | null;
+  audioSinadDb?: number | null;
+  audioBitRateKbps?: number;
+  audioBitErrors?: number;
+  audioTotalBits?: number;
+  result?: VideoTransmissionResult;
+}
+
+export interface VideoStageExecutionOutput {
+  stageIndex: MediaStageIndex;
+  artifact: VideoStageArtifact;
+  context: VideoStageExecutionContext;
+  finalResult?: VideoTransmissionResult;
+}
+

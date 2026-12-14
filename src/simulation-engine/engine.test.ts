@@ -4,7 +4,7 @@ import { computeSingleSidedMagnitude } from './fourier';
 import { computeAnalyticAndComplexEnvelope } from './hilbert';
 import { besselJ, computeCarsonBandwidth } from './modulation';
 import { computeMeanPower, generateFourierPartialSum, generateSignalSample } from './signals';
-import { createDefaultSimulationConfig, runSimulation } from './engine';
+import { createDefaultSimulationConfig, ensureAdequateSampling, runSimulation } from './engine';
 
 test('pure sine wave average power equals A^2 / 2', () => {
   const cfg = createDefaultSimulationConfig();
@@ -165,4 +165,27 @@ test('runSimulation detects AM over-modulation SINAD drop and calibrates AWGN SN
     `Expected pre-detection SNR ~12 dB, got ${noisy.measurements.preDetectionSnrDb}`
   );
   assert.ok(noisy.measurements.postDetectionSnrDb > noisy.measurements.preDetectionSnrDb);
+});
+
+test('VSB modulation passes upper sideband + vestigial filter cleanly and coherent demod recovers message', () => {
+  const cfg = createDefaultSimulationConfig();
+  cfg.source.waveform = 'sine';
+  cfg.source.frequencyHz = 48;
+  cfg.txRx.modulation = 'vsb';
+  cfg.txRx.demodulation = 'coherent';
+  cfg.txRx.carrierFrequencyHz = 640;
+  cfg.channel.awgnEnabled = false;
+
+  const res = runSimulation(cfg);
+  assert.equal(res.measurements.carsonBandwidthHz, 48 * 1.25);
+  assert.ok(res.measurements.outputSinadDb > 25, `Expected clean VSB demod, got SINAD=${res.measurements.outputSinadDb}`);
+});
+
+test('ensureAdequateSampling scales sampleRateHz and sampleCount for high manual carrier frequencies', () => {
+  const cfg = createDefaultSimulationConfig();
+  cfg.txRx.modulation = 'am';
+  cfg.txRx.carrierFrequencyHz = 2400;
+  const scaled = ensureAdequateSampling(cfg);
+  assert.ok(scaled.sampleRateHz >= 16384);
+  assert.equal(scaled.sampleRateHz / scaled.sampleCount, cfg.sampleRateHz / cfg.sampleCount);
 });

@@ -64,7 +64,7 @@ const BASE_Q_MATRIX = [
   72, 92, 95, 98, 112, 100, 103, 99,
 ];
 
-const ZIGZAG_ORDER = [
+export const ZIGZAG_ORDER = [
   0, 1, 8, 16, 9, 2, 3, 10,
   17, 24, 32, 25, 18, 11, 4, 5,
   12, 19, 26, 33, 40, 48, 41, 34,
@@ -75,7 +75,7 @@ const ZIGZAG_ORDER = [
   53, 60, 61, 54, 47, 55, 62, 63,
 ];
 
-function buildScaledQMatrix(qualityFactor: number): Float64Array {
+export function buildScaledQMatrix(qualityFactor: number): Float64Array {
   const q = Math.max(10, Math.min(98, qualityFactor));
   const scale = q < 50 ? 5000 / q : 200 - 2 * q;
   const out = new Float64Array(64);
@@ -217,7 +217,7 @@ export function computeFramePsnrAndSsim(
   };
 }
 
-function modulateAndDemodulatePacketBytes(
+export function modulateAndDemodulatePacketBytes(
   txBytes: Uint8Array,
   modulation: VideoDigitalModulation,
   effSnrDb: number,

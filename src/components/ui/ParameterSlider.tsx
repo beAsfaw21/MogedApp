@@ -1,157 +1,193 @@
-import { useId, useState } from 'react';
-import { HelpCircle, RotateCcw } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Check, RotateCcw } from 'lucide-react';
 
 interface ParameterSliderProps {
   label: string;
   value: number;
-  displayValue?: string;
-  unit?: string;
   min: number;
   max: number;
   step: number;
-  onChange: (value: number) => void;
-  description?: string;
-  higherEffect?: string;
-  lowerEffect?: string;
   defaultValue?: number;
-  accent?: 'cyan' | 'emerald' | 'amber';
-  compact?: boolean;
+  unit?: string;
+  hint?: string;
+  showNumericInput?: boolean;
+  precision?: number;
+  variant?: 'card' | 'compact';
+  onChange: (value: number) => void;
 }
-
-const ACCENT_VALUE_CLASS: Record<NonNullable<ParameterSliderProps['accent']>, string> = {
-  cyan: 'text-cyan-300',
-  emerald: 'text-emerald-300',
-  amber: 'text-amber-300',
-};
 
 export function ParameterSlider({
   label,
   value,
-  displayValue,
-  unit,
   min,
   max,
   step,
-  onChange,
-  description,
-  higherEffect,
-  lowerEffect,
   defaultValue,
-  accent = 'cyan',
-  compact = false,
+  unit = '',
+  hint,
+  showNumericInput = false,
+  precision = 2,
+  variant = 'card',
+  onChange,
 }: ParameterSliderProps) {
-  const inputId = useId();
-  const [showHelp, setShowHelp] = useState(false);
+  const sliderId = useId();
+  const numId = useId();
+  const [draftText, setDraftText] = useState<string>(() => String(value));
+  const [justReset, setJustReset] = useState(false);
+  const resetTimerRef = useRef<number | null>(null);
 
-  const hasEffectNotes = Boolean(higherEffect || lowerEffect);
-  const formatted = displayValue ?? String(value);
-  const isModifiedFromDefault =
-    defaultValue !== undefined && Math.abs(value - defaultValue) > step * 0.25;
+  useEffect(() => {
+    setDraftText(String(value));
+  }, [value]);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const formattedVal = Number.isInteger(step) && precision === 0
+    ? value.toFixed(0)
+    : Number.isInteger(value) && step >= 1
+      ? value.toFixed(0)
+      : value.toFixed(precision);
+
+  const handleNumericChange = (raw: string) => {
+    setDraftText(raw);
+    if (raw === '' || raw === '-' || raw.endsWith('.')) return;
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed)) return;
+    if (parsed >= min && parsed <= max) {
+      onChange(parsed);
+    }
+  };
+
+  const commitNumericDraft = () => {
+    const trimmed = draftText.trim();
+    if (trimmed === '' || trimmed === '-') {
+      setDraftText(String(value));
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      setDraftText(String(value));
+      return;
+    }
+    const clamped = Math.min(max, Math.max(min, parsed));
+    setDraftText(String(clamped));
+    if (clamped !== value) {
+      onChange(clamped);
+    }
+  };
+
+  const handleReset = () => {
+    if (defaultValue === undefined) return;
+    onChange(defaultValue);
+    setJustReset(true);
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      setJustReset(false);
+      resetTimerRef.current = null;
+    }, 1100);
+  };
+
+  const isDefault = defaultValue !== undefined && Math.abs(value - defaultValue) < 1e-6;
+
+  const containerClass =
+    variant === 'compact'
+      ? 'min-w-0 py-3.5 first:pt-0 last:pb-0 border-b border-[var(--ml-border-subtle)] last:border-b-0'
+      : 'ml-panel min-w-0 rounded-xl border p-3.5 sm:p-4 transition-colors hover:border-[var(--ml-border-strong)]';
 
   return (
-    <div className={compact ? 'space-y-1.5' : 'space-y-2 rounded-lg border border-slate-800/75 bg-[#060913]/55 p-3'}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <label
-              htmlFor={inputId}
-              className="moged-control font-medium text-slate-200 leading-snug"
-            >
-              {label}
-            </label>
-            {unit && (
-              <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[13px] text-slate-300">
-                {unit}
-              </span>
-            )}
-            {(hasEffectNotes || (compact && description)) && (
-              <button
-                type="button"
-                onClick={() => setShowHelp((prev) => !prev)}
-                aria-expanded={showHelp}
-                aria-label={`Explain ${label}`}
-                title={`Learn what ${label} changes`}
-                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[13px] transition-colors ${
-                  showHelp
-                    ? 'bg-cyan-500/20 text-cyan-200'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-cyan-300'
-                }`}
-              >
-                <HelpCircle className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Guide</span>
-              </button>
-            )}
-          </div>
-          {description && !compact && (
-            <p className="mt-1 moged-support text-slate-400">{description}</p>
+    <div className={containerClass}>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-[15px]">
+        <label htmlFor={sliderId} className="font-medium text-[var(--ml-text-primary)]">
+          {label}
+        </label>
+        <div className="flex items-center gap-2">
+          {showNumericInput ? (
+            <div className="flex items-center gap-1.5">
+              <label htmlFor={numId} className="sr-only">
+                {label} numeric value
+              </label>
+              <input
+                id={numId}
+                type="number"
+                min={min}
+                max={max}
+                step={step}
+                value={draftText}
+                onChange={(e) => handleNumericChange(e.target.value)}
+                onBlur={commitNumericDraft}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    commitNumericDraft();
+                    e.currentTarget.blur();
+                  } else if (e.key === 'Escape') {
+                    setDraftText(String(value));
+                    e.currentTarget.blur();
+                  }
+                }}
+                className="ml-input !min-h-[36px] w-24 !px-2.5 !py-1 text-right font-mono text-sm font-semibold text-[var(--ml-accent-text)] tabular-nums"
+              />
+              {unit && <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-muted)]">{unit}</span>}
+            </div>
+          ) : (
+            <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs sm:text-sm font-semibold text-[var(--ml-accent-text)] tabular-nums">
+              {formattedVal}{unit ? ` ${unit}` : ''}
+            </span>
           )}
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          {isModifiedFromDefault && defaultValue !== undefined && (
-            <button
-              type="button"
-              onClick={() => onChange(defaultValue)}
-              title={`Reset to default (${defaultValue}${unit ? ` ${unit}` : ''})`}
-              aria-label={`Reset ${label} to default`}
-              className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-cyan-300 transition-colors"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
-          )}
-          <span
-            className={`font-mono text-[15px] font-semibold tabular-nums whitespace-nowrap ${ACCENT_VALUE_CLASS[accent]}`}
-          >
-            {formatted}
-          </span>
         </div>
       </div>
 
       <input
-        id={inputId}
+        id={sliderId}
         type="range"
         min={min}
         max={max}
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="moged-slider w-full"
+        className="moged-slider mt-3 w-full"
       />
 
-      <div className="flex items-center justify-between text-[13px] font-mono text-slate-500 tabular-nums">
-        <span>
-          Min: {min}
-          {unit ? ` ${unit}` : ''}
-        </span>
+      <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[11px] sm:text-xs text-[var(--ml-text-muted)] tabular-nums">
+        <span>{min}{unit ? ` ${unit}` : ''}</span>
         {defaultValue !== undefined && (
-          <span className="text-slate-400">
-            Default: {defaultValue}
-            {unit ? ` ${unit}` : ''}
-          </span>
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={isDefault && !justReset}
+            aria-label={`Reset ${label} to default ${defaultValue}${unit ? ` ${unit}` : ''}`}
+            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 transition-colors cursor-pointer active:scale-[0.97] ${
+              justReset
+                ? 'border-emerald-500/45 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                : isDefault
+                  ? 'border-transparent text-[var(--ml-text-muted)] opacity-60 cursor-default'
+                  : 'border-[var(--ml-border)] bg-[var(--ml-bg-surface)] text-[var(--ml-text-body)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)]'
+            } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]`}
+          >
+            {justReset ? (
+              <>
+                <Check className="h-3 w-3" aria-hidden="true" />
+                <span>Reset</span>
+              </>
+            ) : (
+              <>
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                <span>Def: {defaultValue}{unit ? ` ${unit}` : ''}</span>
+              </>
+            )}
+          </button>
         )}
-        <span>
-          Max: {max}
-          {unit ? ` ${unit}` : ''}
-        </span>
+        <span>{max}{unit ? ` ${unit}` : ''}</span>
       </div>
 
-      {showHelp && (description || hasEffectNotes) && (
-        <div className="rounded-md border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-[14px] leading-relaxed text-slate-300 space-y-1">
-          {compact && description && <p>{description}</p>}
-          {higherEffect && (
-            <p>
-              <span className="font-semibold text-emerald-300">Higher value:</span>{' '}
-              {higherEffect}
-            </p>
-          )}
-          {lowerEffect && (
-            <p>
-              <span className="font-semibold text-amber-300">Lower value:</span>{' '}
-              {lowerEffect}
-            </p>
-          )}
-        </div>
-      )}
+      {hint && <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-[var(--ml-text-muted)]">{hint}</p>}
     </div>
   );
 }

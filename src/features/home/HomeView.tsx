@@ -1,8 +1,23 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, BookOpen, Cpu, FlaskConical, Layers, Scale, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  Cpu,
+  FlaskConical,
+  Headphones,
+  Layers,
+  Library,
+  Scale,
+  Sparkles,
+} from 'lucide-react';
 import type { AppRoute } from '../../components/layout/Navbar';
 import { HeroSignalCanvas } from '../../components/visualizations/HeroSignalCanvas';
+import { HorizontalCarousel } from '../../components/ui/HorizontalCarousel';
 import { ResilientImage } from '../../components/ui/ResilientImage';
 import {
   getAllChapters,
@@ -21,48 +36,127 @@ interface HomeViewProps {
   recentTopicTitle?: string;
 }
 
+const EXPERIENCE_PREVIEWS: Array<{
+  route: AppRoute;
+  title: string;
+  subtitle: string;
+  description: string;
+  highlights: string[];
+  actionLabel: string;
+  icon: typeof BookOpen;
+  accent: string;
+}> = [
+  {
+    route: 'chapters',
+    title: 'Structured Engineering Chapters',
+    subtitle: 'Chapters 1–4 Published · 5–7 Roadmap',
+    description:
+      'Step-by-step continuous-wave theory with exact KaTeX derivations, physical intuition, and inline interactive simulations.',
+    highlights: ['Signals & Fourier Spectra', 'AM, DSB-SC & Envelope', 'Angle Modulation & AWGN'],
+    actionLabel: 'Browse Chapters',
+    icon: BookOpen,
+    accent: 'text-[#066d78] dark:text-[#47d3d5]',
+  },
+  {
+    route: 'laboratory',
+    title: 'Interactive Signal Laboratory',
+    subtitle: '4-Stage Live DSP Workbench',
+    description:
+      'Adjust source harmonics, modulation depth, carrier drift, and AWGN SNR while watching live oscilloscope, FFT, and I/Q traces.',
+    highlights: ['Time-Domain Probe', 'Single-Sided FFT Analyzer', 'I/Q Phasor Constellation'],
+    actionLabel: 'Open Signal Lab',
+    icon: FlaskConical,
+    accent: 'text-sky-700 dark:text-[#6fa8ff]',
+  },
+  {
+    route: 'media-lab',
+    title: 'Real-World Media Lab',
+    subtitle: 'Audio & Video Link Simulation',
+    description:
+      'Upload real audio clips or video sequences and inspect how sampling, DCT compression, modulation, noise, and recovery affect quality.',
+    highlights: ['Plain-English Stage Guides', 'Side-by-Side Wave & A/B Listen', 'Live PSNR / SNR Telemetry'],
+    actionLabel: 'Open Media Lab',
+    icon: Headphones,
+    accent: 'text-emerald-700 dark:text-[#3dd6a3]',
+  },
+  {
+    route: 'tradeoffs',
+    title: 'Engineering Trade-off Lab',
+    subtitle: 'Side-by-Side Link Comparison',
+    description:
+      'Compare competing modulation and filtering choices under identical channel SNR and bandwidth budgets.',
+    highlights: ['AM vs DSB-SC vs FM', 'Synchronized Sweeps', 'Efficiency vs Noise Immunity'],
+    actionLabel: 'Compare Schemes',
+    icon: Scale,
+    accent: 'text-amber-700 dark:text-[#f5b041]',
+  },
+  {
+    route: 'applications',
+    title: 'Real-World System Architectures',
+    subtitle: '6 Hardware Case Studies',
+    description:
+      'Connect classroom equations directly to deep-space links, phased-array radar, optical fiber, MIMO wireless, SDR, and broadcast radio.',
+    highlights: ['Deep-Space Telemetry', 'Optical & MIMO Links', '1-Click Lab Simulation'],
+    actionLabel: 'Explore Systems',
+    icon: Compass,
+    accent: 'text-violet-700 dark:text-[#a59bf8]',
+  },
+  {
+    route: 'resources',
+    title: 'Reference Library & Equations',
+    subtitle: 'Curated Textbooks & Formula Sheet',
+    description:
+      'Open-access communications texts paired with verified KaTeX equations, variable units, assumptions, and direct links back to lessons.',
+    highlights: ['Verified OER Textbooks', 'Copyable LaTeX & Units', 'Lesson & Lab Deep Links'],
+    actionLabel: 'Open Resources',
+    icon: Library,
+    accent: 'text-[#066d78] dark:text-[#47d3d5]',
+  },
+];
+
 const ROADMAP_MILESTONES = [
   {
     number: '01',
-    title: 'Core Platform & Design',
+    title: 'Foundation & Design',
     status: 'Active',
-    summary: 'Organized course chapters, clean visual theme, interactive signal preview, and AI tutor structure.',
+    summary: 'Modular curriculum registry, engineering workbench design, and clean simulation boundaries.',
   },
   {
     number: '02',
-    title: 'Chapter 1: Signal Basics',
+    title: 'Chapter 1 Signal Lab',
     status: 'Active',
-    summary: 'Sine, square, triangle, and pulse waves, Fourier harmonics, Gibbs ringing, Hilbert transform, and I/Q signals.',
+    summary: 'Sine, square, triangle, pulse generators, Fourier series, Gibbs overshoot, Hilbert, and I/Q.',
   },
   {
     number: '03',
-    title: 'Chapters 2–4: Radio & Noise',
+    title: 'Chapters 2–4 Systems',
     status: 'Active',
-    summary: 'AM, DSB-SC, FM, and PM modulation, Carson bandwidth, Additive White Gaussian Noise (AWGN), and Signal-to-Noise Ratio (SNR).',
+    summary: 'AM, DSB-SC, FM/PM modulation, Carson’s rule, AWGN channel impairments, and SNR metrics.',
   },
   {
     number: '04',
-    title: 'Chapters 5–7: Digital & 5G',
+    title: 'Chapters 5–7 & Subjects',
     status: 'Planned',
-    summary: 'Digital sampling (PCM), QPSK and QAM constellations, Bit Error Rate (BER) curves, OFDM, and 5G multi-antenna systems.',
+    summary: 'PCM, ASK/FSK/PSK/QAM constellations, matched filters, BER curves, OFDM, and 5G MIMO.',
   },
   {
     number: '05',
-    title: 'Guided AI Study Tutor',
+    title: 'Context-Aware AI Tutor',
     status: 'Planned',
-    summary: 'Step-by-step study help connected directly to course equations and live simulation settings.',
+    summary: 'Server-proxied tutoring grounded in approved equations and live simulation parameters.',
   },
   {
     number: '06',
-    title: 'Progress & Saved Labs',
+    title: 'Learning Intelligence',
     status: 'Planned',
-    summary: 'Save your laboratory experiments, track quiz progress, and practice with adaptive questions.',
+    summary: 'Saved laboratory experiments, parameter presets, and multi-subject simulation workflows.',
   },
 ];
 
 export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
   const [chapterFilter, setChapterFilter] = useState<'all' | ContentStatus>('all');
   const [showAiPayload, setShowAiPayload] = useState(false);
+  const [showAiCapabilitiesMobile, setShowAiCapabilitiesMobile] = useState(false);
 
   const summary = useMemo(() => getCurriculumSummary(), []);
   const chapters = useMemo(() => {
@@ -77,7 +171,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
     return aiTutorService.buildContextPayload({
       intent: 'interpret-simulation',
       level: 'intermediate',
-      userPrompt: 'Why does raising the AM modulation index above 1.0 distort envelope recovery?',
+      userPrompt: 'Why does increasing AM modulation index above 1.0 distort envelope recovery?',
       topicContext: {
         subjectId: 'digital-communications',
         chapterId: 'dc-ch2',
@@ -96,75 +190,69 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
   return (
     <div>
       {/* 1. Hero Section */}
-      <section className="relative overflow-hidden border-b border-slate-800/80 bg-[radial-gradient(ellipse_at_top_left,_rgba(6,182,212,0.12),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(59,130,246,0.09),_transparent_50%)] py-14 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left Copy Column */}
+      <section className="relative overflow-hidden border-b border-[var(--ml-border)] ml-desktop-grid-bg bg-[radial-gradient(ellipse_at_top_left,_rgba(8,127,140,0.08),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(85,86,184,0.07),_transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(53,198,200,0.08),_transparent_52%),radial-gradient(ellipse_at_bottom_right,_rgba(145,133,246,0.07),_transparent_50%)] py-8 sm:py-12 xl:py-16">
+        <div className="moged-container">
+          <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Left Value Proposition & Action Column */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col justify-center lg:col-span-6"
+              className="flex flex-col justify-center lg:col-span-6 min-w-0"
             >
-              <p className="moged-control font-medium text-cyan-400">
-                MogedLab (ሞገድ) <span className="mx-2 text-slate-600" aria-hidden="true">·</span> Communications &amp; Signal Engineering
+              <p className="ml-kicker tracking-[0.14em]">
+                Communications Engineering
               </p>
 
-              <h1 className="headline-balance mt-4 font-display text-[34px] font-bold leading-[1.14] tracking-tight text-white sm:text-[42px] lg:text-[48px]">
-                Understand the theory. See the signals. Master the wave.
+              <h1 className="ml-h1 mt-2.5 sm:mt-3">
+                Understand the Signals.
+                <br className="hidden sm:inline" /> Explore the Systems.
               </h1>
 
-              <p className="mt-5 max-w-xl moged-lead text-slate-300">
-                ሞገድ means &ldquo;wave.&rdquo; Learn Fourier series, AM and FM radio modulation, and channel noise step by step. Every equation connects directly to live math simulations built for Electrical and Computer Engineering students.
+              <p className="ml-body mt-3.5 sm:mt-4 max-w-[50ch]">
+                Learn communication systems through interactive experiments, visual explanations, and practical engineering applications.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              {/* Primary & Secondary Action Buttons */}
+              <div className="mt-5 sm:mt-7 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                 <button
                   type="button"
-                  onClick={() => onNavigate('chapter-detail', { chapterId: 'dc-ch1' })}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-cyan-500 px-6 py-3 moged-control font-semibold text-slate-950 transition-colors hover:bg-cyan-400 cursor-pointer"
+                  onClick={() => onNavigate('chapters')}
+                  className="ml-btn-primary min-h-[46px] sm:min-h-[48px] w-full sm:w-auto rounded-xl px-6 py-2.5 sm:py-3 text-[15px] sm:text-base shadow-sm dark:shadow-none whitespace-nowrap"
                 >
-                  <span>Start Learning</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <span>Explore Learning</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('laboratory')}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/70 px-5 py-3 moged-control font-medium text-slate-200 transition-colors hover:border-cyan-500/50 hover:text-white cursor-pointer"
+                  className="ml-btn-secondary min-h-[46px] sm:min-h-[48px] w-full sm:w-auto rounded-xl px-5 py-2.5 sm:py-3 text-[15px] sm:text-base whitespace-nowrap"
                 >
-                  <FlaskConical className="h-4 w-4 text-cyan-400" aria-hidden="true" />
-                  <span>Open Laboratory</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('tradeoffs')}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/70 px-5 py-3 moged-control font-medium text-slate-200 transition-colors hover:border-cyan-500/50 hover:text-white cursor-pointer"
-                >
-                  <Scale className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                  <span>Compare Methods</span>
+                  <FlaskConical className="h-4 w-4 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
+                  <span>Explore Simulations</span>
                 </button>
               </div>
 
               {/* Clean typographic curriculum proof strip */}
-              <div className="mt-10 grid grid-cols-2 gap-5 border-t border-slate-800/80 pt-6 sm:grid-cols-3 sm:gap-6">
-                <div>
-                  <div className="font-mono text-2xl font-bold text-white tabular-nums whitespace-nowrap">
+              <div className="mt-6 sm:mt-10 grid grid-cols-3 gap-2.5 min-[360px]:gap-3 sm:gap-5 border-t border-[var(--ml-border)] pt-5 sm:pt-6">
+                <div className="min-w-0 pr-1.5 sm:border-r sm:border-[var(--ml-border-subtle)] sm:pr-4">
+                  <div className="font-mono text-base min-[360px]:text-lg sm:text-3xl font-bold text-[var(--ml-text-primary)] tabular-nums whitespace-nowrap">
                     {summary.publishedChapters} / {summary.totalChapters}
                   </div>
-                  <div className="mt-1 moged-support text-slate-400">Active &amp; Planned Chapters</div>
+                  <div className="ml-label mt-0.5 sm:mt-1">Published Chapters</div>
                 </div>
-                <div>
-                  <div className="font-mono text-2xl font-bold text-white tabular-nums whitespace-nowrap">
+                <div className="min-w-0 pr-1.5 sm:border-r sm:border-[var(--ml-border-subtle)] sm:pr-4">
+                  <div className="font-mono text-base min-[360px]:text-lg sm:text-3xl font-bold text-[var(--ml-text-primary)] tabular-nums whitespace-nowrap">
                     {summary.totalTopics}
                   </div>
-                  <div className="mt-1 moged-support text-slate-400">Guided Study Topics</div>
+                  <div className="ml-label mt-0.5 sm:mt-1">ECE Topics</div>
                 </div>
-                <div className="col-span-2 sm:col-span-1 min-w-0">
-                  <div className="font-mono text-2xl font-bold text-cyan-300 tabular-nums whitespace-nowrap">
-                    Live FFT
+                <div className="min-w-0">
+                  <div className="font-mono text-base min-[360px]:text-lg sm:text-3xl font-bold text-[var(--ml-accent-text)] tabular-nums whitespace-nowrap">
+                    Real FFT
                   </div>
-                  <div className="mt-1 truncate moged-support text-slate-400" title={recentTopicTitle ?? 'Browser Signal Engine'}>
-                    {recentTopicTitle ? `Resume: ${recentTopicTitle}` : 'Real-Time Signal Engine'}
+                  <div className="ml-label mt-0.5 sm:mt-1 truncate" title={recentTopicTitle ?? 'Live DSP Engine'}>
+                    {recentTopicTitle ? `Resume: ${recentTopicTitle}` : 'Live DSP Engine'}
                   </div>
                 </div>
               </div>
@@ -175,7 +263,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-6"
+              className="lg:col-span-6 min-w-0"
             >
               <HeroSignalCanvas />
             </motion.div>
@@ -183,157 +271,252 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
         </div>
       </section>
 
-      {/* 2. Chapter Exploration (Expandable Curriculum Registry) */}
-      <section className="border-b border-slate-800/80 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="moged-section-title text-white">
-                Course Chapters: Communications Engineering
-              </h2>
-              <p className="mt-2 max-w-2xl moged-body text-slate-400">
-                Chapters 1 to 4 teach signal analysis, radio modulation, and noise. Chapters 5 to 7 outline upcoming lessons on digital modulation, bit errors, and 5G networks.
-              </p>
-            </div>
-
-            {/* Interactive Filter Tabs */}
-            <div className="inline-flex items-center gap-1 self-start rounded-lg bg-slate-900 p-1" role="group" aria-label="Filter chapters by status">
-              {[
-                { id: 'all', label: 'All Chapters' },
-                { id: 'published', label: 'Available Now' },
-                { id: 'planned', label: 'Coming Soon' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setChapterFilter(tab.id as 'all' | ContentStatus)}
-                  className={`min-h-[38px] rounded-md px-3.5 py-1.5 text-[14px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    chapterFilter === tab.id
-                      ? 'bg-slate-800 text-cyan-300 shadow-sm'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+      {/* 2. Learning Experience Previews */}
+      <section className="border-b border-[var(--ml-border)] ml-section-alt py-10 sm:py-14 lg:py-16">
+        <div className="moged-container">
+          <div className="max-w-3xl">
+            <p className="ml-kicker">Platform Workbenches</p>
+            <h2 className="ml-h2 mt-1.5 sm:mt-2">
+              One Connected Learning Ecosystem
+            </h2>
+            <p className="ml-body mt-2 sm:mt-3">
+              Every formula in your textbook links directly to an oscilloscope, a spectrum analyzer, or a real audio and video transmission link so theory and intuition grow together.
+            </p>
           </div>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {chapters.map((chapter) => {
-              const isPublished = chapter.status === 'published';
+          <HorizontalCarousel
+            ariaLabel="Platform workbenches"
+            mobileLayout="horizontal-strip"
+            hintLabel="6 Workbenches"
+            className="mt-6 sm:mt-8"
+          >
+            {EXPERIENCE_PREVIEWS.map((preview) => {
+              const Icon = preview.icon;
               return (
                 <article
-                  key={chapter.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-800 bg-[#0b1120] p-6 transition-colors hover:border-slate-700"
+                  key={preview.route}
+                  className="group relative ml-card ml-card-interactive flex w-[82vw] max-w-[305px] md:w-[340px] lg:w-[375px] xl:w-[395px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-5 sm:p-6 min-w-0"
                 >
                   <div>
-                    <div className="flex items-center gap-2 moged-support text-slate-400">
-                      <span className="font-mono font-medium text-cyan-400">
-                        Chapter {chapter.number}
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[11px] sm:text-xs font-medium uppercase tracking-wider text-[var(--ml-text-muted)]">
+                          {preview.subtitle}
+                        </p>
+                        <h3 className="ml-h3 mt-1.5 group-hover:text-[var(--ml-accent-text)] transition-colors">
+                          {preview.title}
+                        </h3>
+                      </div>
+                      <span className="ml-panel inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors group-hover:border-[var(--ml-accent)]/40">
+                        <Icon className={`h-5 w-5 ${preview.accent}`} aria-hidden="true" />
                       </span>
-                      <span aria-hidden="true">·</span>
-                      <span className={isPublished ? 'text-emerald-400' : 'text-amber-300'}>
-                        {isPublished ? 'Available' : 'Planned'}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{chapter.topicTitles.length} Topics</span>
                     </div>
 
-                    <h3 className="mt-3 moged-card-title text-white">
-                      {chapter.title}
-                    </h3>
-                    <p className="mt-2 moged-support text-slate-400">
-                      {chapter.description}
+                    <p className="ml-body-sm mt-3">
+                      {preview.description}
                     </p>
 
-                    <ul className="mt-4 space-y-1.5 border-t border-slate-800/80 pt-4 moged-support text-slate-300">
-                      {chapter.topicTitles.slice(0, 3).map((title) => (
-                        <li key={title} className="truncate">
-                          • {title}
+                    <ul className="mt-4 space-y-2 border-t border-[var(--ml-border-subtle)] pt-3.5 text-sm text-[var(--ml-text-body)]">
+                      {preview.highlights.map((item) => (
+                        <li key={item} className="flex items-center gap-2">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
+                          <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="mt-6 pt-2">
+                  <div className="mt-5 pt-3 border-t border-[var(--ml-border-subtle)]">
                     <button
                       type="button"
-                      onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
-                      className={`inline-flex min-h-[40px] items-center gap-1.5 moged-control font-medium transition-colors cursor-pointer ${
-                        isPublished
-                          ? 'text-cyan-400 hover:text-cyan-300'
-                          : 'text-slate-300 hover:text-white'
-                      }`}
+                      onClick={() => onNavigate(preview.route)}
+                      aria-label={`${preview.actionLabel} — ${preview.title}`}
+                      className="ml-btn-quiet !min-h-[32px] !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent after:absolute after:inset-0 after:rounded-2xl after:content-['']"
                     >
-                      <span>{isPublished ? 'Open Chapter' : 'View Planned Outline'}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <span>{preview.actionLabel}</span>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </button>
                   </div>
                 </article>
               );
             })}
-          </div>
+          </HorizontalCarousel>
         </div>
       </section>
 
-      {/* 3. Interactive Laboratory Introduction */}
-      <section className="border-b border-slate-800/80 bg-[#080d1a] py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <p className="moged-control font-medium text-cyan-400">Interactive Simulation Workbench</p>
-              <h2 className="mt-2 moged-section-title text-white">
+      {/* 3. Chapter Exploration (Expandable Curriculum Registry) */}
+      <section className="border-b border-[var(--ml-border)] py-10 sm:py-14 lg:py-16">
+        <div className="moged-container">
+          <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0 flex-1">
+              <p className="ml-kicker">Structured Syllabus</p>
+              <h2 className="ml-h2 mt-1.5">
+                Course Curriculum: Digital Communications
+              </h2>
+              <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl">
+                Chapters 1–4 teach continuous-wave signal analysis, Fourier spectra, modulation, and noise; Chapters 5–7 chart the roadmap into digital constellations and modern wireless links.
+              </p>
+            </div>
+
+            {/* Interactive Filter Tabs */}
+            <div className="flex items-center justify-between gap-3 shrink-0 max-w-full">
+              <div className="ml-segmented max-w-full overflow-x-auto no-scrollbar" role="group" aria-label="Filter chapters by status">
+                {[
+                  { id: 'all', label: 'All Chapters' },
+                  { id: 'published', label: 'Published' },
+                  { id: 'planned', label: 'Planned' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={chapterFilter === tab.id}
+                    data-active={chapterFilter === tab.id}
+                    onClick={() => setChapterFilter(tab.id as 'all' | ContentStatus)}
+                    className="ml-segmented-tab shrink-0"
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <HorizontalCarousel
+            ariaLabel="Course curriculum chapters"
+            mobileLayout="horizontal-strip"
+            recalcKey={`${chapterFilter}-${chapters.length}`}
+            hintLabel={`${chapters.length} Chapters`}
+            className="mt-6 sm:mt-8"
+          >
+            {chapters.map((chapter) => {
+              const isPublished = chapter.status === 'published';
+              return (
+                <article
+                  key={chapter.id}
+                  className={`group relative ml-card ml-card-interactive flex w-[82vw] max-w-[305px] md:w-[340px] lg:w-[375px] xl:w-[395px] shrink-0 snap-start flex-col justify-between rounded-2xl border p-5 sm:p-6 min-w-0 ${
+                    !isPublished ? 'opacity-90' : ''
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--ml-accent-text)]">
+                        Chapter {String(chapter.number).padStart(2, '0')}
+                      </span>
+                      <div className="flex items-center gap-2 font-mono text-[var(--ml-text-muted)]">
+                        <span className={isPublished ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-amber-700 dark:text-amber-300 font-medium'}>
+                          {isPublished ? 'Available' : 'Planned'}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{chapter.topicTitles.length} Topics</span>
+                      </div>
+                    </div>
+
+                    <h3 className="ml-h3 mt-3 group-hover:text-[var(--ml-accent-text)] transition-colors">
+                      {chapter.title}
+                    </h3>
+                    <p className="ml-body-sm mt-2 line-clamp-3 md:line-clamp-none">
+                      {chapter.description}
+                    </p>
+
+                    <ol className="mt-4 space-y-1.5 border-t border-[var(--ml-border-subtle)] pt-3.5 text-sm text-[var(--ml-text-body)]">
+                      {chapter.topicTitles.slice(0, 3).map((title, idx) => (
+                        <li key={title} className="flex items-baseline gap-2 truncate">
+                          <span className="font-mono text-xs text-[var(--ml-text-muted)] shrink-0">
+                            {idx + 1}.
+                          </span>
+                          <span className="truncate">{title}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+
+                  <div className="mt-5 border-t border-[var(--ml-border-subtle)] pt-3.5">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('chapter-detail', { chapterId: chapter.id })}
+                      aria-label={`${isPublished ? 'Explore Chapter' : 'View Planned Syllabus'}: Chapter ${chapter.number} ${chapter.title}`}
+                      className={`ml-btn-quiet !min-h-[32px] !px-0 font-semibold hover:!bg-transparent after:absolute after:inset-0 after:rounded-2xl after:content-[''] ${
+                        isPublished
+                          ? '!text-[var(--ml-accent-text)]'
+                          : '!text-[var(--ml-text-secondary)]'
+                      }`}
+                    >
+                      <span>{isPublished ? 'Explore Chapter' : 'View Planned Syllabus'}</span>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </HorizontalCarousel>
+        </div>
+      </section>
+
+      {/* 4. Interactive Laboratory Introduction */}
+      <section className="border-b border-[var(--ml-border)] ml-section-alt py-10 sm:py-14 lg:py-16">
+        <div className="moged-container">
+          <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-5 min-w-0">
+              <p className="ml-kicker !text-[var(--ml-indigo-text)]">Interactive Simulation Workbench</p>
+              <h2 className="ml-h2 mt-1.5 sm:mt-2">
                 Four-Stage Signal Engineering Laboratory
               </h2>
-              <p className="mt-3 moged-body text-slate-300">
-                Change signal settings at every step of a communication link—nothing is pre-recorded. Watch right away how modulation strength, frequency bandwidth, receiver phase mismatch, and channel noise change your waveforms and spectra.
+              <p className="ml-body mt-2 sm:mt-3">
+                Configure real DSP parameters across every stage of a communication link—never pre-recorded curves. Observe how modulation depth, Carson bandwidth, local oscillator phase offsets, and AWGN noise transform time, frequency, and I/Q plots instantaneously.
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-5 sm:mt-7 grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3.5">
                 <button
                   type="button"
                   onClick={() => onNavigate('laboratory')}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 moged-control font-semibold text-white transition-colors hover:bg-blue-500 cursor-pointer"
+                  className="ml-btn-indigo min-h-[46px] rounded-xl px-4 sm:px-5 py-2.5 text-sm sm:text-base whitespace-nowrap"
                 >
-                  <FlaskConical className="h-4 w-4" aria-hidden="true" />
-                  <span>Open Signal Laboratory</span>
+                  <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="sm:hidden">Signal Lab</span>
+                  <span className="hidden sm:inline">Launch Signal Laboratory</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('media-lab')}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 moged-control font-medium text-cyan-300 transition-colors hover:border-cyan-500/50 hover:text-white cursor-pointer"
+                  className="ml-btn-secondary min-h-[46px] rounded-xl px-4 sm:px-5 py-2.5 text-sm sm:text-base whitespace-nowrap"
                 >
-                  <span>Audio &amp; Video Lab</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <span>Open Media Lab</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:gap-4 sm:grid-cols-2 sm:overflow-visible lg:col-span-7">
               {[
                 {
-                  step: '01. Signal Source',
-                  detail: 'Create sine, square, triangle, or pulse waves. Adjust amplitude, frequency, phase, DC offset, and number of harmonics.',
+                  index: 'STAGE 01',
+                  title: 'Input / Source',
+                  detail: 'Sine, square, triangle, and variable duty-cycle pulse generators with amplitude, frequency, phase, DC offset, and harmonic count controls.',
                 },
                 {
-                  step: '02. Modulation & Receiver',
-                  detail: 'Test Baseband, AM, DSB-SC, SSB, FM, and PM modulation paired with envelope, coherent, or frequency detectors.',
+                  index: 'STAGE 02',
+                  title: 'Transmitter & Receiver',
+                  detail: 'Baseband, Conventional AM, DSB-SC, FM, and PM modulators paired with envelope, coherent (with LO phase error), and quadrature FM detectors.',
                 },
                 {
-                  step: '03. Channel Noise & Echoes',
-                  detail: 'Add Additive White Gaussian Noise (AWGN) at a chosen Signal-to-Noise Ratio (SNR), path loss, echo delay, and low-pass filtering.',
+                  index: 'STAGE 03',
+                  title: 'Channel Impairments',
+                  detail: 'Calibrated Box-Muller AWGN injection by target SNR (dB), signal attenuation, multipath echo delay, and frequency-domain low-pass filtering.',
                 },
                 {
-                  step: '04. Graphs & Measurements',
-                  detail: 'Inspect live time-domain waves, Fast Fourier Transform (FFT) frequency peaks, I/Q phasor plots, and exact power or SNR readouts.',
+                  index: 'STAGE 04',
+                  title: 'Displays & Measurements',
+                  detail: 'Multi-trace oscilloscope with crosshair probe, single-sided FFT analyzer, I/Q complex envelope diagram, and exact power/SNR telemetry.',
                 },
               ].map((panel) => (
                 <div
-                  key={panel.step}
-                  className="rounded-xl border border-slate-800 bg-[#0b1120] p-5"
+                  key={panel.index}
+                  className="ml-card w-[78vw] max-w-[295px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl border p-5 sm:p-6 border-t-2 border-t-[var(--ml-indigo)]/55"
                 >
-                  <h3 className="moged-card-title text-white">{panel.step}</h3>
-                  <p className="mt-2 moged-support text-slate-400">{panel.detail}</p>
+                  <div className="font-mono text-[11px] font-semibold tracking-wider text-[var(--ml-indigo-text)]">
+                    {panel.index}
+                  </div>
+                  <h3 className="ml-h3 mt-1.5">{panel.title}</h3>
+                  <p className="ml-body-sm mt-2">{panel.detail}</p>
                 </div>
               ))}
             </div>
@@ -341,114 +524,151 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
         </div>
       </section>
 
-      {/* 4. Engineering Applications */}
-      <section className="border-b border-slate-800/80 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="moged-section-title text-white">
-                Real-World Engineering Systems
+      {/* 5. Engineering Applications */}
+      <section className="border-b border-[var(--ml-border)] py-10 sm:py-14 lg:py-16">
+        <div className="moged-container">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <p className="ml-kicker">Applied Case Studies</p>
+              <h2 className="ml-h2 mt-1.5">
+                Real-World Engineering Applications
               </h2>
-              <p className="mt-2 max-w-2xl moged-body text-slate-400">
-                See how classroom equations power real satellite links, radar sensors, fiber-optic cables, and 5G wireless towers.
+              <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl">
+                Connect classroom Fourier transforms and modulation equations directly to physical aerospace, optical, radar, and wireless communication hardware.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('applications')}
-              className="inline-flex min-h-[40px] items-center gap-1.5 moged-control font-medium text-cyan-400 hover:text-cyan-300 cursor-pointer self-start"
-            >
-              <span>Explore All 6 Systems</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <div className="flex items-center justify-between gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate('applications')}
+                className="ml-btn-secondary !min-h-[40px] !rounded-xl !px-4 !text-sm whitespace-nowrap shrink-0"
+              >
+                <span>Explore All 6 Systems</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {engineeringApplications.slice(0, 4).map((app) => (
+          <HorizontalCarousel
+            ariaLabel="Real-world engineering applications"
+            mobileLayout="horizontal-strip"
+            hintLabel="6 Case Studies"
+            className="mt-6 sm:mt-8"
+          >
+            {engineeringApplications.map((app) => (
               <article
                 key={app.id}
-                className="overflow-hidden rounded-xl border border-slate-800 bg-[#0b1120] flex flex-col"
+                className="group relative ml-card ml-card-interactive w-[80vw] max-w-[305px] md:w-[335px] lg:w-[365px] xl:w-[385px] shrink-0 snap-start overflow-hidden rounded-2xl border flex flex-col min-w-0"
               >
-                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-900">
+                <div className="aspect-[16/9] w-full overflow-hidden ml-panel border-b border-[var(--ml-border-subtle)]">
                   <ResilientImage
                     src={app.imageUrl}
                     alt={app.title}
                     fallbackTitle={app.domain}
-                    className="h-full w-full"
+                    className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="flex flex-1 flex-col justify-between p-5">
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                   <div>
-                    <div className="moged-support font-medium text-cyan-400">{app.domain}</div>
-                    <h3 className="mt-1.5 moged-card-title text-white">
+                    <div className="font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                      {app.domain}
+                    </div>
+                    <h3 className="ml-h3 mt-1.5 group-hover:text-[var(--ml-accent-text)] transition-colors">
                       {app.title}
                     </h3>
-                    <p className="mt-2 moged-support text-slate-400">{app.summary}</p>
+                    <p className="ml-body-sm mt-2 line-clamp-3 sm:line-clamp-none">
+                      {app.summary}
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('applications')}
-                    className="mt-4 inline-flex min-h-[38px] items-center gap-1.5 moged-control font-medium text-slate-200 hover:text-cyan-300 cursor-pointer"
-                  >
-                    <span>Explore System</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  <div className="mt-5 pt-3 border-t border-[var(--ml-border-subtle)]">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('applications')}
+                      aria-label={`Inspect Architecture — ${app.title}`}
+                      className="ml-btn-quiet !min-h-[32px] !px-0 font-semibold !text-[var(--ml-text-secondary)] group-hover:!text-[var(--ml-accent-text)] hover:!bg-transparent after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+                    >
+                      <span>Inspect Architecture</span>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}
-          </div>
+          </HorizontalCarousel>
         </div>
       </section>
 
-      {/* 5. Future AI Tutor Architecture Preview (Milestone 5) */}
-      <section className="border-b border-slate-800/80 bg-[#080d1a] py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
-            <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-7">
-                <div className="flex items-center gap-2 moged-support font-medium text-violet-300">
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  <span>Future Milestone · Study Tutor Architecture</span>
+      {/* 6. Future AI Tutor Architecture Preview */}
+      <section className="border-b border-[var(--ml-border)] ml-section-alt py-10 sm:py-14 lg:py-16">
+        <div className="moged-container">
+          <div className="ml-card rounded-2xl border p-5 sm:p-8 lg:p-10">
+            <div className="grid gap-5 sm:gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7 min-w-0">
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-mono font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
+                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Milestone 5 Preview · Architecture Ready</span>
                 </div>
-                <h2 className="mt-3 moged-section-title text-white">
-                  Course-Grounded Study Assistant (Planned)
+                <h2 className="ml-h2 mt-2 sm:mt-3">
+                  AI Engineering Tutor — Grounded in Exact Equations
                 </h2>
-                <p className="mt-3 moged-body text-slate-300">
-                  Live AI tutoring is planned for a later stage. The platform already keeps a clean <code className="text-cyan-300">AITutorClient</code> connection point ready so a future tutor can read the exact equation and simulation values you are studying.
+                <p className="ml-body mt-2 sm:mt-3">
+                  Live LLM inference is scheduled for Milestone 5. MogedLab already isolates a provider-independent <code className="text-[var(--ml-accent-text)]">AITutorClient</code> boundary that packages active chapter equations and live simulation measurements without placing API keys in frontend code.
                 </p>
-                <div className="mt-5 flex flex-wrap gap-3">
+                <div className="mt-4 sm:mt-6 flex flex-wrap gap-2.5 sm:gap-3.5">
                   <button
                     type="button"
                     onClick={() => setShowAiPayload((prev) => !prev)}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 moged-control font-medium text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300 cursor-pointer"
+                    aria-expanded={showAiPayload}
+                    aria-controls="home-ai-payload-preview"
+                    className="ml-btn-secondary !rounded-xl"
                   >
-                    <Cpu className="h-4 w-4 text-violet-400" aria-hidden="true" />
-                    <span>{showAiPayload ? 'Hide Sample Context' : 'Preview Tutor Context'}</span>
+                    <Cpu className="h-4 w-4 text-[var(--ml-indigo-text)]" aria-hidden="true" />
+                    <span>{showAiPayload ? 'Hide Context Payload' : 'Inspect AI Context Payload'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate('architecture')}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-lg px-4 py-2 moged-control font-medium text-cyan-400 hover:text-cyan-300 cursor-pointer"
+                    className="ml-btn-quiet !min-h-[44px] font-semibold !text-[var(--ml-accent-text)]"
                   >
                     <Layers className="h-4 w-4" aria-hidden="true" />
-                    <span>Read Platform Guide</span>
+                    <span>Read Expansion &amp; AI Docs</span>
                   </button>
                 </div>
               </div>
 
-              <div className="lg:col-span-5">
-                <div className="grid grid-cols-2 gap-3 moged-support">
+              <div className="lg:col-span-5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setShowAiCapabilitiesMobile((prev) => !prev)}
+                  aria-expanded={showAiCapabilitiesMobile}
+                  aria-controls="home-ai-capabilities-panel"
+                  className="ml-panel flex md:hidden min-h-[44px] w-full items-center justify-between rounded-xl border px-4 py-2.5 text-sm font-medium text-[var(--ml-text-secondary)] cursor-pointer"
+                >
+                  <span>Planned AI Capabilities (4)</span>
+                  {showAiCapabilitiesMobile ? (
+                    <ChevronUp className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
+                  )}
+                </button>
+                <div
+                  id="home-ai-capabilities-panel"
+                  className={`${
+                    showAiCapabilitiesMobile ? 'mt-3 grid' : 'hidden md:grid'
+                  } grid-cols-1 sm:grid-cols-2 gap-3 text-sm sm:text-[15px]`}
+                >
                   {[
-                    'Plain-Language Explanations',
-                    'Step-by-Step Equation Help',
-                    'Live Simulation Feedback',
-                    'Course-Matched Practice Hints',
+                    'Multi-level Concept Explanations',
+                    'Step-by-Step Equation Breakdown',
+                    'Live Simulation Parameter Diagnosis',
+                    'Course-Grounded Concept Explanations',
                   ].map((capability) => (
                     <div
                       key={capability}
-                      className="rounded-lg border border-slate-800 bg-[#060913] p-4 text-slate-300"
+                      className="ml-callout-indigo flex items-start gap-2.5 text-sm font-medium text-[var(--ml-text-secondary)]"
                     >
-                      {capability}
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ml-indigo-text)]" aria-hidden="true" />
+                      <span>{capability}</span>
                     </div>
                   ))}
                 </div>
@@ -456,11 +676,11 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
             </div>
 
             {showAiPayload && (
-              <div className="mt-6 border-t border-slate-800 pt-5">
-                <div className="mb-2 moged-support font-mono text-slate-400">
-                  Example study context built from the active simulation:
+              <div id="home-ai-payload-preview" className="mt-5 sm:mt-6 border-t border-[var(--ml-border)] pt-4 sm:pt-5">
+                <div className="mb-2 ml-label font-mono">
+                  Sample grounded context generated by aiTutorService.buildContextPayload():
                 </div>
-                <pre className="max-h-64 overflow-auto rounded-lg border border-slate-800 bg-[#060913] p-4 font-mono text-[13px] text-cyan-200">
+                <pre className="ml-plot max-h-72 overflow-auto rounded-xl border text-[var(--ml-text-secondary)] p-3.5 sm:p-4 font-mono text-xs sm:text-sm">
                   {JSON.stringify(sampleAiPayload, null, 2)}
                 </pre>
               </div>
@@ -469,53 +689,72 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
         </div>
       </section>
 
-      {/* 6. Learning Roadmap */}
-      <section className="py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* 7. Learning Roadmap */}
+      <section className="py-10 sm:py-14 lg:py-16">
+        <div className="moged-container">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="moged-section-title text-white">
-                Platform Learning Roadmap
+            <div className="min-w-0 flex-1">
+              <p className="ml-kicker">Engineering Roadmap</p>
+              <h2 className="ml-h2 mt-1.5">
+                Platform Development Roadmap
               </h2>
-              <p className="mt-2 max-w-2xl moged-body text-slate-400">
-                Each stage builds carefully from accurate continuous-wave physics toward digital modulation, error analysis, and adaptive practice.
+              <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl">
+                Progressive milestone delivery ensuring mathematical rigor before expanding into digital constellations, interactive labs, and AI tutoring.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('resources')}
-              className="inline-flex min-h-[40px] items-center gap-1.5 moged-control font-medium text-cyan-400 hover:text-cyan-300 cursor-pointer self-start"
-            >
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
-              <span>Formulas &amp; Glossary</span>
-            </button>
+            <div className="flex items-center justify-between gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate('resources')}
+                className="ml-btn-secondary !min-h-[40px] !rounded-xl !px-4 !text-sm whitespace-nowrap shrink-0"
+              >
+                <BookOpen className="h-4 w-4 text-[var(--ml-accent-text)]" aria-hidden="true" />
+                <span>Reference Library &amp; Equations</span>
+              </button>
+            </div>
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {ROADMAP_MILESTONES.map((ms) => (
-              <div
-                key={ms.number}
-                className="rounded-xl border border-slate-800 bg-[#0b1120] p-5"
-              >
-                <div className="flex items-center justify-between moged-support">
-                  <span className="font-mono font-semibold text-slate-400">
-                    Stage {ms.number}
-                  </span>
-                  <span
-                    className={`font-medium ${
-                      ms.status === 'Active' ? 'text-cyan-400' : 'text-slate-400'
-                    }`}
-                  >
-                    {ms.status}
-                  </span>
+          <HorizontalCarousel
+            ariaLabel="Platform development roadmap"
+            mobileLayout="horizontal-strip"
+            hintLabel="6 Milestones"
+            className="mt-6 sm:mt-8"
+          >
+            {ROADMAP_MILESTONES.map((ms) => {
+              const isActive = ms.status === 'Active';
+              return (
+                <div
+                  key={ms.number}
+                  className="ml-card w-[78vw] max-w-[295px] md:w-[325px] lg:w-[355px] xl:w-[375px] shrink-0 snap-start rounded-2xl border p-5 sm:p-6 min-w-0"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg font-mono text-xs font-bold ${
+                        isActive
+                          ? 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] border border-[var(--ml-accent)]/30'
+                          : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)] border border-[var(--ml-border)]'
+                      }`}
+                    >
+                      {ms.number}
+                    </span>
+                    <span
+                      className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
+                        isActive
+                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                          : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)]'
+                      }`}
+                    >
+                      {ms.status}
+                    </span>
+                  </div>
+                  <h3 className="ml-h3 mt-3">
+                    {ms.title}
+                  </h3>
+                  <p className="ml-body-sm mt-2">{ms.summary}</p>
                 </div>
-                <h3 className="mt-2 moged-card-title text-white">
-                  {ms.title}
-                </h3>
-                <p className="mt-2 moged-support text-slate-400">{ms.summary}</p>
-              </div>
-            ))}
-          </div>
+              );
+            })}
+          </HorizontalCarousel>
         </div>
       </section>
     </div>

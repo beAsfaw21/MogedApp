@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
-  Compass,
+  ChevronDown,
+  ChevronUp,
   Info,
   Scale,
   SlidersHorizontal,
@@ -18,8 +18,9 @@ import {
 import { createDefaultSimulationConfig } from '../../simulation-engine/engine';
 import { generateFourierPartialSum, generateSignalSample } from '../../simulation-engine/signals';
 import type { EngineeringComparisonModule } from '../../types/tradeoff';
+import { useChartTheme } from '../../context/ThemeContext';
+import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { MathFormula } from '../ui/MathFormula';
-import { ParameterSlider } from '../ui/ParameterSlider';
 import { OscilloscopePlot, type TraceKey } from '../visualizations/OscilloscopePlot';
 import { SpectrumPlot } from '../visualizations/SpectrumPlot';
 
@@ -32,7 +33,29 @@ export function TradeoffComparisonModule({
   comparison,
   onOpenInLabHub,
 }: TradeoffComparisonModuleProps) {
+  const chartTheme = useChartTheme();
   const ic = comparison.interactiveComparison;
+
+  const resolveMethodColor = (hex: string) => {
+    if (chartTheme.mode !== 'light') return hex;
+    switch (hex.toLowerCase()) {
+      case '#22d3ee':
+      case '#06b6d4':
+        return '#087f8c';
+      case '#34d399':
+        return '#0f8a5f';
+      case '#a78bfa':
+        return '#5556b8';
+      case '#f59e0b':
+        return '#c96a09';
+      case '#f472b6':
+        return '#c0266a';
+      case '#60a5fa':
+        return '#3b5bdb';
+      default:
+        return hex;
+    }
+  };
 
   const simulatableMethods = useMemo(
     () => comparison.methods.filter((m) => Boolean(m.simulationPreset)),
@@ -50,7 +73,10 @@ export function TradeoffComparisonModule({
   );
   const [spectrumCompareMode, setSpectrumCompareMode] = useState<'single' | 'side-by-side'>('single');
   const [hoverSweepPoint, setHoverSweepPoint] = useState<SnrSweepPoint | null>(null);
-  const [scenarioSelections, setScenarioSelections] = useState<Record<string, string>>({});
+  const [simResetStatus, setSimResetStatus] = useState(false);
+  const [mobileIntroOpen, setMobileIntroOpen] = useState(false);
+  const [mobileMethodsOpen, setMobileMethodsOpen] = useState(false);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
 
   // Reset interactive state whenever switching to a different comparison module
   useEffect(() => {
@@ -59,6 +85,9 @@ export function TradeoffComparisonModule({
     setSelectedMethodIds(simIds);
     setInspectedMethodId(simIds[0] ?? '');
     setHoverSweepPoint(null);
+    setMobileIntroOpen(false);
+    setMobileMethodsOpen(false);
+    setMobileControlsOpen(false);
   }, [comparison.id, ic, comparison.methods]);
 
   const activeSimMethods = useMemo(() => {
@@ -140,25 +169,25 @@ export function TradeoffComparisonModule({
   const visibleTraces: TraceKey[] = ['message', 'demodulated', 'transmitted'];
 
   return (
-    <div className="min-w-0 space-y-8">
+    <div className="min-w-0 space-y-5 sm:space-y-8">
       {/* Header & Introduction */}
-      <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 moged-support font-medium text-cyan-400">
-              <Scale className="h-4 w-4" aria-hidden="true" />
-              <span>Side-by-Side Comparison</span>
+      <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
+        <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <div className="ml-kicker flex items-center gap-2">
+              <Scale className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Engineering Trade-off Analysis</span>
             </div>
-            <h2 className="mt-2 moged-section-title text-white">
+            <h2 className="ml-h2 mt-2">
               {comparison.title}
             </h2>
-            <p className="mt-1.5 moged-body text-slate-400">{comparison.subtitle}</p>
+            <p className="ml-body mt-1.5 sm:mt-2">{comparison.subtitle}</p>
           </div>
           {onOpenInLabHub && (
             <button
               type="button"
               onClick={() => onOpenInLabHub(comparison.id)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-lg border border-slate-700 bg-[#070b16] px-4 py-2 text-[14px] font-medium text-cyan-300 transition-colors hover:border-cyan-500/60 hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+              className="ml-btn-secondary self-start text-[var(--ml-accent-text)] whitespace-nowrap shrink-0"
             >
               <span>Open in Trade-off Lab</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -166,83 +195,107 @@ export function TradeoffComparisonModule({
           )}
         </div>
 
+        {/* Mobile Toggle for Introduction Breakdown (< md) */}
+        <button
+          type="button"
+          onClick={() => setMobileIntroOpen((v) => !v)}
+          aria-expanded={mobileIntroOpen}
+          className="ml-btn-secondary mt-4 flex md:hidden w-full !justify-between text-[var(--ml-accent-text)]"
+        >
+          <span>{mobileIntroOpen ? 'Hide Engineering Context' : 'Why This Trade-off Matters (3 Notes)'}</span>
+          {mobileIntroOpen ? (
+            <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
+        </button>
+
         {/* A. Introduction Breakdown */}
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          <div className="rounded-lg border border-slate-800/90 bg-[#070b16] p-4">
-            <h3 className="moged-support font-semibold text-slate-300">
-              Methods Compared
+        <div
+          className={
+            mobileIntroOpen
+              ? 'mt-3 grid gap-3 md:grid-cols-3'
+              : 'hidden md:grid mt-6 gap-4 md:grid-cols-3'
+          }
+        >
+          <div className="ml-panel rounded-xl border p-3.5 sm:p-5">
+            <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
+              Competing Alternatives
             </h3>
-            <p className="mt-2 moged-support text-slate-300">
+            <p className="ml-body-sm mt-1.5 sm:mt-2">
               {comparison.introduction.overview}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-800/90 bg-[#070b16] p-4">
-            <h3 className="moged-support font-semibold text-cyan-400">
-              What Problem It Solves
+          <div className="ml-panel rounded-xl border p-3.5 sm:p-5">
+            <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+              Engineering Problem Solved
             </h3>
-            <p className="mt-2 moged-support text-slate-300">
+            <p className="ml-body-sm mt-1.5 sm:mt-2">
               {comparison.introduction.problemSolved}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-800/90 bg-[#070b16] p-4">
-            <h3 className="moged-support font-semibold text-amber-300">
-              Why the Choice Matters
+          <div className="ml-panel rounded-xl border p-3.5 sm:p-5">
+            <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              Why Choice Matters
             </h3>
-            <p className="mt-2 moged-support text-slate-300">
+            <p className="ml-body-sm mt-1.5 sm:mt-2">
               {comparison.introduction.whyEngineersChoose}
             </p>
           </div>
         </div>
       </section>
 
-      {/* B. Technical Comparison Matrix */}
-      <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
-        <h3 className="moged-subsection-title text-white">
-          Technical Comparison Table
+      {/* B. Technical Comparison Matrix (rendered exclusively for Chapter 2's 4-technique AM comparison) */}
+      {comparison.id === 'cmp-ch2-am-family' && (
+      <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
+        <h3 className="ml-h2">
+          Structured Technical Comparison
         </h3>
-        <p className="mt-1 moged-support text-slate-400">
-          Compare each option across bandwidth, power use, cost, and signal quality.
+        <p className="ml-body-sm mt-1.5">
+          Direct side-by-side evaluation across relevant physical, spectral, power, and implementation metrics.
         </p>
 
-        <div className="mt-5 overflow-x-auto rounded-lg border border-slate-800">
-          <table className="w-full min-w-[680px] border-collapse text-left text-[15px]">
+        <div className="mt-5 overflow-x-auto rounded-xl border border-[var(--ml-border)]">
+          <table className="w-full min-w-[780px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-800 bg-[#070b16] text-slate-300">
-                <th className="px-4 py-3.5 font-semibold">Feature</th>
-                <th className="px-4 py-3.5 font-semibold text-slate-400">Unit / Basis</th>
+              <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)]">
+                <th className="px-3.5 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Parameter</th>
+                <th className="px-3.5 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Unit / Basis</th>
                 {comparison.methods.map((m) => (
-                  <th key={m.id} className="px-4 py-3.5 font-semibold text-white">
-                    <span className="inline-flex items-center gap-2">
+                  <th key={m.id} className="px-3.5 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-primary)]">
+                    <span className="inline-flex items-center gap-1.5">
                       <span
-                        className="inline-block h-3 w-3 rounded-sm shrink-0"
-                        style={{ backgroundColor: m.color }}
+                        className="inline-block h-2.5 w-2.5 rounded-sm shrink-0"
+                        style={{ backgroundColor: resolveMethodColor(m.color) }}
                         aria-hidden="true"
                       />
                       <span>{m.shortLabel}</span>
                     </span>
                   </th>
                 ))}
-                <th className="px-4 py-3.5 font-semibold text-cyan-300">Key Takeaway</th>
+                <th className="min-w-[190px] px-3.5 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                  Engineering Insight
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80 bg-[#090f1d]">
+            <tbody className="divide-y divide-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)]">
               {comparison.comparisonParameters.map((row) => (
-                <tr key={row.parameter} className="align-top">
-                  <td className="px-4 py-3.5 font-medium text-white">{row.parameter}</td>
-                  <td className="px-4 py-3.5 font-mono text-[14px] text-slate-400">
+                <tr key={row.parameter} className="align-top transition-colors hover:bg-[var(--ml-bg-subtle)]/70">
+                  <td className="px-3.5 py-3.5 font-medium text-[var(--ml-text-primary)]">{row.parameter}</td>
+                  <td className="px-3.5 py-3.5 font-mono text-xs sm:text-sm text-[var(--ml-text-muted)]">
                     {row.unitOrBasis}
                   </td>
                   {comparison.methods.map((m) => (
                     <td
                       key={m.id}
-                      className={`px-4 py-3.5 ${
-                        row.isQualitative ? 'text-slate-200' : 'font-mono text-slate-200'
+                      className={`px-3.5 py-3.5 ${
+                        row.isQualitative ? 'text-[var(--ml-text-body)]' : 'font-mono text-[var(--ml-text-secondary)]'
                       }`}
                     >
                       {row.values[m.id] ?? '—'}
                     </td>
                   ))}
-                  <td className="px-4 py-3.5 leading-relaxed text-slate-300">
+                  <td className="min-w-[190px] px-3.5 py-3.5 leading-relaxed text-[var(--ml-text-body)]">
                     {row.engineeringInsight}
                   </td>
                 </tr>
@@ -252,12 +305,12 @@ export function TradeoffComparisonModule({
         </div>
 
         {comparison.assumptions.length > 0 && (
-          <div className="mt-4 rounded-lg border border-slate-800 bg-[#070b16] p-4">
-            <div className="flex items-center gap-2 moged-control font-semibold text-slate-200">
-              <Info className="h-4 w-4 text-cyan-400" aria-hidden="true" />
-              <span>Conditions Used for This Comparison</span>
+          <div className="ml-callout-indigo mt-4">
+            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
+              <Info className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Explicit Mathematical &amp; System Assumptions</span>
             </div>
-            <ul className="mt-2 space-y-1.5 moged-support text-slate-400">
+            <ul className="mt-2 space-y-1 text-sm text-[var(--ml-text-body)]">
               {comparison.assumptions.map((a) => (
                 <li key={a}>• {a}</li>
               ))}
@@ -265,20 +318,39 @@ export function TradeoffComparisonModule({
           </div>
         )}
       </section>
+      )}
 
-      {/* C, D, E. Strengths, Limits & Trade-offs */}
-      <section className="space-y-4">
+      {/* C, D, E. Advantages, Limitations, Best-Use Conditions & Explicit Trade-offs */}
+      <section className="ml-card rounded-2xl border sm:border-0 sm:bg-transparent sm:shadow-none sm:dark:bg-transparent p-4 sm:p-0 space-y-3 sm:space-y-4">
         <div>
-          <h3 className="moged-subsection-title text-white">
-            Strengths, Limits &amp; What Each Method Trades Off
+          <h3 className="ml-h2">
+            Advantages, Limitations, Best-Use Conditions &amp; Explicit Trade-offs
           </h3>
-          <p className="mt-1 moged-support text-slate-400">
-            Every engineering advantage has a cost in spectrum, power, or receiver complexity.
+          <p className="ml-body-sm mt-1">
+            Every engineering gain carries a physical or architectural cost. Compare what each choice achieves and what it sacrifices.
           </p>
         </div>
 
+        <button
+          type="button"
+          onClick={() => setMobileMethodsOpen((v) => !v)}
+          aria-expanded={mobileMethodsOpen}
+          className="ml-btn-secondary flex md:hidden w-full !justify-between text-[var(--ml-accent-text)]"
+        >
+          <span>
+            {mobileMethodsOpen
+              ? 'Hide Method Pros, Cons & Formulas'
+              : `Compare Method Pros, Cons & Formulas (${comparison.methods.length} schemes)`}
+          </span>
+          {mobileMethodsOpen ? (
+            <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
+        </button>
+
         <div
-          className={`grid gap-5 ${
+          className={`${mobileMethodsOpen ? 'grid' : 'hidden md:grid'} gap-4 sm:gap-5 ${
             comparison.methods.length === 2
               ? 'lg:grid-cols-2'
               : comparison.methods.length === 3
@@ -289,29 +361,31 @@ export function TradeoffComparisonModule({
           {comparison.methods.map((method) => (
             <article
               key={method.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-800 bg-[#0b1120] p-5"
+              className="ml-card flex flex-col justify-between rounded-2xl border p-4 sm:p-6 min-w-0"
             >
               <div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 border-b border-[var(--ml-border-subtle)] pb-3">
                   <span
-                    className="h-3 w-3 rounded-sm shrink-0"
-                    style={{ backgroundColor: method.color }}
+                    className="h-3.5 w-3.5 rounded-sm shrink-0"
+                    style={{ backgroundColor: resolveMethodColor(method.color) }}
                     aria-hidden="true"
                   />
-                  <h4 className="moged-card-title text-white">{method.name}</h4>
+                  <h4 className="ml-h3">{method.name}</h4>
                 </div>
-                <p className="mt-2 moged-support text-slate-300">{method.summary}</p>
+                <p className="mt-3 text-[15px] leading-relaxed text-[var(--ml-text-body)]">{method.summary}</p>
 
                 {method.equationLatex && (
-                  <div className="moged-math-box mt-3">
+                  <div className="ml-plot mt-3.5 min-w-0 rounded-xl border px-3.5 py-2.5">
                     <MathFormula latex={method.equationLatex} displayMode />
                   </div>
                 )}
 
-                <div className="mt-4 space-y-3 moged-support">
+                <div className="mt-5 space-y-4 text-sm">
                   <div>
-                    <div className="font-semibold text-emerald-400">Strengths</div>
-                    <ul className="mt-1 space-y-1 text-slate-300">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                      Strengths &amp; Advantages
+                    </div>
+                    <ul className="mt-1.5 space-y-1.5 text-[var(--ml-text-body)]">
                       {method.advantages.map((adv) => (
                         <li key={adv}>+ {adv}</li>
                       ))}
@@ -319,10 +393,10 @@ export function TradeoffComparisonModule({
                   </div>
 
                   <div>
-                    <div className="font-semibold text-amber-300">
-                      Drawbacks &amp; Limits
+                    <div className="font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                      Disadvantages &amp; Practical Limitations
                     </div>
-                    <ul className="mt-1 space-y-1 text-slate-400">
+                    <ul className="mt-1.5 space-y-1.5 text-[var(--ml-text-body)]">
                       {method.disadvantages.map((dis) => (
                         <li key={dis}>− {dis}</li>
                       ))}
@@ -334,24 +408,28 @@ export function TradeoffComparisonModule({
                 </div>
               </div>
 
-              <div className="mt-5 space-y-3 border-t border-slate-800 pt-4 moged-support">
-                <div>
-                  <div className="font-semibold text-cyan-300">When to Use It</div>
-                  <p className="mt-1 text-slate-300">{method.bestUseCondition}</p>
+              <div className="mt-5 space-y-3.5 border-t border-[var(--ml-border-subtle)] pt-4 text-sm">
+                <div className="ml-callout-accent">
+                  <div className="ml-kicker">Best-Use Conditions</div>
+                  <p className="mt-1 leading-relaxed text-[var(--ml-text-body)]">{method.bestUseCondition}</p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-800 bg-[#070b16] p-3">
-                  <div>
-                    <div className="font-semibold text-emerald-400">What You Gain</div>
-                    <ul className="mt-1 space-y-1 text-slate-300">
+                <div className="ml-panel grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--ml-border-subtle)] rounded-xl border">
+                  <div className="p-3.5">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                      What You Gain
+                    </div>
+                    <ul className="mt-1.5 space-y-1 text-[var(--ml-text-body)]">
                       {method.gains.map((g) => (
                         <li key={g}>• {g}</li>
                       ))}
                     </ul>
                   </div>
-                  <div>
-                    <div className="font-semibold text-rose-300">What You Give Up</div>
-                    <ul className="mt-1 space-y-1 text-slate-400">
+                  <div className="p-3.5">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                      What You Sacrifice
+                    </div>
+                    <ul className="mt-1.5 space-y-1 text-[var(--ml-text-body)]">
                       {method.sacrifices.map((s) => (
                         <li key={s}>• {s}</li>
                       ))}
@@ -365,96 +443,123 @@ export function TradeoffComparisonModule({
       </section>
 
       {/* Interactive Synchronized Comparison Simulator */}
-      <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--ml-border-subtle)] pb-4">
           <div>
-            <div className="flex items-center gap-2 moged-support font-medium text-cyan-400">
-              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-              <span>Interactive Side-by-Side Test</span>
+            <div className="ml-kicker flex items-center gap-2">
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Interactive Comparison Simulator</span>
             </div>
-            <h3 className="mt-1 moged-subsection-title text-white">
+            <h3 className="ml-h2 mt-1.5">
               {ic.enabled
-                ? 'Test Methods Under Identical Conditions'
-                : 'Analytical Comparison Note'}
+                ? 'Experiment Under Identical Operating Conditions'
+                : 'Analytical Relationship Notice'}
             </h3>
           </div>
           {ic.enabled && syncReport && (
-            <button
-              type="button"
-              onClick={() => setConditions(buildDefaultConditions(ic))}
-              className="min-h-[38px] self-start rounded-md border border-slate-700 bg-[#070b16] px-3.5 py-1.5 text-[14px] font-medium text-slate-300 hover:border-cyan-500/50 hover:text-white cursor-pointer"
-            >
-              Reset Defaults
-            </button>
+            <div className="flex items-center gap-2 self-start shrink-0">
+              <span className="sr-only" role="status" aria-live="polite">
+                {simResetStatus ? 'Simulator operating conditions reset to defaults.' : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setConditions(buildDefaultConditions(ic));
+                  setSimResetStatus(true);
+                  window.setTimeout(() => setSimResetStatus(false), 1200);
+                }}
+                className="ml-btn-secondary whitespace-nowrap shrink-0"
+              >
+                Reset Defaults
+              </button>
+            </div>
           )}
         </div>
 
         {!ic.enabled ? (
-          <div className="mt-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 moged-body text-slate-300">
+          <div className="ml-callout-indigo mt-4 text-[15px] sm:text-base leading-relaxed text-[var(--ml-text-body)]">
             {ic.nonInteractiveReason}
           </div>
         ) : ic.comparisonType === 'fourier-convergence' && fourierAnalysis ? (
           /* Special Interactive Fourier Convergence Comparison */
-          <div className="mt-5 space-y-5">
-            <p className="moged-body text-slate-300">{ic.description}</p>
+          <div className="mt-4 sm:mt-5 space-y-4 sm:space-y-5">
+            <p className="text-[15px] sm:text-base leading-relaxed text-[var(--ml-text-body)]">{ic.description}</p>
 
-            <div className="grid gap-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:grid-cols-2">
-              <ParameterSlider
-                label="Number of Fourier Harmonics (N)"
-                value={conditions.harmonicsCount}
-                displayValue={`N = ${conditions.harmonicsCount}`}
-                min={1}
-                max={35}
-                step={2}
-                defaultValue={9}
-                description="How many sine waves are added together to build the signal."
-                higherEffect="Makes corners sharper, though square wave edge overshoot stays around 9%."
-                lowerEffect="Smooths out fast jumps and rounds sharp corners."
-                onChange={(v) => setConditions((prev) => ({ ...prev, harmonicsCount: v }))}
-              />
+            <div className="ml-panel grid gap-4 sm:gap-5 rounded-xl border p-4 sm:p-5 sm:grid-cols-2">
+              <div>
+                <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                  <label htmlFor={`harmonics-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
+                    Harmonic Truncation Count (N)
+                  </label>
+                  <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                    N = {conditions.harmonicsCount}
+                  </span>
+                </div>
+                <input
+                  id={`harmonics-${comparison.id}`}
+                  type="range"
+                  min={1}
+                  max={35}
+                  step={2}
+                  value={conditions.harmonicsCount}
+                  onChange={(e) =>
+                    setConditions((prev) => ({
+                      ...prev,
+                      harmonicsCount: Number(e.target.value),
+                    }))
+                  }
+                  className="moged-slider mt-3 w-full"
+                />
+              </div>
 
-              <ParameterSlider
-                label="Fundamental Frequency (fm)"
-                value={conditions.messageFreqHz}
-                displayValue={`${conditions.messageFreqHz} Hz`}
-                unit="Hz"
-                min={20}
-                max={100}
-                step={5}
-                defaultValue={40}
-                description="How many complete wave cycles occur per second."
-                higherEffect="Packs more wave cycles inside the window."
-                lowerEffect="Shows fewer, wider wave cycles."
-                onChange={(v) => setConditions((prev) => ({ ...prev, messageFreqHz: v }))}
-              />
+              <div>
+                <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                  <label htmlFor={`freq-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
+                    Fundamental Frequency (fm)
+                  </label>
+                  <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                    {conditions.messageFreqHz} Hz
+                  </span>
+                </div>
+                <input
+                  id={`freq-${comparison.id}`}
+                  type="range"
+                  min={20}
+                  max={100}
+                  step={5}
+                  value={conditions.messageFreqHz}
+                  onChange={(e) =>
+                    setConditions((prev) => ({
+                      ...prev,
+                      messageFreqHz: Number(e.target.value),
+                    }))
+                  }
+                  className="moged-slider mt-3 w-full"
+                />
+              </div>
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
               {[
                 {
-                  title: 'Square Wave (Sharp Jumps · 1/n Harmonic Drop)',
+                  title: 'Square Wave (Jump Discontinuity · 1/n Roll-off)',
                   metrics: fourierAnalysis.sqMetrics,
                   samples: fourierAnalysis.squareWave,
-                  accent: '#06b6d4',
+                  accent: chartTheme.tracePrimary,
                 },
                 {
-                  title: 'Triangle Wave (Smooth Corners · 1/n² Harmonic Drop)',
+                  title: 'Triangle Wave (Continuous Slope · 1/n² Roll-off)',
                   metrics: fourierAnalysis.triMetrics,
                   samples: fourierAnalysis.triangleWave,
-                  accent: '#34d399',
+                  accent: chartTheme.traceMessage,
                 },
               ].map((panel) => {
-                const w = 480;
-                const h = 176;
-                const padL = 46;
-                const padR = 14;
-                const padT = 14;
-                const padB = 26;
-                const plotW = w - padL - padR;
-                const plotH = h - padT - padB;
+                const w = 440;
+                const h = 180;
+                const pad = 18;
                 const toX = (idx: number) =>
-                  padL + (idx / Math.max(1, panel.samples.length - 1)) * plotW;
-                const toY = (v: number) => padT + plotH / 2 - (v / 1.35) * (plotH / 2);
+                  pad + (idx / Math.max(1, panel.samples.length - 1)) * (w - pad * 2);
+                const toY = (v: number) => h / 2 - (v / 1.35) * (h / 2 - pad);
                 const exactPath = panel.samples
                   .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${toX(idx).toFixed(1)} ${toY(p.exact).toFixed(1)}`)
                   .join(' ');
@@ -465,49 +570,50 @@ export function TradeoffComparisonModule({
                 return (
                   <div
                     key={panel.title}
-                    className="rounded-lg border border-slate-800 bg-[#070b16] p-4"
+                    className="ml-panel rounded-lg border p-3.5 sm:p-5 min-w-0"
                   >
-                    <div className="moged-control font-semibold text-white">{panel.title}</div>
+                    <div className="text-sm font-semibold text-[var(--ml-text-primary)]">{panel.title}</div>
                     <svg
                       viewBox={`0 0 ${w} ${h}`}
-                      className="mt-3 h-44 w-full rounded border border-slate-800/80 bg-[#060913]"
+                      className="mt-2.5 sm:mt-3 h-40 sm:h-48 w-full rounded border border-[var(--ml-border)]"
+                      style={{ backgroundColor: chartTheme.plotBg }}
                       role="img"
                       aria-label={panel.title}
                     >
-                      <line x1={padL} y1={toY(1)} x2={w - padR} y2={toY(1)} stroke="rgba(148,163,184,0.12)" strokeDasharray="3 3" />
-                      <line x1={padL} y1={toY(0)} x2={w - padR} y2={toY(0)} stroke="rgba(148,163,184,0.25)" />
-                      <line x1={padL} y1={toY(-1)} x2={w - padR} y2={toY(-1)} stroke="rgba(148,163,184,0.12)" strokeDasharray="3 3" />
-                      <text x={padL - 6} y={toY(1) + 4} textAnchor="end" fill="#cbd5e1" fontSize="13" fontFamily="IBM Plex Mono, monospace">+1V</text>
-                      <text x={padL - 6} y={toY(0) + 4} textAnchor="end" fill="#94a3b8" fontSize="13" fontFamily="IBM Plex Mono, monospace">0V</text>
-                      <text x={padL - 6} y={toY(-1) + 4} textAnchor="end" fill="#cbd5e1" fontSize="13" fontFamily="IBM Plex Mono, monospace">-1V</text>
-                      <text x={padL} y={h - 6} textAnchor="start" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">0 ms</text>
-                      <text x={w - padR} y={h - 6} textAnchor="end" fill="#94a3b8" fontSize="12" fontFamily="IBM Plex Mono, monospace">Time (ms)</text>
+                      <line
+                        x1={pad}
+                        y1={h / 2}
+                        x2={w - pad}
+                        y2={h / 2}
+                        stroke={chartTheme.axis}
+                      />
                       <path
                         d={exactPath}
                         fill="none"
-                        stroke="rgba(148,163,184,0.5)"
-                        strokeWidth="1.5"
+                        stroke={chartTheme.tick}
+                        strokeOpacity={0.65}
+                        strokeWidth="1.25"
                         strokeDasharray="4 3"
                       />
                       <path d={approxPath} fill="none" stroke={panel.accent} strokeWidth="2.2" />
                     </svg>
 
-                    <div className="mt-3 grid grid-cols-3 gap-2">
-                      <div className="rounded bg-[#0b1120] p-2.5">
-                        <div className="text-[13px] text-slate-400">RMS Error</div>
-                        <div className="font-mono text-[15px] font-semibold text-white tabular-nums">
+                    <div className="mt-3 grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 sm:gap-2.5 text-sm">
+                      <div className="ml-metric-tile min-w-0 !bg-[var(--ml-bg-surface)]">
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">RMS Error</div>
+                        <div className="mt-0.5 font-mono font-semibold text-[var(--ml-text-primary)] tabular-nums">
                           {panel.metrics.rmsErrorV.toFixed(4)} V
                         </div>
                       </div>
-                      <div className="rounded bg-[#0b1120] p-2.5">
-                        <div className="text-[13px] text-slate-400">Power Match</div>
-                        <div className="font-mono text-[15px] font-semibold text-emerald-400 tabular-nums">
+                      <div className="ml-metric-tile min-w-0 !bg-[var(--ml-bg-surface)]">
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">Power</div>
+                        <div className="mt-0.5 font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                           {panel.metrics.powerCapturedPct.toFixed(2)}%
                         </div>
                       </div>
-                      <div className="rounded bg-[#0b1120] p-2.5">
-                        <div className="text-[13px] text-slate-400">Peak Overshoot</div>
-                        <div className="font-mono text-[15px] font-semibold text-amber-300 tabular-nums">
+                      <div className="ml-metric-tile min-w-0 !bg-[var(--ml-bg-surface)]">
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">Overshoot</div>
+                        <div className="mt-0.5 font-mono font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                           {panel.metrics.peakOvershootPct.toFixed(1)}%
                         </div>
                       </div>
@@ -516,32 +622,29 @@ export function TradeoffComparisonModule({
                 );
               })}
             </div>
-            <p className="moged-support text-slate-400">
-              <span className="font-semibold text-cyan-300">What to look for:</span> Increase N to 35 and compare how quickly the green triangle approximation hugs the ideal wave while the cyan square wave keeps tiny horns at every vertical jump (Gibbs phenomenon).
-            </p>
           </div>
         ) : syncReport ? (
           /* Synchronized Multi-Method DSP Comparison Simulator */
-          <div className="mt-5 space-y-6">
-            <p className="moged-body text-slate-300">{ic.description}</p>
+          <div className="mt-4 sm:mt-5 space-y-4 sm:space-y-6">
+            <p className="ml-body-sm">{ic.description}</p>
 
             {/* Method Toggles + Operating Condition Controls */}
-            <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="moged-support font-semibold text-slate-300">
-                    Methods Included in This Run
+            <div className="ml-panel rounded-xl border p-3.5 sm:p-5 space-y-3.5 sm:space-y-5">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-[var(--ml-text-secondary)]">
+                    Active Methods in Synchronized Run
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div className="mt-2 flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full pb-1 sm:flex-wrap sm:pb-0">
                     {comparison.methods.map((method) => {
                       if (!method.simulationPreset) {
                         return (
                           <span
                             key={method.id}
-                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-slate-800 bg-[#0b1120] px-3 py-1.5 text-[14px] text-slate-500"
-                            title="Compared in the table above"
+                            className="ml-card inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs sm:text-sm text-[var(--ml-text-muted)] whitespace-nowrap shrink-0"
+                            title="Analyzed theoretically in table above"
                           >
-                            {method.shortLabel} (Table only)
+                            {method.shortLabel} (Analytical)
                           </span>
                         );
                       }
@@ -551,16 +654,13 @@ export function TradeoffComparisonModule({
                           key={method.id}
                           type="button"
                           aria-pressed={active}
+                          data-active={active}
                           onClick={() => toggleMethod(method.id)}
-                          className={`inline-flex min-h-[38px] items-center gap-2 rounded-md border px-3.5 py-1.5 text-[14px] font-medium transition-colors cursor-pointer ${
-                            active
-                              ? 'border-cyan-500/60 bg-cyan-500/10 text-white'
-                              : 'border-slate-800 bg-[#0b1120] text-slate-400 hover:text-slate-200'
-                          }`}
+                          className="ml-chip min-h-[44px] shrink-0"
                         >
                           <span
-                            className="h-3 w-3 rounded-sm shrink-0"
-                            style={{ backgroundColor: method.color }}
+                            className="h-2.5 w-2.5 rounded-sm shrink-0"
+                            style={{ backgroundColor: resolveMethodColor(method.color) }}
                             aria-hidden="true"
                           />
                           <span>{method.shortLabel}</span>
@@ -570,174 +670,278 @@ export function TradeoffComparisonModule({
                   </div>
                 </div>
 
-                <label className="inline-flex min-h-[40px] items-center gap-2.5 moged-control text-slate-200 cursor-pointer">
+                <label className="inline-flex min-h-[44px] items-center gap-2.5 text-sm font-medium text-[var(--ml-text-secondary)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={conditions.awgnEnabled}
                     onChange={(e) =>
                       setConditions((prev) => ({ ...prev, awgnEnabled: e.target.checked }))
                     }
-                    className="h-5 w-5 rounded border-slate-700 accent-cyan-400"
+                    className="h-4 w-4 rounded border-[var(--ml-border)] accent-[var(--ml-accent)]"
                   />
-                  <span>Add Channel Noise (AWGN)</span>
+                  <span>Enable Channel AWGN</span>
                 </label>
               </div>
 
+              {/* Mobile Collapsible Controls Button (< lg) */}
+              <button
+                type="button"
+                onClick={() => setMobileControlsOpen((v) => !v)}
+                aria-expanded={mobileControlsOpen}
+                className="ml-btn-secondary flex lg:hidden w-full !justify-between text-[var(--ml-accent-text)]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{mobileControlsOpen ? 'Hide Parameter Sliders' : 'Adjust Operating Parameters & SNR'}</span>
+                </span>
+                {mobileControlsOpen ? (
+                  <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+              </button>
+
               {/* Dynamic Operating Sliders */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div
+                className={
+                  mobileControlsOpen
+                    ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
+                    : 'hidden lg:grid gap-5 sm:grid-cols-2 lg:grid-cols-3'
+                }
+              >
                 {ic.controls.includes('amModulationIndex') && (
-                  <ParameterSlider
-                    label="AM Modulation Index (μ)"
-                    value={conditions.amModulationIndex}
-                    displayValue={`${conditions.amModulationIndex.toFixed(2)}${conditions.amModulationIndex > 1 ? ' (Over-mod!)' : ''}`}
-                    min={0.2}
-                    max={1.6}
-                    step={0.05}
-                    defaultValue={0.8}
-                    accent={conditions.amModulationIndex > 1 ? 'amber' : 'cyan'}
-                    compact
-                    description="Keep μ <= 1.0 for clean envelope detection."
-                    onChange={(v) => setConditions((prev) => ({ ...prev, amModulationIndex: v }))}
-                  />
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-mu-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
+                        AM Modulation Index (μ)
+                      </label>
+                      <span
+                        className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+                          conditions.amModulationIndex > 1
+                            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
+                        }`}
+                      >
+                        {conditions.amModulationIndex.toFixed(2)}
+                        {conditions.amModulationIndex > 1 ? ' (Over-mod!)' : ''}
+                      </span>
+                    </div>
+                    <input
+                      id={`cmp-mu-${comparison.id}`}
+                      type="range"
+                      min={0.2}
+                      max={1.6}
+                      step={0.05}
+                      value={conditions.amModulationIndex}
+                      onChange={(e) =>
+                        setConditions((prev) => ({
+                          ...prev,
+                          amModulationIndex: Number(e.target.value),
+                        }))
+                      }
+                      className="moged-slider mt-2.5 w-full"
+                    />
+                  </div>
                 )}
 
                 {ic.controls.includes('fmBeta') && (
-                  <ParameterSlider
-                    label="FM Modulation Index (β)"
-                    value={conditions.fmBeta}
-                    displayValue={conditions.fmBeta.toFixed(2)}
-                    min={0.3}
-                    max={6.0}
-                    step={0.1}
-                    defaultValue={3.0}
-                    compact
-                    description="Higher β widens bandwidth and improves noise immunity above threshold."
-                    onChange={(v) => setConditions((prev) => ({ ...prev, fmBeta: v }))}
-                  />
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-beta-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
+                        FM Modulation Index (β)
+                      </label>
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                        {conditions.fmBeta.toFixed(2)}
+                      </span>
+                    </div>
+                    <input
+                      id={`cmp-beta-${comparison.id}`}
+                      type="range"
+                      min={0.3}
+                      max={6.0}
+                      step={0.1}
+                      value={conditions.fmBeta}
+                      onChange={(e) =>
+                        setConditions((prev) => ({ ...prev, fmBeta: Number(e.target.value) }))
+                      }
+                      className="moged-slider mt-2.5 w-full"
+                    />
+                  </div>
                 )}
 
                 {ic.controls.includes('pmDeviationRad') && (
-                  <ParameterSlider
-                    label="PM Phase Swing (Δθ)"
-                    value={conditions.pmDeviationRad}
-                    displayValue={`${conditions.pmDeviationRad.toFixed(2)} rad`}
-                    unit="rad"
-                    min={0.3}
-                    max={4.5}
-                    step={0.1}
-                    defaultValue={2.0}
-                    compact
-                    description="Peak carrier phase swing in radians."
-                    onChange={(v) => setConditions((prev) => ({ ...prev, pmDeviationRad: v }))}
-                  />
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-pm-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
+                        PM Phase Deviation (Δθ)
+                      </label>
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                        {conditions.pmDeviationRad.toFixed(2)} rad
+                      </span>
+                    </div>
+                    <input
+                      id={`cmp-pm-${comparison.id}`}
+                      type="range"
+                      min={0.3}
+                      max={4.5}
+                      step={0.1}
+                      value={conditions.pmDeviationRad}
+                      onChange={(e) =>
+                        setConditions((prev) => ({
+                          ...prev,
+                          pmDeviationRad: Number(e.target.value),
+                        }))
+                      }
+                      className="moged-slider mt-2.5 w-full"
+                    />
+                  </div>
                 )}
 
                 {ic.controls.includes('loPhaseErrorDeg') && (
-                  <ParameterSlider
-                    label="Receiver Phase Error (Δφ)"
-                    value={conditions.loPhaseErrorDeg}
-                    displayValue={`${conditions.loPhaseErrorDeg}° (cos=${Math.cos((conditions.loPhaseErrorDeg * Math.PI) / 180).toFixed(2)})`}
-                    unit="deg"
-                    min={0}
-                    max={90}
-                    step={5}
-                    defaultValue={0}
-                    accent={conditions.loPhaseErrorDeg >= 70 ? 'amber' : 'cyan'}
-                    compact
-                    description="Angle mismatch shrinks coherent recovery by cos(Δφ)."
-                    onChange={(v) => setConditions((prev) => ({ ...prev, loPhaseErrorDeg: v }))}
-                  />
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-lo-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
+                        LO Phase Error (Δφ)
+                      </label>
+                      <span
+                        className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+                          conditions.loPhaseErrorDeg >= 70
+                            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
+                        }`}
+                      >
+                        {conditions.loPhaseErrorDeg}° (cos={Math.cos((conditions.loPhaseErrorDeg * Math.PI) / 180).toFixed(2)})
+                      </span>
+                    </div>
+                    <input
+                      id={`cmp-lo-${comparison.id}`}
+                      type="range"
+                      min={0}
+                      max={90}
+                      step={5}
+                      value={conditions.loPhaseErrorDeg}
+                      onChange={(e) =>
+                        setConditions((prev) => ({
+                          ...prev,
+                          loPhaseErrorDeg: Number(e.target.value),
+                        }))
+                      }
+                      className="moged-slider mt-2.5 w-full"
+                    />
+                  </div>
                 )}
 
                 {ic.controls.includes('messageFreqHz') && (
-                  <ParameterSlider
-                    label="Message Frequency (fm)"
-                    value={conditions.messageFreqHz}
-                    displayValue={`${conditions.messageFreqHz} Hz`}
-                    unit="Hz"
-                    min={20}
-                    max={100}
-                    step={5}
-                    defaultValue={40}
-                    compact
-                    description="Frequency of the baseband audio tone."
-                    onChange={(v) => setConditions((prev) => ({ ...prev, messageFreqHz: v }))}
-                  />
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-fm-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
+                        Message Frequency (fm)
+                      </label>
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                        {conditions.messageFreqHz} Hz
+                      </span>
+                    </div>
+                    <input
+                      id={`cmp-fm-${comparison.id}`}
+                      type="range"
+                      min={20}
+                      max={100}
+                      step={5}
+                      value={conditions.messageFreqHz}
+                      onChange={(e) =>
+                        setConditions((prev) => ({
+                          ...prev,
+                          messageFreqHz: Number(e.target.value),
+                        }))
+                      }
+                      className="moged-slider mt-2.5 w-full"
+                    />
+                  </div>
                 )}
 
-                {ic.controls.includes('snrDb') && conditions.awgnEnabled && (
-                  <ParameterSlider
-                    label="Channel SNR (γ)"
-                    value={conditions.snrDb}
-                    displayValue={`${conditions.snrDb} dB`}
-                    unit="dB"
-                    min={2}
-                    max={28}
-                    step={1}
-                    defaultValue={14}
-                    compact
-                    description="Higher Signal-to-Noise Ratio means less static on the link."
-                    onChange={(v) => setConditions((prev) => ({ ...prev, snrDb: v }))}
-                  />
+                {ic.controls.includes('snrDb') && (
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor={`cmp-snr-${comparison.id}`} className="font-medium text-[var(--ml-text-secondary)]">
+                        Channel RF SNR (γ)
+                      </label>
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                        {conditions.awgnEnabled ? `${conditions.snrDb} dB` : 'Noise Off'}
+                      </span>
+                    </div>
+                    <input
+                      id={`cmp-snr-${comparison.id}`}
+                      type="range"
+                      min={2}
+                      max={28}
+                      step={1}
+                      disabled={!conditions.awgnEnabled}
+                      value={conditions.snrDb}
+                      onChange={(e) =>
+                        setConditions((prev) => ({ ...prev, snrDb: Number(e.target.value) }))
+                      }
+                      className="moged-slider mt-2.5 w-full disabled:opacity-40"
+                    />
+                  </div>
                 )}
               </div>
             </div>
 
             {/* Synchronized Numerical Performance Table */}
-            <div className="overflow-x-auto rounded-lg border border-slate-800">
-              <table className="w-full min-w-[780px] border-collapse text-left text-[15px]">
+            <div className="overflow-x-auto rounded-xl border border-[var(--ml-border)]">
+              <table className="w-full min-w-[820px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-800 bg-[#070b16] text-slate-300 whitespace-nowrap">
-                    <th className="px-4 py-3.5 font-semibold">Method</th>
-                    <th className="px-4 py-3.5 font-semibold">Theory BW</th>
-                    <th className="px-4 py-3.5 font-semibold">Measured BW</th>
-                    <th className="px-4 py-3.5 font-semibold">Power Eff. (η)</th>
-                    <th className="px-4 py-3.5 font-semibold">Tx Power</th>
-                    <th className="px-4 py-3.5 font-semibold">Pre-Det SNR</th>
-                    <th className="px-4 py-3.5 font-semibold">Post-Det SNR</th>
-                    <th className="px-4 py-3.5 font-semibold text-emerald-400">Output SINAD</th>
-                    <th className="px-4 py-3.5 font-semibold text-cyan-300">Theory FoM</th>
+                  <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)] whitespace-nowrap">
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Method</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Theoretical BW</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Simulated BW</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Power Eff. (η)</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Tx Power</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Pre-Det SNR</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Post-Det SNR</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Output SINAD</th>
+                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">Theory FoM</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80 bg-[#090f1d]">
+                <tbody className="divide-y divide-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)]">
                   {syncReport.entries.map((entry) => {
                     const m = entry.result.measurements;
                     return (
-                      <tr key={entry.method.id} className="whitespace-nowrap">
-                        <td className="px-4 py-3.5 font-medium text-white">
+                      <tr key={entry.method.id} className="whitespace-nowrap transition-colors hover:bg-[var(--ml-bg-subtle)]/70">
+                        <td className="px-4 py-3.5 font-medium text-[var(--ml-text-primary)]">
                           <span className="inline-flex items-center gap-2">
                             <span
-                              className="h-3 w-3 rounded-sm shrink-0"
-                              style={{ backgroundColor: entry.method.color }}
+                              className="h-2.5 w-2.5 rounded-sm shrink-0"
+                              style={{ backgroundColor: resolveMethodColor(entry.method.color) }}
                               aria-hidden="true"
                             />
                             <span>{entry.method.shortLabel}</span>
                           </span>
                         </td>
-                        <td className="px-4 py-3.5 font-mono tabular-nums text-slate-200">
+                        <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-text-body)]">
                           {entry.theoreticalBandwidthHz.toFixed(0)} Hz
                         </td>
-                        <td className="px-4 py-3.5 font-mono tabular-nums text-cyan-300">
+                        <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-accent-text)]">
                           {m.carsonBandwidthHz.toFixed(0)} Hz
                         </td>
-                        <td className="px-4 py-3.5 font-mono tabular-nums text-slate-200">
+                        <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-text-body)]">
                           {entry.theoreticalEfficiencyPct !== null
                             ? `${entry.theoreticalEfficiencyPct.toFixed(1)}%`
                             : 'N/A'}
                         </td>
-                        <td className="px-4 py-3.5 font-mono tabular-nums text-slate-200">
+                        <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-text-body)]">
                           {m.txPowerW.toFixed(3)} W
                         </td>
-                        <td className="px-4 py-3.5 font-mono tabular-nums text-slate-300">
+                        <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-text-muted)]">
                           {conditions.awgnEnabled ? `${m.preDetectionSnrDb.toFixed(1)} dB` : '∞'}
                         </td>
-                        <td className="px-4 py-3.5 font-mono tabular-nums text-slate-200">
+                        <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-text-body)]">
                           {conditions.awgnEnabled ? `${m.postDetectionSnrDb.toFixed(1)} dB` : '∞'}
                         </td>
-                        <td className="px-4 py-3.5 font-mono font-semibold tabular-nums text-emerald-400">
+                        <td className="px-4 py-3.5 font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                           {m.outputSinadDb.toFixed(1)} dB
                         </td>
-                        <td className="px-4 py-3.5 font-mono tabular-nums text-cyan-300">
+                        <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-accent-text)]">
                           {entry.theoreticalFomLinear !== null
                             ? entry.theoreticalFomLinear.toFixed(2)
                             : 'Below / Nonlinear'}
@@ -749,7 +953,7 @@ export function TradeoffComparisonModule({
               </table>
             </div>
 
-            <div className="flex flex-wrap gap-x-5 gap-y-1.5 moged-support text-slate-400">
+            <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs sm:text-sm text-[var(--ml-text-muted)]">
               {syncReport.sharedAssumptions.map((line) => (
                 <span key={line}>• {line}</span>
               ))}
@@ -762,12 +966,12 @@ export function TradeoffComparisonModule({
               }`}
             >
               {/* Bar comparison: Bandwidth vs Output SINAD */}
-              <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
-                <div className="moged-card-title text-white">
-                  Bandwidth vs. Signal Quality (SINAD)
+              <div className="ml-panel rounded-lg border p-4 sm:p-5 min-w-0">
+                <div className="text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">
+                  Bandwidth vs. Output SINAD Trade-off (Live Operating Point)
                 </div>
-                <p className="mt-1 moged-support text-slate-400">
-                  Compare frequency space used (Hz) against output clarity (SINAD in dB) at the same channel power.
+                <p className="mt-1 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+                  Compare spectral occupancy (Hz) against demodulated fidelity (SINAD dB) under identical channel power.
                 </p>
 
                 <div className="mt-4 space-y-3.5">
@@ -782,27 +986,27 @@ export function TradeoffComparisonModule({
                     const sinadPct = Math.max(4, Math.min(100, ((sinad + 5) / 45) * 100));
 
                     return (
-                      <div key={entry.method.id} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-[15px] font-medium text-slate-200">
+                      <div key={entry.method.id} className="space-y-1.5 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2 font-medium text-[var(--ml-text-secondary)]">
                           <span>{entry.method.shortLabel}</span>
-                          <span className="font-mono text-[14px] text-slate-300 tabular-nums">
+                          <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-muted)] tabular-nums">
                             BW {bw.toFixed(0)} Hz · SINAD {sinad.toFixed(1)} dB
                           </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2.5">
-                          <div className="h-2.5 overflow-hidden rounded bg-slate-900" title={`Bandwidth: ${bw.toFixed(0)} Hz`}>
+                          <div className="h-2.5 overflow-hidden rounded bg-[var(--ml-bg-inset)] dark:bg-[#141920]" title={`Bandwidth: ${bw.toFixed(0)} Hz`}>
                             <div
                               className="h-full rounded transition-all"
                               style={{
                                 width: `${bwPct}%`,
-                                backgroundColor: entry.method.color,
-                                opacity: 0.8,
+                                backgroundColor: resolveMethodColor(entry.method.color),
+                                opacity: chartTheme.mode === 'light' ? 0.9 : 0.75,
                               }}
                             />
                           </div>
-                          <div className="h-2.5 overflow-hidden rounded bg-slate-900" title={`SINAD: ${sinad.toFixed(1)} dB`}>
+                          <div className="h-2.5 overflow-hidden rounded bg-[var(--ml-bg-inset)] dark:bg-[#141920]" title={`SINAD: ${sinad.toFixed(1)} dB`}>
                             <div
-                              className="h-full rounded bg-emerald-400 transition-all"
+                              className="h-full rounded bg-emerald-600 dark:bg-emerald-400 transition-all"
                               style={{ width: `${sinadPct}%` }}
                             />
                           </div>
@@ -811,30 +1015,32 @@ export function TradeoffComparisonModule({
                     );
                   })}
                 </div>
-                <div className="mt-4 flex flex-wrap items-center gap-5 moged-support text-slate-400">
-                  <span>Left bar: Occupied Bandwidth (Hz)</span>
-                  <span className="text-emerald-400">Right bar: Output SINAD (dB)</span>
+                <div className="mt-4 flex flex-wrap items-center gap-4 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+                  <span>Left bar (Scheme hue): Occupied Bandwidth (Hz)</span>
+                  <span className="text-emerald-700 dark:text-emerald-400">Right bar (Green): Output SINAD (dB)</span>
                 </div>
               </div>
 
               {/* Channel SNR Sweep SVG Plot */}
               {syncReport.snrSweep.length > 0 && (
-                <div className="rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
-                  <div>
-                    <div className="moged-card-title text-white">
-                      Output Quality Across Channel SNR (2–26 dB)
+                <div className="ml-panel rounded-lg border p-4 sm:p-5 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">
+                        Channel SNR (2–26 dB) vs. Output SINAD Curve
+                      </div>
+                      <p className="mt-1 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+                        Hover across SNR points to observe FM threshold effect vs. linear AM/DSB-SC/SSB slopes.
+                      </p>
                     </div>
-                    <p className="mt-1 moged-support text-slate-400">
-                      Move your cursor over the curve to compare FM threshold drop-off against linear AM, DSB-SC, and SSB slopes.
-                    </p>
                   </div>
 
                   {(() => {
                     const w = 540;
-                    const h = 228;
-                    const padL = 56;
-                    const padR = 14;
-                    const padT = 16;
+                    const h = 230;
+                    const padL = 48;
+                    const padR = 16;
+                    const padT = 18;
                     const padB = 34;
                     const plotW = w - padL - padR;
                     const plotH = h - padT - padB;
@@ -854,7 +1060,8 @@ export function TradeoffComparisonModule({
                       <div className="relative mt-3">
                         <svg
                           viewBox={`0 0 ${w} ${h}`}
-                          className="h-56 w-full cursor-crosshair rounded border border-slate-800 bg-[#060913]"
+                          className="h-48 sm:h-60 w-full cursor-crosshair rounded border border-[#d8e1ed] dark:border-[#303945]"
+                          style={{ backgroundColor: chartTheme.plotBg }}
                           onMouseMove={(e) => {
                             const rect = e.currentTarget.getBoundingClientRect();
                             const relX = ((e.clientX - rect.left) / rect.width) * w;
@@ -879,17 +1086,17 @@ export function TradeoffComparisonModule({
                                 y1={toY(yVal)}
                                 x2={padL + plotW}
                                 y2={toY(yVal)}
-                                stroke="rgba(148,163,184,0.14)"
+                                stroke={chartTheme.gridStrong}
                               />
                               <text
                                 x={padL - 8}
                                 y={toY(yVal) + 4}
                                 textAnchor="end"
-                                fill="#cbd5e1"
-                                fontSize="13"
+                                fill={chartTheme.tick}
+                                fontSize="11.5"
                                 fontFamily="IBM Plex Mono, monospace"
                               >
-                                {yVal} dB
+                                {yVal}
                               </text>
                             </g>
                           ))}
@@ -901,14 +1108,14 @@ export function TradeoffComparisonModule({
                                 y1={padT}
                                 x2={toX(pt.channelSnrDb)}
                                 y2={padT + plotH}
-                                stroke="rgba(148,163,184,0.1)"
+                                stroke={chartTheme.grid}
                               />
                               <text
                                 x={toX(pt.channelSnrDb)}
                                 y={h - 10}
                                 textAnchor="middle"
-                                fill="#cbd5e1"
-                                fontSize="12.5"
+                                fill={chartTheme.tick}
+                                fontSize="11.5"
                                 fontFamily="IBM Plex Mono, monospace"
                               >
                                 {pt.channelSnrDb}dB
@@ -917,6 +1124,7 @@ export function TradeoffComparisonModule({
                           ))}
 
                           {activeSimMethods.map((method) => {
+                            const strokeColor = resolveMethodColor(method.color);
                             const d = syncReport.snrSweep
                               .map((pt, idx) => {
                                 const val =
@@ -929,8 +1137,8 @@ export function TradeoffComparisonModule({
                                 <path
                                   d={d}
                                   fill="none"
-                                  stroke={method.color}
-                                  strokeWidth="2.4"
+                                  stroke={strokeColor}
+                                  strokeWidth="2.2"
                                 />
                                 {syncReport.snrSweep.map((pt) => {
                                   const val =
@@ -940,8 +1148,8 @@ export function TradeoffComparisonModule({
                                       key={pt.channelSnrDb}
                                       cx={toX(pt.channelSnrDb)}
                                       cy={toY(val)}
-                                      r="3.5"
-                                      fill={method.color}
+                                      r="3"
+                                      fill={strokeColor}
                                     />
                                   );
                                 })}
@@ -955,20 +1163,27 @@ export function TradeoffComparisonModule({
                               y1={padT}
                               x2={toX(hoverSweepPoint.channelSnrDb)}
                               y2={padT + plotH}
-                              stroke="rgba(34,211,238,0.75)"
-                              strokeWidth="1.5"
+                              stroke={chartTheme.crosshair}
+                              strokeWidth="1.2"
                             />
                           )}
                         </svg>
 
                         {hoverSweepPoint && (
-                          <div className="pointer-events-none absolute top-2 right-3 rounded-md border border-slate-700/90 bg-[#0b1120]/95 px-3 py-2 font-mono text-[13px] text-slate-200 shadow-lg">
-                            <div className="text-slate-400">
+                          <div className="pointer-events-none absolute top-2 right-3 max-w-[calc(100%-1.5rem)] rounded-md border border-[#c2cfe0] bg-white/95 px-3 py-2 font-mono text-xs sm:text-sm text-[#17243a] shadow-lg dark:border-[#303945] dark:bg-[#1c222b]/95 dark:text-[#f1f4f8]">
+                            <div className="text-[#52647b] dark:text-[#9aa6b5]">
                               Channel SNR = {hoverSweepPoint.channelSnrDb} dB
                             </div>
                             {activeSimMethods.map((m) => (
-                              <div key={m.id} className="flex items-center justify-between gap-3">
-                                <span style={{ color: m.color }}>{m.shortLabel}</span>
+                              <div key={m.id} className="flex items-center justify-between gap-4">
+                                <span className="inline-flex items-center gap-1.5 text-[#17243a] dark:text-slate-100">
+                                  <span
+                                    className="h-2 w-2 rounded-xs shrink-0"
+                                    style={{ backgroundColor: resolveMethodColor(m.color) }}
+                                    aria-hidden="true"
+                                  />
+                                  <span>{m.shortLabel}</span>
+                                </span>
                                 <span className="tabular-nums">
                                   {(
                                     hoverSweepPoint.metricsByMethodId[m.id]?.outputSinadDb ?? 0
@@ -983,12 +1198,12 @@ export function TradeoffComparisonModule({
                     );
                   })()}
 
-                  <div className="mt-3 flex flex-wrap gap-4 text-[14px]">
+                  <div className="mt-3 flex flex-wrap gap-4 text-xs sm:text-sm">
                     {activeSimMethods.map((m) => (
-                      <span key={m.id} className="inline-flex items-center gap-1.5 text-slate-200">
+                      <span key={m.id} className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
                         <span
-                          className="h-2.5 w-3 rounded-sm"
-                          style={{ backgroundColor: m.color }}
+                          className="h-2.5 w-2.5 rounded-sm"
+                          style={{ backgroundColor: resolveMethodColor(m.color) }}
                           aria-hidden="true"
                         />
                         <span>{m.shortLabel}</span>
@@ -1000,9 +1215,9 @@ export function TradeoffComparisonModule({
             </div>
 
             {/* Waveform & Spectrum Visual Verification */}
-            <div className="space-y-4 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Select method to inspect waveform">
+            <div className="ml-panel space-y-4 rounded-xl border p-4 sm:p-5">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3">
+                <div className="ml-segmented overflow-x-auto no-scrollbar max-w-full sm:flex-wrap" role="tablist" aria-label="Select method to inspect waveform">
                   {syncReport.entries.map((entry) => {
                     const active = inspectedEntry?.method.id === entry.method.id;
                     return (
@@ -1011,12 +1226,11 @@ export function TradeoffComparisonModule({
                         type="button"
                         role="tab"
                         aria-selected={active}
+                        tabIndex={active ? 0 : -1}
+                        data-active={active}
                         onClick={() => setInspectedMethodId(entry.method.id)}
-                        className={`min-h-[38px] rounded-md px-3.5 py-1.5 text-[14px] font-medium transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-slate-800 text-cyan-300'
-                            : 'text-slate-400 hover:text-slate-200'
-                        }`}
+                        onKeyDown={(e) => handleRovingTabKeyDown(e)}
+                        className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
                       >
                         Inspect {entry.method.shortLabel}
                       </button>
@@ -1025,26 +1239,26 @@ export function TradeoffComparisonModule({
                 </div>
 
                 {syncReport.entries.length >= 2 && (
-                  <div className="inline-flex rounded-md bg-slate-900 p-1 text-[14px]">
+                  <div
+                    className="ml-segmented max-w-full overflow-x-auto no-scrollbar self-start"
+                    role="group"
+                    aria-label="Comparison view mode"
+                  >
                     <button
                       type="button"
+                      aria-pressed={spectrumCompareMode === 'single'}
+                      data-active={spectrumCompareMode === 'single'}
                       onClick={() => setSpectrumCompareMode('single')}
-                      className={`min-h-[34px] rounded px-3 py-1 cursor-pointer ${
-                        spectrumCompareMode === 'single'
-                          ? 'bg-slate-800 text-cyan-300'
-                          : 'text-slate-400'
-                      }`}
+                      className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
                     >
-                      Time + Frequency
+                      Time + FFT
                     </button>
                     <button
                       type="button"
+                      aria-pressed={spectrumCompareMode === 'side-by-side'}
+                      data-active={spectrumCompareMode === 'side-by-side'}
                       onClick={() => setSpectrumCompareMode('side-by-side')}
-                      className={`min-h-[34px] rounded px-3 py-1 cursor-pointer ${
-                        spectrumCompareMode === 'side-by-side'
-                          ? 'bg-slate-800 text-cyan-300'
-                          : 'text-slate-400'
-                      }`}
+                      className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
                     >
                       Side-by-Side Spectra
                     </button>
@@ -1053,20 +1267,20 @@ export function TradeoffComparisonModule({
               </div>
 
               {spectrumCompareMode === 'single' && inspectedEntry ? (
-                <div className="grid gap-5 lg:grid-cols-2">
-                  <div>
-                    <div className="mb-2 moged-support text-slate-300">
-                      Wave View ({inspectedEntry.method.shortLabel})
+                <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+                  <div className="min-w-0">
+                    <div className="mb-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+                      Oscilloscope ({inspectedEntry.method.shortLabel}): Message (green), Tx s(t) (teal/cyan), Demodulated (amber)
                     </div>
                     <OscilloscopePlot
                       samples={inspectedEntry.result.samples}
                       visibleTraces={visibleTraces}
-                      heightClass="h-56"
+                      heightClass="h-52 sm:h-64"
                     />
                   </div>
-                  <div>
-                    <div className="mb-2 moged-support text-slate-300">
-                      Frequency Spectrum ({inspectedEntry.method.shortLabel}) · Bandwidth{' '}
+                  <div className="min-w-0">
+                    <div className="mb-2 text-xs sm:text-sm text-[var(--ml-text-muted)]">
+                      FFT Spectrum ({inspectedEntry.method.shortLabel}) · Occupied BW{' '}
                       {inspectedEntry.result.measurements.carsonBandwidthHz.toFixed(0)} Hz
                     </div>
                     <SpectrumPlot
@@ -1075,18 +1289,18 @@ export function TradeoffComparisonModule({
                       carsonBandwidthHz={inspectedEntry.result.measurements.carsonBandwidthHz}
                       bandwidthStartHz={inspectedEntry.result.measurements.bandwidthStartHz}
                       bandwidthEndHz={inspectedEntry.result.measurements.bandwidthEndHz}
-                      heightClass="h-56"
+                      heightClass="h-52 sm:h-64"
                     />
                   </div>
                 </div>
               ) : (
-                <div className="grid gap-5 md:grid-cols-2">
+                <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
                   {syncReport.entries.slice(0, 2).map((entry) => (
-                    <div key={entry.method.id}>
-                      <div className="mb-2 flex items-center justify-between moged-support text-slate-300">
-                        <span className="font-semibold">{entry.method.name}</span>
-                        <span className="font-mono text-cyan-300">
-                          Bandwidth {entry.result.measurements.carsonBandwidthHz.toFixed(0)} Hz
+                    <div key={entry.method.id} className="min-w-0">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[var(--ml-text-body)]">
+                        <span className="font-semibold min-w-0">{entry.method.name}</span>
+                        <span className="font-mono text-[var(--ml-accent-text)] tabular-nums shrink-0">
+                          BW {entry.result.measurements.carsonBandwidthHz.toFixed(0)} Hz
                         </span>
                       </div>
                       <SpectrumPlot
@@ -1095,7 +1309,7 @@ export function TradeoffComparisonModule({
                         carsonBandwidthHz={entry.result.measurements.carsonBandwidthHz}
                         bandwidthStartHz={entry.result.measurements.bandwidthStartHz}
                         bandwidthEndHz={entry.result.measurements.bandwidthEndHz}
-                        heightClass="h-52"
+                        heightClass="h-48 sm:h-60"
                       />
                     </div>
                   ))}
@@ -1106,126 +1320,13 @@ export function TradeoffComparisonModule({
         ) : null}
       </section>
 
-      {/* Engineering Decision Scenarios */}
-      <section className="rounded-xl border border-slate-800 bg-[#0b1120] p-6 sm:p-8">
-        <div className="flex items-center gap-2 moged-support font-medium text-cyan-400">
-          <Compass className="h-4 w-4" aria-hidden="true" />
-          <span>Design Practice Scenarios</span>
-        </div>
-        <h3 className="mt-1 moged-subsection-title text-white">
-          Pick the Best Method for Real Constraints
-        </h3>
-        <p className="mt-1 moged-support text-slate-400">
-          Choose the option that fits the problem below, then see how changing one requirement flips the best answer.
-        </p>
-
-        <div className="mt-5 space-y-5">
-          {comparison.decisionScenarios.map((scenario) => {
-            const chosenId = scenarioSelections[scenario.id];
-            const isAnswered = Boolean(chosenId);
-            const isRecommended = chosenId === scenario.recommendedMethodId;
-
-            return (
-              <div
-                key={scenario.id}
-                className="rounded-xl border border-slate-800 bg-[#070b16] p-5"
-              >
-                <h4 className="moged-card-title text-white">
-                  {scenario.title}
-                </h4>
-                <p className="mt-2 moged-body text-slate-300">
-                  {scenario.scenarioPrompt}
-                </p>
-
-                <div className="mt-4">
-                  <div className="moged-support font-semibold text-slate-300">Project Limits &amp; Goals</div>
-                  <ul className="mt-2 grid gap-2 moged-support text-slate-300 sm:grid-cols-2">
-                    {scenario.constraints.map((c) => (
-                      <li key={c} className="rounded border border-slate-800/80 bg-[#0b1120] px-3.5 py-2.5">
-                        • {c}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {scenario.options.map((opt) => {
-                    const isPicked = chosenId === opt.methodId;
-                    const isTarget = opt.methodId === scenario.recommendedMethodId;
-                    let cardStyle =
-                      'border-slate-800 bg-[#0b1120] text-slate-200 hover:border-cyan-500/50';
-                    if (isAnswered) {
-                      if (isTarget) {
-                        cardStyle = 'border-emerald-500/60 bg-emerald-500/10 text-emerald-100';
-                      } else if (isPicked) {
-                        cardStyle = 'border-amber-500/60 bg-amber-500/10 text-amber-100';
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={opt.methodId}
-                        type="button"
-                        onClick={() =>
-                          setScenarioSelections((prev) => ({
-                            ...prev,
-                            [scenario.id]: opt.methodId,
-                          }))
-                        }
-                        className={`min-h-[68px] rounded-lg border p-4 text-left transition-colors cursor-pointer ${cardStyle}`}
-                      >
-                        <div className="flex items-center justify-between gap-2 text-[15px] font-semibold">
-                          <span>{opt.label}</span>
-                          {isAnswered && isTarget && (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" aria-hidden="true" />
-                          )}
-                          {isAnswered && isPicked && !isTarget && (
-                            <AlertTriangle className="h-4 w-4 text-amber-300 shrink-0" aria-hidden="true" />
-                          )}
-                        </div>
-                        <p className="mt-1.5 text-[14px] leading-relaxed text-slate-400">
-                          {opt.quickSummary}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {isAnswered && chosenId && (
-                  <div className="mt-4 space-y-3 border-t border-slate-800 pt-4 moged-support">
-                    <div
-                      className={`font-medium leading-relaxed ${
-                        isRecommended ? 'text-emerald-300' : 'text-amber-300'
-                      }`}
-                    >
-                      {isRecommended ? 'Best Fit: ' : 'Trade-off Note: '}
-                      {scenario.optionFeedback[chosenId]}
-                    </div>
-                    <p className="leading-relaxed text-slate-300">
-                      <span className="font-semibold text-white">Why this works best: </span>
-                      {scenario.detailedAnalysis}
-                    </p>
-                    <p className="rounded-lg border border-slate-800 bg-[#0b1120] p-3.5 leading-relaxed text-cyan-200">
-                      <span className="font-semibold text-cyan-300">
-                        When another option wins:{' '}
-                      </span>
-                      {scenario.whenAnotherWins}
-                    </p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* References */}
-        <div className="mt-6 border-t border-slate-800 pt-4 moged-support text-slate-400">
-          Further Reading:{' '}
-          {comparison.references
-            .map((r) => `${r.title} (${r.authorOrSource})`)
-            .join(' · ')}
-        </div>
-      </section>
+      {/* References */}
+      <div className="ml-card rounded-2xl border px-4 py-3.5 sm:px-6 text-sm text-[var(--ml-text-muted)]">
+        References:{' '}
+        {comparison.references
+          .map((r) => `${r.title} (${r.authorOrSource})`)
+          .join(' · ')}
+      </div>
     </div>
   );
 }

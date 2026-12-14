@@ -1,31 +1,57 @@
 import type { SimulationConfig, TxRxConfig } from '../types/simulation';
-import { applyIdealLowPassFilter } from './fourier';
+import { applyIdealLowPassFilter, fftInPlace } from './fourier';
 import { computeAnalyticAndComplexEnvelope } from './hilbert';
 
 /**
- * Computes Bessel function of the first kind J_n(x) using power series expansion.
- * Accurate for FM modulation indices in communications (0 <= beta <= 20).
+ * Computes Bessel function of the first kind J_n(x) for integer order n.
+ * Uses Miller's downward recurrence with Neumann normalization so J_n(x) stays
+ * accurate to near machine precision even for large modulation indices (beta >= 10)
+ * and high sideband orders.
  */
 export function besselJ(n: number, x: number): number {
-  const absN = Math.abs(Math.round(n));
-  let sum = 0;
-  let term = Math.pow(x / 2, absN) / factorial(absN);
-  for (let k = 0; k < 45; k++) {
-    sum += term;
-    const denom = (k + 1) * (k + 1 + absN);
-    term *= -(x * x) / (4 * denom);
-    if (Math.abs(term) < 1e-14) break;
-  }
-  if (n < 0 && absN % 2 !== 0) {
-    return -sum;
-  }
-  return sum;
-}
+  const order = Math.round(n);
+  const absN = Math.abs(order);
+  const absX = Math.abs(x);
 
-function factorial(n: number): number {
-  let res = 1;
-  for (let i = 2; i <= n; i++) res *= i;
-  return res;
+  if (absX < 1e-15) {
+    return absN === 0 ? 1 : 0;
+  }
+
+  // Starting order well above both absN and absX so downward recurrence converges cleanly
+  const mStart = Math.max(absN + 30, Math.ceil(absX * 2.2) + 30);
+  const jVals = new Float64Array(mStart + 2);
+  jVals[mStart] = 1e-30;
+  jVals[mStart + 1] = 0;
+
+  let rescale = 1;
+  for (let k = mStart; k >= 1; k--) {
+    let next = (2 * k * jVals[k]) / absX - jVals[k + 1];
+    if (Math.abs(next) > 1e100) {
+      const factor = 1e-100;
+      for (let i = k; i <= mStart; i++) {
+        jVals[i] *= factor;
+      }
+      next *= factor;
+      rescale *= factor;
+    }
+    jVals[k - 1] = next;
+  }
+  void rescale;
+
+  // Normalize via J_0(x) + 2 * sum_{m=1}^{inf} J_{2m}(x) = 1
+  let norm = jVals[0];
+  for (let k = 2; k <= mStart; k += 2) {
+    norm += 2 * jVals[k];
+  }
+
+  let result = jVals[absN] / norm;
+
+  // Symmetry: J_{-n}(x) = (-1)^n J_n(x) and J_n(-x) = (-1)^n J_n(x)
+  const signFlip =
+    ((order < 0 && absN % 2 !== 0) ? -1 : 1) *
+    ((x < 0 && absN % 2 !== 0) ? -1 : 1);
+
+  return result * signFlip;
 }
 
 /**
@@ -58,6 +84,14 @@ export function computeBandwidthBounds(
         startHz: Math.max(0, fc - messageFreqHz),
         endHz: fc,
       };
+    case 'vsb': {
+      const fv = 0.25 * messageFreqHz;
+      return {
+        bandwidthHz: messageFreqHz + fv,
+        startHz: Math.max(0, fc - fv),
+        endHz: fc + messageFreqHz,
+      };
+    }
     case 'fm': {
       const bw = 2 * (txRx.fmBeta + 1) * messageFreqHz;
       return {
@@ -85,8 +119,52 @@ export function computeCarsonBandwidth(
 }
 
 /**
+ * Applies a complementary vestigial sideband shaping filter H_vsb(f) around +/- fc
+ * satisfying H(fc + f) + H(fc - f) = 1 over the vestigial band |f| <= fv
+ * while passing the full upper sideband and attenuating the lower sideband beyond fv.
+ * Note: VSB passband scaling multiplies by 2 so coherent demodulation recovers 100% amplitude.
+ */
+function applyVsbVestigialFilter(
+  dsbSignal: readonly number[],
+  sampleRateHz: number,
+  carrierFreqHz: number,
+  vestigialHz: number
+): number[] {
+  const n = dsbSignal.length;
+  const re = new Float64Array(n);
+  const im = new Float64Array(n);
+  for (let i = 0; i < n; i++) re[i] = dsbSignal[i];
+
+  fftInPlace(re, im, false);
+  const df = sampleRateHz / n;
+  const fv = Math.max(1, vestigialHz);
+
+  for (let k = 0; k < n; k++) {
+    const absFreq = k <= n / 2 ? k * df : (n - k) * df;
+    const offset = absFreq - carrierFreqHz;
+
+    let h = 0;
+    if (offset >= fv) {
+      h = 1.0;
+    } else if (offset <= -fv) {
+      h = 0.0;
+    } else {
+      // Raised-cosine / linear odd-symmetric vestigial transition around fc
+      h = 0.5 * (1 + Math.sin((Math.PI * offset) / (2 * fv)));
+    }
+    // Scale by 2 in passband so coherent 2*cos(wc*t) LPF demodulation yields exact unit message gain
+    const gain = 2 * h;
+    re[k] *= gain;
+    im[k] *= gain;
+  }
+
+  fftInPlace(re, im, true);
+  return Array.from(re);
+}
+
+/**
  * Exact modulator taking messageFreqHz so FM modulation index beta = delta_f / f_m is calibrated,
- * and SSB-USB / SSB-LSB use the Hilbert transform of the baseband message.
+ * SSB-USB / SSB-LSB use the Hilbert transform, and VSB uses a complementary vestigial filter.
  */
 export function modulateSignalCalibrated(
   message: readonly number[],
@@ -128,6 +206,7 @@ export function modulateSignalCalibrated(
           Math.cos(wcT);
         break;
       case 'dsb-sc':
+      case 'vsb':
         out[i] = txRx.carrierAmplitude * mNorm * Math.cos(wcT);
         break;
       case 'ssb-usb': {
@@ -160,6 +239,11 @@ export function modulateSignalCalibrated(
           Math.cos(wcT + txRx.pmDeviationRad * mNorm);
         break;
     }
+  }
+
+  if (txRx.modulation === 'vsb') {
+    const vestigialHz = Math.max(8, 0.25 * source.frequencyHz);
+    return applyVsbVestigialFilter(out, sampleRateHz, txRx.carrierFrequencyHz, vestigialHz);
   }
 
   return out;

@@ -9,6 +9,12 @@ export interface SdrSimulationOutput {
   imageRejectionRatioDb: number;
   outputSinadDb: number;
   lpfCutoffHz: number;
+  nyquistFreqHz: number;
+  quantizationStepV: number;
+  fftBinResolutionHz: number;
+  toneFreqHz: number;
+  apparentToneHz: number;
+  isAliased: boolean;
   iqSamples: Array<{ tMs: number; i: number; q: number; recovered: number; original: number }>;
   iqConstellation: Array<{ i: number; q: number }>;
   spectrumDb: Array<{ freqHz: number; ddcDb: number }>;
@@ -21,7 +27,12 @@ export function runSdrPlatformSimulation(
   const fs = params.sampleRateKsps;
   const n = 512;
   const dt = 1 / fs;
-  const fm = 240; // Baseband tone inside SDR baseband
+  const toneFreqHz = params.toneFreqHz ?? 240;
+  const nyquistFreqHz = fs / 2;
+  const isAliased = toneFreqHz > nyquistFreqHz;
+  const modFreq = toneFreqHz % fs;
+  const apparentToneHz = modFreq > nyquistFreqHz ? fs - modFreq : modFreq;
+  const fftBinResolutionHz = fs / n;
   const fcOffset = Math.round(fs * 0.16); // IF offset before Digital Down-Conversion
   const rng = createSeededRng(409);
 
@@ -44,7 +55,7 @@ export function runSdrPlatformSimulation(
     }
   } else {
     for (let i = 0; i < n; i++) {
-      baseband[i] = Math.cos(2 * Math.PI * fm * (i * dt));
+      baseband[i] = Math.cos(2 * Math.PI * toneFreqHz * (i * dt));
     }
     const hilb = computeAnalyticAndComplexEnvelope(Array.from(baseband), fs, fcOffset).hilbert;
 
@@ -59,7 +70,7 @@ export function runSdrPlatformSimulation(
         rfReal[i] = baseband[i] * Math.cos(wcT) - hilb[i] * Math.sin(wcT);
       } else {
         // FM
-        const phase = 2.4 * Math.sin(2 * Math.PI * fm * t);
+        const phase = 2.4 * Math.sin(2 * Math.PI * toneFreqHz * t);
         rfReal[i] = Math.cos(wcT + phase);
       }
     }
@@ -259,6 +270,12 @@ export function runSdrPlatformSimulation(
     imageRejectionRatioDb,
     outputSinadDb,
     lpfCutoffHz,
+    nyquistFreqHz,
+    quantizationStepV: qStep,
+    fftBinResolutionHz,
+    toneFreqHz,
+    apparentToneHz,
+    isAliased,
     iqSamples,
     iqConstellation,
     spectrumDb,

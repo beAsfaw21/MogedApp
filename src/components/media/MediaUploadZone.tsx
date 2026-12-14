@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import {
   AlertCircle,
   Film,
@@ -10,8 +10,10 @@ import {
   UploadCloud,
   X,
 } from 'lucide-react';
+import type { PlaybackSpeed } from '../../simulation-engine/playbackClock';
 import type { MediaKind, UploadedMediaMetadata } from '../../types/mediaLab';
 import { MAX_MEDIA_DURATION_SEC } from '../../services/media/browserMediaDecoder';
+import { MediaDecodePreviewSkeleton } from './MediaLoadingSkeleton';
 
 interface MediaUploadZoneProps {
   mediaKind: MediaKind;
@@ -27,6 +29,7 @@ interface MediaUploadZoneProps {
   onFileSelected: (file: File) => void;
   onCancelDecoding: () => void;
   onRemoveMedia: () => void;
+  playbackSpeed?: PlaybackSpeed;
 }
 
 function formatBytes(bytes: number): string {
@@ -49,9 +52,21 @@ export function MediaUploadZone({
   onFileSelected,
   onCancelDecoding,
   onRemoveMedia,
+  playbackSpeed = 1,
 }: MediaUploadZoneProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const previewVideoRef = useRef<HTMLVideoElement | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
+
+  useEffect(() => {
+    if (previewAudioRef.current) {
+      previewAudioRef.current.playbackRate = playbackSpeed;
+    }
+    if (previewVideoRef.current) {
+      previewVideoRef.current.playbackRate = playbackSpeed;
+    }
+  }, [playbackSpeed, metadata?.objectUrl]);
 
   const acceptAttr =
     mediaKind === 'audio'
@@ -80,23 +95,24 @@ export function MediaUploadZone({
 
   return (
     <section
-      className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 sm:p-6 space-y-5"
+      className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-7 space-y-4 sm:space-y-5"
       aria-label="Real-world media input"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="moged-section-title text-white">
-            1. Upload Audio or Video (Max {MAX_MEDIA_DURATION_SEC}s)
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--ml-border-subtle)] pb-4">
+        <div className="min-w-0">
+          <div className="ml-kicker mb-1">Step 01 · Local Browser Media Source</div>
+          <h2 className="ml-h2">
+            1. Media Source Input (Max {MAX_MEDIA_DURATION_SEC}s)
           </h2>
-          <p className="mt-1.5 moged-body text-slate-300">
-            Upload a real sound or video clip to send through modulation, channel noise, and receiver recovery.
+          <p className="mt-1 ml-body-sm">
+            Upload real audio or video clips to process through modulation, noisy channels, and receiver recovery.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           {/* Audio / Video Type Toggle */}
           <div
-            className="inline-flex rounded-xl border border-slate-800 bg-[#070b16] p-1"
+            className="ml-segmented max-w-full flex-wrap sm:flex-nowrap"
             role="group"
             aria-label="Select media type"
           >
@@ -104,11 +120,9 @@ export function MediaUploadZone({
               type="button"
               onClick={() => onMediaKindChange('audio')}
               disabled={isDecoding}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 moged-control font-medium transition-colors cursor-pointer ${
-                mediaKind === 'audio'
-                  ? 'bg-cyan-500/15 text-cyan-300 font-semibold'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
+              aria-pressed={mediaKind === 'audio'}
+              data-active={mediaKind === 'audio'}
+              className="ml-segmented-tab"
             >
               <Music className="h-4 w-4" aria-hidden="true" />
               <span>Audio</span>
@@ -117,11 +131,9 @@ export function MediaUploadZone({
               type="button"
               onClick={() => onMediaKindChange('video')}
               disabled={isDecoding}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 moged-control font-medium transition-colors cursor-pointer ${
-                mediaKind === 'video'
-                  ? 'bg-cyan-500/15 text-cyan-300 font-semibold'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
+              aria-pressed={mediaKind === 'video'}
+              data-active={mediaKind === 'video'}
+              className="ml-segmented-tab"
             >
               <Film className="h-4 w-4" aria-hidden="true" />
               <span>Video (&le; 30s)</span>
@@ -129,18 +141,18 @@ export function MediaUploadZone({
           </div>
 
           {/* Configurable Max File Size */}
-          <label className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-800 bg-[#070b16] px-3.5 py-2 moged-control text-slate-300">
-            <HardDrive className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            <span>Size Limit:</span>
+          <label className="ml-panel inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3 sm:px-3.5 py-2 text-sm sm:text-[15px] text-[var(--ml-text-secondary)] focus-within:border-[var(--ml-accent)] focus-within:ring-2 focus-within:ring-[var(--ml-accent)]">
+            <HardDrive className="h-4 w-4 text-[var(--ml-text-muted)]" aria-hidden="true" />
+            <span>Limit:</span>
             <select
               value={maxSizeMb}
               onChange={(e) => onMaxSizeMbChange(Number(e.target.value))}
               aria-label="Maximum upload file size limit"
-              className="bg-transparent font-mono text-cyan-300 focus:outline-none cursor-pointer"
+              className="bg-transparent text-sm sm:text-[15px] font-mono font-semibold text-[var(--ml-accent-text)] focus:outline-none cursor-pointer"
             >
-              <option value={10} className="bg-[#0b1120]">10 MB</option>
-              <option value={25} className="bg-[#0b1120]">25 MB</option>
-              <option value={50} className="bg-[#0b1120]">50 MB</option>
+              <option value={10} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">10 MB</option>
+              <option value={25} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">25 MB</option>
+              <option value={50} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">50 MB</option>
             </select>
           </label>
         </div>
@@ -160,112 +172,122 @@ export function MediaUploadZone({
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 moged-support text-rose-200"
+          className="ml-reveal flex items-start justify-between gap-3 rounded-xl border border-rose-300 bg-rose-50 p-3.5 sm:p-4 text-sm sm:text-[15px] text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-200"
         >
           <div className="flex items-start gap-2.5 min-w-0">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" aria-hidden="true" />
-            <div className="leading-relaxed">{errorMessage}</div>
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+            <div className="leading-relaxed break-words">{errorMessage}</div>
           </div>
           <button
             type="button"
             onClick={onDismissError}
             aria-label="Dismiss error message"
-            className="shrink-0 rounded p-1.5 text-rose-300 hover:bg-rose-900/40 cursor-pointer"
+            className="shrink-0 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg p-1.5 text-rose-700 hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-rose-900/40 cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
 
       {/* Decoding Progress State */}
       {isDecoding ? (
-        <div className="rounded-lg border border-cyan-500/30 bg-[#070b16] p-5 space-y-3">
-          <div className="flex items-center justify-between gap-3 moged-support">
-            <span className="font-medium text-cyan-300">{decodeStatusText || 'Reading media locally...'}</span>
-            <span className="font-mono text-slate-300 tabular-nums">{decodeProgressPct}%</span>
-          </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+        <div role="status" aria-live="polite" className="ml-reveal space-y-4">
+          <div className="rounded-xl border border-[var(--ml-accent)]/35 bg-[var(--ml-accent-soft)] p-4 sm:p-6 space-y-3">
+            <div className="flex items-center justify-between gap-3 text-sm sm:text-[15px]">
+              <span className="font-medium text-[var(--ml-accent-text)]">{decodeStatusText || 'Decoding media locally...'}</span>
+              <span className="font-mono text-[var(--ml-text-body)] tabular-nums">{decodeProgressPct}%</span>
+            </div>
             <div
-              className="h-full rounded-full bg-cyan-400 transition-all duration-150"
-              style={{ width: `${Math.min(100, Math.max(4, decodeProgressPct))}%` }}
-            />
-          </div>
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={onCancelDecoding}
-              className="min-h-[40px] rounded-lg border border-slate-700 px-4 py-2 moged-control text-slate-300 hover:border-slate-500 hover:text-white cursor-pointer"
+              role="progressbar"
+              aria-label="Media decoding progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={decodeProgressPct}
+              className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--ml-bg-inset)]"
             >
-              Cancel Loading
-            </button>
+              <div
+                className="h-full rounded-full bg-[var(--ml-accent)] transition-all duration-150"
+                style={{ width: `${Math.min(100, Math.max(4, decodeProgressPct))}%` }}
+              />
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={onCancelDecoding}
+                className="ml-btn-secondary"
+              >
+                Cancel Decoding
+              </button>
+            </div>
           </div>
+          <MediaDecodePreviewSkeleton kind={mediaKind} />
         </div>
       ) : metadata ? (
         /* Uploaded & Decoded Preview Card */
-        <div className="grid gap-5 rounded-lg border border-slate-800 bg-[#070b16] p-4 sm:p-5 lg:grid-cols-12 lg:items-center">
-          <div className="min-w-0 lg:col-span-6 space-y-3.5">
+        <div className="ml-panel ml-reveal grid gap-4 sm:gap-6 rounded-xl border p-4 sm:p-6 lg:grid-cols-12 lg:items-center">
+          <div className="min-w-0 lg:col-span-6 space-y-3.5 sm:space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-[14px] font-mono text-emerald-400">
-                  Ready: {metadata.kind === 'audio' ? 'Audio' : 'Video'} File · {metadata.durationSec.toFixed(2)}s / {MAX_MEDIA_DURATION_SEC}s max
+                <div className="text-xs sm:text-sm font-mono text-emerald-700 dark:text-emerald-400">
+                  Validated {metadata.kind === 'audio' ? 'Audio' : 'Video'} Source · {metadata.durationSec.toFixed(2)}s / {MAX_MEDIA_DURATION_SEC}s max
                 </div>
-                <h3 className="mt-1 truncate moged-card-title text-white" title={metadata.name}>
+                <h3 className="mt-1 truncate ml-h3" title={metadata.name}>
                   {metadata.name}
                 </h3>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-md border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                <div className="text-[13px] text-slate-400">Duration</div>
-                <div className="mt-0.5 font-mono text-[15px] font-semibold text-white tabular-nums">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 text-sm sm:grid-cols-4">
+              <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Duration</div>
+                <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums">
                   {metadata.durationSec.toFixed(2)} s
                 </div>
               </div>
-              <div className="rounded-md border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                <div className="text-[13px] text-slate-400">File Size</div>
-                <div className="mt-0.5 font-mono text-[15px] font-semibold text-white tabular-nums">
+              <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">File Size</div>
+                <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums">
                   {formatBytes(metadata.sizeBytes)}
                 </div>
               </div>
               {metadata.kind === 'audio' ? (
                 <>
-                  <div className="rounded-md border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                    <div className="text-[13px] text-slate-400">Sample Rate</div>
-                    <div className="mt-0.5 font-mono text-[15px] font-semibold text-cyan-300 tabular-nums">
+                  <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Sample Rate</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-accent-text)] tabular-nums">
                       {metadata.audioSampleRateHz ?? '—'} Hz
                     </div>
                   </div>
-                  <div className="rounded-md border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                    <div className="text-[13px] text-slate-400">Channels</div>
-                    <div className="mt-0.5 font-mono text-[15px] font-semibold text-white tabular-nums">
+                  <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Channels</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums">
                       {metadata.audioChannels === 1 ? 'Mono (1)' : `${metadata.audioChannels ?? 1} -> Mono`}
                     </div>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="rounded-md border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                    <div className="text-[13px] text-slate-400">Resolution</div>
-                    <div className="mt-0.5 font-mono text-[15px] font-semibold text-cyan-300 tabular-nums">
+                  <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Source Res</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-accent-text)] tabular-nums">
                       {metadata.videoWidth}×{metadata.videoHeight}
                     </div>
                   </div>
-                  <div className="rounded-md border border-slate-800/80 bg-[#0b1120] px-3 py-2.5">
-                    <div className="text-[13px] text-slate-400">Audio Track</div>
-                    <div className="mt-0.5 font-mono text-[15px] font-semibold text-white">
-                      {metadata.hasAudioTrack ? 'Yes' : 'Silent'}
+                  <div className="ml-metric-tile !bg-[var(--ml-bg-surface)]">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Audio Track</div>
+                    <div className="mt-0.5 truncate font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)]">
+                      {metadata.hasAudioTrack ? 'Detected' : 'Silent'}
                     </div>
                   </div>
                 </>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-0.5">
               <button
                 type="button"
                 onClick={triggerPicker}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 moged-control font-medium text-slate-200 hover:border-cyan-500/50 hover:text-white cursor-pointer"
+                className="ml-btn-secondary"
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 <span>Replace File</span>
@@ -273,7 +295,7 @@ export function MediaUploadZone({
               <button
                 type="button"
                 onClick={onRemoveMedia}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-800 px-4 py-2 moged-control font-medium text-slate-300 hover:border-rose-500/40 hover:text-rose-300 cursor-pointer"
+                className="ml-btn-secondary !text-[var(--ml-text-muted)] hover:!border-rose-500/50 hover:!text-rose-700 dark:hover:!text-rose-300"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                 <span>Remove</span>
@@ -282,24 +304,32 @@ export function MediaUploadZone({
           </div>
 
           <div className="min-w-0 lg:col-span-6">
-            <div className="rounded-lg border border-slate-800 bg-[#0b1120] p-3.5">
-              <div className="mb-2 text-[14px] font-medium text-slate-300">
+            <div className="ml-card rounded-xl border p-3.5 sm:p-4">
+              <div className="mb-2 text-sm font-medium text-[var(--ml-text-secondary)]">
                 Original Uploaded Preview
               </div>
               {metadata.kind === 'audio' ? (
                 <audio
+                  ref={previewAudioRef}
                   controls
                   src={metadata.objectUrl}
+                  onLoadedMetadata={(e) => {
+                    e.currentTarget.playbackRate = playbackSpeed;
+                  }}
                   aria-label="Original uploaded audio preview"
-                  className="w-full"
+                  className="w-full max-w-full min-w-0"
                 />
               ) : (
                 <video
+                  ref={previewVideoRef}
                   controls
                   playsInline
                   src={metadata.objectUrl}
+                  onLoadedMetadata={(e) => {
+                    e.currentTarget.playbackRate = playbackSpeed;
+                  }}
                   aria-label="Original uploaded video preview"
-                  className="max-h-52 w-full rounded bg-black object-contain"
+                  className="max-h-52 sm:max-h-56 w-full rounded-lg bg-black object-contain"
                 />
               )}
             </div>
@@ -314,39 +344,41 @@ export function MediaUploadZone({
           }}
           onDragLeave={() => setIsDragOver(false)}
           onDrop={handleDrop}
-          className={`rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
+          className={`rounded-2xl border-2 border-dashed p-5 sm:p-10 text-center transition-colors ${
             isDragOver
-              ? 'border-cyan-400 bg-cyan-500/10'
-              : 'border-slate-700 bg-[#070b16] hover:border-slate-600'
+              ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)]'
+              : 'ml-panel border-[var(--ml-border-strong)] hover:border-[var(--ml-accent)]/60'
           }`}
         >
-          <UploadCloud className="mx-auto h-10 w-10 text-cyan-400" aria-hidden="true" />
-          <div className="mt-3 moged-card-title text-white">
-            {mediaKind === 'audio'
-              ? 'Drop an audio file here or choose one from your device'
-              : 'Drop a short video clip (30 seconds or less) here or choose a file'}
+          <div className="mx-auto flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] ring-1 ring-[var(--ml-accent)]/20">
+            <UploadCloud className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
           </div>
-          <p className="mt-2 moged-support text-slate-400">
+          <div className="mt-3 sm:mt-4 ml-h3">
             {mediaKind === 'audio'
-              ? `Formats: MP3, WAV, M4A, OGG · Max ${MAX_MEDIA_DURATION_SEC}s long · Up to ${maxSizeMb} MB`
-              : `Formats: MP4, WebM, MOV · Max ${MAX_MEDIA_DURATION_SEC}s long · Up to ${maxSizeMb} MB`}
+              ? 'Drop an audio file here or browse from your device'
+              : 'Drop a short video clip (<= 30s) here or browse'}
+          </div>
+          <p className="mt-1.5 ml-body-sm">
+            {mediaKind === 'audio'
+              ? `Supported: MP3, WAV, M4A, OGG · Max ${MAX_MEDIA_DURATION_SEC}s duration · Up to ${maxSizeMb} MB`
+              : `Supported: MP4, WebM, MOV · Strict ${MAX_MEDIA_DURATION_SEC}s max duration · Up to ${maxSizeMb} MB`}
           </p>
           <button
             type="button"
             onClick={triggerPicker}
-            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-cyan-500 px-6 py-2.5 moged-control font-semibold text-slate-950 transition-colors hover:bg-cyan-400 cursor-pointer"
+            className="ml-btn-primary mt-4 sm:mt-6 min-h-[44px] rounded-xl px-5 sm:px-6 py-2.5 text-[15px]"
           >
             <UploadCloud className="h-4 w-4" aria-hidden="true" />
-            <span>Choose {mediaKind === 'audio' ? 'Audio File' : 'Video Clip'}</span>
+            <span>Select {mediaKind === 'audio' ? 'Audio File' : 'Video Clip'}</span>
           </button>
         </div>
       )}
 
       {/* Local Privacy Notice */}
-      <div className="flex items-start gap-2.5 text-[14px] leading-relaxed text-slate-400">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+      <div className="flex items-start sm:items-center gap-2 ml-label">
+        <ShieldCheck className="mt-0.5 sm:mt-0 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
         <span>
-          Everything runs privately inside your web browser. Your audio and video files are never uploaded to any external server.
+          All media decoding, modulation, channel noise injection, and demodulation execute locally inside your browser—your files are never uploaded to external servers.
         </span>
       </div>
     </section>

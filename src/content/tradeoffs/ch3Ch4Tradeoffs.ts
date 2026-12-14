@@ -4,7 +4,7 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
   {
     id: 'cmp-ch3-fm-vs-pm',
     chapterId: 'dc-ch3',
-    topicIds: ['ch3-topic-1'],
+    topicIds: ['ch3-topic-1', 'ch3-topic-fm', 'ch3-topic-pm'],
     title: 'FM vs. PM (Frequency Modulation vs. Phase Modulation)',
     subtitle:
       'Comparing frequency swing as pitch fm changes, noise resistance, and digital phase compatibility',
@@ -122,40 +122,6 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
         snrDb: 18,
       },
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch3-1',
-        title: 'Choosing Constant-Height Modulation for a Wireless Microphone',
-        scenarioPrompt:
-          'You are building an analog wireless microphone sending 50 Hz – 15 kHz audio through a high-efficiency Class-C power amplifier at 20 dB SNR. Should you choose FM or PM?',
-        constraints: [
-          'Class-C amplifier requires a strictly constant wave height.',
-          'Audio includes sharp high-pitched sounds up to 15 kHz.',
-          'The receiver has no absolute carrier phase clock.',
-        ],
-        options: [
-          {
-            methodId: 'fm',
-            label: 'Frequency Modulation (FM)',
-            quickSummary: 'Caps frequency swing Δf by audio height; needs no absolute phase lock.',
-          },
-          {
-            methodId: 'pm',
-            label: 'Phase Modulation (PM)',
-            quickSummary: 'Shifts carrier phase directly with microphone voltage.',
-          },
-        ],
-        recommendedMethodId: 'fm',
-        optionFeedback: {
-          fm: 'Correct choice: FM keeps frequency swing bounded regardless of high audio pitches and needs no absolute phase reference.',
-          pm: 'In PM, 15 kHz treble creates 300× wider frequency swing than 50 Hz bass at equal loudness, risking neighbor-channel interference.',
-        },
-        detailedAnalysis:
-          'Both FM and PM keep wave height constant for a Class-C amplifier, but FM caps channel width cleanly and beats PM by 3× (4.77 dB) in single-tone SNR.',
-        whenAnotherWins:
-          'Pick PM for digital phase symbols (BPSK/QPSK) or spacecraft commands where flat noise and exact phase states are needed.',
-      },
-    ],
     references: [
       { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
     ],
@@ -163,7 +129,7 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
   {
     id: 'cmp-ch3-nbfm-vs-wbfm',
     chapterId: 'dc-ch3',
-    topicIds: ['ch3-topic-2', 'ch3-topic-3'],
+    topicIds: ['ch3-topic-3'],
     title: 'Narrowband FM (NBFM) vs. Wideband FM (WBFM)',
     subtitle:
       'Comparing tight channel packing (2fm vs. Carson BT), Armstrong transmitter hardware, and noise suppression',
@@ -278,40 +244,6 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
         snrDb: 18,
       },
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch3-2',
-        title: 'Emergency Vehicle Dispatch vs. Music Radio Broadcast',
-        scenarioPrompt:
-          'A city emergency radio team has only a 25 kHz VHF channel at 154 MHz for 3 kHz push-to-talk speech across vehicles. Should they use WBFM (β = 5) or narrow-deviation NBFM (Δf ≤ 5 kHz)?',
-        constraints: [
-          'Strict 25 kHz channel license (neighboring stations sit ±25 kHz away).',
-          'Top speech pitch is fm = 3 kHz.',
-          'Clear voice speech (not stereo concert music) is the goal.',
-        ],
-        options: [
-          {
-            methodId: 'nbfm',
-            label: 'Narrowband / Low-Deviation FM (Δf ≤ 5 kHz, Carson BW ≤ 16 kHz)',
-            quickSummary: 'Fits cleanly inside the 25 kHz channel with safe guard space.',
-          },
-          {
-            methodId: 'wbfm',
-            label: 'Wideband FM (β = 5, Δf = 15 kHz, Carson BW = 36 kHz)',
-            quickSummary: 'Maximizes hi-fi audio SNR without checking channel width.',
-          },
-        ],
-        recommendedMethodId: 'nbfm',
-        optionFeedback: {
-          nbfm: 'Correct choice: keeping Δf ≤ 5 kHz fits Carson bandwidth inside the 25 kHz limit without spilling into neighbor channels, while keeping FM noise clipping.',
-          wbfm: 'At β = 5 and fm = 3 kHz, Carson width reaches 36 kHz—splashing into neighboring emergency channels illegally.',
-        },
-        detailedAnalysis:
-          'Channel licenses cap β via BT = 2(Δf + fm) ≤ B_channel. Narrowband FM honors tight 25 kHz spacing, while WBFM fits wide 200 kHz music broadcast bands.',
-        whenAnotherWins:
-          'In 88–108 MHz music radio spaced every 200 kHz, WBFM (Δf = 75 kHz, β = 5) dominates with crisp dynamic audio.',
-      },
-    ],
     references: [
       { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
     ],
@@ -423,41 +355,6 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
       controls: [],
       defaultConditions: {},
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch3-3',
-        title: 'Weak-Signal CubeSat Telemetry vs. Fast Burst Packets',
-        scenarioPrompt:
-          'A tiny university CubeSat transmits a steady FM telemetry stream arriving on Earth at only 8.5 dB Pre-Detection SNR. Which demodulator avoids click-noise collapse?',
-        constraints: [
-          'Steady continuous signal (no microsecond burst constraint).',
-          'Pre-Detection SNR is 8.5 dB—below the 11 dB open-loop threshold.',
-          'Board space forbids hand-tuned analog inductors.',
-        ],
-        options: [
-          {
-            methodId: 'discriminator',
-            label: 'Standard Limiter-Discriminator',
-            quickSummary: 'Open-loop detector; hits click collapse near 10–12 dB.',
-          },
-          {
-            methodId: 'pll',
-            label: 'Phase-Locked Loop (PLL) FM Demodulator',
-            quickSummary: 'Feedback tracking lowers threshold down to ~7–8 dB.',
-          },
-        ],
-        recommendedMethodId: 'pll',
-        optionFeedback: {
-          discriminator:
-            'At 8.5 dB Pre-Detection SNR, an open-loop discriminator suffers constant 2π click spikes, ruining telemetry.',
-          pll: 'Correct choice: a PLL tracks the steady telemetry phase while blocking out-of-band noise, pushing threshold down to ~7–8 dB.',
-        },
-        detailedAnalysis:
-          'By keeping instantaneous phase error inside a tight feedback loop bandwidth BL << BT, PLLs prevent noise from looping around zero until ~3–5 dB weaker input SNR.',
-        whenAnotherWins:
-          'For short microsecond packets at strong SNR (>18 dB), an open-loop digital quadrature detector works immediately without waiting for PLL lock.',
-      },
-    ],
     references: [
       { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
     ],
@@ -465,7 +362,7 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
   {
     id: 'cmp-ch4-pre-vs-post-snr',
     chapterId: 'dc-ch4',
-    topicIds: ['ch4-topic-1', 'ch4-topic-2'],
+    topicIds: ['ch4-topic-2'],
     title: 'Pre-Detection SNR vs. Post-Detection SNR',
     subtitle:
       'Why wider RF filters show lower pre-detection SNR yet detectors can still produce cleaner output SNR',
@@ -579,41 +476,6 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
       },
       showSnrSweep: true,
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch4-1',
-        title: 'Understanding a Pre-Detection SNR Drop After Switching to WBFM',
-        scenarioPrompt:
-          'After switching a satellite link from SSB (5 kHz wide) to WBFM (β = 4, 50 kHz wide) at the same transmit power, a technician sees Pre-Detection SNR drop by 10 dB on a meter and wants to switch back. Should they switch back?',
-        constraints: [
-          'SSB pre-detection SNR was 24 dB; WBFM pre-detection SNR is now 14 dB.',
-          '14 dB stays safely above the ~11 dB FM threshold.',
-        ],
-        options: [
-          {
-            methodId: 'dsb-snr',
-            label: 'Switch Back to SSB Because Pre-Detection SNR Dropped',
-            quickSummary: 'Keep RF pre-detection SNR high inside 5 kHz.',
-          },
-          {
-            methodId: 'fm-snr',
-            label: 'Keep WBFM & Measure Final Post-Detection Audio SNR',
-            quickSummary: 'Use FM processing gain to reach ~37.8 dB final clarity.',
-          },
-        ],
-        recommendedMethodId: 'fm-snr',
-        optionFeedback: {
-          'dsb-snr':
-            'Checking only Pre-Detection SNR misses FM’s detector gain: SSB tops out at 24 dB output SNR, giving up ~13.8 dB of clarity.',
-          'fm-snr':
-            'Correct choice: because 14 dB Pre-Detection SNR stays above threshold, WBFM (β=4) boosts baseband γ = 24 dB by (3/2)(4²) = +13.8 dB to reach ~37.8 dB Post-Detection SNR.',
-        },
-        detailedAnalysis:
-          'Widening the IF filter from 5 kHz to 50 kHz admits 10× more pre-detection noise (−10 dB SNR_pre), yet above threshold, FM’s f² noise shaping and 5 kHz audio LPF produce much cleaner final output.',
-        whenAnotherWins:
-          'If heavy rain adds 6 dB more loss (dropping WBFM SNR_pre to 8 dB, below threshold), SSB/DSB-SC wins right away because linear coherent receivers have no threshold cliff.',
-      },
-    ],
     references: [
       { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
     ],
@@ -621,7 +483,7 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
   {
     id: 'cmp-ch4-schemes-awgn',
     chapterId: 'dc-ch4',
-    topicIds: ['ch4-topic-3', 'ch4-topic-4'],
+    topicIds: ['ch4-topic-2'],
     title: 'Modulation Schemes Under Equivalent AWGN Conditions',
     subtitle:
       'Master comparison of Conventional AM, DSB-SC, SSB, and Wideband FM for power, bandwidth, and noise resistance',
@@ -797,55 +659,6 @@ export const chapters3And4Tradeoffs: EngineeringComparisonModule[] = [
       },
       showSnrSweep: true,
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch4-remote',
-        title: 'Remote Mountain Emergency Voice Link (Strict Power + Spectrum + Noise)',
-        scenarioPrompt:
-          'You are designing a solar-powered emergency voice radio for a remote mountain village. Each channel is strictly capped at 4 kHz, solar battery power is precious, and background AWGN noise is steady. Which modulation method fits best?',
-        constraints: [
-          'Channel width is strictly capped at 4 kHz (voice bandwidth W ≈ 3.4 kHz).',
-          'Solar battery power is tight—cannot spend >66% of power on a plain carrier.',
-          'Steady moderate-to-low SNR means avoiding sudden cliff collapse matters.',
-        ],
-        options: [
-          {
-            methodId: 'am',
-            label: 'Conventional AM',
-            quickSummary: 'Simple receiver, 6.8 kHz wide, wastes >67% battery on carrier.',
-          },
-          {
-            methodId: 'dsb-sc',
-            label: 'DSB-SC',
-            quickSummary: '100% power efficiency, but 6.8 kHz overflows the 4 kHz cap.',
-          },
-          {
-            methodId: 'ssb-usb',
-            label: 'Single-Sideband (SSB-USB)',
-            quickSummary: '100% power efficiency, fits inside 3.4 kHz (< 4 kHz), smooth fade.',
-          },
-          {
-            methodId: 'wbfm',
-            label: 'Wideband FM (β = 3.5)',
-            quickSummary: 'Great high-SNR audio, but uses 30.6 kHz (breaks 4 kHz cap).',
-          },
-        ],
-        recommendedMethodId: 'ssb-usb',
-        optionFeedback: {
-          am: 'Conventional AM breaks the 4 kHz limit (2W = 6.8 kHz) and wastes over two-thirds of solar battery power on the carrier.',
-          'dsb-sc':
-            'DSB-SC fixes power waste (100%), but 2W = 6.8 kHz overflows the strict 4 kHz channel license.',
-          'ssb-usb':
-            'Correct choice: SSB fits inside 3.4 kHz (< 4 kHz cap), puts 100% of solar power into the message (FoM = 1), and fades gently without an FM threshold cliff.',
-          wbfm:
-            'Wideband FM at β = 3.5 needs 2(4.5)(3.4) = 30.6 kHz—over 7× wider than the legal 4 kHz slot.',
-        },
-        detailedAnalysis:
-          'When BOTH bandwidth and battery power are scarce at the same time, SSB is the strongest analog choice: minimum width W, FoM = 1.0, and 100% power efficiency.',
-        whenAnotherWins:
-          'If regulators grant a wide 200 kHz VHF slot and the link stays above 14 dB SNR with a Class-C amplifier, Wideband FM wins with ~13–18 dB cleaner audio. If receivers must cost under $5 for mass broadcast with wall power, Conventional AM wins.',
-      },
-    ],
     references: [
       { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
       { title: 'Modern Digital and Analog Communication Systems', authorOrSource: 'B. P. Lathi & Zhi Ding' },

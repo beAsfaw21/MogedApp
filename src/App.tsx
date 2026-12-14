@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Footer } from './components/layout/Footer';
-import { Navbar, type AppRoute } from './components/layout/Navbar';
+import { MobileBottomNav, Navbar, type AppRoute } from './components/layout/Navbar';
 import {
   getExperimentByApplicationId,
   isValidExperimentId,
@@ -8,7 +8,6 @@ import {
 import { getChapterById } from './content/registry/curriculumRegistry';
 import { ApplicationsView } from './features/applications/ApplicationsView';
 import { ArchitectureDocsView } from './features/architecture/ArchitectureDocsView';
-import { AssessmentsView } from './features/assessments/AssessmentsView';
 import { HomeView } from './features/home/HomeView';
 import {
   InteractiveLabView,
@@ -19,41 +18,145 @@ import { ChapterWorkspace } from './features/learning/ChapterWorkspace';
 import { MediaLabView, type SharedUploadedMediaState } from './features/media-lab/MediaLabView';
 import { ResourcesView } from './features/resources/ResourcesView';
 import { TradeoffLabView } from './features/tradeoffs/TradeoffLabView';
-import type {
-  EngineeringApplication,
-  GeneralSignalLabPresetId,
-} from './types/curriculum';
+import { resolveLabConfigFromUrl, type NavigateOptions } from './content/resourceNavigation';
+import { useIsMobile } from './hooks/useIsMobile';
+import { MobileAppShell } from './mobile/MobileAppShell';
+import { MobileExploreView } from './mobile/MobileExploreView';
+import { MobileHomeView } from './mobile/MobileHomeView';
+import { MobileLabView } from './mobile/MobileLabView';
+import { MobileLearnView } from './mobile/MobileLearnView';
+import { MobileMediaView } from './mobile/MobileMediaView';
+import { scrollToTopRespectingMotion } from './utils/motion';
+import { formatRouteAnnouncement } from './utils/a11y';
+import type { EngineeringApplication } from './types/curriculum';
 import type { ApplicationExperimentId } from './types/experiments';
-import {
-  buildUrlForNavigation,
-  parseUrlLocation,
-  type AppNavigationOptions,
-  type ParsedUrlState,
-  type ResourceHubTab,
-} from './utils/navigation';
 
 const STORAGE_COMPLETED_KEY = 'mogedlab_completed_topics_v1';
 const STORAGE_RECENT_KEY = 'mogedlab_recent_topic_v1';
 
+const PATH_TO_ROUTE: Record<string, AppRoute> = {
+  '/': 'home',
+  '/chapters': 'chapters',
+  '/chapter-detail': 'chapter-detail',
+  '/laboratory': 'laboratory',
+  '/media-lab': 'media-lab',
+  '/tradeoffs': 'tradeoffs',
+  '/applications': 'applications',
+  '/resources': 'resources',
+  '/architecture': 'architecture',
+};
+
+interface ParsedUrlState {
+  route: AppRoute;
+  experimentId: ApplicationExperimentId | null;
+  unknownExperimentId: string | null;
+  chapterId?: string;
+  topicId?: string;
+  sectionId?: string;
+  tradeoffId?: string;
+  labPresetKey?: string;
+  resourceId?: string;
+}
+
+function parseUrlLocation(): ParsedUrlState {
+  if (typeof window === 'undefined') {
+    return { route: 'home', experimentId: null, unknownExperimentId: null };
+  }
+
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const params = new URLSearchParams(window.location.search);
+
+  let route: AppRoute = PATH_TO_ROUTE[pathname] ?? 'home';
+  const queryRoute = params.get('route') as AppRoute | null;
+  if (queryRoute && Object.values(PATH_TO_ROUTE).includes(queryRoute)) {
+    route = queryRoute;
+  }
+
+  const expParam = params.get('experiment');
+  const labPresetKey = params.get('labPreset') ?? undefined;
+  const resourceId = params.get('resource') ?? undefined;
+
+  if (params.get('autostart') === '1' || expParam !== null || labPresetKey !== undefined) {
+    route = 'laboratory';
+  }
+
+  let experimentId: ApplicationExperimentId | null = null;
+  let unknownExperimentId: string | null = null;
+
+  if (route === 'laboratory' && expParam) {
+    if (isValidExperimentId(expParam)) {
+      experimentId = expParam;
+    } else {
+      unknownExperimentId = expParam;
+    }
+  }
+
+  return {
+    route,
+    experimentId,
+    unknownExperimentId,
+    chapterId: params.get('chapter') ?? undefined,
+    topicId: params.get('topic') ?? undefined,
+    sectionId: params.get('section') ?? undefined,
+    tradeoffId: params.get('tradeoff') ?? undefined,
+    labPresetKey,
+    resourceId,
+  };
+}
+
+function buildUrlForNavigation(
+  route: AppRoute,
+  options?: NavigateOptions
+): string {
+  if (route === 'home') return '/';
+  if (route === 'laboratory') {
+    const p = new URLSearchParams();
+    if (options?.experimentId) {
+      p.set('experiment', options.experimentId);
+    } else if (options?.labPresetKey) {
+      p.set('labPreset', options.labPresetKey);
+    }
+    if (options?.resourceId) {
+      p.set('resource', options.resourceId);
+    }
+    const qs = p.toString();
+    return qs ? `/laboratory?${qs}` : '/laboratory';
+  }
+  if (route === 'chapter-detail' && options?.chapterId) {
+    const p = new URLSearchParams({ chapter: options.chapterId });
+    if (options.topicId) p.set('topic', options.topicId);
+    if (options.sectionId) p.set('section', options.sectionId);
+    return `/chapter-detail?${p.toString()}`;
+  }
+  if (route === 'tradeoffs' && options?.tradeoffId) {
+    return `/tradeoffs?tradeoff=${encodeURIComponent(options.tradeoffId)}`;
+  }
+  return `/${route}`;
+}
+
 export default function App() {
   const [initialUrlState] = useState<ParsedUrlState>(() => parseUrlLocation());
+  const [initialResolvedLab] = useState(() =>
+    initialUrlState.route === 'laboratory'
+      ? resolveLabConfigFromUrl({
+          resourceId: initialUrlState.resourceId,
+          labPresetKey: initialUrlState.labPresetKey,
+        })
+      : {}
+  );
 
   const [activeRoute, setActiveRoute] = useState<AppRoute>(initialUrlState.route);
   const [activeExperimentId, setActiveExperimentId] = useState<ApplicationExperimentId | null>(
     initialUrlState.experimentId
   );
+  const [experimentParamOverrides, setExperimentParamOverrides] = useState<Record<
+    string,
+    unknown
+  > | null>(initialResolvedLab.experimentOverrides ?? null);
   const [unknownExperimentId, setUnknownExperimentId] = useState<string | null>(
     initialUrlState.unknownExperimentId
   );
   const [experimentLaunchNonce, setExperimentLaunchNonce] = useState<number>(0);
-
-  const [labPresetId, setLabPresetId] = useState<GeneralSignalLabPresetId | undefined>(
-    initialUrlState.presetId
-  );
-  const [launchedResourceId, setLaunchedResourceId] = useState<string | null>(
-    initialUrlState.resourceId ?? null
-  );
-  const [resourceLaunchNonce, setResourceLaunchNonce] = useState<number>(0);
 
   const [selectedChapterId, setSelectedChapterId] = useState<string>(
     initialUrlState.chapterId ?? 'dc-ch1'
@@ -61,26 +164,16 @@ export default function App() {
   const [selectedTopicId, setSelectedTopicId] = useState<string | undefined>(
     initialUrlState.topicId
   );
-  const [targetSectionId, setTargetSectionId] = useState<string | undefined>(
+  const [selectedSectionId, setSelectedSectionId] = useState<string | undefined>(
     initialUrlState.sectionId
   );
-  const [sectionHighlightNonce, setSectionHighlightNonce] = useState<number>(0);
-
+  const [sectionFocusNonce, setSectionFocusNonce] = useState<number>(0);
   const [selectedTradeoffId, setSelectedTradeoffId] = useState<string | undefined>(
     initialUrlState.tradeoffId
   );
-  const [resourceTab, setResourceTab] = useState<ResourceHubTab>(
-    initialUrlState.resourceTab ?? 'equations'
-  );
-  const [selectedFormulaId, setSelectedFormulaId] = useState<string | undefined>(
-    initialUrlState.formulaId
-  );
-  const [selectedGlossaryId, setSelectedGlossaryId] = useState<string | undefined>(
-    initialUrlState.glossaryId
-  );
-
+  const isMobile = useIsMobile();
   const [externalLabPreset, setExternalLabPreset] =
-    useState<ExternalLabPresetPayload | null>(null);
+    useState<ExternalLabPresetPayload | null>(initialResolvedLab.externalPreset ?? null);
   const [sharedMedia, setSharedMedia] = useState<SharedUploadedMediaState>({
     mediaKind: 'audio',
     file: null,
@@ -121,27 +214,33 @@ export default function App() {
       setActiveRoute(parsed.route);
       setActiveExperimentId(parsed.experimentId);
       setUnknownExperimentId(parsed.unknownExperimentId);
-      setLabPresetId(parsed.presetId);
-      setLaunchedResourceId(parsed.resourceId ?? null);
-      if (parsed.resourceId || parsed.presetId) {
-        setResourceLaunchNonce((n) => n + 1);
-      }
       if (parsed.chapterId) setSelectedChapterId(parsed.chapterId);
       setSelectedTopicId(parsed.topicId);
-      setTargetSectionId(parsed.sectionId);
-      if (parsed.sectionId) {
-        setSectionHighlightNonce((n) => n + 1);
-      }
+      setSelectedSectionId(parsed.sectionId);
+      if (parsed.sectionId) setSectionFocusNonce((n) => n + 1);
       if (parsed.tradeoffId) setSelectedTradeoffId(parsed.tradeoffId);
-      if (parsed.resourceTab) setResourceTab(parsed.resourceTab);
-      setSelectedFormulaId(parsed.formulaId);
-      setSelectedGlossaryId(parsed.glossaryId);
+
+      if (parsed.route === 'laboratory') {
+        const resolved = resolveLabConfigFromUrl({
+          resourceId: parsed.resourceId,
+          labPresetKey: parsed.labPresetKey,
+        });
+        setExperimentParamOverrides(resolved.experimentOverrides ?? null);
+        if (resolved.externalPreset) {
+          setExternalLabPreset(resolved.externalPreset);
+        } else if (!parsed.labPresetKey && !parsed.resourceId) {
+          setExternalLabPreset(null);
+        }
+        if (parsed.experimentId) {
+          setExperimentLaunchNonce((n) => n + 1);
+        }
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const handleNavigate = (route: AppRoute, options?: AppNavigationOptions) => {
+  const handleNavigate = (route: AppRoute, options?: NavigateOptions) => {
     if (options?.chapterId) {
       setSelectedChapterId(options.chapterId);
       const ch = getChapterById(options.chapterId);
@@ -158,43 +257,37 @@ export default function App() {
       }
     }
     setSelectedTopicId(options?.topicId);
-    setTargetSectionId(options?.sectionId);
+    setSelectedSectionId(options?.sectionId);
     if (options?.sectionId) {
-      setSectionHighlightNonce((n) => n + 1);
+      setSectionFocusNonce((n) => n + 1);
     }
-
     if (options?.tradeoffId) {
       setSelectedTradeoffId(options.tradeoffId);
     }
 
-    if (route === 'resources') {
-      if (options?.resourceTab) {
-        setResourceTab(options.resourceTab);
-      } else if (options?.formulaId) {
-        setResourceTab('explorer');
-      } else if (options?.glossaryId) {
-        setResourceTab('glossary');
-      }
-      setSelectedFormulaId(options?.formulaId);
-      setSelectedGlossaryId(options?.glossaryId);
-    }
-
     const nextExperimentId =
       route === 'laboratory' ? (options?.experimentId ?? null) : null;
-    setActiveExperimentId(nextExperimentId);
-    setUnknownExperimentId(null);
 
     if (route === 'laboratory') {
-      setLabPresetId(options?.presetId);
-      setLaunchedResourceId(options?.resourceId ?? null);
-      if (options?.resourceId || options?.presetId) {
-        setResourceLaunchNonce((n) => n + 1);
+      const resolved = resolveLabConfigFromUrl({
+        resourceId: options?.resourceId,
+        labPresetKey: options?.labPresetKey,
+      });
+      setExperimentParamOverrides(resolved.experimentOverrides ?? null);
+      if (resolved.externalPreset) {
+        setExternalLabPreset(resolved.externalPreset);
+      } else if (!options?.experimentId && !options?.labPresetKey && !options?.resourceId) {
+        // Keep any explicit externalLabPreset passed by ApplicationsView if no URL preset key
+      }
+      if (nextExperimentId) {
+        setExperimentLaunchNonce((n) => n + 1);
       }
     } else {
-      setLabPresetId(undefined);
-      setLaunchedResourceId(null);
+      setExperimentParamOverrides(null);
     }
 
+    setActiveExperimentId(nextExperimentId);
+    setUnknownExperimentId(null);
     setActiveRoute(route);
 
     const targetUrl = buildUrlForNavigation(route, {
@@ -208,8 +301,8 @@ export default function App() {
       }
     }
 
-    if (!options?.sectionId && !(route === 'resources' && (options?.formulaId || options?.glossaryId))) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!options?.sectionId) {
+      scrollToTopRespectingMotion();
     }
   };
 
@@ -246,11 +339,92 @@ export default function App() {
     );
   };
 
+  if (isMobile) {
+    const exploreSection =
+      activeRoute === 'resources'
+        ? 'resources'
+        : activeRoute === 'tradeoffs'
+        ? 'tradeoffs'
+        : 'applications';
+
+    return (
+      <MobileAppShell
+        activeRoute={activeRoute}
+        onNavigate={handleNavigate}
+      >
+        <div key={activeRoute} className="ml-page-enter">
+        {activeRoute === 'home' ? (
+          <MobileHomeView
+            onNavigate={handleNavigate}
+            recentTopicTitle={recentTopicTitle}
+            completedTopicIds={completedTopicIds}
+          />
+        ) : activeRoute === 'chapters' || activeRoute === 'chapter-detail' ? (
+          <MobileLearnView
+            mode={activeRoute === 'chapters' ? 'directory' : 'reader'}
+            chapterId={selectedChapterId}
+            initialTopicId={selectedTopicId}
+            initialSectionId={selectedSectionId}
+            sectionFocusNonce={sectionFocusNonce}
+            completedTopicIds={completedTopicIds}
+            onToggleTopicComplete={handleToggleTopicComplete}
+            onNavigate={handleNavigate}
+          />
+        ) : activeRoute === 'media-lab' ? (
+          <MobileMediaView
+            sharedMedia={sharedMedia}
+            onUpdateSharedMedia={setSharedMedia}
+            onNavigate={handleNavigate}
+          />
+        ) : activeRoute === 'laboratory' ? (
+          <MobileLabView
+            externalPreset={externalLabPreset}
+            activeExperimentId={activeExperimentId}
+            experimentParamOverrides={experimentParamOverrides}
+            unknownExperimentId={unknownExperimentId}
+            experimentLaunchNonce={experimentLaunchNonce}
+            onSelectExperiment={handleSelectExperiment}
+            onExitExperiment={() => handleNavigate('laboratory', { experimentId: null })}
+            onBackToApplications={() => handleNavigate('applications')}
+            onDismissUnknownExperiment={() => setUnknownExperimentId(null)}
+            onNavigate={handleNavigate}
+          />
+        ) : activeRoute === 'architecture' ? (
+          <ArchitectureDocsView onNavigate={handleNavigate} />
+        ) : (
+          <MobileExploreView
+            activeSection={exploreSection}
+            initialTradeoffId={selectedTradeoffId}
+            sharedMedia={sharedMedia}
+            onSimulateApplication={handleSimulateApplication}
+            onNavigate={handleNavigate}
+          />
+        )}
+        </div>
+      </MobileAppShell>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#060913] text-slate-100">
+    <div className="flex min-h-screen flex-col ml-canvas pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-xl focus:border focus:border-[var(--ml-accent)] focus:bg-[var(--ml-bg-surface)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--ml-text-primary)] focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {formatRouteAnnouncement(activeRoute)}
+      </div>
+
       <Navbar activeRoute={activeRoute} onNavigate={handleNavigate} />
 
-      <div className="flex-1">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        key={activeRoute}
+        className="flex-1 ml-page-enter focus:outline-none"
+      >
         {activeRoute === 'home' && (
           <HomeView onNavigate={handleNavigate} recentTopicTitle={recentTopicTitle} />
         )}
@@ -264,8 +438,8 @@ export default function App() {
           <ChapterWorkspace
             chapterId={selectedChapterId}
             initialTopicId={selectedTopicId}
-            targetSectionId={targetSectionId}
-            highlightNonce={sectionHighlightNonce}
+            initialSectionId={selectedSectionId}
+            sectionFocusNonce={sectionFocusNonce}
             onNavigate={handleNavigate}
             completedTopicIds={completedTopicIds}
             onToggleTopicComplete={handleToggleTopicComplete}
@@ -275,11 +449,9 @@ export default function App() {
           <InteractiveLabView
             externalPreset={externalLabPreset}
             activeExperimentId={activeExperimentId}
+            experimentParamOverrides={experimentParamOverrides}
             unknownExperimentId={unknownExperimentId}
             experimentLaunchNonce={experimentLaunchNonce}
-            initialPresetId={labPresetId}
-            launchedResourceId={launchedResourceId}
-            resourceLaunchNonce={resourceLaunchNonce}
             onSelectExperiment={handleSelectExperiment}
             onExitExperiment={() => handleNavigate('laboratory', { experimentId: null })}
             onBackToApplications={() => handleNavigate('applications')}
@@ -307,21 +479,14 @@ export default function App() {
             onSimulateApplication={handleSimulateApplication}
           />
         )}
-        {activeRoute === 'resources' && (
-          <ResourcesView
-            onNavigate={handleNavigate}
-            activeTab={resourceTab}
-            selectedFormulaId={selectedFormulaId}
-            selectedGlossaryId={selectedGlossaryId}
-          />
-        )}
-        {activeRoute === 'assessments' && <AssessmentsView />}
+        {activeRoute === 'resources' && <ResourcesView onNavigate={handleNavigate} />}
         {activeRoute === 'architecture' && (
           <ArchitectureDocsView onNavigate={handleNavigate} />
         )}
-      </div>
+      </main>
 
       <Footer onNavigate={handleNavigate} />
+      <MobileBottomNav activeRoute={activeRoute} onNavigate={handleNavigate} />
     </div>
   );
 }

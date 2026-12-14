@@ -136,6 +136,88 @@ export function applyIdealLowPassFilter(
   return Array.from(re);
 }
 
+export interface VerifiedTwoSidedSpectrum {
+  freqs: number[];
+  magLinear: number[];
+  magDb: number[];
+  phaseDeg: Array<number | null>;
+  dfHz: number;
+  nyquistHz: number;
+  fftSize: number;
+  windowType: 'hann' | 'rectangular';
+}
+
+/**
+ * Computes a verified two-sided FFT magnitude and phase spectrum over [-fs/2, +fs/2)
+ * with explicit coherent gain compensation and noise-floor phase masking.
+ */
+export function computeVerifiedTwoSidedSpectrum(
+  signal: readonly number[],
+  sampleRateHz: number,
+  useHannWindow = true
+): VerifiedTwoSidedSpectrum {
+  const n = signal.length;
+  const re = new Float64Array(n);
+  const im = new Float64Array(n);
+  const windowGain = useHannWindow ? 0.5 : 1.0;
+
+  for (let i = 0; i < n; i++) {
+    const w = useHannWindow ? 0.5 * (1 - Math.cos((2 * Math.PI * i) / (n - 1))) : 1;
+    re[i] = signal[i] * w;
+  }
+
+  fftInPlace(re, im, false);
+
+  const half = n >> 1;
+  const dfHz = sampleRateHz / n;
+  const nyquistHz = sampleRateHz / 2;
+
+  const rawMags = new Array<number>(n);
+  let peakMag = 1e-12;
+  for (let k = 0; k < n; k++) {
+    const m = Math.hypot(re[k], im[k]) / (n * windowGain);
+    rawMags[k] = m;
+    if (m > peakMag) peakMag = m;
+  }
+  const phaseMaskCutoff = Math.max(1e-6, peakMag * 0.01);
+
+  const freqs: number[] = new Array<number>(n);
+  const magLinear: number[] = new Array<number>(n);
+  const magDb: number[] = new Array<number>(n);
+  const phaseDeg: Array<number | null> = new Array<number | null>(n);
+
+  // Arrange from -N/2 .. -1, 0, +1 .. N/2-1
+  for (let idx = 0; idx < n; idx++) {
+    const signedK = idx - half;
+    const bin = signedK >= 0 ? signedK : n + signedK;
+    const amp = rawMags[bin];
+    freqs[idx] = signedK * dfHz;
+    magLinear[idx] = amp;
+    magDb[idx] = 20 * Math.log10(Math.max(amp, 1e-6));
+
+    if (amp >= phaseMaskCutoff) {
+      let deg = (Math.atan2(im[bin], re[bin]) * 180) / Math.PI;
+      while (deg > 180) deg -= 360;
+      while (deg <= -180) deg += 360;
+      if (Math.abs(deg) < 1e-9 || Object.is(deg, -0)) deg = 0;
+      phaseDeg[idx] = deg;
+    } else {
+      phaseDeg[idx] = null;
+    }
+  }
+
+  return {
+    freqs,
+    magLinear,
+    magDb,
+    phaseDeg,
+    dfHz,
+    nyquistHz,
+    fftSize: n,
+    windowType: useHannWindow ? 'hann' : 'rectangular',
+  };
+}
+
 export function buildSpectrumComparison(
   message: readonly number[],
   transmitted: readonly number[],

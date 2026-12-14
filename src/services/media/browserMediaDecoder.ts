@@ -39,14 +39,14 @@ export function validateMediaFileBasic(
   maxFileSizeMb: number
 ): { ok: true; kind: MediaKind } | { ok: false; error: string } {
   if (!file || file.size === 0) {
-    return { ok: false, error: 'The selected file is empty (0 bytes).' };
+    return { ok: false, error: 'The selected file is empty (0 bytes). Choose a valid non-empty audio or video file.' };
   }
 
   const maxBytes = maxFileSizeMb * 1024 * 1024;
   if (file.size > maxBytes) {
     return {
       ok: false,
-      error: `File size (${(file.size / (1024 * 1024)).toFixed(2)} MB) exceeds the configured ${maxFileSizeMb} MB limit.`,
+      error: `File size (${(file.size / (1024 * 1024)).toFixed(2)} MB) exceeds the configured ${maxFileSizeMb} MB limit. Increase the Size Limit selector above or upload a shorter/compressed clip.`,
     };
   }
 
@@ -96,17 +96,17 @@ export async function decodeAudioFileInBrowser(
   } catch {
     await ctx.close().catch(() => {});
     throw new Error(
-      `Unable to decode "${file.name}". The file may be corrupted or use an unsupported codec in this browser.`
+      `Unable to decode "${file.name}". Export or convert it to standard PCM WAV, MP3, or AAC/M4A and retry.`
     );
   }
   await ctx.close().catch(() => {});
 
   if (!Number.isFinite(audioBuffer.duration) || audioBuffer.duration <= 0) {
-    throw new Error(`"${file.name}" decoded with zero duration.`);
+    throw new Error(`"${file.name}" decoded with zero duration. Verify the file plays normally and choose another audio clip.`);
   }
   if (audioBuffer.duration > MAX_MEDIA_DURATION_SEC + 0.25) {
     throw new Error(
-      `Audio duration (${audioBuffer.duration.toFixed(1)} s) exceeds the ${MAX_MEDIA_DURATION_SEC} second maximum limit.`
+      `Audio duration (${audioBuffer.duration.toFixed(1)} s) exceeds the ${MAX_MEDIA_DURATION_SEC} second limit. Trim the clip to 30 seconds or less and upload again.`
     );
   }
 
@@ -178,7 +178,7 @@ export async function decodeVideoFileInBrowser(
         cleanup();
         reject(
           new Error(
-            `Browser cannot decode video "${file.name}". Try MP4 (H.264) or WebM (VP8/VP9).`
+            `Browser cannot decode video "${file.name}". Re-encode as MP4 (H.264) or WebM (VP8/VP9) and upload again.`
           )
         );
       };
@@ -198,18 +198,18 @@ export async function decodeVideoFileInBrowser(
 
     const durationSec = videoEl.duration;
     if (!Number.isFinite(durationSec) || durationSec <= 0) {
-      throw new Error(`Video "${file.name}" has an invalid or unreadable duration.`);
+      throw new Error(`Video "${file.name}" has an invalid or unreadable duration. Try a different MP4 or WebM clip.`);
     }
     if (durationSec > MAX_MEDIA_DURATION_SEC + 0.25) {
       throw new Error(
-        `Video duration (${durationSec.toFixed(1)} s) exceeds the strict 30-second limit.`
+        `Video duration (${durationSec.toFixed(1)} s) exceeds the strict 30-second limit. Trim the video to 30 seconds or less and retry.`
       );
     }
 
     const origW = videoEl.videoWidth;
     const origH = videoEl.videoHeight;
     if (origW <= 0 || origH <= 0) {
-      throw new Error(`No valid video track found inside "${file.name}".`);
+      throw new Error(`No valid video track found inside "${file.name}". Switch to Audio mode if uploading audio-only media, or pick an MP4/WebM video.`);
     }
 
     const { width: targetW, height: targetH } = getTargetDimensionsForTier(

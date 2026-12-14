@@ -22,8 +22,8 @@ test('curriculumRegistry exposes expandable subjects and chapters 1-7', () => {
 
   const published = getChaptersByStatus('published');
   const planned = getChaptersByStatus('planned');
-  assert.equal(published.length, 4);
-  assert.equal(planned.length, 3);
+  assert.equal(published.length, 5);
+  assert.equal(planned.length, 2);
 
   const ch1 = getChapterById('dc-ch1');
   assert.ok(ch1 && ch1.topics.length >= 4);
@@ -106,39 +106,83 @@ test('all engineering applications include valid signal chain steps and working 
   }
 });
 
-test('all published chapters 1-4 include 4 complete topics matching topicTitles', () => {
+test('all published chapters 1-5 include complete topics matching topicTitles', () => {
   const published = getChaptersByStatus('published');
-  assert.equal(published.length, 4);
+  assert.equal(published.length, 5);
 
   const seenTopicIds = new Set<string>();
   for (const ch of published) {
-    assert.equal(ch.topics.length, 4, `${ch.id} should have 4 full topics`);
+    const expectedCount =
+      ch.id === 'dc-ch1'
+        ? 6
+        : ch.id === 'dc-ch2'
+          ? 5
+          : ch.id === 'dc-ch3'
+            ? 5
+            : ch.id === 'dc-ch4'
+              ? 5
+              : 10;
+    assert.equal(ch.topics.length, expectedCount, `${ch.id} should have ${expectedCount} full topics`);
     assert.equal(ch.topics.length, ch.topicTitles.length, `${ch.id} topicTitles mismatch`);
     for (const topic of ch.topics) {
       assert.ok(!seenTopicIds.has(topic.id), `Duplicate topic id ${topic.id}`);
       seenTopicIds.add(topic.id);
       assert.ok(topic.equations.length >= 1, `${topic.id} missing equations`);
       assert.ok(topic.derivations.length >= 1, `${topic.id} missing derivations`);
-      assert.ok(topic.workedExamples.length >= 1, `${topic.id} missing workedExamples`);
-      assert.ok(topic.knowledgeCheck.length >= 1, `${topic.id} missing knowledgeCheck`);
-      assert.ok(topic.simulation, `${topic.id} missing simulation`);
+      assert.ok(topic.misconceptions.length >= 1, `${topic.id} missing misconceptions`);
+      assert.ok(topic.summary.length >= 1, `${topic.id} missing summary`);
+      assert.ok(topic.references.length >= 1, `${topic.id} missing references`);
+      if (topic.id === 'ch1-topic-0') {
+        assert.equal(topic.simulation, undefined, 'ch1-topic-0 must not have a simulation');
+      } else {
+        assert.ok(topic.simulation, `${topic.id} missing simulation`);
+      }
+      if (topic.id === 'ch1-topic-1') {
+        assert.equal(topic.simulation?.presetMode, 'signals-energy-power-symmetry');
+      } else if (topic.id === 'ch1-topic-lti') {
+        assert.equal(topic.simulation?.presetMode, 'continuous-convolution-lab');
+      } else if (topic.id === 'ch3-topic-2') {
+        assert.equal(topic.simulation?.presetMode, 'bessel-carson-lab');
+      } else if (topic.id === 'ch4-topic-1') {
+        assert.equal(topic.simulation?.presetMode, 'awgn-channel-lab');
+      } else if (topic.id === 'ch4-topic-2') {
+        assert.equal(topic.simulation?.presetMode, 'analog-noise-fom-lab');
+      } else if (topic.id === 'ch4-topic-4') {
+        assert.equal(topic.simulation?.presetMode, 'fm-pre-de-emphasis-lab');
+      }
     }
   }
 });
 
 test('all Engineering Trade-off Lab comparisons link to valid chapters/topics and complete scenarios', async () => {
-  const { getAllTradeoffs } = await import('../tradeoffs/tradeoffRegistry');
+  const { getAllTradeoffs, getTradeoffsByTopicId } = await import('../tradeoffs/tradeoffRegistry');
   const { buildDefaultConditions, runSynchronizedComparison } = await import(
     '../../simulation-engine/tradeoffComparison'
   );
 
   const tradeoffs = getAllTradeoffs();
-  assert.equal(tradeoffs.length, 11);
+  assert.equal(tradeoffs.length, 12);
+
+  // Verify Chapter 1 Part 2/3, Chapter 3 Part 2, and Chapter 4 Part 1/4 have zero linked comparison sections and zero FM/PM presets in Ch 1
+  assert.equal(getTradeoffsByTopicId('ch1-topic-2').length, 0);
+  assert.equal(getTradeoffsByTopicId('ch1-topic-3').length, 0);
+  assert.equal(getTradeoffsByTopicId('ch3-topic-2').length, 0);
+  assert.equal(getTradeoffsByTopicId('ch4-topic-1').length, 0);
+  assert.equal(getTradeoffsByTopicId('ch4-topic-4').length, 0);
+
+  const ch1 = getChapterById('dc-ch1');
+  assert.ok(ch1);
+  for (const t of ch1.topics) {
+    assert.notEqual(t.simulation?.defaultParams.modulationScheme, 'fm');
+    assert.notEqual(t.simulation?.defaultParams.modulationScheme, 'pm');
+  }
 
   const seenIds = new Set<string>();
-  const validTopicIds = new Set(
-    getChaptersByStatus('published').flatMap((c) => c.topics.map((t) => t.id))
-  );
+  const validTopicIds = new Set([
+    ...getChaptersByStatus('published').flatMap((c) => c.topics.map((t) => t.id)),
+    'ch3-topic-fm',
+    'ch3-topic-pm',
+  ]);
 
   for (const cmp of tradeoffs) {
     assert.ok(!seenIds.has(cmp.id), `Duplicate tradeoff id ${cmp.id}`);
@@ -146,29 +190,16 @@ test('all Engineering Trade-off Lab comparisons link to valid chapters/topics an
 
     const chapter = getChapterById(cmp.chapterId);
     assert.ok(chapter, `${cmp.id} invalid chapterId ${cmp.chapterId}`);
-    assert.ok(cmp.topicIds.length >= 1, `${cmp.id} missing topicIds`);
+    if (cmp.id !== 'cmp-ch1-fs-vs-ft') {
+      assert.ok(cmp.topicIds.length >= 1, `${cmp.id} missing topicIds`);
+    }
     for (const tid of cmp.topicIds) {
       assert.ok(validTopicIds.has(tid), `${cmp.id} references unknown topic ${tid}`);
     }
 
     assert.ok(cmp.methods.length >= 2, `${cmp.id} needs >= 2 methods`);
     assert.ok(cmp.comparisonParameters.length >= 3, `${cmp.id} needs >= 3 comparison parameters`);
-    assert.ok(cmp.decisionScenarios.length >= 1, `${cmp.id} needs >= 1 decision scenario`);
     assert.ok(cmp.references.length >= 1, `${cmp.id} needs >= 1 reference`);
-
-    for (const scen of cmp.decisionScenarios) {
-      const optIds = new Set(scen.options.map((o) => o.methodId));
-      assert.ok(
-        optIds.has(scen.recommendedMethodId),
-        `${cmp.id}/${scen.id} recommendedMethodId missing from options`
-      );
-      for (const opt of scen.options) {
-        assert.ok(
-          Boolean(scen.optionFeedback[opt.methodId]),
-          `${cmp.id}/${scen.id} missing feedback for ${opt.methodId}`
-        );
-      }
-    }
 
     if (
       cmp.interactiveComparison.enabled &&

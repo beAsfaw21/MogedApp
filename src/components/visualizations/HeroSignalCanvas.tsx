@@ -1,14 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { useChartTheme } from '../../context/ThemeContext';
 import { createDefaultSimulationConfig, runSimulation } from '../../simulation-engine/engine';
+import {
+  advanceSimulationCursor,
+  type PlaybackSpeed,
+} from '../../simulation-engine/playbackClock';
+import { PlaybackSpeedSelector } from '../lab/PlaybackSpeedSelector';
+import { handleRovingTabKeyDown } from '../../utils/a11y';
+import { prefersReducedMotion } from '../../utils/motion';
 import type { SimulationConfig } from '../../types/simulation';
 
 type HeroPreset = 'am' | 'fm' | 'gibbs';
 
 export function HeroSignalCanvas() {
+  const palette = useChartTheme();
   const [preset, setPreset] = useState<HeroPreset>('am');
   const [paramValue, setParamValue] = useState<number>(0.8);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotion());
+  const [speed, setSpeed] = useState<PlaybackSpeed>(1);
+  const speedRef = useRef<PlaybackSpeed>(1);
+  speedRef.current = speed;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const phaseOffsetRef = useRef<number>(0);
 
@@ -64,7 +76,14 @@ export function HeroSignalCanvas() {
       lastTime = now;
 
       if (isPlaying && !prefersReducedMotion) {
-        phaseOffsetRef.current = (phaseOffsetRef.current + dt * 48) % 256;
+        phaseOffsetRef.current = advanceSimulationCursor({
+          cursorFloat: phaseOffsetRef.current,
+          dtSec: dt,
+          stepsPerSecond: 48,
+          speed: speedRef.current,
+          totalSteps: 256,
+          wrap: true,
+        }).nextCursorFloat;
       }
 
       const dpr = window.devicePixelRatio || 1;
@@ -85,7 +104,7 @@ export function HeroSignalCanvas() {
         ctx.clearRect(0, 0, w, h);
 
         // Subtle oscilloscope grid
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
+        ctx.strokeStyle = palette.grid;
         ctx.lineWidth = 1;
         const cols = 8;
         const rows = 4;
@@ -105,7 +124,7 @@ export function HeroSignalCanvas() {
         }
 
         // Zero centerline
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.strokeStyle = palette.axis;
         ctx.beginPath();
         ctx.moveTo(0, h / 2);
         ctx.lineTo(w, h / 2);
@@ -116,11 +135,11 @@ export function HeroSignalCanvas() {
         const sampleLen = Math.max(1, samples.length - 1);
         const startIdx = Math.max(0, Math.floor(phaseOffsetRef.current));
         const maxY = preset === 'am' ? Math.max(2.2, 1 + paramValue) : 1.7;
-        const yScale = (h * 0.36) / maxY;
+        const yScale = (h * 0.4) / maxY;
 
         // Primary modulated or Fourier waveform
-        ctx.strokeStyle = '#06b6d4';
-        ctx.lineWidth = 2.1;
+        ctx.strokeStyle = palette.tracePrimary;
+        ctx.lineWidth = 2;
         ctx.beginPath();
         for (let i = 0; i < windowLen; i++) {
           const idx = ((startIdx + i) % sampleLen + sampleLen) % sampleLen;
@@ -133,16 +152,21 @@ export function HeroSignalCanvas() {
         }
         ctx.stroke();
 
-        // Secondary reference curve
-        ctx.strokeStyle = preset === 'am' ? '#a78bfa' : '#38bdf8';
-        ctx.lineWidth = 1.75;
+        // Secondary reference curve (Envelope for AM, Message for FM, Ideal Square for Gibbs)
+        ctx.strokeStyle = preset === 'am' ? palette.traceEnvelope : palette.traceSecondary;
+        ctx.lineWidth = 1.6;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
         for (let i = 0; i < windowLen; i++) {
           const idx = ((startIdx + i) % sampleLen + sampleLen) % sampleLen;
           const s = samples[idx];
           const x = (i / (windowLen - 1)) * w;
-          const val = preset === 'am' ? s.envelope : s.message;
+          const val =
+            preset === 'am'
+              ? s.envelope
+              : preset === 'fm'
+              ? s.message
+              : s.message;
           const y = h / 2 - val * yScale;
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
@@ -160,35 +184,14 @@ export function HeroSignalCanvas() {
 
     rafId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafId);
-  }, [simResult, isPlaying, preset, paramValue]);
+  }, [simResult, isPlaying, preset, paramValue, palette]);
 
   const sliderMeta =
     preset === 'am'
-      ? {
-          label: 'AM Modulation Index (μ)',
-          hint: 'Raise μ above 1.0 to see the envelope invert and distort.',
-          min: 0.2,
-          max: 1.5,
-          step: 0.05,
-          unit: '',
-        }
+      ? { label: 'Modulation Index (μ)', min: 0.2, max: 1.5, step: 0.05, unit: '' }
       : preset === 'fm'
-      ? {
-          label: 'FM Modulation Index (β)',
-          hint: 'Higher β spreads signal energy into wider frequency sidebands.',
-          min: 0.5,
-          max: 6.0,
-          step: 0.1,
-          unit: '',
-        }
-      : {
-          label: 'Fourier Sine Harmonics (N)',
-          hint: 'Add more sine waves to sharpen the square edge and see corner overshoot.',
-          min: 1,
-          max: 25,
-          step: 1,
-          unit: 'waves',
-        };
+      ? { label: 'Modulation Index (β)', min: 0.5, max: 6.0, step: 0.1, unit: '' }
+      : { label: 'Harmonic Terms (N)', min: 1, max: 25, step: 1, unit: 'terms' };
 
   const spectrumBars = useMemo(() => {
     return simResult.spectrum.slice(0, 128).filter((_, idx) => idx % 2 === 0).slice(0, 44);
@@ -196,12 +199,16 @@ export function HeroSignalCanvas() {
 
   return (
     <div
-      className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 sm:p-6 shadow-2xl"
+      className="ml-card rounded-2xl border p-4 sm:p-6 shadow-md dark:shadow-[0_14px_34px_rgba(0,0,0,0.42)]"
       data-testid="hero-signal-visualizer"
     >
       {/* Interactive Preset Tabs + Play/Pause */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-900 p-1" role="tablist" aria-label="Interactive signal examples">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-[var(--ml-border)] pb-3.5 sm:pb-4">
+        <div
+          className="ml-segmented max-w-full overflow-x-auto no-scrollbar"
+          role="tablist"
+          aria-label="Hero simulation presets"
+        >
           {[
             { id: 'am', label: 'AM Envelope' },
             { id: 'fm', label: 'FM Carrier' },
@@ -212,71 +219,95 @@ export function HeroSignalCanvas() {
               type="button"
               role="tab"
               aria-selected={preset === tab.id}
+              tabIndex={preset === tab.id ? 0 : -1}
+              data-active={preset === tab.id}
               onClick={() => handlePresetChange(tab.id as HeroPreset)}
-              className={`min-h-[36px] rounded-md px-3 py-1.5 text-[15px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                preset === tab.id
-                  ? 'bg-cyan-500 text-slate-950 font-semibold'
-                  : 'text-slate-300 hover:text-white'
-              }`}
+              onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
+              className="ml-segmented-tab !min-h-[38px] !px-3 sm:!px-3.5 !text-xs sm:!text-sm"
             >
               {tab.label}
             </button>
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsPlaying((p) => !p)}
-          aria-label={isPlaying ? 'Pause live waveform' : 'Play live waveform'}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3.5 py-1.5 text-[15px] font-medium text-slate-200 hover:border-cyan-500/60 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          <span>{isPlaying ? 'Pause' : 'Play'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <PlaybackSpeedSelector
+            speed={speed}
+            onSpeedChange={setSpeed}
+            compact
+            ariaLabel="Hero preview playback speed"
+          />
+          <button
+            type="button"
+            onClick={() => setIsPlaying((p) => !p)}
+            aria-pressed={isPlaying}
+            aria-label={isPlaying ? 'Pause live waveform' : 'Play live waveform'}
+            className="ml-btn-secondary !min-h-[38px] !rounded-lg !px-3.5 !py-1.5 !text-xs sm:!text-sm whitespace-nowrap shrink-0"
+          >
+            {isPlaying ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
+            <span>{isPlaying ? 'Pause' : 'Play'}</span>
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                isPlaying
+                  ? 'bg-emerald-500 dark:bg-emerald-400 motion-safe:animate-pulse'
+                  : 'bg-[var(--ml-text-muted)]/55'
+              }`}
+            />
+          </button>
+        </div>
       </div>
 
       {/* Signal Flow Chain (Tx -> Channel -> Rx) */}
-      <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-slate-800/70 bg-[#070b16] px-3.5 py-2.5 text-[14px] text-slate-300">
-        <span className="font-mono text-slate-200">Message m(t)</span>
-        <span className="h-px flex-1 bg-gradient-to-r from-cyan-500/60 to-blue-500/60" aria-hidden="true" />
-        <span className="font-mono text-cyan-300 font-medium">
-          {preset === 'am' ? 'AM Modulator' : preset === 'fm' ? 'FM Modulator' : 'Fourier Sum'}
+      <div
+        key={preset}
+        className="ml-panel ml-tab-panel mt-3.5 sm:mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 sm:px-3.5 py-2 text-xs sm:text-[13px]"
+      >
+        <span className="rounded-md bg-[var(--ml-bg-surface)] border border-[var(--ml-border)] px-2 py-0.5 font-mono font-medium text-[var(--ml-text-primary)] whitespace-nowrap">
+          m(t) Input
         </span>
-        <span className="h-px flex-1 bg-gradient-to-r from-blue-500/60 to-violet-500/60" aria-hidden="true" />
-        <span className="font-mono text-slate-200">Live Spectrum</span>
+        <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[var(--ml-accent)]/50 to-[var(--ml-indigo)]/50" aria-hidden="true" />
+        <span className="rounded-md bg-[var(--ml-accent-soft)] border border-[var(--ml-accent)]/25 px-2.5 py-0.5 font-mono font-semibold text-[var(--ml-accent-text)] whitespace-nowrap">
+          {preset === 'am' ? 'AM Modulator' : preset === 'fm' ? 'FM VCO' : 'Fourier Sum'}
+        </span>
+        <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-[var(--ml-indigo)]/50 to-[var(--ml-accent)]/50" aria-hidden="true" />
+        <span className="rounded-md bg-[var(--ml-bg-surface)] border border-[var(--ml-border)] px-2 py-0.5 font-mono font-medium text-[var(--ml-text-primary)] whitespace-nowrap">
+          Spectrum &amp; Output
+        </span>
       </div>
 
       {/* Main Oscilloscope Canvas */}
-      <div className="relative mt-4 h-52 w-full overflow-hidden rounded-lg border border-slate-800/80 bg-[#060913]">
+      <div className="relative mt-3 sm:mt-4 h-44 sm:h-68 w-full overflow-hidden rounded-xl border ml-plot">
         <canvas
           ref={canvasRef}
+          role="img"
           className="h-full w-full block"
           aria-label="Live interactive signal waveform oscilloscope"
         />
-        <div className="pointer-events-none absolute top-2.5 left-3 flex flex-wrap items-center gap-4 text-[13px] font-mono bg-[#060913]/80 px-2 py-0.5 rounded">
-          <span className="text-cyan-300">
-            ― {preset === 'gibbs' ? 'Fourier Sum' : 'Transmitted s(t)'}
+        <div className="pointer-events-none absolute top-2.5 left-3 flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-mono">
+          <span className="rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 px-2 py-0.5 text-[var(--ml-accent-text)] shadow-2xs backdrop-blur-xs">
+            ― {preset === 'gibbs' ? 'Fourier Partial Sum' : 'Transmitted s(t)'}
           </span>
-          <span className={preset === 'am' ? 'text-violet-300' : 'text-sky-300'}>
-            -- {preset === 'am' ? 'Envelope |z(t)|' : preset === 'fm' ? 'Message m(t)' : 'Target Square'}
+          <span className="rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 px-2 py-0.5 text-[var(--ml-indigo-text)] shadow-2xs backdrop-blur-xs">
+            -- {preset === 'am' ? 'Envelope |z(t)|' : preset === 'fm' ? 'Message m(t)' : 'Ideal Square'}
           </span>
         </div>
       </div>
 
       {/* Live FFT Spectrum Mini-Bars */}
-      <div className="mt-3 rounded-lg border border-slate-800/70 bg-[#060913] px-3.5 pt-2.5 pb-2.5">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[14px] font-mono text-slate-300">
-          <span>Frequency Spectrum (0 – 1.4 kHz)</span>
-          <span className="text-cyan-300">Strongest: {simResult.measurements.dominantTxFreqHz.toFixed(0)} Hz</span>
+      <div className="mt-3 rounded-xl border ml-plot px-3 sm:px-3.5 pt-2.5 pb-2.5">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-mono text-[var(--ml-text-muted)]">
+          <span className="uppercase tracking-wider">FFT Magnitude (0 – 1.4 kHz)</span>
+          <span className="font-semibold text-[var(--ml-text-secondary)]">Peak: {simResult.measurements.dominantTxFreqHz.toFixed(0)} Hz</span>
         </div>
-        <div className="flex h-12 items-end gap-[2px]">
+        <div className="flex h-10 sm:h-14 items-end gap-[2px]" aria-hidden="true">
           {spectrumBars.map((bin, idx) => {
             const norm = Math.max(0.04, Math.min(1, (bin.txMagDb + 70) / 72));
             return (
               <div
                 key={idx}
                 style={{ height: `${Math.round(norm * 100)}%` }}
-                className="flex-1 rounded-t-[1px] bg-gradient-to-t from-blue-600/80 to-cyan-400/90"
+                className="flex-1 rounded-t-[1px] bg-gradient-to-t from-[var(--ml-indigo)] to-[var(--ml-accent)]"
               />
             );
           })}
@@ -284,18 +315,17 @@ export function HeroSignalCanvas() {
       </div>
 
       {/* Parameter Slider & Live Measurements */}
-      <div className="mt-4 space-y-4">
+      <div className="mt-3.5 sm:mt-4 space-y-3.5">
         <div>
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <label htmlFor="hero-param-slider" className="moged-control font-medium text-slate-200">
+          <div className="mb-2 flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <label htmlFor="hero-param-slider" className="font-medium text-[var(--ml-text-secondary)]">
               {sliderMeta.label}
             </label>
-            <span className="font-mono text-[15px] font-semibold text-cyan-300 tabular-nums">
+            <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs sm:text-sm font-semibold text-[var(--ml-accent-text)] tabular-nums">
               {preset === 'gibbs' ? Math.round(paramValue) : paramValue.toFixed(2)}{' '}
               {sliderMeta.unit}
             </span>
           </div>
-          <p className="mb-2 moged-support text-slate-400">{sliderMeta.hint}</p>
           <input
             id="hero-param-slider"
             type="range"
@@ -308,37 +338,39 @@ export function HeroSignalCanvas() {
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-3 border-t border-slate-800/80 pt-3.5">
-          <div>
-            <div className="moged-support text-slate-400">Bandwidth</div>
-            <div className="font-mono text-base font-semibold text-slate-100 tabular-nums">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-1">
+          <div className="ml-metric-tile !p-2.5 sm:!p-3">
+            <div className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[var(--ml-text-muted)]">Carson BW</div>
+            <div className="mt-1 font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums truncate">
               {simResult.measurements.carsonBandwidthHz.toFixed(0)} Hz
             </div>
           </div>
-          <div>
-            <div className="moged-support text-slate-400">Signal Power</div>
-            <div className="font-mono text-base font-semibold text-slate-100 tabular-nums">
+          <div className="ml-metric-tile !p-2.5 sm:!p-3">
+            <div className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[var(--ml-text-muted)]">Tx Power</div>
+            <div className="mt-1 font-mono text-sm sm:text-base font-bold text-[var(--ml-text-primary)] tabular-nums truncate">
               {simResult.measurements.txPowerW.toFixed(3)} W
             </div>
           </div>
-          <div>
-            <div className="moged-support text-slate-400">
-              {preset === 'am' ? 'Condition' : preset === 'fm' ? 'FM Mode' : 'Waves'}
+          <div className="ml-metric-tile !p-2.5 sm:!p-3">
+            <div className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[var(--ml-text-muted)]">
+              {preset === 'am' ? 'State' : preset === 'fm' ? 'FM Regime' : 'Convergence'}
             </div>
             <div
-              className={`font-mono text-base font-semibold ${
-                simResult.measurements.isOverModulated ? 'text-amber-400' : 'text-emerald-400'
+              className={`mt-1 font-mono text-sm sm:text-base font-bold truncate ${
+                simResult.measurements.isOverModulated
+                  ? 'text-amber-700 dark:text-amber-400'
+                  : 'text-emerald-700 dark:text-emerald-400'
               }`}
             >
               {preset === 'am'
                 ? simResult.measurements.isOverModulated
                   ? 'Over-Mod'
-                  : 'Clean'
+                  : 'Linear'
                 : preset === 'fm'
                 ? paramValue >= 1
                   ? 'Wideband'
                   : 'Narrowband'
-                : `${Math.round(paramValue)} waves`}
+                : `${Math.round(paramValue)} Terms`}
             </div>
           </div>
         </div>

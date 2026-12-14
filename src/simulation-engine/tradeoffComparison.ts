@@ -109,6 +109,10 @@ export function computeTheoreticalBenchmark(
     bandwidthHz = fm;
     efficiencyPct = 100;
     fomLinear = preset.demodulation === 'coherent' ? 1.0 : null;
+  } else if (mod === 'vsb') {
+    bandwidthHz = 1.25 * fm;
+    efficiencyPct = 100;
+    fomLinear = preset.demodulation === 'coherent' ? 1.0 : null;
   } else if (mod === 'fm') {
     bandwidthHz = 2 * (beta + 1) * fm;
     efficiencyPct = 100;
