@@ -49,11 +49,7 @@ Instead of simply reading what a system does, learners can experiment with how a
   </a>
 </p>
 
-<<<<<<< HEAD
 ### 🧭 Structured Learning Chapters
-=======
-The word ሞገድ (Moged) means *wave*, reflecting the project's initial focus on signals and communication systems.
->>>>>>> 79807a40c4607f56911dce6fb4523f7dc332f558
 
 Build a strong foundation in communication systems through organized lessons, mathematical explanations, equations, and visual demonstrations.
 
