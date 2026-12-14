@@ -193,48 +193,6 @@ export const topic4RandomProcesses: TopicModule = {
       role: 'Applies S_Y(f) = |H(f)|² S_X(f) to turn uncountably wideband white noise into finite-variance Gaussian samples.',
     },
   ],
-  workedExamples: [
-    {
-      id: 'ex-ch4-0a',
-      title: 'Gaussian Noise Tail Exceedance Probability via Q-Function',
-      problemStatement:
-        'Band-limited zero-mean Gaussian noise at a receiver sampler has standard deviation σ = 2.0 mV (variance σ² = 4.0 × 10⁻⁶ V²). Find the probability that a single noise sample exceeds +6.0 mV or falls outside ±6.0 mV.',
-      given: ['μ = 0 V', 'σ = 2.0 mV', 'Threshold = ±6.0 mV'],
-      steps: [
-        {
-          label: 'Normalize threshold to z = (x − μ) / σ',
-          mathLatex: 'z = \\frac{6.0\\text{ mV} - 0}{2.0\\text{ mV}} = 3.0',
-          explanation: 'A 6.0 mV excursion is 3 standard deviations from the mean.',
-        },
-        {
-          label: 'Evaluate one-sided and two-sided Q(3.0) probabilities',
-          mathLatex: 'P(N > +6.0\\text{ mV}) = Q(3.0) \\approx 0.00135\\;(0.135\\%), \\qquad P(|N| > 6.0\\text{ mV}) = 2Q(3.0) \\approx 0.00270\\;(0.27\\%)',
-          explanation: 'Noise exceeds ±3σ roughly once every 370 independent samples.',
-        },
-      ],
-      finalAnswer: 'P(N > +6 mV) = 0.135%; P(|N| > 6 mV) = 0.270%.',
-    },
-    {
-      id: 'ex-ch4-0b',
-      title: 'Wiener–Khinchin Output Power & Autocorrelation After an RC LPF',
-      problemStatement:
-        'Ideal white noise with two-sided PSD S_n(f) = N0/2 = 2.0 × 10⁻⁹ W/Hz (N0 = 4.0 × 10⁻⁹ W/Hz) feeds a 1st-order RC low-pass filter with 3-dB cutoff f_c = 10 kHz (R = 1 Ω reference). Find output PSD S_Y(f), total output power E[Y²], RMS voltage σ_Y, and output autocorrelation R_Y(τ).',
-      given: ['N0/2 = 2.0 × 10⁻⁹ W/Hz (N0 = 4.0 × 10⁻⁹ W/Hz)', 'fc = 10 kHz', '|H(f)|² = 1 / (1 + (f/fc)²)'],
-      steps: [
-        {
-          label: 'Write output PSD and integrate to find E[Y²] = R_Y(0)',
-          mathLatex: 'S_Y(f) = \\frac{N_0/2}{1 + (f/f_c)^2} \\implies E[Y^2] = \\int_{-\\infty}^{\\infty} \\frac{N_0/2}{1 + (f/f_c)^2}\\,df = \\frac{N_0}{2}(\\pi f_c) = N_0 \\left(\\frac{\\pi}{2}f_c\\right)',
-          explanation: 'Using ∫ dx/(1+x²) = π gives equivalent noise bandwidth B_N = (π/2)fc = 15.708 kHz.',
-        },
-        {
-          label: 'Substitute numbers and inverse-transform S_Y(f) for R_Y(τ)',
-          mathLatex: 'E[Y^2] = (4.0\\times 10^{-9})(15708) = 6.283\\times 10^{-5}\\text{ W}, \\quad \\sigma_Y = \\sqrt{6.283\\times 10^{-5}} = 7.93\\text{ mV}, \\quad R_Y(\\tau) = (6.283\\times 10^{-5}) e^{-2\\pi f_c|\\tau|}',
-          explanation: 'The RC filter creates exponential temporal correlation with decay time constant 1/(2πfc) = 15.9 μs.',
-        },
-      ],
-      finalAnswer: 'E[Y²] = 62.8 μW, σ_Y = 7.93 mV, and R_Y(τ) = 6.283 × 10⁻⁵ exp(−2π × 10⁴ |τ|) W.',
-    },
-  ],
   misconceptions: [
     {
       id: 'misc-ch4-0',
@@ -243,47 +201,6 @@ export const topic4RandomProcesses: TopicModule = {
         'A random variable assigns one number per outcome (e.g., X(t0)), whereas a random process assigns a full time function X(t, ω). Furthermore, ideal white noise has flat PSD over infinite frequency and infinite variance R_n(0) → ∞, so an anti-aliasing/IF filter of finite bandwidth B must precede any physical sampler.',
       engineeringConsequence:
         'Always specify both the process correlation/PSD and the front-end filter bandwidth B before quoting RMS noise voltage.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'exe-ch4-0',
-      prompt:
-        'A WSS random signal has autocorrelation R_X(τ) = 9 + 16 exp(−4000 |τ|) V². Find its DC mean power μ_X², AC variance σ_X², total average power E[X²], and verify whether X(t) is zero-mean.',
-      hint: 'Check lim_{|τ|→∞} R_X(τ) = μ_X² and R_X(0) = E[X²] = μ_X² + σ_X².',
-      solutionSummary: 'μ_X² = lim R_X(τ) = 9 V² (so |μ_X| = 3 V, not zero-mean); E[X²] = R_X(0) = 9 + 16 = 25 V²; σ_X² = 16 V² (σ_X = 4 V).',
-      difficulty: 'foundational',
-    },
-  ],
-  knowledgeCheck: [
-    {
-      id: 'kc-ch4-0a',
-      chapterId: 'dc-ch4',
-      topicId: 'ch4-topic-0',
-      type: 'conceptual',
-      prompt:
-        'Which pair of conditions defines a Wide-Sense Stationary (WSS) random process X(t)?',
-      options: [
-        'Mean E[X(t)] varies sinusoidally and R_X(t1, t2) = t1 · t2',
-        'Mean E[X(t)] = μ_X is constant and autocorrelation R_X(t, t + τ) = R_X(τ) depends only on lag τ',
-        'Every sample function equals a periodic square wave',
-        'Variance equals zero for all t',
-      ],
-      correctIndex: 1,
-      explanation: 'WSS requires time-invariant mean and shift-invariant autocorrelation R_X(τ), enabling the Wiener–Khinchin PSD theorem.',
-      difficulty: 'foundational',
-    },
-    {
-      id: 'kc-ch4-0b',
-      chapterId: 'dc-ch4',
-      topicId: 'ch4-topic-0',
-      type: 'numerical',
-      prompt:
-        'A WSS signal has Power Spectral Density S_X(f) = 4 × 10⁻⁶ W/Hz inside |f| ≤ 25 kHz and 0 elsewhere. Using the Wiener–Khinchin theorem, what is its total average power R_X(0)?',
-      options: ['0.10 W', '0.20 W', '0.40 W', '0.05 W'],
-      correctIndex: 1,
-      explanation: 'Total support spans [−25 kHz, +25 kHz] = 50 kHz wide, so R_X(0) = ∫ S_X(f) df = (4 × 10⁻⁶)(50,000) = 0.20 W.',
-      difficulty: 'foundational',
     },
   ],
   summary: [
@@ -297,290 +214,11 @@ export const topic4RandomProcesses: TopicModule = {
   ],
 };
 
-export const topic4ChannelsAndImpairments: TopicModule = {
-  id: 'ch4-topic-5',
-  slug: 'communication-channels-and-impairments',
-  chapterId: 'dc-ch4',
-  order: 5,
-  title: 'Communication Channels, Multipath & Physical Impairments',
-  status: 'published',
-  version: '1.0.0',
-  estimatedMinutes: 34,
-  introduction:
-    'Thermal noise is only one obstacle between transmitter and receiver. Real communication links traverse copper pairs, coaxial waveguides, silica fibers, and cluttered urban skies—where distance attenuation, insertion loss, frequency dispersion, multipath reflection/diffraction/scattering, Doppler shifts, and interfering transmitters distort signals in fundamentally different ways from random thermal noise.',
-  objectives: [
-    {
-      id: 'ch4-t5-obj1',
-      code: 'LO-4.5a',
-      statement:
-        'Distinguish guided (wired/optical) vs. unguided (wireless) channels and quantify attenuation, insertion loss, propagation delay, phase distortion, and bandwidth limitation.',
-      bloomLevel: 'understand',
-    },
-    {
-      id: 'ch4-t5-obj2',
-      code: 'LO-4.5b',
-      statement:
-        'Analyze wireless multipath propagation (reflection, diffraction, scattering), large-scale shadowing, small-scale flat vs. frequency-selective fading (coherence bandwidth Bc), and Doppler spread / coherence time Tc.',
-      bloomLevel: 'analyze',
-    },
-    {
-      id: 'ch4-t5-obj3',
-      code: 'LO-4.5c',
-      statement:
-        'Contrast noise, interference (ACI/CCI), attenuation, fading, and introductory Inter-Symbol Interference (ISI) across practical RF and cable links.',
-      bloomLevel: 'evaluate',
-    },
-  ],
-  prerequisites: ['Chapter 1: LTI Filters & Group Delay', 'Topic 4.2: Thermal Noise & AWGN'],
-  concepts: [
-    {
-      id: 'ch4-c5a',
-      title: 'Guided vs. Unguided Channels, Insertion Loss, Delay & Phase Distortion',
-      summary:
-        'Guided channels confine waves inside copper or glass (predictable α dB/km attenuation, skin-effect or chromatic dispersion), whereas unguided channels radiate across shared space; both introduce propagation delay, insertion loss, and bandwidth roll-off.',
-      whyItExists:
-        'Assuming a flat distortionless channel breaks down quickly when Ethernet runs over 100 m twisted pair, coax feeds a rooftop dish, or light travels 80 km down fiber.',
-      howItWorks:
-        'Every physical component adds Insertion Loss IL_dB = 10 log10(P_in / P_out) and propagation delay τ_p = d / v_p. When attenuation α(f) grows with √f (copper skin effect) or phase response departs from linearity (non-constant group delay τ_g(f) = −(1/2π) d∠H/df), high-frequency edges lag or attenuate—producing frequency-selective attenuation, bandwidth limitation, and pulse smearing.',
-      keyTakeaways: [
-        'Noise (random thermal agitation) ≠ Interference (other unwanted signals) ≠ Attenuation (mean power decay) ≠ Fading (time/frequency/spatial fluctuation).',
-        'Coaxial cable skin-effect attenuation grows roughly as √f in dB/100 m; single-mode 1550 nm fiber holds ~0.2 dB/km.',
-        'Linear phase (constant group delay) preserves pulse shape; nonlinear phase causes phase distortion and dispersion.',
-      ],
-    },
-    {
-      id: 'ch4-c5b',
-      title: 'Multipath Propagation, Shadowing, Fading & Doppler Shift',
-      summary:
-        'Wireless waves reach the receiver over multiple paths via Reflection (large walls/ground), Diffraction (bending over sharp building/hill edges), and Scattering (rough foliage/objects), creating random constructive/destructive interference (fading) and velocity-induced Doppler frequency shifts.',
-      whyItExists:
-        'Moving a smartphone by half a wavelength (6 cm at 2.4 GHz) shifts path phase differences by 180°, swinging received power by 20–30 dB over milliseconds.',
-      howItWorks:
-        'Large obstacles create slow Log-Normal Shadowing over tens of meters. Rapid path summation creates Small-Scale Fading governed by two dual scales: (1) RMS delay spread σ_τ sets Coherence Bandwidth Bc ≈ 1/(5 σ_τ)—channels with B > Bc suffer frequency-selective fading notches, while B < Bc experience flat fading; (2) relative velocity v creates Doppler shift f_d = (v fc / c) cos θ and Coherence Time Tc ≈ 0.423 / f_d, dividing slow vs. fast fading.',
-      keyTakeaways: [
-        'Three wireless mechanisms: Reflection (objects ≫ λ), Diffraction (sharp edges/horizons), Scattering (rough objects ≤ λ).',
-        'Frequency-selective fading occurs when signal bandwidth B exceeds coherence bandwidth Bc ≈ 1/(5 σ_τ).',
-        'Fast fading occurs when symbol/frame duration approaches or exceeds coherence time Tc ≈ 0.423 / f_d,max.',
-      ],
-    },
-    {
-      id: 'ch4-c5c',
-      title: 'Interference (ACI, CCI) & Introductory Inter-Symbol Interference (ISI)',
-      summary:
-        'Adjacent-Channel Interference (ACI) leaks from neighboring frequency slots due to imperfect filters/nonlinearity, Co-Channel Interference (CCI) comes from distant cells reusing the same frequency, and Inter-Symbol Interference (ISI) smears consecutive pulses in time.',
-      whyItExists:
-        'Unlike white thermal noise—which only grows slowly with temperature—excessive CCI or ISI hits an irreducible error/distortion floor that raising transmitter power cannot fix alone.',
-      howItWorks:
-        'In cellular networks, reusing frequencies across distant cells caps Carrier-to-Interference ratio C/I unless cells keep sufficient reuse distance D/R. Similarly, when channel multipath delay spread σ_τ exceeds a fraction of symbol period Ts (or sharp brick-wall filtering rings in time), delayed echoes from pulse k spill into pulse k+1 (ISI)—requiring equalizers or OFDM cyclic prefixes (explored further in Chapters 6–7).',
-      keyTakeaways: [
-        'Raising Tx power beats thermal noise, but if all co-channel transmitters raise power equally, C/I stays unchanged!',
-        'Guard bands and tight Tx spectral masks control ACI; spatial cell reuse planning controls CCI.',
-        'Multipath delay spread σ_τ > 0.1 Ts triggers time-domain ISI unless compensated via equalization or OFDM.',
-      ],
-    },
-  ],
-  theoryParagraphs: [
-    'Students often lump every signal degradation under the word "noise," yet RF engineers separate four physically distinct impairments. Attenuation is deterministic average power loss with distance or cable length (such as coaxial insertion loss $\\text{IL}_{\\text{dB}}$); Noise is random, uncorrelated additive energy generated by thermal electron agitation ($k_B T B$); Interference consists of structured unwanted transmissions from other users sharing the same band (Co-Channel Interference, CCI) or spilling over from neighboring slots (Adjacent-Channel Interference, ACI); and Fading is the time-, frequency-, and space-varying amplitude/phase fluctuation caused by obstructions and multipath waves.',
-    'Along guided media (twisted pair, coaxial cable, optical fiber), signal energy travels inside physical boundaries, experiencing predictable insertion loss, propagation delay $\\tau_p = d / v_p$, and frequency-dependent amplitude/phase dispersion (for example, $\\sqrt{f}$ copper skin-effect loss or quadratic fiber chromatic dispersion). In unguided wireless propagation, waves interact with buildings, terrain, and foliage through Reflection (smooth surfaces $\\gg \\lambda$), Diffraction (bending over sharp rooftops/ridges), and Scattering (rough clutter $\\lesssim \\lambda$), producing slow log-normal shadowing behind large structures plus rapid small-scale multipath fading.',
-    'Two physical channel parameters dictate how multipath and motion distort a transmitted waveform of bandwidth $B$ and symbol period $T_s$. First, the multipath delay spread $\\sigma_\\tau$ determines coherence bandwidth $B_c \\approx 1/(5\\sigma_\\tau)$: when $B > B_c$ (or $\\sigma_\\tau$ rivals $T_s$), different spectral components fade independently (frequency-selective fading) and delayed echoes smear into subsequent symbols, causing Inter-Symbol Interference (ISI). Second, relative terminal motion at speed $v$ introduces Doppler shift $f_d = (v f_c / c)\\cos\\theta$, setting channel coherence time $T_c \\approx 0.423 / f_{d,\\max}$—which shrinks inversely with carrier frequency $f_c$ from sub-GHz radio up to $28\\text{ GHz}$ millimeter-wave 5G.',
-  ],
-  equations: [
-    {
-      id: 'eq-insertion-loss-delay',
-      name: 'Insertion Loss & Propagation / Group Delay',
-      latex: '\\text{IL}_{\\text{dB}} = 10\\log_{10}\\!\\left(\\frac{P_{\\text{in}}}{P_{\\text{out}}}\\right) = \\alpha_{\\text{dB/m}}\\,d, \\qquad \\tau_p = \\frac{d}{v_p}, \\qquad \\tau_g(f) = -\\frac{1}{2\\pi}\\frac{d\\angle H(f)}{df}',
-      variables: [
-        { symbol: '\\text{IL}_{\\text{dB}}', meaning: 'Cable, filter, or passive network insertion loss', unit: 'dB' },
-        { symbol: 'v_p', meaning: 'Guided or free-space propagation velocity (c / √ε_r)', unit: 'm/s' },
-        { symbol: '\\tau_g(f)', meaning: 'Envelope group delay across frequency', unit: 's' },
-      ],
-      assumptions: ['Linear time-invariant passive segment over path length d'],
-      physicalInterpretation:
-        'Non-constant group delay τ_g(f) delays different frequency components unequally, causing phase distortion and pulse spreading.',
-    },
-    {
-      id: 'eq-two-ray-multipath',
-      name: 'Two-Ray Multipath Impulse & Frequency-Selective Nulls',
-      latex: 'h(t) = a_0\\delta(t) + a_1\\delta(t - \\tau) \\implies |H(f)| = \\sqrt{a_0^2 + a_1^2 + 2 a_0 a_1 \\cos(2\\pi f\\tau)}, \\qquad \\Delta f_{\\text{null}} = \\frac{1}{\\tau}',
-      variables: [
-        { symbol: '\\tau', meaning: 'Differential path delay (d2 − d1) / c', unit: 's' },
-        { symbol: 'a_0, a_1', meaning: 'Direct and reflected path amplitudes', unit: 'dimensionless' },
-        { symbol: '\\Delta f_{\\text{null}}', meaning: 'Frequency spacing between adjacent destructive notches', unit: 'Hz' },
-      ],
-      assumptions: ['Specular two-path propagation with relative delay τ'],
-      physicalInterpretation:
-        'Periodic destructive cancellation occurs whenever f·τ = (k + ½), carving deep spectral notches across wideband channels.',
-    },
-    {
-      id: 'eq-coherence-bw-doppler',
-      name: 'Coherence Bandwidth, Doppler Shift & Coherence Time',
-      latex: 'B_c \\approx \\frac{1}{5\\sigma_{\\tau}}, \\qquad f_d = \\frac{v f_c}{c}\\cos\\theta, \\qquad T_c \\approx \\frac{0.423}{f_{d,\\max}}',
-      variables: [
-        { symbol: '\\sigma_{\\tau}', meaning: 'RMS multipath delay spread', unit: 's' },
-        { symbol: 'B_c', meaning: '50%-correlation coherence bandwidth', unit: 'Hz' },
-        { symbol: 'f_d', meaning: 'Carrier Doppler frequency shift', unit: 'Hz' },
-        { symbol: 'T_c', meaning: 'Channel coherence time', unit: 's' },
-      ],
-      assumptions: ['Isotropic Clarke/Jakes 2D scattering for Tc ≈ 0.423 / f_d,max; 50% frequency correlation for Bc'],
-      physicalInterpretation:
-        'Separates flat vs. frequency-selective fading (B vs. Bc) and slow vs. fast fading (Ts vs. Tc).',
-    },
-  ],
-  derivations: [
-    {
-      stepNumber: 1,
-      title: 'Deriving Two-Ray Multipath Frequency-Selective Notches',
-      explanation:
-        'Take the Fourier transform of h(t) = δ(t) + α δ(t − τ) and compute squared magnitude |H(f)|².',
-      latex: 'H(f) = 1 + \\alpha e^{-j2\\pi f\\tau} \\implies |H(f)|^2 = 1 + \\alpha^2 + 2\\alpha\\cos(2\\pi f\\tau), \\quad \\min |H(f)| = |1-\\alpha|\\text{ at } f = \\frac{2k+1}{2\\tau}',
-    },
-    {
-      stepNumber: 2,
-      title: 'Relating Path-Length Difference Δd to Differential Phase & Doppler',
-      explanation:
-        'Express path phase φ(t) = −2π d(t)/λ for a receiver moving at velocity v at angle θ, then differentiate with respect to time.',
-      latex: 'd(t) = d_0 - v t\\cos\\theta \\implies f_d = \\frac{1}{2\\pi}\\frac{d\\phi}{dt} = \\frac{v\\cos\\theta}{\\lambda} = \\frac{v f_c}{c}\\cos\\theta',
-    },
-  ],
-  visualExplanationNote:
-    'Simulation Links & Documented Gaps: Inspect how channel bandwidth and noise degrade modulated signals below, and launch the Interactive Lab’s General Signal Lab (to toggle 2-ray Multipath + LPF cutoff), Cellular & Wireless MIMO Experiment (to vary RMS delay spread σ_τ and inspect frequency-selective |H(f)| notches + OFDM equalization), Pulse-Doppler Radar Experiment (for live Doppler shifts), and Optical Fiber Experiment (for chromatic dispersion). Note: MogedLab does not yet include a standalone time-varying Rayleigh/Rician fading or ACI/CCI multi-interferer channel simulator.',
-  simulation: {
-    id: 'sim-ch4-channels',
-    title: 'Channel Noise, Attenuation & Signal Recovery Bench',
-    description:
-      'Observe channel SNR degradation across modulation schemes; pair with Interactive Lab MIMO multipath, Radar Doppler, and Optical dispersion engines.',
-    presetMode: 'scheme-snr-compare',
-    defaultParams: {
-      waveform: 'sine',
-      frequencyHz: 40,
-      amplitude: 1.0,
-      modulationScheme: 'fm',
-      demodulationScheme: 'quadrature-fm',
-      modulationIndex: 3.0,
-      carrierFreqHz: 640,
-      awgnEnabled: true,
-      snrDb: 16,
-    },
-  },
-  practicalApplications: [
-    {
-      system: '5G NR / Wi-Fi OFDM & Cyclic Prefix',
-      role: 'Splits wideband channels exceeding Bc into narrow orthogonal subcarriers narrower than Bc so each subcarrier sees flat fading.',
-    },
-    {
-      system: 'Coaxial HFC Cable & Cat-6A Twisted Pair',
-      role: 'Uses frequency-tilt equalizers to cancel √f skin-effect insertion loss and phase distortion across 100 m spans.',
-    },
-  ],
-  workedExamples: [
-    {
-      id: 'ex-ch4-5a',
-      title: 'Two-Ray Urban Multipath Notch Frequencies & Coherence Bandwidth',
-      problemStatement:
-        'A wireless signal arrives via a direct path d1 = 300 m and a building reflection d2 = 345 m (relative echo amplitude α = 0.80, estimated RMS delay spread σ_τ = 75 ns). Compute excess delay τ, notch spacing Δf_null, maximum fade depth, and coherence bandwidth Bc.',
-      given: ['d1 = 300 m', 'd2 = 345 m', 'α = 0.80', 'σ_τ = 75 ns'],
-      steps: [
-        {
-          label: 'Compute differential delay τ and frequency notch spacing',
-          mathLatex: '\\tau = \\frac{345 - 300}{3.0\\times 10^8} = 150\\text{ ns}, \\qquad \\Delta f_{\\text{null}} = \\frac{1}{150\\text{ ns}} = 6.67\\text{ MHz}',
-          explanation: 'First destructive notch occurs at 1/(2τ) = 3.33 MHz offset, repeating every 6.67 MHz.',
-        },
-        {
-          label: 'Evaluate notch fade depth and coherence bandwidth Bc',
-          mathLatex: '\\text{Fade}_{\\max} = 20\\log_{10}(1 - 0.80) = -14.0\\text{ dB}, \\qquad B_c \\approx \\frac{1}{5(75\\text{ ns})} = 2.67\\text{ MHz}',
-          explanation: 'A 20 MHz Wi-Fi signal (B > Bc) sees multiple deep notches (frequency-selective + ISI); a 200 kHz FM radio channel (B ≪ Bc) sees flat fading.',
-        },
-      ],
-      finalAnswer: 'τ = 150 ns, Δf_null = 6.67 MHz, max fade = −14.0 dB, coherence bandwidth Bc ≈ 2.67 MHz.',
-    },
-    {
-      id: 'ex-ch4-5b',
-      title: 'Doppler Shift & Coherence Time: 2.4 GHz vs. 28 GHz mmWave',
-      problemStatement:
-        'A vehicle travels at v = 108 km/h (30 m/s) directly toward a base station (θ = 0°). Compare maximum Doppler shift f_d and coherence time Tc at fc = 2.4 GHz vs. fc = 28 GHz.',
-      given: ['v = 30 m/s', 'θ = 0°', 'c = 3.0 × 10⁸ m/s', 'fc = 2.4 GHz and 28 GHz'],
-      steps: [
-        {
-          label: 'Evaluate 2.4 GHz link',
-          mathLatex: 'f_{d,2.4} = \\frac{(30)(2.4\\times 10^9)}{3.0\\times 10^8} = 240\\text{ Hz}, \\qquad T_{c,2.4} \\approx \\frac{0.423}{240} = 1.76\\text{ ms}',
-          explanation: 'Channel stays roughly constant over ~1.8 ms frames.',
-        },
-        {
-          label: 'Evaluate 28 GHz mmWave link',
-          mathLatex: 'f_{d,28} = \\frac{(30)(28\\times 10^9)}{3.0\\times 10^8} = 2800\\text{ Hz}\\;(2.8\\text{ kHz}), \\qquad T_{c,28} \\approx \\frac{0.423}{2800} = 151\\,\\mu\\text{s}',
-          explanation: 'Raising carrier frequency 11.7× shrinks channel coherence time 11.7×, demanding rapid pilot updates.',
-        },
-      ],
-      finalAnswer: '2.4 GHz: f_d = 240 Hz, Tc = 1.76 ms; 28 GHz: f_d = 2.80 kHz, Tc = 151 μs.',
-    },
-  ],
-  misconceptions: [
-    {
-      id: 'misc-ch4-5',
-      myth: 'Raising transmitter power fixes Co-Channel Interference (CCI) and multipath Inter-Symbol Interference (ISI) just like it fixes thermal noise.',
-      reality:
-        'In CCI-limited networks, if every co-channel user raises power, C/I stays constant; in multipath ISI, delayed echoes scale proportionally with signal power, so the signal-to-echo ratio stays fixed regardless of Tx power.',
-      engineeringConsequence:
-        'Beat thermal noise with higher EIRP/LNA sensitivity; beat CCI with frequency reuse/beamforming; beat ISI with equalizers or OFDM.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'exe-ch4-5',
-      prompt:
-        'A 5G outdoor link has RMS delay spread σ_τ = 250 ns. Compute coherence bandwidth Bc ≈ 1/(5 σ_τ) and state whether a 20 MHz channel experiences flat or frequency-selective fading.',
-      hint: 'Compare B = 20 MHz against Bc.',
-      solutionSummary: 'Bc = 1/(5 × 250 ns) = 800 kHz. Since 20 MHz ≫ 800 kHz, the channel is strongly frequency-selective.',
-      difficulty: 'foundational',
-    },
-  ],
-  knowledgeCheck: [
-    {
-      id: 'kc-ch4-5a',
-      chapterId: 'dc-ch4',
-      topicId: 'ch4-topic-5',
-      type: 'conceptual',
-      prompt:
-        'Which physical impairment occurs because delayed multipath echoes from one transmitted symbol spill into neighboring symbols in time?',
-      options: [
-        'Johnson–Nyquist thermal noise',
-        'Inter-Symbol Interference (ISI) caused by delay spread / frequency-selective dispersion',
-        'Adjacent-Channel Interference from a neighboring carrier',
-        'DC bias drift in the microphone',
-      ],
-      correctIndex: 1,
-      explanation: 'When multipath delay spread σ_τ or filter ringing extends past symbol spacing Ts, consecutive symbols overlap in time (ISI).',
-      difficulty: 'foundational',
-    },
-    {
-      id: 'kc-ch4-5b',
-      chapterId: 'dc-ch4',
-      topicId: 'ch4-topic-5',
-      type: 'numerical',
-      prompt:
-        'A two-ray wireless channel has differential path delay τ = 50 ns. What is the frequency spacing Δf_null between adjacent destructive fading notches?',
-      options: ['5 MHz', '10 MHz', '20 MHz', '50 MHz'],
-      correctIndex: 2,
-      explanation: 'Δf_null = 1 / τ = 1 / (50 × 10⁻⁹ s) = 20 MHz.',
-      difficulty: 'foundational',
-    },
-  ],
-  summary: [
-    'Noise (random thermal), Interference (CCI/ACI), Attenuation (mean loss), and Fading (multipath/shadowing swings) require distinct engineering countermeasures.',
-    'Coherence bandwidth Bc ≈ 1/(5 σ_τ) governs flat vs. frequency-selective fading and ISI onset.',
-    'Doppler shift f_d = (v fc/c) cos θ scales with carrier frequency, shrinking coherence time Tc at microwave/mmWave bands.',
-  ],
-  references: [
-    { title: 'Wireless Communications: Principles and Practice (2nd Ed.)', authorOrSource: 'Theodore S. Rappaport' },
-    { title: 'Fundamentals of Wireless Communication', authorOrSource: 'David Tse & Pramod Viswanath' },
-  ],
-};
-
 export const topic4PropagationAndLinkBudgets: TopicModule = {
   id: 'ch4-topic-6',
   slug: 'radio-propagation-and-link-budgets',
   chapterId: 'dc-ch4',
-  order: 6,
+  order: 5,
   title: 'Radio Propagation, Friis Equation & Link Budget Engineering',
   status: 'published',
   version: '1.0.0',
@@ -610,7 +248,7 @@ export const topic4PropagationAndLinkBudgets: TopicModule = {
       bloomLevel: 'evaluate',
     },
   ],
-  prerequisites: ['Topic 4.2: Thermal Noise & Cascaded Noise Figure', 'Topic 4.5: Channel Impairments'],
+  prerequisites: ['Topic 4.2: Thermal Noise & Cascaded Noise Figure'],
   concepts: [
     {
       id: 'ch4-c6a',
@@ -730,13 +368,13 @@ export const topic4PropagationAndLinkBudgets: TopicModule = {
     },
   ],
   visualExplanationNote:
-    'Active Simulation Links & Gap Note: Test the noise/SNR end of this link budget below, and open the Interactive Lab’s Satellite Communication Experiment (`satellite-telemetry`), which evaluates exact Friis FSPL, EIRP, atmospheric loss, dish gain Gr, thermal noise floor k_B T B, C/N0, pre/post-detection SNR, and link margin in real time across S-Band and Ka-Band! Note: MogedLab does not yet provide an interactive terrestrial 4/3-Earth radio-horizon and Fresnel-zone profile plotter.',
+    'Use the interactive Radio Link Engineering Simulator below to convert Tx power units, compare Free-Space (Friis), Log-Distance, Two-Ray Ground, Rayleigh, and Rician fading models (average vs. instantaneous RSL), click the P_r vs. distance plot, inspect 4/3-Earth horizon and 60% First Fresnel Zone clearance, and solve engineering design challenges.',
   simulation: {
     id: 'sim-ch4-link-budget',
-    title: 'Post-Path-Loss Receiver SNR & Demodulation Bench',
+    title: 'Radio Propagation, Friis Equation & Link Budget Engineering Simulator',
     description:
-      'Vary channel SNR (representing link-budget margin above thermal floor) and pair with the Interactive Lab’s Satellite Link Budget Experiment.',
-    presetMode: 'awgn-snr',
+      'End-to-end RF link budget designer with power unit conversion, 5 propagation models, 4/3-Earth radio horizon, First Fresnel Zone obstacle clearance, and interactive design challenges.',
+    presetMode: 'radio-link-budget-lab',
     defaultParams: {
       waveform: 'sine',
       frequencyHz: 40,
@@ -759,65 +397,6 @@ export const topic4PropagationAndLinkBudgets: TopicModule = {
       role: 'Sizes tower heights via 4/3-Earth horizon and 60% 1st-Fresnel clearance with 20–30 dB multipath/rain fade margins.',
     },
   ],
-  workedExamples: [
-    {
-      id: 'ex-ch4-6a',
-      title: 'Complete 2.45 GHz Wireless Link Budget (FSPL, Pr, Thermal N, Cascaded NF, Output SNR & Link Margin)',
-      problemStatement:
-        'Design and verify a 10 km LOS link at fc = 2.45 GHz using Pt = 2 W (+33.01 dBm), Gt = 14 dBi, Gr = 18 dBi, combined Tx+Rx feeder loss = 3.0 dB, receiver bandwidth B = 200 kHz at T0 = 290 K, LNA (NF1 = 2.0 dB, G1 = 20 dB) followed by a mixer (NF2 = 12 dB), FM modulation (β = 4, W = 20 kHz), required SNR_min = 12 dB, and 15 dB fade margin. Compute FSPL, Pr, thermal noise floor N, cascaded NF, pre/post-detection SNR, sensitivity, and link margins.',
-      given: [
-        'fc = 2.45 GHz, R = 10 km, Pt = 2 W (+33.01 dBm)',
-        'Gt = 14 dBi, Gr = 18 dBi, L_feed = 3.0 dB',
-        'B = 200 kHz, T0 = 290 K, LNA (NF1 = 2 dB, G1 = 20 dB), Mixer (NF2 = 12 dB)',
-        'Required SNR_min = 12 dB, Fade Margin = 15 dB, FM β = 4 (W = 20 kHz)',
-      ],
-      steps: [
-        {
-          label: '1. Free-Space Path Loss & Received Power Pr',
-          mathLatex: '\\text{FSPL} = 92.45 + 20\\log_{10}(10) + 20\\log_{10}(2.45) = 120.23\\text{ dB}, \\quad P_r = 33.01 + 14 + 18 - 120.23 - 3.0 = -58.22\\text{ dBm}\\;(1.51\\text{ nW})',
-          explanation: 'Governing equations: FSPL_dB and Friis link budget in dBm.',
-        },
-        {
-          label: '2. Thermal Noise Power N = k_B T0 B & Cascaded Noise Figure (Friis)',
-          mathLatex: 'N_{\\text{th}} = (1.3806\\times 10^{-23})(290)(2\\times 10^5) = 8.01\\times 10^{-16}\\text{ W}\\;(-120.96\\text{ dBm}), \\quad F_{\\text{tot}} = 1.585 + \\frac{15.85 - 1}{100} = 1.734\\;(\\text{NF} = 2.39\\text{ dB})',
-          explanation: 'Input-referred receiver noise floor is N_rx = −120.96 + 2.39 = −118.57 dBm.',
-        },
-        {
-          label: '3. Pre-Detection SNR, Output SNR (WBFM) & Link/Fade Margins',
-          mathLatex: '\\text{SNR}_{\\text{pre}} = -58.22 - (-118.57) = 60.35\\text{ dB}, \\quad S_{\\min} = -118.57 + 12 = -106.57\\text{ dBm}, \\quad M_{\\text{link}} = -58.22 - (-106.57) = +48.35\\text{ dB}',
-          explanation: 'Theoretical FM output SNR reaches 60.35 + 10 log10(200/20) + 10 log10(1.5·4²) = 84.15 dB (subject to audio amplifier ceiling); subtracting 15 dB fade margin leaves +33.35 dB net safety margin.',
-        },
-      ],
-      finalAnswer:
-        'FSPL = 120.23 dB; Pr = −58.22 dBm (1.51 nW); N_th = −120.96 dBm; Cascaded NF = 2.39 dB; SNR_pre = 60.35 dB; Gross Margin = +48.35 dB (+33.35 dB net after 15 dB fade margin).',
-    },
-    {
-      id: 'ex-ch4-6b',
-      title: 'Frequency Comparison (900 MHz vs. 2.4 GHz), Power/Gain Range Scaling & Fresnel Clearance',
-      problemStatement:
-        'Compare a 5 km link at 900 MHz vs. 2.4 GHz between identical-gain dipoles (Gt = Gr = 2.15 dBi). Then determine how much increasing Pt by +6 dB (4× power) or adding +3 dB antenna gain at both ends extends free-space range, and verify horizon + 60% 1st-Fresnel clearance at 2.4 GHz for ht = 25 m, hr = 16 m.',
-      given: ['R = 5 km', 'f1 = 900 MHz, f2 = 2400 MHz', '+6 dB EIRP/gain boost', 'ht = 25 m, hr = 16 m'],
-      steps: [
-        {
-          label: '1. Compare FSPL at 900 MHz vs. 2.4 GHz (Fixed Gain Antennas)',
-          mathLatex: '\\Delta\\text{FSPL} = 20\\log_{10}\\!\\left(\\frac{2400}{900}\\right) = +8.52\\text{ dB} \\quad (\\text{FSPL}_{900} = 105.52\\text{ dB},\\; \\text{FSPL}_{2400} = 114.04\\text{ dB})',
-          explanation: 'With fixed dipole gain, 2.4 GHz suffers 8.52 dB (7.1×) higher free-space path loss than 900 MHz because dipole aperture scales as λ².',
-        },
-        {
-          label: '2. Range Impact of +6 dB Tx Power or Antenna Gain',
-          mathLatex: '20\\log_{10}\\!\\left(\\frac{R_{\\text{new}}}{R}\\right) = +6.02\\text{ dB} \\implies \\frac{R_{\\text{new}}}{R} = 2.0\\;(10\\text{ km in free space vs. } 1.41\\times\\text{ in } n=4\\text{ urban clutter})',
-          explanation: 'Every +6 dB boost doubles free-space distance, whereas cluttered urban terrain (R⁻⁴) yields only √2 = 1.41× range.',
-        },
-        {
-          label: '3. Radio Horizon & Midpoint 1st Fresnel Zone Radius (2.4 GHz, λ = 0.125 m)',
-          mathLatex: 'd_{\\max} = 4.12(\\sqrt{25}+\\sqrt{16}) = 37.1\\text{ km} > 5\\text{ km}, \\qquad r_1 = \\sqrt{\\frac{0.125(2500)(2500)}{5000}} = 12.5\\text{ m} \\implies 0.6 r_1 = 7.5\\text{ m}',
-          explanation: 'Radio horizon easily clears 5 km, and terrain obstacles at mid-path must stay ≥ 7.5 m below the direct line of sight.',
-        },
-      ],
-      finalAnswer:
-        '2.4 GHz loses +8.52 dB vs. 900 MHz (fixed dipoles); +6 dB Pt/gain doubles free-space range to 10 km; horizon = 37.1 km and 60% Fresnel clearance = 7.5 m.',
-    },
-  ],
   misconceptions: [
     {
       id: 'misc-ch4-6',
@@ -826,47 +405,6 @@ export const topic4PropagationAndLinkBudgets: TopicModule = {
         'Vacuum itself absorbs zero RF energy! The f² factor in FSPL arises strictly because an isotropic reference receiving antenna has effective capture area A_e = λ²/(4π) that shrinks as 1/f². If you keep physical dish diameter fixed instead of isotropic gain, received power actually grows as f² in free space.',
       engineeringConsequence:
         'Deep-space and Ka-band satellite links move UP to higher frequencies specifically to pack colossal antenna gain into compact dishes.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'exe-ch4-6',
-      prompt:
-        'A 28 GHz urban 5G link experiences an empirical path-loss exponent n = 3.5 instead of free-space n = 2. If a base station increases transmitter power by +7 dB, by what factor does coverage distance R increase (P_r ∝ R⁻³·⁵)?',
-      hint: 'Solve 10 · n · log10(R_new / R) = +7 dB for n = 3.5.',
-      solutionSummary: 'log10(R_new / R) = 7 / 35 = 0.20 ⇒ R_new / R = 10^0.20 = 1.585 (+58.5% distance, vs. 2.24× in free space).',
-      difficulty: 'intermediate',
-    },
-  ],
-  knowledgeCheck: [
-    {
-      id: 'kc-ch4-6a',
-      chapterId: 'dc-ch4',
-      topicId: 'ch4-topic-6',
-      type: 'numerical',
-      prompt:
-        'By how many dB does Free-Space Path Loss increase when the link distance doubles from 10 km to 20 km at fixed carrier frequency?',
-      options: ['+3.01 dB', '+6.02 dB', '+10.0 dB', '+20.0 dB'],
-      correctIndex: 1,
-      explanation: 'Since FSPL ∝ R², doubling distance adds 20 log10(2) = +6.02 dB of path loss.',
-      difficulty: 'foundational',
-    },
-    {
-      id: 'kc-ch4-6b',
-      chapterId: 'dc-ch4',
-      topicId: 'ch4-topic-6',
-      type: 'conceptual',
-      prompt:
-        'In a point-to-point LOS microwave link, why must engineers preserve at least 60% clearance of the First Fresnel Zone radius r1 even when an optical line of sight clears the hilltop?',
-      options: [
-        'Obstructions inside 0.6 r1 cause knife-edge diffraction loss despite a clear geometric line of sight',
-        'Fresnel clearance eliminates thermal kTB noise inside the receiver LNA',
-        'It doubles the transmitter carrier frequency automatically',
-        'It converts AM signals into Wideband FM',
-      ],
-      correctIndex: 0,
-      explanation: 'Radio wavefront energy spreads across the 1st Fresnel ellipsoid; encroaching within 60% of r1 introduces diffraction attenuation.',
-      difficulty: 'intermediate',
     },
   ],
   summary: [

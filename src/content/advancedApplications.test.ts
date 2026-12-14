@@ -47,35 +47,12 @@ test('All 6 existing engineering applications have complete undergraduate guides
     }
     assert.ok(guide.systemComparison.rows.length >= 4, `${id} comparison table too small`);
 
-    // Worked Examples (>=2) and Design Challenges (>=2, Radar >=3)
-    assert.ok(guide.workedExamples.length >= 2, `${id} needs >=2 worked examples`);
-    const minChallenges = id === 'app-radar-systems' ? 3 : 2;
-    assert.ok(
-      guide.designChallenges.length >= minChallenges,
-      `${id} needs >=${minChallenges} design challenges (found ${guide.designChallenges.length})`
-    );
-    for (const dc of guide.designChallenges) {
-      assert.ok(dc.hints.length >= 1, `${dc.id} missing hints`);
-      assert.ok(dc.workedSolution.length >= 2, `${dc.id} missing worked solution`);
-    }
-
     // Interactive Experiments (>=2, Radar >=3)
     const minExps = id === 'app-radar-systems' ? 3 : 2;
     assert.ok(
       guide.interactiveExperiments.length >= minExps,
       `${id} needs >=${minExps} interactive experiments`
     );
-
-    // Knowledge Check (at least 4 diverse questions with valid correctIndex)
-    assert.ok(guide.knowledgeCheck.length >= 4, `${id} needs >=4 knowledge check questions`);
-    for (const q of guide.knowledgeCheck) {
-      assert.ok(q.options.length >= 3, `${q.id} needs >=3 options`);
-      assert.ok(
-        q.correctIndex >= 0 && q.correctIndex < q.options.length,
-        `${q.id} invalid correctIndex ${q.correctIndex}`
-      );
-      assert.ok(q.explanation.trim().length > 15, `${q.id} missing explanation`);
-    }
 
     // Authoritative References
     assert.ok(guide.references.length >= 3, `${id} needs >=3 tagged references`);
@@ -116,7 +93,7 @@ test('Every Chapter 1-5 topic and equation cross-link in advanced guides resolve
   }
 });
 
-test('Numerical spot checks for worked examples and quiz answers across all 6 domains', () => {
+test('Numerical spot checks for physical constants and system formulas across all 6 domains', () => {
   const c = 299_792_458;
   const kB = 1.380649e-23;
 

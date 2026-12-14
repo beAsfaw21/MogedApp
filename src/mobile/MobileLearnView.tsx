@@ -8,26 +8,30 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  HelpCircle,
   Info,
   Menu,
   RotateCcw,
   Sigma,
   SlidersHorizontal,
   X,
-  XCircle,
 } from 'lucide-react';
 import { AmComparisonLabPanel } from '../components/lab/AmComparisonLabPanel';
 import { AnalogNoisePerformancePanel } from '../components/lab/AnalogNoisePerformancePanel';
 import { AngleModulationPanel } from '../components/lab/AngleModulationPanel';
 import { AwgnChannelLabPanel } from '../components/lab/AwgnChannelLabPanel';
 import { BesselCarsonLabPanel } from '../components/lab/BesselCarsonLabPanel';
+import { ContinuousConvolutionLabPanel } from '../components/lab/ContinuousConvolutionLabPanel';
+import { EnergyPowerSymmetryLabPanel } from '../components/lab/EnergyPowerSymmetryLabPanel';
 import { FmPreDeEmphasisLabPanel } from '../components/lab/FmPreDeEmphasisLabPanel';
+import { FourierPropertiesLabPanel } from '../components/lab/FourierPropertiesLabPanel';
 import { FourierSeriesLabPanel } from '../components/lab/FourierSeriesLabPanel';
 import { FourierTransformPulsePanel } from '../components/lab/FourierTransformPulsePanel';
 import { HilbertTransformLabPanel } from '../components/lab/HilbertTransformLabPanel';
+import { PllFmThresholdLabPanel } from '../components/lab/PllFmThresholdLabPanel';
+import { RadioLinkBudgetLabPanel } from '../components/lab/RadioLinkBudgetLabPanel';
 import { SignalChainAnimator } from '../components/lab/SignalChainAnimator';
 import { SimulationPlaybackBar } from '../components/lab/SimulationPlaybackBar';
+import { SuperhetReceiverLabPanel } from '../components/lab/SuperhetReceiverLabPanel';
 import { MathFormula, MathText } from '../components/ui/MathFormula';
 import { ParameterSlider } from '../components/ui/ParameterSlider';
 import { IQPhasorPlot } from '../components/visualizations/IQPhasorPlot';
@@ -69,7 +73,7 @@ interface MobileLearnViewProps {
   onNavigate: NavigateFn;
 }
 
-type LessonTab = 'simulate' | 'read' | 'math' | 'check';
+type LessonTab = 'simulate' | 'read' | 'math';
 type MobileChartTab = 'time' | 'chain' | 'spectrum' | 'iq';
 
 const CHAPTER_MENU_ITEMS: Array<{
@@ -80,15 +84,22 @@ const CHAPTER_MENU_ITEMS: Array<{
   { id: 'simulate', label: 'Simulate', icon: SlidersHorizontal },
   { id: 'read', label: 'Read', icon: BookOpen },
   { id: 'math', label: 'Maths', icon: Sigma },
-  { id: 'check', label: 'Check', icon: HelpCircle },
 ];
 
-function mapSectionToLessonTab(sectionId?: string): LessonTab {
-  if (!sectionId || sectionId === 'section-simulation') return 'simulate';
+function topicHasSimulation(topic?: TopicModule): boolean {
+  return Boolean(
+    topic && (topic.simulation || topic.id === 'ch4-topic-4' || topic.id === 'ch4-topic-2')
+  );
+}
+
+function mapSectionToLessonTab(sectionId?: string, hasSimulation = true): LessonTab {
+  if (!sectionId || sectionId === 'section-simulation') {
+    return hasSimulation ? 'simulate' : 'read';
+  }
   if (sectionId === 'section-equations' || sectionId === 'section-derivations') {
     return 'math';
   }
-  if (sectionId === 'section-check') return 'check';
+  if (sectionId === 'section-check') return 'read';
   if (
     sectionId === 'section-concepts' ||
     sectionId === 'section-overview' ||
@@ -97,7 +108,7 @@ function mapSectionToLessonTab(sectionId?: string): LessonTab {
   ) {
     return 'read';
   }
-  return 'simulate';
+  return hasSimulation ? 'simulate' : 'read';
 }
 
 function resolveTopicSimulationMeta(topic: TopicModule): {
@@ -285,8 +296,11 @@ function MobileChapterReader({
   const [activeTopicId, setActiveTopicId] = useState<string>(
     initialTopicId || chapter?.topics[0]?.id || ''
   );
+  const initialTargetTopic =
+    (initialTopicId && chapter?.topics.find((t) => t.id === initialTopicId)) ||
+    chapter?.topics[0];
   const [lessonTab, setLessonTab] = useState<LessonTab>(() =>
-    mapSectionToLessonTab(initialSectionId)
+    mapSectionToLessonTab(initialSectionId, topicHasSimulation(initialTargetTopic))
   );
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [plannedTab, setPlannedTab] = useState<'topics' | 'objectives'>('topics');
@@ -323,6 +337,13 @@ function MobileChapterReader({
     };
   }, [menuOpen]);
 
+  const activeTopic = useMemo(() => {
+    if (!chapter || chapter.topics.length === 0) return undefined;
+    return chapter.topics.find((t) => t.id === activeTopicId) ?? chapter.topics[0];
+  }, [chapter, activeTopicId]);
+
+  const activeTopicHasSim = topicHasSimulation(activeTopic);
+
   useEffect(() => {
     if (initialTopicId && chapter?.topics.some((t) => t.id === initialTopicId)) {
       setActiveTopicId(initialTopicId);
@@ -332,22 +353,26 @@ function MobileChapterReader({
       setActiveTopicId('');
     }
     setMenuOpen(false);
+    const targetTopic =
+      (initialTopicId && chapter?.topics.find((t) => t.id === initialTopicId)) ||
+      chapter?.topics[0];
     if (!initialSectionId) {
-      setLessonTab('simulate');
+      setLessonTab(topicHasSimulation(targetTopic) ? 'simulate' : 'read');
     }
   }, [chapterId, initialTopicId, initialSectionId, chapter]);
 
   useEffect(() => {
     if (initialSectionId) {
-      setLessonTab(mapSectionToLessonTab(initialSectionId));
+      setLessonTab(mapSectionToLessonTab(initialSectionId, activeTopicHasSim));
       setMenuOpen(false);
     }
-  }, [initialSectionId, sectionFocusNonce]);
+  }, [initialSectionId, sectionFocusNonce, activeTopicHasSim]);
 
-  const activeTopic = useMemo(() => {
-    if (!chapter || chapter.topics.length === 0) return undefined;
-    return chapter.topics.find((t) => t.id === activeTopicId) ?? chapter.topics[0];
-  }, [chapter, activeTopicId]);
+  useEffect(() => {
+    if (!activeTopicHasSim && lessonTab === 'simulate') {
+      setLessonTab('read');
+    }
+  }, [activeTopicHasSim, lessonTab]);
 
   if (!chapter) {
     return (
@@ -454,12 +479,17 @@ function MobileChapterReader({
     ? completedTopicIds.includes(activeTopic.id)
     : false;
 
+  const visibleMenuItems = activeTopicHasSim
+    ? CHAPTER_MENU_ITEMS
+    : CHAPTER_MENU_ITEMS.filter((item) => item.id !== 'simulate');
+
   const activeMenuItem =
-    CHAPTER_MENU_ITEMS.find((item) => item.id === lessonTab) ?? CHAPTER_MENU_ITEMS[0];
+    visibleMenuItems.find((item) => item.id === lessonTab) ?? visibleMenuItems[0];
 
   const handleSelectTopic = (topicId: string) => {
+    const nextT = chapter.topics.find((t) => t.id === topicId);
     setActiveTopicId(topicId);
-    setLessonTab('simulate');
+    setLessonTab(topicHasSimulation(nextT) ? 'simulate' : 'read');
     setMenuOpen(false);
     scrollToTopRespectingMotion();
   };
@@ -526,7 +556,7 @@ function MobileChapterReader({
                   aria-label="Chapter learning sections"
                   className="ml-card ml-popover-enter absolute right-0 top-full z-50 mt-2 w-[204px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--ml-border-strong)] p-1.5 shadow-xl shadow-[#17243a]/10 dark:shadow-2xl dark:shadow-black/80 backdrop-blur-md space-y-1"
                 >
-                  {CHAPTER_MENU_ITEMS.map((item) => {
+                  {visibleMenuItems.map((item) => {
                     const Icon = item.icon;
                     const isActive = lessonTab === item.id;
                     return (
@@ -662,7 +692,7 @@ function MobileChapterReader({
             ) : (
               <button
                 type="button"
-                onClick={() => onNavigate('assessments')}
+                onClick={() => onNavigate('chapters')}
                 className="ml-btn-primary flex min-h-[52px] min-w-0 items-center justify-end gap-2 rounded-xl px-3 py-2 text-right cursor-pointer"
               >
                 <span className="min-w-0 flex-1">
@@ -670,7 +700,7 @@ function MobileChapterReader({
                     Finish Chapter
                   </span>
                   <span className="block truncate text-xs font-bold text-white dark:text-[#0c1218]">
-                    Chapter {chapter.number} Quiz
+                    All Chapters
                   </span>
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -701,12 +731,7 @@ function MobileTopicWorkspace({
   );
   const [showObjectives, setShowObjectives] = useState(false);
   const [showDerivations, setShowDerivations] = useState(false);
-  const [showWorkedExamples, setShowWorkedExamples] = useState(false);
   const [angleMode, setAngleMode] = useState<AngleMode>('fm');
-
-  // Quiz & exercise state
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
-  const [revealedExercises, setRevealedExercises] = useState<Record<string, boolean>>({});
   const [showMisconceptions, setShowMisconceptions] = useState(false);
 
   // Simulation controls state (kept alive across Read/Maths/Check switches!)
@@ -775,6 +800,8 @@ function MobileTopicWorkspace({
   };
 
   const isCustomLabPreset =
+    simMeta.preset === 'signals-energy-power-symmetry' ||
+    simMeta.preset === 'continuous-convolution-lab' ||
     simMeta.preset === 'fourier-series-complex' ||
     simMeta.preset === 'fourier-transform-pulse' ||
     simMeta.preset === 'hilbert-transform-lab' ||
@@ -783,7 +810,10 @@ function MobileTopicWorkspace({
     simMeta.preset === 'bessel-carson-lab' ||
     simMeta.preset === 'awgn-channel-lab' ||
     simMeta.preset === 'analog-noise-fom-lab' ||
-    simMeta.preset === 'fm-pre-de-emphasis-lab';
+    simMeta.preset === 'fm-pre-de-emphasis-lab' ||
+    simMeta.preset === 'pll-fm-threshold-lab' ||
+    simMeta.preset === 'superhet-receiver-lab' ||
+    simMeta.preset === 'radio-link-budget-lab';
 
   const simData = useMemo(() => {
     const cfg: SimulationConfig = createDefaultSimulationConfig();
@@ -1319,16 +1349,36 @@ function MobileTopicWorkspace({
 
   return (
     <div>
-      {/* SIMULATE SECTION — Always mounted to preserve parameters & custom panel state across section switches */}
+      {/* SIMULATE SECTION — Always mounted when topic has a simulation to preserve state */}
+      {topicHasSimulation(topic) && (
       <div className={lessonTab === 'simulate' ? 'space-y-3' : 'hidden'}>
 
         {isCustomLabPreset ? (
           <div className="space-y-3.5">
+            {simData.preset === 'signals-energy-power-symmetry' && (
+              <EnergyPowerSymmetryLabPanel compactMobileMode />
+            )}
+            {simData.preset === 'continuous-convolution-lab' && (
+              <ContinuousConvolutionLabPanel compactMobileMode />
+            )}
             {simData.preset === 'fourier-series-complex' && (
               <FourierSeriesLabPanel compactMobileMode />
             )}
             {simData.preset === 'fourier-transform-pulse' && (
-              <FourierTransformPulsePanel compactMobileMode />
+              <div className="space-y-5">
+                <FourierTransformPulsePanel compactMobileMode />
+                <div className="border-t border-[var(--ml-border-subtle)] pt-4 space-y-3">
+                  <div>
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                      Additional Simulation · Chapter 1
+                    </div>
+                    <h3 className="mt-0.5 font-display text-base font-bold text-[#17243a] dark:text-white">
+                      Fourier Transform Properties Explorer
+                    </h3>
+                  </div>
+                  <FourierPropertiesLabPanel compactMobileMode />
+                </div>
+              </div>
             )}
             {simData.preset === 'hilbert-transform-lab' && (
               <HilbertTransformLabPanel compactMobileMode />
@@ -1354,6 +1404,15 @@ function MobileTopicWorkspace({
             )}
             {simData.preset === 'fm-pre-de-emphasis-lab' && (
               <FmPreDeEmphasisLabPanel compactMobileMode />
+            )}
+            {simData.preset === 'pll-fm-threshold-lab' && (
+              <PllFmThresholdLabPanel compactMobileMode />
+            )}
+            {simData.preset === 'superhet-receiver-lab' && (
+              <SuperhetReceiverLabPanel compactMobileMode />
+            )}
+            {simData.preset === 'radio-link-budget-lab' && (
+              <RadioLinkBudgetLabPanel compactMobileMode />
             )}
           </div>
         ) : (
@@ -1548,6 +1607,7 @@ function MobileTopicWorkspace({
           </div>
         )}
       </div>
+      )}
 
       {/* READ SECTION — Conceptual Intuition & Real-World Context */}
       {lessonTab === 'read' && (
@@ -1719,10 +1779,49 @@ function MobileTopicWorkspace({
             </section>
           )}
 
+          {topic.misconceptions.length > 0 && (
+            <div className="ml-card rounded-2xl border p-4">
+              <button
+                type="button"
+                onClick={() => setShowMisconceptions((v) => !v)}
+                aria-expanded={showMisconceptions}
+                className="ml-btn-quiet flex !min-h-[44px] w-full justify-between !px-1 text-left"
+              >
+                <span className="ml-h3">
+                  Common Misconceptions ({topic.misconceptions.length})
+                </span>
+                {showMisconceptions ? (
+                  <ChevronUp className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
+                )}
+              </button>
+
+              {showMisconceptions && (
+                <div className="ml-reveal mt-3 divide-y divide-[var(--ml-border-subtle)] border-t border-[var(--ml-border-subtle)] pt-1 text-[14.5px] leading-relaxed">
+                  {topic.misconceptions.map((m) => (
+                    <div
+                      key={m.id}
+                      className="py-3 space-y-2"
+                    >
+                      <div className="font-semibold text-amber-800 dark:text-amber-300">
+                        Myth: <MathText text={m.myth} />
+                      </div>
+                      <div className="ml-callout-accent text-[var(--ml-text-body)]">
+                        <span className="font-semibold text-emerald-700 dark:text-emerald-400">Reality: </span>
+                        <MathText text={m.reality} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
         </div>
       )}
 
-      {/* MATHS SECTION — Authoritative Equations, Symbol Units, Derivations & Worked Examples */}
+      {/* MATHS SECTION — Authoritative Equations, Symbol Units & Derivations */}
       {lessonTab === 'math' && (
         <div key="math" className="ml-tab-panel space-y-4">
           {topic.id === 'ch3-topic-1' && (
@@ -1822,275 +1921,6 @@ function MobileTopicWorkspace({
             </div>
           )}
 
-          {topic.workedExamples.length > 0 && (
-            <div className="ml-card min-w-0 rounded-2xl border p-4">
-              <button
-                type="button"
-                onClick={() => setShowWorkedExamples((v) => !v)}
-                aria-expanded={showWorkedExamples}
-                className="ml-btn-quiet flex !min-h-[44px] w-full justify-between !px-1 text-left"
-              >
-                <span className="ml-h3">
-                  Worked Numerical Examples ({topic.workedExamples.length})
-                </span>
-                {showWorkedExamples ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
-                )}
-              </button>
-
-              {showWorkedExamples && (
-                <div className="ml-reveal mt-3 space-y-3 border-t border-[var(--ml-border-subtle)] pt-3">
-                  {topic.workedExamples.map((ex) => (
-                    <div
-                      key={ex.id}
-                      className="ml-panel min-w-0 rounded-xl border p-3.5 space-y-2.5 text-[15px]"
-                    >
-                      <div className="text-[16px] font-semibold leading-snug text-[var(--ml-accent-text)]">
-                        {ex.title}
-                      </div>
-                      <p className="ml-body-sm !text-[var(--ml-text-primary)]">
-                        <MathText text={ex.problemStatement} />
-                      </p>
-                      <div className="font-mono text-xs text-[var(--ml-text-muted)]">
-                        Given: <MathText text={ex.given.join(' · ')} />
-                      </div>
-                      <div className="divide-y divide-[var(--ml-border-subtle)] rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-3">
-                        {ex.steps.map((st, idx) => (
-                          <div key={idx} className="min-w-0 py-3">
-                            <div className="text-sm font-semibold text-[var(--ml-text-primary)]">
-                              <MathText text={st.label} />
-                            </div>
-                            {st.mathLatex && (
-                              <div className="ml-plot my-2 min-w-0 max-w-full overflow-x-auto rounded-lg border px-2.5 py-1.5">
-                                <MathFormula latex={st.mathLatex} displayMode />
-                              </div>
-                            )}
-                            <p className="ml-body-sm">
-                              <MathText text={st.explanation} />
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="rounded-lg border border-emerald-500/35 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-                        Answer: <MathText text={ex.finalAnswer} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-        </div>
-      )}
-
-      {/* CHECK SECTION — Knowledge Check, Exercises & Misconceptions */}
-      {lessonTab === 'check' && (
-        <div key="check" className="ml-tab-panel space-y-4">
-          {topic.knowledgeCheck.length === 0 &&
-            topic.exercises.length === 0 &&
-            topic.misconceptions.length === 0 && (
-              <section className="ml-card rounded-2xl border p-5 space-y-3">
-                <h2 className="ml-h3">
-                  Chapter {chapterNumber} Assessment Ready
-                </h2>
-                <p className="ml-body-sm">
-                  This topic is tested inside the Chapter {chapterNumber} quiz alongside its companion topics.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('assessments')}
-                  className="ml-btn-primary min-h-[46px] w-full rounded-xl px-4 text-sm"
-                >
-                  <span>Take Chapter {chapterNumber} Quiz</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </section>
-            )}
-
-          {topic.knowledgeCheck.map((q, idx) => {
-            const picked = quizAnswers[q.id];
-            const answered = picked !== undefined;
-            const isCorrect = picked === q.correctIndex;
-            return (
-              <article
-                key={q.id}
-                className="ml-card min-w-0 rounded-2xl border p-4 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--ml-accent-text)]">
-                    Question {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
-                    {q.difficulty}
-                  </span>
-                </div>
-                <h2 className="ml-h3 leading-relaxed">
-                  <MathText text={q.prompt} />
-                </h2>
-                {q.equationLatex && (
-                  <div className="ml-plot min-w-0 max-w-full overflow-x-auto rounded-xl border px-3 py-2">
-                    <MathFormula latex={q.equationLatex} displayMode />
-                  </div>
-                )}
-                <div className="space-y-2">
-                  {q.options.map((opt, optIdx) => {
-                    const optionLetter = String.fromCharCode(65 + optIdx);
-                    let style =
-                      'ml-panel text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-inset)]';
-                    let badgeStyle =
-                      'border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] text-[var(--ml-text-muted)]';
-                    if (answered) {
-                      if (optIdx === q.correctIndex) {
-                        style =
-                          'border-emerald-600/50 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/12 dark:text-emerald-200';
-                        badgeStyle =
-                          'border-emerald-600/40 bg-emerald-600 text-white dark:border-emerald-400/50';
-                      } else if (picked === optIdx) {
-                        style =
-                          'border-rose-600/50 bg-rose-50 text-rose-900 dark:border-rose-500/60 dark:bg-rose-500/12 dark:text-rose-200';
-                        badgeStyle =
-                          'border-rose-600/40 bg-rose-600 text-white dark:border-rose-400/50';
-                      }
-                    }
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        aria-pressed={picked === optIdx}
-                        onClick={() =>
-                          setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
-                        }
-                        className={`flex min-h-[46px] w-full items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-[15px] font-medium leading-snug transition-colors cursor-pointer ${style}`}
-                      >
-                        <span
-                          className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${badgeStyle}`}
-                          aria-hidden="true"
-                        >
-                          {optionLetter}
-                        </span>
-                        <span className="min-w-0 leading-snug">
-                          <MathText text={opt} />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {answered && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className={`ml-reveal flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[15px] leading-relaxed ${
-                      isCorrect
-                        ? 'border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-200'
-                        : 'border-amber-500/40 bg-amber-50 text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200'
-                    }`}
-                  >
-                    {isCorrect ? (
-                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                    ) : (
-                      <XCircle className="mt-1 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                    )}
-                    <span>
-                      <MathText text={q.explanation} />
-                    </span>
-                  </div>
-                )}
-              </article>
-            );
-          })}
-
-          {topic.exercises.length > 0 && (
-            <section className="ml-card rounded-2xl border p-4 space-y-3">
-              <h2 className="ml-h2">
-                Practice Exercises ({topic.exercises.length})
-              </h2>
-              <div className="divide-y divide-[var(--ml-border-subtle)]">
-                {topic.exercises.map((ex, i) => {
-                  const shown = Boolean(revealedExercises[ex.id]);
-                  return (
-                    <div
-                      key={ex.id}
-                      className="py-3.5 first:pt-1 last:pb-0 space-y-2.5 text-[15px]"
-                    >
-                      <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
-                        Exercise {String(i + 1).padStart(2, '0')} · {ex.difficulty}
-                      </div>
-                      <p className="ml-body-sm">
-                        <MathText text={ex.prompt} />
-                      </p>
-                      <button
-                        type="button"
-                        aria-expanded={shown}
-                        onClick={() =>
-                          setRevealedExercises((prev) => ({
-                            ...prev,
-                            [ex.id]: !prev[ex.id],
-                          }))
-                        }
-                        className="ml-btn-secondary !min-h-[44px] !px-3.5 !text-[var(--ml-accent-text)]"
-                      >
-                        {shown ? 'Hide Hint & Solution' : 'Show Hint & Solution'}
-                      </button>
-                      {shown && (
-                        <div className="ml-reveal space-y-2 pt-1 text-[14px] leading-relaxed text-[var(--ml-text-body)]">
-                          <div className="ml-callout-indigo">
-                            <span className="font-semibold text-[var(--ml-indigo-text)]">Hint: </span>
-                            <MathText text={ex.hint} />
-                          </div>
-                          <div className="ml-callout-accent">
-                            <span className="font-semibold text-emerald-700 dark:text-emerald-400">Solution: </span>
-                            <MathText text={ex.solutionSummary} />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {topic.misconceptions.length > 0 && (
-            <div className="ml-card rounded-2xl border p-4">
-              <button
-                type="button"
-                onClick={() => setShowMisconceptions((v) => !v)}
-                aria-expanded={showMisconceptions}
-                className="ml-btn-quiet flex !min-h-[44px] w-full justify-between !px-1 text-left"
-              >
-                <span className="ml-h3">
-                  Common Misconceptions ({topic.misconceptions.length})
-                </span>
-                {showMisconceptions ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
-                )}
-              </button>
-
-              {showMisconceptions && (
-                <div className="ml-reveal mt-3 divide-y divide-[var(--ml-border-subtle)] border-t border-[var(--ml-border-subtle)] pt-1 text-[14.5px] leading-relaxed">
-                  {topic.misconceptions.map((m) => (
-                    <div
-                      key={m.id}
-                      className="py-3 space-y-2"
-                    >
-                      <div className="font-semibold text-amber-800 dark:text-amber-300">
-                        Myth: <MathText text={m.myth} />
-                      </div>
-                      <div className="ml-callout-accent text-[var(--ml-text-body)]">
-                        <span className="font-semibold text-emerald-700 dark:text-emerald-400">Reality: </span>
-                        <MathText text={m.reality} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
         </div>
       )}
     </div>

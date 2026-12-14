@@ -31,8 +31,6 @@ test('every engineering application has a complete beginner guide', () => {
       assert.ok(pg.simpleMeaning.length > 15);
       assert.ok(pg.whyItMatters.length > 15);
       assert.ok(pg.howObtained.length > 15);
-      assert.ok(pg.numericalExampleSteps.length >= 2);
-      assert.ok(pg.numericalExampleResult.length > 3);
       assert.ok(pg.effectIfIncreased.length > 10);
       assert.ok(pg.effectIfDecreased.length > 10);
       assert.ok(pg.simulationEffect.length > 10);

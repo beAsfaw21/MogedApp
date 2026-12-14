@@ -1,10 +1,8 @@
 import type { ChapterModule } from '../../types/curriculum';
 import {
-  topic3BroadcastReceiversAndStereo,
   topic3SuperhetReceivers,
 } from './chapter3Receivers';
 import {
-  topic4ChannelsAndImpairments,
   topic4PropagationAndLinkBudgets,
   topic4RandomProcesses,
 } from './chapter4ChannelsAndLinks';
@@ -214,53 +212,6 @@ export const chapter2AM: ChapterModule = {
           role: 'Enables simple passive envelope receivers and eliminates the capture effect in aviation ATC so emergency break-in transmissions stay audible.',
         },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch2-1',
-          title: 'AM Carrier & Sideband Power Budget',
-          problemStatement:
-            'An AM transmitter delivers 10 kW of total power at μ = 0.8 with a sinusoidal message. Calculate carrier power and power per sideband.',
-          given: ['P_total = 10 kW', 'μ = 0.8'],
-          steps: [
-            {
-              label: 'Solve for carrier power Pc',
-              mathLatex: 'P_c = \\frac{P_{\\text{total}}}{1 + \\mu^2 / 2} = \\frac{10\\text{ kW}}{1 + 0.32} = 7.576\\text{ kW}',
-              explanation: 'Over 75% of transmitter power sits in the unmodulated carrier.',
-            },
-            {
-              label: 'Compute each sideband power P_USB = P_LSB',
-              mathLatex: 'P_{\\text{USB}} = P_{\\text{LSB}} = \\frac{P_{\\text{total}} - P_c}{2} = 1.212\\text{ kW}',
-              explanation: 'Upper and lower sidebands share the remaining 2.424 kW equally.',
-            },
-          ],
-          finalAnswer: 'Pc = 7.58 kW; P_USB = P_LSB = 1.21 kW.',
-        },
-        {
-          id: 'ex-ch2-1b',
-          title: 'Multi-Tone AM Power Budget & Envelope Detector RC Sizing',
-          problemStatement:
-            'A carrier with Pc = 20 kW at fc = 1.0 MHz is amplitude-modulated simultaneously by two tones: 1 kHz at μ1 = 0.40 and 3 kHz at μ2 = 0.30. (a) Find effective modulation index μ_eff, occupied RF bandwidth, total power P_T, and efficiency η. (b) Design R for an envelope detector with C = 1 nF to avoid diagonal clipping at 3 kHz.',
-          given: ['Pc = 20 kW', 'fc = 1 MHz', 'μ1 = 0.40 (1 kHz)', 'μ2 = 0.30 (3 kHz)', 'C = 1 nF'],
-          steps: [
-            {
-              label: 'Compute effective modulation index, bandwidth, power, and efficiency',
-              mathLatex: '\\mu_{\\text{eff}} = \\sqrt{0.40^2 + 0.30^2} = 0.50, \\quad B = 2(3\\text{ kHz}) = 6\\text{ kHz}, \\quad P_T = 20\\left(1 + \\frac{0.50^2}{2}\\right) = 22.5\\text{ kW}',
-              explanation: 'Because μ1 + μ2 = 0.70 ≤ 1.0, the multi-tone envelope never dips negative; efficiency is η = 2.5 / 22.5 = 11.1%.',
-            },
-            {
-              label: 'Size RC within carrier-period and diagonal-clipping bounds',
-              mathLatex: '\\frac{1}{f_c} = 1\\text{ }\\mu\\text{s} \\ll RC \\le \\frac{\\sqrt{1 - 0.70^2}}{2\\pi(3000)(0.70)} = 54.1\\text{ }\\mu\\text{s}',
-              explanation: 'Choose geometric compromise RC ≈ 20 μs (20× above 1/fc and safely below 54.1 μs).',
-            },
-            {
-              label: 'Compute load resistance R for C = 1 nF',
-              mathLatex: 'R = \\frac{20\\times 10^{-6}\\text{ s}}{1\\times 10^{-9}\\text{ F}} = 20\\text{ k}\\Omega',
-              explanation: 'Provides clean RF ripple suppression with zero diagonal clipping.',
-            },
-          ],
-          finalAnswer: 'μ_eff = 0.50, B = 6 kHz, P_T = 22.5 kW, η = 11.1%; use R = 20 kΩ with C = 1 nF (RC = 20 μs).',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch2-1',
@@ -277,56 +228,6 @@ export const chapter2AM: ChapterModule = {
             'A synchronous coherent receiver multiplies by cos(2πfc t) and tracks carrier polarity reversals accurately, recovering m(t) without envelope folding—though spectral splatter still occurs if modulation limits are violated.',
           engineeringConsequence:
             'Envelope clipping is a property of noncoherent diode detection, not an inherent disappearance of message information.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch2-1',
-          prompt:
-            'A Conventional AM transmitter outputs 12 kW total power using single-tone modulation at μ = 0.6. Find the carrier power Pc, total sideband power Psb, and efficiency η.',
-          hint: 'Use Pc = P_total / (1 + μ²/2) and η = μ² / (2 + μ²).',
-          solutionSummary: 'Pc = 12 / 1.18 = 10.17 kW; Psb = 1.83 kW; η = 15.25%.',
-          difficulty: 'foundational',
-        },
-        {
-          id: 'exe-ch2-1b',
-          prompt:
-            'An AM oscilloscope trace measures E_max = 12 V peak and E_min = 4 V trough for a sinusoidal tone. Compute carrier amplitude Ac, modulation index μ, percentage modulation, and efficiency η.',
-          hint: 'Use Ac = (E_max + E_min)/2 and μ = (E_max − E_min)/(E_max + E_min).',
-          solutionSummary: 'Ac = 8 V; μ = 8/16 = 0.50 (50% modulation); η = 0.25/2.25 = 11.11%.',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch2-1',
-          chapterId: 'dc-ch2',
-          topicId: 'ch2-topic-1',
-          type: 'numerical',
-          prompt:
-            'What is the maximum possible power efficiency η of conventional AM for sinusoidal single-tone modulation without over-modulation?',
-          options: ['25%', '33.3%', '50%', '66.7%'],
-          correctIndex: 1,
-          explanation: 'At μ = 1, η = 1² / (2 + 1²) = 1/3 ≈ 33.3%.',
-          difficulty: 'foundational',
-        },
-        {
-          id: 'kc-ch2-1b',
-          chapterId: 'dc-ch2',
-          topicId: 'ch2-topic-1',
-          type: 'conceptual',
-          prompt:
-            'What artifact appears in an AM diode envelope detector if its RC time constant is chosen much larger than 1/(2π fm)?',
-          options: [
-            'Excessive RF carrier ripple leaks into audio',
-            'Diagonal clipping: the capacitor cannot discharge fast enough on falling envelope slopes',
-            'The carrier frequency doubles to 2fc',
-            'Upper sidebands cancel lower sidebands',
-          ],
-          correctIndex: 1,
-          explanation:
-            'When RC exceeds √(1 − μ²)/(2π fm μ), the capacitor voltage decays more slowly than the falling envelope, slicing linearly across troughs (diagonal clipping).',
-          difficulty: 'intermediate',
         },
       ],
       summary: [
@@ -490,48 +391,6 @@ export const chapter2AM: ChapterModule = {
           role: 'Used whenever maximum power efficiency per watt is required and a Costas or pilot-aided loop maintains carrier lock.',
         },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch2-2',
-          title: 'Coherent DSB-SC Loss Under 60° Phase Error & Crystal Drift',
-          problemStatement:
-            'A 100 MHz DSB-SC coherent receiver operates with a fixed Δφ = 60° local oscillator phase error. Find the recovered output voltage scaling and power loss in dB.',
-          given: ['Δφ = 60°', 'Δf = 0 Hz'],
-          steps: [
-            {
-              label: 'Evaluate coherent voltage attenuation factor',
-              mathLatex: '\\cos(\\Delta\\phi) = \\cos(60^\\circ) = 0.5',
-              explanation: 'Demodulated voltage drops to 50% of ideal synchronized peak.',
-            },
-            {
-              label: 'Compute output power loss in decibels',
-              mathLatex: '\\text{Power Loss} = 20\\log_{10}(0.5) = -6.02\\text{ dB}',
-              explanation: 'Halving voltage reduces recovered baseband power by a factor of 4.',
-            },
-          ],
-          finalAnswer: 'Voltage scale = 0.5; recovered baseband power drops by 6.02 dB.',
-        },
-        {
-          id: 'ex-ch2-2b',
-          title: 'Transmit Power Savings: DSB-SC vs. Conventional AM at Identical Sideband Power',
-          problemStatement:
-            'A telemetry station delivers 4 kW of total sideband power to achieve a target link SNR. Compare total RF transmitter power required using (a) Conventional AM at μ = 0.80 vs. (b) DSB-SC.',
-          given: ['Required P_sb = 4.0 kW', 'μ = 0.80'],
-          steps: [
-            {
-              label: 'Compute Conventional AM total transmit power',
-              mathLatex: '\\eta_{\\text{AM}} = \\frac{\\mu^2}{2 + \\mu^2} = \\frac{0.64}{2.64} = 0.2424 \\implies P_{T,\\text{AM}} = \\frac{4.0\\text{ kW}}{0.2424} = 16.50\\text{ kW}',
-              explanation: '12.50 kW is spent solely on the unmodulated carrier to support 4.0 kW of sidebands.',
-            },
-            {
-              label: 'Compare against DSB-SC (100% sideband efficiency)',
-              mathLatex: 'P_{T,\\text{DSB}} = P_{\\text{sb}} = 4.00\\text{ kW}, \\qquad \\text{Power Saving} = 10\\log_{10}\\!\\left(\\frac{16.50}{4.00}\\right) = 6.15\\text{ dB}',
-              explanation: 'DSB-SC achieves the exact same sideband power and coherent SNR using less than a quarter of the RF power.',
-            },
-          ],
-          finalAnswer: 'AM requires 16.50 kW vs. 4.00 kW for DSB-SC—a 6.15 dB (75.8%) transmitter power savings.',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch2-2',
@@ -540,38 +399,6 @@ export const chapter2AM: ChapterModule = {
             'An unmodulated carrier carries zero message information; 100% of message energy is contained inside the upper and lower sidebands.',
           engineeringConsequence:
             'Receivers simply recover carrier phase locally using a Costas loop or squaring loop before synchronous mixing.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch2-2',
-          prompt:
-            'How tightly must local oscillator phase error |Δφ| be held in a DSB-SC receiver so coherent output power stays within 0.5 dB of ideal?',
-          hint: 'Solve 20 log10(cos Δφ) ≥ −0.5 dB.',
-          solutionSummary: 'cos(Δφ) ≥ 10^(-0.025) = 0.9441, requiring |Δφ| ≤ 19.25°.',
-          difficulty: 'intermediate',
-        },
-        {
-          id: 'exe-ch2-2b',
-          prompt:
-            'In a DSB-SC link, a 2 Hz crystal frequency drift Δf = 2 Hz occurs between transmitter and receiver LOs while sending a 500 Hz tone. Describe the resulting baseband distortion.',
-          hint: 'Substitute Δf = 2 Hz into y(t) = Ac cos(2π·500 t) cos(2π·2 t).',
-          solutionSummary: 'The 500 Hz tone splits into two tones at 498 Hz and 502 Hz (4 Hz amplitude beating), reversing phase twice per second.',
-          difficulty: 'intermediate',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch2-2',
-          chapterId: 'dc-ch2',
-          topicId: 'ch2-topic-2',
-          type: 'numerical',
-          prompt:
-            'If a coherent DSB-SC receiver has a local oscillator phase error Δφ = 60° (with Δf = 0), by what factor is recovered baseband signal power reduced?',
-          options: ['1/2 (−3 dB)', '1/4 (−6 dB)', '1/8 (−9 dB)', 'Complete null (0)'],
-          correctIndex: 1,
-          explanation: 'Output voltage scales by cos(60°) = 0.5, so baseband power scales by (0.5)² = 1/4 (−6.02 dB).',
-          difficulty: 'intermediate',
         },
       ],
       summary: [
@@ -726,48 +553,6 @@ export const chapter2AM: ChapterModule = {
           role: 'Hartley and Weaver architectures directly underpin modern I/Q image-reject RF integrated circuits.',
         },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch2-3',
-          title: 'Single-Sideband Channel Allocation in FDM',
-          problemStatement:
-            'An HF/microwave allocation spans 360 kHz total bandwidth. Each voice message is bandlimited to W = 4 kHz with a 0.5 kHz guard band between adjacent SSB channels. How many independent SSB channels fit?',
-          given: ['B_total = 360 kHz', 'W = 4 kHz', 'Guard band = 0.5 kHz'],
-          steps: [
-            {
-              label: 'Compute bandwidth per SSB channel',
-              mathLatex: 'B_{\\text{ch,SSB}} = W + B_{\\text{guard}} = 4\\text{ kHz} + 0.5\\text{ kHz} = 4.5\\text{ kHz}',
-              explanation: 'Each SSB transmission requires only W = 4 kHz plus guard spacing.',
-            },
-            {
-              label: 'Divide total allocation by per-channel spacing',
-              mathLatex: 'N_{\\text{channels}} = \\left\\lfloor \\frac{360\\text{ kHz}}{4.5\\text{ kHz}} \\right\\rfloor = 80\\text{ channels}',
-              explanation: 'Minimal spectral footprint permits 80 simultaneous channels (nearly double DSB-SC/AM).',
-            },
-          ],
-          finalAnswer: '80 independent SSB voice channels fit inside the 360 kHz band.',
-        },
-        {
-          id: 'ex-ch2-3b',
-          title: 'Hartley SSB Modulator Sideband Suppression Under I/Q Imbalance',
-          problemStatement:
-            'An analog Hartley SSB transmitter has a 2% I/Q gain mismatch (δ_g = 0.02) and a 1.5° phase-shifter error (θ_err = 0.0262 rad). Calculate the unwanted Image Rejection Ratio (IRR) in dB.',
-          given: ['δ_g = 0.02', 'θ_err = 1.5° = 0.02618 rad'],
-          steps: [
-            {
-              label: 'Apply small-error IRR approximation',
-              mathLatex: '\\text{IRR} \\approx \\frac{4}{\\delta_g^2 + \\theta_{\\text{err}}^2} = \\frac{4}{(0.02)^2 + (0.02618)^2} = \\frac{4}{0.001085} = 3685',
-              explanation: 'Gain error and phase error add in quadrature in the denominator.',
-            },
-            {
-              label: 'Convert linear IRR to decibels',
-              mathLatex: '\\text{IRR}_{\\text{dB}} = 10\\log_{10}(3685) = 35.66\\text{ dB}',
-              explanation: 'Unwanted sideband leaks at −35.7 dB below the desired sideband unless calibrated in DSP.',
-            },
-          ],
-          finalAnswer: 'Image sideband suppression is 35.7 dB (Explore live I/Q imbalance effects in the SDR Experiment).',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch2-3',
@@ -776,39 +561,6 @@ export const chapter2AM: ChapterModule = {
             'Because m(t) is real-valued, its upper and lower sidebands are exact complex conjugates; a single sideband preserves 100% of the message completely.',
           engineeringConsequence:
             'Coherent detection reconstructs m(t) faithfully from just one sideband as long as the low-frequency gap near fc is respected.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch2-3',
-          prompt:
-            'Derive s_LSB(t) when m(t) = cos(2πfm t) using s_LSB(t) = Ac[m(t) cos(ωc t) + m̂(t) sin(ωc t)].',
-          hint: 'Substitute m̂(t) = sin(2πfm t) and apply cos(A − B) = cos A cos B + sin A sin B.',
-          solutionSummary: 's_LSB(t) = Ac cos(2π(fc − fm)t), isolating the lower sideband.',
-          difficulty: 'foundational',
-        },
-        {
-          id: 'exe-ch2-3b',
-          prompt:
-            'Why does a single-tone SSB-USB signal s(t) = Ac cos(2π(fc + fm)t) fail completely in an envelope detector?',
-          hint: 'Examine the instantaneous envelope of a pure unmodulated sinusoid at frequency fc + fm.',
-          solutionSummary: 'Its envelope is strictly constant at Ac, so the envelope detector outputs a flat DC voltage with zero message tone.',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch2-3',
-          chapterId: 'dc-ch2',
-          topicId: 'ch2-topic-3',
-          type: 'numerical',
-          prompt:
-            'An SSB-USB transmitter sends a 3 kHz tone at fm = 3 kHz on a reference carrier fc = 1200 kHz. At what frequency does the transmitted spectral line appear?',
-          options: ['1197 kHz', '1200 kHz', '1203 kHz', 'Both 1197 kHz and 1203 kHz'],
-          correctIndex: 2,
-          explanation:
-            'SSB-USB cancels both the carrier (1200 kHz) and lower sideband (1197 kHz), transmitting strictly at fc + fm = 1203 kHz.',
-          difficulty: 'foundational',
         },
       ],
       summary: [
@@ -934,43 +686,6 @@ export const chapter2AM: ChapterModule = {
           role: 'Preserves low-frequency luminance, sync, and 8-level digital symbols inside a standardized 6 MHz RF channel.',
         },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch2-4',
-          title: 'Calculating Broadcast VSB Channel Bandwidth',
-          problemStatement:
-            'A composite video signal has maximum baseband bandwidth W = 4.5 MHz. If the vestigial shaping filter rolls off linearly over fv = 0.75 MHz around fc, find the total VSB RF bandwidth.',
-          given: ['W = 4.5 MHz', 'fv = 0.75 MHz'],
-          steps: [
-            {
-              label: 'Apply VSB bandwidth formula B = W + fv',
-              mathLatex: 'B_{\\text{VSB}} = 4.5\\text{ MHz} + 0.75\\text{ MHz} = 5.25\\text{ MHz}',
-              explanation: 'Adding audio subcarrier and guard bands yields the standard 6 MHz television channel.',
-            },
-          ],
-          finalAnswer: 'Total VSB video RF bandwidth = 5.25 MHz.',
-        },
-        {
-          id: 'ex-ch2-4b',
-          title: 'Envelope Error Estimate in VSB + Carrier (VSB+C) Broadcast Receivers',
-          problemStatement:
-            'A VSB+C signal adds a large carrier term so s(t) = Ac{[1 + μ m(t)]cos(ωc t) − μ m_q(t)sin(ωc t)}. Derive the envelope E(t) and show why keeping μ moderate (e.g. μ ≤ 0.5) keeps quadrature envelope distortion negligible.',
-          given: ['s(t) = Ac{[1 + μ m(t)]cos(ωc t) − μ m_q(t)sin(ωc t)}', 'fc >> W'],
-          steps: [
-            {
-              label: 'Compute exact instantaneous envelope √(I² + Q²)',
-              mathLatex: 'E(t) = A_c\\sqrt{\\big[1 + \\mu m(t)\\big]^2 + \\big[\\mu m_q(t)\\big]^2} = A_c\\big[1 + \\mu m(t)\\big]\\sqrt{1 + \\left(\\frac{\\mu m_q(t)}{1 + \\mu m(t)}\\right)^2}',
-              explanation: 'Unlike Conventional AM where Q(t) = 0, VSB retains a residual quadrature component m_q(t).',
-            },
-            {
-              label: 'Expand for small quadrature ratio',
-              mathLatex: 'E(t) \\approx A_c\\big[1 + \\mu m(t)\\big] + \\frac{A_c \\mu^2 m_q^2(t)}{2[1 + \\mu m(t)]}',
-              explanation: 'Second-order distortion scales as μ², so keeping μ moderate (and preserving a larger carrier) suppresses envelope error in cheap TV sets.',
-            },
-          ],
-          finalAnswer: 'Envelope distortion scales quadratically with μ m_q(t); keeping μ ≤ 0.5 (or using coherent detection) ensures clean video recovery.',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch2-4',
@@ -979,30 +694,6 @@ export const chapter2AM: ChapterModule = {
             'Because H_VSB(fc + f) + H_VSB(fc − f) = 1 across |f| ≤ fv, the upper- and lower-sideband contributions add back to flat unity gain at baseband.',
           engineeringConsequence:
             'Filter design must enforce exact odd symmetry at the −6 dB (0.5 amplitude) crossover point fc.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch2-4',
-          prompt:
-            'If a VSB filter has magnitude 0.72 at fc + 150 kHz (inside the vestigial band), what must its magnitude be at fc − 150 kHz for distortionless coherent recovery?',
-          hint: 'Use H(fc + f) + H(fc − f) = 1.',
-          solutionSummary: 'H(fc − 150 kHz) = 1 − 0.72 = 0.28.',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch2-4',
-          chapterId: 'dc-ch2',
-          topicId: 'ch2-topic-4',
-          type: 'numerical',
-          prompt:
-            'A baseband signal with W = 50 kHz is transmitted using VSB with vestige transition width fv = 10 kHz. What is the occupied VSB transmission bandwidth?',
-          options: ['40 kHz', '50 kHz', '60 kHz', '100 kHz'],
-          correctIndex: 2,
-          explanation: 'VSB transmits one full sideband (W = 50 kHz) plus the vestige (fv = 10 kHz), giving B = W + fv = 60 kHz.',
-          difficulty: 'foundational',
         },
       ],
       summary: [
@@ -1112,28 +803,6 @@ export const chapter2AM: ChapterModule = {
           role: 'Demonstrates how real-world standards pick the exact AM family member matching receiver cost, power budget, and baseband DC content.',
         },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch2-5',
-          title: 'Selecting an AM Scheme for a 50 kHz Speech-plus-Telemetry Band',
-          problemStatement:
-            'A baseband signal occupies 0–10 kHz with crucial DC telemetry levels. Compare occupied RF bandwidth for Conventional AM, DSB-SC, SSB, and VSB (fv = 2 kHz), and choose the best scheme.',
-          given: ['W = 10 kHz', 'DC component essential', 'fv = 2 kHz'],
-          steps: [
-            {
-              label: 'Compute bandwidth of each candidate',
-              mathLatex: 'B_{\\text{AM}} = B_{\\text{DSB}} = 20\\text{ kHz}, \\quad B_{\\text{SSB}} = 10\\text{ kHz}, \\quad B_{\\text{VSB}} = 12\\text{ kHz}',
-              explanation: 'SSB is narrowest, but cannot pass 0 Hz DC cleanly with realizable filters.',
-            },
-            {
-              label: 'Evaluate DC fidelity vs. efficiency',
-              mathLatex: 'H_{\\text{VSB}}(f_c+f)+H_{\\text{VSB}}(f_c-f)=1 \\implies \\text{VSB preserves DC in } 12\\text{ kHz}',
-              explanation: 'VSB saves 40% spectrum over DSB-SC/AM while preserving DC faithfully.',
-            },
-          ],
-          finalAnswer: 'VSB (12 kHz) is optimal when both DC fidelity and bandwidth conservation are required.',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch2-5',
@@ -1142,32 +811,6 @@ export const chapter2AM: ChapterModule = {
             'Although SSB admits half the RF noise power (N0 W vs. 2 N0 W), DSB-SC coherently adds its correlated upper and lower sidebands while noise adds incoherently—giving identical Figure of Merit FoM = 1 at equal received power.',
           engineeringConsequence:
             'Choose SSB over DSB-SC primarily for 50% spectrum conservation, not an inherent ideal-AWGN SNR advantage.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch2-5',
-          prompt:
-            'Rank Conventional AM (μ = 0.8), DSB-SC, SSB, and VSB (fv = 0.2 W) from lowest to highest occupied RF bandwidth and identify which allows passive diode envelope detection.',
-          hint: 'Compare W, 1.2W, and 2W; check which carries an unmodulated carrier component.',
-          solutionSummary:
-            'Bandwidth: SSB (W) < VSB (1.2W) < Conventional AM = DSB-SC (2W). Only Conventional AM supports simple diode envelope detection.',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch2-5',
-          chapterId: 'dc-ch2',
-          topicId: 'ch2-topic-5',
-          type: 'conceptual',
-          prompt:
-            'Which AM-family modulation scheme requires coherent demodulation, occupies B = W + fv, and preserves baseband DC/low-frequency energy cleanly?',
-          options: ['Conventional AM', 'DSB-SC', 'SSB', 'VSB'],
-          correctIndex: 3,
-          explanation:
-            'VSB uses an odd-symmetric vestige fv around fc so DC and low frequencies reconstruct accurately under coherent detection.',
-          difficulty: 'intermediate',
         },
       ],
       summary: [
@@ -1230,7 +873,6 @@ export const chapter3Angle: ChapterModule = {
     'Narrowband vs. Wideband FM, Generation & AM/FM/PM Comparison',
     'FM Discriminators, PLL & Threshold Effect',
     'Communication Receivers, Metrics & Superheterodyne Architecture',
-    'AM, FM & FM Stereo Broadcast Receivers',
   ],
   topics: [
     {
@@ -1386,79 +1028,12 @@ export const chapter3Angle: ChapterModule = {
       practicalApplications: [
         { system: 'Deep-Space BPSK / Telemetry & Pre-emphasized FM', role: 'Phase modulation maps cleanly onto digital phase constellations and forms the core of indirect FM transmitters.' },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch3-1a',
-          title: 'Comparing FM vs. PM Frequency Deviation Across Tone Frequency',
-          problemStatement: 'A 2 V sinusoid modulates a carrier. At fm = 1 kHz, both FM (kf = 5 kHz/V) and PM (kp = 5 rad/V) have identical Δf = 10 kHz. What happens to Δf if fm doubles to 2 kHz?',
-          given: ['Am = 2 V', 'kf = 5 kHz/V', 'kp = 5 rad/V', 'fm: 1 kHz → 2 kHz'],
-          steps: [
-            {
-              label: 'Evaluate FM peak deviation',
-              mathLatex: '\\Delta f_{\\text{FM}} = k_f A_m = (5\\text{ kHz/V})(2\\text{ V}) = 10\\text{ kHz}',
-              explanation: 'FM deviation depends solely on amplitude, so Δf stays at 10 kHz (while β drops from 10 to 5).',
-            },
-            {
-              label: 'Evaluate PM peak deviation',
-              mathLatex: '\\Delta f_{\\text{PM}} = k_p A_m f_m = (5)(2)(2\\text{ kHz}) = 20\\text{ kHz}',
-              explanation: 'PM deviation doubles to 20 kHz while Δθ = kp Am stays fixed at 10 rad.',
-            },
-          ],
-          finalAnswer: 'FM: Δf remains 10 kHz; PM: Δf doubles to 20 kHz.',
-        },
-        {
-          id: 'ex-ch3-1b',
-          title: 'Multi-Tone FM Peak Deviation & Deviation Ratio D',
-          problemStatement: 'A two-tone signal m(t) = 3 cos(2π·2000t) + 2 cos(2π·5000t) V drives an FM modulator with kf = 8 kHz/V. Find peak deviation Δf, baseband width W, and deviation ratio D.',
-          given: ['m(t) = 3 cos(2π·2kHz t) + 2 cos(2π·5kHz t) V', 'kf = 8 kHz/V'],
-          steps: [
-            {
-              label: 'Find peak message voltage and peak frequency deviation',
-              mathLatex: '\\max|m(t)| = 3 + 2 = 5\\text{ V} \\implies \\Delta f = k_f \\max|m(t)| = (8\\text{ kHz/V})(5\\text{ V}) = 40\\text{ kHz}',
-              explanation: 'Because 2 kHz and 5 kHz reach +1 simultaneously, peak amplitude equals 3 + 2 = 5 V.',
-            },
-            {
-              label: 'Compute deviation ratio D',
-              mathLatex: 'W = \\max(2\\text{ kHz}, 5\\text{ kHz}) = 5\\text{ kHz} \\implies D = \\frac{\\Delta f}{W} = \\frac{40\\text{ kHz}}{5\\text{ kHz}} = 8.0',
-              explanation: 'D = 8.0 governs the multi-tone Carson bandwidth BT ≈ 2(Δf + W) = 90 kHz.',
-            },
-          ],
-          finalAnswer: 'Δf = 40 kHz, W = 5 kHz, deviation ratio D = 8.0.',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch3-1a',
           myth: 'In PM, doubling the modulating tone frequency fm keeps peak frequency deviation constant just like FM.',
           reality: 'In PM, Δf = kp Am fm scales linearly with message frequency fm because instantaneous frequency is the derivative of phase.',
           engineeringConsequence: 'Digital high-rate phase transitions require careful pulse shaping (GMSK / RRC) to prevent excessive frequency splatter.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch3-1a',
-          prompt: 'Find the instantaneous frequency fi(t) of s(t) = 5 cos(2π × 10⁶ t + 3 sin(2π × 10³ t)).',
-          hint: 'Differentiate the total argument and divide by 2π.',
-          solutionSummary: 'fi(t) = 1 MHz + 3 kHz cos(2π × 10³ t), so Δf = 3 kHz and β = 3.',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch3-1a',
-          chapterId: 'dc-ch3',
-          topicId: 'ch3-topic-1',
-          type: 'conceptual',
-          prompt: 'For an ideal angle-modulated waveform s(t) = Ac cos(2πfc t + φ(t)), how does average transmitted power depend on modulation index?',
-          options: [
-            'Power grows quadratically with β',
-            'Power decreases as carrier nulls occur',
-            'Average power remains fixed at Ac²/2 regardless of β or Δθ',
-            'Power equals zero when φ(t) = π/2',
-          ],
-          correctIndex: 2,
-          explanation: 'Because the envelope stays strictly constant at Ac, average power is always Ac²/2.',
-          difficulty: 'foundational',
         },
       ],
       summary: [
@@ -1637,51 +1212,6 @@ export const chapter3Angle: ChapterModule = {
         { system: 'FM Commercial Radio (88–108 MHz)', role: 'Uses Δf = 75 kHz and fm = 15 kHz (β = 5, Carson BT = 180 kHz) to fit comfortably inside 200 kHz channel spacing while capturing >98% of signal power.' },
         { system: 'Narrowband Land-Mobile VHF/UHF & Satellite PM Telemetry', role: 'Uses β ≈ 0.5–1.5 (Carson BT ≈ 3–5 fm) to keep significant sidebands within tight 12.5–25 kHz channels.' },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch3-1',
-          title: 'Broadcast FM Carson Bandwidth & Bessel Power Check',
-          problemStatement: 'An FM broadcast signal (Ac = 1 V, R = 1 Ω) uses Δf = 75 kHz and fm = 15 kHz. Compute β, Carson’s Rule bandwidth BT, and the exact percentage of power inside BT using Bessel coefficients.',
-          given: ['Δf = 75 kHz', 'fm = 15 kHz', 'Ac = 1 V, R = 1 Ω ⇒ P_total = 0.500 W'],
-          steps: [
-            {
-              label: 'Compute modulation index β and Carson bandwidth',
-              mathLatex: '\\beta = \\frac{75\\text{ kHz}}{15\\text{ kHz}} = 5.0, \\qquad B_T = 2(5 + 1)(15\\text{ kHz}) = 180\\text{ kHz}',
-              explanation: 'Carson’s Rule includes carrier n = 0 plus sideband pairs n = 1, 2, 3, 4, 5, 6.',
-            },
-            {
-              label: 'Sum Bessel power contributions $J_0^2(5) + 2\\sum_{n=1}^{6} J_n^2(5)$',
-              mathLatex: 'J_0(5)=-0.1776,\\; J_1(5)=-0.3276,\\; J_2(5)=0.0466,\\; J_3(5)=0.3648,\\; J_4(5)=0.3912,\\; J_5(5)=0.2611,\\; J_6(5)=0.1310',
-              explanation: 'Summing J0² + 2(J1² + J2² + J3² + J4² + J5² + J6²) yields 0.9933.',
-            },
-            {
-              label: 'Compute exact power inside vs. outside 180 kHz',
-              mathLatex: 'P_{\\text{in}} = 0.9933 \\times 0.500\\text{ W} = 0.4966\\text{ W } (99.33\\%), \\qquad P_{\\text{out}} = 0.0034\\text{ W } (0.67\\%)',
-              explanation: 'Carson’s 180 kHz estimate captures 99.33% of total power inside the 200 kHz FM channel.',
-            },
-          ],
-          finalAnswer: 'β = 5.0, Carson BT = 180 kHz, capturing 99.33% (0.4966 W) of the 0.500 W total power.',
-        },
-        {
-          id: 'ex-ch3-2-pm',
-          title: 'Equivalent PM Spectrum & Bandwidth via Peak Frequency Deviation',
-          problemStatement: 'A 5 kHz cosine tone phase-modulates a carrier with Δφ = 3.0 rad. Find β_PM, peak frequency deviation Δf_PM, Carson bandwidth, and significant sidebands (|Jn(3)| ≥ 0.01).',
-          given: ['fm = 5 kHz', 'Δφ = 3.0 rad'],
-          steps: [
-            {
-              label: 'Evaluate PM index and peak frequency deviation',
-              mathLatex: '\\beta_{\\text{PM}} = \\Delta\\phi = 3.0\\text{ rad}, \\qquad \\Delta f_{\\text{PM}} = \\Delta\\phi \\cdot f_m = 3.0 \\times 5\\text{ kHz} = 15\\text{ kHz}',
-              explanation: 'Equivalent to an FM signal with Δf = 15 kHz at fm = 5 kHz.',
-            },
-            {
-              label: 'Compare Carson’s Rule vs. 1% Bessel bandwidth',
-              mathLatex: 'B_T = 2(15 + 5)\\text{ kHz} = 40\\text{ kHz } (n \\le 4,\\; 98.89\\%\\text{ pwr}), \\qquad |J_6(3)| = 0.0114 \\ge 0.01 \\implies B_{1\\%} = 2(6)(5\\text{ kHz}) = 60\\text{ kHz}',
-              explanation: 'Carson captures 98.89% of power in 40 kHz, while retaining all |Jn| ≥ 0.01 sidebands up to n = 6 spans 60 kHz (99.99% power).',
-            },
-          ],
-          finalAnswer: 'β_PM = 3.0, Δf_PM = 15 kHz, Carson BT = 40 kHz (98.89% power), 1% Bessel BW = 60 kHz.',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch3-2',
@@ -1690,52 +1220,6 @@ export const chapter3Angle: ChapterModule = {
             'Because Jn(β) never stays identically zero for finite β, exact FM bandwidth is theoretically infinite; Carson’s Rule BT ≈ 2(Δf + fm) captures ~98–99% of signal power, while 1%-amplitude truncation |Jn(β)| ≥ 0.01 can be slightly wider at moderate β.',
           engineeringConsequence:
             'Verify adjacent-channel interference against exact Bessel lines (especially for moderate β = 2–5), not solely Carson’s Rule.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch3-2',
-          prompt:
-            'A non-sinusoidal voice/music message bandlimited to W = 12 kHz produces peak FM frequency deviation Δf = 48 kHz. Compute the deviation ratio D and multi-tone Carson bandwidth BT = 2(Δf + W).',
-          hint: 'Substitute W = 12 kHz in place of fm: D = Δf / W and BT = 2(D + 1)W.',
-          solutionSummary: 'D = 48 / 12 = 4.0; Carson bandwidth BT = 2(48 + 12) = 120 kHz.',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch3-2a',
-          chapterId: 'dc-ch3',
-          topicId: 'ch3-topic-2',
-          type: 'numerical',
-          prompt:
-            'A single-tone FM signal has peak frequency deviation Δf = 45 kHz and modulating frequency fm = 15 kHz. What are β and Carson’s Rule bandwidth BT?',
-          options: [
-            'β = 3.0, BT = 90 kHz',
-            'β = 3.0, BT = 120 kHz',
-            'β = 0.33, BT = 30 kHz',
-            'β = 4.0, BT = 150 kHz',
-          ],
-          correctIndex: 1,
-          explanation: 'β = Δf / fm = 45 / 15 = 3.0; Carson’s Rule gives BT = 2(Δf + fm) = 2(45 + 15) = 120 kHz.',
-          difficulty: 'foundational',
-        },
-        {
-          id: 'kc-ch3-2b',
-          chapterId: 'dc-ch3',
-          topicId: 'ch3-topic-2',
-          type: 'conceptual',
-          prompt:
-            'Why does the carrier component at fc vanish in single-tone FM when β ≈ 2.405?',
-          options: [
-            'Transmitted power drops to zero',
-            'J0(2.405) ≈ 0, so 100% of the constant total power Ac²/2 sits in the sidebands',
-            'The modulating signal switches off',
-            'Frequency deviation collapses to zero',
-          ],
-          correctIndex: 1,
-          explanation: 'Total power Ac²/2 is conserved; at roots of J0(β), all energy transfers into ±n fm Bessel sidebands.',
-          difficulty: 'intermediate',
         },
       ],
       summary: [
@@ -1891,79 +1375,12 @@ export const chapter3Angle: ChapterModule = {
       practicalApplications: [
         { system: 'Armstrong Indirect FM vs. PLL-Stabilized Varactor VCOs', role: 'Modern broadcast and RF ICs pair a varactor VCO inside a fractional-N PLL (combining direct FM wideband swing with crystal AFC stability).' },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch3-3',
-          title: 'Designing an Armstrong WBFM Transmitter',
-          problemStatement: 'A crystal NBFM modulator operates at fc0 = 200 kHz with Δf0 = 25 Hz. We require final output fc = 91.2 MHz and Δf = 75 kHz using multipliers and one down-converting mixer.',
-          given: ['fc0 = 200 kHz', 'Δf0 = 25 Hz', 'Target fc = 91.2 MHz', 'Target Δf = 75 kHz'],
-          steps: [
-            {
-              label: 'Find total multiplication factor n = Δf / Δf0',
-              mathLatex: 'n = \\frac{75\\text{ kHz}}{25\\text{ Hz}} = 3000 = 60 \\times 50',
-              explanation: 'Split multiplication into N1 = 60 and N2 = 50 around the mixer.',
-            },
-            {
-              label: 'Compute required mixer frequency f_LO',
-              mathLatex: 'f_2 = \\frac{91.2\\text{ MHz}}{50} = 1.824\\text{ MHz}, \\quad f_1 = 60(200\\text{ kHz}) = 12\\text{ MHz} \\implies f_{\\text{LO}} = 12 - 1.824 = 10.176\\text{ MHz}',
-              explanation: 'Mixing 12 MHz with 10.176 MHz yields 1.824 MHz at deviation 1.5 kHz; final ×50 yields 91.2 MHz at Δf = 75 kHz.',
-            },
-          ],
-          finalAnswer: 'Use ×60 → mixer (f_LO = 10.176 MHz, difference) → ×50.',
-        },
-        {
-          id: 'ex-ch3-3b',
-          title: 'Direct Varactor FM Sensitivity & Linearity Bound',
-          problemStatement: 'A 10 MHz LC oscillator has quiescent tank capacitance C0 = 40 pF. A baseband message varies capacitance by ΔC_max = ±0.4 pF. Find peak frequency deviation Δf and verify small-swing linearity.',
-          given: ['fc = 10 MHz', 'C0 = 40 pF', 'ΔC_max = 0.4 pF'],
-          steps: [
-            {
-              label: 'Check fractional capacitance swing',
-              mathLatex: '\\frac{\\Delta C_{\\max}}{C_0} = \\frac{0.4\\text{ pF}}{40\\text{ pF}} = 0.01\\; (1\\% \\ll 1)',
-              explanation: 'Second-order distortion term ~ (ΔC/C0)² ≈ 10⁻⁴ is negligible.',
-            },
-            {
-              label: 'Compute peak frequency deviation Δf',
-              mathLatex: '\\Delta f \\approx f_c \\frac{\\Delta C_{\\max}}{2 C_0} = (10\\text{ MHz})(0.005) = 50\\text{ kHz}',
-              explanation: 'A tiny 1% capacitance swing yields ±50 kHz FM deviation directly.',
-            },
-          ],
-          finalAnswer: 'Δf = 50 kHz with < 0.01% second-order harmonic nonlinearity.',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch3-3',
           myth: 'Heterodyne frequency mixers multiply FM modulation index β just like frequency multipliers.',
           reality: 'Mixers shift every spectral line by a constant ±f_LO, leaving frequency spacing Δf and β completely unchanged.',
           engineeringConsequence: 'Only harmonic frequency multipliers (squarers, triplers) expand FM frequency deviation.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch3-3',
-          prompt: 'Compare the Carson bandwidth and RF amplifier class choice for Conventional AM (W = 15 kHz) vs. WBFM (Δf = 75 kHz, W = 15 kHz).',
-          hint: 'Evaluate 2W vs. 2(Δf + W) and check whether envelope variations require linear amplification.',
-          solutionSummary: 'AM needs 30 kHz and a linear amplifier (to avoid clipping envelope peaks); WBFM needs 180 kHz and permits a high-efficiency nonlinear Class-C amplifier.',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch3-3',
-          chapterId: 'dc-ch3',
-          topicId: 'ch3-topic-3',
-          type: 'numerical',
-          prompt: 'An NBFM signal with fc = 150 kHz and Δf = 50 Hz passes through a ×12 frequency multiplier followed by a mixer subtracting 1.0 MHz. What are the output fc and Δf?',
-          options: [
-            'fc = 800 kHz, Δf = 50 Hz',
-            'fc = 800 kHz, Δf = 600 Hz',
-            'fc = 1.8 MHz, Δf = 600 Hz',
-            'fc = 800 kHz, Δf = 1.2 kHz',
-          ],
-          correctIndex: 1,
-          explanation: 'The ×12 multiplier scales fc to 1.8 MHz and Δf to 600 Hz; subtracting 1.0 MHz shifts fc to 800 kHz while Δf remains 600 Hz.',
-          difficulty: 'intermediate',
         },
       ],
       summary: [
@@ -2082,12 +1499,13 @@ export const chapter3Angle: ChapterModule = {
         },
       ],
       visualExplanationNote:
-        'Lower the Channel SNR slider below from 18 dB down toward 5 dB: watch impulsive spikes appear on the amber Demodulated trace as noise pushes the analytic I/Q phasor across the origin (FM threshold).',
+        'Explore the closed-loop PLL FM demodulator below: click any block (FM Input, Phase Detector, Loop Filter, Control Node v(t), or VCO) to inspect formulas and live waveforms, test Experiments 1–5 (Acquisition, Tracking, Loop Bandwidth, Loss-of-Lock, and AWGN Threshold), and watch the emergent SNR_out vs CNR_in threshold knee form from genuine cycle slips.',
       simulation: {
         id: 'sim-ch3-threshold',
-        title: 'FM Quadrature Discriminator & Threshold Effect Lab',
-        description: 'Sweep Channel SNR across the ~10 dB FM threshold and observe Output SINAD collapse.',
-        presetMode: 'awgn-snr',
+        title: 'PLL-Centered FM Demodulation & Threshold Effect Simulator',
+        description:
+          'Interactive closed-loop Phase-Locked Loop FM demodulator demonstrating carrier acquisition, message tracking, loop bandwidth vs noise filtering, loss-of-lock, and the FM threshold effect.',
+        presetMode: 'pll-fm-threshold-lab',
         defaultParams: {
           waveform: 'sine',
           frequencyHz: 40,
@@ -2097,46 +1515,11 @@ export const chapter3Angle: ChapterModule = {
           modulationIndex: 3.0,
           carrierFreqHz: 640,
           awgnEnabled: true,
-          snrDb: 14,
+          snrDb: 18,
         },
       },
       practicalApplications: [
         { system: 'Satellite FM Feedback (FMFB) & PLL Receivers', role: 'Reduce effective loop noise bandwidth to lower the threshold from ~12 dB down to ~7 dB for weak space links.' },
-      ],
-      workedExamples: [
-        {
-          id: 'ex-ch3-4',
-          title: 'PLL Control Voltage Sensitivity',
-          problemStatement: 'An FM signal has deviation Δf = 30 kHz. A locked PLL uses a VCO with gain kv = 2π × 10 kHz/V. Find the peak demodulated output voltage.',
-          given: ['Δf = 30 kHz', 'kv / (2π) = 10 kHz/V'],
-          steps: [
-            {
-              label: 'Equate VCO frequency shift to Δf',
-              mathLatex: 'V_{\\text{peak}} = \\frac{\\Delta f}{k_v / (2\\pi)} = \\frac{30\\text{ kHz}}{10\\text{ kHz/V}} = 3.0\\text{ V}',
-              explanation: 'The PLL output depends solely on VCO linearity, not input signal amplitude.',
-            },
-          ],
-          finalAnswer: 'Peak recovered output voltage = 3.0 V.',
-        },
-        {
-          id: 'ex-ch3-4b',
-          title: 'PLL Lock Range vs. Capture Range Sizing',
-          problemStatement: 'A first-order-filtered PLL has Kd = 0.4 V/rad, Kv = 2π × 50 kHz/V, and DC loop filter gain F(0) = 1, while at the beat offset |F(j Δω_C)| = 0.35. Estimate the one-sided lock range Δf_L and approximate capture range Δf_C.',
-          given: ['Kd = 0.4 V/rad', 'Kv/(2π) = 50 kHz/V', '|F(j Δω_C)| ≈ 0.35'],
-          steps: [
-            {
-              label: 'Compute one-sided lock range Δf_L = Kd Kv / (2π)',
-              mathLatex: '\\Delta f_L = (0.4\\text{ rad}^{-1})\\cdot(50\\text{ kHz}) = 20\\text{ kHz}',
-              explanation: 'Once locked, the PLL holds sync across fc ± 20 kHz.',
-            },
-            {
-              label: 'Estimate approximate capture range Δf_C ≈ Δf_L |F(j Δω_C)|',
-              mathLatex: '\\Delta f_C \\approx 20\\text{ kHz} \\times 0.35 = 7.0\\text{ kHz}',
-              explanation: 'Attenuation of the beat note through F(s) makes the capture band narrower than the lock band.',
-            },
-          ],
-          finalAnswer: 'One-sided lock range ≈ ±20 kHz; capture range ≈ ±7 kHz.',
-        },
       ],
       misconceptions: [
         {
@@ -2144,33 +1527,6 @@ export const chapter3Angle: ChapterModule = {
           myth: 'Hard limiters distort FM signals because clipping squares off sinusoidal peaks.',
           reality: 'Clipping alters amplitude harmonics near 3fc, 5fc—which the bandpass filter removes—while preserving zero-crossing timing where 100% of FM information lives.',
           engineeringConsequence: 'Hard limiters are standard front-end stages in FM receivers to suppress AM ignition and multipath noise.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch3-4',
-          prompt: 'Why does widening β indefinitely eventually hurt weak-signal FM reception?',
-          hint: 'Remember pre-detection noise power N = N0 BT scales with Carson bandwidth BT = 2(β + 1)fm.',
-          solutionSummary: 'Expanding BT admits more noise before the demodulator, lowering pre-detection SNR below the ~10 dB threshold.',
-          difficulty: 'intermediate',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch3-4',
-          chapterId: 'dc-ch3',
-          topicId: 'ch3-topic-4',
-          type: 'conceptual',
-          prompt: 'What physical event causes the sharp FM Threshold Effect ("click noise") when pre-detection SNR drops below ~10 dB?',
-          options: [
-            'The transmitter antenna loses carrier synchronization',
-            'Noise phasors overpower the carrier and encircle the origin, creating ±2π phase slips',
-            'Bessel function J0 drops to zero',
-            'The baseband LPF stops attenuating 2fc',
-          ],
-          correctIndex: 1,
-          explanation: 'When noise temporarily cancels and wraps around the carrier phasor origin, the phase jumps by ±2π, producing an impulse spike upon differentiation.',
-          difficulty: 'intermediate',
         },
       ],
       summary: [
@@ -2184,7 +1540,6 @@ export const chapter3Angle: ChapterModule = {
       ],
     },
     topic3SuperhetReceivers,
-    topic3BroadcastReceiversAndStereo,
   ],
 };
 
@@ -2234,7 +1589,6 @@ export const chapter4Noise: ChapterModule = {
     'Thermal Noise, Noise Figure & AWGN Channels',
     'SNR Analysis, Modulation Derivations & Figure of Merit',
     'FM Threshold, Pre/De-Emphasis & Noise Trade-Offs',
-    'Communication Channels, Multipath & Physical Impairments',
     'Radio Propagation, Friis Equation & Link Budget Engineering',
   ],
   topics: [
@@ -2388,116 +1742,12 @@ export const chapter4Noise: ChapterModule = {
       practicalApplications: [
         { system: 'Cryogenic Ground-Station Low-Noise Amplifiers (LNAs)', role: 'Cooling receiver front ends to 20 K cuts N0 = kB T by >10× compared to room temperature (290 K).' },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch4-1a',
-          title: 'Thermal Noise Floor in dBm',
-          problemStatement: 'Compute the thermal noise power at room temperature T = 290 K inside a 10 MHz wireless channel (kB = 1.38 × 10⁻²³ J/K). Express in Watts and dBm.',
-          given: ['T = 290 K', 'B = 10⁷ Hz', 'kB = 1.38 × 10⁻²³ J/K'],
-          steps: [
-            {
-              label: 'Compute N0 = kB T',
-              mathLatex: 'N_0 = (1.38 \\times 10^{-23})(290) = 4.002 \\times 10^{-21}\\text{ W/Hz} \\;(-174\\text{ dBm/Hz})',
-              explanation: 'The universal -174 dBm/Hz thermal floor benchmark at room temperature.',
-            },
-            {
-              label: 'Multiply by 10 MHz bandwidth',
-              mathLatex: 'N = N_0 B = 4.002 \\times 10^{-14}\\text{ W} = -104\\text{ dBm}',
-              explanation: '10 log10(10⁷) = +70 dB added to -174 dBm/Hz equals -104 dBm.',
-            },
-          ],
-          finalAnswer: 'N = 4.0 × 10⁻¹⁴ W (-104 dBm).',
-        },
-        {
-          id: 'ex-ch4-1b',
-          title: 'Two-Stage Receiver LNA + Mixer Cascaded Noise Figure',
-          problemStatement: 'A superheterodyne front end cascades a low-noise RF amplifier (NF1 = 2 dB, G1 = 20 dB) into a noisy mixer (NF2 = 10 dB). Find overall noise figure NF_total in dB and effective noise temperature T_e.',
-          given: ['F1 = 10^0.2 = 1.585', 'G1 = 10^2 = 100', 'F2 = 10^1.0 = 10.0'],
-          steps: [
-            {
-              label: 'Apply Friis formula in linear units',
-              mathLatex: 'F_{\\text{total}} = 1.585 + \\frac{10.0 - 1}{100} = 1.585 + 0.090 = 1.675',
-              explanation: 'The 20 dB LNA gain suppresses the mixer’s 10 dB noise penalty by a factor of 100.',
-            },
-            {
-              label: 'Convert back to dB and Kelvin',
-              mathLatex: '\\text{NF}_{\\text{total}} = 10\\log_{10}(1.675) = 2.24\\text{ dB}, \\qquad T_e = (1.675 - 1)(290\\text{ K}) = 195.8\\text{ K}',
-              explanation: 'Putting the LNA first lowers cascaded NF from 10 dB down to 2.24 dB.',
-            },
-          ],
-          finalAnswer: 'Cascaded NF = 2.24 dB (T_e = 195.8 K).',
-        },
-        {
-          id: 'ex-ch4-1c',
-          title: 'Johnson–Nyquist Resistor Noise Voltage vs. Receiver Temperature & Bandwidth',
-          problemStatement: 'Compute the open-circuit RMS thermal noise voltage of a 50 Ω resistor across B = 1 MHz at T = 290 K, and compare the input noise floor of a cryogenic 55 K satellite LNA against a 290 K terrestrial receiver (both B = 180 kHz).',
-          given: ['R = 50 Ω', 'B = 1 MHz and 180 kHz', 'T = 290 K vs. 55 K'],
-          steps: [
-            {
-              label: 'Compute open-circuit Johnson–Nyquist RMS voltage (50 Ω, 1 MHz, 290 K)',
-              mathLatex: 'v_{n,\\text{rms}} = \\sqrt{4 k_B T R B} = \\sqrt{4(1.3806\\times 10^{-23})(290)(50)(10^6)} = 0.895\\,\\mu\\text{V}',
-              explanation: 'Into a matched 50 Ω load, delivered power is (0.895 μV / 2)² / 50 = 4.00 fW = k_B T B.',
-            },
-            {
-              label: 'Compare 55 K vs. 290 K noise floor in 180 kHz bandwidth',
-              mathLatex: 'P_{n,290} = k_B(290)(1.8\\times 10^5) = -121.4\\text{ dBm}, \\qquad P_{n,55} = -121.4 - 10\\log_{10}\\!\\left(\\frac{290}{55}\\right) = -128.6\\text{ dBm}',
-              explanation: 'Cooling the front end from 290 K to 55 K lowers the thermal noise floor by 7.22 dB without narrowing bandwidth.',
-            },
-          ],
-          finalAnswer: 'Open-circuit RMS noise = 0.895 μV (50 Ω, 1 MHz); 55 K receiver beats 290 K by +7.22 dB SNR.',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch4-1',
           myth: 'Channel attenuation shrinks receiver thermal noise along with the signal, leaving SNR unaffected.',
           reality: 'Path loss only attenuates transmitted signal power (a² Ps); thermal agitation inside the receiver LNA and antenna stays fixed at kB T_sys B, so SNR_pre drops dB-for-dB with path attenuation.',
           engineeringConsequence: 'Low-noise amplification belongs directly at the antenna feed before coaxial cable loss degrades F_total.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch4-1',
-          prompt: 'Swap the LNA (NF = 2 dB, G = 20 dB) and a 3 dB passive coaxial feed cable (F = 2, G = 0.5) at the front of a receiver. How much worse does NF_total become if the lossy cable comes BEFORE the LNA?',
-          hint: 'Loss before the LNA adds directly in dB: F_cable + (F_LNA − 1)/G_cable = 2 F_LNA.',
-          solutionSummary: 'Cable first gives NF ≈ 3 + 2 = 5.0 dB; LNA first gives F = 1.585 + (2−1)/100 = 1.595 (2.03 dB)—a 3 dB sensitivity loss.',
-          difficulty: 'intermediate',
-        },
-        {
-          id: 'exe-ch4-1b',
-          prompt: 'A single-stage RF receiver front end receives an input test tone with SNR_in = 24.0 dB and measures SNR_out = 19.5 dB at its output (referenced to T0 = 290 K). Calculate the receiver Noise Figure (dB), linear noise factor F, and equivalent input noise temperature T_e (K).',
-          hint: 'Use NF_dB = SNR_in,dB − SNR_out,dB, F = 10^(NF_dB / 10), and T_e = (F − 1) T0.',
-          solutionSummary: 'NF = 24.0 − 19.5 = 4.5 dB; F = 10^0.45 = 2.818; T_e = (2.818 − 1)(290 K) = 527.3 K (the front end adds 527 K of internal thermal noise).',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch4-1a',
-          chapterId: 'dc-ch4',
-          topicId: 'ch4-topic-1',
-          type: 'numerical',
-          prompt: 'A receiver at T0 = 290 K has noise bandwidth B = 100 kHz and overall Noise Figure NF = 4 dB. What is its input-referred noise floor in dBm?',
-          options: ['−174 dBm', '−124 dBm', '−120 dBm', '−114 dBm'],
-          correctIndex: 2,
-          explanation: 'N_floor = −174 dBm/Hz + 10 log10(10⁵) + 4 dB = −174 + 50 + 4 = −120 dBm.',
-          difficulty: 'foundational',
-        },
-        {
-          id: 'kc-ch4-1b',
-          chapterId: 'dc-ch4',
-          topicId: 'ch4-topic-1',
-          type: 'conceptual',
-          prompt: 'According to Friis’s cascaded noise figure formula, which receiver stage must simultaneously have the lowest noise figure and high gain?',
-          options: [
-            'The final baseband audio power amplifier',
-            'The first RF Low-Noise Amplifier (LNA) ahead of the mixer',
-            'The IF ceramic bandpass filter',
-            'The demodulator DC blocker',
-          ],
-          correctIndex: 1,
-          explanation: 'Stage-1 noise F1 adds directly without gain division, while G1 divides down all subsequent stages’ excess noise.',
-          difficulty: 'foundational',
         },
       ],
       summary: [
@@ -2686,84 +1936,12 @@ export const chapter4Noise: ChapterModule = {
       practicalApplications: [
         { system: 'RF Link Budget & Satellite Downlinks', role: 'Engineers verify Pre-Detection SNR clears detector threshold (~10 dB) while using FOM to size Post-Detection fidelity.' },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch4-2',
-          title: '5-Scheme Pre/Post/Reference SNR & FOM Comparison',
-          problemStatement: 'Five links deliver SR = 100 μW across W = 5 kHz in AWGN with N0 = 10⁻¹⁰ W/Hz (γ = SR/(N0 W) = 200 = 23.01 dB). Compute SNR_pre, SNR_post, and FOM for DSB-SC, SSB, AM (μ = 0.8), PM (β_PM = 3), and FM (β_FM = 3).',
-          given: ['SNR_ref = γ = 200 (23.01 dB)', 'μ = 0.8', 'β_PM = β_FM = 3'],
-          steps: [
-            {
-              label: 'DSB-SC & SSB',
-              mathLatex: '\\text{DSB: SNR}_{\\text{pre}}=20.0\\text{ dB},\\;\\text{SSB: SNR}_{\\text{pre}}=23.0\\text{ dB};\\quad \\text{Both: SNR}_{\\text{post}}=23.0\\text{ dB},\\;\\text{FOM}=1',
-              explanation: 'Both achieve FOM = 1 despite SSB having +3 dB higher pre-detection SNR.',
-            },
-            {
-              label: 'Conventional AM (μ = 0.8)',
-              mathLatex: '\\text{FOM}_{\\text{AM}} = \\frac{0.64}{2.64} = 0.242, \\quad \\text{SNR}_{\\text{post}} = 48.5\\;(16.86\\text{ dB})',
-              explanation: 'Carrier power overhead reduces output SNR by 6.15 dB relative to DSB-SC/SSB.',
-            },
-            {
-              label: 'PM vs FM (β = 3, BT = 2(3+1)W = 40 kHz)',
-              mathLatex: '\\text{SNR}_{\\text{pre}} = 13.98\\text{ dB};\\quad \\text{FOM}_{\\text{PM}} = \\frac{9}{2} = 4.5,\\quad \\text{FOM}_{\\text{FM}} = \\frac{27}{2} = 13.5',
-              explanation: 'Both clear threshold (13.98 dB > 10 dB); FM achieves 3× higher FOM (+4.77 dB) than PM.',
-            },
-          ],
-          finalAnswer: 'FOM ranking: FM (13.5) > PM (4.5) > DSB-SC = SSB (1.0) > AM (0.242).',
-        },
-        {
-          id: 'ex-ch4-2b',
-          title: 'Trading Modulation Bandwidth (NBFM vs. WBFM) Against AM at Target 35 dB Output SNR',
-          problemStatement: 'An audio tone (W = 15 kHz) requires Post-Detection SNR = 35 dB. Compare the required Reference SNR γ (and hence relative transmit power) for 100%-modulated Conventional AM, SSB, NBFM (β = 0.3), and WBFM (β = 5), checking whether FM clears the 11 dB threshold.',
-          given: ['Target SNR_post = 35 dB (3162 linear)', 'W = 15 kHz', 'Threshold SNR_pre ≥ 11 dB'],
-          steps: [
-            {
-              label: 'Evaluate AM (μ = 1, FOM = 1/3) and SSB (FOM = 1)',
-              mathLatex: '\\gamma_{\\text{SSB}} = 35.0\\text{ dB}, \\qquad \\gamma_{\\text{AM}} = 35.0 - 10\\log_{10}(1/3) = 39.77\\text{ dB}',
-              explanation: '100% AM needs 4.77 dB (+3×) more transmitter power than SSB.',
-            },
-            {
-              label: 'Evaluate NBFM (β = 0.3, FOM = 0.135) vs. WBFM (β = 5, FOM = 37.5 = +15.74 dB)',
-              mathLatex: '\\gamma_{\\text{NBFM}} = 35.0 - (-8.70) = 43.70\\text{ dB}, \\qquad \\gamma_{\\text{WBFM}} = 35.0 - 15.74 = 19.26\\text{ dB}',
-              explanation: 'Check WBFM threshold: SNR_pre = 19.26 − 10 log10(2·6) = 8.47 dB < 11 dB! To stay above threshold at 11 dB, γ must be ≥ 11 + 10.79 = 21.79 dB (yielding 37.5 dB output SNR).',
-            },
-          ],
-          finalAnswer: 'Required γ: WBFM (21.8 dB threshold-limited) < SSB (35.0 dB) < AM (39.8 dB) < NBFM (43.7 dB).',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch4-2',
           myth: 'Figure of Merit is computed as SNR_post / SNR_pre (or SSB beats DSB-SC in post-detection SNR because its pre-detection SNR is 3 dB higher).',
           reality: 'FOM is always SNR_post / SNR_ref where SNR_ref = SR/(N0 W). Using SNR_pre as denominator mixes RF bandwidth differences into the baseline; DSB-SC and SSB both achieve FOM = 1 at equal SR.',
           engineeringConsequence: 'Always check SNR_pre against threshold (~10 dB) and evaluate final link margin via SNR_post and FOM.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch4-2',
-          prompt: 'For SNR_ref = γ = 20 dB (100 linear), compute SNR_pre, SNR_post (dB), and FOM for SSB, DSB-SC, AM (μ = 1.0), PM (β_PM = 3), and FM (β_FM = 3).',
-          hint: 'Use BT/W = 1 (SSB), 2 (DSB-SC/AM), and 2(β+1) = 8 (PM/FM). Check whether SNR_pre > 10 dB.',
-          solutionSummary: 'SSB: pre 20.0 dB, post 20.0 dB, FOM 1; DSB-SC: pre 17.0 dB, post 20.0 dB, FOM 1; AM: pre 17.0 dB, post 15.2 dB, FOM 0.333; PM: pre 11.0 dB, post 26.5 dB, FOM 4.5; FM: pre 11.0 dB, post 31.3 dB, FOM 13.5.',
-          difficulty: 'intermediate',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch4-2',
-          chapterId: 'dc-ch4',
-          topicId: 'ch4-topic-2',
-          type: 'numerical',
-          prompt: 'At equal received power SR and reference SNR γ = 20 dB, which scheme has the highest Pre-Detection SNR, and how do FM (β = 3) and PM (β = 3) Figures of Merit compare above threshold?',
-          options: [
-            'Highest SNR_pre: DSB-SC; PM FOM equals FM FOM',
-            'Highest SNR_pre: SSB (20 dB); FM FOM (13.5) is 3× PM FOM (4.5)',
-            'Highest SNR_pre: FM; AM FOM exceeds DSB-SC',
-            'All five schemes share the same Pre-Detection SNR and FOM',
-          ],
-          correctIndex: 1,
-          explanation: 'SSB uses the narrowest RF bandwidth (BT = W), maximizing SNR_pre = γ = 20 dB. Above threshold, FM achieves (3/2)β² = 13.5 compared to PM’s (1/2)β² = 4.5.',
-          difficulty: 'intermediate',
         },
       ],
       summary: [
@@ -2874,27 +2052,6 @@ export const chapter4Noise: ChapterModule = {
       practicalApplications: [
         { system: '75 μs / 50 μs Commercial FM Broadcast & Vinyl RIAA Equalization', role: 'Applies identical high-frequency pre-boosting before noisy channels and de-emphasis at playback.' },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch4-4',
-          title: 'Broadcast FM De-Emphasis Gain',
-          problemStatement: 'For North American FM broadcast (τ = 75 μs → f1 = 2.12 kHz) and W = 15 kHz audio bandwidth, estimate the noise suppression factor D_de.',
-          given: ['f1 = 2.12 kHz', 'W = 15 kHz', 'W / f1 ≈ 7.08'],
-          steps: [
-            {
-              label: 'Compute ratio W / f1 and arctan(W/f1)',
-              mathLatex: '\\frac{W}{f_1} = 7.08, \\qquad \\arctan(7.08) = 1.430\\text{ rad}',
-              explanation: 'Evaluate the exact integral ratio.',
-            },
-            {
-              label: 'Evaluate D_de in linear and dB units',
-              mathLatex: 'D_{\\text{de}} = \\frac{(7.08)^3}{3(7.08 - 1.430)} = \\frac{354.9}{16.95} \\approx 20.9 \\; (+13.2\\text{ dB})',
-              explanation: 'De-emphasis adds over +13 dB of additional noise immunity on top of WBFM gain.',
-            },
-          ],
-          finalAnswer: 'De-emphasis improves output SNR by +13.2 dB.',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch4-4',
@@ -2903,52 +2060,6 @@ export const chapter4Noise: ChapterModule = {
             'Pre/de-emphasis reshapes smooth parabolic (f²) noise above threshold (+10–13 dB audio gain), whereas threshold clicks depend on RF pre-detection SNR = SR/(N0 BT) ahead of the discriminator.',
           engineeringConsequence:
             'Pair pre/de-emphasis for fidelity above threshold with PLL/FMFB threshold extension when links operate near 8–10 dB.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch4-4',
-          prompt:
-            'European FM broadcast uses τ = 50 μs instead of North America’s 75 μs. Compute the corner frequency f1 = 1/(2π τ) for τ = 50 μs.',
-          hint: 'Substitute τ = 50 × 10⁻⁶ s into 1/(2π τ).',
-          solutionSummary: 'f1 = 1 / (2π × 50 × 10⁻⁶) ≈ 3.18 kHz (vs. 2.12 kHz for 75 μs).',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch4-4a',
-          chapterId: 'dc-ch4',
-          topicId: 'ch4-topic-4',
-          type: 'conceptual',
-          prompt:
-            'Why does pairing transmitter Pre-Emphasis with receiver De-Emphasis boost FM post-detection SNR without distorting music?',
-          options: [
-            'It doubles transmitter RF carrier power',
-            'H_pe(f)·H_de(f) = 1 leaves the audio flat, while H_de(f) attenuates the demodulator’s high-frequency f² noise alone',
-            'It halves Carson bandwidth BT',
-            'It replaces the RF bandpass filter',
-          ],
-          correctIndex: 1,
-          explanation: 'The audio passes through both filters (flat net response), whereas discriminator noise enters after modulation and sees only the low-pass H_de(f).',
-          difficulty: 'foundational',
-        },
-        {
-          id: 'kc-ch4-4b',
-          chapterId: 'dc-ch4',
-          topicId: 'ch4-topic-4',
-          type: 'conceptual',
-          prompt:
-            'What happens if a receiver applies 75 μs de-emphasis without matching transmitter pre-emphasis?',
-          options: [
-            'Audio above 2.12 kHz rolls off at −20 dB/decade, sounding muffled despite lower noise',
-            'Audio treble increases by +20 dB/decade',
-            'FM becomes Conventional AM',
-            'Total RF bandwidth doubles',
-          ],
-          correctIndex: 0,
-          explanation: 'Without pre-emphasis compensation, H_de(f) attenuates genuine treble audio above f1 ≈ 2.12 kHz alongside noise.',
-          difficulty: 'intermediate',
         },
       ],
       summary: [
@@ -2961,7 +2072,6 @@ export const chapter4Noise: ChapterModule = {
         { title: 'Modern Digital and Analog Communication Systems (5th Ed.)', authorOrSource: 'B. P. Lathi & Zhi Ding' },
       ],
     },
-    topic4ChannelsAndImpairments,
     topic4PropagationAndLinkBudgets,
   ],
 };

@@ -106,12 +106,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'P(dBW)', meaning: 'Transmit power on the logarithmic decibel-watt scale', unit: 'dBW' },
           { symbol: 'P(W)', meaning: 'Actual electrical radio output power', unit: 'Watts (W)' },
         ],
-        numericalExampleSteps: [
-          'Suppose a satellite transmitter is rated at P(W) = 6.31 watts (default lab setting).',
-          'Take the base-10 logarithm: log10(6.31) ≈ 0.800.',
-          'Multiply by 10: 10 × 0.800 = 8.0 dBW. (For comparison, 10 W equals 10 × log10(10) = 10.0 dBW.)',
-        ],
-        numericalExampleResult: '6.31 W = 8.0 dBW',
         effectIfIncreased:
           'Raising transmit power increases Effective Isotropic Radiated Power (EIRP), raises Received Power at the ground station, and improves Signal-to-Noise Ratio.',
         effectIfDecreased:
@@ -138,12 +132,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: '\\lambda', meaning: 'Wavelength of the radio wave (c / f)', unit: 'meters (m)' },
           { symbol: '\\eta', meaning: 'Aperture efficiency (typically 0.55–0.70)', unit: 'dimensionless' },
         ],
-        numericalExampleSteps: [
-          'At S-Band frequency f = 2.25 GHz, wavelength λ = (3 × 10⁸ m/s) / (2.25 × 10⁹ Hz) ≈ 0.1332 m.',
-          'With a D = 0.87 m dish and efficiency η = 0.60: (π × 0.87 / 0.1332)² ≈ 20.52² ≈ 421.',
-          'Multiply by η = 0.60 → linear gain G ≈ 252.5, so G(dBi) = 10 × log10(252.5) ≈ 24.0 dBi.',
-        ],
-        numericalExampleResult: '0.87 m dish at 2.25 GHz ≈ 24.0 dBi',
         effectIfIncreased:
           'A larger or higher-gain dish captures more faint satellite energy, directly boosting Received Power and Link Margin without costing the satellite extra battery power.',
         effectIfDecreased:
@@ -170,12 +158,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'h', meaning: 'Satellite altitude straight above Earth’s surface', unit: 'km' },
           { symbol: '\\varepsilon', meaning: 'Antenna elevation angle above the horizon', unit: 'degrees' },
         ],
-        numericalExampleSteps: [
-          'Consider a Low Earth Orbit satellite at altitude h = 1,200 km.',
-          'Directly overhead (ε = 90°), slant range equals altitude: d = 1,200 km.',
-          'When the satellite sits lower in the sky at ε = 21° elevation, the diagonal geometry formula gives d ≈ 2,401 km—twice as far!',
-        ],
-        numericalExampleResult: 'h = 1,200 km at 21° elevation → d ≈ 2,400 km slant range',
         effectIfIncreased:
           'Greater slant range spreads the radio wave over a larger sphere in space, increasing Free-Space Path Loss and weakening the received signal.',
         effectIfDecreased:
@@ -202,13 +184,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'f', meaning: 'Radio carrier frequency', unit: 'gigahertz (GHz)' },
           { symbol: '92.45', meaning: 'Unit conversion constant for km and GHz', unit: 'dB' },
         ],
-        numericalExampleSteps: [
-          'Take default lab slant range d = 2,400 km and S-Band frequency f = 2.25 GHz.',
-          'Distance term: 20 × log10(2,400) = 20 × 3.3802 = 67.60 dB.',
-          'Frequency term: 20 × log10(2.25) = 20 × 0.3522 = 7.04 dB.',
-          'Add together: 67.60 + 7.04 + 92.45 = 167.09 dB ≈ 167.1 dB (estimated under free-space assumptions).',
-        ],
-        numericalExampleResult: 'FSPL = 167.1 dB',
         effectIfIncreased:
           'Higher path loss subtracts directly from Received Power, shrinking Link Margin.',
         effectIfDecreased:
@@ -235,13 +210,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'T_sys', meaning: 'Receiver system noise temperature', unit: 'Kelvins (K)' },
           { symbol: 'B', meaning: 'Channel bandwidth', unit: 'Hz' },
         ],
-        numericalExampleSteps: [
-          'With EIRP = 8 + 10 = 18.0 dBW, FSPL = 167.1 dB, clear-sky loss = 0.5 dB, and Rx Gain = 24.0 dBi:',
-          'Received Power = 18.0 − 167.1 − 0.5 + 24.0 = −125.6 dBW.',
-          'At Tsys = 55 K and B = 180,000 Hz, noise power N ≈ −158.6 dBW.',
-          'Pre-Detection SNR = −125.6 − (−158.6) = +33.0 dB.',
-        ],
-        numericalExampleResult: 'Rx Power = −125.6 dBW, Pre-Det SNR = +33.0 dB',
         effectIfIncreased:
           'Higher SNR produces smoother waveforms, cleaner I/Q dots, and zero bit errors in digital modes.',
         effectIfDecreased:
@@ -410,12 +378,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'c', meaning: 'Speed of light (299,792,458)', unit: 'm/s' },
           { symbol: 't', meaning: 'Total round-trip echo travel time', unit: 'seconds (s)' },
         ],
-        numericalExampleSteps: [
-          'Suppose an echo returns after t = 120 microseconds (120 × 10⁻⁶ s).',
-          'Total round-trip path = 299,792,458 × (120 × 10⁻⁶) ≈ 35,975 meters.',
-          'Divide by 2 for one-way distance: R = 35,975 / 2 ≈ 17,988 meters ≈ 18.0 km.',
-        ],
-        numericalExampleResult: '120 μs echo delay = 18.0 km target range',
         effectIfIncreased:
           'A target farther away takes longer to echo back, shifting the detected spike to the right in the Range Profile.',
         effectIfDecreased:
@@ -442,12 +404,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'B', meaning: 'Chirp frequency sweep bandwidth', unit: 'Hz' },
           { symbol: 'ΔR', meaning: 'Minimum distance to tell two targets apart', unit: 'meters (m)' },
         ],
-        numericalExampleSteps: [
-          'For an uncompressed τ = 10 μs pulse: ΔR = (299,792,458 × 10 × 10⁻⁶) / 2 ≈ 1,499 meters!',
-          'With Chirp Pulse Compression across B = 20 MHz: ΔR = 299,792,458 / (2 × 20 × 10⁶) ≈ 7.49 meters.',
-          'Compression sharpens range resolution by 200× without shrinking pulse energy!',
-        ],
-        numericalExampleResult: '10 μs uncomp = 1,499 m vs 20 MHz chirp = 7.49 m',
         effectIfIncreased:
           'Longer pulse duration sends more energy (better detection at distance) but worsens uncompressed resolution; wider chirp bandwidth sharpens compressed resolution.',
         effectIfDecreased:
@@ -472,12 +428,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'R_unamb', meaning: 'Maximum unambiguous range before echoes overlap', unit: 'meters (m)' },
           { symbol: 'PRF', meaning: 'Pulses transmitted per second', unit: 'Hz' },
         ],
-        numericalExampleSteps: [
-          'Use the default lab setting PRF = 3 kHz = 3,000 pulses per second.',
-          'Time between pulses = 1 / 3,000 = 333.3 microseconds.',
-          'R_unamb = 299,792,458 / (2 × 3,000) ≈ 49,965 meters ≈ 50.0 km.',
-        ],
-        numericalExampleResult: '3 kHz PRF → 50.0 km clear range window',
         effectIfIncreased:
           'Higher PRF tracks fast target speeds better, but shrinks the maximum unambiguous range window.',
         effectIfDecreased:
@@ -503,12 +453,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'v', meaning: 'Target radial speed (+ approaching, − receding)', unit: 'm/s' },
           { symbol: 'f_c', meaning: 'Radar carrier frequency', unit: 'Hz' },
         ],
-        numericalExampleSteps: [
-          'With an approaching target at v = +140 m/s and C-Band radar f_c = 5.6 GHz:',
-          'f_d = (2 × 140 × 5.6 × 10⁹) / 299,792,458.',
-          'f_d ≈ +5,230 Hz (positive shift means approaching; receding reverses to −5,230 Hz).',
-        ],
-        numericalExampleResult: '+140 m/s at 5.6 GHz → +5,230 Hz Doppler shift',
         effectIfIncreased:
           'Faster approaching speed pushes the Doppler peak farther right to higher positive frequencies.',
         effectIfDecreased:
@@ -670,12 +614,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
         sourceType: 'Equipment Specification',
         howObtained:
           'Chosen by selecting the laser transmitter module (1310 nm for shorter metro links, 1550 nm for long spans).',
-        numericalExampleSteps: [
-          'Compare two standard telecom laser wavelengths inside single-mode glass fiber:',
-          '1550 nm laser: attenuation α = 0.20 dB/km (lowest dimming), dispersion D ≈ 17 ps/(nm·km).',
-          '1310 nm laser: attenuation α = 0.35 dB/km, dispersion D ≈ 0 ps/(nm·km).',
-        ],
-        numericalExampleResult: '1550 nm = lowest loss; 1310 nm = minimal dispersion',
         effectIfIncreased:
           'Moving from 1310 nm to 1550 nm reduces fiber dimming per kilometer so light travels much farther before needing amplification.',
         effectIfDecreased:
@@ -701,12 +639,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'α', meaning: 'Fiber attenuation coefficient', unit: 'dB/km' },
           { symbol: 'L', meaning: 'Physical fiber cable length', unit: 'km' },
         ],
-        numericalExampleSteps: [
-          'Use default lab span: L = 80 km of 1550 nm fiber rated at α = 0.20 dB/km.',
-          'Multiply: L_total = 0.20 × 80 = 16.0 dB.',
-          'A 16 dB drop leaves about 2.5% of the launched brightness arriving at the end.',
-        ],
-        numericalExampleResult: '0.20 dB/km × 80 km = 16.0 dB total fiber loss',
         effectIfIncreased:
           'Longer fiber or higher attenuation dims the arriving laser beam and reduces Optical Signal-to-Noise Ratio.',
         effectIfDecreased:
@@ -733,12 +665,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'L_total', meaning: 'Total span attenuation loss', unit: 'dB' },
           { symbol: 'NF_EDFA', meaning: 'Amplifier noise figure', unit: 'dB' },
         ],
-        numericalExampleSteps: [
-          'With launch power = 0 dBm, span loss = 16.0 dB, and amplifier NF = 5.0 dB:',
-          'OSNR = 0 − 16.0 + 58 − 5.0 = 37.0 dB.',
-          'Stretching the span to 140 km (28 dB loss) drops OSNR to 25.0 dB.',
-        ],
-        numericalExampleResult: '80 km span → OSNR = 37.0 dB',
         effectIfIncreased:
           'Higher OSNR yields tight constellation clusters and clean binary decisions.',
         effectIfDecreased:
@@ -764,12 +690,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'R_s', meaning: 'Symbol (flash) rate', unit: 'GBaud' },
           { symbol: 'log2(M)', meaning: 'Bits per symbol (1 for OOK, 2 for QPSK, 4 for 16-QAM)', unit: 'bits/symbol' },
         ],
-        numericalExampleSteps: [
-          'At symbol rate R_s = 64 GBaud (64 billion symbols per second):',
-          'Beginner On-Off Keying (1 bit/symbol): R_b = 64 × 1 = 64 Gbps.',
-          'Advanced QPSK (2 bits/symbol): R_b = 64 × 2 = 128 Gbps; 16-QAM (4 bits/symbol): 256 Gbps.',
-        ],
-        numericalExampleResult: '64 GBaud = 64 Gbps (OOK) / 128 Gbps (QPSK)',
         effectIfIncreased:
           'Higher symbol rate increases speed, but shorter light flashes smear more easily from chromatic dispersion.',
         effectIfDecreased:
@@ -938,12 +858,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'd', meaning: 'Distance from cell tower to phone', unit: 'km' },
           { symbol: 'f', meaning: 'Carrier frequency', unit: 'GHz' },
         ],
-        numericalExampleSteps: [
-          'Stand d = 0.2 km (200 meters) away from a cell tower.',
-          'At 3.5 GHz: FSPL = 20·log10(0.2) + 20·log10(3.5) + 92.45 = −13.98 + 10.88 + 92.45 = 89.4 dB.',
-          'At 28 GHz (8× higher frequency): FSPL increases by 20·log10(8) ≈ 18.1 dB to 107.4 dB!',
-        ],
-        numericalExampleResult: '200 m path loss: 89.4 dB (3.5 GHz) vs 107.4 dB (28 GHz)',
         effectIfIncreased:
           'Higher frequency unlocks wider bandwidths, but shrinks cell coverage radius and requires stronger antenna focusing.',
         effectIfDecreased:
@@ -968,12 +882,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'N', meaning: 'Number of antenna elements working together', unit: 'elements' },
           { symbol: 'G_array', meaning: 'Maximum directional focusing gain', unit: 'dB' },
         ],
-        numericalExampleSteps: [
-          'With N = 16 antennas aimed accurately at the phone:',
-          'G_array = 10 × log10(16) ≈ 10 × 1.204 = 12.0 dB.',
-          'Doubling to 32 antennas adds +3 dB; 64 antennas gives 10 × log10(64) ≈ 18.1 dB.',
-        ],
-        numericalExampleResult: '16 antennas → +12.0 dB beamforming boost',
         effectIfIncreased:
           'More antennas produce a narrower, stronger beam, boosting Effective SNR and download speed when pointed correctly.',
         effectIfDecreased:
@@ -998,12 +906,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'B_c', meaning: 'Coherence bandwidth (flat-fading slice width)', unit: 'Hz' },
           { symbol: 'τ_rms', meaning: 'Multipath echo delay spread', unit: 'seconds (s)' },
         ],
-        numericalExampleSteps: [
-          'For an urban channel with delay spread τ_rms = 120 nanoseconds (120 × 10⁻⁹ s):',
-          '5 × τ_rms = 600 ns = 6 × 10⁻⁷ s.',
-          'B_c ≈ 1 / (6 × 10⁻⁷) ≈ 1.67 MHz—much narrower than a 200 MHz 5G channel!',
-        ],
-        numericalExampleResult: '120 ns echo spread → 1.67 MHz coherence bandwidth',
         effectIfIncreased:
           'Longer building echoes shrink coherence bandwidth and carve deeper frequency notches across the spectrum.',
         effectIfDecreased:
@@ -1023,12 +925,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
         sourceType: 'Calculated Value',
         howObtained:
           'Assigned by the cellular standard (e.g., 20–400 MHz) and combined with symbol efficiency and error rate.',
-        numericalExampleSteps: [
-          'Take a 200 MHz 5G channel using 16-QAM (4 bits per symbol) with ~22% overhead for guard intervals:',
-          'Usable spectral efficiency ≈ 4 × 0.78 = 3.12 bits/s/Hz.',
-          'Estimated Throughput ≈ 200 MHz × 3.12 ≈ 624 Mbps when Effective SNR is high.',
-        ],
-        numericalExampleResult: '200 MHz + clean 16-QAM ≈ 624 Mbps',
         effectIfIncreased:
           'Wider bandwidth directly increases peak download speed when signal quality is strong.',
         effectIfDecreased:
@@ -1197,12 +1093,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'A_m', meaning: 'Peak amplitude of the audio message wave', unit: 'volts (V)' },
           { symbol: 'A_c', meaning: 'Peak amplitude of the resting carrier wave', unit: 'volts (V)' },
         ],
-        numericalExampleSteps: [
-          'Suppose resting carrier height is A_c = 10 V and audio swing is A_m = 8.5 V.',
-          'Divide: μ = 8.5 / 10 = 0.85 (safe 85% modulation—no envelope pinching).',
-          'If audio climbs to 12 V (μ = 1.20 > 1.0), the bottom envelope reverses phase and distorts!',
-        ],
-        numericalExampleResult: 'A_m = 8.5 V, A_c = 10 V → μ = 0.85',
         effectIfIncreased:
           'Up to μ = 1.0, voice becomes louder and more power-efficient; past 1.0, envelope detection breaks down and causes severe distortion.',
         effectIfDecreased:
@@ -1227,12 +1117,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'η', meaning: 'Fraction of total power inside information sidebands', unit: '%' },
           { symbol: 'μ', meaning: 'AM modulation index', unit: 'dimensionless' },
         ],
-        numericalExampleSteps: [
-          'Plug the default lab modulation index μ = 0.85 into the efficiency formula:',
-          'μ² = 0.85² = 0.7225.',
-          'η = (0.7225 / (2 + 0.7225)) × 100% = (0.7225 / 2.7225) × 100% ≈ 26.5%.',
-        ],
-        numericalExampleResult: 'At μ = 0.85, 26.5% carries audio (73.5% stays in the carrier)',
         effectIfIncreased:
           'Higher modulation depth (up to μ = 1.0, max 33.3%) puts a larger share of electricity into the actual audio sidebands.',
         effectIfDecreased:
@@ -1258,12 +1142,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'Δf', meaning: 'Maximum frequency swing from center station', unit: 'kHz' },
           { symbol: 'f_m', meaning: 'Highest audio frequency (15 kHz for broadcast FM)', unit: 'kHz' },
         ],
-        numericalExampleSteps: [
-          'Standard broadcast FM uses peak deviation Δf = 75 kHz and audio limit f_m = 15 kHz.',
-          'Add them together: 75 + 15 = 90 kHz.',
-          'Multiply by 2: B_T = 2 × 90 = 180 kHz (fitting comfortably inside a 200 kHz FM channel).',
-        ],
-        numericalExampleResult: 'Δf = 75 kHz → B_T = 180 kHz occupied FM width',
         effectIfIncreased:
           'Wider deviation boosts FM post-detection SNR and music clarity while taking up more radio dial width.',
         effectIfDecreased:
@@ -1283,11 +1161,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
         sourceType: 'Scenario or Geometry',
         howObtained:
           'Determined by transmitter distance and local electrical weather noise—and adjustable in the lab to compare AM vs FM side by side.',
-        numericalExampleSteps: [
-          'At 18 dB channel SNR, AM envelope recovery achieves roughly ~11 dB output clarity.',
-          'At the exact same 18 dB channel SNR, Wideband FM boosts output SNR dramatically above 25 dB—until channel SNR drops below the ~10 dB FM threshold.',
-        ],
-        numericalExampleResult: 'Same 18 dB channel → FM vastly outperforms AM clarity',
         effectIfIncreased:
           'Stronger signal reduces static hiss in AM and keeps FM comfortably above threshold.',
         effectIfDecreased:
@@ -1455,12 +1328,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'SQNR', meaning: 'Ideal Signal-to-Quantization-Noise Ratio', unit: 'dB' },
           { symbol: 'N', meaning: 'Number of ADC bits per sample', unit: 'bits' },
         ],
-        numericalExampleSteps: [
-          'An 8-bit ADC has 2⁸ = 256 voltage steps: SQNR = 6.02(8) + 1.76 = 49.9 dB.',
-          'A 12-bit SDR ADC has 2¹² = 4,096 voltage steps: SQNR = 6.02(12) + 1.76 = 74.0 dB.',
-          'Every +1 bit adds ~6.02 dB (4× better power precision)!',
-        ],
-        numericalExampleResult: '8-bit = 49.9 dB SQNR vs 12-bit = 74.0 dB SQNR',
         effectIfIncreased:
           'More ADC bits drop the quantization noise floor dramatically so faint signals stay crisp beside strong neighbors.',
         effectIfDecreased:
@@ -1485,12 +1352,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'f_max', meaning: 'Highest distinct frequency captured cleanly', unit: 'Hz' },
           { symbol: 'f_s', meaning: 'ADC sampling frequency', unit: 'samples/second (Hz)' },
         ],
-        numericalExampleSteps: [
-          'At the simulation’s DSP sample rate f_s = 8,192 samples/sec:',
-          'The Nyquist half-rate is f_max = 8,192 / 2 = 4,096 Hz.',
-          'In complex I/Q SDR receivers, you can observe the full ±4,096 Hz span around your tuned frequency.',
-        ],
-        numericalExampleResult: '8,192 sps captures ±4,096 Hz around center',
         effectIfIncreased:
           'Higher sample rate widens the live radio waterfall span you can watch simultaneously.',
         effectIfDecreased:
@@ -1516,12 +1377,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'r_LPF', meaning: 'Normalized cutoff ratio (0.10 to 0.40)', unit: 'dimensionless' },
           { symbol: 'f_s', meaning: 'Sample rate', unit: 'Hz' },
         ],
-        numericalExampleSteps: [
-          'With default lab sample rate f_s = 8,192 Hz and cutoff ratio r_LPF = 0.22:',
-          'f_cutoff = 0.22 × 8,192 ≈ 1,802 Hz.',
-          'Any interference above 1,802 Hz is attenuated by the 33-tap FIR software filter.',
-        ],
-        numericalExampleResult: '0.22 × 8,192 Hz = 1,802 Hz filter cutoff',
         effectIfIncreased:
           'Wider cutoff passes wide modulation cleanly but admits more out-of-band noise.',
         effectIfDecreased:
@@ -1541,11 +1396,6 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
         sourceType: 'Measured Signal',
         howObtained:
           'Computed from amplitude mismatch and phase error between the I and Q receiver branches.',
-        numericalExampleSteps: [
-          'With 0% gain mismatch and 0° phase mismatch, mirror images are suppressed by 65 dB.',
-          'Introducing 15% gain imbalance drops Image Rejection Ratio sharply below 25 dB, creating a visible mirror spur on the opposite side of 0 Hz.',
-        ],
-        numericalExampleResult: 'Perfect I/Q = 65 dB rejection; mismatch creates mirror spur',
         effectIfIncreased:
           'Higher IRR means cleaner separation between desired stations and mirror-frequency ghosts.',
         effectIfDecreased:

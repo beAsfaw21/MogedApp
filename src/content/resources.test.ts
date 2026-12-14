@@ -44,7 +44,6 @@ test('Core Equation Sheet preserves original formulas and adds required coverage
     assert.ok(f.variables.length >= 2, `${id} needs variable definitions`);
     assert.ok(f.assumptions.length >= 1, `${id} needs assumptions`);
     assert.ok(f.practicalApplication.length > 10, `${id} needs practicalApplication`);
-    assert.ok(f.workedExample.steps.length >= 2, `${id} needs workedExample steps`);
     assert.ok(f.commonMistakes.length >= 1, `${id} needs commonMistakes`);
   }
 

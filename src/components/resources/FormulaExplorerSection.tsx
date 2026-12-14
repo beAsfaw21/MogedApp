@@ -288,7 +288,7 @@ export function FormulaExplorerSection({
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className={explorerModel && computed ? 'grid gap-4 sm:grid-cols-2' : ''}>
               <div className="ml-callout-indigo">
                 <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
                   Assumptions &amp; Validity
@@ -300,27 +300,31 @@ export function FormulaExplorerSection({
                 </ul>
               </div>
 
-              <div className="ml-panel rounded-xl border p-4">
-                <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                  Common Pitfalls
-                </h4>
-                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--ml-text-body)]">
-                  {formula.commonMistakes.map((m) => (
-                    <li key={m}>• <MathText text={m} /></li>
-                  ))}
-                </ul>
-              </div>
+              {explorerModel && computed && (
+                <div className="ml-panel rounded-xl border p-4">
+                  <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                    Common Pitfalls
+                  </h4>
+                  <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--ml-text-body)]">
+                    {formula.commonMistakes.map((m) => (
+                      <li key={m}>• <MathText text={m} /></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
 
-            <div className="ml-callout-accent text-xs">
-              <div className="ml-kicker">Practical Engineering Application</div>
-              <p className="mt-1.5 leading-relaxed text-[var(--ml-text-body)]">
-                {formula.practicalApplication}
-              </p>
-            </div>
+            {explorerModel && computed && (
+              <div className="ml-callout-accent text-xs">
+                <div className="ml-kicker">Practical Engineering Application</div>
+                <p className="mt-1.5 leading-relaxed text-[var(--ml-text-body)]">
+                  {formula.practicalApplication}
+                </p>
+              </div>
+            )}
           </div>
 
-          {/* Right Column: Interactive Parameter Explorer OR Worked Example */}
+          {/* Right Column: Interactive Parameter Explorer or Engineering Context */}
           <div className="space-y-5 lg:col-span-6 min-w-0">
             {explorerModel && computed ? (
               <div className="ml-panel rounded-xl border p-4 sm:p-5 min-w-0">
@@ -441,25 +445,22 @@ export function FormulaExplorerSection({
                 </div>
               </div>
             ) : (
-              <div className="ml-panel rounded-xl border p-5">
-                <h4 className="font-display text-sm font-semibold text-[var(--ml-accent-text)]">
-                  Worked Numerical Verification
-                </h4>
-                <div className="mt-2 text-sm font-semibold text-[var(--ml-text-primary)]">
-                  {formula.workedExample.title}
+              <div className="space-y-4">
+                <div className="ml-callout-accent text-xs">
+                  <div className="ml-kicker">Practical Engineering Application</div>
+                  <p className="mt-1.5 leading-relaxed text-[var(--ml-text-body)]">
+                    {formula.practicalApplication}
+                  </p>
                 </div>
-                <div className="mt-2 text-xs text-[var(--ml-text-muted)]">
-                  Given: {formula.workedExample.given.join(' · ')}
-                </div>
-                <ol className="mt-3 space-y-2 text-xs leading-relaxed text-[var(--ml-text-body)]">
-                  {formula.workedExample.steps.map((s, idx) => (
-                    <li key={s}>
-                      <span className="font-mono text-[var(--ml-accent-text)]">{idx + 1}.</span> <MathText text={s} />
-                    </li>
-                  ))}
-                </ol>
-                <div className="mt-3 border-t border-[var(--ml-border)] pt-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                  Result: <MathText text={formula.workedExample.finalResult} />
+                <div className="ml-panel rounded-xl border p-4">
+                  <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                    Common Pitfalls
+                  </h4>
+                  <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--ml-text-body)]">
+                    {formula.commonMistakes.map((m) => (
+                      <li key={m}>• <MathText text={m} /></li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             )}

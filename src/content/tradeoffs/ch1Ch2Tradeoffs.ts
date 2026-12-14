@@ -122,42 +122,6 @@ export const chapters1And2Tradeoffs: EngineeringComparisonModule[] = [
       controls: [],
       defaultConditions: {},
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch1-1',
-        title: 'Diagnosing Adjacent-Channel Interference from a Clock Driver',
-        scenarioPrompt:
-          'A microcontroller board passes 3.3 V logic threshold checks cleanly, yet nearby 433 MHz telemetry receivers experience severe desense. Which domain analysis isolates the root cause and guides the RC/ferrite fix?',
-        constraints: [
-          'Supply rail is steady at 3.3 V with negligible peak voltage overshoot.',
-          'Harmonic spurs near 433 MHz (odd multiples of fast edges) must be quantified in dBm.',
-          'A series RC snubber or ferrite filter needs cutoff placement verification.',
-        ],
-        options: [
-          {
-            methodId: 'time-domain',
-            label: 'Time-Domain Oscilloscope Inspection Only',
-            quickSummary: 'Check 0–3.3 V logic levels and rise time on screen.',
-          },
-          {
-            methodId: 'freq-domain',
-            label: 'Frequency-Domain FFT / Spectrum Analysis',
-            quickSummary: 'Measure high-order odd harmonic amplitudes at 433 MHz and filter attenuation.',
-          },
-        ],
-        recommendedMethodId: 'freq-domain',
-        optionFeedback: {
-          'time-domain':
-            'Viewing 0–3.3 V logic levels in time confirms valid digital thresholds, but -50 dBm RF harmonic leakage at 433 MHz is invisible at 1 V/div vertical scale.',
-          'freq-domain':
-            'Correct choice: logarithmic dBV/dBm frequency analysis exposes tiny high-order harmonic spurs >60 dB below the clock fundamental and reveals exact filter attenuation at 433 MHz.',
-        },
-        detailedAnalysis:
-          'Sharp digital edges create 1/n harmonic roll-off extending hundreds of megahertz above the clock rate. Because an oscilloscope displays linear volts, a 1 mV spur at 433 MHz disappears completely on a 3.3 V trace, whereas a logarithmic FFT spectrum plot immediately reveals the narrowband harmonic peak.',
-        whenAnotherWins:
-          'Switch back to Time-Domain analysis if you need to check setup/hold timing margins or verify that slowing edge rise time does not violate digital clock-skew specifications.',
-      },
-    ],
     references: [
       { title: 'Signals and Systems (2nd Ed.)', authorOrSource: 'Alan V. Oppenheim & Alan S. Willsky' },
     ],
@@ -270,41 +234,6 @@ export const chapters1And2Tradeoffs: EngineeringComparisonModule[] = [
         messageFreqHz: 32,
       },
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch1-2',
-        title: 'Bandlimited Baseband Pulse Shaping Under Tight Spectral Limits',
-        scenarioPrompt:
-          'You are transmitting a 10 kbps serial signal across a low-pass twisted-pair line limited to 30 kHz. Should you transmit raw rectangular square transitions or smoothed continuous slopes?',
-        constraints: [
-          'Channel cleanly passes harmonics only up to the 3rd harmonic (30 kHz).',
-          'Overshoot ringing above +10% can false-trigger comparator thresholds.',
-        ],
-        options: [
-          {
-            methodId: 'fourier-series',
-            label: 'Unfiltered Rectangular Square Pulses',
-            quickSummary: 'Retain sharp instantaneous vertical edges.',
-          },
-          {
-            methodId: 'fourier-transform',
-            label: 'Smooth Slope / Bandwidth-Shaped Pulses',
-            quickSummary: 'Eliminate jump discontinuities for 1/n²+ harmonic decay.',
-          },
-        ],
-        recommendedMethodId: 'fourier-transform',
-        optionFeedback: {
-          'fourier-series':
-            'Truncating a raw square wave at the 3rd harmonic leaves ~10% power missing and induces ~9% Gibbs ringing near every transition.',
-          'fourier-transform':
-            'Correct choice: continuous slopes concentrate ~98.6% of power inside the fundamental and eliminate Gibbs ringing under bandlimited filtering.',
-        },
-        detailedAnalysis:
-          'By Fourier theory, a signal with a step jump cannot roll off faster than 1/n, guaranteeing ~8.95% Gibbs overshoot whenever brick-wall filtered. Smoothing transitions (triangular, Gaussian, or raised-cosine shaping) boosts decay to 1/n² or faster so 30 kHz filtering passes the waveform cleanly.',
-        whenAnotherWins:
-          'Raw square waveforms are preferred inside short on-chip digital clock trees where noise margin requires crisp vertical switching thresholds and trace lengths are tiny.',
-      },
-    ],
     references: [
       { title: 'Signals and Systems (2nd Ed.)', authorOrSource: 'Alan V. Oppenheim & Alan S. Willsky' },
     ],
@@ -416,41 +345,6 @@ export const chapters1And2Tradeoffs: EngineeringComparisonModule[] = [
       controls: [],
       defaultConditions: {},
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch1-3',
-        title: 'Architecting a 5.8 GHz 40 MHz-Wide SDR Receiver',
-        scenarioPrompt:
-          'Your team must digitize a 40 MHz wide telemetry channel centered at 5.8 GHz using affordable microcontroller/FPGA ADCs (< 100 MSPS). Which architecture makes DSP feasible?',
-        constraints: [
-          'Available dual ADCs cap at 80 MSPS.',
-          'Demodulator must support SSB, FM, and future QAM constellations in software.',
-        ],
-        options: [
-          {
-            methodId: 'real-passband',
-            label: 'Direct Real-Valued RF Sampling at 5.8 GHz',
-            quickSummary: 'Sample antenna voltage directly at Nyquist > 11.6 GSPS.',
-          },
-          {
-            methodId: 'complex-iq',
-            label: 'Quadrature Down-Conversion to Complex Baseband I/Q',
-            quickSummary: 'Mix 5.8 GHz down with 90° LO to sample I(t) & Q(t) at ~50 MSPS.',
-          },
-        ],
-        recommendedMethodId: 'complex-iq',
-        optionFeedback: {
-          'real-passband':
-            'Sampling a 5.8 GHz real carrier above Nyquist demands >11.6 GSPS converters—costing orders of magnitude above budget.',
-          'complex-iq':
-            'Correct choice: complex I/Q down-conversion translates the 40 MHz channel to [-20, +20] MHz around DC, comfortably sampled by affordable 50–80 MSPS ADCs.',
-        },
-        detailedAnalysis:
-          'Complex baseband equivalence shrinks sampling rate from 2(fc + B/2) down to B per branch while exposing instantaneous amplitude, phase, and asymmetric sidebands cleanly to FPGA/DSP code.',
-        whenAnotherWins:
-          'At HF/low-VHF bands (< 30 MHz), modern 14-bit 100 MSPS ADCs can sample the real RF spectrum directly without analog I/Q mixers, eliminating I/Q imbalance.',
-      },
-    ],
     references: [
       { title: 'Digital Communications (5th Ed.)', authorOrSource: 'John G. Proakis & Masoud Salehi' },
     ],
@@ -579,41 +473,6 @@ export const chapters1And2Tradeoffs: EngineeringComparisonModule[] = [
       },
       showSnrSweep: true,
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch2-1',
-        title: 'Solar-Powered Remote Weather Sensor Beacon vs. Public Broadcast',
-        scenarioPrompt:
-          'You are designing a point-to-point battery/solar telemetry transmitter operating on a 25 mW power budget sending sensor waveforms back to a central AC-powered base station. Which modulation technique minimizes transmitter power drain?',
-        constraints: [
-          'Transmitter solar power is strictly limited; every milliwatt counts.',
-          'Only one AC-powered base-station receiver exists, so DSP carrier recovery at Rx is inexpensive.',
-          'Channel bandwidth allocation comfortably fits 2W.',
-        ],
-        options: [
-          {
-            methodId: 'am',
-            label: 'Conventional AM (μ = 0.7)',
-            quickSummary: 'Keep carrier intact for simple envelope detection at the base station.',
-          },
-          {
-            methodId: 'dsb-sc',
-            label: 'DSB-SC with Coherent Base Station Rx',
-            quickSummary: 'Suppress carrier completely so 100% of 25 mW goes into sidebands.',
-          },
-        ],
-        recommendedMethodId: 'dsb-sc',
-        optionFeedback: {
-          am: 'At μ = 0.7, Conventional AM wastes 80.3% of the sensor’s precious 25 mW battery budget on an unmodulated carrier just to simplify a single powered base station.',
-          'dsb-sc':
-            'Correct choice: DSB-SC puts 100% of the 25 mW into sideband power, achieving >5× higher usable signal power at the base station without increasing battery draw.',
-        },
-        detailedAnalysis:
-          'Because there is only one mains-powered receiver and a power-starved remote transmitter, shifting synchronization complexity to the base station yields a massive +7.1 dB power efficiency gain (at μ = 0.7) without touching channel bandwidth.',
-        whenAnotherWins:
-          'If you instead broadcast regional weather alerts to 500,000 low-cost handheld emergency radios from a mains-powered tower, Conventional AM wins decisively because cheap diode receivers dominate total system cost.',
-      },
-    ],
     references: [
       { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
     ],
@@ -760,48 +619,6 @@ export const chapters1And2Tradeoffs: EngineeringComparisonModule[] = [
         loPhaseErrorDeg: 0,
       },
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch2-2',
-        title: 'Packing HF Voice Channels vs. Transmitting Composite Video Sync',
-        scenarioPrompt:
-          'You are upgrading a crowded High-Frequency (3–30 MHz) maritime voice network limited to 3 kHz channels (speech band 300–3000 Hz) and minimal battery power. Which scheme fits best?',
-        constraints: [
-          'Channel spacing is strictly 3 kHz (W = 3 kHz max).',
-          'Speech energy begins at 300 Hz, providing a natural transition band near DC.',
-          'Every dB of battery power efficiency improves range.',
-        ],
-        options: [
-          {
-            methodId: 'dsb-sc',
-            label: 'DSB-SC',
-            quickSummary: '100% power efficiency, 6 kHz occupied bandwidth.',
-          },
-          {
-            methodId: 'ssb-usb',
-            label: 'SSB-USB (Single Sideband)',
-            quickSummary: '100% power efficiency, 3 kHz occupied bandwidth.',
-          },
-          {
-            methodId: 'vsb-analytical',
-            label: 'VSB (Vestigial Sideband)',
-            quickSummary: 'Preserves DC down to 0 Hz with extra vestige bandwidth.',
-          },
-        ],
-        recommendedMethodId: 'ssb-usb',
-        optionFeedback: {
-          'dsb-sc': 'DSB-SC requires 2W = 6 kHz, overflowing the strict 3 kHz maritime channel allocation.',
-          'ssb-usb':
-            'Correct choice: SSB fits the 3 kHz speech signal inside 3 kHz RF bandwidth at 100% power efficiency, and the 0–300 Hz speech gap allows practical sideband filtering.',
-          'vsb-analytical':
-            'VSB adds vestige width fv > 3 kHz unnecessarily since voice carries no DC video sync content.',
-        },
-        detailedAnalysis:
-          'Voice links above 300 Hz are the textbook match for SSB: no carrier overhead, half the bandwidth of AM/DSB-SC, and immunity to selective ionospheric fading between upper and lower sidebands.',
-        whenAnotherWins:
-          'Switch to VSB when transmitting analog/digital television video (which carries essential 0–60 Hz vertical sync energy), or DSB-SC when bandwidth is unconstrained and modulator cost must be minimal.',
-      },
-    ],
     references: [
       { title: 'Modern Digital and Analog Communication Systems', authorOrSource: 'B. P. Lathi & Zhi Ding' },
     ],
@@ -956,41 +773,6 @@ export const chapters1And2Tradeoffs: EngineeringComparisonModule[] = [
         snrDb: 20,
       },
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch2-3',
-        title: 'Recovering Deeply Faded / Over-Modulated Shortwave AM Signals',
-        scenarioPrompt:
-          'A shortwave monitoring station receives a distant AM broadcast whose carrier experiences selective fading (effectively pushing local modulation index μ > 1.2) and weak 8 dB SNR. Which receiver detector maintains intelligible audio?',
-        constraints: [
-          'Transmitter cannot be changed (legacy AM signal arriving at Rx).',
-          'Received signal suffers temporary carrier fade (effective μ > 1.2) and 8 dB SNR.',
-        ],
-        options: [
-          {
-            methodId: 'am-env',
-            label: 'Standard Diode Envelope Detector',
-            quickSummary: 'Low-cost passive diode + RC detector.',
-          },
-          {
-            methodId: 'am-coh',
-            label: 'Synchronous Coherent AM Detector (PLL)',
-            quickSummary: 'Lock local oscillator onto carrier average phase and mix synchronously.',
-          },
-        ],
-        recommendedMethodId: 'am-coh',
-        optionFeedback: {
-          'am-env':
-            'When selective fading drops the carrier below the sidebands (effective μ > 1), a diode envelope detector folds the waveform into severe harmonic distortion and suffers low-SNR suppression.',
-          'am-coh':
-            'Correct choice: a coherent synchronous detector multiplies by the steady PLL phase reference, preserving exact message polarity even when carrier fades cause μ_eff > 1.',
-        },
-        detailedAnalysis:
-          'Coherent detection treats conventional AM linearly as carrier-plus-sidebands, remaining distortion-free regardless of μ > 1 and eliminating noncoherent low-SNR threshold noise.',
-        whenAnotherWins:
-          'For millions of inexpensive consumer AM radios receiving strong local stations (SNR > 25 dB, μ ≤ 0.9), simple diode envelope detectors win on battery life and bill-of-materials cost.',
-      },
-    ],
     references: [
       { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
     ],
@@ -1222,46 +1004,6 @@ export const chapters1And2Tradeoffs: EngineeringComparisonModule[] = [
       },
       showSnrSweep: true,
     },
-    decisionScenarios: [
-      {
-        id: 'scen-ch2-4',
-        title: 'Selecting an AM Architecture for Video vs. Mass Radio vs. HF Voice',
-        scenarioPrompt:
-          'A broadcast engineer must transmit composite video telemetry containing strong 0–100 Hz DC sync pulses across a tight 1.25W RF channel allocation to coherent base receivers. Which AM-family technique fits?',
-        constraints: [
-          'Baseband signal contains vital DC and very-low-frequency energy.',
-          'Channel allocation strictly forbids full 2W double-sideband occupancy.',
-          'Coherent carrier recovery is available at the receivers.',
-        ],
-        options: [
-          {
-            methodId: 'am',
-            label: 'Conventional AM',
-            quickSummary: 'Occupies 2W and wastes ≥ 66.7% power in the carrier.',
-          },
-          {
-            methodId: 'ssb-usb',
-            label: 'SSB (Single Sideband)',
-            quickSummary: 'Occupies W but fails on near-DC signal components.',
-          },
-          {
-            methodId: 'vsb',
-            label: 'VSB (Vestigial Sideband)',
-            quickSummary: 'Occupies W + fv while preserving DC cleanly.',
-          },
-        ],
-        recommendedMethodId: 'vsb',
-        optionFeedback: {
-          am: 'Conventional AM requires 2W bandwidth, violating the 1.25W spectral limit.',
-          'ssb-usb': 'Pure SSB cannot cut cleanly at fc without distorting the essential 0–100 Hz DC sync energy.',
-          vsb: 'Correct choice: VSB preserves DC and low frequencies via H(fc+f)+H(fc−f)=1 while fitting cleanly inside W + fv.',
-        },
-        detailedAnalysis:
-          'VSB was specifically engineered to solve the gap between DSB-SC (2W, supports DC) and SSB (W, fails near DC), making it the backbone of broadcast television and 8-VSB digital links.',
-        whenAnotherWins:
-          'Switch to SSB for 300–3400 Hz speech channels with a natural DC gap, DSB-SC when 2W bandwidth is plentiful and simple balanced mixers suffice, or Conventional AM when millions of ultra-cheap diode radios must receive the broadcast.',
-      },
-    ],
     references: [
       { title: 'Communication Systems (5th Ed.)', authorOrSource: 'Simon Haykin & Michael Moher' },
       { title: 'Modern Digital and Analog Communication Systems', authorOrSource: 'B. P. Lathi & Zhi Ding' },

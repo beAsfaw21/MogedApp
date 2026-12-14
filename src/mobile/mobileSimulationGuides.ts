@@ -695,6 +695,105 @@ export const MOBILE_SIMULATION_GUIDES: Partial<
         'De-emphasis alone suppresses high-frequency noise and message alike; matched pre-emphasis restores the message while keeping noise low.',
     }),
   },
+
+  'pll-fm-threshold-lab': {
+    exploreSummary:
+      'Explore closed-loop Phase-Locked Loop FM demodulation, loop bandwidth vs noise filtering, capture/lock range, and the emergent FM threshold knee.',
+    controlHints: {
+      snrDb: 'Lower CNR toward the ~9–12 dB knee to trigger cycle slips and impulsive clicks.',
+      modIndex: 'Higher FM deviation/β raises post-detection FM gain above threshold.',
+      waveform: 'Compare sinusoidal, triangular, and square-wave FM tracking.',
+    },
+    presets: {
+      basic: {
+        label: 'Basic',
+        summary: 'Clean locked tracking at 18 dB CNR.',
+        apply: () => ({ waveform: 'sine', frequencyHz: 40, modIndex: 3.0, snrDb: 18 }),
+      },
+      intermediate: {
+        label: 'Intermediate',
+        summary: 'Near-threshold operation with occasional phase slips.',
+        apply: () => ({ waveform: 'sine', frequencyHz: 40, modIndex: 3.0, snrDb: 8 }),
+      },
+      custom: {
+        label: 'Custom',
+        summary: 'Run all 5 PLL experiments and loop filter tuning.',
+        apply: () => ({}),
+      },
+    },
+    observe: (_params, measurements) => ({
+      tone: 'nominal',
+      statusLabel: 'Closed-Loop PLL',
+      headline: `FM Bandwidth ${measurements.carsonBandwidthHz.toFixed(0)} Hz`,
+      explanation:
+        'Loop control voltage v(t) tracks instantaneous frequency deviation (f_i − f_free)/K_v while loop bandwidth B_L trades noise immunity against tracking speed.',
+    }),
+  },
+
+  'superhet-receiver-lab': {
+    exploreSummary:
+      'Trace RF preselection, LO mixing (f_in ± f_LO), image-frequency interference, IF filtering, AGC action, and cascaded Noise Figure.',
+    controlHints: {
+      carrierFreqHz: 'Compare high-side vs. low-side LO injection and tuning ratios.',
+      demodOverride: 'Match detector architecture to AM, DSB-SC, SSB, or FM.',
+    },
+    presets: {
+      basic: {
+        label: 'Basic',
+        summary: 'Standard 455 kHz AM superheterodyne reception.',
+        apply: () => ({ waveform: 'sine', frequencyHz: 40, snrDb: 18 }),
+      },
+      intermediate: {
+        label: 'Intermediate',
+        summary: 'Image-frequency interference stress test.',
+        apply: () => ({ waveform: 'sine', frequencyHz: 40, snrDb: 12 }),
+      },
+      custom: {
+        label: 'Custom',
+        summary: 'Adjust RF preselector, IF filter order/BW, and AGC.',
+        apply: () => ({}),
+      },
+    },
+    observe: () => ({
+      tone: 'nominal',
+      statusLabel: 'Superhet Chain',
+      headline: 'Multi-stage RF → IF → Baseband analysis active',
+      explanation:
+        'Only RF preselection ahead of the mixer attenuates f_image = f_RF ± 2·f_IF before it aliases onto f_IF.',
+    }),
+  },
+
+  'radio-link-budget-lab': {
+    exploreSummary:
+      'Design RF links using Friis free-space, log-distance, two-ray, Rayleigh, and Rician propagation models alongside 4/3-Earth Fresnel clearance.',
+    controlHints: {
+      snrDb: 'Monitor Link Margin relative to required Fade Margin and Sensitivity.',
+    },
+    presets: {
+      basic: {
+        label: 'Basic',
+        summary: 'Unobstructed 10 km 2.4 GHz Friis link budget.',
+        apply: () => ({ waveform: 'sine', frequencyHz: 40, snrDb: 16 }),
+      },
+      intermediate: {
+        label: 'Intermediate',
+        summary: 'Compare multipath fading vs average path loss.',
+        apply: () => ({ waveform: 'sine', frequencyHz: 40, snrDb: 10 }),
+      },
+      custom: {
+        label: 'Custom',
+        summary: 'Tune power units, Fresnel obstacles, and design challenges.',
+        apply: () => ({}),
+      },
+    },
+    observe: () => ({
+      tone: 'nominal',
+      statusLabel: 'Link Budget',
+      headline: 'Friis, Fresnel & Propagation Models active',
+      explanation:
+        'Ensure ≥ 60% First Fresnel Zone clearance and positive Fade Margin above receiver sensitivity.',
+    }),
+  },
 };
 
 export function getMobileSimulationGuide(

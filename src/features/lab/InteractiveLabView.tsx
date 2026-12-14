@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ExperimentContextHeader } from '../../components/lab/ExperimentContextHeader';
+import { ModulationSchemeLabPanel } from '../../components/lab/ModulationSchemeLabPanel';
 import { SignalChainAnimator } from '../../components/lab/SignalChainAnimator';
 import { SimulationPlaybackBar } from '../../components/lab/SimulationPlaybackBar';
 import { BroadcastExperimentPanel } from '../../components/lab/experiments/BroadcastExperimentPanel';
@@ -88,6 +89,7 @@ type LabPresetId =
   | 'low-snr'
   | 'custom';
 
+type LabWorkspaceMode = 'general' | 'scheme-analysis';
 type ControlTab = 'source' | 'txrx' | 'channel' | 'all';
 type TimeWindowOption = 130 | 320 | 640;
 type SpectrumSpanOption = 'auto' | 600 | 1600 | 3200;
@@ -267,6 +269,13 @@ export function InteractiveLabView({
     }
   );
   const [isAdvancedMode, setIsAdvancedMode] = useState(false);
+  const [labMode, setLabMode] = useState<LabWorkspaceMode>('general');
+
+  useEffect(() => {
+    if (externalPreset || activeExperimentId) {
+      setLabMode('general');
+    }
+  }, [externalPreset, activeExperimentId]);
 
   useEffect(() => {
     if (!activeExperimentId) return;
@@ -641,6 +650,47 @@ export function InteractiveLabView({
         </div>
       )}
 
+      {/* Laboratory Mode Switcher */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ml-border)] pb-4">
+        <div
+          className="ml-segmented"
+          role="tablist"
+          aria-label="Laboratory mode"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={labMode === 'general'}
+            data-active={labMode === 'general'}
+            onClick={() => setLabMode('general')}
+            onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
+            className="ml-segmented-tab whitespace-nowrap"
+          >
+            General Laboratory
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={labMode === 'scheme-analysis'}
+            data-active={labMode === 'scheme-analysis'}
+            onClick={() => setLabMode('scheme-analysis')}
+            onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
+            className="ml-segmented-tab whitespace-nowrap"
+          >
+            Modulation/Demodulation Scheme Analysis
+          </button>
+        </div>
+        <div className="text-xs font-mono text-[var(--ml-text-muted)]">
+          {labMode === 'general'
+            ? 'Full Tx/Channel/Rx DSP workbench & application experiments'
+            : 'Analog communication schemes · Interactive block diagrams & node probes'}
+        </div>
+      </div>
+
+      {labMode === 'scheme-analysis' ? (
+        <ModulationSchemeLabPanel />
+      ) : (
+        <>
       {/* Header & Experiment Presets */}
       <div className="border-b border-[var(--ml-border)] pb-5 sm:pb-7">
         <div className="flex flex-col gap-3.5 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -1784,6 +1834,8 @@ export function InteractiveLabView({
           </section>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

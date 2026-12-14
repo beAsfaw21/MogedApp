@@ -118,9 +118,9 @@ test('all published chapters 1-5 include complete topics matching topicTitles', 
         : ch.id === 'dc-ch2'
           ? 5
           : ch.id === 'dc-ch3'
-            ? 6
+            ? 5
             : ch.id === 'dc-ch4'
-              ? 6
+              ? 5
               : 10;
     assert.equal(ch.topics.length, expectedCount, `${ch.id} should have ${expectedCount} full topics`);
     assert.equal(ch.topics.length, ch.topicTitles.length, `${ch.id} topicTitles mismatch`);
@@ -129,21 +129,26 @@ test('all published chapters 1-5 include complete topics matching topicTitles', 
       seenTopicIds.add(topic.id);
       assert.ok(topic.equations.length >= 1, `${topic.id} missing equations`);
       assert.ok(topic.derivations.length >= 1, `${topic.id} missing derivations`);
-      assert.ok(topic.workedExamples.length >= 1, `${topic.id} missing workedExamples`);
       assert.ok(topic.misconceptions.length >= 1, `${topic.id} missing misconceptions`);
-      assert.ok(topic.exercises.length >= 1, `${topic.id} missing exercises`);
-      assert.ok(topic.knowledgeCheck.length >= 1, `${topic.id} missing knowledgeCheck`);
       assert.ok(topic.summary.length >= 1, `${topic.id} missing summary`);
       assert.ok(topic.references.length >= 1, `${topic.id} missing references`);
-      assert.ok(topic.simulation, `${topic.id} missing simulation`);
-      if (topic.id === 'ch3-topic-2') {
-        assert.equal(topic.simulation.presetMode, 'bessel-carson-lab');
+      if (topic.id === 'ch1-topic-0') {
+        assert.equal(topic.simulation, undefined, 'ch1-topic-0 must not have a simulation');
+      } else {
+        assert.ok(topic.simulation, `${topic.id} missing simulation`);
+      }
+      if (topic.id === 'ch1-topic-1') {
+        assert.equal(topic.simulation?.presetMode, 'signals-energy-power-symmetry');
+      } else if (topic.id === 'ch1-topic-lti') {
+        assert.equal(topic.simulation?.presetMode, 'continuous-convolution-lab');
+      } else if (topic.id === 'ch3-topic-2') {
+        assert.equal(topic.simulation?.presetMode, 'bessel-carson-lab');
       } else if (topic.id === 'ch4-topic-1') {
-        assert.equal(topic.simulation.presetMode, 'awgn-channel-lab');
+        assert.equal(topic.simulation?.presetMode, 'awgn-channel-lab');
       } else if (topic.id === 'ch4-topic-2') {
-        assert.equal(topic.simulation.presetMode, 'analog-noise-fom-lab');
+        assert.equal(topic.simulation?.presetMode, 'analog-noise-fom-lab');
       } else if (topic.id === 'ch4-topic-4') {
-        assert.equal(topic.simulation.presetMode, 'fm-pre-de-emphasis-lab');
+        assert.equal(topic.simulation?.presetMode, 'fm-pre-de-emphasis-lab');
       }
     }
   }
@@ -194,22 +199,7 @@ test('all Engineering Trade-off Lab comparisons link to valid chapters/topics an
 
     assert.ok(cmp.methods.length >= 2, `${cmp.id} needs >= 2 methods`);
     assert.ok(cmp.comparisonParameters.length >= 3, `${cmp.id} needs >= 3 comparison parameters`);
-    assert.ok(cmp.decisionScenarios.length >= 1, `${cmp.id} needs >= 1 decision scenario`);
     assert.ok(cmp.references.length >= 1, `${cmp.id} needs >= 1 reference`);
-
-    for (const scen of cmp.decisionScenarios) {
-      const optIds = new Set(scen.options.map((o) => o.methodId));
-      assert.ok(
-        optIds.has(scen.recommendedMethodId),
-        `${cmp.id}/${scen.id} recommendedMethodId missing from options`
-      );
-      for (const opt of scen.options) {
-        assert.ok(
-          Boolean(scen.optionFeedback[opt.methodId]),
-          `${cmp.id}/${scen.id} missing feedback for ${opt.methodId}`
-        );
-      }
-    }
 
     if (
       cmp.interactiveComparison.enabled &&
