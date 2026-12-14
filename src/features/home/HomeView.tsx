@@ -51,7 +51,7 @@ const EXPERIENCE_PREVIEWS: Array<{
     title: 'Structured Engineering Chapters',
     subtitle: 'Chapters 1–4 Published · 5–7 Roadmap',
     description:
-      'Step-by-step continuous-wave theory with exact KaTeX derivations, worked examples, and inline interactive widgets.',
+      'Step-by-step continuous-wave theory with exact KaTeX derivations, physical intuition, and inline interactive simulations.',
     highlights: ['Signals & Fourier Spectra', 'AM, DSB-SC & Envelope', 'Angle Modulation & AWGN'],
     actionLabel: 'Browse Chapters',
     icon: BookOpen,
@@ -149,7 +149,7 @@ const ROADMAP_MILESTONES = [
     number: '06',
     title: 'Learning Intelligence',
     status: 'Planned',
-    summary: 'Saved laboratory experiments, adaptive assessments, and multi-subject progress analytics.',
+    summary: 'Saved laboratory experiments, parameter presets, and multi-subject simulation workflows.',
   },
 ];
 
@@ -661,7 +661,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                     'Multi-level Concept Explanations',
                     'Step-by-Step Equation Breakdown',
                     'Live Simulation Parameter Diagnosis',
-                    'Course-Grounded Practice Hints',
+                    'Course-Grounded Concept Explanations',
                   ].map((capability) => (
                     <div
                       key={capability}
@@ -699,7 +699,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 Platform Development Roadmap
               </h2>
               <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl">
-                Progressive milestone delivery ensuring mathematical rigor before expanding into digital constellations, AI tutoring, and adaptive assessments.
+                Progressive milestone delivery ensuring mathematical rigor before expanding into digital constellations, interactive labs, and AI tutoring.
               </p>
             </div>
             <div className="flex items-center justify-between gap-3 shrink-0">

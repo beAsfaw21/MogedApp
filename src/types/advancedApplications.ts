@@ -58,29 +58,6 @@ export interface AdvancedSystemComparisonTable {
   }>;
 }
 
-export interface AdvancedWorkedExample {
-  id: string;
-  title: string;
-  problemStatement: string;
-  given: string[];
-  required: string;
-  equationLatex: string;
-  substitutionLatex: string;
-  intermediateSteps: string[];
-  finalAnswer: string;
-  engineeringInterpretation: string;
-}
-
-export interface AdvancedDesignChallenge {
-  id: string;
-  title: string;
-  scenario: string;
-  requirements: string[];
-  hints: string[];
-  workedSolution: string[];
-  justificationSummary: string;
-}
-
 export interface AdvancedInteractiveExperimentGuide {
   id: string;
   title: string;
@@ -89,21 +66,6 @@ export interface AdvancedInteractiveExperimentGuide {
   computedMetrics: string[];
   simplifiedAssumptions: string[];
   observationPrompts: string[];
-}
-
-export interface AdvancedAssessmentQuestion {
-  id: string;
-  category:
-    | 'conceptual'
-    | 'numerical'
-    | 'design-decision'
-    | 'interpretation'
-    | 'misconception';
-  prompt: string;
-  equationLatex?: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
 }
 
 export interface AdvancedReferenceEntry {
@@ -133,9 +95,6 @@ export interface AdvancedApplicationGuide {
   engineeringPrinciples: AdvancedEngineeringPrinciple[];
   equations: AdvancedEquationEntry[];
   systemComparison: AdvancedSystemComparisonTable;
-  workedExamples: AdvancedWorkedExample[];
-  designChallenges: AdvancedDesignChallenge[];
   interactiveExperiments: AdvancedInteractiveExperimentGuide[];
-  knowledgeCheck: AdvancedAssessmentQuestion[];
   references: AdvancedReferenceEntry[];
 }

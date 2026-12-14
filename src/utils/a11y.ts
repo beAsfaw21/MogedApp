@@ -200,7 +200,6 @@ export const ROUTE_TITLES: Record<string, string> = {
   tradeoffs: 'Engineering Trade-offs',
   applications: 'System Applications',
   resources: 'Resources & Formula Sheet',
-  assessments: 'Self-Check Assessments',
   architecture: 'Architecture Docs',
 };
 

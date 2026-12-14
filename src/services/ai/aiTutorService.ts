@@ -68,7 +68,7 @@ class MilestonePlaceholderAITutorClient implements AITutorClient {
       ],
       suggestedNextActions: [
         'Explore the interactive simulation parameters directly in the Laboratory.',
-        'Review the KaTeX derivations and worked examples in the active chapter.',
+        'Review the KaTeX derivations and physical interpretations in the active chapter.',
       ],
     };
   }

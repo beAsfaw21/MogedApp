@@ -2,10 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Compass,
   Info,
   Scale,
   SlidersHorizontal,
@@ -75,7 +73,6 @@ export function TradeoffComparisonModule({
   );
   const [spectrumCompareMode, setSpectrumCompareMode] = useState<'single' | 'side-by-side'>('single');
   const [hoverSweepPoint, setHoverSweepPoint] = useState<SnrSweepPoint | null>(null);
-  const [scenarioSelections, setScenarioSelections] = useState<Record<string, string>>({});
   const [simResetStatus, setSimResetStatus] = useState(false);
   const [mobileIntroOpen, setMobileIntroOpen] = useState(false);
   const [mobileMethodsOpen, setMobileMethodsOpen] = useState(false);
@@ -1323,138 +1320,13 @@ export function TradeoffComparisonModule({
         ) : null}
       </section>
 
-      {/* Engineering Decision Scenarios */}
-      <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
-        <div className="ml-kicker flex items-center gap-2">
-          <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Engineering Decision Scenarios</span>
-        </div>
-        <h3 className="ml-h2 mt-1.5">
-          Evaluate Real Constraints &amp; Justify Your Design Choice
-        </h3>
-        <p className="ml-body-sm mt-1.5">
-          Select the architecture that best satisfies the stated constraints, then examine how changing constraints reverses the optimal choice.
-        </p>
-
-        <div className="mt-4 sm:mt-5 space-y-4 sm:space-y-5">
-          {comparison.decisionScenarios.map((scenario) => {
-            const chosenId = scenarioSelections[scenario.id];
-            const isAnswered = Boolean(chosenId);
-            const isRecommended = chosenId === scenario.recommendedMethodId;
-
-            return (
-              <div
-                key={scenario.id}
-                className="ml-panel rounded-xl border p-4 sm:p-6"
-              >
-                <h4 className="ml-h3">
-                  {scenario.title}
-                </h4>
-                <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">
-                  {scenario.scenarioPrompt}
-                </p>
-
-                <div className="mt-3.5 sm:mt-4">
-                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
-                    System Constraints
-                  </div>
-                  <ul className="mt-2 grid gap-2 text-xs sm:text-sm text-[var(--ml-text-body)] sm:grid-cols-2">
-                    {scenario.constraints.map((c) => (
-                      <li key={c} className="ml-card rounded-lg border px-3 py-2 sm:px-3.5 sm:py-2.5">
-                        • {c}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-4 sm:mt-5 grid gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {scenario.options.map((opt, optIdx) => {
-                    const isPicked = chosenId === opt.methodId;
-                    const isTarget = opt.methodId === scenario.recommendedMethodId;
-                    let cardStyle =
-                      'ml-card ml-card-interactive text-[var(--ml-text-secondary)]';
-                    if (isAnswered) {
-                      if (isTarget) {
-                        cardStyle = 'border-emerald-600/60 bg-emerald-50 text-emerald-950 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-100';
-                      } else if (isPicked) {
-                        cardStyle = 'border-amber-600/60 bg-amber-50 text-amber-950 dark:border-amber-500/60 dark:bg-amber-500/10 dark:text-amber-100';
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={opt.methodId}
-                        type="button"
-                        aria-pressed={isPicked}
-                        onClick={() =>
-                          setScenarioSelections((prev) => ({
-                            ...prev,
-                            [scenario.id]: opt.methodId,
-                          }))
-                        }
-                        className={`min-h-[48px] min-w-0 rounded-xl border p-3.5 sm:p-4 text-left cursor-pointer ${cardStyle}`}
-                      >
-                        <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px] font-semibold">
-                          <span className="inline-flex items-center gap-2">
-                            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--ml-bg-subtle)] font-mono text-[11px] font-bold text-[var(--ml-accent-text)]">
-                              {String.fromCharCode(65 + optIdx)}
-                            </span>
-                            <span>{opt.label}</span>
-                          </span>
-                          {isAnswered && isTarget && (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-                          )}
-                          {isAnswered && isPicked && !isTarget && (
-                            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300 shrink-0" aria-hidden="true" />
-                          )}
-                        </div>
-                        <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[var(--ml-text-muted)]">
-                          {opt.quickSummary}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {isAnswered && chosenId && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="mt-5 space-y-3 border-t border-[var(--ml-border-subtle)] pt-4 text-sm"
-                  >
-                    <div
-                      className={`font-medium leading-relaxed ${
-                        isRecommended ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
-                      }`}
-                    >
-                      {isRecommended ? 'Recommended Choice: ' : 'Trade-off Feedback: '}
-                      {scenario.optionFeedback[chosenId]}
-                    </div>
-                    <p className="leading-relaxed text-[var(--ml-text-body)]">
-                      <span className="font-semibold text-[var(--ml-text-primary)]">Engineering Justification: </span>
-                      {scenario.detailedAnalysis}
-                    </p>
-                    <p className="ml-callout-accent leading-relaxed text-[var(--ml-text-body)]">
-                      <span className="font-semibold text-[var(--ml-accent-text)]">
-                        When Another Solution Wins:{' '}
-                      </span>
-                      {scenario.whenAnotherWins}
-                    </p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* References */}
-        <div className="mt-6 border-t border-[var(--ml-border)] pt-4 text-sm text-[var(--ml-text-muted)]">
-          References:{' '}
-          {comparison.references
-            .map((r) => `${r.title} (${r.authorOrSource})`)
-            .join(' · ')}
-        </div>
-      </section>
+      {/* References */}
+      <div className="ml-card rounded-2xl border px-4 py-3.5 sm:px-6 text-sm text-[var(--ml-text-muted)]">
+        References:{' '}
+        {comparison.references
+          .map((r) => `${r.title} (${r.authorOrSource})`)
+          .join(' · ')}
+      </div>
     </div>
   );
 }

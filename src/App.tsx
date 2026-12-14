@@ -8,7 +8,6 @@ import {
 import { getChapterById } from './content/registry/curriculumRegistry';
 import { ApplicationsView } from './features/applications/ApplicationsView';
 import { ArchitectureDocsView } from './features/architecture/ArchitectureDocsView';
-import { AssessmentsView } from './features/assessments/AssessmentsView';
 import { HomeView } from './features/home/HomeView';
 import {
   InteractiveLabView,
@@ -22,7 +21,6 @@ import { TradeoffLabView } from './features/tradeoffs/TradeoffLabView';
 import { resolveLabConfigFromUrl, type NavigateOptions } from './content/resourceNavigation';
 import { useIsMobile } from './hooks/useIsMobile';
 import { MobileAppShell } from './mobile/MobileAppShell';
-import { MobileAssessmentsView } from './mobile/MobileAssessmentsView';
 import { MobileExploreView } from './mobile/MobileExploreView';
 import { MobileHomeView } from './mobile/MobileHomeView';
 import { MobileLabView } from './mobile/MobileLabView';
@@ -45,7 +43,6 @@ const PATH_TO_ROUTE: Record<string, AppRoute> = {
   '/tradeoffs': 'tradeoffs',
   '/applications': 'applications',
   '/resources': 'resources',
-  '/assessments': 'assessments',
   '/architecture': 'architecture',
 };
 
@@ -379,8 +376,6 @@ export default function App() {
             onUpdateSharedMedia={setSharedMedia}
             onNavigate={handleNavigate}
           />
-        ) : activeRoute === 'assessments' ? (
-          <MobileAssessmentsView onNavigate={handleNavigate} />
         ) : activeRoute === 'laboratory' ? (
           <MobileLabView
             externalPreset={externalLabPreset}
@@ -485,7 +480,6 @@ export default function App() {
           />
         )}
         {activeRoute === 'resources' && <ResourcesView onNavigate={handleNavigate} />}
-        {activeRoute === 'assessments' && <AssessmentsView />}
         {activeRoute === 'architecture' && (
           <ArchitectureDocsView onNavigate={handleNavigate} />
         )}

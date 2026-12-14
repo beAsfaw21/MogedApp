@@ -1,20 +1,13 @@
-import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Compass,
   Cpu,
   FlaskConical,
-  HelpCircle,
   Layers,
-  Lightbulb,
   Scale,
   SlidersHorizontal,
   Target,
-  XCircle,
 } from 'lucide-react';
 import { getAdvancedGuideByApplicationId } from '../../content/advancedApplications';
 import { getChapterById } from '../../content/registry/curriculumRegistry';
@@ -58,14 +51,6 @@ const REFERENCE_CATEGORY_LABELS: Record<
   },
 };
 
-const ASSESSMENT_CATEGORY_LABELS: Record<string, string> = {
-  conceptual: 'Conceptual',
-  numerical: 'Numerical Calculation',
-  'design-decision': 'Design Decision',
-  interpretation: 'Interpretation',
-  misconception: 'Misconception Check',
-};
-
 export function AdvancedApplicationGuideView({
   application,
   onNavigate,
@@ -74,26 +59,7 @@ export function AdvancedApplicationGuideView({
 }: AdvancedApplicationGuideViewProps) {
   const guide = getAdvancedGuideByApplicationId(application.id);
 
-  const [openExampleIds, setOpenExampleIds] = useState<Record<string, boolean>>({});
-  const [openHintIds, setOpenHintIds] = useState<Record<string, boolean>>({});
-  const [openSolutionIds, setOpenSolutionIds] = useState<Record<string, boolean>>({});
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
-
-  useEffect(() => {
-    setOpenExampleIds({});
-    setOpenHintIds({});
-    setOpenSolutionIds({});
-    setSelectedAnswers({});
-  }, [application.id]);
-
   if (!guide) return null;
-
-  const answeredCount = guide.knowledgeCheck.filter(
-    (q) => selectedAnswers[q.id] !== undefined
-  ).length;
-  const correctCount = guide.knowledgeCheck.filter(
-    (q) => selectedAnswers[q.id] === q.correctIndex
-  ).length;
 
   return (
     <section
@@ -440,214 +406,13 @@ export function AdvancedApplicationGuideView({
         </div>
       </div>
 
-      {/* 7. Worked Engineering Case Studies */}
-      <div className="border-t border-[var(--ml-border)] pt-6 space-y-4">
-        <div className="ml-kicker">
-          7. Worked Engineering Case Studies ({guide.workedExamples.length})
-        </div>
-
-        <div className="space-y-3.5">
-          {guide.workedExamples.map((ex, idx) => {
-            const isOpen = openExampleIds[ex.id] ?? idx === 0;
-            return (
-              <div
-                key={ex.id}
-                className="ml-panel rounded-xl border overflow-hidden min-w-0"
-              >
-                <button
-                  type="button"
-                  onClick={() =>
-                    setOpenExampleIds((prev) => ({ ...prev, [ex.id]: !isOpen }))
-                  }
-                  aria-expanded={isOpen}
-                  className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer hover:bg-[var(--ml-bg-subtle)]/50"
-                >
-                  <div className="min-w-0">
-                    <span className="font-mono text-[11px] text-[var(--ml-accent-text)]">
-                      Case Study {idx + 1}
-                    </span>
-                    <div className="text-[15px] font-semibold text-[var(--ml-text-primary)]">
-                      {ex.title}
-                    </div>
-                  </div>
-                  {isOpen ? (
-                    <ChevronUp className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 shrink-0 text-[var(--ml-text-muted)]" aria-hidden="true" />
-                  )}
-                </button>
-
-                {isOpen && (
-                  <div className="border-t border-[var(--ml-border-subtle)] p-4 sm:p-5 space-y-4 text-sm">
-                    <p className="leading-relaxed text-[var(--ml-text-body)]">
-                      <MathText text={ex.problemStatement} />
-                    </p>
-
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-3 space-y-1.5">
-                        <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
-                          Given Parameters
-                        </div>
-                        <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-[var(--ml-text-body)]">
-                          {ex.given.map((g) => (
-                            <li key={g}>
-                              <MathText text={g} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-3 space-y-1.5">
-                        <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
-                          Required
-                        </div>
-                        <p className="text-xs sm:text-sm font-medium text-[var(--ml-text-primary)]">
-                          <MathText text={ex.required} />
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
-                        Governing Equation &amp; Substitution
-                      </div>
-                      <div className="overflow-x-auto rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-3 py-2.5">
-                        <MathFormula latex={ex.equationLatex} displayMode />
-                      </div>
-                      <div className="overflow-x-auto rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-3 py-2.5">
-                        <MathFormula latex={ex.substitutionLatex} displayMode />
-                      </div>
-                    </div>
-
-                    <ol className="space-y-1.5 list-decimal pl-5 text-[var(--ml-text-body)]">
-                      {ex.intermediateSteps.map((step, sIdx) => (
-                        <li key={sIdx}>
-                          <MathText text={step} />
-                        </li>
-                      ))}
-                    </ol>
-
-                    <div className="ml-callout-accent space-y-1.5">
-                      <div className="font-mono text-xs font-semibold text-[var(--ml-accent-text)]">
-                        Final Answer: <MathText text={ex.finalAnswer} />
-                      </div>
-                      <p className="text-xs sm:text-sm leading-relaxed text-[var(--ml-text-body)]">
-                        <span className="font-semibold text-[var(--ml-text-primary)]">
-                          Engineering Interpretation:{' '}
-                        </span>
-                        <MathText text={ex.engineeringInterpretation} />
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 8. Engineering Design Challenges */}
-      <div className="border-t border-[var(--ml-border)] pt-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <Lightbulb className="h-4 w-4 text-[var(--ml-accent)] shrink-0" aria-hidden="true" />
-          <div className="ml-kicker">
-            8. System Design Challenges ({guide.designChallenges.length})
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          {guide.designChallenges.map((dc, idx) => {
-            const hintOpen = Boolean(openHintIds[dc.id]);
-            const solOpen = Boolean(openSolutionIds[dc.id]);
-            return (
-              <div
-                key={dc.id}
-                className="ml-panel rounded-xl border p-4 sm:p-5 space-y-3 min-w-0"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-[var(--ml-accent-text)]">
-                    Design Challenge {idx + 1}
-                  </span>
-                </div>
-                <h3 className="ml-h3">{dc.title}</h3>
-                <p className="text-sm leading-relaxed text-[var(--ml-text-body)]">
-                  <MathText text={dc.scenario} />
-                </p>
-
-                <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-[var(--ml-text-body)]">
-                  {dc.requirements.map((req) => (
-                    <li key={req}>
-                      <MathText text={req} />
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setOpenHintIds((prev) => ({ ...prev, [dc.id]: !hintOpen }))
-                    }
-                    className="ml-btn-secondary !min-h-[38px] text-xs"
-                  >
-                    <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{hintOpen ? 'Hide Engineering Hints' : 'Show Hints'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setOpenSolutionIds((prev) => ({ ...prev, [dc.id]: !solOpen }))
-                    }
-                    className="ml-btn-secondary !min-h-[38px] text-xs text-[var(--ml-accent-text)]"
-                  >
-                    <span>{solOpen ? 'Hide Design Solution' : 'Reveal Design Solution'}</span>
-                  </button>
-                </div>
-
-                {hintOpen && (
-                  <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-3 text-xs sm:text-sm space-y-1">
-                    <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
-                      Design Hints
-                    </div>
-                    <ul className="list-disc pl-4 space-y-1 text-[var(--ml-text-body)]">
-                      {dc.hints.map((h) => (
-                        <li key={h}>
-                          <MathText text={h} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {solOpen && (
-                  <div className="ml-callout-indigo space-y-2 text-xs sm:text-sm">
-                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-indigo-text)]">
-                      Worked Design Trade-Off Solution
-                    </div>
-                    <ol className="list-decimal pl-4 space-y-1.5 text-[var(--ml-text-body)]">
-                      {dc.workedSolution.map((step, sIdx) => (
-                        <li key={sIdx}>
-                          <MathText text={step} />
-                        </li>
-                      ))}
-                    </ol>
-                    <p className="border-t border-[var(--ml-border-subtle)] pt-2 font-medium text-[var(--ml-text-primary)]">
-                      <MathText text={dc.justificationSummary} />
-                    </p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 9. Interactive Laboratory Experiments Guide */}
+      {/* 7. Interactive Laboratory Experiments Guide */}
       <div className="border-t border-[var(--ml-border)] pt-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <FlaskConical className="h-4 w-4 text-[var(--ml-accent)] shrink-0" aria-hidden="true" />
             <div className="ml-kicker">
-              9. Interactive Simulation Lab Exercises ({guide.interactiveExperiments.length})
+              7. Interactive Simulation Lab Guides ({guide.interactiveExperiments.length})
             </div>
           </div>
           <button
@@ -719,117 +484,10 @@ export function AdvancedApplicationGuideView({
         </div>
       </div>
 
-      {/* 10. Knowledge Check Assessment */}
-      <div className="border-t border-[var(--ml-border)] pt-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="ml-kicker">
-            10. Engineering Knowledge Check ({guide.knowledgeCheck.length} Questions)
-          </div>
-          {answeredCount > 0 && (
-            <div className="font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
-              Score: {correctCount} / {guide.knowledgeCheck.length}
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          {guide.knowledgeCheck.map((q, qIdx) => {
-            const chosen = selectedAnswers[q.id];
-            const isAnswered = chosen !== undefined;
-            const isCorrect = chosen === q.correctIndex;
-            return (
-              <div
-                key={q.id}
-                className="ml-panel rounded-xl border p-4 sm:p-5 space-y-3 min-w-0"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-[var(--ml-accent-text)]">
-                    Question {qIdx + 1}
-                  </span>
-                  <span className="rounded bg-[var(--ml-bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--ml-text-muted)]">
-                    {ASSESSMENT_CATEGORY_LABELS[q.category] ?? q.category}
-                  </span>
-                </div>
-
-                <p className="text-sm sm:text-[15px] font-medium text-[var(--ml-text-primary)] leading-relaxed">
-                  <MathText text={q.prompt} />
-                </p>
-
-                {q.equationLatex && (
-                  <div className="overflow-x-auto rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-3 py-2">
-                    <MathFormula latex={q.equationLatex} displayMode />
-                  </div>
-                )}
-
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {q.options.map((opt, optIdx) => {
-                    const selectedThis = chosen === optIdx;
-                    const correctOpt = optIdx === q.correctIndex;
-                    let optionStyle =
-                      'border-[var(--ml-border)] bg-[var(--ml-bg-surface)] hover:border-[var(--ml-accent)]';
-                    if (isAnswered) {
-                      if (correctOpt) {
-                        optionStyle =
-                          'border-emerald-500/60 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200';
-                      } else if (selectedThis) {
-                        optionStyle =
-                          'border-rose-500/60 bg-rose-500/10 text-rose-900 dark:text-rose-200';
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={optIdx}
-                        type="button"
-                        onClick={() =>
-                          setSelectedAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
-                        }
-                        className={`flex min-h-[44px] items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm transition-colors cursor-pointer ${optionStyle}`}
-                      >
-                        <span className="min-w-0">
-                          <MathText text={opt} />
-                        </span>
-                        {isAnswered && correctOpt && (
-                          <CheckCircle2
-                            className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-                            aria-hidden="true"
-                          />
-                        )}
-                        {isAnswered && selectedThis && !correctOpt && (
-                          <XCircle
-                            className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {isAnswered && (
-                  <div
-                    className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
-                      isCorrect
-                        ? 'border-emerald-500/30 bg-emerald-500/5 text-[var(--ml-text-body)]'
-                        : 'border-amber-500/30 bg-amber-500/5 text-[var(--ml-text-body)]'
-                    }`}
-                  >
-                    <span className="font-semibold text-[var(--ml-text-primary)]">
-                      {isCorrect ? 'Correct: ' : 'Explanation: '}
-                    </span>
-                    <MathText text={q.explanation} />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 11. Authoritative Technical References */}
+      {/* 8. Authoritative Technical References */}
       <div className="border-t border-[var(--ml-border)] pt-6 space-y-3">
         <div className="ml-kicker">
-          11. Standards, Textbooks &amp; Modeling Scope References
+          8. Standards, Textbooks &amp; Modeling Scope References
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           {guide.references.map((ref) => {

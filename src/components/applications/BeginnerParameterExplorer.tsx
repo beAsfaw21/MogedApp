@@ -220,7 +220,7 @@ export function BeginnerParameterExplorer({
                       {param.simpleMeaning}
                     </p>
                     <div className="mt-1.5 md:hidden font-mono text-xs text-[var(--ml-accent-text)]">
-                      {isOpen ? 'Hide formula & numerical example' : 'Tap for unit, formula & numerical example'}
+                      {isOpen ? 'Hide formula & units' : 'Tap for unit, formula & impact'}
                     </div>
                     <div className="hidden md:block mt-1 text-sm text-[var(--ml-text-muted)]">
                       Unit: <span className="font-mono text-[var(--ml-text-secondary)]">{param.unit}</span> · Source: {param.sourceType}
@@ -319,22 +319,6 @@ export function BeginnerParameterExplorer({
                         )}
                       </div>
                     )}
-
-                    <div className="ml-callout-accent min-w-0">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                          Worked Numerical Example
-                        </span>
-                        <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-                          Result: {param.numericalExampleResult}
-                        </span>
-                      </div>
-                      <ol className="mt-2.5 sm:mt-3 space-y-1.5 sm:space-y-2 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)] list-decimal pl-5 break-words">
-                        {param.numericalExampleSteps.map((step, i) => (
-                          <li key={i}>{step}</li>
-                        ))}
-                      </ol>
-                    </div>
 
                     <div className="grid gap-4 sm:gap-5 md:grid-cols-3 border-t border-[var(--ml-border-subtle)] pt-4 sm:pt-5 text-sm sm:text-[15px]">
                       <div className="min-w-0">

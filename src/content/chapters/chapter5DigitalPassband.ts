@@ -149,34 +149,6 @@ export const topic5Ask: TopicModule = {
       role: 'Ultra-low-cost CMOS RF switches modulate backscatter amplitude for simple envelope detectors.',
     },
   ],
-  workedExamples: [
-    {
-      id: 'ex-ch5-6a',
-      title: 'Designing an OOK Signal Representation, Power, Bandwidth & Coherent BER',
-      problemStatement:
-        'A 433 MHz telemetry transmitter sends Rb = 100 kbps using rectangular-pulse OOK with on-state carrier amplitude A = 2.0 V (into 1 Ω normalized load) across an AWGN channel where coherent reception achieves Eb/N0 = 10 dB (10.0 linear). Write the exact bit waveforms s1(t) and s0(t), compute average bit energy Eb, average transmit power, null-to-null RF bandwidth, and coherent BER.',
-      given: ['fc = 433 MHz', 'Rb = 100 kbps (Tb = 10 μs)', 'A = 2.0 V (bit 1), 0 V (bit 0)', 'Eb/N0 = 10 dB = 10'],
-      steps: [
-        {
-          label: '1. Formulate time-domain OOK representation and average bit energy Eb',
-          mathLatex: 's_1(t) = 2.0\\cos(2\\pi f_c t)\\text{ V}, \\quad s_0(t) = 0; \\qquad E_1 = \\frac{A^2 T_b}{2} = \\frac{4(10^{-5})}{2} = 20\\,\\mu\\text{J}, \\quad E_b = \\frac{E_1}{2} = 10\\,\\mu\\text{J}',
-          explanation: 'On-pulse energy is 20 μJ; averaging over equiprobable 1s and silence gives average energy Eb = 10 μJ.',
-        },
-        {
-          label: '2. Compute average power P_avg and null-to-null passband bandwidth',
-          mathLatex: 'P_{\\text{avg}} = E_b R_b = (10^{-5}\\text{ J})(10^5\\text{ s}^{-1}) = 1.0\\text{ W}, \\qquad B_{\\text{null}} = 2 R_b = 200\\text{ kHz}',
-          explanation: 'Matches half of the 2.0 W unmodulated on-state carrier power and spans 432.90–433.10 MHz.',
-        },
-        {
-          label: '3. Evaluate coherent OOK BER at Eb/N0 = 10 (√10 = 3.162)',
-          mathLatex: 'P_{b,\\text{coh}} = Q(\\sqrt{10}) = Q(3.162) \\approx 7.83\\times 10^{-4}',
-          explanation: 'By contrast, non-coherent OOK gives ≈ 0.5 exp(−5) = 3.37 × 10⁻³, roughly 4× more bit errors at 10 dB.',
-        },
-      ],
-      finalAnswer:
-        'Eb = 10 μJ, P_avg = 1.0 W, B_null = 200 kHz, coherent BER = 7.83 × 10⁻⁴ (vs. 3.37 × 10⁻³ non-coherent).',
-    },
-  ],
   misconceptions: [
     {
       id: 'misc-ch5-6',
@@ -185,48 +157,6 @@ export const topic5Ask: TopicModule = {
         'OOK places points at {0, +√(2Eb)} (spacing √(2Eb)), whereas BPSK places points antipodally at {−√Eb, +√Eb} (spacing 2√Eb). BPSK has √2× larger noise margin—giving a full 3.01 dB average-energy advantage over OOK!',
       engineeringConsequence:
         'Reserve OOK for ultra-cheap non-coherent RF tags or unipolar optical intensity links; use BPSK whenever RF power efficiency matters.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'exe-ch5-6a',
-      prompt:
-        'An M-ary ASK link uses 4 unipolar amplitude levels {0, A, 2A, 3A} to send 2 bits/symbol at symbol rate Rs = 250 kbaud. Compute bit rate Rb, null-to-null passband bandwidth, and average symbol energy Es in terms of A and Ts.',
-      hint: 'Rb = 2 Rs; null bandwidth still depends on symbol pulse duration Ts; average E_s = ¼(0 + 1 + 4 + 9) · (A² Ts / 2).',
-      solutionSummary:
-        'Rb = 500 kbps; B_null = 2 Rs = 500 kHz; Es = (14/4)(A² Ts/2) = 1.75 A² Ts.',
-      difficulty: 'intermediate',
-    },
-  ],
-  knowledgeCheck: [
-    {
-      id: 'kc-ch5-6a',
-      chapterId: 'dc-ch5',
-      topicId: 'ch5-topic-6',
-      type: 'numerical',
-      prompt:
-        'A rectangular-pulse OOK system transmits at Rb = 50 kbps on a 915 MHz carrier. What is its null-to-null RF bandwidth?',
-      options: ['25 kHz', '50 kHz', '100 kHz', '200 kHz'],
-      correctIndex: 2,
-      explanation: 'Upconverting rectangular NRZ pulses of width Tb = 1/Rb creates a passband main lobe spanning [fc − Rb, fc + Rb], giving 2 Rb = 100 kHz.',
-      difficulty: 'foundational',
-    },
-    {
-      id: 'kc-ch5-6b',
-      chapterId: 'dc-ch5',
-      topicId: 'ch5-topic-6',
-      type: 'conceptual',
-      prompt:
-        'Why is coherent On–Off Keying (OOK) 3 dB less power-efficient in average Eb/N0 than BPSK?',
-      options: [
-        'OOK uses two orthogonal carrier frequencies',
-        'OOK is unipolar {0, +√(2Eb)} rather than antipodal {−√Eb, +√Eb}, halving squared Euclidean distance at fixed average energy',
-        'OOK requires zero carrier frequency',
-        'OOK cannot use envelope detection',
-      ],
-      correctIndex: 1,
-      explanation: 'At equal average bit energy Eb, antipodal signaling doubles squared distance d² from 2Eb to 4Eb (+3.01 dB).',
-      difficulty: 'intermediate',
     },
   ],
   summary: [
@@ -389,34 +319,6 @@ export const topic5Fsk: TopicModule = {
       role: 'Robust non-coherent tone detection survives Doppler drift and cheap crystal tolerances.',
     },
   ],
-  workedExamples: [
-    {
-      id: 'ex-ch5-7a',
-      title: 'BFSK Tone Separation, Bandwidth & Coherent vs. Non-Coherent BER',
-      problemStatement:
-        'A remote weather telemetry link sends Rb = 20 kbps using orthogonal BFSK centered at fc = 433.92 MHz with received bit-energy-to-noise ratio Eb/N0 = 12 dB (15.85 linear). Compare minimum mark/space frequencies (f1, f2), null-to-null bandwidth, and BER for (a) minimum coherent orthogonal BFSK and (b) minimum non-coherent Sunde BFSK.',
-      given: ['Rb = 20 kbps (Tb = 50 μs)', 'fc = 433.92 MHz', 'Eb/N0 = 12 dB (15.85 linear)'],
-      steps: [
-        {
-          label: '1. Coherent orthogonal minimum spacing (Δf = 0.5 Rb)',
-          mathLatex: '\\Delta f_{\\text{coh}} = \\frac{1}{2T_b} = 10\\text{ kHz} \\implies f_1 = 433.925\\text{ MHz},\\; f_2 = 433.915\\text{ MHz}, \\quad B_{\\text{coh}} \\approx 10 + 40 = 50\\text{ kHz}',
-          explanation: 'Modulation index h = 0.5 packs tones within 50 kHz null bandwidth (MSK if phase-continuous).',
-        },
-        {
-          label: '2. Non-coherent orthogonal minimum spacing (Δf = Rb)',
-          mathLatex: '\\Delta f_{\\text{noncoh}} = \\frac{1}{T_b} = 20\\text{ kHz} \\implies f_1 = 433.930\\text{ MHz},\\; f_2 = 433.910\\text{ MHz}, \\quad B_{\\text{noncoh}} \\approx 20 + 40 = 60\\text{ kHz}',
-          explanation: 'Doubling tone spacing to 20 kHz removes the phase-lock requirement cleanly.',
-        },
-        {
-          label: '3. Compare BER at Eb/N0 = 15.85',
-          mathLatex: 'P_{b,\\text{coh}} = Q(\\sqrt{15.85}) = Q(3.98) \\approx 3.4\\times 10^{-5}, \\qquad P_{b,\\text{noncoh}} = 0.5 e^{-15.85/2} = 1.81\\times 10^{-4}',
-          explanation: 'Coherent detection achieves ~5× lower BER at fixed 12 dB, whereas non-coherent needs ~13.0 dB (+1 dB) to match 3.4×10⁻⁵ without a PLL.',
-        },
-      ],
-      finalAnswer:
-        'Coherent: Δf = 10 kHz, BW ≈ 50 kHz, BER = 3.4×10⁻⁵; Non-coherent: Δf = 20 kHz, BW ≈ 60 kHz, BER = 1.81×10⁻⁴.',
-    },
-  ],
   misconceptions: [
     {
       id: 'misc-ch5-7',
@@ -425,48 +327,6 @@ export const topic5Fsk: TopicModule = {
         'When carrier phase is unknown at the receiver, tones separated by only 1/(2Tb) leak into each other through quadrature sin/cos projections! Non-coherent orthogonal BFSK requires Δf = 1/Tb (twice coherent spacing).',
       engineeringConsequence:
         'If a non-coherent IoT link accidentally sets Δf = 0.5 Rb instead of ≥ 1.0 Rb, cross-channel crosstalk spikes the BER floor.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'exe-ch5-7a',
-      prompt:
-        'A Sunde BFSK telemetry transmitter (Δf = Rb) runs at Rb = 50 kbps. Find the mark/space separation Δf, estimate null-to-null passband bandwidth, and find required Eb/N0 (in dB) for non-coherent BER = 10⁻⁴.',
-      hint: 'Solve 0.5 exp(−Eb/(2N0)) = 10⁻⁴ for Eb/N0.',
-      solutionSummary:
-        'Δf = 50 kHz; B_null ≈ 50 + 100 = 150 kHz; Eb/N0 = 2 ln(5000) = 17.03 (12.31 dB).',
-      difficulty: 'intermediate',
-    },
-  ],
-  knowledgeCheck: [
-    {
-      id: 'kc-ch5-7a',
-      chapterId: 'dc-ch5',
-      topicId: 'ch5-topic-7',
-      type: 'numerical',
-      prompt:
-        'What is the minimum frequency separation Δf = |f1 − f2| required for non-coherent orthogonal Binary FSK transmitting at Rb = 40 kbps?',
-      options: ['10 kHz', '20 kHz', '40 kHz', '80 kHz'],
-      correctIndex: 2,
-      explanation: 'Non-coherent orthogonal BFSK requires Δf = 1/Tb = Rb = 40 kHz (vs. 20 kHz for coherent FSK).',
-      difficulty: 'foundational',
-    },
-    {
-      id: 'kc-ch5-7b',
-      chapterId: 'dc-ch5',
-      topicId: 'ch5-topic-7',
-      type: 'conceptual',
-      prompt:
-        'How does a non-coherent BFSK receiver outperform non-coherent OOK in time-varying attenuated channels while staying simple?',
-      options: [
-        'Non-coherent BFSK uses a phase-locked loop for coherent recovery',
-        'BFSK compares two equal-energy bandpass envelopes against each other (0 threshold), avoiding adaptive amplitude-threshold drift and allowing saturated PAs',
-        'BFSK requires zero RF bandwidth',
-        'BFSK reduces symbol rate by 4×',
-      ],
-      correctIndex: 1,
-      explanation: 'Symmetric mark and space filters compare equal-amplitude envelopes directly, eliminating threshold sensitivity to fading amplitude.',
-      difficulty: 'intermediate',
     },
   ],
   summary: [
@@ -656,59 +516,6 @@ export const topic5Psk: TopicModule = {
       role: 'Robust QPSK signaling protects control links and ultra-long-haul submarine optical cables.',
     },
   ],
-  workedExamples: [
-    {
-      id: 'ex-ch5-8a',
-      title: 'BPSK vs. QPSK Symbol Rate, Bit Mapping, Bandwidth & Constellation Coordinates',
-      problemStatement:
-        'A digital link transmits Rb = 12 Mbps on a 2.4 GHz carrier with average transmitted power P = 20 mW across AWGN with N0 = 2.0 × 10⁻¹⁰ W/Hz. Compare BPSK and Gray-coded QPSK across: (a) bits/symbol and symbol rate Rs, (b) null-to-null RF bandwidth, (c) constellation coordinates for bitstream `10110001` using Gray map `11→45°`, `01→135°`, `00→225°`, `10→315°`, and (d) BER.',
-      given: ['Rb = 12 Mbps', 'P = 20 mW', 'N0 = 2.0 × 10⁻¹⁰ W/Hz', 'Bitstream: 10 11 00 01'],
-      steps: [
-        {
-          label: '1. Bits/symbol, symbol rate Rs & null-to-null passband bandwidth',
-          mathLatex: '\\text{BPSK: } k=1,\\; R_s = 12\\text{ MBaud},\\; B_{\\text{null}} = 24\\text{ MHz}; \\qquad \\text{QPSK: } k=2,\\; R_s = 6\\text{ MBaud},\\; B_{\\text{null}} = 12\\text{ MHz}',
-          explanation: 'QPSK groups 2 bits/symbol, cutting symbol rate and null bandwidth exactly in half.',
-        },
-        {
-          label: '2. Compute bit energy Eb = P / Rb and Eb/N0',
-          mathLatex: 'E_b = \\frac{20\\times 10^{-3}\\text{ W}}{12\\times 10^6\\text{ bps}} = 1.667\\text{ nJ}, \\qquad \\frac{E_b}{N_0} = \\frac{1.667\\times 10^{-9}}{2.0\\times 10^{-10}} = 8.333\\;(9.21\\text{ dB})',
-          explanation: 'Note that QPSK doubles symbol energy Es = 2Eb = 3.333 nJ over Ts = 2Tb while keeping average power P = Es Rs = Eb Rb = 20 mW unchanged!',
-        },
-        {
-          label: '3. Map dibits `10, 11, 00, 01` onto QPSK coordinates (I, Q) = √Es (cos θ, sin θ)',
-          mathLatex: '`10`\\to 315^\\circ\\,(+\\sqrt{E_b},-\\sqrt{E_b}),\\; `11`\\to 45^\\circ\\,(+\\sqrt{E_b},+\\sqrt{E_b}),\\; `00`\\to 225^\\circ\\,(-\\sqrt{E_b},-\\sqrt{E_b}),\\; `01`\\to 135^\\circ\\,(-\\sqrt{E_b},+\\sqrt{E_b})',
-          explanation: 'Every adjacent 90° move differs by exactly 1 bit (Gray code). Both BPSK and QPSK achieve BER = Q(√16.67) = Q(4.08) ≈ 2.2 × 10⁻⁵.',
-        },
-      ],
-      finalAnswer:
-        'BPSK: 12 MBaud, 24 MHz BW; QPSK: 6 MBaud, 12 MHz BW, Es = 3.33 nJ; both achieve identical BER = 2.2 × 10⁻⁵ at Eb/N0 = 9.21 dB.',
-    },
-    {
-      id: 'ex-ch5-8b',
-      title: 'Scaling to 8-PSK vs. QPSK: Symbol Rate Savings vs. Minimum Distance Penalty',
-      problemStatement:
-        'A 24 Mbps satellite link upgrades from QPSK (M = 4) to 8-PSK (M = 8) at equal average bit energy Eb. Compare symbol rate Rs, null bandwidth, minimum Euclidean distance ratio d_min,8 / d_min,4, and the extra dB of Eb/N0 required by 8-PSK.',
-      given: ['Rb = 24 Mbps', 'M1 = 4 (QPSK) vs. M2 = 8 (8-PSK)', 'Equal average bit energy Eb'],
-      steps: [
-        {
-          label: '1. Symbol rate and passband null bandwidth',
-          mathLatex: 'R_{s,\\text{QPSK}} = \\frac{24}{2} = 12\\text{ MBaud}\\;(24\\text{ MHz}), \\qquad R_{s,8\\text{-PSK}} = \\frac{24}{3} = 8\\text{ MBaud}\\;(16\\text{ MHz})',
-          explanation: '8-PSK cuts required RF spectrum by 33.3% relative to QPSK.',
-        },
-        {
-          label: '2. Compare d_min² at fixed Eb: k sin²(π/M)',
-          mathLatex: 'd_{\\min,4}^2 = 4(2 E_b)\\sin^2(45^\\circ) = 4.00\\,E_b, \\qquad d_{\\min,8}^2 = 4(3 E_b)\\sin^2(22.5^\\circ) = 12(0.1464)E_b = 1.757\\,E_b',
-          explanation: 'Even though Es rises by 3/2, crowding 8 points onto one circle shrinks d_min² to 43.9% of QPSK.',
-        },
-        {
-          label: '3. Convert squared-distance loss into dB SNR penalty',
-          mathLatex: '\\Delta(E_b/N_0) = 10\\log_{10}\\!\\left(\\frac{4.00}{1.757}\\right) = +3.57\\text{ dB}',
-          explanation: '8-PSK requires ~3.6 dB higher Eb/N0 than QPSK to hold the same high-SNR error rate.',
-        },
-      ],
-      finalAnswer: '8-PSK reduces bandwidth from 24 MHz to 16 MHz (−33%), at a +3.57 dB Eb/N0 power penalty.',
-    },
-  ],
   misconceptions: [
     {
       id: 'misc-ch5-8',
@@ -717,48 +524,6 @@ export const topic5Psk: TopicModule = {
         'QPSK places its two bits on orthogonal cosine and sine axes—each carrying half the symbol power (Eb) over twice the symbol time (2Tb), which cancels out identically to give exact BPSK BER Q(√(2Eb/N0)) while doubling bits/Hz!',
       engineeringConsequence:
         'QPSK is almost always preferred over BPSK unless extreme link margins or phase-noise instability forbid dual I/Q branches.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'exe-ch5-8a',
-      prompt:
-        'A 16-PSK system operates at symbol rate Rs = 10 MBaud. Calculate its bit rate Rb, minimum Nyquist passband bandwidth, and the approximate Eb/N0 penalty (in dB) relative to QPSK due to tighter angular spacing.',
-      hint: 'Compare k sin²(π/16) against QPSK’s 2 sin²(π/4) = 1.0.',
-      solutionSummary:
-        'k = 4 bits/sym ⇒ Rb = 40 Mbps; Nyquist passband B_min = Rs = 10 MHz; 4 sin²(11.25°) = 0.1522 ⇒ 10 log10(1 / 0.1522) = +8.17 dB penalty vs. QPSK!',
-      difficulty: 'intermediate',
-    },
-  ],
-  knowledgeCheck: [
-    {
-      id: 'kc-ch5-8a',
-      chapterId: 'dc-ch5',
-      topicId: 'ch5-topic-8',
-      type: 'conceptual',
-      prompt:
-        'Why can Gray-coded QPSK transmit 2 bits per symbol inside half the bandwidth of BPSK without hurting Bit Error Rate vs. Eb/N0?',
-      options: [
-        'It doubles the carrier frequency automatically',
-        'It places two independent BPSK channels on orthogonal cosine (I) and sine (Q) basis functions, doubling Es across 2Tb while keeping d_min = 2√Eb',
-        'It drops every second bit at the receiver',
-        'It uses non-coherent envelope detection',
-      ],
-      correctIndex: 1,
-      explanation: 'Orthogonality eliminates I/Q crosstalk so each axis operates identically to standalone BPSK with Gray coding.',
-      difficulty: 'foundational',
-    },
-    {
-      id: 'kc-ch5-8b',
-      chapterId: 'dc-ch5',
-      topicId: 'ch5-topic-8',
-      type: 'numerical',
-      prompt:
-        'An 8-PSK modulator transmits at bit rate Rb = 36 Mbps. What is the transmitted symbol rate Rs (in MBaud)?',
-      options: ['4.5 MBaud', '9 MBaud', '12 MBaud', '18 MBaud'],
-      correctIndex: 2,
-      explanation: '8-PSK carries k = log2(8) = 3 bits/symbol, so Rs = Rb / 3 = 36 / 3 = 12 MBaud.',
-      difficulty: 'foundational',
     },
   ],
   summary: [
@@ -919,59 +684,6 @@ export const topic5Qam: TopicModule = {
       role: 'Packs 400–800 Gbps onto a single laser wavelength with DSP phase/dispersion tracking.',
     },
   ],
-  workedExamples: [
-    {
-      id: 'ex-ch5-9a',
-      title: '16-QAM Constellation Interpretation, Gray Mapping, Symbol Rate & Spectral Efficiency',
-      problemStatement:
-        'A 5G small cell uses unit-energy Gray-coded 16-QAM (Es = 1, scale 1/√10) with I-axis Gray bits b0b1 (`00→−3`, `01→−1`, `11→+1`, `10→+3`) and identical Q-axis Gray bits b2b3. Map bitstream `11011000` into (I, Q) coordinates, polar amplitude & phase (r, θ), compute symbol rate Rs if Rb = 160 Mbps, and compute ideal Nyquist spectral efficiency η_s.',
-      given: ['M = 16 (k = 4 bits/sym)', 'Es = 1 (d0 = 1/√10)', 'Bitstream: 1101 1000', 'Rb = 160 Mbps'],
-      steps: [
-        {
-          label: '1. Decode symbol 1 (`1101`) and symbol 2 (`1000`) into normalized (I, Q) coordinates',
-          mathLatex: '`1101`\\to (b_0 b_1=11, b_2 b_3=01) \\implies \\left(+\\frac{1}{\\sqrt{10}}, -\\frac{1}{\\sqrt{10}}\\right); \\qquad `1000`\\to (10, 00) \\implies \\left(+\\frac{3}{\\sqrt{10}}, -\\frac{3}{\\sqrt{10}}\\right)',
-          explanation: 'Notice `1101` lands on the inner corner (low amplitude), whereas `1000` lands on the outer diagonal corner (high amplitude)!',
-        },
-        {
-          label: '2. Convert coordinates into instantaneous carrier amplitude r and phase θ',
-          mathLatex: 'r_{1101} = \\sqrt{\\frac{2}{10}} = 0.4472,\\;\\theta = -45^\\circ; \\qquad r_{1000} = \\sqrt{\\frac{18}{10}} = 1.3416\\;(3\\times r_{1101}),\\;\\theta = -45^\\circ',
-          explanation: 'Both share phase −45° yet differ 3× in amplitude (9× in instantaneous power)—illustrating simultaneous amplitude + phase modulation and PAPR.',
-        },
-        {
-          label: '3. Compute symbol rate Rs and Nyquist spectral efficiency',
-          mathLatex: 'R_s = \\frac{160\\text{ Mbps}}{4} = 40\\text{ MBaud}, \\qquad \\eta_s = \\frac{R_b}{B_{\\text{Nyq}}} = \\frac{160\\text{ Mbps}}{40\\text{ MHz}} = 4.0\\text{ bps/Hz}',
-          explanation: 'With α = 0.25 raised-cosine filtering (B = 1.25 Rs = 50 MHz), practical spectral efficiency is 160/50 = 3.2 bps/Hz.',
-        },
-      ],
-      finalAnswer:
-        '`1101` = (+0.316, −0.316) [r=0.447, −45°], `1000` = (+0.949, −0.949) [r=1.342, −45°]; Rs = 40 MBaud; Nyquist η_s = 4.0 bps/Hz.',
-    },
-    {
-      id: 'ex-ch5-9b',
-      title: '64-QAM Energy Normalization, PAPR & Decision Boundary Margins',
-      problemStatement:
-        'A 64-QAM modem operates at average power P = 1 W and symbol rate Rs = 25 MBaud (Rb = 150 Mbps). Find average symbol energy Es, grid half-spacing d0, minimum distance d_min, peak corner energy vs. average symbol energy (PAPR in dB), and coherent BER at Eb/N0 = 18 dB (63.1 linear).',
-      given: ['M = 64 (k = 6)', 'P = 1 W, Rs = 25 MBaud', 'Eb/N0 = 18 dB = 63.1'],
-      steps: [
-        {
-          label: '1. Find Es, d0, and d_min',
-          mathLatex: 'E_s = \\frac{1\\text{ W}}{25\\times 10^6\\text{ s}^{-1}} = 40\\text{ nJ}, \\qquad d_0 = \\sqrt{\\frac{3 E_s}{2(63)}} = \\sqrt{\\frac{40\\text{ nJ}}{42}} = 0.976\\times 10^{-4}\\,\\sqrt{\\text{J}}, \\quad d_{\\min} = 2 d_0 = 1.95\\times 10^{-4}\\,\\sqrt{\\text{J}}',
-          explanation: 'Matches the exact 1/√42 scale factor for unit-energy 64-QAM.',
-        },
-        {
-          label: '2. Compute 64-QAM Peak-to-Average Power Ratio (PAPR) at (±7, ±7) corners',
-          mathLatex: '\\text{PAPR} = \\frac{(7^2 + 7^2)d_0^2}{42\\,d_0^2} = \\frac{98}{42} = 2.333\\;(+3.68\\text{ dB})',
-          explanation: 'Linear transmitters need at least 3.7 dB headroom (even more after pulse shaping) to prevent clipping outer corner symbols.',
-        },
-        {
-          label: '3. Evaluate 64-QAM BER at Eb/N0 = 18 dB',
-          mathLatex: 'P_b \\approx \\frac{4}{6}\\left(1 - \\frac{1}{8}\\right) Q\\!\\left(\\sqrt{\\frac{2}{7}(63.1)}\\right) = \\frac{7}{12}Q(4.246) \\approx 6.3\\times 10^{-6}',
-          explanation: 'Notice QPSK reaches ~10⁻⁵ back around 9.6 dB Eb/N0, whereas 64-QAM needs ~18 dB to carry 3× more bits/Hz.',
-        },
-      ],
-      finalAnswer: 'Es = 40 nJ, d0 = √(Es/42), PAPR = 3.68 dB, coherent BER ≈ 6.3 × 10⁻⁶ at 18 dB Eb/N0.',
-    },
-  ],
   misconceptions: [
     {
       id: 'misc-ch5-9',
@@ -980,48 +692,6 @@ export const topic5Qam: TopicModule = {
         'While 64-QAM packs 3× as many bits/Hz as QPSK, shrinking interior decision boxes increases required Eb/N0 by ~8.5 dB (and Es/N0 by ~13.2 dB!), while multi-ring amplitudes make QAM vulnerable to nonlinear PA compression and AGC drift.',
       engineeringConsequence:
         'Adaptive Modulation & Coding (AMC) reserves 64/256-QAM for high-SNR line-of-sight links and drops back to QPSK/BPSK whenever noise or distortion rises.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'exe-ch5-9a',
-      prompt:
-        'A 20 MHz passband channel uses raised-cosine pulse shaping with roll-off α = 0.25 (so Rs = B / (1 + α)). Calculate maximum symbol rate Rs and bit rate Rb for QPSK, 16-QAM, and 64-QAM.',
-      hint: 'First compute Rs = 20 MHz / 1.25 = 16 MBaud, then multiply by log2 M.',
-      solutionSummary:
-        'Rs = 16 MBaud across all three; QPSK = 32 Mbps (1.6 bps/Hz), 16-QAM = 64 Mbps (3.2 bps/Hz), 64-QAM = 96 Mbps (4.8 bps/Hz).',
-      difficulty: 'foundational',
-    },
-  ],
-  knowledgeCheck: [
-    {
-      id: 'kc-ch5-9a',
-      chapterId: 'dc-ch5',
-      topicId: 'ch5-topic-9',
-      type: 'numerical',
-      prompt:
-        'A wireless channel offers 10 MBaud symbol rate. Switching modulation from QPSK to 64-QAM increases the uncoded bit rate from 20 Mbps to:',
-      options: ['30 Mbps', '40 Mbps', '60 Mbps', '80 Mbps'],
-      correctIndex: 2,
-      explanation: '64-QAM encodes k = log2(64) = 6 bits/symbol, giving Rb = 6 × 10 MBaud = 60 Mbps.',
-      difficulty: 'foundational',
-    },
-    {
-      id: 'kc-ch5-9b',
-      chapterId: 'dc-ch5',
-      topicId: 'ch5-topic-9',
-      type: 'conceptual',
-      prompt:
-        'Why does 16-QAM require a much more linear RF power amplifier than BPSK or QPSK?',
-      options: [
-        '16-QAM uses 16 different carrier frequencies simultaneously',
-        '16-QAM encodes bits across 3 distinct symbol amplitude levels (inner, middle, outer corners), so amplifier compression collapses the outer decision regions',
-        '16-QAM does not use a sine carrier',
-        '16-QAM operates only at DC',
-      ],
-      correctIndex: 1,
-      explanation: 'Nonlinear PA saturation compresses outer 16-QAM corner points (±3, ±3) inward toward (±1, ±1), generating severe intersymbol/amplitude errors.',
-      difficulty: 'intermediate',
     },
   ],
   summary: [
@@ -1187,55 +857,6 @@ export const topic5Comparative: TopicModule = {
       role: 'Maps Chapter 4 link-budget C/N directly into required Eb/N0 margin for target BER = 10⁻⁵–10⁻⁶.',
     },
   ],
-  workedExamples: [
-    {
-      id: 'ex-ch5-10a',
-      title: 'Inverse Benchmark at Target BER = 10⁻⁵: Required Eb/N0 and Passband C/N Across Six Schemes',
-      problemStatement:
-        'An engineer compares uncoded OOK, orthogonal BFSK (coherent and non-coherent Sunde), BPSK, Gray QPSK, Gray 16-QAM, and Gray 64-QAM for a link requiring BER = 10⁻⁵ over AWGN (with raised-cosine α = 0.25 pulse shaping on single-carrier ASK/PSK/QAM). Determine required (Eb/N0) in dB and corresponding passband SNR (C/N) in dB for each scheme.',
-      given: ['Target uncoded BER Pb = 10⁻⁵', 'α = 0.25 RC pulse shaping (η_s = log2 M / 1.25)', 'Sunde nc-BFSK Δf = Rb (B_null = 3Rb, η_s ≈ 1/3 bps/Hz)'],
-      steps: [
-        {
-          label: '1. Invert Q(√(g_mod · Eb/N0)) = 10⁻⁵ for BPSK/QPSK (g=2) and Coherent OOK/BFSK (g=1)',
-          mathLatex: 'Q(4.265)=10^{-5} \\implies \\left(\\frac{E_b}{N_0}\\right)_{\\text{BPSK/QPSK}} = \\frac{4.265^2}{2} = 9.095\\;(9.59\\text{ dB}), \\quad \\left(\\frac{E_b}{N_0}\\right)_{\\text{coh OOK/BFSK}} = 12.60\\text{ dB}',
-          explanation: 'Converting Eb/N0 to passband C/N = (Eb/N0)·η_s gives 8.62 dB for BPSK (η_s=0.8) and 11.63 dB for QPSK (η_s=1.6).',
-        },
-        {
-          label: '2. Invert Non-Coherent BFSK ½ exp(−Eb/(2N0)) = 10⁻⁵',
-          mathLatex: '\\frac{E_b}{N_0} = 2\\ln(50{,}000) = 21.64\\;(13.35\\text{ dB}), \\qquad \\frac{C}{N} \\approx 13.35 + 10\\log_{10}(0.333) = 8.58\\text{ dB}',
-          explanation: 'Wide 3Rb null bandwidth lowers required RF C/N despite 13.35 dB Eb/N0, trading spectrum for PLL-free simplicity.',
-        },
-        {
-          label: '3. Invert Gray 16-QAM and 64-QAM and scale to passband C/N',
-          mathLatex: '\\text{16-QAM: } \\frac{E_b}{N_0}=13.43\\text{ dB}\\;(\\eta_s=3.2 \\Rightarrow \\frac{C}{N}=18.49\\text{ dB}); \\qquad \\text{64-QAM: } \\frac{E_b}{N_0}=17.79\\text{ dB}\\;(\\eta_s=4.8 \\Rightarrow \\frac{C}{N}=24.60\\text{ dB})',
-          explanation: 'Notice 64-QAM needs 13 dB higher passband C/N than QPSK at identical BER because it packs 3× as many bits/Hz.',
-        },
-      ],
-      finalAnswer:
-        'Req. Eb/N0 @ 10⁻⁵: BPSK/QPSK (9.59 dB) < coh-OOK/BFSK (12.60 dB) < nc-BFSK (13.35 dB) ≈ 16-QAM (13.43 dB) < 64-QAM (17.79 dB); passband C/N spans 8.6 dB (BPSK) → 11.6 dB (QPSK) → 18.5 dB (16-QAM) → 24.6 dB (64-QAM).',
-    },
-    {
-      id: 'ex-ch5-10b',
-      title: 'Selecting Optimal Modulation from a Chapter 4 Link Budget (C/N0, Bandwidth & BER)',
-      problemStatement:
-        'A satellite downlink delivers C/N0 = 86 dB-Hz inside an allocated B = 10 MHz channel using raised-cosine pulses (α = 0.25), targeting Rb = 32 Mbps at uncoded BER ≤ 10⁻⁵. Compare QPSK, 16-QAM, and 64-QAM in bandwidth feasibility and required vs. available Eb/N0.',
-      given: ['C/N0 = 86 dB-Hz', 'B = 10 MHz (Rs,max = 8 MBaud)', 'Target Rb = 32 Mbps', 'BER ≤ 10⁻⁵'],
-      steps: [
-        {
-          label: '1. Compute minimum required bits/symbol k and spectral efficiency',
-          mathLatex: '\\eta_s = \\frac{32\\text{ Mbps}}{10\\text{ MHz}} = 3.2\\text{ bps/Hz}, \\qquad k \\ge \\frac{32\\text{ Mbps}}{8\\text{ MBaud}} = 4\\text{ bits/sym}',
-          explanation: 'QPSK (k = 2, max 16 Mbps) CANNOT fit 32 Mbps into 10 MHz; 16-QAM (32 Mbps) and 64-QAM (up to 48 Mbps) fit.',
-        },
-        {
-          label: '2. Convert Chapter 4 C/N0 = 86 dB-Hz into available Eb/N0 at Rb = 32 Mbps',
-          mathLatex: '\\left(\\frac{E_b}{N_0}\\right)_{\\text{avail}} = \\frac{C}{N_0} - 10\\log_{10}(R_b) = 86 - 10\\log_{10}(3.2\\times 10^7) = 86 - 75.05 = 10.95\\text{ dB}',
-          explanation: 'Available Eb/N0 is 10.95 dB—below uncoded 16-QAM’s 13.4 dB requirement for 10⁻⁵ BER (meaning engineers must either cut Rb, widen B, add +2.5 dB dish gain, or apply FEC coding!).',
-        },
-      ],
-      finalAnswer:
-        'QPSK fails bandwidth (needs 20 MHz); 16-QAM fits 10 MHz at 3.2 bps/Hz but needs 13.4 dB vs. 10.95 dB available Eb/N0 (2.5 dB short uncoded, solvable via FEC or +2.5 dB EIRP/dish gain).',
-    },
-  ],
   misconceptions: [
     {
       id: 'misc-ch5-10',
@@ -1244,48 +865,6 @@ export const topic5Comparative: TopicModule = {
         'Because QPSK packs 2 bits per symbol, Es/N0 = 2 Eb/N0 (+3.01 dB)! Comparing Es/N0 directly compares 2 bits of energy against 1 bit of energy. At equal Eb/N0, Gray-coded QPSK and BPSK have the exact same BER.',
       engineeringConsequence:
         'Always normalize every constellation comparison to Eb/N0 (or verify both Eb/N0 and Es/N0 conventions explicitly).',
-    },
-  ],
-  exercises: [
-    {
-      id: 'exe-ch5-10a',
-      prompt:
-        'A 16-QAM system transmits Rb = 100 Mbps over an α = 0.25 raised-cosine passband channel with received Eb/N0 = 14 dB. Find symbol rate Rs, occupied passband bandwidth B, spectral efficiency η_s, and passband SNR C/N in dB.',
-      hint: 'Rs = Rb / 4; B = 1.25 Rs; C/N (dB) = Eb/N0 (dB) + 10 log10(η_s).',
-      solutionSummary:
-        'Rs = 25 MBaud; B = 31.25 MHz; η_s = 3.2 bps/Hz (+5.05 dB); C/N = 14 + 5.05 = 19.05 dB.',
-      difficulty: 'intermediate',
-    },
-  ],
-  knowledgeCheck: [
-    {
-      id: 'kc-ch5-10a',
-      chapterId: 'dc-ch5',
-      topicId: 'ch5-topic-10',
-      type: 'conceptual',
-      prompt:
-        'Which pair of digital modulation schemes delivers the highest power efficiency (lowest required Eb/N0) for a given uncoded AWGN BER?',
-      options: [
-        'OOK and Non-Coherent BFSK',
-        'Coherent BPSK and Gray-Coded Coherent QPSK',
-        '16-QAM and 64-QAM',
-        '16-PSK and OOK',
-      ],
-      correctIndex: 1,
-      explanation: 'BPSK and orthogonal Gray QPSK both achieve Pb = Q(√(2Eb/N0)), beating coherent OOK/BFSK by 3 dB and 16-QAM by ~4 dB in Eb/N0.',
-      difficulty: 'foundational',
-    },
-    {
-      id: 'kc-ch5-10b',
-      chapterId: 'dc-ch5',
-      topicId: 'ch5-topic-10',
-      type: 'numerical',
-      prompt:
-        'A digital link delivers C/N = 18.0 dB inside a 10 MHz channel while achieving net spectral efficiency η_s = 4.0 bps/Hz (40 Mbps). What is the received Eb/N0 in dB?',
-      options: ['12.0 dB', '14.0 dB', '18.0 dB', '24.0 dB'],
-      correctIndex: 0,
-      explanation: 'Eb/N0 (dB) = C/N (dB) − 10 log10(η_s) = 18.0 − 10 log10(4) = 18.0 − 6.02 ≈ 12.0 dB.',
-      difficulty: 'intermediate',
     },
   ],
   summary: [

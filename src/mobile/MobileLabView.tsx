@@ -10,6 +10,7 @@ import {
   Sliders,
   X,
 } from 'lucide-react';
+import { ModulationSchemeLabPanel } from '../components/lab/ModulationSchemeLabPanel';
 import { SignalChainAnimator } from '../components/lab/SignalChainAnimator';
 import { SimulationPlaybackBar } from '../components/lab/SimulationPlaybackBar';
 import { BroadcastExperimentPanel } from '../components/lab/experiments/BroadcastExperimentPanel';
@@ -77,6 +78,7 @@ interface MobileLabViewProps {
   onNavigate?: NavigateFn;
 }
 
+type MobileLabMode = 'general' | 'scheme-analysis';
 type PlotStageTab = 'oscilloscope' | 'chain' | 'spectrum' | 'iq';
 type SheetTab = 'source' | 'txrx' | 'channel';
 
@@ -109,6 +111,13 @@ export function MobileLabView({
     }
   );
   const [isAdvancedMode, setIsAdvancedMode] = useState(false);
+  const [labMode, setLabMode] = useState<MobileLabMode>('general');
+
+  useEffect(() => {
+    if (externalPreset || activeExperimentId) {
+      setLabMode('general');
+    }
+  }, [externalPreset, activeExperimentId]);
 
   useEffect(() => {
     if (!activeExperimentId) return;
@@ -500,6 +509,40 @@ export function MobileLabView({
         </div>
       )}
 
+      {/* Laboratory Mode Switcher */}
+      <div
+        className="ml-segmented !grid grid-cols-2 w-full"
+        role="tablist"
+        aria-label="Laboratory mode"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={labMode === 'general'}
+          data-active={labMode === 'general'}
+          onClick={() => setLabMode('general')}
+          onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
+          className="ml-segmented-tab !min-h-[42px] w-full truncate !px-2 !text-xs"
+        >
+          General Lab
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={labMode === 'scheme-analysis'}
+          data-active={labMode === 'scheme-analysis'}
+          onClick={() => setLabMode('scheme-analysis')}
+          onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
+          className="ml-segmented-tab !min-h-[42px] w-full truncate !px-2 !text-xs"
+        >
+          Scheme Analysis
+        </button>
+      </div>
+
+      {labMode === 'scheme-analysis' ? (
+        <ModulationSchemeLabPanel compactMobileMode />
+      ) : (
+        <>
       {/* Top Action & Guided Lab Launcher */}
       <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0 flex-1">
@@ -1258,6 +1301,8 @@ export function MobileLabView({
             </button>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

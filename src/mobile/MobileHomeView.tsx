@@ -3,10 +3,10 @@ import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
-  ClipboardCheck,
   Compass,
   Library,
   Scale,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { getAllChapters } from '../content/registry/curriculumRegistry';
 import type { NavigateFn } from '../content/resourceNavigation';
@@ -460,21 +460,21 @@ export function MobileHomeView({
 
           <button
             type="button"
-            onClick={() => onNavigate('assessments')}
+            onClick={() => onNavigate('laboratory')}
             className="ml-card ml-card-interactive flex min-h-[88px] flex-col justify-between rounded-2xl border p-3.5 text-left cursor-pointer min-w-0"
           >
             <div className="flex w-full items-center justify-between gap-2">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ml-indigo-soft)] text-[var(--ml-indigo-text)]">
-                <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
+                <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
               </span>
               <ArrowUpRight className="h-4 w-4 text-[var(--ml-text-muted)]" aria-hidden="true" />
             </div>
             <div className="mt-2 min-w-0">
               <div className="ml-h3 !text-[16px] truncate">
-                Chapter Quizzes
+                Signal Lab
               </div>
               <div className="ml-label mt-0.5 truncate">
-                Concepts &amp; math
+                Live DSP workbench
               </div>
             </div>
           </button>

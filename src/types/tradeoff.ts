@@ -43,24 +43,6 @@ export interface ComparisonParameterRow {
   engineeringInsight: string;
 }
 
-export interface DecisionScenarioOption {
-  methodId: string;
-  label: string;
-  quickSummary: string;
-}
-
-export interface EngineeringDecisionScenario {
-  id: string;
-  title: string;
-  scenarioPrompt: string;
-  constraints: string[];
-  options: DecisionScenarioOption[];
-  recommendedMethodId: string;
-  optionFeedback: Record<string, string>;
-  detailedAnalysis: string;
-  whenAnotherWins: string;
-}
-
 export interface InteractiveComparisonConfig {
   enabled: boolean;
   nonInteractiveReason?: string;
@@ -104,7 +86,6 @@ export interface EngineeringComparisonModule {
   comparisonParameters: ComparisonParameterRow[];
   assumptions: string[];
   interactiveComparison: InteractiveComparisonConfig;
-  decisionScenarios: EngineeringDecisionScenario[];
   references: Array<{
     title: string;
     authorOrSource: string;
