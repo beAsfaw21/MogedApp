@@ -75,7 +75,7 @@ export function MobileAssessmentsView({ onNavigate }: MobileAssessmentsViewProps
 
   const questions = useMemo(() => {
     const fromTopics = chapters.flatMap((ch) =>
-      ch.topics.flatMap((t) => t.knowledgeCheck)
+      ch.topics.flatMap((t) => t.knowledgeCheck ?? [])
     );
     const combined = [...fromTopics, ...SUPPLEMENTAL_MOBILE_QUESTIONS];
     if (chapterFilter === 'all') return combined;

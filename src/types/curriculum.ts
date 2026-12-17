@@ -93,6 +93,18 @@ export interface TopicSimulationLink {
   };
 }
 
+export interface AssessmentQuestion {
+  id: string;
+  chapterId: string;
+  type: 'conceptual' | 'numerical';
+  prompt: string;
+  equationLatex?: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  difficulty: DifficultyLevel;
+}
+
 export interface TopicModule {
   id: string;
   slug: string;
@@ -116,6 +128,7 @@ export interface TopicModule {
     role: string;
   }>;
   misconceptions: MisconceptionItem[];
+  knowledgeCheck?: AssessmentQuestion[];
   summary: string[];
   references: Array<{
     title: string;

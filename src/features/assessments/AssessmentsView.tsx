@@ -175,7 +175,7 @@ export function AssessmentsView() {
 
   const questions = useMemo(() => {
     const fromTopics = chapters.flatMap((ch) =>
-      ch.topics.flatMap((t) => t.knowledgeCheck)
+      ch.topics.flatMap((t) => t.knowledgeCheck ?? [])
     );
     const combined = [...fromTopics, ...SUPPLEMENTAL_QUESTIONS];
     if (chapterFilter === 'all') return combined;
