@@ -71,37 +71,52 @@ const DEFAULT_VIDEO_LABELS = [
   '4. Demodulator & De-emphasis',
 ];
 
-function MiniWaveformSvg({ samples }: { samples: number[] }) {
+function MiniWaveformSvg({
+  samples,
+  referenceScale = 1,
+}: {
+  samples: number[];
+  referenceScale?: number;
+}) {
   const palette = useChartTheme();
-  const path = useMemo(() => {
-    if (!samples || samples.length === 0) return '';
+  const { path, scale } = useMemo(() => {
+    if (!samples || samples.length === 0) return { path: '', scale: referenceScale };
     const w = 320;
     const h = 80;
     const mid = h / 2;
-    let maxAbs = 1e-4;
+    let maxAbs = 0;
     for (let i = 0; i < samples.length; i++) {
       const a = Math.abs(samples[i]);
       if (a > maxAbs) maxAbs = a;
     }
-    return samples
+    const effectiveScale = Math.max(referenceScale, maxAbs, 0.1);
+    const d = samples
       .map((v, i) => {
         const x = (i / Math.max(1, samples.length - 1)) * w;
-        const y = mid - (v / maxAbs) * (h * 0.42);
+        const clamped = Math.max(-effectiveScale, Math.min(effectiveScale, v));
+        const y = mid - (clamped / effectiveScale) * (h * 0.42);
         return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-  }, [samples]);
+    return { path: d, scale: effectiveScale };
+  }, [samples, referenceScale]);
 
   return (
-    <svg
-      viewBox="0 0 320 80"
-      role="img"
-      className="h-20 w-full rounded-xl border ml-plot"
-      aria-label="Stage waveform snapshot"
-    >
-      <line x1="0" y1="40" x2="320" y2="40" stroke={palette.axis} strokeWidth="1" />
-      {path && <path d={path} fill="none" stroke={palette.tracePrimary} strokeWidth="1.8" />}
-    </svg>
+    <div className="space-y-1">
+      <svg
+        viewBox="0 0 320 80"
+        role="img"
+        className="h-20 w-full rounded-xl border ml-plot"
+        aria-label={`Stage waveform snapshot (±${scale.toFixed(2)} V)`}
+      >
+        <line x1="0" y1="40" x2="320" y2="40" stroke={palette.axis} strokeWidth="1" />
+        {path && <path d={path} fill="none" stroke={palette.tracePrimary} strokeWidth="1.8" />}
+      </svg>
+      <div className="flex justify-between font-mono text-[11px] text-[var(--ml-text-muted)]">
+        <span>±{scale.toFixed(2)} V scale</span>
+        <span>Time window</span>
+      </div>
+    </div>
   );
 }
 

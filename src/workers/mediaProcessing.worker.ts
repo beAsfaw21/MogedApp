@@ -1,14 +1,20 @@
 import { runAnalogAudioTransmission } from '../simulation-engine/mediaAudioDsp';
+import { runAudioDspOperation } from '../simulation-engine/mediaAudioProcessing';
 import {
   runAudioPipelineStage,
   runVideoPipelineStage,
 } from '../simulation-engine/mediaPipelineStages';
-import { runAnalogVideoTransmission } from '../simulation-engine/mediaVideoDsp';
+import {
+  runAnalogVideoTransmission,
+  runVideoFrameDspOperation,
+} from '../simulation-engine/mediaVideoDsp';
 import type {
+  AudioDspConfig,
   AudioStageExecutionContext,
   AudioTransmissionConfig,
   DecodedAudioAsset,
   MediaStageIndex,
+  VideoFrameDspConfig,
   VideoFrameSample,
   VideoStageExecutionContext,
   VideoTransmissionConfig,
@@ -22,10 +28,22 @@ export type MediaWorkerRequest =
       config: AudioTransmissionConfig;
     }
   | {
+      type: 'run-audio-dsp';
+      samples: Float32Array;
+      sampleRateHz: number;
+      config: AudioDspConfig;
+    }
+  | {
       type: 'run-video';
       frames: VideoFrameSample[];
       audio: DecodedAudioAsset | null;
       config: VideoTransmissionConfig;
+    }
+  | {
+      type: 'run-video-frame-dsp';
+      frames: VideoFrameSample[];
+      audio: DecodedAudioAsset | null;
+      config: VideoFrameDspConfig;
     }
   | {
       type: 'run-audio-stage';
@@ -57,6 +75,12 @@ self.onmessage = (event: MessageEvent<MediaWorkerRequest>) => {
       return;
     }
 
+    if (msg.type === 'run-audio-dsp') {
+      const result = runAudioDspOperation(msg.samples, msg.sampleRateHz, msg.config);
+      self.postMessage({ type: 'audio-dsp-result', result });
+      return;
+    }
+
     if (msg.type === 'run-video') {
       const result = runAnalogVideoTransmission(
         msg.frames,
@@ -65,6 +89,17 @@ self.onmessage = (event: MessageEvent<MediaWorkerRequest>) => {
         onProgress
       );
       self.postMessage({ type: 'video-result', result });
+      return;
+    }
+
+    if (msg.type === 'run-video-frame-dsp') {
+      const result = runVideoFrameDspOperation(
+        msg.frames,
+        msg.audio,
+        msg.config,
+        onProgress
+      );
+      self.postMessage({ type: 'video-frame-dsp-result', result });
       return;
     }
 

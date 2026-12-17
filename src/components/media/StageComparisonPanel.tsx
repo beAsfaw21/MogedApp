@@ -79,15 +79,30 @@ function drawErrorHeatmapToCanvas(
   ctx.putImageData(img, 0, 0);
 }
 
-function buildEnvelopePath(env: Float32Array, w = 640, h = 150): string {
+function computeEnvelopePeak(env: Float32Array): number {
+  let maxVal = 0;
+  for (let i = 0; i < env.length; i++) {
+    if (env[i] > maxVal) maxVal = env[i];
+  }
+  return maxVal;
+}
+
+function buildEnvelopePath(
+  env: Float32Array,
+  scale = 1,
+  w = 640,
+  h = 150
+): string {
   const len = env.length;
   if (len === 0) return '';
+  const safeScale = Math.max(0.05, scale);
   const mid = h / 2;
   const ptsTop: string[] = [];
   const ptsBot: string[] = [];
   for (let i = 0; i < len; i++) {
     const x = (i / Math.max(1, len - 1)) * w;
-    const amp = Math.min(1, env[i]) * (h * 0.44);
+    const norm = Math.min(1, env[i] / safeScale);
+    const amp = norm * (h * 0.44);
     ptsTop.push(`${x.toFixed(1)},${(mid - amp).toFixed(1)}`);
     ptsBot.unshift(`${x.toFixed(1)},${(mid + amp).toFixed(1)}`);
   }
@@ -116,10 +131,12 @@ function AudioStageAudioPlayer({
   artifact,
   accentClass,
   playbackSpeed,
+  onPlayStart,
 }: {
   artifact: AudioStageArtifact;
   accentClass: string;
   playbackSpeed: PlaybackSpeed;
+  onPlayStart?: (el: HTMLAudioElement) => void;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const wavUrl = useMemo(() => {
@@ -163,6 +180,7 @@ function AudioStageAudioPlayer({
         ref={audioRef}
         controls
         src={wavUrl}
+        onPlay={(e) => onPlayStart?.(e.currentTarget)}
         onLoadedMetadata={(e) => {
           e.currentTarget.playbackRate = playbackSpeed;
         }}
@@ -217,6 +235,14 @@ export function StageComparisonPanel({
   const videoStageAudioRef = useRef<HTMLAudioElement | null>(null);
   const videoAudioARef = useRef<HTMLAudioElement | null>(null);
   const videoAudioBRef = useRef<HTMLAudioElement | null>(null);
+  const stageAudioCompareRef = useRef<HTMLAudioElement | null>(null);
+
+  const handleStageAudioPlayStart = (activeEl: HTMLAudioElement) => {
+    if (stageAudioCompareRef.current && stageAudioCompareRef.current !== activeEl) {
+      stageAudioCompareRef.current.pause();
+    }
+    stageAudioCompareRef.current = activeEl;
+  };
 
   // Keep stageAIdx / stageBIdx pointing at valid completed stages
   useEffect(() => {
@@ -520,24 +546,36 @@ export function StageComparisonPanel({
 
                 <div className="grid gap-4 lg:grid-cols-2">
                   <div className="min-w-0 rounded-xl border ml-panel p-4 space-y-2.5">
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[var(--ml-text-primary)]">
-                      <Activity className="h-4 w-4 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
-                      <span>Stage Envelope Profile</span>
-                    </div>
-                    <svg
-                      viewBox="0 0 640 150"
-                      role="img"
-                      className="w-full rounded-xl border ml-plot"
-                      aria-label={`Stage ${activeAudioArt.stageIndex + 1} audio envelope`}
-                    >
-                      <line x1="0" y1="75" x2="640" y2="75" stroke={palette.axis} strokeWidth="1" />
-                      <path
-                        d={buildEnvelopePath(activeAudioArt.envelope)}
-                        fill={isLight ? 'rgba(8,127,140,0.22)' : 'rgba(53,198,200,0.24)'}
-                        stroke={palette.tracePrimary}
-                        strokeWidth="1.4"
-                      />
-                    </svg>
+                    {(() => {
+                      const singleEnvScale = Math.max(1.0, computeEnvelopePeak(activeAudioArt.envelope));
+                      return (
+                        <>
+                          <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-[var(--ml-text-primary)]">
+                            <span className="inline-flex items-center gap-2">
+                              <Activity className="h-4 w-4 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
+                              <span>Stage Envelope Profile</span>
+                            </span>
+                            <span className="font-mono text-xs font-normal text-[var(--ml-text-muted)]">
+                              ±{singleEnvScale.toFixed(2)} V
+                            </span>
+                          </div>
+                          <svg
+                            viewBox="0 0 640 150"
+                            role="img"
+                            className="w-full rounded-xl border ml-plot"
+                            aria-label={`Stage ${activeAudioArt.stageIndex + 1} audio envelope`}
+                          >
+                            <line x1="0" y1="75" x2="640" y2="75" stroke={palette.axis} strokeWidth="1" />
+                            <path
+                              d={buildEnvelopePath(activeAudioArt.envelope, singleEnvScale)}
+                              fill={isLight ? 'rgba(8,127,140,0.22)' : 'rgba(53,198,200,0.24)'}
+                              stroke={palette.tracePrimary}
+                              strokeWidth="1.4"
+                            />
+                          </svg>
+                        </>
+                      );
+                    })()}
                   </div>
 
                   <div className="min-w-0 rounded-xl border ml-panel p-4 space-y-2.5">
@@ -728,6 +766,7 @@ export function StageComparisonPanel({
                     artifact={audioA}
                     accentClass="text-[var(--ml-accent-text)]"
                     playbackSpeed={activeSpeed}
+                    onPlayStart={handleStageAudioPlayStart}
                   />
                 </div>
 
@@ -744,41 +783,53 @@ export function StageComparisonPanel({
                     artifact={audioB}
                     accentClass="text-amber-800 dark:text-amber-300"
                     playbackSpeed={activeSpeed}
+                    onPlayStart={handleStageAudioPlayStart}
                   />
                 </div>
               </div>
 
               <div className="grid gap-4 lg:grid-cols-2">
                 <div className="min-w-0 rounded-xl border ml-panel p-4 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                    <span className="font-semibold text-[var(--ml-text-primary)]">
-                      Envelope Comparison Overlay
-                    </span>
-                    <span>
-                      <span className="font-medium text-[var(--ml-accent-text)]">Stage A (Teal)</span> ·{' '}
-                      <span className="font-medium text-amber-700 dark:text-amber-400">Stage B (Amber)</span>
-                    </span>
-                  </div>
-                  <svg
-                    viewBox="0 0 640 150"
-                    role="img"
-                    className="w-full rounded-xl border ml-plot"
-                    aria-label="Stage A vs Stage B audio envelope comparison"
-                  >
-                    <line x1="0" y1="75" x2="640" y2="75" stroke={palette.axis} strokeWidth="1" />
-                    <path
-                      d={buildEnvelopePath(audioA.envelope)}
-                      fill={isLight ? 'rgba(8,127,140,0.22)' : 'rgba(53,198,200,0.24)'}
-                      stroke={palette.tracePrimary}
-                      strokeWidth="1.2"
-                    />
-                    <path
-                      d={buildEnvelopePath(audioB.envelope)}
-                      fill={isLight ? 'rgba(201,106,9,0.2)' : 'rgba(251,191,36,0.22)'}
-                      stroke={palette.traceDemod}
-                      strokeWidth="1.2"
-                    />
-                  </svg>
+                  {(() => {
+                    const sharedEnvScale = Math.max(
+                      1.0,
+                      computeEnvelopePeak(audioA.envelope),
+                      computeEnvelopePeak(audioB.envelope)
+                    );
+                    return (
+                      <>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                          <span className="font-semibold text-[var(--ml-text-primary)]">
+                            Envelope Comparison Overlay (±{sharedEnvScale.toFixed(2)} V shared)
+                          </span>
+                          <span>
+                            <span className="font-medium text-[var(--ml-accent-text)]">Stage A (Teal)</span> ·{' '}
+                            <span className="font-medium text-amber-700 dark:text-amber-400">Stage B (Amber)</span>
+                          </span>
+                        </div>
+                        <svg
+                          viewBox="0 0 640 150"
+                          role="img"
+                          className="w-full rounded-xl border ml-plot"
+                          aria-label="Stage A vs Stage B audio envelope comparison"
+                        >
+                          <line x1="0" y1="75" x2="640" y2="75" stroke={palette.axis} strokeWidth="1" />
+                          <path
+                            d={buildEnvelopePath(audioA.envelope, sharedEnvScale)}
+                            fill={isLight ? 'rgba(8,127,140,0.22)' : 'rgba(53,198,200,0.24)'}
+                            stroke={palette.tracePrimary}
+                            strokeWidth="1.2"
+                          />
+                          <path
+                            d={buildEnvelopePath(audioB.envelope, sharedEnvScale)}
+                            fill={isLight ? 'rgba(201,106,9,0.2)' : 'rgba(251,191,36,0.22)'}
+                            stroke={palette.traceDemod}
+                            strokeWidth="1.2"
+                          />
+                        </svg>
+                      </>
+                    );
+                  })()}
                 </div>
 
                 <div className="min-w-0 rounded-xl border ml-panel p-4 space-y-2.5">
@@ -973,6 +1024,7 @@ export function StageComparisonPanel({
                         ref={videoAudioARef}
                         controls
                         src={videoAudioUrlA}
+                        onPlay={() => videoAudioBRef.current?.pause()}
                         onLoadedMetadata={(e) => {
                           e.currentTarget.playbackRate = activeSpeed;
                         }}
@@ -989,6 +1041,7 @@ export function StageComparisonPanel({
                         ref={videoAudioBRef}
                         controls
                         src={videoAudioUrlB}
+                        onPlay={() => videoAudioARef.current?.pause()}
                         onLoadedMetadata={(e) => {
                           e.currentTarget.playbackRate = activeSpeed;
                         }}

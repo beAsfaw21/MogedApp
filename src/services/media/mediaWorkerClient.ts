@@ -1,16 +1,23 @@
 import { runAnalogAudioTransmission } from '../../simulation-engine/mediaAudioDsp';
+import { runAudioDspOperation } from '../../simulation-engine/mediaAudioProcessing';
 import {
   runAudioPipelineStage,
   runVideoPipelineStage,
 } from '../../simulation-engine/mediaPipelineStages';
-import { runAnalogVideoTransmission } from '../../simulation-engine/mediaVideoDsp';
+import {
+  runAnalogVideoTransmission,
+  runVideoFrameDspOperation,
+} from '../../simulation-engine/mediaVideoDsp';
 import type {
+  AudioDspConfig,
+  AudioDspResult,
   AudioStageExecutionContext,
   AudioStageExecutionOutput,
   AudioTransmissionConfig,
   AudioTransmissionResult,
   DecodedAudioAsset,
   MediaStageIndex,
+  VideoFrameDspConfig,
   VideoFrameSample,
   VideoStageExecutionContext,
   VideoStageExecutionOutput,
@@ -89,15 +96,10 @@ function runWorkerRequest<T>(
       reject(new Error(err.message || 'Web Worker error during media processing.'));
     };
 
-    // Structured clone copies TypedArrays safely without neutering retained upstream artifacts.
     worker.postMessage(requestPayload);
   });
 }
 
-/**
- * Executes analog audio transmission inside a dedicated Web Worker with cancellation support
- * and clean main-thread async fallback if Web Workers are unavailable.
- */
 export function executeAudioTransmissionAsync(
   samples: Float32Array,
   sampleRateHz: number,
@@ -117,10 +119,25 @@ export function executeAudioTransmissionAsync(
   );
 }
 
-/**
- * Executes a single sequential Audio pipeline stage (0..3) in the Web Worker,
- * consuming the prior stage's execution context.
- */
+export function executeAudioDspAsync(
+  samples: Float32Array,
+  sampleRateHz: number,
+  config: AudioDspConfig,
+  callbacks?: MediaWorkerCallbacks
+): Promise<AudioDspResult> {
+  return runWorkerRequest<AudioDspResult>(
+    {
+      type: 'run-audio-dsp',
+      samples: new Float32Array(samples),
+      sampleRateHz,
+      config,
+    },
+    'audio-dsp-result',
+    () => runAudioDspOperation(samples, sampleRateHz, config),
+    callbacks
+  );
+}
+
 export function executeAudioStageAsync(
   stageIndex: MediaStageIndex,
   prevContext: AudioStageExecutionContext | null,
@@ -154,10 +171,6 @@ export function executeAudioStageAsync(
   );
 }
 
-/**
- * Executes analog raster-scanned video transmission inside a dedicated Web Worker
- * with cancellation support.
- */
 export function executeVideoTransmissionAsync(
   frames: VideoFrameSample[],
   audio: DecodedAudioAsset | null,
@@ -177,10 +190,32 @@ export function executeVideoTransmissionAsync(
   );
 }
 
-/**
- * Executes a single sequential Video pipeline stage (0..3) in the Web Worker,
- * consuming the prior stage's execution context and raster scanline buffers/frames.
- */
+export function executeVideoFrameDspAsync(
+  frames: VideoFrameSample[],
+  audio: DecodedAudioAsset | null,
+  config: VideoFrameDspConfig,
+  callbacks?: MediaWorkerCallbacks
+): Promise<VideoTransmissionResult> {
+  return runWorkerRequest<VideoTransmissionResult>(
+    {
+      type: 'run-video-frame-dsp',
+      frames,
+      audio,
+      config,
+    },
+    'video-frame-dsp-result',
+    () =>
+      runVideoFrameDspOperation(
+        frames,
+        audio,
+        config,
+        callbacks?.onProgress,
+        () => Boolean(callbacks?.signal?.aborted)
+      ),
+    callbacks
+  );
+}
+
 export function executeVideoStageAsync(
   stageIndex: MediaStageIndex,
   prevContext: VideoStageExecutionContext | null,

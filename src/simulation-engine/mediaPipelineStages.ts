@@ -16,20 +16,34 @@ import type {
 } from '../types/mediaLab';
 import {
   applyBlockBandFilter,
+  applyRfChannelBandpass,
+  applyVsbVestigialFilter,
+  buildAudioModulationInterpretation,
   computeAudioSpectrum,
-  computeBlockHilbert,
+  computeFmBesselSidebands,
   computeMeanSquare,
-  computeOutputSnrDb,
+  computePeakAmplitude,
+  computeReconstructionErrorMetrics,
   computeSpectrumCorrelation,
   computeWaveformEnvelope,
   generateGaussianNoise,
-  normalizeAudioPeak,
+  measureSsbSuppressionDb,
   resampleLinear,
+  resolveChannelRfPassband,
+  resolveEffectiveSampleRates,
   runAnalogAudioTransmission,
 } from './mediaAudioDsp';
 import {
+  computeAccurateAudioSpectrum,
+  computeAccurateHilbert,
+  computeAudioSignalStats,
+  computeWaveformPeakEnvelope,
+} from './mediaAudioProcessing';
+import {
+  buildAnalogVideoInterpretation,
   computeAnalogVideoLinkParams,
   computeFramePsnrAndSsim,
+  computeVideoLuminanceHistogram,
   rasterScanAndBandlimitFrame,
   reconstructAnalogVideoFrame,
   transmitAnalogVideoFrameThroughChannel,
@@ -68,6 +82,7 @@ export function getEarliestInvalidatedAudioStage(
   if (
     prev.mode !== next.mode ||
     prev.basebandSampleRateHz !== next.basebandSampleRateHz ||
+    Boolean(prev.preserveNativeRate) !== Boolean(next.preserveNativeRate) ||
     prev.channel.bandwidthLimitEnabled !== next.channel.bandwidthLimitEnabled ||
     prev.channel.bandwidthHz !== next.channel.bandwidthHz
   ) {
@@ -78,6 +93,7 @@ export function getEarliestInvalidatedAudioStage(
     prev.carrierFrequencyHz !== next.carrierFrequencyHz ||
     prev.amModulationIndex !== next.amModulationIndex ||
     prev.fmBeta !== next.fmBeta ||
+    prev.fmDeviationHz !== next.fmDeviationHz ||
     prev.pmDeviationRad !== next.pmDeviationRad ||
     prev.txPowerScale !== next.txPowerScale
   ) {
@@ -88,7 +104,12 @@ export function getEarliestInvalidatedAudioStage(
     return 2;
   }
 
-  if (prev.receiverAgcEnabled !== next.receiverAgcEnabled) {
+  if (
+    prev.receiverAgcEnabled !== next.receiverAgcEnabled ||
+    (prev.amDetectorType ?? 'envelope') !== (next.amDetectorType ?? 'envelope') ||
+    (prev.spectrumView ?? 'one-sided') !== (next.spectrumView ?? 'one-sided') ||
+    (prev.windowType ?? 'hann') !== (next.windowType ?? 'hann')
+  ) {
     return 3;
   }
 
@@ -133,7 +154,8 @@ export function getEarliestInvalidatedVideoStage(
 
 /**
  * Executes a single sequential stage (0..3) of the Analog Audio pipeline,
- * explicitly consuming the intermediate waveform buffer from the preceding stage.
+ * explicitly consuming the intermediate waveform buffer from the preceding stage
+ * and matching runAnalogAudioTransmission bit-for-bit.
  */
 export function runAudioPipelineStage(
   stageIndex: MediaStageIndex,
@@ -149,28 +171,31 @@ export function runAudioPipelineStage(
   if (shouldCancel?.()) throw new Error('CANCELLED');
 
   if (stageIndex === 0) {
-    onProgress?.(20, 'Stage 1/4: Conditioning baseband audio message m(t)');
+    onProgress?.(20, 'Stage 1/4: Conditioning baseband audio m(t) at physical scale');
     const maxAudioSec = 30;
     const clippedInput = rawSamples.subarray(
       0,
       Math.min(rawSamples.length, Math.floor(maxAudioSec * inputRateHz))
     );
-    const fsBase = config.basebandSampleRateHz;
-    const resampled = normalizeAudioPeak(
-      resampleLinear(clippedInput, inputRateHz, fsBase),
-      0.9
-    );
+    const { fsBase, fsRf, safeFc } = resolveEffectiveSampleRates(inputRateHz, config);
+    const resampled = resampleLinear(clippedInput, inputRateHz, fsBase);
+    const rawMessagePeak = computePeakAmplitude(resampled);
+    const messageScale = rawMessagePeak > 1e-6 ? rawMessagePeak : 1.0;
+
     const baseCutoff = Math.min(
       fsBase * 0.44,
       config.channel.bandwidthLimitEnabled ? config.channel.bandwidthHz : fsBase * 0.44
     );
-    const sourceMessage = applyBlockBandFilter(resampled, fsBase, 0, baseCutoff);
+    const sourceMessage = config.channel.bandwidthLimitEnabled
+      ? applyBlockBandFilter(resampled, fsBase, 0, baseCutoff)
+      : new Float32Array(resampled);
 
-    const upsampleFactor = config.mode === 'fm' || config.mode === 'pm' ? 8 : 4;
-    const fsRf = fsBase * upsampleFactor;
-    const safeFc = Math.min(fsRf * 0.28, Math.max(fsBase * 0.9, config.carrierFrequencyHz));
     const ac = Math.max(0.2, config.txPowerScale);
-    const fmPeakFreqDevHz = Math.min(safeFc * 0.45, config.fmBeta * Math.min(2000, baseCutoff));
+    const fmRefHz = Math.min(2000, baseCutoff);
+    const fmPeakFreqDevHz =
+      config.fmDeviationHz && config.fmDeviationHz > 0
+        ? Math.min(safeFc * 0.45, config.fmDeviationHz)
+        : Math.min(safeFc * 0.45, config.fmBeta * fmRefHz);
 
     const ctx: AudioStageExecutionContext = {
       configSnapshot: config,
@@ -178,13 +203,14 @@ export function runAudioPipelineStage(
       fsRf,
       safeFc,
       ac,
+      messagePeak: messageScale,
       baseCutoff,
       fmPeakFreqDevHz,
       originalResampled: resampled,
       sourceMessage,
     };
 
-    const spec = computeAudioSpectrum(sourceMessage, fsBase, 256).slice(0, 96);
+    const spec = computeAudioSpectrum(sourceMessage, fsBase, 512).slice(0, 128);
     const durationMs = performance.now() - t0;
 
     const artifact: AudioStageArtifact = {
@@ -192,7 +218,7 @@ export function runAudioPipelineStage(
       id: 'source',
       shortTitle: 'Input Message m(t)',
       label: 'Original Baseband m(t)',
-      summary: `Resampled at ${fsBase} Hz, peak-normalized to 0.90 V, and pre-filtered at ${Math.round(baseCutoff)} Hz.`,
+      summary: `Conditioned at fs = ${fsBase} Hz preserving raw peak ${rawMessagePeak.toFixed(3)} V${config.channel.bandwidthLimitEnabled ? ` and LPF ${Math.round(baseCutoff)} Hz` : ''}.`,
       isPlayableAudio: true,
       audioNote: `Baseband audio preview ready at ${fsBase} Hz.`,
       sampleRateHz: fsBase,
@@ -203,7 +229,7 @@ export function runAudioPipelineStage(
       metrics: [
         { label: 'Sample Rate', value: `${fsBase} Hz` },
         { label: 'Samples', value: resampled.length.toLocaleString() },
-        { label: 'LPF Cutoff', value: `${Math.round(baseCutoff)} Hz` },
+        { label: 'Peak Amp', value: `${rawMessagePeak.toFixed(3)} V` },
       ],
       durationMs,
     };
@@ -217,16 +243,29 @@ export function runAudioPipelineStage(
 
   if (stageIndex === 1) {
     onProgress?.(45, `Stage 2/4: Modulating onto ${config.mode.toUpperCase()} RF carrier`);
-    const { fsBase, fsRf, safeFc, baseCutoff } = prevContext;
+    const { fsBase, fsRf, safeFc, baseCutoff, messagePeak } = prevContext;
     const ac = Math.max(0.2, config.txPowerScale);
-    const fmPeakFreqDevHz = Math.min(safeFc * 0.45, config.fmBeta * Math.min(2000, baseCutoff));
+    const fmRefHz = Math.min(2000, baseCutoff);
+    const fmPeakFreqDevHz =
+      config.fmDeviationHz && config.fmDeviationHz > 0
+        ? Math.min(safeFc * 0.45, config.fmDeviationHz)
+        : Math.min(safeFc * 0.45, config.fmBeta * fmRefHz);
+
     const sourceMessage = prevContext.sourceMessage ?? prevContext.originalResampled;
-    const msgRf = resampleLinear(sourceMessage, fsBase, fsRf);
+    const sourceNorm = new Float32Array(sourceMessage.length);
+    for (let i = 0; i < sourceMessage.length; i++) {
+      sourceNorm[i] = sourceMessage[i] / Math.max(1e-6, messagePeak);
+    }
+
+    const msgRf = resampleLinear(sourceNorm, fsBase, fsRf);
     const nRf = msgRf.length;
-    const txRf = new Float32Array(nRf);
+    let txRf: Float32Array = new Float32Array(nRf);
     const dt = 1 / fsRf;
 
-    const msgHilbert = config.mode === 'ssb-usb' ? computeBlockHilbert(msgRf) : null;
+    const msgHilbert =
+      config.mode === 'ssb-usb' || config.mode === 'ssb-lsb'
+        ? computeAccurateHilbert(msgRf)
+        : null;
     let phaseIntegral = 0;
 
     for (let i = 0; i < nRf; i++) {
@@ -238,11 +277,17 @@ export function runAudioPipelineStage(
           txRf[i] = ac * (1 + config.amModulationIndex * m) * Math.cos(wcT);
           break;
         case 'dsb-sc':
+        case 'vsb-am':
           txRf[i] = ac * m * Math.cos(wcT);
           break;
         case 'ssb-usb': {
           const mh = msgHilbert?.[i] ?? 0;
           txRf[i] = ac * (m * Math.cos(wcT) - mh * Math.sin(wcT));
+          break;
+        }
+        case 'ssb-lsb': {
+          const mh = msgHilbert?.[i] ?? 0;
+          txRf[i] = ac * (m * Math.cos(wcT) + mh * Math.sin(wcT));
           break;
         }
         case 'fm': {
@@ -253,9 +298,12 @@ export function runAudioPipelineStage(
         case 'pm':
           txRf[i] = ac * Math.cos(wcT + config.pmDeviationRad * m);
           break;
-        default:
-          txRf[i] = ac * m * Math.cos(wcT);
       }
+    }
+
+    if (config.mode === 'vsb-am') {
+      const vestigialHz = Math.max(80, 0.25 * baseCutoff);
+      txRf = applyVsbVestigialFilter(txRf, fsRf, safeFc, vestigialHz);
     }
 
     const txPowerW = computeMeanSquare(txRf);
@@ -301,7 +349,7 @@ export function runAudioPipelineStage(
       throw new Error('Missing modulated RF signal from Stage 2.');
     }
 
-    const { fsRf, safeFc, baseCutoff } = prevContext;
+    const { fsRf, safeFc, baseCutoff, fmPeakFreqDevHz } = prevContext;
     const nRf = txRf.length;
     const dt = 1 / fsRf;
     const attenGain = Math.pow(10, -config.channel.attenuationDb / 20);
@@ -319,43 +367,45 @@ export function runAudioPipelineStage(
       cleanChannel[i] = val;
     }
 
-    const rxSignalPowerW = Math.max(1e-9, computeMeanSquare(cleanChannel));
+    const rxSignalPowerRawW = Math.max(1e-12, computeMeanSquare(cleanChannel));
     const targetSnrLinear = Math.pow(10, config.channel.snrDb / 10);
-    const noisePowerW = config.channel.awgnEnabled ? rxSignalPowerW / targetSnrLinear : 0;
+    const noisePowerW = config.channel.awgnEnabled ? rxSignalPowerRawW / targetSnrLinear : 0;
     const noiseVec = generateGaussianNoise(nRf, noisePowerW, 42);
 
     const interfAmp = config.channel.interferenceEnabled
-      ? Math.sqrt(2 * rxSignalPowerW * Math.pow(10, config.channel.interferenceLevelDb / 10))
+      ? Math.sqrt(2 * rxSignalPowerRawW * Math.pow(10, config.channel.interferenceLevelDb / 10))
       : 0;
     const interfFreq = safeFc + Math.min(1800, baseCutoff * 0.55);
-
-    let rxRf: Float32Array = new Float32Array(nRf);
+    const impairmentVec = new Float32Array(nRf);
     for (let i = 0; i < nRf; i++) {
       const interf = interfAmp > 0 ? interfAmp * Math.sin(2 * Math.PI * interfFreq * (i * dt)) : 0;
-      rxRf[i] = cleanChannel[i] + noiseVec[i] + interf;
+      impairmentVec[i] = noiseVec[i] + interf;
     }
+
+    let rxCleanFiltered: Float32Array = cleanChannel;
+    let rxNoiseFiltered: Float32Array = impairmentVec;
 
     if (config.channel.bandwidthLimitEnabled || config.channel.channelType === 'bandlimited-awgn') {
-      const bwSpan =
-        config.mode === 'ssb-usb'
-          ? config.channel.bandwidthHz
-          : config.mode === 'fm' || config.mode === 'pm'
-          ? Math.max(
-              config.channel.bandwidthHz * 2,
-              2 * (config.fmBeta + 1) * Math.min(3400, config.channel.bandwidthHz)
-            )
-          : config.channel.bandwidthHz * 2;
-      const loCut = config.mode === 'ssb-usb' ? safeFc - 150 : Math.max(100, safeFc - bwSpan / 2);
-      const hiCut =
-        config.mode === 'ssb-usb'
-          ? safeFc + config.channel.bandwidthHz
-          : Math.min(fsRf * 0.48, safeFc + bwSpan / 2);
-      rxRf = applyBlockBandFilter(rxRf, fsRf, loCut, hiCut);
+      const { loCut, hiCut } = resolveChannelRfPassband(
+        config.mode,
+        safeFc,
+        fsRf,
+        config,
+        fmPeakFreqDevHz
+      );
+      rxCleanFiltered = applyRfChannelBandpass(cleanChannel, fsRf, loCut, hiCut);
+      rxNoiseFiltered = applyRfChannelBandpass(impairmentVec, fsRf, loCut, hiCut);
     }
 
-    const measuredNoiseW = Math.max(0, computeMeanSquare(rxRf) - rxSignalPowerW);
+    const rxRf = new Float32Array(nRf);
+    for (let i = 0; i < nRf; i++) {
+      rxRf[i] = rxCleanFiltered[i] + rxNoiseFiltered[i];
+    }
+
+    const sigFilteredPow = computeMeanSquare(rxCleanFiltered);
+    const noiseFilteredPow = computeMeanSquare(rxNoiseFiltered);
     const preDetectionSnrDb =
-      measuredNoiseW > 1e-12 ? 10 * Math.log10(rxSignalPowerW / measuredNoiseW) : 60;
+      noiseFilteredPow > 1e-12 ? 10 * Math.log10(sigFilteredPow / noiseFilteredPow) : 60;
     const specRf = computeAudioSpectrum(rxRf, fsRf, 512).slice(0, 128);
     const durationMs = performance.now() - t0;
 
@@ -363,7 +413,9 @@ export function runAudioPipelineStage(
       ...prevContext,
       configSnapshot: config,
       rxRf,
-      rxSignalPowerW,
+      rxCleanFiltered,
+      rxNoiseFiltered,
+      rxSignalPowerW: sigFilteredPow,
       preDetectionSnrDb,
     };
 
@@ -402,9 +454,11 @@ export function runAudioPipelineStage(
     fsRf,
     safeFc,
     ac,
+    messagePeak,
     baseCutoff,
     fmPeakFreqDevHz,
     originalResampled,
+    sourceMessage,
     txRf,
     txPowerW = 0,
     preDetectionSnrDb = 60,
@@ -423,13 +477,39 @@ export function runAudioPipelineStage(
   const rxFc = safeFc + config.channel.carrierFreqOffsetHz;
 
   if (config.mode === 'am') {
-    const hilb = computeBlockHilbert(rxScaled);
-    const envRaw = new Float32Array(nRf);
-    for (let i = 0; i < nRf; i++) envRaw[i] = Math.hypot(rxScaled[i], hilb[i]);
-    const envFilt = applyBlockBandFilter(envRaw, fsRf, 0, baseCutoff);
-    const denom = Math.max(0.05, effAc * config.amModulationIndex);
-    for (let i = 0; i < nRf; i++) demodRf[i] = (envFilt[i] - effAc) / denom;
-  } else if (config.mode === 'dsb-sc' || config.mode === 'ssb-usb') {
+    if (config.amDetectorType === 'coherent') {
+      const mixed = new Float32Array(nRf);
+      for (let i = 0; i < nRf; i++) {
+        mixed[i] = rxScaled[i] * 2 * Math.cos(2 * Math.PI * rxFc * (i * dt) + phiErrRad);
+      }
+      const baseFilt = applyBlockBandFilter(mixed, fsRf, 0, baseCutoff);
+      let carrierDcRef = effAc * Math.cos(phiErrRad);
+      if (Math.abs(config.channel.carrierFreqOffsetHz) > 1e-4) {
+        const trim = Math.floor(nRf * 0.05);
+        let meanDc = 0;
+        let cnt = 0;
+        for (let i = trim; i < nRf - trim; i++) {
+          meanDc += baseFilt[i];
+          cnt++;
+        }
+        carrierDcRef = cnt > 0 ? meanDc / cnt : 0;
+      }
+      const denom = Math.max(0.05, effAc * config.amModulationIndex);
+      for (let i = 0; i < nRf; i++) demodRf[i] = (baseFilt[i] - carrierDcRef) / denom;
+    } else {
+      const hilb = computeAccurateHilbert(rxScaled);
+      const envRaw = new Float32Array(nRf);
+      for (let i = 0; i < nRf; i++) envRaw[i] = Math.hypot(rxScaled[i], hilb[i]);
+      const envFilt = applyBlockBandFilter(envRaw, fsRf, 0, baseCutoff);
+      const denom = Math.max(0.05, effAc * config.amModulationIndex);
+      for (let i = 0; i < nRf; i++) demodRf[i] = (envFilt[i] - effAc) / denom;
+    }
+  } else if (
+    config.mode === 'dsb-sc' ||
+    config.mode === 'ssb-usb' ||
+    config.mode === 'ssb-lsb' ||
+    config.mode === 'vsb-am'
+  ) {
     const mixed = new Float32Array(nRf);
     for (let i = 0; i < nRf; i++) {
       mixed[i] = rxScaled[i] * 2 * Math.cos(2 * Math.PI * rxFc * (i * dt) + phiErrRad);
@@ -447,7 +527,7 @@ export function runAudioPipelineStage(
     }
     const rfSideCutoff = Math.min(
       safeFc * 0.85,
-      Math.max(baseCutoff * 1.35, fmPeakFreqDevHz + baseCutoff)
+      Math.max(baseCutoff * 1.4, fmPeakFreqDevHz + baseCutoff)
     );
     const iFilt = applyBlockBandFilter(iMix, fsRf, 0, rfSideCutoff);
     const qFilt = applyBlockBandFilter(qMix, fsRf, 0, rfSideCutoff);
@@ -463,9 +543,9 @@ export function runAudioPipelineStage(
       demodRf[0] = demodRf[1] ?? 0;
     } else {
       let prev = Math.atan2(qFilt[0] ?? 0, iFilt[0] ?? 1);
-      let unwrapped = prev;
-      const kp = Math.max(0.1, config.pmDeviationRad);
-      demodRf[0] = unwrapped / kp;
+      let unwrapped = 0;
+      const rawPhase = new Float32Array(nRf);
+      rawPhase[0] = 0;
       for (let i = 1; i < nRf; i++) {
         const ang = Math.atan2(qFilt[i], iFilt[i]);
         let diff = ang - prev;
@@ -473,41 +553,179 @@ export function runAudioPipelineStage(
         while (diff < -Math.PI) diff += 2 * Math.PI;
         unwrapped += diff;
         prev = ang;
-        demodRf[i] = unwrapped / kp;
+        rawPhase[i] = unwrapped;
       }
+      let meanPhase = 0;
+      for (let i = 0; i < nRf; i++) meanPhase += rawPhase[i];
+      meanPhase /= Math.max(1, nRf);
+      const kp = Math.max(0.1, config.pmDeviationRad);
+      for (let i = 0; i < nRf; i++) demodRf[i] = (rawPhase[i] - meanPhase) / kp;
     }
   }
 
   const recBaseRaw = resampleLinear(demodRf, fsRf, fsBase);
-  const recFiltered = applyBlockBandFilter(recBaseRaw, fsBase, 20, baseCutoff);
+  const recFiltered = applyBlockBandFilter(recBaseRaw, fsBase, 0, baseCutoff);
   let clippedCount = 0;
   const recovered = new Float32Array(Math.min(originalResampled.length, recFiltered.length));
   for (let i = 0; i < recovered.length; i++) {
-    const v = recFiltered[i];
+    const v = recFiltered[i] * messagePeak;
     if (Math.abs(v) > 1.0) clippedCount++;
     recovered[i] = Math.max(-1, Math.min(1, v));
   }
 
   const origAligned = originalResampled.subarray(0, recovered.length);
-  const origSpec = computeAudioSpectrum(origAligned, fsBase, 512);
-  const recSpec = computeAudioSpectrum(recovered, fsBase, 512);
-  const outputSnrDb = computeOutputSnrDb(origAligned, recovered);
-  const spectralCorrelation = computeSpectrumCorrelation(origSpec, recSpec);
+  const winType = config.windowType ?? 'hann';
+  const specView = config.spectrumView ?? 'one-sided';
+  const txArr = txRf ?? new Float32Array(0);
+
+  const origAlignedSpec = computeAccurateAudioSpectrum(origAligned, fsBase, 1024, winType);
+  const recSpecFull = computeAccurateAudioSpectrum(recovered, fsBase, 1024, winType);
+  const rfSpecFull = computeAccurateAudioSpectrum(txArr, fsRf, 2048, winType);
+
+  const origStats = computeAudioSignalStats(origAligned, fsBase, origAlignedSpec);
+  const recStats = computeAudioSignalStats(recovered, fsBase, recSpecFull, clippedCount);
+
+  const originalSpectrum = (
+    specView === 'two-sided' ? origAlignedSpec.twoSided : origAlignedSpec.oneSided
+  ).map(({ freqHz, db }) => ({ freqHz, db }));
+  const recoveredSpectrum = (
+    specView === 'two-sided' ? recSpecFull.twoSided : recSpecFull.oneSided
+  ).map(({ freqHz, db }) => ({ freqHz, db }));
+  const rfSpectrum = rfSpecFull.oneSided.map(({ freqHz, db }) => ({ freqHz, db }));
+
+  const { rmse, relativeErrorPct, outputSnrDb } = computeReconstructionErrorMetrics(
+    origAligned,
+    recovered
+  );
+  const spectralCorrelation = computeSpectrumCorrelation(
+    origAlignedSpec.oneSided,
+    recSpecFull.oneSided
+  );
 
   const carrierPowerW = config.mode === 'am' ? (ac * ac) / 2 : 0;
   const carrierPowerPct =
     config.mode === 'am' && txPowerW > 1e-9 ? Math.min(100, (carrierPowerW / txPowerW) * 100) : 0;
   const sidebandPowerPct = 100 - carrierPowerPct;
   const effBw =
-    config.mode === 'ssb-usb'
+    config.mode === 'ssb-usb' || config.mode === 'ssb-lsb'
       ? baseCutoff
+      : config.mode === 'vsb-am'
+      ? baseCutoff * 1.25
       : config.mode === 'am' || config.mode === 'dsb-sc'
       ? 2 * baseCutoff
-      : 2 * (config.fmBeta + 1) * baseCutoff;
+      : config.mode === 'fm'
+      ? 2 * (fmPeakFreqDevHz + baseCutoff)
+      : 2 * (config.pmDeviationRad + 1) * baseCutoff;
 
-  const snipBase = Math.min(160, origAligned.length);
-  const txArr = txRf ?? new Float32Array(0);
-  const snipRf = Math.min(160, txArr.length);
+  let txAmEnvelopePreview: number[] | undefined;
+  let measuredAmModIndex: number | undefined;
+  if (config.mode === 'am') {
+    const srcMsg = sourceMessage ?? origAligned;
+    const envBins = new Array<number>(Math.min(240, origAligned.length));
+    const step = origAligned.length / Math.max(1, envBins.length);
+    let maxNorm = 0;
+    for (let i = 0; i < srcMsg.length; i++) {
+      const a = Math.abs(srcMsg[i] / Math.max(1e-6, messagePeak));
+      if (a > maxNorm) maxNorm = a;
+    }
+    for (let b = 0; b < envBins.length; b++) {
+      const idx = Math.min(srcMsg.length - 1, Math.floor(b * step));
+      envBins[b] = ac * (1 + config.amModulationIndex * (srcMsg[idx] / Math.max(1e-6, messagePeak)));
+    }
+    txAmEnvelopePreview = envBins;
+    measuredAmModIndex = config.amModulationIndex * maxNorm;
+  }
+
+  const unwantedSidebandSuppressionDb =
+    config.mode === 'ssb-usb' || config.mode === 'ssb-lsb'
+      ? measureSsbSuppressionDb(rfSpecFull.oneSided, safeFc, baseCutoff, config.mode)
+      : undefined;
+
+  const fmRefHz = Math.min(2000, baseCutoff);
+  const fmBetaActual =
+    config.mode === 'fm' && origStats.dominantFreqHz > 25
+      ? fmPeakFreqDevHz / origStats.dominantFreqHz
+      : config.mode === 'fm'
+      ? fmPeakFreqDevHz / Math.max(1, fmRefHz)
+      : undefined;
+
+  const besselSidebands =
+    config.mode === 'fm'
+      ? computeFmBesselSidebands(
+          rfSpecFull.oneSided,
+          safeFc,
+          origStats.dominantFreqHz,
+          fmPeakFreqDevHz,
+          rfSpecFull.frequencyResolutionHz
+        )
+      : undefined;
+
+  const warnings: string[] = [];
+  if (
+    config.mode === 'am' &&
+    config.amModulationIndex > 1.0 &&
+    config.amDetectorType !== 'coherent'
+  ) {
+    warnings.push(
+      `Over-modulation warning (μ = ${config.amModulationIndex.toFixed(2)} > 1.0): envelope crosses zero and causes rectification distortion in the envelope detector.`
+    );
+  }
+  if (baseCutoff > safeFc * 0.45) {
+    warnings.push(
+      `Carrier frequency f_c (${Math.round(safeFc)} Hz) is close to message bandwidth (${Math.round(baseCutoff)} Hz); sideband foldover near DC may occur.`
+    );
+  }
+  if (config.mode === 'fm' && preDetectionSnrDb < 10 && config.channel.awgnEnabled) {
+    warnings.push(
+      `Pre-detection SNR (${preDetectionSnrDb.toFixed(1)} dB) is near or below the FM threshold (~10 dB), increasing click/spike noise.`
+    );
+  }
+  if (
+    (config.mode === 'dsb-sc' ||
+      config.mode === 'ssb-usb' ||
+      config.mode === 'ssb-lsb' ||
+      config.mode === 'vsb-am') &&
+    Math.abs(config.channel.phaseOffsetDeg) > 15
+  ) {
+    const cosLoss = Math.abs(Math.cos((config.channel.phaseOffsetDeg * Math.PI) / 180));
+    warnings.push(
+      `Coherent LO phase mismatch (${config.channel.phaseOffsetDeg}°) scales recovered audio by cos(Δφ) = ${cosLoss.toFixed(2)}.`
+    );
+  }
+  if (
+    (config.mode === 'ssb-usb' || config.mode === 'ssb-lsb') &&
+    Math.abs(config.channel.carrierFreqOffsetHz) > 5
+  ) {
+    warnings.push(
+      `SSB carrier frequency offset (${config.channel.carrierFreqOffsetHz} Hz) shifts all recovered audio frequencies linearly.`
+    );
+  }
+  if (clippedCount > 0) {
+    warnings.push(
+      `${clippedCount.toLocaleString()} recovered samples exceeded ±1.0 V full scale and were clipped.`
+    );
+  }
+
+  const interpretation = buildAudioModulationInterpretation({
+    config,
+    origPeak: origStats.peakAmplitude,
+    origRms: origStats.rmsAmplitude,
+    origDomFreqHz: origStats.dominantFreqHz,
+    recRms: recStats.rmsAmplitude,
+    recDomFreqHz: recStats.dominantFreqHz,
+    preDetectionSnrDb,
+    outputSnrDb,
+    rmse,
+    carrierPowerPct,
+    sidebandPowerPct,
+    effectiveBandwidthHz: effBw,
+    unwantedSidebandSuppressionDb,
+    fmBetaActual,
+    fmDeviationHzActual: config.mode === 'fm' ? fmPeakFreqDevHz : undefined,
+  });
+
+  const snipBase = Math.min(180, origAligned.length);
+  const snipRf = Math.min(180, txArr.length);
   const durationMs = performance.now() - t0;
 
   const finalResult: AudioTransmissionResult = {
@@ -515,32 +733,37 @@ export function runAudioPipelineStage(
     originalResampled: origAligned,
     recoveredSamples: recovered,
     sampleRateHz: fsBase,
-    originalEnvelope: computeWaveformEnvelope(origAligned),
-    recoveredEnvelope: computeWaveformEnvelope(recovered),
-    originalSpectrum: origSpec,
-    recoveredSpectrum: recSpec,
+    originalEnvelope: computeWaveformPeakEnvelope(origAligned),
+    recoveredEnvelope: computeWaveformPeakEnvelope(recovered),
+    txAmEnvelopePreview,
+    originalSpectrum,
+    recoveredSpectrum,
+    rfSpectrum,
+    besselSidebands,
+    spectrumView: specView,
+    windowType: winType,
     stages: [
       {
         id: 'source',
         label: 'Original Baseband m(t)',
-        summary: `Conditioned at ${fsBase} Hz and peak-normalized to 0.90 V.`,
+        summary: `Preserved raw scale (Peak ${origStats.peakAmplitude.toFixed(3)} V) at fs = ${fsBase} Hz.`,
         metrics: [
           { label: 'Sample Rate', value: `${fsBase} Hz` },
-          { label: 'Samples', value: origAligned.length.toLocaleString() },
+          { label: 'Peak Amp', value: `${origStats.peakAmplitude.toFixed(3)} V` },
         ],
         waveformPreview: Array.from(origAligned.subarray(0, snipBase)),
-        spectrumPreviewDb: computeAudioSpectrum(origAligned, fsBase, 256).slice(0, 96),
+        spectrumPreviewDb: computeAudioSpectrum(origAligned, fsBase, 512).slice(0, 128),
       },
       {
         id: 'modulator',
         label: `${config.mode.toUpperCase()} Modulator`,
-        summary: `Carrier fc = ${config.carrierFrequencyHz} Hz at fs_RF = ${fsRf} Hz.`,
+        summary: `Carrier fc = ${Math.round(safeFc)} Hz at fs_RF = ${fsRf} Hz.`,
         metrics: [
           { label: 'Tx Power', value: `${txPowerW.toFixed(3)} W` },
-          { label: 'Carrier', value: `${config.carrierFrequencyHz} Hz` },
+          { label: 'Carrier', value: `${Math.round(safeFc)} Hz` },
         ],
         waveformPreview: Array.from(txArr.subarray(0, snipRf)),
-        spectrumPreviewDb: computeAudioSpectrum(txArr, fsRf, 256).slice(0, 96),
+        spectrumPreviewDb: computeAudioSpectrum(txArr, fsRf, 512).slice(0, 128),
       },
       {
         id: 'channel',
@@ -551,39 +774,58 @@ export function runAudioPipelineStage(
           { label: 'Phase Offset', value: `${config.channel.phaseOffsetDeg}°` },
         ],
         waveformPreview: Array.from(rxRf.subarray(0, snipRf)),
-        spectrumPreviewDb: computeAudioSpectrum(rxRf, fsRf, 256).slice(0, 96),
+        spectrumPreviewDb: computeAudioSpectrum(rxRf, fsRf, 512).slice(0, 128),
       },
       {
         id: 'demodulator',
         label: 'Recovered Audio m̂(t)',
-        summary: `Demodulated and low-pass reconstructed back to ${fsBase} Hz baseband audio.`,
+        summary: `Zero-phase demodulation back to ${fsBase} Hz physical amplitude.`,
         metrics: [
           { label: 'Output SNR', value: `${outputSnrDb.toFixed(1)} dB` },
           { label: 'Sample Rate', value: `${fsBase} Hz` },
         ],
         waveformPreview: Array.from(recovered.subarray(0, snipBase)),
-        spectrumPreviewDb: computeAudioSpectrum(recovered, fsBase, 256).slice(0, 96),
+        spectrumPreviewDb: computeAudioSpectrum(recovered, fsBase, 512).slice(0, 128),
       },
     ],
     metrics: {
       mode: config.mode,
       basebandSampleRateHz: fsBase,
       rfSampleRateHz: fsRf,
+      carrierFrequencyHz: safeFc,
       effectiveBandwidthHz: effBw,
       txPowerW,
       carrierPowerPct,
       sidebandPowerPct,
       preDetectionSnrDb,
       outputSnrDb,
+      reconstructionRmse: rmse,
+      relativeErrorPct,
       spectralCorrelation,
       clippingPct: (clippedCount / Math.max(1, recovered.length)) * 100,
+      originalPeakAmplitude: origStats.peakAmplitude,
+      originalRmsAmplitude: origStats.rmsAmplitude,
+      recoveredPeakAmplitude: recStats.peakAmplitude,
+      recoveredRmsAmplitude: recStats.rmsAmplitude,
+      dominantFreqOriginalHz: origStats.dominantFreqHz,
+      dominantFreqRecoveredHz: recStats.dominantFreqHz,
+      frequencyResolutionHz: origAlignedSpec.frequencyResolutionHz,
+      fftSize: origAlignedSpec.fftSize,
+      thdRecoveredPct: recStats.thdPct,
+      measuredAmModIndex,
+      unwantedSidebandSuppressionDb,
+      fmBetaActual,
+      fmDeviationHzActual: config.mode === 'fm' ? fmPeakFreqDevHz : undefined,
+      filterDelaySamples: 0,
       processingTimeMs: durationMs,
     },
+    warnings,
     assumptions: [
-      `Uploaded audio conditioned at fs_base = ${fsBase} Hz and upsampled to fs_RF = ${fsRf} Hz around fc = ${Math.round(safeFc)} Hz.`,
-      `Input normalized to 0.90 V peak so modulation index μ = ${config.amModulationIndex.toFixed(2)} and FM β = ${config.fmBeta.toFixed(2)} reflect real waveform dynamics.`,
-      `AWGN calibrated across simulated RF channel at SNR = ${config.channel.snrDb.toFixed(1)} dB with deterministic PRNG seed = 42.`,
+      `Baseband analyzed at fs = ${fsBase} Hz (${config.preserveNativeRate ? 'native rate preserved' : 'conditioned rate'}) without silent amplitude distortion; RF simulation at fs_RF = ${fsRf} Hz around f_c = ${Math.round(safeFc)} Hz.`,
+      `Modulator normalizes internally by M_peak = ${messagePeak.toFixed(3)} V so μ, Δf, and Δφ match physical theory, then restores M_peak at the receiver output.`,
+      `Zero-phase 4th-order Butterworth filtering and 2× zero-padded Hilbert quadrature eliminate circular boundary aliasing and filter group delay.`,
     ],
+    interpretation,
   };
 
   const artifact: AudioStageArtifact = {
@@ -591,18 +833,18 @@ export function runAudioPipelineStage(
     id: 'demodulator',
     shortTitle: 'Recovered Audio m̂(t)',
     label: 'Recovered Audio m̂(t)',
-    summary: `Demodulated (${config.mode.toUpperCase()}) and low-pass filtered back to ${fsBase} Hz playable audio.`,
+    summary: `Demodulated (${config.mode.toUpperCase()}) back to ${fsBase} Hz playable audio.`,
     isPlayableAudio: true,
     audioNote: `Final demodulated audio ready at ${fsBase} Hz (Output SNR ${outputSnrDb.toFixed(1)} dB).`,
     sampleRateHz: fsBase,
     audioSamples: recovered,
     waveformPreview: Array.from(recovered.subarray(0, Math.min(180, recovered.length))),
     envelope: finalResult.recoveredEnvelope,
-    spectrumDb: recSpec.slice(0, 96),
+    spectrumDb: recSpecFull.oneSided.slice(0, 128).map(({ freqHz, db }) => ({ freqHz, db })),
     metrics: [
       { label: 'Output SNR', value: `${outputSnrDb.toFixed(1)} dB` },
       { label: 'Spectral Corr', value: `${(spectralCorrelation * 100).toFixed(1)}%` },
-      { label: 'Clipping', value: `${finalResult.metrics.clippingPct.toFixed(2)}%` },
+      { label: 'RMSE', value: `${rmse.toFixed(4)} V` },
     ],
     durationMs,
   };
@@ -692,15 +934,23 @@ export function runVideoPipelineStage(
       audioSampleRateHz = out0.context.fsBase;
     }
 
-    const frameMetrics: VideoFrameMetric[] = frames.map((f) => ({
-      frameIndex: f.index,
-      timestampSec: f.timestampSec,
-      psnrDb: 60,
-      ssim: 1,
-      scanLinesTotal: height,
-      syncJitterLines: 0,
-      ghostingErrorRms: 0,
-    }));
+    const frameMetrics: VideoFrameMetric[] = frames.map((f) => {
+      const q = computeFramePsnrAndSsim(f.rgba, f.rgba, width, height);
+      return {
+        frameIndex: f.index,
+        timestampSec: f.timestampSec,
+        mse: 0,
+        psnrDb: 60,
+        ssim: 1,
+        origMeanBrightness: q.origMeanBrightness,
+        procMeanBrightness: q.origMeanBrightness,
+        origContrastStd: q.origContrastStd,
+        procContrastStd: q.origContrastStd,
+        scanLinesTotal: height,
+        syncJitterLines: 0,
+        ghostingErrorRms: 0,
+      };
+    });
 
     const ctx: VideoStageExecutionContext = {
       configSnapshot: config,
@@ -754,12 +1004,17 @@ export function runVideoPipelineStage(
       const orig = sourceFrames[fIdx];
       const scanned = rasterScanAndBandlimitFrame(orig, config, link);
       scannedFrames.push(scanned);
-      const { psnrDb, ssim } = computeFramePsnrAndSsim(orig.rgba, scanned.rgba, width, height);
+      const q = computeFramePsnrAndSsim(orig.rgba, scanned.rgba, width, height);
       scannedFrameMetrics.push({
         frameIndex: orig.index,
         timestampSec: orig.timestampSec,
-        psnrDb,
-        ssim,
+        mse: q.mse,
+        psnrDb: q.psnrDb,
+        ssim: q.ssim,
+        origMeanBrightness: q.origMeanBrightness,
+        procMeanBrightness: q.procMeanBrightness,
+        origContrastStd: q.origContrastStd,
+        procContrastStd: q.procContrastStd,
         scanLinesTotal: height,
         syncJitterLines: 0,
         ghostingErrorRms: 0,
@@ -826,12 +1081,17 @@ export function runVideoPipelineStage(
 
       syncJitterLinesTotal += syncJitterLines;
       channelFrames.push(channelFrame);
-      const { psnrDb, ssim } = computeFramePsnrAndSsim(orig.rgba, channelFrame.rgba, width, height);
+      const q = computeFramePsnrAndSsim(orig.rgba, channelFrame.rgba, width, height);
       channelFrameMetrics.push({
         frameIndex: orig.index,
         timestampSec: orig.timestampSec,
-        psnrDb,
-        ssim,
+        mse: q.mse,
+        psnrDb: q.psnrDb,
+        ssim: q.ssim,
+        origMeanBrightness: q.origMeanBrightness,
+        procMeanBrightness: q.procMeanBrightness,
+        origContrastStd: q.origContrastStd,
+        procContrastStd: q.procContrastStd,
         scanLinesTotal: height,
         syncJitterLines,
         ghostingErrorRms,
@@ -924,31 +1184,61 @@ export function runVideoPipelineStage(
     const recovered = reconstructAnalogVideoFrame(channelFrames[fIdx], config, link);
     recoveredFrames.push(recovered);
 
-    const { psnrDb, ssim } = computeFramePsnrAndSsim(orig.rgba, recovered.rgba, width, height);
+    const q = computeFramePsnrAndSsim(orig.rgba, recovered.rgba, width, height);
     const chMetric = channelFrameMetrics[fIdx];
-    if (psnrDb < 26 || chMetric.syncJitterLines > 0) {
+    if (q.psnrDb < 26 || chMetric.syncJitterLines > 0) {
       noisyFramesCount++;
     }
     frameMetrics.push({
       frameIndex: orig.index,
       timestampSec: orig.timestampSec,
-      psnrDb,
-      ssim,
+      mse: q.mse,
+      psnrDb: q.psnrDb,
+      ssim: q.ssim,
+      origMeanBrightness: q.origMeanBrightness,
+      procMeanBrightness: q.procMeanBrightness,
+      origContrastStd: q.origContrastStd,
+      procContrastStd: q.procContrastStd,
       scanLinesTotal: height,
       syncJitterLines: chMetric.syncJitterLines,
       ghostingErrorRms: chMetric.ghostingErrorRms,
     });
   }
 
+  const count = Math.max(1, frameMetrics.length);
   const durationSec = Math.max(0.25, sourceFrames.length / Math.max(1, config.fps));
-  const meanPsnrDb =
-    frameMetrics.reduce((acc, m) => acc + m.psnrDb, 0) / Math.max(1, frameMetrics.length);
+  const meanMse = frameMetrics.reduce((acc, m) => acc + m.mse, 0) / count;
+  const meanPsnrDb = frameMetrics.reduce((acc, m) => acc + m.psnrDb, 0) / count;
   const minPsnrDb = Math.min(...frameMetrics.map((m) => m.psnrDb));
-  const meanSsim =
-    frameMetrics.reduce((acc, m) => acc + m.ssim, 0) / Math.max(1, frameMetrics.length);
+  const meanSsim = frameMetrics.reduce((acc, m) => acc + m.ssim, 0) / count;
+  const origMeanBrightness = frameMetrics.reduce((acc, m) => acc + m.origMeanBrightness, 0) / count;
+  const procMeanBrightness = frameMetrics.reduce((acc, m) => acc + m.procMeanBrightness, 0) / count;
+  const origMeanContrastStd = frameMetrics.reduce((acc, m) => acc + m.origContrastStd, 0) / count;
+  const procMeanContrastStd = frameMetrics.reduce((acc, m) => acc + m.procContrastStd, 0) / count;
   const totalScanLines = prevContext.totalScanLines ?? sourceFrames.length * height;
   const syncJitterLinesTotal = prevContext.syncJitterLinesTotal ?? 0;
   const syncJitterPct = (syncJitterLinesTotal / Math.max(1, totalScanLines)) * 100;
+  const histogram = computeVideoLuminanceHistogram(sourceFrames, recoveredFrames, 32);
+
+  const warnings: string[] = [];
+  if (syncJitterPct > 5) {
+    warnings.push(
+      `Low effective SNR caused horizontal sync tearing on ${syncJitterPct.toFixed(1)}% of raster scanlines.`
+    );
+  }
+  if (config.modulation === 'fm' && link.effSnrDb < 8.5 && config.channel.awgnEnabled) {
+    warnings.push(`FM video dropped below 8.5 dB threshold, introducing impulse snow sparklies.`);
+  }
+
+  const interpretation = buildAnalogVideoInterpretation({
+    config,
+    link,
+    meanMse,
+    meanPsnrDb,
+    meanSsim,
+    syncJitterPct,
+  });
+
   const durationMs = performance.now() - t0;
 
   const finalResult: VideoTransmissionResult = {
@@ -956,6 +1246,7 @@ export function runVideoPipelineStage(
     originalFrames: sourceFrames,
     recoveredFrames,
     frameMetrics,
+    histogram,
     recoveredAudio: prevContext.audioRecovered ?? null,
     originalAudioResampled: prevContext.audioResampled ?? null,
     audioSampleRateHz: prevContext.audioSampleRateHz ?? null,
@@ -999,6 +1290,7 @@ export function runVideoPipelineStage(
     ],
     metrics: {
       modulation: config.modulation,
+      labMode: 'analog-rf',
       resolutionWidth: width,
       resolutionHeight: height,
       fps: config.fps,
@@ -1008,18 +1300,25 @@ export function runVideoPipelineStage(
       chromaSubcarrierMhz,
       carrierPowerPct: link.carrierPowerPct,
       syncJitterPct,
+      meanMse,
       meanPsnrDb,
       minPsnrDb,
       meanSsim,
+      origMeanBrightness,
+      procMeanBrightness,
+      origMeanContrastStd,
+      procMeanContrastStd,
       noisyFramesCount,
       audioOutputSnrDb: prevContext.audioOutputSnrDb ?? null,
       processingTimeMs: durationMs,
     },
+    warnings,
     assumptions: [
       `Frames scanned line-by-line into continuous ITU-R BT.601 luminance Y(x) (${config.videoBandwidthMhz.toFixed(1)} MHz LPF) and chrominance U/V(x) scanline waveforms.`,
       `Transmitted via analog ${config.modulation.toUpperCase()} over ${link.occupiedRfBandwidthMhz.toFixed(1)} MHz RF passband around ${config.rfCarrierMhzLabel.toFixed(2)} MHz (eff SNR ${link.effSnrDb.toFixed(1)} dB).`,
-      `Receiver applies ${config.preEmphasisEnabled ? 'de-emphasis snow filtering' : 'baseband scanline LPF'} and measures per-frame PSNR and SSIM against original frames.`,
+      `Receiver applies ${config.preEmphasisEnabled ? 'de-emphasis snow filtering' : 'baseband scanline LPF'} and measures per-frame MSE, PSNR, and SSIM against original frames.`,
     ],
+    interpretation,
   };
 
   const artifact: VideoStageArtifact = {

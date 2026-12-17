@@ -38,24 +38,24 @@ export function getAudioProcessGuides(
     shortTitle: 'Baseband Message m(t)',
     processTitle: 'Audio Conditioning, Mono Mixing & Baseband Filtering',
     whatIsHappening:
-      'Your sound wave is mixed into a single baseband audio signal m(t), peak-normalized to a safe reference voltage (0.90 V), and bandlimited with a low-pass filter to control its message bandwidth W.',
+      'Your sound wave is mixed into a single baseband audio signal m(t) at its true physical amplitude and bandlimited with a zero-phase low-pass filter when channel bandwidth limiting is enabled.',
     whyItIsNeeded:
-      'Analog RF modulators rely on a well-bounded message amplitude so AM envelopes do not clip unexpectedly and FM/PM frequency or phase swings stay calibrated to their modulation indices.',
+      'Preserving original voltage scaling lets you measure exact gain, RMS, and peak amplitude without silent distortion, while the RF modulator scales internally by M_peak so AM μ and FM β stay calibrated.',
     howItWorksSteps: [
-      'Mix left and right audio channels into a clean mono message waveform m(t).',
-      'Normalize peak amplitude to 0.90 V so AM modulation index μ and FM β behave predictably.',
-      `Condition the audio signal at fs = ${sampleRateHz.toLocaleString()} Hz and apply a low-pass baseband filter up to ${Math.round(sampleRateHz * 0.44).toLocaleString()} Hz.`,
+      'Mix left and right audio channels into a clean mono waveform m(t) at physical voltage scale.',
+      'Measure true Peak Amplitude M_peak and RMS level for calibration inside the modulator.',
+      `Condition the audio signal at fs = ${sampleRateHz.toLocaleString()} Hz (or native rate) and apply a zero-phase 4th-order Butterworth baseband filter up to ${Math.round(sampleRateHz * 0.44).toLocaleString()} Hz.`,
     ],
     equations: [
       {
         title: 'Baseband Signal Average Power',
         latex: 'P_m = \\lim_{T \\to \\infty} \\frac{1}{2T} \\int_{-T}^{T} m^2(t)\\,dt',
         variables: [
-          { symbol: 'P_m', meaning: 'Normalized average audio power', unit: 'W (normalized)' },
-          { symbol: 'm(t)', meaning: 'Continuous baseband audio voltage', unit: 'V (normalized)' },
+          { symbol: 'P_m', meaning: 'Average audio power at physical scale', unit: 'W (normalized 1 Ω)' },
+          { symbol: 'm(t)', meaning: 'Continuous baseband audio voltage', unit: 'V' },
         ],
         plainMeaning:
-          'Measures how strong the sound wave is on average before modulation so channel SNR (signal-to-noise ratio) can be calibrated fairly.',
+          'Measures the true RMS power of the sound wave before modulation so channel SNR (signal-to-noise ratio) is calibrated accurately.',
       },
       {
         title: 'Message Bandwidth Conditioning',
@@ -69,8 +69,8 @@ export function getAudioProcessGuides(
       },
     ],
     visualFlow: {
-      input: 'Raw uploaded audio waveform',
-      intermediate: `Mono sum, peak normalization (0.90 V) & baseband LPF (${sampleRateHz.toLocaleString()} Hz)`,
+      input: 'Raw uploaded or synthesized audio waveform',
+      intermediate: `Mono sum, raw amplitude preservation & zero-phase LPF (${sampleRateHz.toLocaleString()} Hz)`,
       output: 'Conditioned baseband message m(t) ready for carrier modulation',
       visualCue:
         'Look at the cyan baseband waveform and green spectrum above: human speech energy clusters below 3–4 kHz while music reaches higher.',
@@ -141,18 +141,22 @@ export function getAudioProcessGuides(
           app: 'Stereo FM subcarriers (L−R channel at 38 kHz) and analog color television chrominance use DSB-SC modulation.',
         };
       case 'ssb-usb':
+      case 'ssb-lsb': {
+        const isUsb = mode === 'ssb-usb';
         return {
-          title: 'SSB-USB Modulation (Single Sideband)',
-          what: 'Uses the Hilbert transform (90° phase shift) to cancel out the lower mirror-image sideband so only the Upper Sideband (USB) is transmitted.',
+          title: `${isUsb ? 'SSB-USB' : 'SSB-LSB'} Modulation (Single Sideband)`,
+          what: `Uses the Hilbert transform (90° phase shift) to cancel out the ${isUsb ? 'lower' : 'upper'} mirror-image sideband so only the ${isUsb ? 'Upper Sideband (USB, f > f_c)' : 'Lower Sideband (LSB, f < f_c)'} is transmitted.`,
           why: 'DSB-SC sends redundant twin sidebands carrying identical audio. Removing one sideband cuts radio bandwidth in half (from 2W down to W) while keeping 100% sideband power.',
           steps: [
-            'Compute the Hilbert transform m̂(t) (shifting all audio frequency components by -90°).',
+            'Compute the zero-padded Hilbert transform m̂(t) (shifting all audio frequency components by −90°).',
             'Multiply m(t) by cos(2π f_c t) and m̂(t) by sin(2π f_c t).',
-            'Subtract the quadrature product to cancel the lower sideband cleanly, leaving only frequencies above f_c.',
+            `${isUsb ? 'Subtract' : 'Add'} the quadrature product to cancel the ${isUsb ? 'lower' : 'upper'} sideband by >40 dB, leaving only ${isUsb ? 'f_c + f' : 'f_c − f'}.`,
           ],
           eq: {
-            title: 'Upper Sideband (SSB-USB) Signal',
-            latex: 's_{\\text{USB}}(t) = A_c \\big[m(t)\\cos(2\\pi f_c t) - \\hat{m}(t)\\sin(2\\pi f_c t)\\big]',
+            title: `${isUsb ? 'Upper' : 'Lower'} Sideband (${isUsb ? 'SSB-USB' : 'SSB-LSB'}) Signal`,
+            latex: isUsb
+              ? 's_{\\text{USB}}(t) = A_c \\big[m(t)\\cos(2\\pi f_c t) - \\hat{m}(t)\\sin(2\\pi f_c t)\\big]'
+              : 's_{\\text{LSB}}(t) = A_c \\big[m(t)\\cos(2\\pi f_c t) + \\hat{m}(t)\\sin(2\\pi f_c t)\\big]',
             vars: [
               { symbol: 'm(t)', meaning: 'Original baseband audio signal', unit: 'V' },
               { symbol: '\\hat{m}(t)', meaning: 'Hilbert transform of m(t) (90° phase shifted)', unit: 'V' },
@@ -162,10 +166,38 @@ export function getAudioProcessGuides(
               'Phase cancellation eliminates half the spectrum, letting twice as many voice channels fit inside the same radio band.',
           },
           observe: [
-            'Compare Occupied RF Bandwidth against AM/DSB-SC: SSB uses exactly half the radio bandwidth.',
+            'Inspect Unwanted Sideband Suppression (dB) and the RF spectrum: only one sideband appears next to f_c.',
             'Try increasing Carrier Freq Offset (Hz) in the channel—speech shifts in pitch because harmonics miss the true carrier.',
           ],
-          app: 'Long-range maritime/aeronautical HF radio, amateur radio voice, and analog carrier telephony use SSB for spectrum efficiency.',
+          app: 'Long-range maritime/aeronautical HF radio, amateur radio voice (USB above 10 MHz, LSB below 10 MHz), and analog carrier telephony.',
+        };
+      }
+      case 'vsb-am':
+        return {
+          title: 'VSB-AM Modulation (Vestigial Sideband)',
+          what: 'Transmits the full upper sideband plus a small shaped vestige of the lower sideband around f_c using an odd-symmetric filter H(f_c+f) + H(f_c−f) = 1.',
+          why: 'Real audio and television signals contain low-frequency energy near DC where sharp SSB filters cannot cut instantaneously. VSB saves substantial bandwidth over DSB-SC without Hilbert zero-frequency distortion.',
+          steps: [
+            'Generate a DSB-SC modulated passband waveform A_c m(t) cos(2π f_c t).',
+            'Shape the spectrum around ±f_c with a raised-cosine vestigial roll-off across ±f_v.',
+            'Ensure odd symmetry around f_c so coherent 2cos(2π f_c t) detection sums the vestige flatly to unity.',
+          ],
+          eq: {
+            title: 'VSB Complementary Symmetry Condition',
+            latex: 'H_{\\text{VSB}}(f_c + f) + H_{\\text{VSB}}(f_c - f) = 1 \\quad \\text{for } |f| \\le W',
+            vars: [
+              { symbol: 'H_{\\text{VSB}}', meaning: 'Vestigial bandpass shaping filter', unit: 'dim' },
+              { symbol: 'f_v', meaning: 'Vestigial transition width (~0.25 W)', unit: 'Hz' },
+              { symbol: 'W', meaning: 'Baseband message bandwidth', unit: 'Hz' },
+            ],
+            plain:
+              'Complementary symmetry guarantees distortion-free coherent baseband recovery across DC and low-frequency tones.',
+          },
+          observe: [
+            'Compare Occupied RF BW (~1.25 W) against DSB-SC (2 W) and SSB (W).',
+            'Note zero DC droop on square or triangle test waveforms compared to steep SSB brick-wall cuts.',
+          ],
+          app: 'Analog NTSC/PAL broadcast television video carriers and high-rate data carriers with strong low-frequency content.',
         };
       case 'fm':
         return {
@@ -315,15 +347,15 @@ export function getAudioProcessGuides(
     equations: [
       {
         title:
-          mode === 'dsb-sc' || mode === 'ssb-usb'
+          mode === 'dsb-sc' || mode === 'ssb-usb' || mode === 'ssb-lsb' || mode === 'vsb-am'
             ? 'Coherent Demodulator Cosine Attenuation'
             : 'Demodulated Output SNR',
         latex:
-          mode === 'dsb-sc' || mode === 'ssb-usb'
+          mode === 'dsb-sc' || mode === 'ssb-usb' || mode === 'ssb-lsb' || mode === 'vsb-am'
             ? 'y_{\\text{demod}}(t) = \\frac{1}{2} A_c\\, m(t)\\, \\cos(\\Delta\\phi)'
             : '\\text{SNR}_{\\text{out,dB}} = 10 \\log_{10}\\!\\left(\\frac{P_{\\text{signal}}}{P_{\\text{error}}}\\right)',
         variables:
-          mode === 'dsb-sc' || mode === 'ssb-usb'
+          mode === 'dsb-sc' || mode === 'ssb-usb' || mode === 'ssb-lsb' || mode === 'vsb-am'
             ? [
                 { symbol: 'y_{\\text{demod}}(t)', meaning: 'Recovered audio amplitude', unit: 'V' },
                 { symbol: '\\Delta\\phi', meaning: 'Local oscillator phase mismatch', unit: 'rad' },
@@ -334,7 +366,7 @@ export function getAudioProcessGuides(
                 { symbol: 'P_{\\text{error}}', meaning: 'Noise + distortion error power', unit: 'W' },
               ],
         plainMeaning:
-          mode === 'dsb-sc' || mode === 'ssb-usb'
+          mode === 'dsb-sc' || mode === 'ssb-usb' || mode === 'ssb-lsb' || mode === 'vsb-am'
             ? 'At Δφ = 90°, cos(90°) = 0 and the recovered audio vanishes completely (quadrature null effect)!'
             : 'Higher Output SNR (e.g., > 25 dB) means crisp, faithful sound; low Output SNR (< 10 dB) means heavy hiss or distortion.',
       },
