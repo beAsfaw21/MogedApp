@@ -32,11 +32,11 @@ export const externalLibraryResources: ExternalLibraryResource[] = [
     category: 'textbooks',
     source: 'Dr. Marc Lichtman (PySDR.org)',
     accessLabel: 'Open-Access Interactive Textbook',
-    relevantChapterOrTopic: 'Chapter 1 & 5 · I/Q Complex Envelope & Digital Modulation',
+    relevantChapterOrTopic: 'Chapter 1 & Interactive Lab · I/Q Complex Envelope & SDR',
     description:
-      'Accessible modern engineering guide linking I/Q complex baseband sampling, FFT spectra, PSK/QAM constellations, pulse shaping, and SDR receiver design.',
+      'Accessible modern engineering guide linking I/Q complex baseband processing, FFT spectra, Hilbert filtering, and SDR receiver design.',
     url: 'https://pysdr.org/',
-    topics: ['I/Q Representation', 'SDR', 'FFT', 'PSK', 'QAM', 'OFDM'],
+    topics: ['I/Q Representation', 'SDR', 'FFT', 'Complex Baseband', 'Filtering'],
   },
   {
     id: 'ext-wikibooks-ss',
@@ -56,11 +56,11 @@ export const externalLibraryResources: ExternalLibraryResource[] = [
     category: 'oer',
     source: 'MIT OpenCourseWare (Prof. Robert G. Gallager)',
     accessLabel: 'Open Courseware (Lecture Notes & Problem Sets)',
-    relevantChapterOrTopic: 'Chapters 4–6 · AWGN Channels, Baseband & Passband Detection',
+    relevantChapterOrTopic: 'Chapters 4–6 · AWGN Channels & Planned Digital Reception',
     description:
-      'Complete university lecture notes introducing signal spaces, passband/baseband modulation, Gaussian noise modeling, and optimal receiver detection.',
+      'University lecture notes introducing signal spaces, passband communication, Gaussian noise modeling, and optimal receiver detection (planned Ch 5–6).',
     url: 'https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/',
-    topics: ['Baseband', 'Passband', 'AWGN', 'QAM', 'Nyquist Criterion'],
+    topics: ['Baseband', 'Passband', 'AWGN', 'Gaussian Noise', 'Detection'],
   },
   {
     id: 'ext-mit-6003',
@@ -152,11 +152,11 @@ export const externalLibraryResources: ExternalLibraryResource[] = [
     category: 'standards',
     source: 'Institute of Electrical and Electronics Engineers (IEEE)',
     accessLabel: 'Public Standards Portal',
-    relevantChapterOrTopic: 'Chapters 5–7 & Applications · Wi-Fi (802.11) OFDM & QAM',
+    relevantChapterOrTopic: 'Chapters 5–7 (Planned) · IEEE Physical-Layer Standards',
     description:
-      'Official standards portal covering IEEE physical-layer specifications including IEEE 802.11 (Wi-Fi OFDM/QAM) and IEEE 802.3 (Ethernet).',
+      'Official standards portal covering IEEE physical-layer wireless and wired standards (aligned with upcoming Chapters 5–7 digital expansion).',
     url: 'https://standards.ieee.org/',
-    topics: ['IEEE 802.11', 'OFDM', 'QAM', 'Physical Layer'],
+    topics: ['IEEE 802.11', 'RF Spectrum', 'Physical Layer', 'Standards'],
   },
   {
     id: 'ext-comsoc',
@@ -166,9 +166,9 @@ export const externalLibraryResources: ExternalLibraryResource[] = [
     accessLabel: 'Public Society & Open Tutorials Portal',
     relevantChapterOrTopic: 'All Chapters · Communications Systems & Wireless Primitives',
     description:
-      'Communications engineering hub offering open tutorials, wireless briefs, and clear primers connecting link theory to modern networks.',
+      'Communications engineering hub offering open tutorials, RF propagation briefs, and clear primers connecting link theory to real hardware.',
     url: 'https://www.comsoc.org/',
-    topics: ['Digital Communications', 'Wireless', '5G/6G', 'Modulation'],
+    topics: ['Communications', 'Wireless', 'RF Systems', 'Modulation'],
   },
   {
     id: 'ext-itu',
@@ -184,15 +184,15 @@ export const externalLibraryResources: ExternalLibraryResource[] = [
   },
   {
     id: 'ext-3gpp',
-    title: '3GPP — 4G LTE & 5G NR Physical Layer Specifications',
+    title: '3GPP — Cellular RF & Phased-Array Propagation Specifications',
     category: 'standards',
     source: '3rd Generation Partnership Project (3GPP)',
     accessLabel: 'Public Open Specifications',
-    relevantChapterOrTopic: 'Chapter 7 & Applications · 5G NR, OFDM & Massive MIMO',
+    relevantChapterOrTopic: 'Chapter 7 (Planned) & Applications · Antenna Arrays & Wideband Channels',
     description:
-      'Open cellular specifications detailing OFDM numerology, Massive MIMO beamforming, QPSK/16-QAM/64-QAM/256-QAM constellations, and channel coding.',
+      'Open cellular specifications detailing carrier frequency bands, phased-array antenna beamforming, multipath delay spread, and planned multi-carrier layers.',
     url: 'https://www.3gpp.org/',
-    topics: ['5G NR', 'OFDM', 'Massive MIMO', 'QAM', 'Spectral Efficiency'],
+    topics: ['Beamforming', 'Antenna Arrays', 'Multipath', 'Wideband RF'],
   },
   {
     id: 'ext-gnuradio',

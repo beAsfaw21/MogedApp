@@ -25,22 +25,12 @@ const MODULATION_OPTIONS: Array<{
   {
     id: 'fm',
     label: 'Wideband FM',
-    rationale: 'Constant envelope for saturated TWTAs + wideband SNR processing gain.',
+    rationale: 'Constant envelope protects saturated TWTAs and trades Carson bandwidth for post-detection SNR gain.',
   },
   {
     id: 'pm',
     label: 'Phase Modulation (PM)',
-    rationale: 'Standard deep-space residual-carrier / phase telemetry modulation.',
-  },
-  {
-    id: 'bpsk',
-    label: 'BPSK (Digital)',
-    rationale: 'Maximum digital noise immunity at very low link Eb/N0.',
-  },
-  {
-    id: 'qpsk',
-    label: 'QPSK (Digital)',
-    rationale: 'Doubles spectral efficiency vs. BPSK while maintaining constant envelope.',
+    rationale: 'Classic deep-space constant-envelope phase modulation with proportional phase sensitivity kp.',
   },
 ];
 
@@ -131,7 +121,7 @@ export function SatelliteExperimentPanel({
 
           {/* Modulation Selector */}
           <div className="space-y-2">
-            <div className="font-medium text-[var(--ml-text-secondary)]">Modulation Mode</div>
+            <div className="font-medium text-[var(--ml-text-secondary)]">Angle Modulation Mode</div>
             <div className="grid grid-cols-2 gap-2">
               {MODULATION_OPTIONS.map((m) => (
                 <button
@@ -188,31 +178,19 @@ export function SatelliteExperimentPanel({
             onChange={(v) => onChange({ ...params, rxAntennaGainDbi: v })}
           />
 
-          {(params.modulation === 'fm' || params.modulation === 'pm') && (
-            <SliderRow
-              id="sat-beta"
-              label="Angle Modulation Index (β)"
-              value={params.fmBeta}
-              min={0.6}
-              max={5.0}
-              step={0.2}
-              unit=""
-              onChange={(v) => onChange({ ...params, fmBeta: v })}
-            />
-          )}
+          <SliderRow
+            id="sat-beta"
+            label="Angle Modulation Index (β)"
+            value={params.fmBeta}
+            min={0.6}
+            max={5.0}
+            step={0.2}
+            unit=""
+            onChange={(v) => onChange({ ...params, fmBeta: v })}
+          />
 
           {isAdvancedMode && (
             <div className="space-y-4 border-t border-[var(--ml-border)] pt-3">
-              <SliderRow
-                id="sat-rate"
-                label="Telemetry Bit Rate (Rb)"
-                value={params.dataRateKbps ?? 64}
-                min={8}
-                max={2048}
-                step={8}
-                unit="kbps"
-                onChange={(v) => onChange({ ...params, dataRateKbps: v })}
-              />
               <SliderRow
                 id="sat-vel"
                 label="Line-of-Sight Radial Velocity"
@@ -276,19 +254,15 @@ export function SatelliteExperimentPanel({
             <MetricCard label="EIRP" value={`${sim.eirpDbw.toFixed(1)} dBW`} />
             <MetricCard label="Rx Power" value={`${sim.receivedPowerDbw.toFixed(1)} dBW`} />
             <MetricCard label="C / N0" value={`${sim.cn0DbHz.toFixed(1)} dB-Hz`} />
-            <MetricCard label={`Eb / N0 (${sim.dataRateKbps}k)`} value={`${sim.ebNoDb.toFixed(1)} dB`} accent="text-[var(--ml-accent-text)]" />
+            <MetricCard label="Carson Occupied BW" value={`${sim.occupiedBandwidthKhz.toFixed(0)} kHz`} accent="text-[var(--ml-accent-text)]" />
             <MetricCard label="Pre-Det SNR" value={`${sim.preDetectionSnrDb.toFixed(1)} dB`} />
             <MetricCard
-              label={sim.digitalBer !== null ? 'Uncoded BER' : 'Post-Det SNR'}
-              value={
-                sim.digitalBer !== null
-                  ? sim.digitalBer.toExponential(2)
-                  : `${sim.postDetectionSnrDb.toFixed(1)} dB`
-              }
+              label="Post-Det SNR"
+              value={`${sim.postDetectionSnrDb.toFixed(1)} dB`}
               accent="text-emerald-700 dark:text-emerald-300"
             />
             <MetricCard
-              label="Link Margin"
+              label="FM Threshold Margin"
               value={`${sim.linkMarginDb >= 0 ? '+' : ''}${sim.linkMarginDb.toFixed(1)} dB`}
               accent={sim.linkMarginDb >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}
             />
@@ -297,6 +271,7 @@ export function SatelliteExperimentPanel({
             <span>N0 = {sim.noiseSpectralDensityDbwHz.toFixed(1)} dBW/Hz</span>
             <span>One-Way Delay = {sim.propagationDelayMs.toFixed(1)} ms</span>
             <span>Doppler Shift = {sim.dopplerShiftKhz >= 0 ? '+' : ''}{sim.dopplerShiftKhz.toFixed(1)} kHz</span>
+            <span>Processing Gain = {sim.fmProcessingGainDb >= 0 ? '+' : ''}{sim.fmProcessingGainDb.toFixed(1)} dB</span>
           </div>
         </section>
 
@@ -361,11 +336,7 @@ export function SatelliteExperimentPanel({
           <div className="min-w-0 md:col-span-5">
             <IqScatterSvgPlot
               title="Complex Baseband I/Q"
-              subtitle={
-                params.modulation === 'fm' || params.modulation === 'pm'
-                  ? 'Constant-envelope circle protects saturated TWTA'
-                  : 'Coherent antipodal/quadrature constellation points'
-              }
+              subtitle="Constant-envelope circle protects saturated spacecraft TWTA"
               points={sim.iqConstellation}
               activePointIndex={activeConstIdx}
               ariaLabel="Satellite I/Q plot"

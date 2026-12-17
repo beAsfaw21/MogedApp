@@ -73,7 +73,7 @@ const EXPERIENCE_PREVIEWS: Array<{
     title: 'Real-World Media Lab',
     subtitle: 'Audio & Video Link Simulation',
     description:
-      'Upload real audio clips or video sequences and inspect how sampling, DCT compression, modulation, noise, and recovery affect quality.',
+      'Upload real audio clips or video sequences and inspect how raster scanning, bandwidth limiting, analog carrier modulation, noise, and recovery affect quality.',
     highlights: ['Plain-English Stage Guides', 'Side-by-Side Wave & A/B Listen', 'Live PSNR / SNR Telemetry'],
     actionLabel: 'Open Media Lab',
     icon: Headphones,
@@ -137,7 +137,7 @@ const ROADMAP_MILESTONES = [
     number: '04',
     title: 'Chapters 5–7 & Subjects',
     status: 'Planned',
-    summary: 'PCM, ASK/FSK/PSK/QAM constellations, matched filters, BER curves, OFDM, and 5G MIMO.',
+    summary: 'Sampling, PCM/line coding, ASK/FSK/PSK/QAM, matched filters, BER curves, and OFDM/MIMO.',
   },
   {
     number: '05',
@@ -354,7 +354,7 @@ export function HomeView({ onNavigate, recentTopicTitle }: HomeViewProps) {
                 Course Curriculum: Digital Communications
               </h2>
               <p className="ml-body mt-1.5 sm:mt-2 max-w-3xl">
-                Chapters 1–4 teach continuous-wave signal analysis, Fourier spectra, modulation, and noise; Chapters 5–7 chart the roadmap into digital constellations and modern wireless links.
+                Chapters 1–4 teach continuous-wave signal analysis, Fourier spectra, analog modulation, and noise; Chapters 5–7 outline the planned digital communications expansion.
               </p>
             </div>
 

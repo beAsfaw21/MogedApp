@@ -59,10 +59,18 @@ test('All 6 existing engineering applications have complete undergraduate guides
   }
 });
 
-test('Every Chapter 1-5 topic and equation cross-link in advanced guides resolves cleanly', () => {
+test('Every Chapter 1-4 topic and equation cross-link in advanced guides resolves strictly to published chapters', () => {
   const chapters = getAllChapters();
   const publishedChapters = chapters.filter((c) => c.status === 'published');
-  assert.equal(publishedChapters.length, 5);
+  assert.equal(publishedChapters.length, 4);
+
+  for (const app of engineeringApplications) {
+    assert.ok(app.relatedChapterIds.length > 0, `${app.id} missing relatedChapterIds`);
+    for (const chId of app.relatedChapterIds) {
+      const ch = getChapterById(chId);
+      assert.ok(ch && ch.status === 'published', `${app.id} links non-published chapter "${chId}"`);
+    }
+  }
 
   for (const guide of advancedApplicationGuides) {
     for (const principle of guide.engineeringPrinciples) {
@@ -73,8 +81,8 @@ test('Every Chapter 1-5 topic and equation cross-link in advanced guides resolve
       for (const link of principle.chapterLinks) {
         const ch = getChapterById(link.chapterId);
         assert.ok(
-          ch,
-          `${guide.applicationId}/${principle.id}: unknown chapterId "${link.chapterId}"`
+          ch && ch.status === 'published',
+          `${guide.applicationId}/${principle.id}: non-published or unknown chapterId "${link.chapterId}"`
         );
         const topic = ch.topics.find((t) => t.id === link.topicId);
         assert.ok(
@@ -107,7 +115,7 @@ test('Numerical spot checks for physical constants and system formulas across al
   const tauDispPs = 17 * 120 * 0.51; // 17 ps/(nm*km) * 120 km * 0.51 nm (~64 GHz @ 1550 nm)
   assert.ok(Math.abs(tauDispPs - 1040.4) < 2, `Optical dispersion broadening ${tauDispPs}`);
 
-  // 3. 5G Massive MIMO 64-element gain & half-power beamwidth
+  // 3. Phased MIMO 64-element gain & half-power beamwidth
   const gain64Db = 10 * Math.log10(64);
   assert.ok(Math.abs(gain64Db - 18.06) < 0.05);
   const hpbwDeg = 50.8 / (64 * 0.5);
@@ -119,8 +127,9 @@ test('Numerical spot checks for physical constants and system formulas across al
   const bwFm = 2 * (75 + 15);
   assert.equal(bwFm, 180);
 
-  // 5. SDR SQNR (12-bit) & FFT bin resolution
-  assert.ok(Math.abs(6.02 * 12 + 1.76 - 74.0) < 0.05);
+  // 5. SDR Quadrature I/Q Image Rejection Ratio (5% gain mismatch, 0 rad phase skew)
+  const irrDb = 10 * Math.log10(4 / (0.05 ** 2));
+  assert.ok(Math.abs(irrDb - 32.04) < 0.1);
 
   // 6. Radar Uncompressed vs LFM Range Resolution & PRF Range-Doppler Limits
   const drLfm = c / (2 * 50e6);

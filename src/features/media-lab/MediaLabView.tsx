@@ -33,10 +33,7 @@ import {
   decodeVideoFileInBrowser,
   validateMediaFileBasic,
 } from '../../services/media/browserMediaDecoder';
-import {
-  createDefaultAudioTransmissionConfig,
-  isDigitalAudioMode,
-} from '../../simulation-engine/mediaAudioDsp';
+import { createDefaultAudioTransmissionConfig } from '../../simulation-engine/mediaAudioDsp';
 import { createDefaultVideoTransmissionConfig } from '../../simulation-engine/mediaVideoDsp';
 import type { PlaybackSpeed } from '../../simulation-engine/playbackClock';
 import type {
@@ -47,7 +44,7 @@ import type {
   DecodedVideoAsset,
   MediaKind,
   UploadedMediaMetadata,
-  VideoDigitalModulation,
+  VideoAnalogModulation,
   VideoPipelineStageSnapshot,
   VideoTransmissionConfig,
 } from '../../types/mediaLab';
@@ -102,34 +99,16 @@ const AUDIO_MODES: Array<{
     tag: 'Analog · Phase',
     explanation: 'Modulates instantaneous phase directly in proportion to signal amplitude.',
   },
-  {
-    id: 'digital-bpsk',
-    label: 'PCM + BPSK',
-    tag: 'Digital · 1 bit/sym',
-    explanation: 'Quantizes audio to PCM bits and transmits antipodal ±1 symbols for max robustness.',
-  },
-  {
-    id: 'digital-qpsk',
-    label: 'PCM + QPSK',
-    tag: 'Digital · 2 bits/sym',
-    explanation: 'Doubles spectral efficiency over BPSK at nearly identical per-bit noise immunity.',
-  },
-  {
-    id: 'digital-16qam',
-    label: 'PCM + 16-QAM',
-    tag: 'Digital · 4 bits/sym',
-    explanation: 'Cuts symbol bandwidth 4× vs BPSK, but needs higher SNR to prevent PCM bit flips.',
-  },
 ];
 
 const VIDEO_MODULATIONS: Array<{
-  id: VideoDigitalModulation;
+  id: VideoAnalogModulation;
   label: string;
   detail: string;
 }> = [
-  { id: 'bpsk', label: 'BPSK (1 bit/sym)', detail: 'Maximum noise immunity · Widest symbol bandwidth' },
-  { id: 'qpsk', label: 'QPSK (2 bits/sym)', detail: 'Balanced efficiency & robustness for streaming' },
-  { id: '16qam', label: '16-QAM (4 bits/sym)', detail: 'High spectral efficiency · Vulnerable below ~15 dB SNR' },
+  { id: 'vsb-am', label: 'VSB-AM (Broadcast)', detail: 'Vestigial sideband · Fits 4.2 MHz video into 6 MHz channel' },
+  { id: 'am', label: 'Double-Sideband AM', detail: '2× baseband RF width · Carrier wastes power & adds snow' },
+  { id: 'fm', label: 'Analog FM Video', detail: 'Wideband Carson sweep · Suppresses snow above ~9 dB threshold' },
 ];
 
 export function MediaLabView({
@@ -159,7 +138,6 @@ export function MediaLabView({
   const resetTimerRef = useRef<number | null>(null);
 
   const { mediaKind, file, metadata, audioAsset, videoAsset } = sharedMedia;
-  const isDigitalAudio = isDigitalAudioMode(audioConfig.mode);
 
   const pipeline = useSequentialMediaPipeline({
     mediaKind,
@@ -299,7 +277,7 @@ export function MediaLabView({
     });
   };
 
-  const applyAudioPreset = (presetId: 'fm-hifi' | 'am-voice' | 'dsb-clean' | 'qpsk-noisy') => {
+  const applyAudioPreset = (presetId: 'fm-hifi' | 'am-voice' | 'dsb-clean' | 'ssb-narrow') => {
     const base = createDefaultAudioTransmissionConfig();
     if (presetId === 'fm-hifi') {
       base.mode = 'fm';
@@ -319,31 +297,42 @@ export function MediaLabView({
       base.channel.snrDb = 18;
       base.channel.phaseOffsetDeg = 20;
     } else {
-      base.mode = 'digital-qpsk';
-      base.bitsPerSample = 8;
-      base.channel.snrDb = 9;
-      base.channel.packetLossPct = 2;
+      base.mode = 'ssb-usb';
+      base.basebandSampleRateHz = 12000;
+      base.channel.bandwidthLimitEnabled = true;
+      base.channel.bandwidthHz = 2600;
+      base.channel.carrierFreqOffsetHz = 25;
+      base.channel.snrDb = 16;
     }
     setAudioConfig(base);
   };
 
-  const applyVideoPreset = (presetId: 'bpsk-robust' | 'qpsk-balanced' | 'qam16-fragile') => {
+  const applyVideoPreset = (presetId: 'vsb-broadcast' | 'am-ghosting' | 'fm-wideband') => {
     const base = createDefaultVideoTransmissionConfig();
-    if (presetId === 'bpsk-robust') {
-      base.modulation = 'bpsk';
-      base.qualityFactor = 40;
-      base.channel.snrDb = 7;
-      base.channel.packetLossPct = 0;
-    } else if (presetId === 'qpsk-balanced') {
-      base.modulation = 'qpsk';
-      base.qualityFactor = 68;
-      base.channel.snrDb = 13;
-      base.channel.packetLossPct = 1;
+    if (presetId === 'vsb-broadcast') {
+      base.modulation = 'vsb-am';
+      base.videoBandwidthMhz = 4.2;
+      base.preEmphasisEnabled = true;
+      base.syncLockStrength = 0.85;
+      base.channel.snrDb = 18;
+      base.channel.multipathEnabled = false;
+    } else if (presetId === 'am-ghosting') {
+      base.modulation = 'am';
+      base.videoBandwidthMhz = 3.0;
+      base.preEmphasisEnabled = false;
+      base.syncLockStrength = 0.6;
+      base.channel.snrDb = 12;
+      base.channel.multipathEnabled = true;
+      base.channel.multipathGain = 0.45;
+      base.channel.multipathDelayMs = 3;
     } else {
-      base.modulation = '16qam';
-      base.qualityFactor = 86;
-      base.channel.snrDb = 10;
-      base.channel.packetLossPct = 5;
+      base.modulation = 'fm';
+      base.videoBandwidthMhz = 5.0;
+      base.fmDeviationMhz = 4.5;
+      base.preEmphasisEnabled = true;
+      base.syncLockStrength = 0.8;
+      base.channel.snrDb = 11;
+      base.channel.multipathEnabled = false;
     }
     setVideoConfig(base);
   };
@@ -353,13 +342,12 @@ export function MediaLabView({
     mediaKind === 'audio'
       ? getAudioProcessGuides(
           audioConfig.mode,
-          audioConfig.basebandSampleRateHz,
-          audioConfig.bitsPerSample
+          audioConfig.basebandSampleRateHz
         )
       : getVideoProcessGuides(
           videoConfig.modulation,
           videoConfig.fps,
-          videoConfig.qualityFactor
+          videoConfig.videoBandwidthMhz
         );
 
   const liveAudioSnapshots: AudioPipelineStageSnapshot[] | undefined =
@@ -397,10 +385,10 @@ export function MediaLabView({
               <span>Real-World Media Input &amp; Communication Laboratory</span>
             </div>
             <h1 className="mt-2 ml-h1">
-              Transmit Real Audio &amp; Video Through Simulated Links
+              Transmit Real Audio &amp; Video Through Analog Links
             </h1>
             <p className="mt-2.5 sm:mt-3.5 max-w-[65ch] ml-body">
-              Upload your own voice, music, or short video clip (up to 30 seconds), pass it through authentic analog or digital communication chains with noise and impairments, and hear or inspect the reconstructed result.
+              Upload your own voice, music, or short video clip (up to 30 seconds), pass it through authentic analog modulation chains (AM, DSB-SC, SSB, FM, PM, and VSB-AM raster video) with noise and impairments, and hear or inspect the reconstructed result.
             </p>
           </div>
 
@@ -450,7 +438,7 @@ export function MediaLabView({
                 <span>Step 02 · Transmitter</span>
               </div>
               <h2 className="mt-1 ml-h2">
-                {mediaKind === 'audio' ? 'Audio Modulation & Coding' : 'Video Source Coding & Modulation'}
+                {mediaKind === 'audio' ? 'Analog Audio Modulation' : 'Analog Raster Video Modulation'}
               </h2>
             </div>
 
@@ -515,10 +503,10 @@ export function MediaLabView({
                 </button>
                 <button
                   type="button"
-                  onClick={() => applyAudioPreset('qpsk-noisy')}
+                  onClick={() => applyAudioPreset('ssb-narrow')}
                   className="ml-chip shrink-0 text-xs sm:text-sm"
                 >
-                  Preset: Low-SNR Digital QPSK
+                  Preset: Narrow SSB + 25 Hz Drift
                 </button>
               </div>
 
@@ -680,28 +668,7 @@ export function MediaLabView({
                   </div>
                 )}
 
-                {isDigitalAudio && (
-                  <div className="flex flex-wrap items-center justify-between gap-4 p-3.5 sm:p-4 text-sm sm:text-[15px]">
-                    <label htmlFor="pcm-bits-select" className="text-[var(--ml-text-secondary)] font-medium">
-                      PCM Quantization Depth
-                    </label>
-                    <select
-                      id="pcm-bits-select"
-                      value={audioConfig.bitsPerSample}
-                      onChange={(e) =>
-                        setAudioConfig((prev) => ({
-                          ...prev,
-                          bitsPerSample: Number(e.target.value) as 4 | 6 | 8,
-                        }))
-                      }
-                      className="ml-select w-full sm:w-auto font-mono text-[var(--ml-accent-text)] cursor-pointer"
-                    >
-                      <option value={4} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">4 bits/sample (Coarse ~26 dB SQNR)</option>
-                      <option value={6} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">6 bits/sample (~38 dB SQNR)</option>
-                      <option value={8} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">8 bits/sample (~50 dB SQNR)</option>
-                    </select>
-                  </div>
-                )}
+                {/* TX Power Scale follows below */}
 
                 <div className="space-y-2 p-3.5 sm:p-4">
                   <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
@@ -731,34 +698,34 @@ export function MediaLabView({
               </div>
             </>
           ) : (
-            /* Video Source Coding & Digital Modulation Controls */
+            /* Analog Raster Video Controls */
             <>
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:pb-0 sm:overflow-visible">
                 <button
                   type="button"
-                  onClick={() => applyVideoPreset('bpsk-robust')}
+                  onClick={() => applyVideoPreset('vsb-broadcast')}
                   className="ml-chip shrink-0 text-xs sm:text-sm"
                 >
-                  Preset: Robust BPSK Link
+                  Preset: Broadcast VSB-AM
                 </button>
                 <button
                   type="button"
-                  onClick={() => applyVideoPreset('qpsk-balanced')}
+                  onClick={() => applyVideoPreset('am-ghosting')}
                   className="ml-chip shrink-0 text-xs sm:text-sm"
                 >
-                  Preset: Balanced QPSK
+                  Preset: AM + Multipath Ghosting
                 </button>
                 <button
                   type="button"
-                  onClick={() => applyVideoPreset('qam16-fragile')}
+                  onClick={() => applyVideoPreset('fm-wideband')}
                   className="ml-chip shrink-0 text-xs sm:text-sm"
                 >
-                  Preset: Fragile 16-QAM Stream
+                  Preset: Wideband FM Video
                 </button>
               </div>
 
               <div className="ml-callout-accent text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">
-                Video clips use genuine 8×8 YCbCr 2D-DCT source coding + macroblock-row packetization transmitted over digital carrier constellations (analog AM/FM audio modes do not apply directly to digital video packets).
+                Video frames are raster-scanned line-by-line into continuous ITU-R BT.601 luminance Y(x) and chrominance U/V(x) signals, bandlimited in MHz, and transmitted via VSB-AM, AM, or wideband FM with a synchronized analog audio subcarrier.
               </div>
 
               <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2.5 pb-1 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:pb-0">
@@ -790,7 +757,7 @@ export function MediaLabView({
                   aria-expanded={mobileModParamsOpen}
                   className="ml-btn-secondary w-full !justify-between text-[var(--ml-accent-text)]"
                 >
-                  <span>{mobileModParamsOpen ? 'Hide Video Coding Sliders' : 'Adjust Resolution, FPS & DCT Quality'}</span>
+                  <span>{mobileModParamsOpen ? 'Hide Video Raster Sliders' : 'Adjust Resolution, FPS & Video BW'}</span>
                   {mobileModParamsOpen ? (
                     <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
                   ) : (
@@ -803,7 +770,7 @@ export function MediaLabView({
                 <div className="grid gap-4 sm:grid-cols-2 p-3.5 sm:p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-[15px]">
                     <label htmlFor="video-res-tier" className="text-[var(--ml-text-secondary)] font-medium">
-                      Analysis Resolution
+                      Raster Resolution
                     </label>
                     <select
                       id="video-res-tier"
@@ -846,28 +813,93 @@ export function MediaLabView({
 
                 <div className="space-y-2 p-3.5 sm:p-4">
                   <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
-                    <label htmlFor="video-q-slider" className="text-[var(--ml-text-secondary)] font-medium">
-                      2D-DCT Compression Quality Factor (Q)
+                    <label htmlFor="video-bw-slider" className="text-[var(--ml-text-secondary)] font-medium">
+                      Luminance Video Bandwidth (MHz)
                     </label>
                     <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
-                      Q = {videoConfig.qualityFactor}
+                      {videoConfig.videoBandwidthMhz.toFixed(1)} MHz
                     </span>
                   </div>
                   <input
-                    id="video-q-slider"
+                    id="video-bw-slider"
                     type="range"
-                    min={15}
-                    max={95}
-                    step={5}
-                    value={videoConfig.qualityFactor}
+                    min={1.5}
+                    max={6.0}
+                    step={0.3}
+                    value={videoConfig.videoBandwidthMhz}
                     onChange={(e) =>
                       setVideoConfig((prev) => ({
                         ...prev,
-                        qualityFactor: Number(e.target.value),
+                        videoBandwidthMhz: Number(e.target.value),
                       }))
                     }
                     className="moged-slider w-full"
                   />
+                </div>
+
+                {videoConfig.modulation === 'fm' && (
+                  <div className="space-y-2 p-3.5 sm:p-4">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor="video-fm-dev-slider" className="text-[var(--ml-text-secondary)] font-medium">
+                        FM Peak Frequency Deviation (Δf)
+                      </label>
+                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                        {videoConfig.fmDeviationMhz.toFixed(1)} MHz
+                      </span>
+                    </div>
+                    <input
+                      id="video-fm-dev-slider"
+                      type="range"
+                      min={1.5}
+                      max={6.0}
+                      step={0.3}
+                      value={videoConfig.fmDeviationMhz}
+                      onChange={(e) =>
+                        setVideoConfig((prev) => ({
+                          ...prev,
+                          fmDeviationMhz: Number(e.target.value),
+                        }))
+                      }
+                      className="moged-slider w-full"
+                    />
+                  </div>
+                )}
+
+                <div className="grid gap-4 sm:grid-cols-2 p-3.5 sm:p-4">
+                  <label className="inline-flex min-h-[44px] items-center gap-2.5 text-sm sm:text-[15px] text-[var(--ml-text-secondary)] font-medium cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={videoConfig.preEmphasisEnabled}
+                      onChange={(e) =>
+                        setVideoConfig((prev) => ({
+                          ...prev,
+                          preEmphasisEnabled: e.target.checked,
+                        }))
+                      }
+                      className="h-4 w-4 accent-[var(--ml-accent)]"
+                    />
+                    <span>Pre-Emphasis / De-Emphasis</span>
+                  </label>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-[15px]">
+                    <label htmlFor="video-audio-mod" className="text-[var(--ml-text-secondary)] font-medium">
+                      Sound Subcarrier
+                    </label>
+                    <select
+                      id="video-audio-mod"
+                      value={videoConfig.audioModulation}
+                      onChange={(e) =>
+                        setVideoConfig((prev) => ({
+                          ...prev,
+                          audioModulation: e.target.value as 'am' | 'fm',
+                        }))
+                      }
+                      className="ml-select w-full sm:w-auto font-mono text-[var(--ml-accent-text)] cursor-pointer"
+                    >
+                      <option value="fm" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">FM Audio (Broadcast)</option>
+                      <option value="am" className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">AM Audio</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             </>
@@ -954,50 +986,48 @@ export function MediaLabView({
                 </div>
 
                 {/* Analog Bandwidth Limit */}
-                {!isDigitalAudio && (
-                  <div className="space-y-2 p-3.5 sm:p-4">
-                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
-                      <label className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={audioConfig.channel.bandwidthLimitEnabled}
-                          onChange={(e) =>
-                            setAudioConfig((prev) => ({
-                              ...prev,
-                              channel: { ...prev.channel, bandwidthLimitEnabled: e.target.checked },
-                            }))
-                          }
-                          className="h-4 w-4 accent-[var(--ml-accent)]"
-                        />
-                        <span>Channel Passband Limit (Baseband W)</span>
-                      </label>
-                      <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
-                        {audioConfig.channel.bandwidthLimitEnabled
-                          ? `${audioConfig.channel.bandwidthHz} Hz`
-                          : 'Unrestricted'}
-                      </span>
-                    </div>
-                    {audioConfig.channel.bandwidthLimitEnabled && (
+                <div className="space-y-2 p-3.5 sm:p-4">
+                  <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                    <label className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--ml-text-secondary)] font-medium cursor-pointer">
                       <input
-                        type="range"
-                        min={600}
-                        max={7500}
-                        step={100}
-                        value={audioConfig.channel.bandwidthHz}
+                        type="checkbox"
+                        checked={audioConfig.channel.bandwidthLimitEnabled}
                         onChange={(e) =>
                           setAudioConfig((prev) => ({
                             ...prev,
-                            channel: { ...prev.channel, bandwidthHz: Number(e.target.value) },
+                            channel: { ...prev.channel, bandwidthLimitEnabled: e.target.checked },
                           }))
                         }
-                        aria-label="Channel bandwidth limit in Hz"
-                        className="moged-slider w-full"
+                        className="h-4 w-4 accent-[var(--ml-accent)]"
                       />
-                    )}
+                      <span>Channel Passband Limit (Baseband W)</span>
+                    </label>
+                    <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                      {audioConfig.channel.bandwidthLimitEnabled
+                        ? `${audioConfig.channel.bandwidthHz} Hz`
+                        : 'Unrestricted'}
+                    </span>
                   </div>
-                )}
+                  {audioConfig.channel.bandwidthLimitEnabled && (
+                    <input
+                      type="range"
+                      min={600}
+                      max={7500}
+                      step={100}
+                      value={audioConfig.channel.bandwidthHz}
+                      onChange={(e) =>
+                        setAudioConfig((prev) => ({
+                          ...prev,
+                          channel: { ...prev.channel, bandwidthHz: Number(e.target.value) },
+                        }))
+                      }
+                      aria-label="Channel bandwidth limit in Hz"
+                      className="moged-slider w-full"
+                    />
+                  )}
+                </div>
 
-                {/* Phase Offset & Coherent Sync Error */}
+                {/* Phase Offset & Carrier Freq Offset */}
                 <div className="grid gap-4 sm:grid-cols-2 p-3.5 sm:p-4">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
@@ -1025,62 +1055,34 @@ export function MediaLabView({
                     />
                   </div>
 
-                  {!isDigitalAudio ? (
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
-                        <label htmlFor="audio-freq-offset" className="text-[var(--ml-text-secondary)] font-medium">
-                          Carrier Freq Offset
-                        </label>
-                        <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
-                          {audioConfig.channel.carrierFreqOffsetHz} Hz
-                        </span>
-                      </div>
-                      <input
-                        id="audio-freq-offset"
-                        type="range"
-                        min={0}
-                        max={120}
-                        step={5}
-                        value={audioConfig.channel.carrierFreqOffsetHz}
-                        onChange={(e) =>
-                          setAudioConfig((prev) => ({
-                            ...prev,
-                            channel: {
-                              ...prev.channel,
-                              carrierFreqOffsetHz: Number(e.target.value),
-                            },
-                          }))
-                        }
-                        className="moged-slider w-full"
-                      />
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                      <label htmlFor="audio-freq-offset" className="text-[var(--ml-text-secondary)] font-medium">
+                        Carrier Freq Offset
+                      </label>
+                      <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
+                        {audioConfig.channel.carrierFreqOffsetHz} Hz
+                      </span>
                     </div>
-                  ) : (
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
-                        <label htmlFor="audio-pkt-loss" className="text-[var(--ml-text-secondary)] font-medium">
-                          Channel Packet Erasure
-                        </label>
-                        <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
-                          {audioConfig.channel.packetLossPct}%
-                        </span>
-                      </div>
-                      <input
-                        id="audio-pkt-loss"
-                        type="range"
-                        min={0}
-                        max={25}
-                        step={1}
-                        value={audioConfig.channel.packetLossPct}
-                        onChange={(e) =>
-                          setAudioConfig((prev) => ({
-                            ...prev,
-                            channel: { ...prev.channel, packetLossPct: Number(e.target.value) },
-                          }))
-                        }
-                        className="moged-slider w-full"
-                      />
-                    </div>
-                  )}
+                    <input
+                      id="audio-freq-offset"
+                      type="range"
+                      min={0}
+                      max={120}
+                      step={5}
+                      value={audioConfig.channel.carrierFreqOffsetHz}
+                      onChange={(e) =>
+                        setAudioConfig((prev) => ({
+                          ...prev,
+                          channel: {
+                            ...prev.channel,
+                            carrierFreqOffsetHz: Number(e.target.value),
+                          },
+                        }))
+                      }
+                      className="moged-slider w-full"
+                    />
+                  </div>
                 </div>
 
                 {/* Attenuation & Multipath */}
@@ -1175,24 +1177,24 @@ export function MediaLabView({
 
                 <div className="space-y-2 p-3.5 sm:p-4">
                   <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
-                    <label htmlFor="video-pkt-loss" className="text-[var(--ml-text-secondary)] font-medium">
-                      Channel Packet Erasure / Burst Drop (%)
+                    <label htmlFor="video-sync-lock" className="text-[var(--ml-text-secondary)] font-medium">
+                      Receiver Horizontal Sync Lock Strength
                     </label>
                     <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
-                      {videoConfig.channel.packetLossPct}%
+                      {Math.round(videoConfig.syncLockStrength * 100)}%
                     </span>
                   </div>
                   <input
-                    id="video-pkt-loss"
+                    id="video-sync-lock"
                     type="range"
-                    min={0}
-                    max={30}
-                    step={1}
-                    value={videoConfig.channel.packetLossPct}
+                    min={0.3}
+                    max={1.0}
+                    step={0.05}
+                    value={videoConfig.syncLockStrength}
                     onChange={(e) =>
                       setVideoConfig((prev) => ({
                         ...prev,
-                        channel: { ...prev.channel, packetLossPct: Number(e.target.value) },
+                        syncLockStrength: Number(e.target.value),
                       }))
                     }
                     className="moged-slider w-full"
@@ -1203,7 +1205,7 @@ export function MediaLabView({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px]">
                       <label htmlFor="video-phase-offset" className="text-[var(--ml-text-secondary)] font-medium">
-                        Carrier Phase Offset
+                        Chroma Subcarrier Phase
                       </label>
                       <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                         {videoConfig.channel.phaseOffsetDeg}°
@@ -1239,7 +1241,7 @@ export function MediaLabView({
                         }
                         className="h-4 w-4 accent-[var(--ml-accent)]"
                       />
-                      <span>Fading ISI Penalty</span>
+                      <span>Multipath Ghosting Echo</span>
                     </label>
                   </div>
                 </div>
@@ -1305,7 +1307,7 @@ export function MediaLabView({
                     <span>
                       {mediaKind === 'audio'
                         ? 'Transmit & Demodulate Audio'
-                        : 'Encode, Transmit & Decode Video'}
+                        : 'Scan, Transmit & Demodulate Video'}
                     </span>
                   </button>
                 )}
@@ -1407,7 +1409,7 @@ export function MediaLabView({
         )
       )}
 
-      {/* 6. Controlled Real-Media Trade-off Experiments (A-E) */}
+      {/* 6. Controlled Real-Media Trade-off Experiments (A-D) */}
       <RealMediaTradeoffPanel
         audioAsset={audioAsset}
         videoAsset={videoAsset}

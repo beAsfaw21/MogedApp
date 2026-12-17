@@ -9,39 +9,39 @@ export const engineeringApplications: EngineeringApplication[] = [
     imageUrl: '/src/assets/images/app_satellite_comms_1796219333851.jpg',
     summary:
       'Long-haul S-band and Ka-band links connecting orbital spacecraft and ground stations under extreme path loss and thermal noise.',
-    relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4', 'dc-ch5'],
-    keyConcepts: ['Constant-envelope BPSK/QPSK & FM', 'Friis link budget & Eb/N0', 'Power-bandwidth trade-off'],
+    relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4'],
+    keyConcepts: ['Constant-envelope FM & PM', 'Friis link budget & C/N0', 'Carson bandwidth vs. SNR trade-off'],
     typicalParameters: [
       { label: 'Carrier Band', value: '2.2 – 32 GHz' },
       { label: 'Free-Space Path Loss', value: '190 – 220 dB' },
       { label: 'Receiver Noise Temp', value: '20 – 75 K' },
     ],
     engineeringChallenge:
-      'Onboard traveling-wave tube amplifiers (TWTAs) saturate easily, requiring constant-envelope modulation (modern CCSDS BPSK/QPSK or legacy analog FM/PM) so amplifier nonlinearities do not cause spectral regrowth.',
+      'Onboard traveling-wave tube amplifiers (TWTAs) saturate easily, requiring constant-envelope angle modulation (Wideband FM or PM) so amplifier nonlinearities do not cause AM-to-AM distortion or spectral regrowth.',
     systemRole:
-      'Combines coherent digital BPSK/QPSK (or introductory constant-envelope FM/PM) with forward error correction, large ground dishes, and cryogenic low-noise front ends to sustain positive Eb/N0 link margins.',
+      'Combines constant-envelope FM or PM carriers with large high-gain ground dishes and cryogenic low-noise front ends to sustain positive FM threshold margins across extreme space path loss.',
     signalChainSteps: [
       {
         stage: '1. Telemetry Source',
-        detail: 'Low-rate spacecraft sensor frames (CCSDS packets) or scaled analog test subcarriers.',
+        detail: 'Low-frequency analog sensor telemetry or calibrated test subcarriers.',
       },
       {
         stage: '2. Constant-Envelope Tx',
-        detail: 'Modern spacecraft use BPSK/QPSK/OQPSK with FEC; introductory lab preset uses Wideband FM (β = 3.2) to illustrate constant-envelope TWTA operation.',
+        detail: 'Wideband FM (β = 3.2) or PM encodes message fluctuations strictly into carrier angle while keeping amplitude flat for saturated TWTAs.',
       },
       {
         stage: '3. Deep-Space Channel',
         detail: 'Extreme free-space path loss, slant-range propagation delay, Doppler shift, and cryogenic thermal AWGN.',
       },
       {
-        stage: '4. Coherent / FM Rx',
-        detail: 'Matched-filter coherent demodulation (for BPSK/QPSK) or quadrature FM discrimination recovers telemetry above threshold.',
+        stage: '4. Quadrature FM / PLL Rx',
+        detail: 'Bandpass limiting and quadrature FM discrimination recover telemetry cleanly above the FM threshold.',
       },
     ],
     labPreset: {
-      title: 'Satellite Constant-Envelope Telemetry (FM Preset + BPSK/QPSK)',
+      title: 'Satellite Constant-Envelope Telemetry (Wideband FM)',
       guide:
-        'Observe constant-envelope amplitude stability in Wideband FM (β = 3.2), then switch to BPSK or QPSK in the Satellite Experiment to measure digital Eb/N0, bit-error rate, delay, and Doppler shift.',
+        'Observe constant-envelope amplitude stability in Wideband FM (β = 3.2), then explore S-band vs. Ka-band link margins, slant-range delay, and Doppler shift in the Satellite Experiment.',
       waveform: 'sine',
       frequencyHz: 40,
       modulation: 'fm',
@@ -62,8 +62,8 @@ export const engineeringApplications: EngineeringApplication[] = [
     imageUrl: '/src/assets/images/app_radar_array_1796219334729.jpg',
     summary:
       'Electromagnetically steered pulse trains and linear-FM chirps resolving target range, radial velocity, and azimuth simultaneously.',
-    relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4', 'dc-ch5'],
-    keyConcepts: ['Phased-array beam steering', 'LFM pulse compression', 'Pulse-Doppler FFT & clutter rejection'],
+    relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4'],
+    keyConcepts: ['Phased-array beam steering', 'LFM pulse compression', 'Pulse-Doppler phase & clutter rejection'],
     typicalParameters: [
       { label: 'Pulse Width τ', value: '0.5 – 20 μs' },
       { label: 'PRF', value: '1 – 50 kHz' },
@@ -110,22 +110,22 @@ export const engineeringApplications: EngineeringApplication[] = [
   {
     id: 'app-optical-fiber',
     experimentId: 'optical-fiber',
-    title: 'Coherent Optical Fiber Links',
+    title: 'Optical Fiber Links & Dispersion',
     domain: 'Optical Communications',
     imageUrl: '/src/assets/images/app_optical_fiber_1796219335527.jpg',
     summary:
-      'Terabit-scale transoceanic and metro optical backbones modulating amplitude and phase onto 1550 nm infrared laser carriers.',
-    relatedChapterIds: ['dc-ch1', 'dc-ch2', 'dc-ch4', 'dc-ch5'],
-    keyConcepts: ['Complex I/Q modulation', 'Optical carrier suppression', 'OSNR & dispersion'],
+      'Long-haul optical backbones modulating continuous amplitude and frequency envelopes onto 1550 nm infrared laser carriers under chromatic dispersion and ASE noise.',
+    relatedChapterIds: ['dc-ch1', 'dc-ch2', 'dc-ch4'],
+    keyConcepts: ['Complex I/Q optical envelope', 'Optical carrier suppression', 'OSNR & chromatic dispersion'],
     typicalParameters: [
       { label: 'Wavelength', value: '1550 nm (~193 THz)' },
       { label: 'Fiber Attenuation', value: '0.2 dB / km' },
-      { label: 'Symbol Rate', value: '64 – 128 GBaud' },
+      { label: 'Modulation BW', value: '10 – 80 GHz' },
     ],
     engineeringChallenge:
-      'Chromatic dispersion and amplifier spontaneous emission noise blur neighboring pulses unless coherent I/Q DSP equalization is used.',
+      'Chromatic dispersion and amplifier spontaneous emission noise blur modulated optical waveforms over long spans unless quadratic LTI phase equalization is applied.',
     systemRole:
-      'Treats laser optical fields directly via dual-polarization I/Q complex envelopes and high-speed FFT channel compensation.',
+      'Treats laser optical fields directly via complex baseband envelopes, LTI dispersion transfer functions, and coherent homodyne detection.',
     signalChainSteps: [
       {
         stage: '1. High-Speed Baseband',
@@ -162,22 +162,22 @@ export const engineeringApplications: EngineeringApplication[] = [
   {
     id: 'app-wireless-mimo',
     experimentId: 'massive-mimo',
-    title: '5G/6G Millimeter-Wave & Massive MIMO',
-    domain: 'Mobile & Wireless Networks',
+    title: 'Millimeter-Wave & Phased-Array MIMO',
+    domain: 'Wireless & RF Array Communications',
     imageUrl: '/src/assets/images/app_wireless_mimo_1796219334876.jpg',
     summary:
-      'High-capacity cellular base stations shaping directional beams across dense urban multipath channels using OFDM and QAM.',
-    relatedChapterIds: ['dc-ch1', 'dc-ch4', 'dc-ch5', 'dc-ch7'],
-    keyConcepts: ['Multipath delay spread', 'Orthogonal subcarriers', 'I/Q beamforming'],
+      'Directional cellular base stations shaping phased-array beams across urban multipath channels using continuous-wave modulation and LTI equalization.',
+    relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4'],
+    keyConcepts: ['Multipath delay spread', 'LTI channel equalization', 'Phased-array I/Q beamforming'],
     typicalParameters: [
       { label: 'Sub-6 & mmWave', value: '3.5 GHz / 28 GHz' },
       { label: 'Channel Bandwidth', value: '100 – 400 MHz' },
-      { label: 'Antenna Elements', value: '64T64R MIMO' },
+      { label: 'Array Elements', value: '4 – 64 ULA Elements' },
     ],
     engineeringChallenge:
-      'Reflections off buildings create frequency-selective fading and inter-symbol interference across wide broadband channels.',
+      'Reflections off buildings create frequency-selective fading notches and inter-path waveform distortion across wide broadband channels.',
     systemRole:
-      'Relies on I/Q complex baseband weights for phase-steered beamforming and FFT-based OFDM subcarriers to flatten multipath distortion.',
+      'Relies on I/Q complex baseband weights for phase-steered beamforming, LTI inverse channel filtering, and continuous-wave FM/AM link analysis.',
     signalChainSteps: [
       {
         stage: '1. Broadband Baseband',
@@ -268,24 +268,24 @@ export const engineeringApplications: EngineeringApplication[] = [
     id: 'app-sdr-transceiver',
     experimentId: 'sdr',
     title: 'Software-Defined Radio (SDR) Platforms',
-    domain: 'Digital Communication Systems',
+    domain: 'Analog & Quadrature RF Systems',
     summary:
-      'Programmable RF front ends where modulation, filtering, Hilbert splitting, and spectral analysis execute in real-time software.',
-    relatedChapterIds: ['dc-ch1', 'dc-ch2', 'dc-ch3', 'dc-ch4', 'dc-ch5'],
-    keyConcepts: ['Analytic I/Q & Hilbert conversion', 'ADC quantization & Nyquist aliasing', 'Digital down-conversion & FIR filtering'],
+      'Reconfigurable RF front ends where quadrature I/Q mixing, Hilbert phasing, LTI filtering, and spectral analysis execute in one flexible pipeline.',
+    relatedChapterIds: ['dc-ch1', 'dc-ch2', 'dc-ch3', 'dc-ch4'],
+    keyConcepts: ['Analytic I/Q & Hilbert conversion', 'I/Q Image Rejection Ratio (IRR)', 'Quadrature mixing & LTI LPF'],
     typicalParameters: [
       { label: 'Tuning Range', value: '70 MHz – 6 GHz' },
-      { label: 'ADC Resolution', value: '12 – 16 bits' },
+      { label: 'I/Q Image Rejection', value: '25 – 60 dB' },
       { label: 'Baseband Bandwidth', value: '20 – 160 MHz' },
     ],
     engineeringChallenge:
-      'Minimizing I/Q amplitude imbalance and local oscillator DC leakage before signals enter digital demodulators.',
+      'Minimizing I/Q amplitude imbalance and quadrature phase skew before signals enter coherent demodulators and narrow channel filters.',
     systemRole:
-      'Unifies every modulation scheme studied in Chapters 1–4 inside a single programmable complex-baseband pipeline.',
+      'Unifies every analog modulation and filtering scheme studied in Chapters 1–4 inside a single programmable complex-baseband pipeline.',
     signalChainSteps: [
       {
         stage: '1. Analytic Baseband',
-        detail: 'DSP computes m(t) and its 90° Hilbert transform m̂(t) simultaneously.',
+        detail: 'Quadrature phasing computes m(t) and its 90° Hilbert transform m̂(t) simultaneously.',
       },
       {
         stage: '2. Phasing SSB-USB Tx',

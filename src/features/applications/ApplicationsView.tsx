@@ -28,7 +28,6 @@ const CHAPTER_FILTERS = [
   { id: 'dc-ch2', label: 'Ch 2 · AM, DSB & SSB' },
   { id: 'dc-ch3', label: 'Ch 3 · Angle Modulation' },
   { id: 'dc-ch4', label: 'Ch 4 · AWGN Links' },
-  { id: 'dc-ch5', label: 'Ch 5 · Digital Systems' },
 ];
 
 export function ApplicationsView({

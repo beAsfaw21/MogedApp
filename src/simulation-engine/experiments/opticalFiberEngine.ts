@@ -9,9 +9,9 @@ export interface OpticalSimulationOutput {
   osnrDb: number;
   chromaticDispersionPsPerNm: number;
   pulseBroadeningFactor: number;
-  bitRateGbps: number;
+  modulationBwGhz: number;
   evmPct: number;
-  measuredBer: number;
+  outputSnrDb: number;
   nonlinearPenaltyWarning: string | null;
   txWavePreview: Array<{ idx: number; i: number; q: number }>;
   rxConstellation: Array<{ i: number; q: number }>;
@@ -36,43 +36,38 @@ export function runOpticalFiberSimulation(
       ? `High launch power (+${launchPowerDbm.toFixed(1)} dBm > +3 dBm) increases Kerr self-phase modulation (SPM) nonlinear phase noise—linear OSNR formula overstates real margin.`
       : null;
   const chromaticDispersionPsPerNm = params.dispersionPsPerNmKm * params.fiberLengthKm;
+  const modulationBwGhz = params.modulationBwGhz;
 
-  const bitsPerSym = params.modulation === 'qpsk' ? 2 : 4;
-  const bitRateGbps = params.symbolRateGbaud * bitsPerSym;
-
-  const symCount = 128;
-  const sps = 4;
-  const n = symCount * sps; // 512 power of 2
+  const n = 512;
   const rng = createSeededRng(211);
 
-  const txSymbolsI = new Float64Array(symCount);
-  const txSymbolsQ = new Float64Array(symCount);
-
-  for (let s = 0; s < symCount; s++) {
-    if (params.modulation === 'qpsk') {
-      txSymbolsI[s] = (rng() > 0.5 ? 1 : -1) / Math.SQRT2;
-      txSymbolsQ[s] = (rng() > 0.5 ? 1 : -1) / Math.SQRT2;
-    } else {
-      const levels = [-3, -1, 1, 3];
-      const norm = 1 / Math.sqrt(10);
-      txSymbolsI[s] = levels[Math.floor(rng() * 4)] * norm;
-      txSymbolsQ[s] = levels[Math.floor(rng() * 4)] * norm;
-    }
-  }
-
-  // Pulse-shape symbols onto complex baseband grid
+  // Continuous-wave analog baseband test waveform m(t) (bandlimited dual-tone signal)
+  const msg = new Float64Array(n);
   const txRe = new Float64Array(n);
   const txIm = new Float64Array(n);
-  for (let s = 0; s < symCount; s++) {
-    for (let k = -4; k <= 4; k++) {
-      const idx = (s * sps + k + n) % n;
-      const w = Math.cos((Math.PI * k) / 9) ** 2;
-      txRe[idx] += txSymbolsI[s] * w;
-      txIm[idx] += txSymbolsQ[s] * w;
+  const amModIndex = 0.65;
+  const fmBeta = 2.2;
+
+  for (let i = 0; i < n; i++) {
+    const u = i / n;
+    const m = 0.65 * Math.cos(2 * Math.PI * 3 * u) + 0.35 * Math.sin(2 * Math.PI * 7 * u);
+    msg[i] = m;
+
+    if (params.modulation === 'analog-am') {
+      // Optical envelope / intensity modulation around DC carrier
+      txRe[i] = 1 + amModIndex * m;
+      txIm[i] = 0;
+    } else {
+      // Constant-envelope optical phase / frequency modulation (analog FM)
+      const phi =
+        fmBeta *
+        (0.65 * Math.sin(2 * Math.PI * 3 * u) - 0.35 * (3 / 7) * Math.cos(2 * Math.PI * 7 * u));
+      txRe[i] = Math.cos(phi);
+      txIm[i] = Math.sin(phi);
     }
   }
 
-  // Normalize average Tx power to 1
+  // Normalize average optical envelope power to 1
   let txPow = 0;
   for (let i = 0; i < n; i++) txPow += txRe[i] ** 2 + txIm[i] ** 2;
   const txScale = Math.sqrt(n / Math.max(1e-9, txPow));
@@ -81,16 +76,16 @@ export function runOpticalFiberSimulation(
     txIm[i] *= txScale;
   }
 
-  // Apply Chromatic Dispersion in frequency domain: H(w) = exp(j * alpha_cd * w^2)
+  // Apply Chromatic Dispersion in frequency domain: H_CD(w) = exp(j * alpha_cd * w^2)
   const fRe = new Float64Array(txRe);
   const fIm = new Float64Array(txIm);
   fftInPlace(fRe, fIm, false);
 
-  // Dimensionless dispersion strength scales with D * L * (symbolRate / 64)^2
+  // Dispersion phase scales quadratically with modulation bandwidth (D * L * (BW / 40 GHz)^2)
   const cdStrength =
     (params.dispersionPsPerNmKm / 17) *
     (params.fiberLengthKm / 80) *
-    Math.pow(params.symbolRateGbaud / 64, 2) *
+    Math.pow(modulationBwGhz / 40, 2) *
     2.4;
 
   const dispFRe = new Float64Array(n);
@@ -100,8 +95,8 @@ export function runOpticalFiberSimulation(
 
   for (let k = 0; k < n; k++) {
     const signedK = k < n / 2 ? k : k - n;
-    const wNorm = signedK / (n / 2); // [-1, 1]
-    const cdPhase = cdStrength * wNorm * wNorm * Math.PI;
+    const wNorm = signedK / 24;
+    const cdPhase = cdStrength * wNorm * wNorm * Math.PI * 0.85;
     const c = Math.cos(cdPhase);
     const s = Math.sin(cdPhase);
 
@@ -109,7 +104,7 @@ export function runOpticalFiberSimulation(
     dispFIm[k] = fRe[k] * s + fIm[k] * c;
 
     if (params.cdCompensationEnabled) {
-      // Exact inverse DSP chromatic dispersion compensation
+      // Exact inverse optical dispersion equalization
       eqFRe[k] = fRe[k];
       eqFIm[k] = fIm[k];
     } else {
@@ -148,53 +143,62 @@ export function runOpticalFiberSimulation(
     rxIm[i] = rotQ + g2 * noiseStd;
   }
 
-  // Sample symbols for Constellation, EVM, and BER
+  // Sample complex optical envelope trajectory (with phase tracking removed for FM reference comparison)
   const rxConstellation: Array<{ i: number; q: number }> = [];
   const rawDispersedConstellation: Array<{ i: number; q: number }> = [];
   let errPow = 0;
   let refPow = 0;
-  let bitErrors = 0;
-  const totalBits = symCount * bitsPerSym;
 
-  for (let s = 0; s < symCount; s++) {
-    const idx = s * sps;
-    // Normalize sampled amplitude back to symbol scale
-    const sampleScale = 1 / (txScale * 1.15);
-    const rI = rxRe[idx] * sampleScale;
-    const rQ = rxIm[idx] * sampleScale;
-    const dI = rawDispRe[idx] * sampleScale;
-    const dQ = rawDispIm[idx] * sampleScale;
+  for (let s = 0; s < n; s += 4) {
+    rxConstellation.push({ i: rxRe[s], q: rxIm[s] });
+    rawDispersedConstellation.push({ i: rawDispRe[s], q: rawDispIm[s] });
+    errPow += (rxRe[s] - txRe[s]) ** 2 + (rxIm[s] - txIm[s]) ** 2;
+    refPow += txRe[s] ** 2 + txIm[s] ** 2;
+  }
+  const evmPct = Math.sqrt(errPow / Math.max(1e-9, refPow)) * 100;
 
-    rxConstellation.push({ i: rI, q: rQ });
-    rawDispersedConstellation.push({ i: dI, q: dQ });
-
-    const refI = txSymbolsI[s];
-    const refQ = txSymbolsQ[s];
-    errPow += (rI - refI) ** 2 + (rQ - refQ) ** 2;
-    refPow += refI ** 2 + refQ ** 2;
-
-    if (params.modulation === 'qpsk') {
-      if ((rI >= 0 ? 1 : -1) !== (refI >= 0 ? 1 : -1)) bitErrors++;
-      if ((rQ >= 0 ? 1 : -1) !== (refQ >= 0 ? 1 : -1)) bitErrors++;
-    } else {
-      const quant = (v: number) => {
-        const normV = v * Math.sqrt(10);
-        if (normV < -2) return 0;
-        if (normV < 0) return 1;
-        if (normV < 2) return 2;
-        return 3;
-      };
-      const refIdxI = quant(refI);
-      const refIdxQ = quant(refQ);
-      const decIdxI = quant(rI);
-      const decIdxQ = quant(rQ);
-      if (decIdxI !== refIdxI) bitErrors += Math.abs(decIdxI - refIdxI) >= 2 ? 2 : 1;
-      if (decIdxQ !== refIdxQ) bitErrors += Math.abs(decIdxQ - refIdxQ) >= 2 ? 2 : 1;
+  // Analog Demodulation (Envelope Detector for AM, Frequency Discriminator for FM)
+  const recovered = new Float64Array(n);
+  if (params.modulation === 'analog-am') {
+    let meanEnv = 0;
+    for (let i = 0; i < n; i++) {
+      recovered[i] = Math.hypot(rxRe[i], rxIm[i]);
+      meanEnv += recovered[i];
     }
+    meanEnv /= n;
+    for (let i = 0; i < n; i++) recovered[i] -= meanEnv;
+  } else {
+    let prevAngle = Math.atan2(rxIm[0], rxRe[0]);
+    for (let i = 1; i < n; i++) {
+      const ang = Math.atan2(rxIm[i], rxRe[i]);
+      let d = ang - prevAngle;
+      if (d > Math.PI) d -= 2 * Math.PI;
+      if (d < -Math.PI) d += 2 * Math.PI;
+      recovered[i] = d;
+      prevAngle = ang;
+    }
+    recovered[0] = recovered[1];
   }
 
-  const evmPct = Math.sqrt(errPow / Math.max(1e-9, refPow)) * 100;
-  const measuredBer = bitErrors / totalBits;
+  // Compute Output SNR against reference analog message m(t)
+  let msgPow = 0;
+  let dot = 0;
+  for (let i = 16; i < n - 16; i++) {
+    msgPow += msg[i] ** 2;
+    dot += recovered[i] * msg[i];
+  }
+  const gain = dot / Math.max(1e-9, msgPow);
+  let sigErr = 0;
+  let sigRef = 0;
+  for (let i = 16; i < n - 16; i++) {
+    const target = gain * msg[i];
+    sigRef += target ** 2;
+    sigErr += (recovered[i] - target) ** 2;
+  }
+  const outputSnrDb = Math.max(
+    -5,
+    Math.min(48, 10 * Math.log10(Math.max(1e-9, sigRef) / Math.max(1e-9, sigErr)))
+  );
 
   // Optical Spectrum Comparison (FFT of noisy Rx vs clean Tx)
   const rxSpecRe = new Float64Array(rxRe);
@@ -202,7 +206,7 @@ export function runOpticalFiberSimulation(
   fftInPlace(rxSpecRe, rxSpecIm, false);
 
   const spectrumComparison: OpticalSimulationOutput['spectrumComparison'] = [];
-  const halfSpan = params.symbolRateGbaud * 1.4;
+  const halfSpan = modulationBwGhz * 1.4;
   for (let k = -n / 2; k < n / 2; k += 8) {
     const idx = (k + n) % n;
     const txM = Math.max(1e-4, Math.hypot(fRe[idx], fIm[idx]) / Math.sqrt(n));
@@ -244,9 +248,9 @@ export function runOpticalFiberSimulation(
     osnrDb,
     chromaticDispersionPsPerNm,
     pulseBroadeningFactor,
-    bitRateGbps,
+    modulationBwGhz,
     evmPct,
-    measuredBer,
+    outputSnrDb,
     nonlinearPenaltyWarning,
     txWavePreview,
     rxConstellation,

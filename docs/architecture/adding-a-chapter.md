@@ -16,7 +16,7 @@ export const chapter5DigitalMod: ChapterModule = {
   slug: 'digital-signal-and-modulation',
   title: 'Digital Signal & Modulation',
   subtitle: 'Sampling, PCM, line coding, ASK, FSK, PSK, QPSK, and M-QAM constellations',
-  status: 'published', // 'draft' | 'planned' | 'published'
+  status: 'planned', // 'draft' | 'planned' | 'published'
   version: '1.0.0',
   milestone: 'Milestone 4',
   difficulty: 'intermediate',

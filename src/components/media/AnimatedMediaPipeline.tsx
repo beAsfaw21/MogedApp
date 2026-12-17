@@ -58,17 +58,17 @@ interface AnimatedMediaPipelineProps {
 }
 
 const DEFAULT_AUDIO_LABELS = [
-  '1. Input Baseband Sampling',
-  '2. Modulation / PCM Coding',
+  '1. Input Baseband m(t)',
+  '2. Analog RF Modulator',
   '3. Physical Channel',
-  '4. Receiver & Output',
+  '4. Demodulator & Output',
 ];
 
 const DEFAULT_VIDEO_LABELS = [
-  '1. Source Frames & Audio',
-  '2. 8×8 2D-DCT & Packetizer',
-  '3. Digital Channel & Noise',
-  '4. IDCT & Error Concealment',
+  '1. Source Frames & YUV',
+  '2. Raster Scan & BW Filter',
+  '3. Analog RF Channel',
+  '4. Demodulator & De-emphasis',
 ];
 
 function MiniWaveformSvg({ samples }: { samples: number[] }) {
@@ -548,7 +548,7 @@ export function AnimatedMediaPipeline({
             </div>
           ) : (
             <div className="min-w-0 lg:col-span-6 rounded-xl border ml-card p-3.5 sm:p-4 text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-body)]">
-              Video frames at this stage are decoded directly from intermediate 2D-DCT macroblock buffers and rendered in the Stage Inspector &amp; Comparison Workspace below.
+              Video frames at this stage represent continuous horizontal YUV scanline signals through the analog RF pipeline and are rendered in the Stage Inspector &amp; Comparison Workspace below.
             </div>
           )}
         </div>

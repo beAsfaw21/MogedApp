@@ -24,7 +24,7 @@ interface RealMediaTradeoffPanelProps {
 }
 
 const AUDIO_EXPERIMENTS: Array<{
-  id: Exclude<MediaTradeoffExperimentId, 'exp-e-video-bitrate-vs-quality'>;
+  id: Exclude<MediaTradeoffExperimentId, 'exp-d-analog-video-tradeoff'>;
   shortLabel: string;
   description: string;
 }> = [
@@ -42,11 +42,6 @@ const AUDIO_EXPERIMENTS: Array<{
     id: 'exp-c-power-efficiency',
     shortLabel: 'Exp C · Power Efficiency',
     description: 'Quantifies carrier waste in Conventional AM vs. 100% sideband power in DSB-SC.',
-  },
-  {
-    id: 'exp-d-digital-reliability',
-    shortLabel: 'Exp D · BPSK vs QPSK vs 16-QAM',
-    description: 'Measures real BER and PCM bit-flip distortion across digital constellations.',
   },
 ];
 
@@ -82,7 +77,7 @@ export function RealMediaTradeoffPanel({
   onPlaybackSpeedChange,
 }: RealMediaTradeoffPanelProps) {
   const [selectedAudioExp, setSelectedAudioExp] = useState<
-    Exclude<MediaTradeoffExperimentId, 'exp-e-video-bitrate-vs-quality'>
+    Exclude<MediaTradeoffExperimentId, 'exp-d-analog-video-tradeoff'>
   >('exp-a-bw-vs-quality');
   const [experimentSnrDb, setExperimentSnrDb] = useState<number>(11);
   const [report, setReport] = useState<MediaTradeoffExperimentReport | null>(null);
@@ -162,10 +157,10 @@ export function RealMediaTradeoffPanel({
       <div className="ml-card rounded-2xl border p-5 sm:p-8 text-center space-y-2.5 sm:space-y-3">
         <Scale className="mx-auto h-7 w-7 sm:h-8 sm:w-8 text-[var(--ml-accent-text)]" aria-hidden="true" />
         <h3 className="ml-h3">
-          Upload Real Audio or Video to Run Experiments A–E
+          Upload Real Audio or Video to Run Experiments A–D
         </h3>
         <p className="mx-auto max-w-2xl ml-body-sm">
-          Real-media trade-off experiments process your uploaded clip under matched channel conditions so you can hear and see bandwidth limits, carrier power waste, FM noise immunity, digital constellation BER, and video PSNR/SSIM trade-offs directly.
+          Real-media trade-off experiments process your uploaded clip under matched analog channel conditions so you can hear and see bandwidth limits, carrier power waste, FM noise immunity, and analog raster video PSNR/SSIM trade-offs directly.
         </p>
       </div>
     );
@@ -184,8 +179,8 @@ export function RealMediaTradeoffPanel({
           </div>
           <h2 className="mt-1 sm:mt-1.5 ml-h2">
             {showingVideoExp
-              ? 'Experiment E: Video Bitrate, Reliability & Quality Trade-off'
-              : 'Experiments A–D: Real-Audio Engineering Trade-off Lab'}
+              ? 'Experiment D: Analog Video Bandwidth, Modulation & Snow Trade-off'
+              : 'Experiments A–C: Analog Audio Engineering Trade-off Lab'}
           </h2>
         </div>
 
@@ -224,7 +219,7 @@ export function RealMediaTradeoffPanel({
               {isRunningExp
                 ? 'Running Experiment...'
                 : showingVideoExp
-                  ? 'Run Experiment E'
+                  ? 'Run Experiment D'
                   : 'Run Selected Experiment'}
             </span>
           </button>
@@ -233,7 +228,7 @@ export function RealMediaTradeoffPanel({
 
       {/* Audio Experiment Selector */}
       {!showingVideoExp && (
-        <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2.5 pb-1 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-3 sm:overflow-visible sm:pb-0">
+        <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2.5 pb-1 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:pb-0">
           {AUDIO_EXPERIMENTS.map((exp) => {
             const active = selectedAudioExp === exp.id;
             return (

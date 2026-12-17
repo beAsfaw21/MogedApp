@@ -1,4 +1,4 @@
-import type { AudioProcessingMode, VideoDigitalModulation } from '../types/mediaLab';
+import type { AudioProcessingMode, VideoAnalogModulation } from '../types/mediaLab';
 
 export interface ProcessEquationGuide {
   title: string;
@@ -31,219 +31,58 @@ export interface MediaProcessStageGuide {
 
 export function getAudioProcessGuides(
   mode: AudioProcessingMode,
-  sampleRateHz: number,
-  bitsPerSample: number
+  sampleRateHz: number
 ): MediaProcessStageGuide[] {
-  const isDigital = mode.startsWith('digital-');
-
   const stage0: MediaProcessStageGuide = {
     stageIndex: 0,
-    shortTitle: 'Input Audio & Sampling',
-    processTitle: 'Audio Sampling, Mono Mixing & Baseband Conditioning',
+    shortTitle: 'Baseband Message m(t)',
+    processTitle: 'Audio Conditioning, Mono Mixing & Baseband Filtering',
     whatIsHappening:
-      'Your continuous sound wave (air pressure vibrations captured in an audio file) is mixed to a single mono channel, normalized so its peak stays within safe bounds, and resampled to a controlled baseband processing rate.',
+      'Your sound wave is mixed into a single baseband audio signal m(t), peak-normalized to a safe reference voltage (0.90 V), and bandlimited with a low-pass filter to control its message bandwidth W.',
     whyItIsNeeded:
-      'Communication transmitters operate on a known voltage range and bandwidth. Conditioning prevents loud recordings from clipping the modulator and keeps the highest audio frequency safely below half the sampling rate (the Nyquist limit) so aliasing distortion does not occur.',
+      'Analog RF modulators rely on a well-bounded message amplitude so AM envelopes do not clip unexpectedly and FM/PM frequency or phase swings stay calibrated to their modulation indices.',
     howItWorksSteps: [
-      'Decode compressed MP3/WAV/M4A audio into floating-point voltage samples normalized between -1 and +1.',
-      'Average stereo left and right channels into one clean baseband message signal m(t).',
-      `Bandlimit and resample the clip to fs = ${sampleRateHz.toLocaleString()} samples/second (supporting audio tones up to ${Math.round(sampleRateHz / 2).toLocaleString()} Hz).`,
-      'Scale peak amplitude carefully so the modulator operates cleanly inside its linear design envelope.',
+      'Mix left and right audio channels into a clean mono message waveform m(t).',
+      'Normalize peak amplitude to 0.90 V so AM modulation index μ and FM β behave predictably.',
+      `Condition the audio signal at fs = ${sampleRateHz.toLocaleString()} Hz and apply a low-pass baseband filter up to ${Math.round(sampleRateHz * 0.44).toLocaleString()} Hz.`,
     ],
     equations: [
       {
-        title: 'Nyquist Sampling Theorem',
-        latex: 'f_s \\ge 2 W_{\\text{max}}',
-        variables: [
-          { symbol: 'f_s', meaning: 'Sampling rate', unit: 'Hz (samples/s)' },
-          { symbol: 'W_{\\text{max}}', meaning: 'Highest audio frequency in the signal', unit: 'Hz' },
-        ],
-        plainMeaning:
-          'You must capture more than two samples per cycle of the highest audio tone so high notes do not fold back as false low-pitched buzz (aliasing).',
-      },
-      {
         title: 'Baseband Signal Average Power',
-        latex: 'P_m = \\frac{1}{N} \\sum_{n=0}^{N-1} m^2[n]',
+        latex: 'P_m = \\lim_{T \\to \\infty} \\frac{1}{2T} \\int_{-T}^{T} m^2(t)\\,dt',
         variables: [
           { symbol: 'P_m', meaning: 'Normalized average audio power', unit: 'W (normalized)' },
-          { symbol: 'N', meaning: 'Total number of audio samples', unit: 'samples' },
-          { symbol: 'm[n]', meaning: 'Discrete baseband message amplitude at sample n', unit: 'V (normalized)' },
+          { symbol: 'm(t)', meaning: 'Continuous baseband audio voltage', unit: 'V (normalized)' },
         ],
         plainMeaning:
-          'Measures how strong the sound signal is on average before modulation so channel SNR (signal-to-noise ratio) can be calibrated fairly.',
+          'Measures how strong the sound wave is on average before modulation so channel SNR (signal-to-noise ratio) can be calibrated fairly.',
+      },
+      {
+        title: 'Message Bandwidth Conditioning',
+        latex: 'M(f) = 0 \\quad \\text{for } |f| > W',
+        variables: [
+          { symbol: 'M(f)', meaning: 'Fourier transform of baseband audio', unit: 'V·s' },
+          { symbol: 'W', meaning: 'Baseband audio cutoff bandwidth', unit: 'Hz' },
+        ],
+        plainMeaning:
+          'Confining m(t) to bandwidth W prevents upper-band interference and determines the required RF passband width.',
       },
     ],
     visualFlow: {
-      input: 'Raw uploaded audio file (stereo MP3/WAV/M4A)',
-      intermediate: `Resampling low-pass filter & peak normalization (${sampleRateHz.toLocaleString()} Hz)`,
-      output: 'Clean discrete baseband waveform m[n] ready for modulation',
+      input: 'Raw uploaded audio waveform',
+      intermediate: `Mono sum, peak normalization (0.90 V) & baseband LPF (${sampleRateHz.toLocaleString()} Hz)`,
+      output: 'Conditioned baseband message m(t) ready for carrier modulation',
       visualCue:
         'Look at the cyan baseband waveform and green spectrum above: human speech energy clusters below 3–4 kHz while music reaches higher.',
     },
     whatToObserve: [
       'Notice how speech clips have quiet pauses separated by bursts of energy, whereas music fills the entire timeline.',
-      'Check the frequency spectrum: lowering the baseband sample rate trims bright high-frequency cymbals and crisp "s" consonants.',
+      'Check the frequency spectrum: lowering the baseband bandwidth trims bright high-frequency cymbals and crisp "s" consonants.',
     ],
     realWorldApplication:
-      'Telephone voice networks (PSTN) and Bluetooth hands-free links bandlimit speech to ~3.4–8 kHz at 8–16 kHz sampling rates so clear voice fits inside compact bandwidth.',
+      'AM/FM broadcast studios and analog voice transceivers condition audio through limiters and pre-filters before feeding the RF modulator.',
   };
 
-  if (isDigital) {
-    const modLabel = mode === 'digital-bpsk' ? 'BPSK' : mode === 'digital-qpsk' ? 'QPSK' : '16-QAM';
-    const bitsPerSym = mode === 'digital-bpsk' ? 1 : mode === 'digital-qpsk' ? 2 : 4;
-
-    const stage1Digital: MediaProcessStageGuide = {
-      stageIndex: 1,
-      shortTitle: 'PCM Quantization & Packets',
-      processTitle: `Pulse Code Modulation (${bitsPerSample}-bit PCM) & Packet Framing`,
-      whatIsHappening:
-        'Each smooth audio sample is rounded onto a fixed staircase of binary numbers (quantization), converted into 1s and 0s, and grouped into fixed-size data packets.',
-      whyItIsNeeded:
-        'Digital radio links cannot send infinitely smooth voltages directly through noisy air—converting audio into binary bits lets digital constellations transmit data cleanly and lets receivers detect lost packets.',
-      howItWorksSteps: [
-        `Divide the [-1, +1] voltage range into 2^${bitsPerSample} = ${Math.pow(2, bitsPerSample)} uniform amplitude levels.`,
-        'Round each audio sample to its nearest binary integer level (creating slight quantization rounding error).',
-        `Convert each integer into ${bitsPerSample} binary bits (yielding ${((sampleRateHz * bitsPerSample) / 1000).toFixed(1)} kbps raw bit rate).`,
-        'Group consecutive bits into numbered packets so network packet drops affect localized bursts cleanly.',
-      ],
-      equations: [
-        {
-          title: 'PCM Quantization Signal-to-Noise Ratio (SQNR)',
-          latex: '\\text{SQNR}_{\\text{dB}} \\approx 6.02\\,b + 1.76',
-          variables: [
-            { symbol: 'b', meaning: 'Quantization bit depth per sample', unit: 'bits/sample' },
-            { symbol: '\\text{SQNR}_{\\text{dB}}', meaning: 'Signal-to-quantization-noise ratio', unit: 'dB' },
-          ],
-          plainMeaning:
-            'Every extra bit per sample doubles the number of amplitude steps and reduces background quantization hiss by roughly 6 dB.',
-        },
-        {
-          title: 'PCM Source Bit Rate',
-          latex: 'R_b = f_s \\cdot b',
-          variables: [
-            { symbol: 'R_b', meaning: 'Digital bit stream rate', unit: 'bits/s (bps)' },
-            { symbol: 'f_s', meaning: 'Baseband audio sample rate', unit: 'Hz' },
-            { symbol: 'b', meaning: 'Bits per audio sample', unit: 'bits' },
-          ],
-          plainMeaning:
-            'Higher sample rates and deeper bit depths produce cleaner audio, but demand more bits per second from the wireless channel.',
-        },
-      ],
-      visualFlow: {
-        input: 'Smooth normalized audio samples m[n]',
-        intermediate: `${bitsPerSample}-bit uniform quantizer & packet serializer`,
-        output: `Binary bit stream at ${((sampleRateHz * bitsPerSample) / 1000).toFixed(1)} kbps packed into frames`,
-        visualCue:
-          'Select 4 bits vs 8 bits/sample in the controls: 4-bit PCM sounds audibly grainy even before channel noise is added!',
-      },
-      whatToObserve: [
-        'At 4 bits/sample (~26 dB SQNR), quiet passages sound gritty because only 16 voltage steps exist.',
-        'Switching to 8 bits/sample (~50 dB SQNR) makes quantization grain practically inaudible to human ears.',
-      ],
-      realWorldApplication:
-        'Digital voice codecs, CD audio (16-bit at 44.1 kHz), and VoIP calls all begin by quantizing analog waveforms into binary bit streams.',
-    };
-
-    const stage2Digital: MediaProcessStageGuide = {
-      stageIndex: 2,
-      shortTitle: `${modLabel} Digital Channel`,
-      processTitle: `${modLabel} Symbol Mapping, AWGN Noise & Packet Erasure`,
-      whatIsHappening:
-        `Binary bits are mapped ${bitsPerSym} bit(s) at a time onto complex radio symbols (points on an I/Q map), corrupted by random thermal noise (AWGN) and phase offsets, and exposed to random packet erasures.`,
-      whyItIsNeeded:
-        'Radio antennas transmit high-frequency waves, not raw 0s and 1s. Packing more bits into each radio symbol saves spectrum, while exposing the signal to noise shows the sharp trade-off between speed and reliability.',
-      howItWorksSteps: [
-        `Group ${bitsPerSym} bit(s) per symbol and place them onto the ${modLabel} constellation map (I = in-phase, Q = quadrature).`,
-        'Simulate radio propagation: attenuate signal strength, rotate constellation phase if carrier sync drifts, and add Gaussian noise (AWGN).',
-        'Randomly drop a configured percentage of packets to mimic wireless interference or congestion.',
-        'Compute exact measured Bit Error Rate (BER) by comparing transmitted bits against noisy received symbols.',
-      ],
-      equations: [
-        {
-          title: 'Symbol Rate & Spectral Bandwidth',
-          latex: 'R_s = \\frac{R_b}{\\log_2(M)}',
-          variables: [
-            { symbol: 'R_s', meaning: 'Symbol rate (symbols transmitted per second)', unit: 'baud (sym/s)' },
-            { symbol: 'R_b', meaning: 'Input bit rate', unit: 'bits/s' },
-            { symbol: 'M', meaning: `Constellation size (${modLabel}: M = ${Math.pow(2, bitsPerSym)})`, unit: 'symbols' },
-          ],
-          plainMeaning:
-            '16-QAM (M=16) carries 4 bits per symbol—cutting occupied bandwidth by 4× compared to BPSK—at the cost of symbols sitting much closer together.',
-        },
-        {
-          title: 'Additive White Gaussian Noise (AWGN) Channel',
-          latex: 'r_k = s_k e^{j\\Delta\\phi} + n_k, \\quad n_k \\sim \\mathcal{CN}(0, N_0)',
-          variables: [
-            { symbol: 'r_k', meaning: 'Complex received I/Q symbol', unit: 'V' },
-            { symbol: 's_k', meaning: 'Transmitted constellation point', unit: 'V' },
-            { symbol: '\\Delta\\phi', meaning: 'Receiver carrier phase offset', unit: 'rad' },
-            { symbol: 'N_0', meaning: 'Noise power spectral density', unit: 'W/Hz' },
-          ],
-          plainMeaning:
-            'Thermal noise pushes received dots randomly away from their grid locations; phase drift rotates the entire constellation toward neighboring symbols.',
-        },
-      ],
-      visualFlow: {
-        input: 'Packetized binary bit stream',
-        intermediate: `${modLabel} I/Q constellation mapper + AWGN + phase drift`,
-        output: 'Noisy received I/Q symbols and erased packet flags',
-        visualCue:
-          'Watch Measured BER and Packet Loss on Stage 3: when SNR drops below the constellation threshold, BER rises steeply.',
-      },
-      whatToObserve: [
-        'BPSK survives down to very low SNR (~6–8 dB) with few bit errors, while 16-QAM suffers heavy errors below ~14 dB.',
-        'Even small phase offsets (15°–25°) rapidly confuse 16-QAM and QPSK receivers because rotated dots cross decision boundaries.',
-      ],
-      realWorldApplication:
-        'Wi-Fi (IEEE 802.11), 4G LTE, and 5G NR automatically switch down from 16-QAM/64-QAM to QPSK or BPSK when a user walks into weak signal coverage.',
-    };
-
-    const stage3Digital: MediaProcessStageGuide = {
-      stageIndex: 3,
-      shortTitle: 'Demapper & Audio Output',
-      processTitle: 'Symbol Decision, PCM Decoding & Error Concealment',
-      whatIsHappening:
-        'The receiver picks the closest valid constellation symbol for each noisy I/Q point, converts recovered bits back into audio sample values, conceals erased packets, and outputs reconstructed sound.',
-      whyItIsNeeded:
-        'Once bits are corrupted or packets vanish over the air, the receiver must turn imperfect binary numbers back into playable continuous audio while minimizing harsh pops and clicks.',
-      howItWorksSteps: [
-        `Map each noisy received I/Q symbol back to the nearest ${modLabel} constellation point to recover bits.`,
-        'Reassemble decoded bit words into signed PCM voltage levels.',
-        'Where packets were lost, repeat or smoothly attenuate the previous packet (packet concealment) instead of playing garbage.',
-        'Filter the reconstructed audio and score end-to-end quality using Output SNR (Signal-to-Noise-and-Distortion ratio) and spectral correlation.',
-      ],
-      equations: [
-        {
-          title: 'End-to-End Output SNR',
-          latex: '\\text{SNR}_{\\text{out,dB}} = 10 \\log_{10}\\!\\left(\\frac{P_{\\text{signal}}}{P_{\\text{noise + distortion}}}\\right)',
-          variables: [
-            { symbol: '\\text{SNR}_{\\text{out,dB}}', meaning: 'Recovered output signal-to-noise ratio', unit: 'dB' },
-            { symbol: 'P_{\\text{signal}}', meaning: 'Clean original audio power', unit: 'W' },
-            { symbol: 'P_{\\text{noise + distortion}}', meaning: 'Mean squared difference between input and output audio', unit: 'W' },
-          ],
-          plainMeaning:
-            'Captures every real defect—quantization grain, bit-flip clicks, and dropped packets—in a single objective quality score.',
-        },
-      ],
-      visualFlow: {
-        input: 'Noisy I/Q symbols + packet erasure flags',
-        intermediate: 'Nearest-neighbor demapper, PCM DAC reconstruction & packet smoothing',
-        output: 'Playable recovered audio waveform & Output SNR / correlation telemetry',
-        visualCue:
-          'Play Original vs Recovered audio side by side and notice the "digital cliff": clean sound above threshold, sharp clicks below it.',
-      },
-      whatToObserve: [
-        'Listen for sudden sharp ticks when a most-significant PCM bit flips under low SNR.',
-        'Notice that digital links stay nearly identical above threshold, unlike analog AM/FM where static fades in gradually.',
-      ],
-      realWorldApplication:
-        'Digital audio broadcasting (DAB+), Bluetooth audio, and cellular voice codecs use similar demapping and packet-loss concealment to keep voices intelligible.',
-    };
-
-    return [stage0, stage1Digital, stage2Digital, stage3Digital];
-  }
-
-  // Analog Audio Modes (AM, DSB-SC, SSB-USB, FM, PM)
   const analogModGuide = (() => {
     switch (mode) {
       case 'am':
@@ -324,9 +163,9 @@ export function getAudioProcessGuides(
           },
           observe: [
             'Compare Occupied RF Bandwidth against AM/DSB-SC: SSB uses exactly half the radio bandwidth.',
-            'Try increasing Carrier Freq Offset (Hz) in the channel—speech takes on a "Donald Duck" pitch shift because harmonics miss the true carrier.',
+            'Try increasing Carrier Freq Offset (Hz) in the channel—speech shifts in pitch because harmonics miss the true carrier.',
           ],
-          app: 'Long-range maritime/aeronautical HF radio, amateur radio voice, and point-to-point microwave multiplexing use SSB for spectrum efficiency.',
+          app: 'Long-range maritime/aeronautical HF radio, amateur radio voice, and analog carrier telephony use SSB for spectrum efficiency.',
         };
       case 'fm':
         return {
@@ -352,16 +191,16 @@ export function getAudioProcessGuides(
           },
           observe: [
             'Increase β from 0.5 to 4.0 at moderate SNR (~15 dB): background hiss noticeably shrinks while Occupied RF BW widens.',
-            'Drop SNR very low (~2–4 dB) to hear the abrupt "FM threshold effect" where capture noise spikes rapidly.',
+            'Drop SNR very low (~2–4 dB) to hear the abrupt "FM threshold effect" where noise spikes rapidly.',
           ],
-          app: 'Commercial VHF FM radio broadcasting (88–108 MHz), analog two-way VHF police/emergency radio, and vintage satellite audio links.',
+          app: 'Commercial VHF FM radio broadcasting (88–108 MHz), analog two-way VHF police/emergency radio, and analog satellite audio links.',
         };
       case 'pm':
       default:
         return {
           title: 'Phase Modulation (PM — Direct Phase Shifting)',
           what: 'Keeps carrier height constant like FM, but shifts the carrier wave angle directly in proportion to the instantaneous audio voltage rather than its time integral.',
-          why: 'PM is mathematically the continuous-wave foundation behind digital PSK/QAM phase modulation and emphasizes sharper high-frequency audio changes.',
+          why: 'PM behaves like FM with natural treble pre-emphasis and serves as the continuous-wave link between angle modulation theory and coherent carrier systems.',
           steps: [
             'Scale baseband audio m(t) by the peak phase deviation Δφ (in radians).',
             'Add Δφ·m(t) directly inside the cosine carrier phase argument.',
@@ -379,10 +218,10 @@ export function getAudioProcessGuides(
               'Instantaneous frequency shifts depend on how fast m(t) changes, making PM closely related to FM with pre-emphasized treble.',
           },
           observe: [
-            'Observe that peak phase deviation above π radians wraps phase and introduces distortion unless unwrapped.',
-            'Compare PM vs FM noise texture on speech consonants: PM reacts more strongly to sharp high-frequency changes.',
+            'Observe that peak phase deviation above π radians wraps phase and introduces distortion unless unwrapped cleanly.',
+            'Compare PM vs FM noise texture on speech consonants: PM reacts more strongly to sharp high-frequency transitions.',
           ],
-          app: 'Deep-space spacecraft telemetry residual-carrier links and digital phase-shift keying (BPSK/QPSK) descend directly from PM.',
+          app: 'Analog telemetry residual-carrier links, VHF mobile radio, and frequency synthesis architectures use PM directly.',
         };
     }
   })();
@@ -404,7 +243,7 @@ export function getAudioProcessGuides(
     ],
     visualFlow: {
       input: 'Conditioned baseband audio m(t)',
-      intermediate: `${mode.toUpperCase()} carrier modulation & complex envelope shaping`,
+      intermediate: `${mode.toUpperCase()} carrier modulation & passband shaping`,
       output: 'Modulated RF/IF passband waveform s(t)',
       visualCue:
         'Click Stage 02 after running to inspect the modulated waveform snippet and its shifted RF spectral sidebands.',
@@ -438,7 +277,7 @@ export function getAudioProcessGuides(
           { symbol: 'n(t)', meaning: 'Gaussian thermal noise with variance N_0 B', unit: 'V' },
         ],
         plainMeaning:
-          'Noise adds broadband static hiss, while delayed echoes cancel certain frequencies (comb filtering) giving sound a hollow room character.',
+          'Noise adds broadband static hiss, while delayed echoes cancel certain frequencies (comb filtering) giving sound a hollow character.',
       },
     ],
     visualFlow: {
@@ -453,7 +292,7 @@ export function getAudioProcessGuides(
       'Enabling the 2.8 kHz passband limit noticeably muffles treble detail on music clips.',
     ],
     realWorldApplication:
-      'Cell towers, satellite dishes, and car FM radios constantly combat atmospheric noise, adjacent-channel filters, and urban multipath reflections.',
+      'Broadcast towers, analog satellite receivers, and car FM radios constantly combat atmospheric noise, adjacent-channel filters, and urban multipath reflections.',
   };
 
   const stage3Analog: MediaProcessStageGuide = {
@@ -503,7 +342,7 @@ export function getAudioProcessGuides(
     visualFlow: {
       input: 'Noisy passband antenna signal r(t)',
       intermediate: `${mode.toUpperCase()} detector + low-pass reconstruction filter`,
-      output: 'Recovered audio waveform m̂(t) + playable WAV output',
+      output: 'Recovered audio waveform m̂(t) + playable audio output',
       visualCue:
         'Inspect the Overlay Charts below: compare Amber (Recovered) against Cyan (Original) in time and Green against Cyan in frequency.',
     },
@@ -512,180 +351,183 @@ export function getAudioProcessGuides(
       'Notice how Spectral Correlation drops whenever high frequencies are clipped by a narrow channel filter or buried under noise.',
     ],
     realWorldApplication:
-      'Every smartphone, car radio, and software-defined radio (SDR) executes this exact down-conversion and filtering pipeline millions of times per second.',
+      'Every superheterodyne radio, amateur HF transceiver, and analog receiver executes this exact down-conversion and filtering pipeline.',
   };
 
   return [stage0, stage1Analog, stage2Analog, stage3Analog];
 }
 
 export function getVideoProcessGuides(
-  modulation: VideoDigitalModulation,
+  modulation: VideoAnalogModulation,
   fps: number,
-  qualityFactor: number
+  videoBandwidthMhz: number
 ): MediaProcessStageGuide[] {
   const modLabel = modulation.toUpperCase();
-  const bitsPerSym = modulation === 'bpsk' ? 1 : modulation === 'qpsk' ? 2 : 4;
 
   return [
     {
       stageIndex: 0,
-      shortTitle: 'Frame Sampling & YCbCr',
-      processTitle: 'Video Frame Extraction & RGB-to-YCbCr Color Conversion',
+      shortTitle: 'Source Frames & YUV',
+      processTitle: 'Raster Video Representation & YUV Luminance/Chrominance Separation',
       whatIsHappening:
-        'Your uploaded video clip is sampled into discrete pictures (frames per second) and converted from camera Red-Green-Blue (RGB) pixels into Luminance (Y = brightness) and Chrominance (Cb, Cr = color tint).',
+        'Each video frame is treated as a sequence of horizontal scanlines f(x,y) converted into continuous Luminance Y (brightness) and Chrominance U/V (color tint) voltages, alongside any synchronized analog audio track.',
       whyItIsNeeded:
-        'Uncompressed video requires enormous bandwidth. Human eyes are far sharper at seeing black-and-white brightness detail (Y) than fine color changes (Cb/Cr), so separating brightness from color unlocks massive compression.',
+        'Analog broadcast television (NTSC/PAL/SECAM) separates fine brightness detail (Y) from narrower color subcarriers (U/V) so backward-compatible black-and-white receivers read Y cleanly while color sets decode chroma.',
       howItWorksSteps: [
-        `Sample video frames evenly at ${fps} frame(s)/second at the selected analysis resolution.`,
-        'Convert every pixel from RGB into Y (brightness), Cb (blue-difference), and Cr (red-difference).',
-        'Extract any embedded audio track simultaneously so audio and video travel through matched channel conditions.',
+        `Inspect frames at ${fps} frame(s)/second at the chosen raster scan resolution.`,
+        'Transform RGB intensities into ITU-R BT.601 Luminance Y(x,y) and Chrominance U(x,y), V(x,y).',
+        'Condition any accompanying audio track for parallel FM or AM sound-subcarrier transmission.',
       ],
       equations: [
         {
-          title: 'ITU-R BT.601 Luminance Conversion',
-          latex: 'Y = 0.299\\,R + 0.587\\,G + 0.114\\,B',
+          title: 'ITU-R BT.601 Luminance Scanline Signal',
+          latex: 'Y(x) = 0.299\\,R(x) + 0.587\\,G(x) + 0.114\\,B(x)',
           variables: [
-            { symbol: 'Y', meaning: 'Pixel brightness (luma)', unit: '0–255 intensity' },
-            { symbol: 'R, G, B', meaning: 'Red, green, blue camera channels', unit: '0–255 intensity' },
+            { symbol: 'Y(x)', meaning: 'Continuous brightness along scanline x', unit: '0–255 intensity' },
+            { symbol: 'R, G, B', meaning: 'Red, green, blue camera intensity signals', unit: '0–255 intensity' },
           ],
           plainMeaning:
-            'Human eyes are most sensitive to green light (58.7%), moderately sensitive to red, and least sensitive to blue.',
+            'Human vision resolves fine sharp edges mostly through luminance Y, allowing color difference U/V signals to occupy narrower bandwidth.',
         },
       ],
       visualFlow: {
-        input: 'Raw uploaded MP4 / WebM / MOV video file',
-        intermediate: `Frame sampler (${fps} fps) & RGB → YCbCr color transform`,
-        output: 'Sequence of brightness (Y) and color (Cb/Cr) image planes',
+        input: 'Uploaded video clip sequence',
+        intermediate: `Frame capture (${fps} fps) & RGB → YUV luminance/chroma projection`,
+        output: 'Raster scanline brightness Y(x) and color difference U(x), V(x) waveforms',
         visualCue:
-          'Use the Frame Timeline Scrubber below to inspect any individual sampled frame side by side.',
+          'Use the Frame Scrubber below to step through each raster frame side by side.',
       },
       whatToObserve: [
-        'Higher FPS captures smoother motion but increases total transmitted video bit rate.',
-        'Smooth bright areas hold fewer high-frequency textures than busy edges or foliage.',
+        'Sharp vertical edges contain the highest horizontal spatial frequencies along each scanline.',
+        'Color subcarriers carry far less spatial bandwidth than black-and-white brightness detail.',
       ],
       realWorldApplication:
-        'JPEG images, H.264/H.265 streaming (YouTube, Netflix), and digital television (DVB/ATSC) all begin with RGB-to-YCbCr conversion.',
+        'Classic analog broadcast television (NTSC 4.2 MHz, PAL 5.0 MHz) and composite analog video cameras rely on YUV scanline separation.',
     },
     {
       stageIndex: 1,
-      shortTitle: '8×8 2D-DCT & Packets',
-      processTitle: '8×8 Spatial Frequency Transform (2D-DCT), Quantization & Packetization',
+      shortTitle: 'Raster Scan & LPF',
+      processTitle: 'Horizontal Raster Scanning, Bandwidth Limiting & Pre-Emphasis',
       whatIsHappening:
-        `Each video frame is sliced into 8×8 pixel blocks. A 2D Discrete Cosine Transform (DCT) sorts each block from slow smooth shades to tiny sharp edges, rounds away tiny details according to Quality Factor Q = ${qualityFactor}, and packs rows of blocks into network packets.`,
+        `Each frame is swept left-to-right line by line into a continuous 1D analog video waveform bandlimited to ${videoBandwidthMhz.toFixed(1)} MHz luminance bandwidth, optionally boosted at high frequencies with analog pre-emphasis.`,
       whyItIsNeeded:
-        'Transmitting every single pixel raw would choke wireless links. Concentrating visual energy into a few DCT frequency coefficients shrinks data size dramatically without ruining the picture.',
+        'Broadcast channels have strict RF width limits. Horizontal bandwidth limiting keeps the video spectrum inside its VHF/UHF channel allocation while smoothing horizontal edges above the cutoff.',
       howItWorksSteps: [
-        'Split each Y, Cb, and Cr image plane into 8×8 pixel tiles.',
-        'Compute the 2D-DCT of each 8×8 tile—placing average brightness in the top-left (DC) corner and sharp textures in the bottom-right.',
-        `Divide DCT values by quantization step sizes controlled by Q = ${qualityFactor} and round to integers (discarding imperceptible high frequencies).`,
-        'Group each horizontal row of compressed blocks into independent packets so packet loss stays localized to horizontal strips.',
+        `Sweep every horizontal scanline sequentially from top to bottom and pass Y(x) through a ${videoBandwidthMhz.toFixed(1)} MHz analog low-pass filter.`,
+        'Pass U(x) and V(x) through a narrower chrominance filter centered around the color subcarrier.',
+        'Optionally boost sharp high-frequency horizontal transitions (pre-emphasis) before noisy transmission.',
       ],
       equations: [
         {
-          title: 'Forward 8×8 2D Discrete Cosine Transform (DCT)',
-          latex: 'F(u,v) = \\frac{1}{4} C(u) C(v) \\sum_{x=0}^{7}\\sum_{y=0}^{7} f(x,y)\\cos\\!\\left[\\frac{(2x+1)u\\pi}{16}\\right]\\cos\\!\\left[\\frac{(2y+1)v\\pi}{16}\\right]',
+          title: 'Raster Scanline Bandwidth & Carson / VSB Rule',
+          latex:
+            modulation === 'vsb-am'
+              ? 'B_{\\text{VSB}} \\approx 1.25\\, f_v + 0.5\\;\\text{MHz}'
+              : modulation === 'am'
+                ? 'B_{\\text{AM}} = 2\\, f_v'
+                : 'B_{\\text{FM}} \\approx 2(\\Delta f + f_v)',
           variables: [
-            { symbol: 'f(x,y)', meaning: 'Spatial pixel brightness at coordinate (x, y)', unit: 'intensity' },
-            { symbol: 'F(u,v)', meaning: '2D spatial frequency coefficient (u, v)', unit: 'transform coeff' },
-            { symbol: 'C(u), C(v)', meaning: 'Orthonormal scaling factor (1/√2 at 0, else 1)', unit: 'dimensionless' },
+            { symbol: 'f_v', meaning: `Video baseband luminance bandwidth (${videoBandwidthMhz.toFixed(1)} MHz)`, unit: 'MHz' },
+            { symbol: 'B_{\\text{RF}}', meaning: 'Occupied RF channel bandwidth', unit: 'MHz' },
           ],
           plainMeaning:
-            'Turns an 8×8 pixel square into 64 spatial patterns—nearly all image information packs into just the first few coefficients.',
+            'VSB-AM trims half of one sideband to fit wideband television cleanly into 6 MHz channels, whereas FM expands bandwidth for strong noise suppression.',
         },
       ],
       visualFlow: {
-        input: 'Raw YCbCr pixel planes',
-        intermediate: `8×8 2D-DCT + quantization (Q = ${qualityFactor}) + macroblock-row packetizer`,
-        output: 'Compressed binary packet stream with measured kbps bitrate',
+        input: 'Raw YUV raster frames',
+        intermediate: `Horizontal scanline LPF (${videoBandwidthMhz.toFixed(1)} MHz) + optional pre-emphasis`,
+        output: 'Bandlimited continuous video waveform ready for RF modulation',
         visualCue:
-          'Lower Quality Q below 30 to spot classic "blocky" 8×8 grid artifacts in the Recovered Frame and Amplified Error Map.',
+          'Lower Video Baseband BW below 2.5 MHz to watch crisp horizontal edges blur smoothly along every scanline!',
       },
       whatToObserve: [
-        'Low Q factors make skies or walls break into visible 8×8 square blocks (blocking artifacts).',
-        'Raising Q increases sharpness and bitrate, requiring stronger wireless links.',
+        'Narrowing video bandwidth blurs horizontal edges while vertical edges stay comparatively sharp (anisotropic horizontal scanline filtering).',
+        'Enabling Pre-Emphasis sharpens edge transitions prior to channel noise injection.',
       ],
       realWorldApplication:
-        'Zoom video calls, MPEG/H.264 cameras, and drone FPV links rely on block DCT quantization to squeeze HD video into real-time bit budgets.',
+        'Analog television transmitters (NTSC/PAL) and analog composite baseband video links enforce strict 4.2–5.5 MHz luminance filters.',
     },
     {
       stageIndex: 2,
-      shortTitle: `${modLabel} Digital Channel`,
-      processTitle: `${modLabel} Carrier Modulation, AWGN Noise & Burst Packet Loss`,
+      shortTitle: `${modLabel} RF Channel`,
+      processTitle: `${modLabel} Analog RF Modulation, Snow Noise, Ghosting & Sync Jitter`,
       whatIsHappening:
-        `Compressed video packets are converted ${bitsPerSym} bit(s) at a time into ${modLabel} radio symbols, sent through Gaussian noise (AWGN), exposed to carrier phase offset and fading, and subjected to wireless burst packet drops.`,
+        `The raster-scanned video waveform modulates a VHF/UHF carrier using ${modLabel}, then encounters additive RF thermal noise ("snow"), multipath scanline reflections ("ghosting"), chroma phase drift, and horizontal blanking sync jitter when SNR drops.`,
       whyItIsNeeded:
-        'Lets you see visually how physical-layer radio compromises—choosing fast 16-QAM vs ultra-safe BPSK—turn directly into corrupted image blocks or frozen strips on screen.',
+        'Lets you observe classic analog RF impairments directly on real video: snow speckle, multipath echo ghosts trailing to the right of bright objects, color hue drift, and horizontal line tearing under weak sync lock.',
       howItWorksSteps: [
-        `Map compressed packet bits onto ${modLabel} I/Q constellation points (${bitsPerSym} bit(s)/symbol).`,
-        'Add Gaussian channel noise (SNR dB), carrier phase rotation, and optional multipath fading ISI penalty.',
-        'Drop random burst packets according to the Channel Packet Erasure slider.',
-        'Log exact Measured Bit Error Rate (BER) and lost packet fraction per frame.',
+        `Modulate luminance + chroma + sync pulses onto the ${modLabel} RF carrier.`,
+        'Add calibrated AWGN thermal noise ("analog TV snow") and FM threshold sparklies at low SNR.',
+        'Inject delayed horizontal multipath echoes (multipath ghosting) and chroma subcarrier hue twist from phase offset.',
+        'Trigger horizontal scanline shift jitter when effective SNR falls relative to Receiver Sync Lock Strength.',
       ],
       equations: [
         {
-          title: 'Spectral Efficiency vs. Bits per Symbol',
-          latex: '\\eta_s = \\log_2(M)\\;\\text{bits/symbol}',
+          title: 'Multipath Ghosting & Sync Jitter Model',
+          latex: 'y_{\\text{rx}}(x) = y(x - \\Delta x_{\\text{sync}}) + \\alpha_g\\, y(x - \\tau_g) + n(x)',
           variables: [
-            { symbol: '\\eta_s', meaning: 'Modulation constellation efficiency', unit: 'bits/sym' },
-            { symbol: 'M', meaning: `Constellation order (${modLabel}: M = ${Math.pow(2, bitsPerSym)})`, unit: 'states' },
+            { symbol: '\\Delta x_{\\text{sync}}', meaning: 'Horizontal line offset from noisy sync pulse detection', unit: 'scanline displacement' },
+            { symbol: '\\alpha_g, \\tau_g', meaning: 'Multipath ghost reflection gain and horizontal delay', unit: 'dim, pixels' },
+            { symbol: 'n(x)', meaning: 'Thermal channel snow noise', unit: 'intensity' },
           ],
           plainMeaning:
-            '16-QAM sends 4 bits per symbol instead of 1 (BPSK), fitting 4× more video bitrate into the same radio spectrum—but needs much cleaner SNR.',
+            'Delayed RF reflections from buildings arrive microseconds late, drawing a faint displaced "ghost" image shifted to the right of edges.',
         },
       ],
       visualFlow: {
-        input: 'Macroblock-row compressed video packets',
-        intermediate: `${modLabel} modulator + AWGN + phase drift + packet drop channel`,
-        output: 'Noisy received symbol stream & erased packet markers',
+        input: 'Bandlimited analog scanline video signal',
+        intermediate: `${modLabel} modulator + AWGN snow + multipath ghosting + sync jitter`,
+        output: 'Noisy RF-impaired video frames before receiver de-emphasis',
         visualCue:
-          'Switch from Robust BPSK to 16-QAM at 10 dB SNR to watch Bit Errors jump and speckled color blocks appear!',
+          'Turn on Multipath Ghosting or drop Channel SNR below 10 dB to watch TV snow, ghost echoes, and tearing scanlines appear!',
       },
       whatToObserve: [
-        'Bit flips in compressed DCT headers or low-frequency coefficients cause sudden bright green, purple, or striped 8×8 blocks.',
-        'Increasing Packet Loss (%) drops horizontal slices of frames cleanly.',
+        'Conventional AM wastes power on its carrier and shows heavier snow than VSB-AM or FM at equal power.',
+        'FM suppresses snow cleanly above ~9 dB SNR but exhibits bright/dark horizontal "sparklies" below threshold.',
       ],
       realWorldApplication:
-        'Wi-Fi streaming, satellite TV (DVB-S2), and 5G video uplinks dynamically adapt modulation between QPSK and 16/64-QAM as channel SNR shifts.',
+        'Over-the-air VHF/UHF TV antennas, analog FPV drone video transmitters (5.8 GHz FM), and analog satellite video links display these exact phenomena.',
     },
     {
       stageIndex: 3,
-      shortTitle: 'IDCT Decoder & Concealment',
-      processTitle: 'Inverse 2D-DCT Reconstruction, Error Concealment & PSNR/SSIM Scoring',
+      shortTitle: 'Demodulator & De-emphasis',
+      processTitle: 'Analog Video Demodulation, De-Emphasis Snow Filter & PSNR/SSIM Scoring',
       whatIsHappening:
-        'The receiver demaps noisy symbols back into bits, applies the Inverse 2D-DCT to rebuild 8×8 image tiles, fills in missing strips using the previous frame (temporal error concealment), and maps pixel error.',
+        'The receiver detects the baseband scanline signal, passes it through a complementary de-emphasis / reconstruction low-pass filter to calm high-frequency snow noise, and measures per-frame PSNR and SSIM against the clean original frames.',
       whyItIsNeeded:
-        'When wireless packets disappear mid-stream, showing black holes looks terrible. Real decoders disguise missing packets by reusing matching areas from the previous decoded frame.',
+        'High-frequency thermal snow ruins picture clarity. Complementary de-emphasis attenuates upper-band snow without sacrificing overall scene brightness.',
       howItWorksSteps: [
-        'Demap received symbols and de-quantize DCT coefficients back to spatial frequency amplitudes.',
-        'Run Inverse 2D-DCT on every 8×8 tile and convert YCbCr pixels back to displayable RGB.',
-        'For any lost packet row, copy pixels cleanly from the prior frame (temporal error concealment).',
-        'Calculate per-frame PSNR (dB), SSIM (structural similarity), and build the Amplified Pixel Error Map.',
+        `Demodulate the ${modLabel} video waveform and recover luminance Y and chrominance U/V scanlines.`,
+        'Apply horizontal de-emphasis / baseband video reconstruction LPF to suppress fine snow.',
+        'Convert recovered YUV scanlines back to RGB frames alongside the demodulated analog sound track.',
+        'Measure frame-by-frame PSNR (dB), SSIM, sync jitter %, and amplified pixel error.',
       ],
       equations: [
         {
           title: 'Peak Signal-to-Noise Ratio (PSNR)',
           latex: '\\text{PSNR}_{\\text{dB}} = 10\\log_{10}\\!\\left(\\frac{255^2}{\\text{MSE}}\\right)',
           variables: [
-            { symbol: '\\text{PSNR}_{\\text{dB}}', meaning: 'Objective frame reconstruction quality', unit: 'dB' },
-            { symbol: '\\text{MSE}', meaning: 'Mean squared RGB pixel error across the frame', unit: 'intensity²' },
+            { symbol: '\\text{PSNR}_{\\text{dB}}', meaning: 'Objective frame reconstruction fidelity', unit: 'dB' },
+            { symbol: '\\text{MSE}', meaning: 'Mean squared RGB error across the frame', unit: 'intensity²' },
           ],
           plainMeaning:
-            'PSNR above 32–35 dB usually looks crisp; dropping below 22 dB indicates heavy compression blockiness or visible channel corruption.',
+            'Quantifies combined blurring from limited video bandwidth, snow noise, multipath ghosting, and horizontal sync jitter.',
         },
       ],
       visualFlow: {
-        input: 'Noisy symbol decisions & lost-packet flags',
-        intermediate: 'Inverse 2D-DCT + YCbCr→RGB + previous-frame error concealment',
-        output: 'Recovered video frames, Error Heatmap & per-frame PSNR curve',
+        input: 'Noisy demodulated raster scanlines',
+        intermediate: 'De-emphasis reconstruction LPF + YUV→RGB + sound subcarrier recovery',
+        output: 'Recovered video frames, Error Heatmap & per-frame PSNR stability curve',
         visualCue:
-          'Compare Original Frame, Recovered Frame, and Amplified Error Map side by side; hot red spots pinpoint damaged 8×8 blocks or stale motion.',
+          'Compare Original Frame, Recovered Frame, and Amplified Error Map side by side; glowing edge halos reveal bandwidth blur or ghosting.',
       },
       whatToObserve: [
-        'When motion happens during a lost packet strip, temporal concealment leaves a subtle "ghosting/trailing" strip highlighted in red on the Error Map.',
-        'Check the Per-Frame PSNR chart to spot sudden quality dips during noisy bursts.',
+        'Toggle Pre-Emphasis / De-Emphasis on vs off to see how edge sharpness trades against snow smoothness.',
+        'Inspect the Per-Frame PSNR plot to see steady analog degradation vs sudden sync-loss dips.',
       ],
       realWorldApplication:
-        'Smart TVs, mobile video players, and video-conferencing apps all use inverse DCT plus error concealment to hide brief Wi-Fi dropouts.',
+        'Analog TV receivers, analog CCTV baseband links, and FPV analog ground stations use de-emphasis filters to produce watchable pictures under noisy RF conditions.',
     },
   ];
 }

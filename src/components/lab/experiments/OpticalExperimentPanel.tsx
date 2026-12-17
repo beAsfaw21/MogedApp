@@ -74,7 +74,7 @@ export function OpticalExperimentPanel({
 
         <section className={`${mobileControlsOpen ? 'block' : 'hidden'} lg:block ml-card rounded-2xl border p-4 sm:p-5 space-y-4 text-[15px]`}>
           <h2 className="ml-h3 text-[var(--ml-accent-text)]">
-            Optical Fiber Span &amp; Coherent DSP
+            Optical Fiber Span &amp; Dispersion Controls
           </h2>
 
           <div className="space-y-2">
@@ -100,12 +100,12 @@ export function OpticalExperimentPanel({
           </div>
 
           <div className="space-y-2">
-            <div className="font-medium text-[var(--ml-text-secondary)]">Coherent I/Q Format</div>
+            <div className="font-medium text-[var(--ml-text-secondary)]">Analog Optical Modulation</div>
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
-                  { id: 'qpsk', label: 'DP-QPSK (2 b/sym)' },
-                  { id: '16qam', label: '16-QAM (4 b/sym)' },
+                  { id: 'analog-fm', label: 'Analog FM (Phase)' },
+                  { id: 'analog-am', label: 'Analog AM (Envelope)' },
                 ] as const
               ).map((m) => (
                 <button
@@ -133,19 +133,19 @@ export function OpticalExperimentPanel({
           />
 
           <OpticalSlider
-            id="opt-baud"
-            label="Symbol Rate"
-            value={params.symbolRateGbaud}
-            min={32}
-            max={128}
-            step={8}
-            unit="GBaud"
-            onChange={(v) => onChange({ ...params, symbolRateGbaud: v })}
+            id="opt-bw"
+            label="Optical Modulation BW (B)"
+            value={params.modulationBwGhz}
+            min={10}
+            max={80}
+            step={5}
+            unit="GHz"
+            onChange={(v) => onChange({ ...params, modulationBwGhz: v })}
           />
 
           <div className="ml-panel flex items-center justify-between rounded-xl border px-3.5 py-3">
             <label htmlFor="opt-cdc-toggle" className="text-[15px] font-medium text-[var(--ml-text-secondary)] cursor-pointer">
-              DSP Chromatic Dispersion Comp.
+              Chromatic Dispersion Equalizer
             </label>
             <input
               id="opt-cdc-toggle"
@@ -226,10 +226,10 @@ export function OpticalExperimentPanel({
         <section className="ml-card rounded-2xl border p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="ml-h3">
-              Optical Link OSNR, Chromatic Dispersion &amp; BER Telemetry
+              Optical Link OSNR, Chromatic Dispersion &amp; SNR Telemetry
             </h2>
             <span className="font-mono text-xs sm:text-sm text-[var(--ml-accent-text)]">
-              λ = {params.wavelengthNm} nm · Launch {sim.launchPowerDbm >= 0 ? '+' : ''}{sim.launchPowerDbm.toFixed(1)} dBm · {sim.bitRateGbps} Gbps (Single-Pol Model)
+              λ = {params.wavelengthNm} nm · Launch {sim.launchPowerDbm >= 0 ? '+' : ''}{sim.launchPowerDbm.toFixed(1)} dBm · {sim.modulationBwGhz} GHz BW
             </span>
           </div>
 
@@ -239,11 +239,11 @@ export function OpticalExperimentPanel({
             <OpticalMetric label="Span Loss" value={`${sim.totalAttenuationDb.toFixed(1)} dB`} />
             <OpticalMetric label="Accum. CD" value={`${sim.chromaticDispersionPsPerNm.toFixed(0)} ps/nm`} accent="text-amber-700 dark:text-amber-300" />
             <OpticalMetric label="Pulse Broaden" value={`${sim.pulseBroadeningFactor.toFixed(2)}×`} />
-            <OpticalMetric label="EVM" value={`${sim.evmPct.toFixed(1)}%`} />
+            <OpticalMetric label="Envelope EVM" value={`${sim.evmPct.toFixed(1)}%`} />
             <OpticalMetric
-              label="Measured BER"
-              value={sim.measuredBer.toExponential(2)}
-              accent={sim.measuredBer < 0.01 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-400'}
+              label="Demod Output SNR"
+              value={`${sim.outputSnrDb.toFixed(1)} dB`}
+              accent={sim.outputSnrDb >= 15 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}
             />
           </div>
         </section>
@@ -267,7 +267,7 @@ export function OpticalExperimentPanel({
           progressPct={
             pulseCount > 1 ? (playback.cursorIndex / (pulseCount - 1)) * 100 : 0
           }
-          stageLabel={`Tx Laser → ${params.fiberLengthKm} km Fiber (${sim.chromaticDispersionPsPerNm.toFixed(0)} ps/nm CD) → ${params.cdCompensationEnabled ? 'DSP CD Equalizer' : 'Direct Uncompensated Rx'}`}
+          stageLabel={`Tx Laser (${params.modulation === 'analog-fm' ? 'FM' : 'AM'}) → ${params.fiberLengthKm} km Fiber (${sim.chromaticDispersionPsPerNm.toFixed(0)} ps/nm CD) → ${params.cdCompensationEnabled ? 'CD Equalizer' : 'Uncompensated Rx'}`}
           readoutText={
             activeSample
               ? `t = ${probeTimePs >= 0 ? '+' : ''}${probeTimePs.toFixed(1)} ps · Tx = ${activeSample.txPulse.toFixed(2)} · Dispersed = ${activeSample.dispersedPulse.toFixed(2)} · Eq = ${activeSample.equalizedPulse.toFixed(2)}`
@@ -278,27 +278,27 @@ export function OpticalExperimentPanel({
         <div className="grid gap-5 md:grid-cols-12">
           <div className="min-w-0 md:col-span-5">
             <IqScatterSvgPlot
-              title="Coherent Optical I/Q Constellation"
+              title="Complex Optical Envelope I/Q"
               subtitle={
                 params.cdCompensationEnabled
-                  ? 'Gray dots: raw dispersed · Cyan: after DSP CD equalizer'
-                  : 'Dispersion compensation OFF: severe phase spin & ISI'
+                  ? 'Gray: raw dispersed · Cyan: after CD equalizer'
+                  : 'Equalizer OFF: quadratic phase dispersion distorts optical envelope'
               }
               points={sim.rxConstellation}
               secondaryPoints={params.cdCompensationEnabled ? sim.rawDispersedConstellation : undefined}
               activePointIndex={activeConstIdx}
-              ariaLabel="Optical coherent I/Q constellation"
+              ariaLabel="Optical complex envelope I/Q trajectory"
             />
           </div>
 
           <div className="min-w-0 md:col-span-7">
             <MultiTraceSvgPlot
-              title="Chromatic Dispersion Pulse Broadening vs. DSP Recovery"
+              title="Chromatic Dispersion Pulse Broadening vs. Recovery"
               subtitle="Normalized optical envelope before and after chromatic dispersion"
               series={[
                 { label: 'Tx Optical Pulse', color: palette.tracePrimary, values: sim.pulseBroadeningTrace.map((p) => p.txPulse) },
                 { label: 'Dispersed Output', color: palette.traceDemod, values: sim.pulseBroadeningTrace.map((p) => p.dispersedPulse) },
-                { label: 'DSP Equalized', color: palette.traceMessage, values: sim.pulseBroadeningTrace.map((p) => p.equalizedPulse) },
+                { label: 'Equalized Envelope', color: palette.traceMessage, values: sim.pulseBroadeningTrace.map((p) => p.equalizedPulse) },
               ]}
               minY={0}
               maxY={1.1}
@@ -320,9 +320,9 @@ export function OpticalExperimentPanel({
           ]}
           minY={-45}
           maxY={5}
-          xLeftLabel={`-${Math.round(params.symbolRateGbaud * 1.4)} GHz`}
+          xLeftLabel={`-${Math.round(params.modulationBwGhz * 1.4)} GHz`}
           xMidLabel={`${params.wavelengthNm} nm`}
-          xRightLabel={`+${Math.round(params.symbolRateGbaud * 1.4)} GHz`}
+          xRightLabel={`+${Math.round(params.modulationBwGhz * 1.4)} GHz`}
           ariaLabel="Optical fiber spectrum comparison"
         />
       </div>

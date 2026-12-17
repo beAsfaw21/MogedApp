@@ -3,11 +3,10 @@ import assert from 'node:assert/strict';
 import {
   createDefaultAudioTransmissionConfig,
   runAnalogAudioTransmission,
-  runDigitalAudioTransmission,
 } from './mediaAudioDsp';
 import {
   createDefaultVideoTransmissionConfig,
-  runDigitalVideoTransmission,
+  runAnalogVideoTransmission,
 } from './mediaVideoDsp';
 import {
   buildVideoStageComparisonMetrics,
@@ -83,34 +82,32 @@ test('Sequential Analog Audio stages 0->1->2->3 match runAnalogAudioTransmission
   }
 });
 
-test('Sequential Digital Audio stages preserve PCM playability in stages 0,1,2,3 and match runDigitalAudioTransmission', () => {
-  const input = generateSyntheticSpeechTone(8000, 0.4);
+test('Sequential Analog FM Audio stages execute cleanly step-by-step and preserve phase-continuity', () => {
+  const input = generateSyntheticSpeechTone(12000, 0.4);
   const cfg = createDefaultAudioTransmissionConfig();
-  cfg.mode = 'digital-qpsk';
-  cfg.bitsPerSample = 6;
-  cfg.channel.snrDb = 10;
-  cfg.channel.packetLossPct = 5;
+  cfg.mode = 'fm';
+  cfg.fmBeta = 2.6;
+  cfg.channel.snrDb = 22;
 
-  const monoResult = runDigitalAudioTransmission(input, 8000, cfg);
+  const monoResult = runAnalogAudioTransmission(input, 12000, cfg);
 
-  const s0 = runAudioPipelineStage(0, null, input, 8000, cfg);
+  const s0 = runAudioPipelineStage(0, null, input, 12000, cfg);
   assert.equal(s0.artifact.isPlayableAudio, true);
-  const s1 = runAudioPipelineStage(1, s0.context, input, 8000, cfg);
-  assert.equal(s1.artifact.isPlayableAudio, true);
-  assert.ok(s1.context.txBits && s1.context.txBits.length > 0);
-  const s2 = runAudioPipelineStage(2, s1.context, input, 8000, cfg);
-  assert.equal(s2.artifact.isPlayableAudio, true);
-  const s3 = runAudioPipelineStage(3, s2.context, input, 8000, cfg);
+  const s1 = runAudioPipelineStage(1, s0.context, input, 12000, cfg);
+  assert.equal(s1.artifact.isPlayableAudio, false);
+  assert.ok(s1.context.txRf && s1.context.txRf.length > 0);
+  const s2 = runAudioPipelineStage(2, s1.context, input, 12000, cfg);
+  assert.equal(s2.artifact.isPlayableAudio, false);
+  const s3 = runAudioPipelineStage(3, s2.context, input, 12000, cfg);
   assert.equal(s3.artifact.isPlayableAudio, true);
   assert.ok(s3.finalResult);
 
-  assert.equal(s3.finalResult.metrics.bitErrors, monoResult.metrics.bitErrors);
   assert.ok(
     Math.abs(s3.finalResult.metrics.outputSnrDb - monoResult.metrics.outputSnrDb) < 1e-6
   );
 });
 
-test('Sequential Digital Video stages isolate DCT compression (Stage 1), raw erasures (Stage 2), and concealment (Stage 3)', () => {
+test('Sequential Analog Video stages isolate raster bandwidth limit (Stage 1), RF snow/jitter (Stage 2), and de-emphasis (Stage 3)', () => {
   const frames = generateSyntheticVideoFrames(128, 72, 4);
   const audioAsset = {
     samples: generateSyntheticSpeechTone(8000, 0.5),
@@ -120,16 +117,18 @@ test('Sequential Digital Video stages isolate DCT compression (Stage 1), raw era
   };
   const cfg = createDefaultVideoTransmissionConfig();
   cfg.resolutionTier = 'compact';
-  cfg.qualityFactor = 60;
-  cfg.modulation = 'qpsk';
-  cfg.channel.snrDb = 14;
-  cfg.channel.packetLossPct = 22;
+  cfg.modulation = 'fm';
+  cfg.videoBandwidthMhz = 4.2;
+  cfg.preEmphasisEnabled = true;
+  cfg.syncLockStrength = 0.55;
+  cfg.channel.snrDb = 8;
+  cfg.channel.multipathEnabled = true;
+  cfg.channel.multipathGain = 0.35;
 
-  const monoResult = runDigitalVideoTransmission(frames, audioAsset, cfg);
+  const monoResult = runAnalogVideoTransmission(frames, audioAsset, cfg);
   const seq = runAllVideoStages(frames, audioAsset, cfg);
 
   assert.equal(seq.artifacts.length, 4);
-  // Stage 1 clean compressed DCT must have zero packet drops and higher PSNR than Stage 2 un-concealed channel
   const stage1Psnr =
     seq.artifacts[1].frameMetrics.reduce((a, b) => a + b.psnrDb, 0) /
     seq.artifacts[1].frameMetrics.length;
@@ -137,15 +136,15 @@ test('Sequential Digital Video stages isolate DCT compression (Stage 1), raw era
     seq.artifacts[2].frameMetrics.reduce((a, b) => a + b.psnrDb, 0) /
     seq.artifacts[2].frameMetrics.length;
 
-  assert.ok(stage1Psnr > 25, `Stage 1 pure DCT PSNR expected > 25 dB, got ${stage1Psnr}`);
+  assert.ok(stage1Psnr > 25, `Stage 1 pre-channel raster PSNR expected > 25 dB, got ${stage1Psnr}`);
   assert.ok(
     stage2Psnr < stage1Psnr,
-    `Stage 2 channel packet erasures (${stage2Psnr.toFixed(2)}) must drop PSNR below clean Stage 1 (${stage1Psnr.toFixed(2)})`
+    `Stage 2 RF snow/ghosting/jitter (${stage2Psnr.toFixed(2)}) must drop PSNR below clean Stage 1 (${stage1Psnr.toFixed(2)})`
   );
-  assert.ok(seq.finalResult.metrics.lostPackets > 0);
+  assert.ok(seq.finalResult.metrics.syncJitterPct > 0);
   assert.ok(
     Math.abs(seq.finalResult.metrics.meanPsnrDb - monoResult.metrics.meanPsnrDb) < 1e-6,
-    'Final concealed video PSNR must match one-shot video pipeline'
+    'Final demodulated video PSNR must match one-shot analog video pipeline'
   );
   assert.ok(
     Math.abs(seq.finalResult.metrics.meanSsim - monoResult.metrics.meanSsim) < 1e-6
@@ -168,7 +167,7 @@ test('Running downstream stage before prerequisite stage throws explicit enginee
   assert.throws(() => runVideoPipelineStage(1, null, frames, null, vcfg), /before upstream stages/i);
 });
 
-test('Downstream invalidation detects exact earliest affected stage for Audio and Video parameters', () => {
+test('Downstream invalidation detects exact earliest affected stage for Analog Audio and Video parameters', () => {
   const aBase = createDefaultAudioTransmissionConfig();
   const aCh = { ...aBase, channel: { ...aBase.channel, snrDb: 8 } };
   assert.equal(getEarliestInvalidatedAudioStage(aBase, aCh), 2);
@@ -186,10 +185,10 @@ test('Downstream invalidation detects exact earliest affected stage for Audio an
   const vFps = { ...vBase, fps: 8 };
   assert.equal(getEarliestInvalidatedVideoStage(vBase, vFps), 0);
 
-  const vQual = { ...vBase, qualityFactor: 35 };
-  assert.equal(getEarliestInvalidatedVideoStage(vBase, vQual), 1);
+  const vBw = { ...vBase, videoBandwidthMhz: 2.4 };
+  assert.equal(getEarliestInvalidatedVideoStage(vBase, vBw), 1);
 
-  const vMod = { ...vBase, modulation: '16qam' as const };
+  const vMod = { ...vBase, modulation: 'fm' as const };
   assert.equal(getEarliestInvalidatedVideoStage(vBase, vMod), 2);
 
   assert.equal(getEarliestInvalidatedAudioStage(aBase, aBase), null);

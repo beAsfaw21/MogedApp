@@ -5,12 +5,9 @@ export type AudioProcessingMode =
   | 'dsb-sc'
   | 'ssb-usb'
   | 'fm'
-  | 'pm'
-  | 'digital-bpsk'
-  | 'digital-qpsk'
-  | 'digital-16qam';
+  | 'pm';
 
-export type VideoDigitalModulation = 'bpsk' | 'qpsk' | '16qam';
+export type VideoAnalogModulation = 'vsb-am' | 'am' | 'fm';
 
 export interface UploadedMediaMetadata {
   id: string;
@@ -68,7 +65,6 @@ export interface MediaChannelConfig {
   multipathEnabled: boolean;
   multipathDelayMs: number;
   multipathGain: number;
-  packetLossPct: number; // Explicit channel erasure / burst packet drop % for digital chains
 }
 
 export interface AudioTransmissionConfig {
@@ -80,18 +76,20 @@ export interface AudioTransmissionConfig {
   pmDeviationRad: number; // PM deviation kp * Am
   txPowerScale: number; // 0.5 to 2.0
   receiverAgcEnabled: boolean;
-  bitsPerSample: 4 | 6 | 8; // Digital PCM bit depth
   channel: MediaChannelConfig;
 }
 
 export interface VideoTransmissionConfig {
-  modulation: VideoDigitalModulation;
+  modulation: VideoAnalogModulation;
   fps: number;
-  resolutionTier: 'compact' | 'standard' | 'detailed'; // 128x72, 192x112, 256x144 (multiples of 8)
-  qualityFactor: number; // 15 to 95 (controls DCT quantization & bitrate)
+  resolutionTier: 'compact' | 'standard' | 'detailed'; // 128x72, 192x112, 256x144
+  videoBandwidthMhz: number; // 1.5 to 6.0 MHz continuous luminance scanline bandwidth
+  fmDeviationMhz: number; // Peak frequency deviation for analog FM video (1.5 to 6.0 MHz)
+  preEmphasisEnabled: boolean; // Analog high-frequency pre-emphasis / de-emphasis
+  syncLockStrength: number; // 0.3 to 1.0 horizontal sync pulse lock robustness
+  audioModulation: 'am' | 'fm'; // Analog sound subcarrier mode
   txPowerScale: number;
-  digitalCarrierGHzLabel: number; // Display context for digital link
-  audioBitsPerSample: 4 | 6 | 8;
+  rfCarrierMhzLabel: number; // Analog TV channel carrier context (e.g. 67.25 MHz VHF)
   channel: MediaChannelConfig;
 }
 
@@ -106,23 +104,16 @@ export interface AudioPipelineStageSnapshot {
 
 export interface AudioTransmissionMetrics {
   mode: AudioProcessingMode;
-  isDigital: boolean;
   basebandSampleRateHz: number;
   rfSampleRateHz: number;
   effectiveBandwidthHz: number;
-  bitRateBps: number | null;
   txPowerW: number;
-  carrierPowerPct: number | null;
-  sidebandPowerPct: number | null;
+  carrierPowerPct: number;
+  sidebandPowerPct: number;
   preDetectionSnrDb: number;
   outputSnrDb: number;
   spectralCorrelation: number; // 0..1 Pearson correlation between original & recovered spectra
   clippingPct: number;
-  bitErrors: number | null;
-  totalBits: number | null;
-  measuredBer: number | null;
-  packetLossMeasuredPct: number | null;
-  quantizationSnrDb: number | null;
   processingTimeMs: number;
 }
 
@@ -145,9 +136,9 @@ export interface VideoFrameMetric {
   timestampSec: number;
   psnrDb: number;
   ssim: number;
-  packetsTotal: number;
-  packetsLost: number;
-  bitErrors: number;
+  scanLinesTotal: number;
+  syncJitterLines: number;
+  ghostingErrorRms: number;
 }
 
 export interface VideoPipelineStageSnapshot {
@@ -158,25 +149,20 @@ export interface VideoPipelineStageSnapshot {
 }
 
 export interface VideoTransmissionMetrics {
-  modulation: VideoDigitalModulation;
+  modulation: VideoAnalogModulation;
   resolutionWidth: number;
   resolutionHeight: number;
   fps: number;
   frameCount: number;
-  videoBitRateKbps: number;
-  audioBitRateKbps: number;
-  totalBitRateKbps: number;
-  channelBandwidthHz: number;
-  totalPackets: number;
-  lostPackets: number;
-  packetLossPct: number;
-  totalBits: number;
-  bitErrors: number;
-  measuredBer: number;
+  videoBandwidthMhz: number;
+  occupiedRfBandwidthMhz: number;
+  chromaSubcarrierMhz: number;
+  carrierPowerPct: number;
+  syncJitterPct: number;
   meanPsnrDb: number;
   minPsnrDb: number;
   meanSsim: number;
-  corruptedFramesCount: number;
+  noisyFramesCount: number;
   audioOutputSnrDb: number | null;
   processingTimeMs: number;
 }
@@ -198,8 +184,7 @@ export type MediaTradeoffExperimentId =
   | 'exp-a-bw-vs-quality'
   | 'exp-b-noise-immunity'
   | 'exp-c-power-efficiency'
-  | 'exp-d-digital-reliability'
-  | 'exp-e-video-bitrate-vs-quality';
+  | 'exp-d-analog-video-tradeoff';
 
 export interface MediaTradeoffRunComparison {
   label: string;
@@ -253,7 +238,6 @@ export interface AudioStageArtifact {
 
 export interface AudioStageExecutionContext {
   configSnapshot: AudioTransmissionConfig;
-  isDigital: boolean;
   fsBase: number;
   fsRf: number;
   safeFc: number;
@@ -262,23 +246,11 @@ export interface AudioStageExecutionContext {
   fmPeakFreqDevHz: number;
   originalResampled: Float32Array;
   sourceMessage?: Float32Array;
-  quantizedClean?: Float32Array;
   txRf?: Float32Array;
   rxRf?: Float32Array;
   rxSignalPowerW?: number;
   txPowerW?: number;
   preDetectionSnrDb?: number;
-  txBits?: Uint8Array;
-  rxBits?: Uint8Array;
-  rxUnpackedRaw?: Float32Array;
-  quantizationSnrDb?: number;
-  effSnrDb?: number;
-  bitErrors?: number;
-  totalBits?: number;
-  totalPackets?: number;
-  lostPackets?: number;
-  symbolRateHz?: number;
-  bitRateBps?: number;
   recoveredSamples?: Float32Array;
   result?: AudioTransmissionResult;
 }
@@ -309,35 +281,20 @@ export interface VideoStageExecutionContext {
   configSnapshot: VideoTransmissionConfig;
   width: number;
   height: number;
-  blocksX: number;
-  blocksY: number;
-  yCoeffsKeep: number;
-  cCoeffsKeep: number;
-  bytesPerBlock: number;
-  qMatrix: Float64Array;
   effSnrDb: number;
+  occupiedRfBandwidthMhz: number;
+  carrierPowerPct: number;
   sourceFrames: VideoFrameSample[];
-  encodedPackets?: Uint8Array[][];
-  compressedFrames?: VideoFrameSample[];
-  compressedFrameMetrics?: VideoFrameMetric[];
-  rxPackets?: Array<Array<{ bytes: Uint8Array; dropped: boolean; bitErrors: number }>>;
+  scannedFrames?: VideoFrameSample[];
+  scannedFrameMetrics?: VideoFrameMetric[];
   channelFrames?: VideoFrameSample[];
   channelFrameMetrics?: VideoFrameMetric[];
-  totalPackets?: number;
-  lostPackets?: number;
-  totalBits?: number;
-  totalBitErrors?: number;
+  syncJitterLinesTotal?: number;
+  totalScanLines?: number;
   audioResampled?: Float32Array | null;
   audioSampleRateHz?: number | null;
-  audioQuantizedClean?: Float32Array | null;
-  audioTxBits?: Uint8Array | null;
-  audioRxBits?: Uint8Array | null;
-  audioRxRaw?: Float32Array | null;
   audioRecovered?: Float32Array | null;
   audioOutputSnrDb?: number | null;
-  audioBitRateKbps?: number;
-  audioBitErrors?: number;
-  audioTotalBits?: number;
   result?: VideoTransmissionResult;
 }
 
@@ -347,4 +304,3 @@ export interface VideoStageExecutionOutput {
   context: VideoStageExecutionContext;
   finalResult?: VideoTransmissionResult;
 }
-

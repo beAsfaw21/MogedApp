@@ -24,12 +24,6 @@ function formatModeTitle(mode: AudioTransmissionResult['config']['mode']): strin
       return 'Frequency Modulation (FM)';
     case 'pm':
       return 'Phase Modulation (PM)';
-    case 'digital-bpsk':
-      return 'Digital PCM + BPSK';
-    case 'digital-qpsk':
-      return 'Digital PCM + QPSK';
-    case 'digital-16qam':
-      return 'Digital PCM + 16-QAM';
   }
 }
 
@@ -157,21 +151,16 @@ export function AudioComparisonPanel({
     const list: Array<{ q: string; a: string }> = [
       {
         q: 'Why did the recovered audio differ from the original recording?',
-        a: m.isDigital
-          ? `Your audio was quantized to ${result.config.bitsPerSample}-bit PCM (${(m.quantizationSnrDb ?? 0).toFixed(1)} dB SQNR) and transmitted over ${formatModeTitle(m.mode)}. Measured channel bit errors (${m.bitErrors ?? 0} errors, BER ${(m.measuredBer ?? 0).toExponential(2)}) and packet erasures (${(m.packetLossMeasuredPct ?? 0).toFixed(1)}%) introduce impulsive clicks or stale interpolated segments.`
-          : `Additive Gaussian channel noise (pre-detection SNR ${m.preDetectionSnrDb.toFixed(1)} dB), ${result.config.channel.bandwidthLimitEnabled ? `a ${result.config.channel.bandwidthHz} Hz channel passband cutoff, ` : ''}and ${result.config.channel.phaseOffsetDeg !== 0 || result.config.channel.carrierFreqOffsetHz !== 0 ? 'carrier phase/frequency synchronization mismatch' : 'demodulator noise'} altered the reconstructed audio waveform, yielding ${m.outputSnrDb.toFixed(1)} dB output SNR.`,
+        a: `Additive Gaussian channel noise (pre-detection SNR ${m.preDetectionSnrDb.toFixed(1)} dB), ${result.config.channel.bandwidthLimitEnabled ? `a ${result.config.channel.bandwidthHz} Hz channel passband cutoff, ` : ''}and ${result.config.channel.phaseOffsetDeg !== 0 || result.config.channel.carrierFreqOffsetHz !== 0 ? 'carrier phase/frequency synchronization mismatch' : 'demodulator noise'} altered the reconstructed audio waveform, yielding ${m.outputSnrDb.toFixed(1)} dB output SNR.`,
       },
       {
-        q: 'How did channel bandwidth or constellation choice shape high-frequency detail?',
-        a: m.isDigital
-          ? `Digital transmission occupied ${(m.effectiveBandwidthHz / 1000).toFixed(1)} kHz of symbol bandwidth at ${((m.bitRateBps ?? 0) / 1000).toFixed(1)} kbps. Spectral correlation with the original baseband audio measured ${(m.spectralCorrelation * 100).toFixed(1)}%.`
-          : `Occupied RF bandwidth was ${Math.round(m.effectiveBandwidthHz)} Hz. When the channel passband trims upper audio harmonics, speech consonants and treble instruments roll off on the recovered green spectrum curve (spectral correlation: ${(m.spectralCorrelation * 100).toFixed(1)}%).`,
+        q: 'How did channel bandwidth shape high-frequency detail?',
+        a: `Occupied RF bandwidth was ${Math.round(m.effectiveBandwidthHz)} Hz. When the channel passband trims upper audio harmonics, speech consonants and treble instruments roll off on the recovered green spectrum curve (spectral correlation: ${(m.spectralCorrelation * 100).toFixed(1)}%).`,
       },
       {
         q: 'What does this experiment reveal about power efficiency vs. noise immunity?',
-        a: m.isDigital
-          ? 'Digital PCM + BPSK/QPSK/16-QAM stays clean down to a sharp SNR cliff—above threshold, quantization noise dominates; below threshold, bit-flip clicks erupt suddenly.'
-          : m.mode === 'am'
+        a:
+          m.mode === 'am'
             ? `Conventional AM devoted ${(m.carrierPowerPct ?? 0).toFixed(1)}% of transmitted power to the carrier alone, leaving only ${(m.sidebandPowerPct ?? 0).toFixed(1)}% for information-bearing sidebands.`
             : m.mode === 'fm' || m.mode === 'pm'
               ? 'Angle modulation (FM/PM) expands RF bandwidth above baseband width to trade extra spectrum for stronger noise suppression above threshold.'
@@ -283,37 +272,18 @@ export function AudioComparisonPanel({
             {m.preDetectionSnrDb.toFixed(1)} dB
           </div>
         </div>
-        {m.isDigital ? (
-          <>
-            <div className="ml-metric-tile">
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Measured BER</div>
-              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-amber-700 dark:text-amber-300 tabular-nums">
-                {(m.measuredBer ?? 0).toExponential(2)}
-              </div>
-            </div>
-            <div className="ml-metric-tile">
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">PCM Bit Rate</div>
-              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
-                {((m.bitRateBps ?? 0) / 1000).toFixed(1)} kbps
-              </div>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="ml-metric-tile">
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Sideband Power</div>
-              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-accent-text)] tabular-nums">
-                {(m.sidebandPowerPct ?? 100).toFixed(1)}%
-              </div>
-            </div>
-            <div className="ml-metric-tile">
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Clipping Dist.</div>
-              <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
-                {m.clippingPct.toFixed(2)}%
-              </div>
-            </div>
-          </>
-        )}
+        <div className="ml-metric-tile">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Sideband Power</div>
+          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-accent-text)] tabular-nums">
+            {m.sidebandPowerPct.toFixed(1)}%
+          </div>
+        </div>
+        <div className="ml-metric-tile">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Clipping Dist.</div>
+          <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
+            {m.clippingPct.toFixed(2)}%
+          </div>
+        </div>
       </div>
 
       {/* Waveform Envelope & Spectrum Overlay */}

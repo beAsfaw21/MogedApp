@@ -453,7 +453,7 @@ export function MobileHomeView({
                 Applications
               </div>
               <div className="ml-label mt-0.5 truncate">
-                Satcom, 5G &amp; radar
+                Satcom, MIMO &amp; radar
               </div>
             </div>
           </button>

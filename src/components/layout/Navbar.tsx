@@ -64,7 +64,7 @@ const MORE_SHEET_ROUTES: Array<{
   {
     route: 'applications',
     label: 'Applications',
-    subtitle: 'Satellite, radar, optical, 5G, radio & SDR guides',
+    subtitle: 'Satellite, radar, optical, wireless, radio & SDR guides',
     icon: Compass,
   },
   {

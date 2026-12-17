@@ -65,7 +65,7 @@ export function BeginnerParameterExplorer({
   const optDefaults = APPLICATION_EXPERIMENT_REGISTRY['optical-fiber'].defaultParams;
   const [optWaveNm, setOptWaveNm] = useState<1550 | 1310>(optDefaults.wavelengthNm);
   const [optLengthKm, setOptLengthKm] = useState<number>(optDefaults.fiberLengthKm);
-  const [optSymGbaud, setOptSymGbaud] = useState<number>(optDefaults.symbolRateGbaud);
+  const [optModBwGhz, setOptModBwGhz] = useState<number>(optDefaults.modulationBwGhz);
 
   // Cellular live sandbox state
   const celDefaults = APPLICATION_EXPERIMENT_REGISTRY['massive-mimo'].defaultParams;
@@ -82,7 +82,7 @@ export function BeginnerParameterExplorer({
 
   // SDR live sandbox state
   const sdrDefaults = APPLICATION_EXPERIMENT_REGISTRY.sdr.defaultParams;
-  const [sdrBits, setSdrBits] = useState<4 | 6 | 8 | 12 | 16>(sdrDefaults.adcBits);
+  const [sdrGainImb, setSdrGainImb] = useState<number>(10);
   const [sdrLpfRatio, setSdrLpfRatio] = useState<number>(sdrDefaults.lpfCutoffRatio);
   const [sdrSnrDb, setSdrSnrDb] = useState<number>(sdrDefaults.snrDb);
 
@@ -122,10 +122,10 @@ export function BeginnerParameterExplorer({
       attenuationDbPerKm: atten,
       dispersionPsPerNmKm: disp,
       fiberLengthKm: optLengthKm,
-      symbolRateGbaud: optSymGbaud,
+      modulationBwGhz: optModBwGhz,
     });
     return { output, atten };
-  }, [application.id, optDefaults, optWaveNm, optLengthKm, optSymGbaud]);
+  }, [application.id, optDefaults, optWaveNm, optLengthKm, optModBwGhz]);
 
   const celLive = useMemo(() => {
     if (application.id !== 'app-wireless-mimo') return null;
@@ -155,12 +155,12 @@ export function BeginnerParameterExplorer({
     if (application.id !== 'app-sdr-transceiver') return null;
     const output = runSdrPlatformSimulation({
       ...sdrDefaults,
-      adcBits: sdrBits,
+      iqGainImbalancePct: sdrGainImb,
       lpfCutoffRatio: sdrLpfRatio,
       snrDb: sdrSnrDb,
     });
-    return { output, levels: Math.pow(2, sdrBits) };
-  }, [application.id, sdrDefaults, sdrBits, sdrLpfRatio, sdrSnrDb]);
+    return { output };
+  }, [application.id, sdrDefaults, sdrGainImb, sdrLpfRatio, sdrSnrDb]);
 
   return (
     <section aria-label="Understand the Parameters" className="space-y-5 md:space-y-8 min-w-0">
@@ -409,7 +409,7 @@ export function BeginnerParameterExplorer({
             fiberLengthKm={optLengthKm}
             antennaCount={celAntCount}
             amModulationIndex={brdAmMu}
-            adcBits={sdrBits}
+            iqGainImbalancePct={sdrGainImb}
           />
 
           {/* SATELLITE INTERACTIVE SANDBOX */}
@@ -674,17 +674,17 @@ export function BeginnerParameterExplorer({
               </div>
               <div>
                 <div className="flex items-center justify-between gap-2 text-sm">
-                  <span className="font-medium text-[var(--ml-text-secondary)]">Symbol Rate (GBaud)</span>
-                  <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">{optSymGbaud} GBaud</span>
+                  <span className="font-medium text-[var(--ml-text-secondary)]">Modulation Bandwidth (GHz)</span>
+                  <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">{optModBwGhz} GHz</span>
                 </div>
                 <input
                   type="range"
-                  min={16}
-                  max={96}
-                  step={8}
-                  value={optSymGbaud}
-                  onChange={(e) => setOptSymGbaud(Number(e.target.value))}
-                  aria-label="Symbol Rate (GBaud)"
+                  min={10}
+                  max={80}
+                  step={5}
+                  value={optModBwGhz}
+                  onChange={(e) => setOptModBwGhz(Number(e.target.value))}
+                  aria-label="Optical Modulation Bandwidth (GHz)"
                   className="moged-slider mt-2 w-full"
                 />
               </div>
@@ -702,10 +702,10 @@ export function BeginnerParameterExplorer({
                   2. Optical SNR (OSNR) = 0 − {optLive.output.totalAttenuationDb.toFixed(1)} + 58 − 5.0 = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{optLive.output.osnrDb.toFixed(1)} dB</span>
                 </div>
                 <div className="px-4 py-2.5">
-                  3. Bit Rate: <span className="text-[var(--ml-accent-text)] font-semibold">{optSymGbaud} Gbps</span> (1-bit OOK) vs <span className="text-[var(--ml-accent-text)] font-semibold">{optLive.output.bitRateGbps} Gbps</span> (2-bit QPSK)
+                  3. Accumulated Dispersion = <span className="text-[var(--ml-accent-text)] font-semibold">{optLive.output.chromaticDispersionPsPerNm} ps/nm</span> (Broadening {optLive.output.pulseBroadeningFactor.toFixed(2)}×)
                 </div>
                 <div className="px-4 py-2.5">
-                  4. Accumulated Dispersion = <span className="text-[var(--ml-text-primary)] font-semibold">{optLive.output.chromaticDispersionPsPerNm} ps/nm</span>
+                  4. Recovered Analog FM Output SNR = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{optLive.output.outputSnrDb.toFixed(1)} dB</span>
                 </div>
               </div>
             </div>
@@ -767,7 +767,7 @@ export function BeginnerParameterExplorer({
 
             <div className="lg:col-span-7 ml-card rounded-xl border p-4 sm:p-5 space-y-3.5 min-w-0">
               <div className="ml-kicker border-b border-[var(--ml-border-subtle)] pb-2.5">
-                Live Cellular &amp; MIMO Calculation
+                Live Phased-Array &amp; Multipath Calculation
               </div>
               <div className="ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)] text-sm sm:text-[15px] font-mono text-[var(--ml-text-body)] tabular-nums break-words">
                 <div className="px-4 py-2.5">
@@ -780,7 +780,7 @@ export function BeginnerParameterExplorer({
                   3. Coherence Bandwidth ≈ 1 / (5·{celDelayNs} ns) = <span className="text-[var(--ml-accent-text)] font-semibold">{celLive.output.coherenceBandwidthMhz.toFixed(2)} MHz</span>
                 </div>
                 <div className="px-4 py-2.5">
-                  4. Estimated 16-QAM Throughput = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{Math.round(celLive.output.throughputMbps)} Mbps</span>
+                  4. Shannon Channel Capacity (B·log2(1+SNR)) = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{Math.round(celLive.output.channelCapacityMbps)} Mbps</span>
                 </div>
               </div>
             </div>
@@ -884,25 +884,22 @@ export function BeginnerParameterExplorer({
           <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
             <div className="lg:col-span-5 space-y-4 ml-card rounded-xl border p-4 sm:p-5 min-w-0">
               <div>
-                <div className="flex items-center justify-between gap-2 text-sm mb-2">
-                  <span className="font-medium text-[var(--ml-text-secondary)]">ADC Resolution (Bits)</span>
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span className="font-medium text-[var(--ml-text-secondary)]">I/Q Gain Imbalance (%)</span>
                   <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
-                    {sdrBits} bits ({sdrLive.levels.toLocaleString()} steps)
+                    {sdrGainImb}%
                   </span>
                 </div>
-                <div className="grid grid-cols-3 min-[360px]:grid-cols-5 gap-1.5">
-                  {([4, 6, 8, 12, 16] as const).map((b) => (
-                    <button
-                      key={b}
-                      type="button"
-                      onClick={() => setSdrBits(b)}
-                      data-active={sdrBits === b}
-                      className="ml-chip font-mono text-xs sm:text-sm"
-                    >
-                      {b}-bit
-                    </button>
-                  ))}
-                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={25}
+                  step={1}
+                  value={sdrGainImb}
+                  onChange={(e) => setSdrGainImb(Number(e.target.value))}
+                  aria-label="I/Q Gain Imbalance (%)"
+                  className="moged-slider mt-2 w-full"
+                />
               </div>
               <div>
                 <div className="flex items-center justify-between gap-2 text-sm">
@@ -916,7 +913,7 @@ export function BeginnerParameterExplorer({
                   step={0.02}
                   value={sdrLpfRatio}
                   onChange={(e) => setSdrLpfRatio(Number(e.target.value))}
-                  aria-label="Digital Low-Pass Filter Cutoff Ratio"
+                  aria-label="Low-Pass Filter Cutoff Ratio"
                   className="moged-slider mt-2 w-full"
                 />
               </div>
@@ -940,17 +937,17 @@ export function BeginnerParameterExplorer({
 
             <div className="lg:col-span-7 ml-card rounded-xl border p-4 sm:p-5 space-y-3.5 min-w-0">
               <div className="ml-kicker border-b border-[var(--ml-border-subtle)] pb-2.5">
-                Live SDR Quantization &amp; Filter Calculation
+                Live SDR I/Q Balance &amp; Filter Calculation
               </div>
               <div className="ml-panel rounded-xl border divide-y divide-[var(--ml-border-subtle)] text-sm sm:text-[15px] font-mono text-[var(--ml-text-body)] tabular-nums break-words">
                 <div className="px-4 py-2.5">
-                  1. Ideal ADC SQNR = 6.02({sdrBits}) + 1.76 = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{sdrLive.output.theoreticalSqnrDb.toFixed(1)} dB</span>
+                  1. Image Rejection Ratio (IRR) = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{sdrLive.output.imageRejectionRatioDb.toFixed(1)} dB</span>
                 </div>
                 <div className="px-4 py-2.5">
-                  2. Measured Quantization SNR = <span className="text-[var(--ml-accent-text)] font-semibold">{sdrLive.output.measuredSqnrDb.toFixed(1)} dB</span>
+                  2. IF Carrier Offset (0.16·fspan) = <span className="text-[var(--ml-accent-text)] font-semibold">{sdrLive.output.carrierOffsetHz} Hz</span>
                 </div>
                 <div className="px-4 py-2.5">
-                  3. Software Filter Cutoff = {sdrLpfRatio.toFixed(2)} × 8,192 Hz = <span className="text-[var(--ml-accent-text)] font-semibold">{Math.round(sdrLive.output.lpfCutoffHz)} Hz</span>
+                  3. LPF Cutoff = {sdrLpfRatio.toFixed(2)} × 8,192 Hz = <span className="text-[var(--ml-accent-text)] font-semibold">{Math.round(sdrLive.output.lpfCutoffHz)} Hz</span>
                 </div>
                 <div className="px-4 py-2.5">
                   4. Recovered Output SNR = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{sdrLive.output.outputSnrDb.toFixed(1)} dB</span>

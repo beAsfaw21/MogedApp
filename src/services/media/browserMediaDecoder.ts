@@ -301,7 +301,7 @@ export async function decodeVideoFileInBrowser(
       audio = null;
     }
 
-    onProgress?.(100, 'Video ready for digital transmission');
+    onProgress?.(100, 'Video ready for analog raster transmission');
     return {
       metadata: {
         id: `${file.name}-${Date.now()}`,

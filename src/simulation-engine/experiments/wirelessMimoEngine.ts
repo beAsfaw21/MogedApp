@@ -12,15 +12,14 @@ export interface WirelessMimoSimulationOutput {
   excessAttenuationDb: number;
   effectiveSnrDb: number;
   coherenceBandwidthMhz: number;
-  ofdmSubcarriers: Array<{ subcarrierIdx: number; txMag: number; channelGainDb: number }>;
+  channelFrequencyResponse: Array<{ binIdx: number; txMag: number; channelGainDb: number }>;
   channelImpulse: Array<{ tapIdx: number; delayNs: number; amplitude: number }>;
-  rxConstellation: Array<{ i: number; q: number }>;
-  rawUnequalizedConstellation: Array<{ i: number; q: number }>;
-  evmPct: number;
-  measuredBer: number;
-  spectralEfficiencyBpsHz: number;
+  rxPhasorTrajectory: Array<{ i: number; q: number }>;
+  rawUnequalizedTrajectory: Array<{ i: number; q: number }>;
+  distortionPct: number;
+  outputSnrDb: number;
   shannonBoundBpsHz: number;
-  throughputMbps: number;
+  channelCapacityMbps: number;
 }
 
 export function runWirelessMimoSimulation(
@@ -102,123 +101,167 @@ export function runWirelessMimoSimulation(
     hIm[i] /= hNorm;
   }
 
-  // Frequency response H[k] = FFT(h)
+  // Frequency response H[k] = FFT(h) across 64 channel sub-bands
   const HRe = new Float64Array(hRe);
   const HIm = new Float64Array(hIm);
   fftInPlace(HRe, HIm, false);
 
-  // 3. Modulate 64 OFDM Subcarriers with QPSK / 16-QAM / 64-QAM
-  const bitsPerSym = params.modulation === 'qpsk' ? 2 : params.modulation === '16qam' ? 4 : 6;
-  const rng = createSeededRng(313);
-  const txI = new Float64Array(nSub);
-  const txQ = new Float64Array(nSub);
-
-  const levels =
-    params.modulation === 'qpsk'
-      ? [-1, 1]
-      : params.modulation === '16qam'
-        ? [-3, -1, 1, 3]
-        : [-7, -5, -3, -1, 1, 3, 5, 7];
-  const normScale =
-    params.modulation === 'qpsk'
-      ? 1 / Math.SQRT2
-      : params.modulation === '16qam'
-        ? 1 / Math.sqrt(10)
-        : 1 / Math.sqrt(42);
-
+  const channelFrequencyResponse: WirelessMimoSimulationOutput['channelFrequencyResponse'] = [];
   for (let k = 0; k < nSub; k++) {
-    const li = levels[Math.floor(rng() * levels.length)];
-    const lq = levels[Math.floor(rng() * levels.length)];
-    txI[k] = li * normScale;
-    txQ[k] = lq * normScale;
+    const hMag = Math.max(0.08, Math.hypot(HRe[k], HIm[k]));
+    channelFrequencyResponse.push({
+      binIdx: k,
+      txMag: 1,
+      channelGainDb: 20 * Math.log10(hMag),
+    });
   }
 
-  // Pass through H[k] + Calibrated AWGN in subcarrier domain (valid for cyclic-prefix OFDM)
+  // 3. Pass Continuous-Wave Analog FM / AM Complex Envelope through Multipath Channel H(f) + AWGN
+  const nWave = 256;
+  const hLongRe = new Float64Array(nWave);
+  const hLongIm = new Float64Array(nWave);
+  tapOffsetsNs.forEach((ns, idx) => {
+    const bin = Math.min(nWave - 1, Math.max(0, Math.round(ns / Math.max(1, samplePeriodNs))));
+    const amp = Math.sqrt(tapPowers[idx]) / hNorm;
+    const phase = idx * 1.15;
+    hLongRe[bin] += amp * Math.cos(phase);
+    hLongIm[bin] += amp * Math.sin(phase);
+  });
+  const HLongRe = new Float64Array(hLongRe);
+  const HLongIm = new Float64Array(hLongIm);
+  fftInPlace(HLongRe, HLongIm, false);
+
+  const msg = new Float64Array(nWave);
+  const txI = new Float64Array(nWave);
+  const txQ = new Float64Array(nWave);
+  const fmBeta = 2.6;
+  const amMu = 0.72;
+
+  for (let i = 0; i < nWave; i++) {
+    const u = i / nWave;
+    const m = 0.7 * Math.cos(2 * Math.PI * 4 * u) + 0.3 * Math.sin(2 * Math.PI * 9 * u);
+    msg[i] = m;
+    if (params.modulation === 'fm') {
+      const phi = fmBeta * (0.7 * Math.sin(2 * Math.PI * 4 * u) - 0.3 * (4 / 9) * Math.cos(2 * Math.PI * 9 * u));
+      txI[i] = Math.cos(phi);
+      txQ[i] = Math.sin(phi);
+    } else {
+      txI[i] = 1 + amMu * m;
+      txQ[i] = 0;
+    }
+  }
+
+  let txPow = 0;
+  for (let i = 0; i < nWave; i++) txPow += txI[i] ** 2 + txQ[i] ** 2;
+  const txNorm = Math.sqrt(nWave / Math.max(1e-9, txPow));
+  for (let i = 0; i < nWave; i++) {
+    txI[i] *= txNorm;
+    txQ[i] *= txNorm;
+  }
+
+  const TxFRe = new Float64Array(txI);
+  const TxFIm = new Float64Array(txQ);
+  fftInPlace(TxFRe, TxFIm, false);
+
+  const rng = createSeededRng(313);
   const effSnrLin = Math.pow(10, Math.max(-6, Math.min(40, effectiveSnrDb)) / 10);
   const noiseStd = Math.sqrt(1 / (2 * effSnrLin));
 
-  const ofdmSubcarriers: WirelessMimoSimulationOutput['ofdmSubcarriers'] = [];
-  const rxConstellation: Array<{ i: number; q: number }> = [];
-  const rawUnequalizedConstellation: Array<{ i: number; q: number }> = [];
+  // Frequency-domain multipath transfer + noise
+  const YRawFRe = new Float64Array(nWave);
+  const YRawFIm = new Float64Array(nWave);
+  for (let k = 0; k < nWave; k++) {
+    YRawFRe[k] = TxFRe[k] * HLongRe[k] - TxFIm[k] * HLongIm[k];
+    YRawFIm[k] = TxFRe[k] * HLongIm[k] + TxFIm[k] * HLongRe[k];
+  }
+  const yTimeRe = new Float64Array(YRawFRe);
+  const yTimeIm = new Float64Array(YRawFIm);
+  fftInPlace(yTimeRe, yTimeIm, true);
 
-  let errPow = 0;
-  let refPow = 0;
-  let bitErrors = 0;
-  const totalBits = nSub * bitsPerSym;
-
-  for (let k = 0; k < nSub; k++) {
-    const hMag = Math.max(0.08, Math.hypot(HRe[k], HIm[k]));
-    const yCleanI = txI[k] * HRe[k] - txQ[k] * HIm[k];
-    const yCleanQ = txI[k] * HIm[k] + txQ[k] * HRe[k];
-
+  for (let i = 0; i < nWave; i++) {
     const u1 = Math.max(1e-9, rng());
     const u2 = rng();
-    const nI = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) * noiseStd;
-    const nQ = Math.sqrt(-2 * Math.log(u1)) * Math.sin(2 * Math.PI * u2) * noiseStd;
-
-    const yI = yCleanI + nI;
-    const yQ = yCleanQ + nQ;
-    rawUnequalizedConstellation.push({ i: yI, q: yQ });
-
-    let eqI = yI;
-    let eqQ = yQ;
-    if (params.ofdmEqualizationEnabled) {
-      const denom = HRe[k] ** 2 + HIm[k] ** 2 + 1e-4;
-      eqI = (yI * HRe[k] + yQ * HIm[k]) / denom;
-      eqQ = (yQ * HRe[k] - yI * HIm[k]) / denom;
-    }
-
-    rxConstellation.push({ i: eqI, q: eqQ });
-    ofdmSubcarriers.push({
-      subcarrierIdx: k,
-      txMag: Math.hypot(txI[k], txQ[k]),
-      channelGainDb: 20 * Math.log10(hMag),
-    });
-
-    errPow += (eqI - txI[k]) ** 2 + (eqQ - txQ[k]) ** 2;
-    refPow += txI[k] ** 2 + txQ[k] ** 2;
-
-    // Gray-coded Hamming distance per axis (QPSK 1b, 16-QAM 2b, 64-QAM 3b)
-    const sliceAxisIndex = (val: number) => {
-      const scaled = val / normScale;
-      let bestIdx = 0;
-      let bestDist = Infinity;
-      for (let idx = 0; idx < levels.length; idx++) {
-        const d = Math.abs(scaled - levels[idx]);
-        if (d < bestDist) {
-          bestDist = d;
-          bestIdx = idx;
-        }
-      }
-      return bestIdx;
-    };
-    const grayCode = (idx: number) => idx ^ (idx >> 1);
-    const popCount = (v: number) => {
-      let c = 0;
-      let x = v;
-      while (x) {
-        c += x & 1;
-        x >>= 1;
-      }
-      return c;
-    };
-    const refIdxI = sliceAxisIndex(txI[k]);
-    const refIdxQ = sliceAxisIndex(txQ[k]);
-    const decIdxI = sliceAxisIndex(eqI);
-    const decIdxQ = sliceAxisIndex(eqQ);
-    bitErrors += popCount(grayCode(refIdxI) ^ grayCode(decIdxI));
-    bitErrors += popCount(grayCode(refIdxQ) ^ grayCode(decIdxQ));
+    yTimeRe[i] += Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) * noiseStd;
+    yTimeIm[i] += Math.sqrt(-2 * Math.log(u1)) * Math.sin(2 * Math.PI * u2) * noiseStd;
   }
 
-  const evmPct = Math.sqrt(errPow / Math.max(1e-9, refPow)) * 100;
-  const measuredBer = bitErrors / totalBits;
+  // Optional Frequency-Domain LTI Channel Equalizer H*(f) / (|H(f)|^2 + reg)
+  let eqTimeRe = new Float64Array(yTimeRe);
+  let eqTimeIm = new Float64Array(yTimeIm);
+  if (params.channelEqualizerEnabled) {
+    const YNoisyFRe = new Float64Array(yTimeRe);
+    const YNoisyFIm = new Float64Array(yTimeIm);
+    fftInPlace(YNoisyFRe, YNoisyFIm, false);
+    const reg = 0.04;
+    for (let k = 0; k < nWave; k++) {
+      const denom = HLongRe[k] ** 2 + HLongIm[k] ** 2 + reg;
+      const eRe = (YNoisyFRe[k] * HLongRe[k] + YNoisyFIm[k] * HLongIm[k]) / denom;
+      const eIm = (YNoisyFIm[k] * HLongRe[k] - YNoisyFRe[k] * HLongIm[k]) / denom;
+      YNoisyFRe[k] = eRe;
+      YNoisyFIm[k] = eIm;
+    }
+    eqTimeRe = YNoisyFRe;
+    eqTimeIm = YNoisyFIm;
+    fftInPlace(eqTimeRe, eqTimeIm, true);
+  }
+
+  const rxPhasorTrajectory: Array<{ i: number; q: number }> = [];
+  const rawUnequalizedTrajectory: Array<{ i: number; q: number }> = [];
+  let errPow = 0;
+  let refPow = 0;
+  for (let i = 0; i < nWave; i += 2) {
+    rxPhasorTrajectory.push({ i: eqTimeRe[i], q: eqTimeIm[i] });
+    rawUnequalizedTrajectory.push({ i: yTimeRe[i], q: yTimeIm[i] });
+    errPow += (eqTimeRe[i] - txI[i]) ** 2 + (eqTimeIm[i] - txQ[i]) ** 2;
+    refPow += txI[i] ** 2 + txQ[i] ** 2;
+  }
+  const distortionPct = Math.sqrt(errPow / Math.max(1e-9, refPow)) * 100;
+
+  // Analog Demodulation (FM phase derivative vs AM envelope)
+  const recovered = new Float64Array(nWave);
+  if (params.modulation === 'fm') {
+    let prevAngle = Math.atan2(eqTimeIm[0], eqTimeRe[0]);
+    for (let i = 1; i < nWave; i++) {
+      const ang = Math.atan2(eqTimeIm[i], eqTimeRe[i]);
+      let d = ang - prevAngle;
+      if (d > Math.PI) d -= 2 * Math.PI;
+      if (d < -Math.PI) d += 2 * Math.PI;
+      recovered[i] = d;
+      prevAngle = ang;
+    }
+    recovered[0] = recovered[1];
+  } else {
+    let meanEnv = 0;
+    for (let i = 0; i < nWave; i++) {
+      recovered[i] = Math.hypot(eqTimeRe[i], eqTimeIm[i]);
+      meanEnv += recovered[i];
+    }
+    meanEnv /= nWave;
+    for (let i = 0; i < nWave; i++) recovered[i] -= meanEnv;
+  }
+
+  let msgPow = 0;
+  let dot = 0;
+  for (let i = 8; i < nWave - 8; i++) {
+    msgPow += msg[i] ** 2;
+    dot += recovered[i] * msg[i];
+  }
+  const gain = dot / Math.max(1e-9, msgPow);
+  let sigErr = 0;
+  let sigRef = 0;
+  for (let i = 8; i < nWave - 8; i++) {
+    const target = gain * msg[i];
+    sigRef += target ** 2;
+    sigErr += (recovered[i] - target) ** 2;
+  }
+  const outputSnrDb = Math.max(
+    -5,
+    Math.min(48, 10 * Math.log10(Math.max(1e-9, sigRef) / Math.max(1e-9, sigErr)))
+  );
+
   const coherenceBandwidthMhz = 1000 / Math.max(10, 5 * params.delaySpreadNs);
   const shannonBoundBpsHz = Math.log2(1 + Math.max(0.05, effSnrLin));
-  const spectralEfficiencyBpsHz = Math.min(
-    shannonBoundBpsHz,
-    bitsPerSym * 0.78 * Math.max(0, 1 - measuredBer * 3.5)
-  );
-  const throughputMbps = params.bandwidthMhz * spectralEfficiencyBpsHz;
+  const channelCapacityMbps = params.bandwidthMhz * shannonBoundBpsHz;
 
   return {
     arrayFactorPattern,
@@ -228,14 +271,13 @@ export function runWirelessMimoSimulation(
     excessAttenuationDb,
     effectiveSnrDb,
     coherenceBandwidthMhz,
-    ofdmSubcarriers,
+    channelFrequencyResponse,
     channelImpulse,
-    rxConstellation,
-    rawUnequalizedConstellation,
-    evmPct,
-    measuredBer,
-    spectralEfficiencyBpsHz,
+    rxPhasorTrajectory,
+    rawUnequalizedTrajectory,
+    distortionPct,
+    outputSnrDb,
     shannonBoundBpsHz,
-    throughputMbps,
+    channelCapacityMbps,
   };
 }

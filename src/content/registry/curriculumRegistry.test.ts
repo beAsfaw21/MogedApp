@@ -22,14 +22,23 @@ test('curriculumRegistry exposes expandable subjects and chapters 1-7', () => {
 
   const published = getChaptersByStatus('published');
   const planned = getChaptersByStatus('planned');
-  assert.equal(published.length, 5);
-  assert.equal(planned.length, 2);
+  assert.equal(published.length, 4);
+  assert.equal(planned.length, 3);
 
   const ch1 = getChapterById('dc-ch1');
   assert.ok(ch1 && ch1.topics.length >= 4);
 
+  const ch5 = getChapterById('dc-ch5');
+  assert.ok(ch5);
+  assert.equal(ch5.status, 'planned');
+  assert.equal(ch5.number, 5);
+  assert.equal(ch5.slug, 'digital-signal-and-modulation');
+  assert.equal(ch5.topics.length, 0);
+
   const summary = getCurriculumSummary();
   assert.equal(summary.totalChapters, 7);
+  assert.equal(summary.publishedChapters, 4);
+  assert.equal(summary.plannedChapters, 3);
 });
 
 test('aiTutorService stays non-live and builds grounded context payload without secrets', async () => {
@@ -106,9 +115,9 @@ test('all engineering applications include valid signal chain steps and working 
   }
 });
 
-test('all published chapters 1-5 include complete topics matching topicTitles', () => {
+test('all published chapters 1-4 include complete topics matching topicTitles', () => {
   const published = getChaptersByStatus('published');
-  assert.equal(published.length, 5);
+  assert.equal(published.length, 4);
 
   const seenTopicIds = new Set<string>();
   for (const ch of published) {
@@ -119,9 +128,7 @@ test('all published chapters 1-5 include complete topics matching topicTitles', 
           ? 5
           : ch.id === 'dc-ch3'
             ? 5
-            : ch.id === 'dc-ch4'
-              ? 5
-              : 10;
+            : 5;
     assert.equal(ch.topics.length, expectedCount, `${ch.id} should have ${expectedCount} full topics`);
     assert.equal(ch.topics.length, ch.topicTitles.length, `${ch.id} topicTitles mismatch`);
     for (const topic of ch.topics) {

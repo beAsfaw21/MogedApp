@@ -7,7 +7,7 @@ interface BeginnerConceptDiagramProps {
   fiberLengthKm?: number;
   antennaCount?: number;
   amModulationIndex?: number;
-  adcBits?: number;
+  iqGainImbalancePct?: number;
 }
 
 export function BeginnerConceptDiagram({
@@ -17,7 +17,7 @@ export function BeginnerConceptDiagram({
   fiberLengthKm = 80,
   antennaCount = 16,
   amModulationIndex = 0.85,
-  adcBits = 12,
+  iqGainImbalancePct = 10,
 }: BeginnerConceptDiagramProps) {
   const palette = useChartTheme();
   const isLight = palette.mode === 'light';
@@ -370,41 +370,48 @@ export function BeginnerConceptDiagram({
     );
   }
 
+  const rxRadiusX = 38 * (1 + iqGainImbalancePct / 100);
+  const rxRadiusY = 38;
   return (
     <div className="ml-card rounded-2xl border p-3.5 sm:p-5 min-w-0">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <span className="ml-kicker">
-          Visual Concept · Analog Wave to Digital Steps (ADC)
+          Visual Concept · Quadrature I/Q Splitting &amp; Image Rejection
         </span>
         <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-body)] tabular-nums">
-          {adcBits}-bit ADC ({Math.pow(2, adcBits).toLocaleString()} steps)
+          I/Q Imbalance: {iqGainImbalancePct}% ({iqGainImbalancePct === 0 ? 'Perfect 90° balance' : 'Mirror spur active'})
         </span>
       </div>
       <svg
-        viewBox="0 0 540 150"
+        viewBox="0 0 540 155"
         className="w-full h-auto"
         role="img"
-        aria-label="Diagram showing a smooth incoming radio wave being snapped into discrete stair-steps by an Analog-to-Digital Converter"
+        aria-label="Diagram comparing balanced quadrature I and Q circle against an amplitude-imbalanced ellipse that creates a negative-frequency mirror image"
       >
-        <rect x="0" y="0" width="540" height="150" rx="8" fill={canvasBg} />
-        <path
-          d="M 30 95 C 90 25, 160 25, 220 95 C 280 140, 350 140, 410 75"
-          fill="none"
-          stroke={palette.tick}
-          strokeWidth="2.2"
-          strokeDasharray="4 4"
-        />
-        <polyline
-          points="30,95 60,95 60,65 95,65 95,45 140,45 140,65 180,65 180,95 220,95 220,115 265,115 265,125 320,125 320,110 365,110 365,85 410,85"
-          fill="none"
-          stroke={palette.tracePrimary}
-          strokeWidth="2.6"
-        />
-        <text x="270" y="25" textAnchor="middle" fill={cyanLabel} fontSize="12" fontWeight="600">
-          Dashed = Smooth Radio Wave · Solid = {adcBits}-bit Quantized Steps
+        <rect x="0" y="0" width="540" height="155" rx="8" fill={canvasBg} />
+        <line x1="80" y1="80" x2="210" y2="80" stroke={boxStroke} strokeWidth="1" />
+        <line x1="145" y1="28" x2="145" y2="132" stroke={boxStroke} strokeWidth="1" />
+        <circle cx="145" cy="80" r="38" fill="none" stroke={palette.tracePrimary} strokeWidth="2.4" />
+        <text x="145" y="145" textAnchor="middle" fill={cyanLabel} fontSize="11.5" fontWeight="600">
+          Balanced I/Q (Perfect 90°)
         </text>
-        <text x="270" y="140" textAnchor="middle" fill={mutedText} fontSize="11.5">
-          More bits = smaller stair-steps = lower digital rounding noise (SQNR = 6.02·N + 1.76 dB)
+
+        <line x1="330" y1="80" x2="460" y2="80" stroke={boxStroke} strokeWidth="1" />
+        <line x1="395" y1="28" x2="395" y2="132" stroke={boxStroke} strokeWidth="1" />
+        <ellipse
+          cx="395"
+          cy="80"
+          rx={rxRadiusX}
+          ry={rxRadiusY}
+          fill="none"
+          stroke={iqGainImbalancePct > 0 ? amberColor : palette.tracePrimary}
+          strokeWidth="2.4"
+        />
+        <text x="395" y="145" textAnchor="middle" fill={iqGainImbalancePct > 0 ? amberColor : cyanLabel} fontSize="11.5" fontWeight="600">
+          With {iqGainImbalancePct}% I/Q Gain Mismatch
+        </text>
+        <text x="270" y="21" textAnchor="middle" fill={mutedText} fontSize="11.5">
+          Balanced cosine (I) and sine (Q) channels cancel negative-frequency mirror spurs
         </text>
       </svg>
     </div>

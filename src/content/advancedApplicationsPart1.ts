@@ -5,16 +5,16 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
     applicationId: 'app-satellite-comms',
     overview: {
       whatItDoes:
-        'Satellite and deep-space telemetry systems establish bidirectional RF links between spacecraft in LEO, MEO, GEO, or interplanetary trajectories and Earth ground stations. They transport health telemetry, science payloads, and command uplinks across free-space path losses exceeding 160 to 260 dB.',
+        'Satellite and deep-space telemetry systems establish bidirectional RF links between spacecraft in LEO, MEO, GEO, or interplanetary trajectories and Earth ground stations. They transport analog sensor telemetry, subcarriers, and command uplinks across free-space path losses exceeding 160 to 260 dB.',
       whereUsed: [
-        'Low-Earth Orbit (LEO, 500–1,200 km) Earth observation, weather imaging, and broadband constellations (S-band, X-band, Ka-band).',
-        'Geostationary Orbit (GEO, ~35,786 km) broadcast television, maritime/aeronautical VSAT, and meteorological relay links.',
-        'Deep-space missions (Lunar, Mars, outer planets) governed by CCSDS telemetry and telecommand standards.',
+        'Low-Earth Orbit (LEO, 500–1,200 km) Earth observation, weather telemetry, and relay links (S-band, X-band, Ka-band).',
+        'Geostationary Orbit (GEO, ~35,786 km) satellite relay transponders and meteorological downlinks.',
+        'Deep-space missions (Lunar, Mars, outer planets) utilizing constant-envelope angle telemetry and cryogenic ground receivers.',
       ],
       whyItMatters:
         'Spacecraft operate under strict mass, solar-array DC power, and thermal dissipation limits while ground receivers face rain attenuation, atmospheric gases, and antenna pointing constraints. A 1 dB error in link margin can mean losing contact during an orbital pass.',
       whatStudentsLearn:
-        'Students synthesize Chapter 3 constant-envelope modulation, Chapter 4 Friis propagation and thermal noise temperature, and Chapter 5 coherent digital PSK signaling into a complete end-to-end RF link budget with Eb/N0 margin, propagation delay, and Doppler tracking.',
+        'Students synthesize Chapter 3 constant-envelope FM/PM modulation and Carson bandwidth with Chapter 4 Friis propagation, thermal noise temperature, and FM threshold engineering into a complete end-to-end RF link budget with propagation delay and Doppler tracking.',
     },
     objectives: [
       {
@@ -22,14 +22,14 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         code: 'LO-SAT-1',
         bloomVerb: 'Calculate',
         statement:
-          'Compute complete satellite link budgets including EIRP, free-space path loss, atmospheric/rain attenuation, system noise spectral density N0, carrier-to-noise-density ratio C/N0, and Eb/N0 link margin.',
+          'Compute complete satellite link budgets including EIRP, free-space path loss, atmospheric/rain attenuation, system noise spectral density N0, carrier-to-noise-density ratio C/N0, pre-detection SNR, and FM threshold margin.',
       },
       {
         id: 'sat-lo-2',
         code: 'LO-SAT-2',
         bloomVerb: 'Analyze',
         statement:
-          'Analyze why high-efficiency spacecraft Traveling-Wave Tube Amplifiers (TWTAs) and Solid-State Power Amplifiers (SSPAs) near saturation mandate constant-envelope modulation such as BPSK, QPSK/OQPSK, or legacy analog FM/PM.',
+          'Analyze why high-efficiency spacecraft Traveling-Wave Tube Amplifiers (TWTAs) and Solid-State Power Amplifiers (SSPAs) near saturation mandate constant-envelope angle modulation such as Wideband FM or Phase Modulation (PM).',
       },
       {
         id: 'sat-lo-3',
@@ -50,30 +50,30 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         code: 'LO-SAT-5',
         bloomVerb: 'Design',
         statement:
-          'Select modulation order, data rate, antenna gain, and receiver noise temperature to guarantee positive link margin under worst-case slant range and weather attenuation.',
+          'Select modulation index β, FM/PM mode, antenna gain, and receiver noise temperature to guarantee positive FM threshold margin under worst-case slant range and weather attenuation.',
       },
     ],
     architecture: {
       flowNodes: [
-        { id: 'adv-sat-1', label: 'CCSDS Source & FEC', sublabel: 'Telemetry packets + LDPC/Turbo' },
-        { id: 'adv-sat-2', label: 'Constant-Env Mod', sublabel: 'BPSK / QPSK (or legacy FM)' },
+        { id: 'adv-sat-1', label: 'Telemetry Subcarrier', sublabel: 'Continuous sensor waveform' },
+        { id: 'adv-sat-2', label: 'Constant-Env Mod', sublabel: 'Wideband FM / PM' },
         { id: 'adv-sat-3', label: 'TWTA / SSPA & Dish', sublabel: 'EIRP = Pt + Gt - Ltx' },
         { id: 'adv-sat-4', label: 'Space & Atmosphere', sublabel: 'FSPL + Rain + Doppler' },
         { id: 'adv-sat-5', label: 'Ground Dish + Cryo LNA', sublabel: 'G/Tsys Figure of Merit' },
-        { id: 'adv-sat-6', label: 'Carrier Sync & Decoder', sublabel: 'Costas/PLL + FEC → Eb/N0' },
+        { id: 'adv-sat-6', label: 'Limiter & Discriminator', sublabel: 'PLL/FM Demod → Post-Det SNR' },
       ],
       blockRoles: [
         {
-          block: 'Telemetry Formatter & FEC Encoder',
+          block: 'Telemetry Multiplexer & Subcarrier',
           stage: 'Baseband Processing',
-          role: 'Frames sensor measurements into fixed packets and adds redundant parity bits (convolutional, Reed–Solomon, Turbo, or LDPC) to achieve ~3–7 dB coding gain.',
-          keyMetricOrSpec: 'Data rate Rb (kbps–Mbps), Coding gain (dB)',
+          role: 'Conditions spacecraft sensor measurements and voice/telemetry subcarriers within a controlled message bandwidth fm.',
+          keyMetricOrSpec: 'Subcarrier bandwidth fm (kHz), modulation index β',
         },
         {
-          block: 'Constant-Envelope Modulator',
+          block: 'Constant-Envelope Angle Modulator (FM / PM)',
           stage: 'IF / RF Upconversion',
-          role: 'Encodes bits onto constant-amplitude phase states (BPSK, QPSK, OQPSK) or analog angle deviations (FM/PM) so AM-to-AM and AM-to-PM nonlinearities in saturated amplifiers do not cause spectral regrowth.',
-          keyMetricOrSpec: 'PAPR ≈ 0 dB (BPSK/FM/PM), 2 bits/s/Hz (QPSK)',
+          role: 'Encodes message variations onto constant-amplitude carrier frequency or phase deviations so AM-to-AM and AM-to-PM nonlinearities in saturated amplifiers do not cause distortion.',
+          keyMetricOrSpec: 'PAPR ≈ 0 dB (constant envelope), Carson BW = 2(β+1)fm',
         },
         {
           block: 'Spacecraft High-Power Amplifier & Antenna',
@@ -84,15 +84,15 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         {
           block: 'Ground Station Reflector & Cryogenic LNA',
           stage: 'Receiver Front End',
-          role: 'Collects picowatt/femtowatt signals and sets overall receiver sensitivity via Friis noise cascade before down-conversion and Doppler tracking.',
+          role: 'Collects picowatt/femtowatt signals and sets overall receiver sensitivity via Friis noise cascade before down-conversion, Doppler tracking, and FM/PM discrimination.',
           keyMetricOrSpec: 'G/Tsys (dB/K), Tsys = 20–150 K',
         },
       ],
       domainDistinctions: [
         {
-          title: 'Modern Digital Telemetry vs. Introductory Analog FM Preset',
+          title: 'Wideband FM vs. Narrowband Phase Modulation (PM) in Space Telemetry',
           detail:
-            'Modern operational satellite and deep-space telemetry standards (CCSDS 401.0-B) predominantly use coherent digital BPSK, QPSK, OQPSK, or GMSK paired with forward error correction rather than analog FM. Wideband FM is preserved in the lab preset solely as an accessible constant-envelope visual bridge from Chapter 3.',
+            'Wideband FM trades RF bandwidth (Carson rule 2(β+1)fm) for strong post-detection SNR processing gain ((3/2)β² above the ~10 dB FM threshold). Phase Modulation (PM) keeps carrier phase directly proportional to m(t) with tighter spectral occupancy when deviation index β is small, making both constant-envelope angle modes directly applicable to saturated spacecraft TWTAs.',
         },
         {
           title: 'LEO vs. GEO Dynamics',
@@ -104,12 +104,12 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
     engineeringPrinciples: [
       {
         id: 'sat-prin-envelope',
-        title: 'TWTA Saturation & Constant-Envelope Modulation',
+        title: 'TWTA Saturation & Constant-Envelope Angle Modulation',
         explanation:
-          'Spacecraft traveling-wave tube amplifiers reach peak DC-to-RF power efficiency near 1 dB compression/saturation, where amplitude variations suffer severe AM-to-AM distortion and intermodulation regrowth. Constant-envelope angle waveforms and filtered OQPSK/BPSK minimize envelope excursions; see Chapter 3 angle fundamentals and Chapter 5 digital phase modulation.',
+          'Spacecraft traveling-wave tube amplifiers reach peak DC-to-RF power efficiency near 1 dB compression/saturation, where amplitude variations suffer severe AM-to-AM distortion and intermodulation regrowth. Constant-envelope FM and PM waveforms eliminate amplitude variations while trading bandwidth via Carson’s rule.',
         chapterLinks: [
           { chapterId: 'dc-ch3', topicId: 'ch3-topic-1', equationId: 'eq-pm-waveform', label: 'Ch 3 · Angle Modulation' },
-          { chapterId: 'dc-ch5', topicId: 'ch5-topic-8', equationId: 'eq-bpsk-qpsk', label: 'Ch 5 · BPSK & QPSK' },
+          { chapterId: 'dc-ch3', topicId: 'ch3-topic-2', equationId: 'eq-carson', label: 'Ch 3 · Carson Bandwidth Rule' },
         ],
       },
       {
@@ -123,13 +123,13 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         ],
       },
       {
-        id: 'sat-prin-ebn0',
-        title: 'Decoupling Carrier Power from Bit Rate via C/N0 and Eb/N0',
+        id: 'sat-prin-threshold',
+        title: 'Carrier-to-Noise Density, FM Processing Gain & Threshold Margin',
         explanation:
-          'Unlike fixed-bandwidth analog SNR, digital satellite telemetry evaluates energy per bit to noise spectral density Eb/N0 = (C/N0)/Rb. When deep-space range increases or rain fade strikes, spacecraft maintain link closure by stepping down data rate Rb without changing RF transmit power.',
+          'Evaluating C/N0 and pre-detection SNR inside Carson occupied bandwidth B_T predicts whether the receiver stays above the ~10 dB FM threshold (achieving Chapter 4 Figure-of-Merit processing gain) or collapses into threshold click noise.',
         chapterLinks: [
-          { chapterId: 'dc-ch5', topicId: 'ch5-topic-8', equationId: 'eq-mpsk-ber', label: 'Ch 5 · M-PSK Error Performance' },
-          { chapterId: 'dc-ch1', topicId: 'ch1-topic-0', equationId: 'eq-shannon-hartley-preview', label: 'Ch 1 · Shannon–Hartley Bound' },
+          { chapterId: 'dc-ch4', topicId: 'ch4-topic-2', equationId: 'eq-fom-fm', label: 'Ch 4 · FM Figure of Merit' },
+          { chapterId: 'dc-ch4', topicId: 'ch4-topic-4', equationId: 'eq-fm-thresh-bound', label: 'Ch 4 · FM Threshold Margin' },
         ],
       },
     ],
@@ -156,23 +156,23 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
           'Energy spreads spherically as 1/(4πd²) while fixed effective aperture scales as λ², causing path loss to rise by 6 dB whenever either slant range doubles or carrier frequency doubles.',
       },
       {
-        id: 'adv-sat-eq-ebn0',
-        name: 'Carrier-to-Noise Density (C/N0) and Digital Eb/N0',
+        id: 'adv-sat-eq-cn0',
+        name: 'Carrier-to-Noise Density (C/N0), Pre-Det SNR & FM Processing Gain',
         latex:
-          '\\left(\\frac{C}{N_0}\\right)_{\\text{dB-Hz}} = P_r(\\text{dBW}) - 10\\log_{10}(k T_{\\text{sys}}), \\quad \\left(\\frac{E_b}{N_0}\\right)_{\\text{dB}} = \\left(\\frac{C}{N_0}\\right)_{\\text{dB-Hz}} - 10\\log_{10}(R_b)',
+          '\\left(\\frac{C}{N_0}\\right)_{\\text{dB-Hz}} = P_r(\\text{dBW}) - 10\\log_{10}(k T_{\\text{sys}}), \\quad \\text{SNR}_{\\text{pre}} = \\frac{C}{N_0 B_T}, \\quad \\text{SNR}_{\\text{post}} = \\frac{3}{2}\\beta^2 (\\beta+1)\\cdot 2\\,\\text{SNR}_{\\text{pre}}',
         variables: [
           { symbol: 'k', meaning: 'Boltzmann constant (1.380649 × 10⁻²³; 10log10(k) = −228.60 dBW/(K·Hz))', unit: 'J/K' },
           { symbol: 'T_{\\text{sys}}', meaning: 'System noise temperature (antenna + LNA + sky)', unit: 'K' },
-          { symbol: 'R_b', meaning: 'Uncoded/information bit rate', unit: 'bits/s' },
+          { symbol: 'B_T', meaning: 'Carson occupied RF bandwidth 2(β + 1)fm', unit: 'Hz' },
         ],
         assumptions: [
           'Additive white Gaussian noise (AWGN) dominates receiver thermal floor.',
-          'System noise temperature Tsys includes sky brightness and feed losses referred to LNA input.',
+          'Post-detection FM gain formula applies above the ~10 dB FM noise threshold.',
         ],
         whenToUse:
-          'Use whenever sizing digital telemetry bit rates (BPSK/QPSK) or evaluating link margin against a required FEC threshold Eb/N0.',
+          'Use whenever sizing FM deviation β, receiver bandwidth, and ground dish gain to sustain clean demodulation above FM threshold.',
         physicalInterpretation:
-          'C/N0 measures total received signal power relative to 1 Hz of thermal noise density; dividing by Rb concentrates energy over each bit duration Tb = 1/Rb.',
+          'C/N0 measures total received signal power relative to 1 Hz of thermal noise density; expanding deviation index β widens IF bandwidth (lowering pre-detection SNR) while multiplying post-detection audio SNR above threshold.',
       },
       {
         id: 'adv-sat-eq-doppler',
@@ -188,86 +188,80 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
           'Non-relativistic regime (|vr| ≪ c), valid for orbital and interplanetary spacecraft.',
         ],
         whenToUse:
-          'Use to specify receiver Costas/PLL sweep acquisition range and protocol timeout timers across LEO vs. GEO passes.',
+          'Use to specify receiver PLL sweep acquisition range and propagation latency across LEO vs. GEO passes.',
         physicalInterpretation:
           'Relative radial motion compresses or stretches carrier wavefronts proportionally to carrier frequency, making Ka-band Doppler ~12× larger than S-band at identical spacecraft velocity.',
       },
     ],
     systemComparison: {
-      title: 'Satellite Telemetry Modulation & Band Architecture Matrix',
-      subtitle: 'Comparing power efficiency, amplifier linearity tolerance, and weather resilience',
-      columns: ['BPSK (CCSDS Standard)', 'QPSK / OQPSK (CCSDS Standard)', 'Wideband Analog FM (Educational / Legacy)'],
+      title: 'Satellite Telemetry Angle-Modulation & Band Matrix',
+      subtitle: 'Comparing power efficiency, Carson bandwidth, and amplifier linearity tolerance',
+      columns: ['Wideband Analog FM (β > 1)', 'Narrowband FM / PM (β ≤ 1)', 'Ka-Band vs. S-Band Carrier Trade'],
       rows: [
         {
           criterion: 'Signal Domain & Envelope',
-          values: ['Digital antipodal phase (0°/180°), constant envelope (filtered OQPSK preferred)', 'Digital quadrature phase, 2 bits/symbol, near-constant envelope with OQPSK', 'Continuous analog frequency deviation, ideally constant envelope'],
+          values: ['Continuous frequency deviation, flat constant envelope (PAPR ≈ 0 dB)', 'Direct phase or narrowband angle variation, constant envelope', 'S-band (2.25 GHz) vs Ka-band (26.5 GHz) propagation'],
         },
         {
-          criterion: 'Target Power Efficiency (Uncoded BER = 10⁻⁵)',
-          values: ['Eb/N0 ≈ 9.6 dB (drops to ~1.5–4.5 dB with LDPC/Turbo)', 'Eb/N0 ≈ 9.6 dB (same BER as BPSK per bit, double spectral efficiency)', 'Requires pre-detection SNR > 10–12 dB to stay above FM threshold'],
+          criterion: 'SNR & Threshold Behavior',
+          values: ['High post-detection processing gain above ~10 dB CNR threshold', 'Moderate SNR gain; lower threshold onset and compact IF width', 'Ka-band incurs +21.4 dB higher isotropic FSPL than S-band'],
         },
         {
           criterion: 'Bandwidth Occupancy',
-          values: ['Null-to-null ≈ 2 Rb (narrow with RRC pulse shaping)', 'Null-to-null ≈ Rb (half BPSK bandwidth at equal Rb)', 'Carson BW = 2(β + 1)fm; large expansion for β > 1'],
+          values: ['Carson BW = 2(β + 1)fm; large expansion for β > 1', 'Carson BW ≈ 2fm (for narrowband angle modulation)', 'Ka-band offers wider RF spectrum & higher dish gain at equal size'],
         },
         {
-          criterion: 'Primary Use Case Today',
-          values: ['Deep-space command uplinks and low-SNR emergency beacons', 'High-rate LEO Earth observation, GEO links, and science downlinks', 'Introductory analog RF lab demonstrations and legacy subcarriers'],
+          criterion: 'Primary Mission Suitability',
+          values: ['Power-limited space telemetry and analog subcarriers needing high output SNR', 'Spectrum-constrained telemetry and residual-carrier phase tracking', 'S-band for all-weather TT&C; Ka-band for high-gain directional links'],
         },
       ],
     },
     interactiveExperiments: [
       {
         id: 'adv-sat-exp-1',
-        title: 'S-Band vs. Ka-Band Link Budget, Digital Eb/N0, Delay & Doppler',
+        title: 'S-Band vs. Ka-Band Link Budget, C/N0, Delay & Doppler',
         objective:
-          'Quantify how slant range, carrier frequency, ground dish gain, system temperature, and bit rate jointly control Eb/N0, propagation delay, Doppler shift, and BER.',
+          'Quantify how slant range, carrier frequency, ground dish gain, system temperature, and FM deviation jointly control C/N0, pre/post-detection SNR, propagation delay, and Doppler shift.',
         controlsUsed: [
           'Frequency Band (S-Band 2.25 GHz vs. Ka-Band 26.5 GHz)',
-          'Modulation Mode (BPSK, QPSK, PM, Wideband FM)',
-          'Slant Range (500–36,000 km), Dish Gain, Tsys, Data Rate (kbps), and Radial Velocity (km/s)',
+          'Modulation Mode (Wideband FM vs. Phase Modulation PM)',
+          'Slant Range (500–36,000 km), Dish Gain, Tsys, FM Beta (β), and Radial Velocity (km/s)',
         ],
         computedMetrics: [
-          'FSPL (dB), EIRP (dBW), Rx Power (dBW), N0 (dBW/Hz), C/N0 (dB-Hz), Eb/N0 (dB), Link Margin (dB)',
-          'One-Way Delay (ms), Doppler Shift (kHz), and Uncoded BER (BPSK/QPSK)',
+          'FSPL (dB), EIRP (dBW), Rx Power (dBW), Noise Power (dBW), C/N0 (dB-Hz), Link Margin (dB)',
+          'Pre-Det vs. Post-Det SNR (dB), Occupied Bandwidth (kHz), One-Way Delay (ms), Doppler Shift (kHz)',
         ],
         simplifiedAssumptions: [
           'Assumes representative clear-sky atmospheric loss (0.5 dB S-band, 2.5 dB Ka-band) and 10 dBi spacecraft antenna gain.',
-          'Time/spectrum plots run on a frequency-scaled DSP carrier (640 Hz) driven by the true physical link-budget SNR.',
+          'Time/spectrum plots run on a frequency-scaled carrier (640 Hz) driven by the true physical link-budget SNR.',
         ],
         observationPrompts: [
           'Switch from S-band to Ka-band at fixed 24 dBi dish gain and observe ~21.4 dB FSPL jump; restore margin by increasing ground dish gain.',
-          'In QPSK mode, double Data Rate (kbps) and verify Eb/N0 drops by 3.0 dB while C/N0 remains unchanged.',
+          'Increase FM Index β from 1.0 to 4.5 above threshold to measure Post-Detection SNR gain alongside Carson bandwidth expansion.',
         ],
       },
       {
         id: 'adv-sat-exp-2',
-        title: 'Constant-Envelope FM Threshold vs. Digital BPSK/QPSK & Doppler Sweep',
+        title: 'Constant-Envelope FM Threshold vs. PM & Orbital Doppler Sweep',
         objective:
-          'Contrast analog Wideband FM threshold behavior against digital BPSK/QPSK BER and measure LEO radial-velocity Doppler shifts.',
+          'Contrast Wideband FM processing gain and threshold collapse against Phase Modulation (PM) and measure LEO radial-velocity Doppler shifts.',
         controlsUsed: [
-          'Modulation Mode (Wideband FM vs. BPSK/QPSK), FM Index β (0.6–5.0)',
+          'Modulation Mode (Wideband FM vs. PM), FM Index β (0.6–5.0)',
           'Radial Velocity (−8 to +8 km/s), Cryogenic System Temp Tsys (20–290 K)',
         ],
         computedMetrics: [
-          'Pre-Det vs. Post-Det SNR (dB), Uncoded BER, Doppler Shift (kHz), I/Q Constant-Envelope Scatter',
+          'Pre-Det vs. Post-Det SNR (dB), FM Processing Gain (dB), Doppler Shift (kHz), I/Q Constant-Envelope Circle',
         ],
         simplifiedAssumptions: [
-          'Uncoded BPSK/QPSK BER curves reflect theoretical AWGN performance without LDPC/Turbo coding gain.',
+          'Post-detection FM threshold click behavior is modeled smoothly below ~10 dB pre-detection SNR.',
         ],
         observationPrompts: [
-          'Inspect the constant-envelope circular trajectory in I/Q view for FM/PM versus antipodal/quadrature points for BPSK/QPSK.',
+          'Inspect the constant-envelope circular trajectory in I/Q view for both FM and PM modes.',
           'Sweep Radial Velocity from +6 km/s to −6 km/s on Ka-band (26.5 GHz) to observe the >1 MHz peak-to-peak Doppler excursion.',
         ],
       },
     ],
     references: [
-      {
-        title: 'CCSDS 401.0-B: Radio Frequency and Modulation Systems — Part 1: Earth Stations and Spacecraft',
-        source: 'Consultative Committee for Space Data Systems (CCSDS)',
-        category: 'standard',
-        scopeNote: 'Authoritative international standard defining BPSK/QPSK/OQPSK/GMSK telemetry modulation and tracking requirements.',
-      },
       {
         title: 'ITU-R P.618: Propagation Data and Prediction Methods Required for Earth-Space Telecommunication Systems',
         source: 'International Telecommunication Union (ITU-R)',
@@ -278,13 +272,19 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         title: 'Spacecraft Systems Engineering (4th Ed.) / Satellite Communications (Pratt & Allnutt)',
         source: 'P. Fortescue et al. (Wiley) / T. Pratt & J. Allnutt (Wiley)',
         category: 'textbook',
-        scopeNote: 'Undergraduate/graduate standard derivations of satellite link budgets, G/T, and orbital Doppler geometry.',
+        scopeNote: 'Undergraduate/graduate standard derivations of satellite link budgets, G/T, FM threshold gain, and orbital Doppler geometry.',
+      },
+      {
+        title: 'Modern Digital and Analog Communication Systems (5th Ed.)',
+        source: 'B. P. Lathi & Zhi Ding (Oxford University Press)',
+        category: 'textbook',
+        scopeNote: 'Comprehensive treatment of angle modulation, Carson bandwidth, FM Figure of Merit, and threshold behavior.',
       },
       {
         title: 'MogedLab Interactive Link Engine Scaling Note',
         source: 'MogedLab Educational Model',
         category: 'simplified-model',
-        scopeNote: 'Time-domain/FFT waveform views map physical link SNR onto a 640 Hz DSP carrier while link-budget readouts compute exact Friis/kT formulas.',
+        scopeNote: 'Time-domain/FFT waveform views map physical link SNR onto a 640 Hz carrier while link-budget readouts compute exact Friis/kT formulas.',
       },
     ],
   },
@@ -293,16 +293,16 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
     applicationId: 'app-optical-fiber',
     overview: {
       whatItDoes:
-        'Coherent optical fiber links transmit hundreds of gigabits to terabits per second per wavelength over metro, terrestrial, and subsea silica fibers by modulating complex optical electric fields (amplitude, phase, and dual polarization) around 1550 nm (~193 THz).',
+        'Optical fiber links transmit wide-bandwidth analog and RF-over-fiber waveforms over metro, terrestrial, and subsea silica fibers by modulating the complex optical electric field (Analog Optical AM or constant-envelope Analog Optical FM) around 1550 nm (~193 THz).',
       whereUsed: [
-        'Transoceanic subsea cables (6,000–12,000 km) powered by periodic Erbium-Doped Fiber Amplifiers (EDFAs).',
-        'Inter-city 400G/800G DWDM metro and backbone networks connecting regional internet exchanges.',
-        'Short-reach data-center optical interconnects (< 2 km, typically using simpler 1310 nm OOK/PAM4 IM/DD rather than coherent DSP).',
+        'Transoceanic subsea trunks (6,000–12,000 km) powered by periodic Erbium-Doped Fiber Amplifiers (EDFAs).',
+        'Inter-city DWDM metro backbones and radio-over-fiber (RoF) remote antenna links.',
+        'Short-reach intra-facility optical links (< 2 km, typically using 1310 nm low-dispersion transmission).',
       ],
       whyItMatters:
-        'At 64–128 GBaud symbol rates, chromatic dispersion spreads optical pulses across dozens of neighbor symbol slots within tens of kilometers. Modern coherent receivers replace bulky optical dispersion-compensating fiber with high-speed ADC sampling and digital FFT equalization.',
+        'Across 10–80 GHz modulation bandwidths, chromatic dispersion spreads optical waveforms in time and injects quadratic spectral phase distortion within tens of kilometers. Coherent optical receivers recover the full I/Q electric field so inverse LTI chromatic dispersion equalization restores signal fidelity.',
       whatStudentsLearn:
-        'Students connect Chapter 1 Fourier pulse broadening and LTI phase transfer functions, Chapter 2 quadrature I/Q coherent detection, Chapter 4 amplified spontaneous emission (ASE) noise, and Chapter 5 QPSK/16-QAM constellations to optical fiber link engineering.',
+        'Students connect Chapter 1 Fourier pulse broadening and LTI phase transfer functions, Chapter 2 quadrature I/Q coherent detection, Chapter 3 constant-envelope FM vs. AM trade-offs, and Chapter 4 amplified spontaneous emission (ASE) noise to optical fiber link engineering.',
     },
     objectives: [
       {
@@ -317,7 +317,7 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         code: 'LO-OPT-2',
         bloomVerb: 'Analyze',
         statement:
-          'Analyze how chromatic dispersion D (ps/(nm·km)) induces quadratic spectral phase distortion H_CD(ω) and pulse broadening across symbol intervals.',
+          'Analyze how chromatic dispersion D (ps/(nm·km)) induces quadratic spectral phase distortion H_CD(ω) and temporal broadening across modulation bandwidth B_mod.',
       },
       {
         id: 'opt-lo-3',
@@ -331,23 +331,23 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         code: 'LO-OPT-4',
         bloomVerb: 'Compare',
         statement:
-          'Compare Intensity Modulation / Direct Detection (IM/DD OOK/PAM4) against coherent optical I/Q systems (DP-QPSK, DP-16QAM) in reach, receiver sensitivity, and DSP complexity.',
+          'Compare constant-envelope Analog Optical FM against Analog Optical AM under chromatic dispersion, EDFA ASE noise, and laser linewidth phase drift.',
       },
     ],
     architecture: {
       flowNodes: [
-        { id: 'adv-opt-1', label: 'FEC & Symbol Mapper', sublabel: 'QPSK / 16-QAM bits → I/Q' },
-        { id: 'adv-opt-2', label: 'IQ Mach-Zehnder Mod', sublabel: 'Modulates 1550 nm CW laser' },
+        { id: 'adv-opt-1', label: 'Baseband Waveform', sublabel: 'Continuous m(t) (10–80 GHz)' },
+        { id: 'adv-opt-2', label: 'IQ Mach-Zehnder Mod', sublabel: 'Optical FM or Optical AM on 1550 nm' },
         { id: 'adv-opt-3', label: 'SMF Fiber + EDFAs', sublabel: 'α·L loss + CD + ASE noise' },
         { id: 'adv-opt-4', label: '90° Optical Hybrid', sublabel: 'Mixes Rx field with LO laser' },
-        { id: 'adv-opt-5', label: 'High-Speed ADCs', sublabel: 'Digitizes I/Q complex envelope' },
-        { id: 'adv-opt-6', label: 'Coherent DSP', sublabel: 'CDC + Carrier Phase Recovery' },
+        { id: 'adv-opt-5', label: 'CD Equalizer H_CD⁻¹', sublabel: 'Cancels quadratic phase' },
+        { id: 'adv-opt-6', label: 'Coherent Demodulator', sublabel: 'Recovered Output SNR & EVM' },
       ],
       blockRoles: [
         {
-          block: 'CW Laser & Dual-Pol I/Q Mach–Zehnder Modulator',
+          block: 'CW Laser & I/Q Mach–Zehnder Modulator',
           stage: 'Optical Transmitter',
-          role: 'Imprints baseband I and Q waveforms directly onto the optical electric field in both X and Y polarizations without wasting carrier power.',
+          role: 'Imprints baseband amplitude (Analog AM) or constant-envelope angle/phase (Analog FM) onto the optical electric field around 1550 nm.',
           keyMetricOrSpec: 'λ = 1550 nm (~193.4 THz), Launch power −2 to +3 dBm/ch',
         },
         {
@@ -363,22 +363,22 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
           keyMetricOrSpec: 'LO Linewidth < 100–500 kHz',
         },
         {
-          block: 'Coherent DSP Engine (CDC + Carrier Recovery)',
-          stage: 'Digital Receiver',
-          role: 'Applies inverse quadratic dispersion filter H_CD⁻¹(ω), MIMO polarization demultiplexing, laser phase tracking, and FEC decoding.',
-          keyMetricOrSpec: '100+ GS/s ADCs, handles > 50,000 ps/nm CD',
+          block: 'Chromatic Dispersion Equalizer (H_CD⁻¹)',
+          stage: 'Receiver Equalization',
+          role: 'Applies inverse quadratic dispersion filter H_CD⁻¹(ω), tracks laser phase drift, and measures recovered analog Output SNR and Envelope EVM.',
+          keyMetricOrSpec: 'Compensates > 2,000 ps/nm accumulated CD',
         },
       ],
       domainDistinctions: [
         {
-          title: 'Intensity Modulation / Direct Detection (IM/DD) vs. Coherent Optical Systems',
+          title: 'Direct Intensity Detection vs. Coherent Optical I/Q Systems',
           detail:
-            'Photodiodes in IM/DD receivers detect only optical power |E(t)|², discarding optical phase and polarization. IM/DD (OOK or PAM4 at 1310 nm) dominates low-cost intra-data-center links under 2–10 km, whereas coherent homodyne receivers recover the full complex electric field E(t) so DSP can cancel massive chromatic dispersion over hundreds or thousands of kilometers.',
+            'Simple direct-detection photodiodes measure only optical power |E(t)|², discarding optical phase and suffering severe RF fading under chromatic dispersion. Coherent homodyne receivers recover the full complex electric field E(t) so inverse LTI phase equalization can cancel chromatic dispersion completely.',
         },
         {
-          title: 'Single-Polarization Educational Model vs. Dual-Polarization Deployment',
+          title: 'Analog Optical FM vs. Analog Optical AM Trade-Off',
           detail:
-            'Commercial 400G/800G transceivers multiplex two orthogonal polarizations (DP-16QAM = 8 bits/symbol), whereas the MogedLab simulator uses a single-polarization complex-baseband model (2 bits/sym QPSK, 4 bits/sym 16-QAM) and omits full split-step Kerr nonlinear propagation—clearly indicating high-power nonlinear risk via warning thresholds.',
+            'Analog Optical FM maintains a constant optical field amplitude |E(t)|, resisting laser amplitude clipping and self-phase modulation while delivering ~6 dB higher Output SNR above threshold than direct Analog Optical AM at equal OSNR.',
         },
       ],
     },
@@ -387,7 +387,7 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         id: 'opt-prin-cd',
         title: 'Chromatic Dispersion as an All-Pass Quadratic Phase LTI Filter',
         explanation:
-          'Because refractive index varies slightly with wavelength in silica glass, spectral components travel at different group velocities. To first order, fiber behaves as a lossless all-pass LTI system whose phase response is quadratic in baseband frequency offset ω; Chapter 1 frequency-domain phase response explains both temporal pulse smearing and exact inverse DSP compensation.',
+          'Because refractive index varies slightly with wavelength in silica glass, spectral components travel at different group velocities. To first order, fiber behaves as a lossless all-pass LTI system whose phase response is quadratic in baseband frequency offset ω; Chapter 1 frequency-domain phase response explains both temporal broadening and exact inverse equalization.',
         chapterLinks: [
           { chapterId: 'dc-ch1', topicId: 'ch1-topic-lti', equationId: 'eq-frequency-response', label: 'Ch 1 · LTI Frequency Response' },
           { chapterId: 'dc-ch1', topicId: 'ch1-topic-3', equationId: 'eq-ft-properties', label: 'Ch 1 · Fourier Time-Bandwidth' },
@@ -395,12 +395,12 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
       },
       {
         id: 'opt-prin-coherent',
-        title: 'Optical Quadrature Mixing & Local Oscillator Linewidth',
+        title: 'Optical Quadrature Mixing & Angle vs. Amplitude Modulation',
         explanation:
-          'Mixing the incoming optical field with a free-running LO laser in a 90° optical hybrid mirrors Chapter 2 coherent I/Q demodulation: any laser phase drift Δφ(t) rotates the received QPSK/16-QAM constellation by exp(−jΔφ), requiring digital carrier-phase estimation.',
+          'Mixing the incoming optical field with a local oscillator laser mirrors Chapter 2 coherent I/Q detection: laser phase drift Δφ(t) rotates the I/Q field by exp(−jΔφ), while Chapter 3 constant-envelope optical FM preserves signal fidelity across noisy spans.',
         chapterLinks: [
           { chapterId: 'dc-ch2', topicId: 'ch2-topic-2', equationId: 'eq-dsb-coherent-rx', label: 'Ch 2 · Coherent Detection & Phase Error' },
-          { chapterId: 'dc-ch5', topicId: 'ch5-topic-9', equationId: 'eq-mqam-signal', label: 'Ch 5 · QAM Constellations' },
+          { chapterId: 'dc-ch3', topicId: 'ch3-topic-1', equationId: 'eq-fm-waveform', label: 'Ch 3 · Angle Modulation Envelope' },
         ],
       },
       {
@@ -410,7 +410,7 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
           'Unlike regenerative repeaters, optical EDFAs amplify both signal and accumulated ASE noise across spans, matching Chapter 4 additive Gaussian noise analysis referred to a standard 0.1 nm (12.5 GHz) optical measurement bandwidth.',
         chapterLinks: [
           { chapterId: 'dc-ch4', topicId: 'ch4-topic-1', equationId: 'eq-awgn-power', label: 'Ch 4 · AWGN Thermal/Noise Floors' },
-          { chapterId: 'dc-ch5', topicId: 'ch5-topic-10', equationId: 'eq-mod-spectral-eff', label: 'Ch 5 · Modulation Spectral Efficiency' },
+          { chapterId: 'dc-ch4', topicId: 'ch4-topic-2', equationId: 'eq-pre-post-snr', label: 'Ch 4 · Pre/Post-Detection SNR' },
         ],
       },
     ],
@@ -431,7 +431,7 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
           'Assumes linear propagation regime (typically P_launch ≤ +2 to +3 dBm/channel for standard SSMF).',
         ],
         whenToUse:
-          'Use to predict OSNR before FEC decoding in amplified 1550 nm metro and long-haul links; subtract 10·log10(N) for N identical spans.',
+          'Use to predict OSNR in amplified 1550 nm metro and long-haul links; subtract 10·log10(N) for N identical spans.',
         physicalInterpretation:
           'Higher span loss forces the EDFA to apply more gain to a fainter input, amplifying quantum spontaneous emission photons relative to the signal.',
       },
@@ -443,81 +443,79 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         variables: [
           { symbol: 'D', meaning: 'Chromatic dispersion coefficient (~17 ps/(nm·km) at 1550 nm)', unit: 'ps/(nm·km)' },
           { symbol: 'L', meaning: 'Total fiber propagation length', unit: 'km' },
-          { symbol: '\\Delta\\lambda', meaning: 'Optical signal spectral width (≈ (λ²/c)·Rs)', unit: 'nm' },
+          { symbol: '\\Delta\\lambda', meaning: 'Optical signal spectral width (≈ (λ²/c)·B_mod)', unit: 'nm' },
           { symbol: '\\beta_2', meaning: 'Group-velocity dispersion (GVD) parameter', unit: 's²/m' },
         ],
         assumptions: [
           'Neglects third-order dispersion slope and Kerr self-phase modulation.',
         ],
         whenToUse:
-          'Use to compute accumulated dispersion (D·L) and estimate how many symbol periods a pulse spreads across without DSP equalization.',
+          'Use to compute accumulated dispersion (D·L) and estimate how strongly a modulated envelope smears without LTI dispersion equalization.',
         physicalInterpretation:
-          'Fiber dispersion stretches pulses linearly with distance L and quadratic in symbol rate Rs (since Δλ ∝ Rs and Ts ∝ 1/Rs, symbol-overlap severity grows as Rs²).',
+          'Fiber dispersion stretches waveforms linearly with distance L and scales quadratically with modulation bandwidth B_mod.',
       },
       {
-        id: 'adv-opt-eq-capacity',
-        name: 'Coherent Bit Rate, OSNR-to-Electrical SNR & Kerr Nonlinear Threshold',
+        id: 'adv-opt-eq-snr',
+        name: 'OSNR-to-Electrical SNR & Kerr Nonlinear Phase Threshold',
         latex:
-          'R_b = N_{\\text{pol}}\\, R_s \\log_2(M), \\qquad \\text{SNR}_s = \\text{OSNR}_{0.1\\text{nm}} \\cdot \\frac{B_{\\text{ref}}}{R_s}, \\qquad \\phi_{\\text{NL}} = \\gamma\\, P_{\\text{launch}}\\, L_{\\text{eff}}',
+          '\\text{SNR}_{\\text{elec}} = \\text{OSNR}_{0.1\\text{nm}} \\cdot \\frac{B_{\\text{ref}}}{B_{\\text{mod}}}, \\qquad \\phi_{\\text{NL}} = \\gamma\\, P_{\\text{launch}}\\, L_{\\text{eff}}',
         variables: [
-          { symbol: 'N_{\\text{pol}}', meaning: 'Number of polarizations (1 in educational simulator; 2 in commercial DP transceivers)', unit: 'pol' },
-          { symbol: 'R_s', meaning: 'Optical symbol rate (32–128 GBaud)', unit: 'GBaud' },
+          { symbol: 'B_{\\text{mod}}', meaning: 'Optical modulation bandwidth (10–80 GHz)', unit: 'GHz' },
           { symbol: 'B_{\\text{ref}}', meaning: '0.1 nm optical noise reference bandwidth (12.5 GHz at 1550 nm)', unit: 'GHz' },
           { symbol: '\\gamma, L_{\\text{eff}}', meaning: 'Fiber Kerr nonlinearity (~1.3 W⁻¹km⁻¹) & effective length (~21 km in SSMF)', unit: 'W⁻¹km⁻¹, km' },
         ],
         assumptions: [
-          'Electrical symbol SNR scaling assumes matched Nyquist pulse shaping and polarization-matched ASE accounting.',
           'Linear OSNR benefit saturates once nonlinear phase shift φ_NL exceeds ~0.1–0.2 rad (above ~+3 dBm/ch in dense WDM).',
         ],
         whenToUse:
-          'Use to convert optical OSNR (0.1 nm) into symbol SNR for BER/EVM prediction and identify why launch power cannot be increased indefinitely.',
+          'Use to convert optical OSNR (0.1 nm) into electrical SNR for Output SNR / EVM prediction and identify why launch power cannot be increased indefinitely.',
         physicalInterpretation:
-          'Widening symbol rate Rs captures proportionally more ASE noise inside the signal passband (lowering SNR at fixed OSNR), while excessive launch power induces intensity-dependent refractive-index phase distortion (Kerr SPM/XPM).',
+          'Widening modulation bandwidth B_mod captures proportionally more ASE noise inside the signal passband, while excessive launch power induces intensity-dependent refractive-index phase distortion (Kerr SPM/XPM).',
       },
     ],
     systemComparison: {
-      title: 'Optical Fiber Architecture Comparison: IM/DD vs. Coherent Systems',
-      subtitle: 'Matching modulation technology to link reach and dispersion tolerance',
-      columns: ['1310 nm OOK / PAM4 (IM/DD)', '1550 nm Coherent DP-QPSK', '1550 nm Coherent DP-16QAM'],
+      title: 'Optical Fiber Architecture Comparison: 1310 nm vs. 1550 nm Analog Links',
+      subtitle: 'Matching wavelength window and modulation scheme to link reach and dispersion tolerance',
+      columns: ['1310 nm O-Band (Low Dispersion)', '1550 nm Coherent Analog FM', '1550 nm Coherent Analog AM'],
       rows: [
         {
-          criterion: 'Detected Physical Quantity',
-          values: ['Optical intensity |E(t)|² only (single photodiode)', 'Full I/Q field on X & Y polarizations via LO hybrid', 'Full I/Q field (4 amplitude-phase levels per axis, X & Y)'],
-        },
-        {
           criterion: 'Attenuation & Dispersion Window',
-          values: ['~0.35 dB/km loss; near-zero CD at 1310 nm (~0–1 ps/nm·km)', '~0.20 dB/km minimum loss at 1550 nm; DSP cancels > 50,000 ps/nm CD', '~0.20 dB/km loss; DSP cancels CD, very sensitive to phase noise'],
+          values: ['~0.35 dB/km loss; near-zero CD (~0–1 ps/nm·km)', '~0.20 dB/km minimum loss; LTI equalizer cancels > 2,000 ps/nm CD', '~0.20 dB/km loss; dispersion notches envelope unless equalized'],
         },
         {
-          criterion: 'Spectral Efficiency (Dual-Pol)',
-          values: ['1–2 bits/s/Hz (single polarization intensity)', '4 bits/s/Hz (2 bits/sym × 2 pol)', '8 bits/s/Hz (4 bits/sym × 2 pol)'],
+          criterion: 'Optical Envelope & Linearity',
+          values: ['Short/medium span without inline EDFAs', 'Constant optical envelope resists Kerr SPM/laser clipping', 'Linear intensity variation vulnerable to amplitude distortion'],
         },
         {
-          criterion: 'Typical Reach & OSNR Demand',
-          values: ['< 2–10 km (data-center/access); no EDFA amplification', '1,000–10,000+ km subsea/long-haul; lowest coherent OSNR threshold', '100–1,000 km metro/regional; needs ~6–7 dB higher OSNR than QPSK'],
+          criterion: 'Output SNR Advantage',
+          values: ['Limited by higher 0.35 dB/km attenuation on long spans', 'High Output SNR via FM processing gain above threshold', 'Baseline coherent detection SNR (linear with OSNR)'],
+        },
+        {
+          criterion: 'Typical Application',
+          values: ['Short-reach metro and low-dispersion links (< 20–40 km)', 'Long-haul amplified trunks and high-fidelity RoF links', 'Coherent analog baseband / DSB-SC optical demonstrations'],
         },
       ],
     },
     interactiveExperiments: [
       {
         id: 'adv-opt-exp-1',
-        title: 'Launch Power, OSNR, Chromatic Dispersion & Coherent Constellation Recovery',
+        title: 'Launch Power, OSNR, Chromatic Dispersion & Coherent Envelope Recovery',
         objective:
-          'Observe chromatic dispersion pulse broadening, test inverse DSP CDC equalization, adjust optical launch power (including nonlinear risk threshold), and compare QPSK vs. 16-QAM sensitivity.',
+          'Observe chromatic dispersion waveform broadening, test inverse LTI dispersion equalization, adjust optical launch power (including nonlinear risk threshold), and compare Analog Optical FM vs. AM.',
         controlsUsed: [
           'Wavelength Window (1550 nm C-Band vs. 1310 nm O-Band)',
-          'Coherent Format (QPSK vs. 16-QAM), Fiber Length (10–160 km), Launch Power (−6 to +8 dBm)',
-          'DSP Chromatic Dispersion Compensation Toggle, EDFA NF, and Laser Linewidth',
+          'Optical Format (Analog Optical FM vs. Analog Optical AM), Fiber Length (10–160 km), Launch Power (−6 to +8 dBm)',
+          'Chromatic Dispersion Equalization Toggle, EDFA NF, and Laser Linewidth',
         ],
         computedMetrics: [
-          'Received Optical Power (dBm), OSNR (0.1 nm), Accumulated CD (ps/nm), Pulse Broadening Factor, Bit Rate (Gbps), EVM (%), BER',
+          'Received Optical Power (dBm), OSNR (0.1 nm), Accumulated CD (ps/nm), Pulse Broadening Factor, Demod Output SNR (dB), Envelope EVM (%)',
         ],
         simplifiedAssumptions: [
           'Single-polarization complex-baseband educational model; Kerr nonlinearity is flagged as an engineering warning above +3 dBm rather than simulated via split-step Fourier propagation.',
         ],
         observationPrompts: [
-          'Disable DSP CDC at 80 km, 1550 nm and inspect both the Gaussian pulse broadening plot and smeared I/Q constellation.',
-          'Switch from QPSK to 16-QAM at 140 km and raise Launch Power from 0 dBm to +5 dBm to compare linear OSNR gain against nonlinear warning limits.',
+          'Disable Dispersion Equalization at 100 km, 1550 nm and inspect both the Gaussian pulse broadening plot and smeared I/Q trajectory.',
+          'Switch between Analog Optical FM and Analog Optical AM at 120 km and raise Launch Power from 0 dBm to +5 dBm to compare linear OSNR gain against nonlinear warning limits.',
         ],
       },
       {
@@ -526,18 +524,18 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         objective:
           'Compare fiber attenuation versus chromatic dispersion across 1550 nm and 1310 nm windows and isolate laser phase-noise rotation.',
         controlsUsed: [
-          'Wavelength Window (1550 nm vs. 1310 nm), Symbol Rate (32–128 GBaud)',
+          'Wavelength Window (1550 nm vs. 1310 nm), Modulation Bandwidth (10–80 GHz)',
           'Laser Linewidth (0–500 kHz), EDFA Noise Figure (3.5–8.5 dB)',
         ],
         computedMetrics: [
-          'Span Loss (dB), Accumulated CD (ps/nm), Pulse Broadening Factor, Constellation EVM (%), BER',
+          'Span Loss (dB), Accumulated CD (ps/nm), Pulse Broadening Factor, Envelope EVM (%), Output SNR (dB)',
         ],
         simplifiedAssumptions: [
-          'Assumes ideal carrier phase recovery baseline perturbed by configurable Lorentzian laser linewidth phase noise.',
+          'Assumes ideal carrier phase baseline perturbed by configurable Lorentzian laser linewidth phase noise.',
         ],
         observationPrompts: [
-          'Switch from 1550 nm to 1310 nm with CDC off: notice dispersion collapse near zero while span loss climbs from 0.20 to 0.35 dB/km.',
-          'Increase Symbol Rate from 32 to 128 GBaud at 1550 nm (CDC off) to confirm dispersion broadening scales quadratically with signal bandwidth.',
+          'Switch from 1550 nm to 1310 nm with CD equalization off: notice dispersion collapse near zero while span loss climbs from 0.20 to 0.35 dB/km.',
+          'Increase Modulation Bandwidth from 20 to 80 GHz at 1550 nm (CD off) to confirm dispersion broadening scales quadratically with signal bandwidth.',
         ],
       },
     ],
@@ -555,16 +553,10 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         scopeNote: 'Foundational textbook covering GVD transfer functions, EDFA ASE OSNR derivation, and coherent optical receivers.',
       },
       {
-        title: 'OIF 400ZR Implementation Agreement',
-        source: 'Optical Internetworking Forum (OIF)',
-        category: 'standard',
-        scopeNote: 'Industry standard for 400G coherent 64 GBaud DP-16QAM optical interfaces.',
-      },
-      {
-        title: 'MogedLab Single-Polarization Coherent Optical DSP Educational Model',
+        title: 'MogedLab Single-Polarization Coherent Optical Educational Model',
         source: 'MogedLab Educational Model',
         category: 'simplified-model',
-        scopeNote: 'Models single-polarization I/Q dispersion, ASE OSNR, and phase noise; full split-step Kerr nonlinear propagation is flagged conceptually.',
+        scopeNote: 'Models single-polarization I/Q dispersion, ASE OSNR, and laser phase noise for Analog Optical FM/AM; full split-step Kerr nonlinear propagation is flagged conceptually.',
       },
     ],
   },
@@ -573,16 +565,16 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
     applicationId: 'app-wireless-mimo',
     overview: {
       whatItDoes:
-        '5G NR and emerging 6G wireless networks combine wideband Orthogonal Frequency-Division Multiplexing (OFDM), adaptive QAM, and Massive MIMO phased-array beamforming across sub-6 GHz (FR1, e.g. 3.5 GHz) and millimeter-wave (FR2, e.g. 28 GHz) bands.',
+        'Millimeter-wave and phased-array MIMO wireless networks combine directional Uniform Linear Array (ULA) beamforming, multipath LTI channel equalization, and constant-envelope FM or AM propagation across sub-6 GHz (3.5 GHz) and millimeter-wave (28 GHz) bands.',
       whereUsed: [
-        'Urban 5G mid-band (3.5 GHz C-band) macro cells serving dense mobile users with 64T64R active antenna units.',
-        '28–39 GHz mmWave hot-spots (stadiums, transit hubs, fixed wireless access) exploiting 100–400 MHz wide channels.',
-        'Emerging 6G sub-THz and cell-free distributed MIMO research (100–300 GHz conceptual testbeds).',
+        'Urban mid-band (3.5 GHz) macro cells serving mobile users with multi-element active antenna arrays.',
+        '28–39 GHz mmWave point-to-point relays and hot-spot links exploiting 100–400 MHz wide channels.',
+        'Directional RF relay testbeds compensating building blockage and urban multipath delay spread.',
       ],
       whyItMatters:
-        'Millimeter-wave carriers deliver huge raw bandwidths but suffer ~18 dB higher free-space path loss than 3.5 GHz plus severe building blockage and rain fade. Massive MIMO arrays synthesize narrow electronically steered beams to recover link budget while OFDM turns frequency-selective urban multipath into flat per-subcarrier channels.',
+        'Millimeter-wave carriers deliver huge raw bandwidths but suffer ~18 dB higher free-space path loss than 3.5 GHz plus severe building blockage and rain fade. Phased-array beamforming synthesizes narrow electronically steered beams to recover link budget while LTI inverse filtering flattens frequency-selective urban multipath.',
       whatStudentsLearn:
-        'Students integrate Chapter 1 FFT orthogonal subcarriers, Chapter 4 multipath coherence bandwidth and propagation path loss, and Chapter 5 adaptive QPSK/16-QAM/64-QAM modulation into practical cellular link and array engineering.',
+        'Students integrate Chapter 1 I/Q complex array weights and LTI frequency-domain equalization, Chapter 3 constant-envelope FM vs. AM modulation, and Chapter 4 multipath coherence bandwidth and Friis path loss into practical directional wireless array engineering.',
     },
     objectives: [
       {
@@ -590,85 +582,86 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         code: 'LO-MIMO-1',
         bloomVerb: 'Calculate',
         statement:
-          'Compute free-space path loss across 3.5 GHz vs. 28 GHz, Uniform Linear Array (ULA) beamforming gain, approximate 3 dB beamwidth, and resulting SINR at a target user distance.',
+          'Compute free-space path loss across 3.5 GHz vs. 28 GHz, Uniform Linear Array (ULA) beamforming gain, approximate 3 dB beamwidth, and resulting Effective SNR at a target user distance.',
       },
       {
         id: 'mimo-lo-2',
         code: 'LO-MIMO-2',
         bloomVerb: 'Analyze',
         statement:
-          'Analyze why wideband channels exceeding coherence bandwidth Bc suffer frequency-selective fading and how cyclic-prefix OFDM + 1-tap equalization resolves multipath ISI.',
+          'Analyze why wideband channels exceeding coherence bandwidth Bc suffer frequency-selective fading notches H(f) and how an inverse LTI channel equalizer restores flat passband response.',
       },
       {
         id: 'mimo-lo-3',
         code: 'LO-MIMO-3',
         bloomVerb: 'Evaluate',
         statement:
-          'Evaluate the distinct physical roles of beamforming (SNR array gain + directional interference rejection) versus spatial multiplexing (parallel data layers bounded by channel rank) and avoid assuming N antennas yields N× single-user speed.',
+          'Evaluate how antenna count N sharpens beamwidth (~101.5°/N), making high-gain 64-element mmWave links sensitive to angular pointing misalignment.',
       },
       {
         id: 'mimo-lo-4',
         code: 'LO-MIMO-4',
         bloomVerb: 'Design',
         statement:
-          'Select band (3.5 vs. 28 GHz), array size, and adaptive modulation/coding (MCS) to satisfy throughput and reliability targets under LOS, NLOS blockage, and rain-fade conditions.',
+          'Select band (3.5 vs. 28 GHz), array size, channel bandwidth, and FM vs. AM mode to maximize Output SNR and Shannon channel capacity under LOS, NLOS blockage, and rain-fade conditions.',
       },
     ],
     architecture: {
       flowNodes: [
-        { id: 'adv-mimo-1', label: 'LDPC & QAM Mapper', sublabel: 'QPSK / 16-QAM / 64-QAM' },
-        { id: 'adv-mimo-2', label: 'IFFT + Cyclic Prefix', sublabel: 'OFDM wideband subcarriers' },
-        { id: 'adv-mimo-3', label: 'Precoder & N-ULA Weights', sublabel: 'w_m = exp(−j·m·π·sin θ0)' },
-        { id: 'adv-mimo-4', label: 'Multipath + Blockage', sublabel: 'FSPL + NLOS/Rain + Delay Spread' },
-        { id: 'adv-mimo-5', label: 'CP Strip & FFT Rx', sublabel: 'Converts echoes to H[k]·X[k]' },
-        { id: 'adv-mimo-6', label: '1-Tap Eq & LLR Decoder', sublabel: 'Y[k]/H[k] → Adaptive MCS' },
+        { id: 'adv-mimo-1', label: 'Baseband Waveform', sublabel: 'Continuous m(t)' },
+        { id: 'adv-mimo-2', label: 'FM / AM Modulator', sublabel: 'Angle or envelope carrier' },
+        { id: 'adv-mimo-3', label: 'N-ULA Beamformer', sublabel: 'w_m = exp(−j·m·π·sin θ0)' },
+        { id: 'adv-mimo-4', label: 'Multipath + Blockage', sublabel: 'FSPL + NLOS/Rain + τ_rms' },
+        { id: 'adv-mimo-5', label: 'LTI Channel Eq H⁻¹(f)', sublabel: 'Flattens echo notches' },
+        { id: 'adv-mimo-6', label: 'Demodulator & Metrics', sublabel: 'Output SNR & Capacity' },
       ],
       blockRoles: [
         {
-          block: 'Adaptive MCS & LDPC Baseband Processor',
-          stage: 'Physical Layer Framing',
-          role: 'Maps coded bits onto QPSK, 16-QAM, or 64-QAM (and 256-QAM in high-SINR 5G NR) based on Channel Quality Indicator feedback.',
-          keyMetricOrSpec: '2–8 bits/symbol, LDPC code rate 0.3–0.93',
+          block: 'Continuous-Wave FM / AM Exciter',
+          stage: 'Transmitter Modulation',
+          role: 'Encodes baseband waveforms onto constant-envelope FM (resistant to amplitude fading dips) or linear AM across 100–400 MHz passbands.',
+          keyMetricOrSpec: 'FM Carson BW vs. AM double-sideband occupancy',
         },
         {
-          block: 'IFFT + Cyclic-Prefix OFDM Modulator',
-          stage: 'Multi-Carrier Baseband',
-          role: 'Splits a 100–400 MHz channel into hundreds/thousands of narrow Δf = 30–120 kHz subcarriers and prepends a cyclic prefix longer than multipath excess delay.',
-          keyMetricOrSpec: 'Subcarrier spacing 30 kHz (FR1) / 120 kHz (FR2)',
-        },
-        {
-          block: 'N-Element ULA Beamformer / Active Antenna Unit',
+          block: 'N-Element ULA Beamformer / Active Antenna Array',
           stage: 'Spatial RF Front End',
           role: 'Applies progressive complex weights across λ/2-spaced patch elements to concentrate radiated power toward user angle θ_user.',
           keyMetricOrSpec: 'Array gain up to 10·log10(N) dB; 3 dB BW ≈ 101.5°/N',
         },
         {
-          block: '1-Tap Frequency-Domain Equalizer',
-          stage: 'OFDM Digital Receiver',
-          role: 'Divides each received subcarrier Y[k] by estimated complex channel response H[k] instead of running expensive long time-domain FIR equalizers.',
-          keyMetricOrSpec: 'Valid whenever Tcp > τ_max and Δf ≪ Bc',
+          block: '4-Tap Urban Multipath Channel h(t)',
+          stage: 'Propagation Environment',
+          role: 'Combines FSPL, LOS/NLOS/Rain excess loss, and delayed building echoes scaled by RMS delay spread τ_rms.',
+          keyMetricOrSpec: 'Bc ≈ 1 / (5·τ_rms), path loss exponent scaling',
+        },
+        {
+          block: 'LTI Frequency-Domain Channel Equalizer',
+          stage: 'Receiver Filter Stage',
+          role: 'Applies regularized inverse response H⁻¹(f) to cancel multipath amplitude ripples and phase spin across the passband.',
+          keyMetricOrSpec: 'Reduces Distortion (%) and lifts Output SNR',
         },
       ],
       domainDistinctions: [
         {
-          title: '5G Commercial Reality vs. Emerging 6G Concepts',
+          title: 'Sub-6 GHz (3.5 GHz) Coverage vs. 28 GHz mmWave Capacity',
           detail:
-            '5G NR (3GPP Release 15–18) operationally deploys sub-6 GHz (3.5 GHz) Massive MIMO and 24–39 GHz mmWave OFDM/QAM today. 6G (targeted ~2030+) remains an active research topic exploring sub-THz (100–300 GHz) bands, reconfigurable intelligent surfaces (RIS), and AI-native air interfaces—marked clearly as emerging research rather than current standard deployments.',
+            'Raising carrier frequency from 3.5 GHz to 28 GHz increases Free-Space Path Loss by +18.06 dB at identical distance and suffers 15–30 dB shadow blockage behind walls, requiring 32–64 element ULA arrays to synthesize pencil beams that compensate propagation loss.',
         },
         {
-          title: 'Beamforming Gain vs. Spatial Multiplexing Gain (Critical Clarification)',
+          title: 'Beamforming Gain vs. Channel Bandwidth in Shannon Capacity',
           detail:
-            'Increasing base-station ULA elements from N = 4 to N = 64 sharpens the beam and raises received SNR by up to 10·log10(64/4) = +12.04 dB (logarithmic SNR gain), which boosts throughput only logarithmically via Shannon capacity or enables higher QAM order. Multiplying throughput by K× requires K independent spatial layers (multi-stream MIMO), bounded by min(Nt, Nr) and multipath scattering rank—NOT simply N antennas!',
+            'Increasing base-station ULA elements from N = 4 to N = 64 raises Effective SNR by +12.04 dB, which increases Shannon capacity C = B·log₂(1 + SNR_eff) logarithmically—whereas widening RF channel bandwidth B scales capacity linearly when SNR remains sufficient.',
         },
       ],
     },
     engineeringPrinciples: [
       {
-        id: 'mimo-prin-ofdm',
-        title: 'OFDM Subcarriers & Multipath Coherence Bandwidth',
+        id: 'mimo-prin-multipath',
+        title: 'Multipath Coherence Bandwidth & LTI Channel Equalization',
         explanation:
-          'Urban reflections create delayed echoes with RMS delay spread τ_rms (50–300 ns), causing coherence bandwidth Bc ≈ 1/(5τ_rms) to shrink far below a 100–400 MHz signal bandwidth. OFDM partitions the channel into narrow subcarriers (Δf ≪ Bc) via FFT/IFFT so each subcarrier experiences flat fading, connecting Chapter 1 FFTs and Chapter 4 multipath channels.',
+          'Urban reflections create delayed echoes with RMS delay spread τ_rms (20–400 ns), causing coherence bandwidth Bc ≈ 1/(5τ_rms) to shrink below wide channel bandwidths. Chapter 1 Fourier LTI transfer analysis explains frequency-selective fading notches |H(f)| and inverse equalization.',
         chapterLinks: [
+          { chapterId: 'dc-ch1', topicId: 'ch1-topic-lti', equationId: 'eq-frequency-response', label: 'Ch 1 · LTI Frequency Response' },
           { chapterId: 'dc-ch1', topicId: 'ch1-topic-3', equationId: 'eq-fourier-transform', label: 'Ch 1 · Fourier & Spectral Domain' },
         ],
       },
@@ -683,13 +676,13 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
         ],
       },
       {
-        id: 'mimo-prin-qam',
-        title: 'Adaptive QPSK / 16-QAM / 64-QAM Trade-Off',
+        id: 'mimo-prin-capacity',
+        title: 'Analog FM/AM Fading Resilience & Shannon–Hartley Bound',
         explanation:
-          'As pointing errors, building blockage, or path distance lower effective SINR, the scheduler steps down from 64-QAM (6 bits/sym) to 16-QAM or QPSK (2 bits/sym) to maintain target BLER—directly applying Chapter 5 QAM/PSK constellations and Shannon efficiency bounds.',
+          'When pointing errors, building blockage, or path distance lower Effective SNR, constant-envelope FM preserves waveform integrity better than amplitude-sensitive AM, while Chapter 1 Shannon capacity benchmarks total link capability across B.',
         chapterLinks: [
-          { chapterId: 'dc-ch5', topicId: 'ch5-topic-9', equationId: 'eq-mqam-ber', label: 'Ch 5 · M-QAM Performance' },
-          { chapterId: 'dc-ch5', topicId: 'ch5-topic-10', equationId: 'eq-mod-spectral-eff', label: 'Ch 5 · Spectral Efficiency Trade-Off' },
+          { chapterId: 'dc-ch1', topicId: 'ch1-topic-0', equationId: 'eq-shannon-hartley-preview', label: 'Ch 1 · Shannon–Hartley Bound' },
+          { chapterId: 'dc-ch4', topicId: 'ch4-topic-2', equationId: 'eq-fom-fm', label: 'Ch 4 · FM vs. AM SNR Gain' },
         ],
       },
     ],
@@ -715,23 +708,23 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
       },
       {
         id: 'adv-mimo-eq-cap',
-        name: 'Coherence Bandwidth, Practical Spectral Efficiency & Shannon Bound',
+        name: 'Coherence Bandwidth & Shannon–Hartley Channel Capacity',
         latex:
-          'B_c \\approx \\frac{1}{5\\tau_{\\text{rms}}}, \\qquad \\eta_{\\text{prac}} = \\log_2(M)\\cdot R_c\\cdot(1 - \\text{OH}) \\le \\log_2(1 + \\text{SINR})',
+          'B_c \\approx \\frac{1}{5\\tau_{\\text{rms}}}, \\qquad \\eta_S = \\log_2(1 + \\text{SNR}_{\\text{eff}}), \\qquad C = B \\cdot \\log_2(1 + \\text{SNR}_{\\text{eff}})',
         variables: [
           { symbol: '\\tau_{\\text{rms}}', meaning: 'Multipath root-mean-square delay spread', unit: 's' },
-          { symbol: 'M', meaning: 'QAM constellation order (4, 16, 64)', unit: 'symbols' },
-          { symbol: 'R_c', meaning: 'Channel coding rate (e.g. 0.75 for LDPC)', unit: 'dimensionless' },
-          { symbol: '\\text{OH}', meaning: 'Cyclic prefix, DMRS pilots, and control overhead fraction', unit: 'dimensionless' },
+          { symbol: 'B', meaning: 'Assigned RF channel bandwidth (100–400 MHz)', unit: 'Hz' },
+          { symbol: '\\eta_S', meaning: 'Shannon spectral efficiency ceiling', unit: 'bps/Hz' },
+          { symbol: 'C', meaning: 'Theoretical Shannon–Hartley channel capacity', unit: 'bps' },
         ],
         assumptions: [
-          'Single-stream MIMO layer (for K independent spatial streams, multiply practical capacity by K ≤ min(Nt, Nr)).',
+          'Single spatial beam stream over an AWGN-bounded multipath channel.',
           '50% frequency correlation approximation for coherence bandwidth Bc.',
         ],
         whenToUse:
-          'Use to verify whether subcarrier spacing Δf ≪ Bc holds and to benchmark real modulated throughput against the Shannon–Hartley ceiling.',
+          'Use to verify whether channel bandwidth B exceeds Bc (requiring LTI equalization) and to evaluate theoretical capacity across 3.5 vs. 28 GHz links.',
         physicalInterpretation:
-          'Wideband channels look deeply notched across 100–400 MHz, yet each narrow OFDM subcarrier sees nearly constant gain H[k]; real throughput falls ~2–4 dB short of Shannon due to finite QAM constellations and overhead.',
+          'When B ≫ Bc, delayed echoes carve deep notches across the frequency response |H(f)|, distorting analog envelopes unless inverse LTI filtering restores flat magnitude and linear phase.',
       },
       {
         id: 'adv-mimo-eq-fspl',
@@ -740,7 +733,7 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
           '\\text{FSPL}_{\\text{dB}} = 20\\log_{10}\\!\\left(\\frac{4\\pi d f_c}{c}\\right), \\qquad \\text{SNR}_{\\text{eff}} = \\text{SNR}_0 - \\Delta\\text{FSPL}(d, f_c) - L_{\\text{block}} + G_{\\text{array}}(\\theta)',
         variables: [
           { symbol: 'd', meaning: 'Base-station to user equipment range (25–600 m)', unit: 'm' },
-          { symbol: 'f_c', meaning: 'Carrier frequency (3.5 GHz FR1 vs. 28 GHz FR2)', unit: 'Hz' },
+          { symbol: 'f_c', meaning: 'Carrier frequency (3.5 GHz vs. 28 GHz)', unit: 'Hz' },
           { symbol: 'L_{\\text{block}}', meaning: 'Excess NLOS diffraction/foliage/rain blockage loss', unit: 'dB' },
           { symbol: 'G_{\\text{array}}', meaning: 'Directional ULA beamforming gain (dB)', unit: 'dB' },
         ],
@@ -754,95 +747,89 @@ export const advancedApplicationGuidesPart1: AdvancedApplicationGuide[] = [
       },
     ],
     systemComparison: {
-      title: 'Sub-6 GHz vs. 28 GHz mmWave 5G NR & 6G Research Horizon',
-      subtitle: 'Propagation, bandwidth, and hardware trade-offs across frequency bands',
-      columns: ['5G Sub-6 GHz (FR1, 3.5 GHz)', '5G mmWave (FR2, 28 GHz)', 'Emerging 6G Research (Sub-THz, > 100 GHz)'],
+      title: 'Sub-6 GHz vs. 28 GHz mmWave Phased-Array Propagation Trade-Offs',
+      subtitle: 'Comparing coverage reach, channel bandwidth, beamwidth, and blockage resilience',
+      columns: ['Sub-6 GHz Array (3.5 GHz)', 'mmWave Array (28 GHz)', 'LTI Equalized vs. Unequalized Multipath'],
       rows: [
         {
           criterion: 'Channel Bandwidths',
-          values: ['20 – 100 MHz per carrier', '100 – 400 MHz per carrier (multi-CC up to 800 MHz)', '1 – 10+ GHz experimental spectrum (research)'],
+          values: ['20 – 100 MHz macro channels', '100 – 400 MHz wideband channels', 'Wideband channels where B > Bc'],
         },
         {
           criterion: 'FSPL at 150 m & Diffraction',
-          values: ['86.9 dB; strong diffraction/penetration through walls & foliage', '104.9 dB (+18.1 dB vs 3.5 GHz); severe shadow blockage (15–30 dB) & rain fade', '> 116 dB + molecular O2/H2O absorption peaks'],
+          values: ['86.9 dB; strong diffraction/penetration through walls & foliage', '104.9 dB (+18.1 dB vs 3.5 GHz); severe shadow blockage (15–30 dB) & rain fade', 'Building echoes create 4-tap delay spread (20–400 ns)'],
         },
         {
           criterion: 'Typical Array & Beamwidth',
-          values: ['8–64T64R macro panel; wide coverage sectors + MU-MIMO', '64–256 tiny patch elements in palm-sized panel; pencil beams (< 2–4°)', 'Ultra-massive / holographic / RIS-assisted arrays (conceptual)'],
+          values: ['8–64 element macro panel; wider sector beams', '32–64+ tiny patch elements; narrow pencil beams (< 2–4°)', 'Equalizer applies regularized H⁻¹(f) across passband'],
         },
         {
-          criterion: 'Deployment Status',
-          values: ['Standard global 5G macro coverage layer (3GPP Rel-15+)', 'Standard commercial hot-spot & FWA layer (3GPP Rel-15+)', 'Pre-standard academic & 3GPP Rel-20/21 exploratory research'],
+          criterion: 'Analog Waveform Behavior',
+          values: ['Stable coverage; FM preserves SNR across shadow dips', 'High array gain lifts Effective SNR & Shannon capacity', 'Equalization sharply lowers envelope Distortion (%) & restores Output SNR'],
         },
       ],
     },
     interactiveExperiments: [
       {
         id: 'adv-mimo-exp-1',
-        title: 'ULA Beam Steering, Range/Blockage Path Loss & OFDM Equalization',
+        title: 'ULA Beam Steering, Range/Blockage Path Loss & LTI Multipath Equalization',
         objective:
-          'Measure ULA array gain vs. steering error, observe FSPL + NLOS/rain penalties across 3.5 vs. 28 GHz, and verify 1-tap OFDM subcarrier equalization across delay spreads.',
+          'Measure ULA array gain vs. steering error, observe FSPL + NLOS/rain penalties across 3.5 vs. 28 GHz, and verify inverse LTI channel equalization across urban delay spreads.',
         controlsUsed: [
           'Operating Band (3.5 vs. 28 GHz), Antenna Elements (4–64), Bandwidth (100–400 MHz)',
           'Steering Angle vs. User Angle, User Distance (25–600 m), Channel Condition (LOS / NLOS Blocked / Rain Fade)',
-          'Modulation (QPSK / 16-QAM / 64-QAM), Delay Spread (20–400 ns), 1-Tap Equalization Toggle',
+          'Modulation (Analog FM vs. AM), Delay Spread (20–400 ns), LTI Channel Equalizer Toggle',
         ],
         computedMetrics: [
-          'FSPL + Excess Loss (dB), Array Gain (dB), Effective SNR (dB), Spectral Efficiency (bps/Hz), Shannon Bound (bps/Hz), Throughput (Mbps), EVM (%), Gray-Coded BER',
+          'FSPL + Excess Loss (dB), Array Gain (dB), Effective SNR (dB), Shannon Bound (bps/Hz), Channel Capacity (Mbps), Output SNR (dB), Distortion (%)',
         ],
         simplifiedAssumptions: [
-          'Models a 64-subcarrier cyclic-prefix OFDM block with λ/2 ULA isotropic elements and single-stream beamforming.',
+          'Models a 4-tap urban multipath channel with λ/2 ULA isotropic elements and single-stream beamforming.',
         ],
         observationPrompts: [
-          'At 28 GHz and N = 64, shift Steering Angle 5° away from User Angle and note how quickly BER degrades compared with N = 8.',
-          'Switch Channel Condition from LOS to NLOS Blocked at 28 GHz vs. 3.5 GHz and compare spectral efficiency against the Shannon limit.',
+          'At 28 GHz and N = 64, shift Steering Angle 5° away from User Angle and note how quickly Effective SNR and Output SNR drop compared with N = 8.',
+          'Switch Channel Condition from LOS to NLOS Blocked at 28 GHz vs. 3.5 GHz and compare Channel Capacity and Output SNR.',
         ],
       },
       {
         id: 'adv-mimo-exp-2',
-        title: 'Multipath Coherence Bandwidth vs. 1-Tap OFDM Subcarrier Equalization',
+        title: 'Multipath Coherence Bandwidth vs. LTI Channel Equalization',
         objective:
-          'Correlate RMS delay spread with OFDM subcarrier fading dips and test adaptive QAM order selection.',
+          'Correlate RMS delay spread with frequency-selective multipath notches |H(f)| and compare Analog FM against AM with LTI equalization ON vs. OFF.',
         controlsUsed: [
-          'Multipath Delay Spread τ_rms (20–400 ns), 1-Tap OFDM Equalization Toggle',
-          'Subcarrier Modulation (QPSK, 16-QAM, 64-QAM), Channel Bandwidth (100–400 MHz)',
+          'Multipath Delay Spread τ_rms (20–400 ns), LTI Channel Equalizer Toggle',
+          'Carrier Modulation (Analog FM vs. AM), Channel Bandwidth (100–400 MHz)',
         ],
         computedMetrics: [
-          'Coherence Bandwidth Bc (MHz), Subcarrier |H(k)| Ripple, Constellation EVM (%), Throughput (Mbps)',
+          'Coherence Bandwidth Bc (MHz), Channel Frequency Response |H(f)| Ripple, Waveform Distortion (%), Output SNR (dB)',
         ],
         simplifiedAssumptions: [
-          'Assumes cyclic-prefix length exceeds maximum channel tap delay so inter-symbol interference is eliminated prior to 1-tap division.',
+          'Uses a regularized inverse filter H⁻¹(f) to avoid unbounded noise amplification inside deep spectral nulls.',
         ],
         observationPrompts: [
-          'Raise τ_rms to 300 ns with 1-tap equalization OFF and watch 64-QAM collapse due to frequency-dependent phase spin across subcarriers.',
-          'Enable 1-tap equalization and check how deeply faded subcarriers still elevate noise after division by small |H(k)|.',
+          'Raise τ_rms to 280 ns with LTI Channel Equalizer OFF and observe deep frequency notches alongside rising waveform Distortion (%).',
+          'Enable LTI Channel Equalizer and observe Output SNR recovery and notice why deep spectral nulls still limit noise floor.',
         ],
       },
     ],
     references: [
       {
-        title: '3GPP TS 38.101 & TS 38.211: NR User Equipment Radio Transmission and Physical Channels / Modulation',
-        source: '3rd Generation Partnership Project (3GPP)',
-        category: 'standard',
-        scopeNote: 'Authoritative 5G NR specification for FR1/FR2 frequency bands, OFDM numerologies, CP durations, and QPSK–256QAM modulation.',
-      },
-      {
-        title: 'ITU-R M.2160: Framework and Overall Objectives of the Future Development of IMT for 2030 and Beyond (6G)',
-        source: 'International Telecommunication Union (ITU-R)',
-        category: 'emerging-research',
-        scopeNote: 'Defines emerging 6G vision and research directions (sub-THz, RIS, integrated sensing); not yet a deployed radio standard.',
-      },
-      {
-        title: 'Fundamentals of 5G Mobile Networks / Wireless Communications (Tse & Viswanath)',
-        source: 'J. Rodriguez (Wiley) / D. Tse & P. Viswanath (Cambridge)',
+        title: 'Wireless Communications: Principles and Practice / Tse & Viswanath',
+        source: 'T. S. Rappaport (Prentice Hall) / D. Tse & P. Viswanath (Cambridge)',
         category: 'textbook',
-        scopeNote: 'Rigorous undergraduate/graduate coverage of MIMO capacity, beamforming vs. multiplexing, coherence bandwidth, and OFDM.',
+        scopeNote: 'Standard undergraduate/graduate coverage of multipath delay spread, coherence bandwidth, ULA beamforming, and Shannon capacity.',
       },
       {
-        title: 'MogedLab Single-Stream ULA + 64-Subcarrier OFDM Simulation Model',
+        title: 'Antenna Theory: Analysis and Design (4th Ed.)',
+        source: 'Constantine A. Balanis (Wiley)',
+        category: 'textbook',
+        scopeNote: 'Authoritative derivations of Uniform Linear Array factors, 3 dB beamwidth, and grating-lobe array geometry.',
+      },
+      {
+        title: 'MogedLab Single-Stream ULA + 4-Tap Multipath Analog Model',
         source: 'MogedLab Educational Model',
         category: 'simplified-model',
-        scopeNote: 'Uses 64 OFDM subcarriers, isotropic λ/2 ULA elements, and idealized 1-tap ZF channel knowledge for visual clarity.',
+        scopeNote: 'Uses isotropic λ/2 ULA elements, a 4-tap deterministic multipath impulse response, and regularized LTI equalization for visual clarity.',
       },
     ],
   },

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, ChevronDown, ChevronUp, Sliders } from 'lucide-react';
+import { ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import { useChartTheme } from '../../../context/ThemeContext';
 import { useSimulationPlayback } from '../../../hooks/useSimulationPlayback';
 import { runSdrPlatformSimulation } from '../../../simulation-engine/experiments/sdrPlatformEngine';
@@ -52,7 +52,7 @@ export function SdrExperimentPanel({
         >
           <span className="inline-flex min-w-0 items-center gap-2">
             <Sliders className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
-            <span className="truncate">Adjust SDR ({params.modulation.toUpperCase()} · {params.adcBits}-bit ADC)</span>
+            <span className="truncate">Adjust SDR ({params.modulation.toUpperCase()} · LO {params.tuningFreqMhz} MHz)</span>
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[var(--ml-text-muted)]">
             <span>{mobileControlsOpen ? 'Hide' : 'Controls'}</span>
@@ -62,20 +62,19 @@ export function SdrExperimentPanel({
 
         <section className={`${mobileControlsOpen ? 'block' : 'hidden'} lg:block ml-card rounded-2xl border p-4 sm:p-5 space-y-4 text-[15px]`}>
           <h2 className="ml-h3 text-[var(--ml-accent-text)]">
-            SDR Front-End &amp; DSP Pipeline
+            SDR I/Q Front-End &amp; Filter Controls
           </h2>
 
           {/* Modulation Mode */}
           <div className="space-y-2">
-            <div className="font-medium text-[var(--ml-text-secondary)]">RF Waveform Mode</div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="font-medium text-[var(--ml-text-secondary)]">Analog RF Waveform Mode</div>
+            <div className="grid grid-cols-2 gap-2">
               {(
                 [
                   { id: 'ssb-usb', label: 'SSB-USB' },
                   { id: 'am', label: 'AM' },
                   { id: 'dsb-sc', label: 'DSB-SC' },
                   { id: 'fm', label: 'FM' },
-                  { id: 'qpsk', label: 'QPSK' },
                 ] as const
               ).map((m) => (
                 <button
@@ -86,24 +85,6 @@ export function SdrExperimentPanel({
                   className="ml-chip w-full !min-h-[40px] !px-2 font-mono text-xs sm:text-[13px]"
                 >
                   {m.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* ADC Resolution */}
-          <div className="space-y-2">
-            <div className="font-medium text-[var(--ml-text-secondary)]">ADC Quantization Resolution</div>
-            <div className="grid grid-cols-3 min-[360px]:grid-cols-5 gap-1.5">
-              {([4, 6, 8, 12, 16] as const).map((bits) => (
-                <button
-                  key={bits}
-                  type="button"
-                  onClick={() => onChange({ ...params, adcBits: bits })}
-                  data-active={params.adcBits === bits}
-                  className="ml-chip w-full !min-h-[40px] !px-1 font-mono text-xs sm:text-sm"
-                >
-                  {bits}b
                 </button>
               ))}
             </div>
@@ -122,7 +103,7 @@ export function SdrExperimentPanel({
 
           <SliderRow
             id="sdr-lpf"
-            label="FIR LPF Cutoff Ratio (fc / fs)"
+            label="LPF Cutoff Ratio (fc / fspan)"
             value={params.lpfCutoffRatio}
             min={0.1}
             max={0.45}
@@ -174,7 +155,7 @@ export function SdrExperimentPanel({
           {isAdvancedMode && (
             <div className="space-y-4 border-t border-[var(--ml-border)] pt-3.5">
               <div className="space-y-2">
-                <div className="font-medium text-[var(--ml-text-secondary)]">DSP Sample Rate</div>
+                <div className="font-medium text-[var(--ml-text-secondary)]">IF Analysis Span</div>
                 <div className="grid grid-cols-3 gap-2">
                   {([4096, 8192, 16384] as const).map((fs) => (
                     <button
@@ -184,7 +165,7 @@ export function SdrExperimentPanel({
                       data-active={params.sampleRateKsps === fs}
                       className="ml-chip w-full !min-h-[40px] !px-2 font-mono text-xs sm:text-[13px]"
                     >
-                      {(fs / 1024).toFixed(0)}k sps
+                      {(fs / 1024).toFixed(0)}k Hz
                     </button>
                   ))}
                 </div>
@@ -193,9 +174,9 @@ export function SdrExperimentPanel({
               <SliderRow
                 id="sdr-tone"
                 label="Baseband Test Tone (f_m)"
-                value={params.toneFreqHz ?? 240}
+                value={Math.min(600, params.toneFreqHz ?? 240)}
                 min={120}
-                max={6000}
+                max={600}
                 step={40}
                 unit="Hz"
                 onChange={(v) => onChange({ ...params, toneFreqHz: v })}
@@ -218,32 +199,17 @@ export function SdrExperimentPanel({
 
       {/* Right Displays & Telemetry */}
       <div className="min-w-0 lg:col-span-8 space-y-4 sm:space-y-5">
-        {sim.isAliased && (
-          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-            <span>
-              Spectral Aliasing Detected: Test tone {sim.toneFreqHz} Hz exceeds Nyquist limit ({sim.nyquistFreqHz.toFixed(0)} Hz) at {params.sampleRateKsps} sps and folds to an apparent ghost tone at {sim.apparentToneHz.toFixed(0)} Hz!
-            </span>
-          </div>
-        )}
-
         <section className="ml-card rounded-2xl border p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="ml-h3">
-              ADC Quantization, I/Q Balance &amp; Demodulator Telemetry
+              I/Q Down-Conversion, Image Rejection &amp; LTI Filter Telemetry
             </h2>
             <span className="font-mono text-xs sm:text-sm text-[var(--ml-accent-text)]">
-              LO {params.tuningFreqMhz} MHz · {params.adcBits}-bit ADC · {params.modulation.toUpperCase()}
+              LO {params.tuningFreqMhz} MHz · {params.modulation.toUpperCase()} · {params.hilbertEnabled ? 'Hilbert Analytic' : 'Real Mixer'}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-3 xl:grid-cols-5">
-            <MetricCard label="Ideal SQNR" value={`${sim.theoreticalSqnrDb.toFixed(1)} dB`} />
-            <MetricCard
-              label="Measured SQNR"
-              value={`${sim.measuredSqnrDb.toFixed(1)} dB`}
-              accent="text-[var(--ml-accent-text)]"
-            />
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-4">
             <MetricCard
               label="Image Rejection"
               value={`${sim.imageRejectionRatioDb.toFixed(1)} dB`}
@@ -252,6 +218,11 @@ export function SdrExperimentPanel({
             <MetricCard
               label="LPF Cutoff"
               value={`${sim.lpfCutoffHz.toFixed(0)} Hz`}
+              accent="text-[var(--ml-accent-text)]"
+            />
+            <MetricCard
+              label="IF Carrier Offset"
+              value={`${sim.carrierOffsetHz} Hz`}
             />
             <MetricCard
               label="Output SNR"
@@ -261,17 +232,17 @@ export function SdrExperimentPanel({
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-xl border border-[var(--ml-border)] bg-[var(--ml-surface-soft)] px-3.5 py-2.5 font-mono text-xs text-[var(--ml-text-secondary)]">
-            <span>Nyquist fs/2 = {sim.nyquistFreqHz.toFixed(0)} Hz</span>
-            <span>Quant Step Δ = {sim.quantizationStepV.toFixed(4)} V</span>
-            <span>512-pt FFT Δf = {sim.fftBinResolutionHz.toFixed(1)} Hz/bin</span>
+            <span>IF Span = {sim.ifSpanHz} Hz</span>
+            <span>Tone f_m = {sim.toneFreqHz} Hz</span>
+            <span>FFT Δf = {sim.fftBinResolutionHz.toFixed(1)} Hz/bin</span>
           </div>
           <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
-            Scope note: Models digital sampling, quantization, quadrature DDC, and FIR filtering on a normalized discrete DSP grid; RF front-end LNA saturation, local-oscillator phase noise, and real anti-aliasing analog filters are neglected.
+            Scope note: Models continuous-equivalent quadrature I/Q down-conversion, Hilbert analytic image cancellation, and windowed-sinc LTI low-pass filtering on an educational IF grid; front-end LNA saturation and LO phase drift are neglected.
           </p>
         </section>
 
         <SimulationPlaybackBar
-          dynamicLabel="DSP Sample Flow"
+          dynamicLabel="Signal Flow"
           staticLabel="Static View"
           mode={playback.mode}
           onModeChange={playback.setMode}
@@ -285,14 +256,14 @@ export function SdrExperimentPanel({
           totalSteps={sampleCount}
           currentStep={playback.cursorIndex}
           onSeekStep={playback.scrubToIndex}
-          seekLabel="DSP sample pipeline position"
+          seekLabel="SDR baseband pipeline position"
           progressPct={
             sampleCount > 1 ? (playback.cursorIndex / (sampleCount - 1)) * 100 : 0
           }
-          stageLabel={`${params.adcBits}-bit ADC Quantization → DDC → ${params.hilbertEnabled ? 'Hilbert Analytic Conversion → ' : ''}33-Tap FIR LPF (${sim.lpfCutoffHz.toFixed(0)} Hz) → ${params.modulation.toUpperCase()} Demod`}
+          stageLabel={`RF Front-End → Quadrature DDC → ${params.hilbertEnabled ? 'Hilbert Analytic Conversion → ' : ''}LTI Low-Pass Filter (${sim.lpfCutoffHz.toFixed(0)} Hz) → ${params.modulation.toUpperCase()} Demod`}
           readoutText={
             activeSample
-              ? `Sample ${activeIdx! + 1}/${sampleCount} · Ref m(t) = ${activeSample.original.toFixed(2)} · DSP Recovered = ${activeSample.recovered.toFixed(2)}`
+              ? `Step ${activeIdx! + 1}/${sampleCount} · Ref m(t) = ${activeSample.original.toFixed(2)} · Demod Out = ${activeSample.recovered.toFixed(2)}`
               : 'Static full SDR pipeline frame'
           }
         />
@@ -318,11 +289,11 @@ export function SdrExperimentPanel({
         <div className="grid gap-5 md:grid-cols-12 lg:grid-cols-1 xl:grid-cols-12">
           <div className="min-w-0 md:col-span-7 lg:col-span-1 xl:col-span-7 space-y-5">
             <MultiTraceSvgPlot
-              title="33-Tap Hann-Windowed Sinc FIR Filter |H(f)|"
-              subtitle={`Passband cutoff fc = ${sim.lpfCutoffHz.toFixed(0)} Hz suppresses out-of-band images & quantization noise`}
+              title="Windowed-Sinc LTI Low-Pass Filter |H(f)|"
+              subtitle={`Passband cutoff fc = ${sim.lpfCutoffHz.toFixed(0)} Hz suppresses out-of-band mixing products & noise`}
               series={[
                 {
-                  label: 'FIR Magnitude |H(f)| (dB)',
+                  label: 'Filter Magnitude |H(f)| (dB)',
                   color: palette.traceMessage,
                   values: sim.filterResponseDb.map((f) => f.magDb),
                 },
@@ -332,12 +303,12 @@ export function SdrExperimentPanel({
               xLeftLabel="0 Hz"
               xRightLabel={`${Math.round(params.sampleRateKsps / 2)} Hz`}
               heightClass="h-40"
-              ariaLabel="SDR digital FIR low-pass filter frequency response"
+              ariaLabel="SDR LTI low-pass filter frequency response"
             />
 
             <MultiTraceSvgPlot
               title="Recovered Baseband vs. Reference Message"
-              subtitle="Time-domain output after ADC quantization, DDC, FIR LPF, and demodulation"
+              subtitle="Time-domain output after quadrature DDC, low-pass filtering, and analog demodulation"
               series={[
                 { label: 'Reference m(t)', color: palette.mode === 'light' ? '#64748b' : '#94a3b8', values: sim.iqSamples.map((s) => s.original) },
                 { label: 'Recovered Output', color: palette.tracePrimary, values: sim.iqSamples.map((s) => s.recovered) },

@@ -36,7 +36,7 @@ test('Experiment registry maps all 6 engineering applications cleanly', () => {
   assert.equal(isValidExperimentId(null), false);
 });
 
-test('Satellite link engine models Friis FSPL, FM gain, and digital BPSK/QPSK BER', () => {
+test('Satellite link engine models Friis FSPL, FM/PM constant envelope, C/N0, delay, and Doppler', () => {
   const defaults = APPLICATION_EXPERIMENT_REGISTRY['satellite-telemetry'].defaultParams;
   const sBandFm = runSatelliteLinkSimulation(defaults);
   const kaBandFm = runSatelliteLinkSimulation({
@@ -53,19 +53,11 @@ test('Satellite link engine models Friis FSPL, FM gain, and digital BPSK/QPSK BE
     sBandFm.postDetectionSnrDb > sBandFm.preDetectionSnrDb,
     'Wideband FM should provide post-detection SNR gain above threshold'
   );
-  assert.equal(sBandFm.digitalBer, null);
 
-  const qpsk = runSatelliteLinkSimulation({ ...defaults, modulation: 'qpsk' });
-  const stressedBpsk = runSatelliteLinkSimulation({
-    ...defaults,
-    band: 'ka-band',
-    carrierFreqGHz: 26.5,
-    modulation: 'bpsk',
-    slantRangeKm: 36000,
-    rxAntennaGainDbi: 38,
-  });
-  assert.ok(qpsk.digitalBer !== null && Number.isFinite(qpsk.digitalBer));
-  assert.ok(stressedBpsk.digitalBer !== null && stressedBpsk.digitalBer > 0.01 && stressedBpsk.digitalBer < 0.5);
+  const pmLink = runSatelliteLinkSimulation({ ...defaults, modulation: 'pm', fmBeta: 2.0 });
+  assert.ok(Number.isFinite(pmLink.postDetectionSnrDb));
+  assert.ok(pmLink.occupiedBandwidthKhz > 0);
+  assert.ok(sBandFm.cn0DbHz > 40);
 });
 
 test('Radar engine compresses LFM chirp range resolution and extracts signed Doppler shift', () => {
@@ -94,19 +86,23 @@ test('Radar engine compresses LFM chirp range resolution and extracts signed Dop
   assert.ok(receding.dopplerShiftHz < 0, 'Negative radial velocity must produce negative Doppler shift');
 });
 
-test('Optical fiber engine applies chromatic dispersion and recovers constellation via DSP CDC', () => {
+test('Optical fiber engine applies chromatic dispersion and recovers analog envelope via LTI CD compensation', () => {
   const defaults = APPLICATION_EXPERIMENT_REGISTRY['optical-fiber'].defaultParams;
-  const withCdc = runOpticalFiberSimulation({ ...defaults, modulation: '16qam' });
+  const withCdc = runOpticalFiberSimulation({ ...defaults, modulation: 'analog-fm' });
   const withoutCdc = runOpticalFiberSimulation({
     ...defaults,
-    modulation: '16qam',
+    modulation: 'analog-fm',
     cdCompensationEnabled: false,
   });
 
   assert.ok(
     withoutCdc.evmPct > withCdc.evmPct + 10,
-    'Disabling chromatic dispersion compensation must increase EVM substantially'
+    'Disabling chromatic dispersion compensation must increase envelope EVM substantially'
   );
+  assert.ok(withCdc.outputSnrDb > withoutCdc.outputSnrDb);
+
+  const amMode = runOpticalFiberSimulation({ ...defaults, modulation: 'analog-am' });
+  assert.ok(Number.isFinite(amMode.outputSnrDb));
 
   const shortSpan = runOpticalFiberSimulation({ ...defaults, fiberLengthKm: 20 });
   const longSpan = runOpticalFiberSimulation({ ...defaults, fiberLengthKm: 140 });
@@ -116,7 +112,7 @@ test('Optical fiber engine applies chromatic dispersion and recovers constellati
   );
 });
 
-test('Massive MIMO engine computes ULA beam gain, pointing penalty, and OFDM equalization', () => {
+test('Phased MIMO engine computes ULA beam gain, pointing penalty, multipath response, and LTI equalization', () => {
   const defaults = APPLICATION_EXPERIMENT_REGISTRY['massive-mimo'].defaultParams;
   const aligned16 = runWirelessMimoSimulation(defaults);
   const aligned64 = runWirelessMimoSimulation({ ...defaults, antennaCount: 64 });
@@ -128,22 +124,23 @@ test('Massive MIMO engine computes ULA beam gain, pointing penalty, and OFDM equ
 
   assert.ok(aligned64.beamGainDb > aligned16.beamGainDb + 4);
   assert.ok(misaligned.beamGainDb < aligned16.beamGainDb - 8);
-  assert.ok(misaligned.measuredBer >= aligned16.measuredBer);
+  assert.ok(misaligned.effectiveSnrDb < aligned16.effectiveSnrDb);
 
   const unequalized = runWirelessMimoSimulation({
     ...defaults,
     delaySpreadNs: 280,
-    ofdmEqualizationEnabled: false,
+    channelEqualizerEnabled: false,
   });
   const equalized = runWirelessMimoSimulation({
     ...defaults,
     delaySpreadNs: 280,
-    ofdmEqualizationEnabled: true,
+    channelEqualizerEnabled: true,
   });
   assert.ok(
-    equalized.evmPct < unequalized.evmPct,
-    '1-tap OFDM equalization must lower constellation EVM under multipath'
+    equalized.distortionPct < unequalized.distortionPct,
+    'LTI channel equalization must lower waveform distortion under multipath'
   );
+  assert.ok(equalized.channelFrequencyResponse.length > 0);
 });
 
 test('Broadcast radio engine compares AM and FM at equal SNR and detects over-modulation', () => {
@@ -162,13 +159,8 @@ test('Broadcast radio engine compares AM and FM at equal SNR and detects over-mo
   assert.equal(overMod.activeResult.measurements.isOverModulated, true);
 });
 
-test('SDR engine computes ADC quantization SQNR and I/Q imbalance image rejection ratio', () => {
+test('SDR engine computes quadrature I/Q imbalance IRR and LTI FIR filter cutoff response', () => {
   const defaults = APPLICATION_EXPERIMENT_REGISTRY.sdr.defaultParams;
-  const adc16 = runSdrPlatformSimulation({ ...defaults, adcBits: 16 });
-  const adc4 = runSdrPlatformSimulation({ ...defaults, adcBits: 4 });
-
-  assert.ok(adc16.measuredSqnrDb > adc4.measuredSqnrDb + 20);
-
   const balanced = runSdrPlatformSimulation(defaults);
   const imbalanced = runSdrPlatformSimulation({
     ...defaults,
@@ -180,35 +172,34 @@ test('SDR engine computes ADC quantization SQNR and I/Q imbalance image rejectio
     'I/Q gain/phase mismatch must degrade Image Rejection Ratio'
   );
 
-  const aliased = runSdrPlatformSimulation({
-    ...defaults,
-    sampleRateKsps: 4096,
-    toneFreqHz: 3200,
-  });
-  assert.equal(aliased.nyquistFreqHz, 2048);
-  assert.equal(aliased.isAliased, true);
-  assert.equal(aliased.apparentToneHz, 896);
-  assert.equal(aliased.fftBinResolutionHz, 8);
+  const wideFilter = runSdrPlatformSimulation({ ...defaults, lpfCutoffRatio: 0.42 });
+  const narrowFilter = runSdrPlatformSimulation({ ...defaults, lpfCutoffRatio: 0.14 });
+  assert.ok(wideFilter.lpfCutoffHz > narrowFilter.lpfCutoffHz);
+  assert.ok(Number.isFinite(balanced.outputSnrDb));
+
+  for (const mod of ['ssb-usb', 'am', 'dsb-sc', 'fm'] as const) {
+    const out = runSdrPlatformSimulation({ ...defaults, modulation: mod });
+    assert.ok(out.spectrumDb.length > 0);
+    assert.ok(out.filterResponseDb.length > 0);
+  }
 });
 
-test('Upgraded engines compute digital satellite Eb/N0, optical nonlinearity warning, MIMO path loss, Aviation AM, and Radar grating lobes', () => {
-  // Satellite: Eb/N0, delay, Doppler
+test('Analog experiment engines compute satellite delay/Doppler, optical nonlinearity warning, MIMO path loss, Aviation AM, and Radar grating lobes', () => {
+  // Satellite: FM deviation Carson BW, delay, signed Doppler
   const satDef = APPLICATION_EXPERIMENT_REGISTRY['satellite-telemetry'].defaultParams;
-  const satLowRate = runSatelliteLinkSimulation({
+  const satApproaching = runSatelliteLinkSimulation({
     ...satDef,
-    modulation: 'qpsk',
-    dataRateKbps: 64,
+    fmBeta: 1.5,
     radialVelocityKms: 4.5,
   });
-  const satHighRate = runSatelliteLinkSimulation({
+  const satReceding = runSatelliteLinkSimulation({
     ...satDef,
-    modulation: 'qpsk',
-    dataRateKbps: 512,
+    fmBeta: 4.0,
     radialVelocityKms: -4.5,
   });
-  assert.ok(satLowRate.ebNoDb > satHighRate.ebNoDb + 8.5, '8x data rate must reduce Eb/N0 by ~9 dB');
-  assert.ok(satLowRate.propagationDelayMs > 0);
-  assert.ok(satLowRate.dopplerShiftKhz > 0 && satHighRate.dopplerShiftKhz < 0);
+  assert.ok(satReceding.occupiedBandwidthKhz > satApproaching.occupiedBandwidthKhz);
+  assert.ok(satApproaching.propagationDelayMs > 0);
+  assert.ok(satApproaching.dopplerShiftKhz > 0 && satReceding.dopplerShiftKhz < 0);
 
   // Optical: launch power and nonlinear Kerr warning
   const optDef = APPLICATION_EXPERIMENT_REGISTRY['optical-fiber'].defaultParams;
@@ -218,12 +209,12 @@ test('Upgraded engines compute digital satellite Eb/N0, optical nonlinearity war
   assert.ok(optNonlinear.nonlinearPenaltyWarning !== null);
   assert.ok(optNonlinear.osnrDb > optLinear.osnrDb);
 
-  // MIMO: distance + NLOS penalty + Shannon capacity upper bound
+  // MIMO: distance + NLOS penalty + Shannon capacity
   const mimoDef = APPLICATION_EXPERIMENT_REGISTRY['massive-mimo'].defaultParams;
   const mimoLos = runWirelessMimoSimulation({ ...mimoDef, userDistanceM: 100, channelCondition: 'los' });
   const mimoNlos = runWirelessMimoSimulation({ ...mimoDef, userDistanceM: 300, channelCondition: 'nlos-blocked' });
   assert.ok(mimoNlos.effectiveSnrDb < mimoLos.effectiveSnrDb - 15);
-  assert.ok(mimoLos.shannonBoundBpsHz >= mimoLos.spectralEfficiencyBpsHz);
+  assert.ok(mimoLos.shannonBoundBpsHz > 0 && mimoLos.channelCapacityMbps > mimoNlos.channelCapacityMbps);
 
   // Broadcast: Aviation VHF AM service mode
   const bcDef = APPLICATION_EXPERIMENT_REGISTRY['radio-broadcasting'].defaultParams;

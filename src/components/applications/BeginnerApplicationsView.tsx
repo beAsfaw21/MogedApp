@@ -40,7 +40,7 @@ const MOBILE_APP_SHORT_LABELS: Record<string, string> = {
   'app-satellite-comms': 'Satellite',
   'app-radar-systems': 'Radar',
   'app-optical-fiber': 'Optical Fiber',
-  'app-wireless-mimo': '5G MIMO',
+  'app-wireless-mimo': 'Phased MIMO',
   'app-am-fm-broadcast': 'AM / FM Radio',
   'app-sdr-transceiver': 'SDR',
 };

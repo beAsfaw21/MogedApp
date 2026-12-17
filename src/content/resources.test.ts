@@ -61,7 +61,7 @@ test('Core Equation Sheet preserves original formulas and adds required coverage
   }
 });
 
-test('Engineering Terminology Glossary preserves original 10 terms and expands with all 29 required terms', () => {
+test('Engineering Terminology Glossary preserves analog communications terms without exposed Chapter 5 topics', () => {
   const requiredNames = [
     // Original 10
     'Analytic Signal',
@@ -74,7 +74,7 @@ test('Engineering Terminology Glossary preserves original 10 terms and expands w
     'I/Q Representation',
     'Over-Modulation',
     'Vestigial Sideband',
-    // Expanded 29
+    // Analog & foundational communications terms
     'Fourier Series',
     'Fourier Transform',
     'Parseval’s Theorem',
@@ -87,17 +87,11 @@ test('Engineering Terminology Glossary preserves original 10 terms and expands w
     'Frequency Modulation',
     'Phase Modulation',
     'Single-Sideband Modulation',
-    'Quadrature Amplitude Modulation',
-    'Phase-Shift Keying',
-    'Frequency-Shift Keying',
     'Coherent Detection',
     'Envelope Detection',
     'Signal-to-Noise Ratio',
     'Noise Spectral Density',
     'Probability Density Function',
-    'Spectral Efficiency',
-    'Symbol Rate',
-    'Bit Rate',
     'Nyquist Criterion',
     'Inter-Symbol Interference',
     'Radio Frequency',
@@ -106,10 +100,13 @@ test('Engineering Terminology Glossary preserves original 10 terms and expands w
     'Quadrature Modulation',
   ];
 
-  assert.equal(glossaryTerms.length, 39);
+  assert.equal(glossaryTerms.length, 33);
   const actualTerms = new Set(glossaryTerms.map((g) => g.term));
   for (const expected of requiredNames) {
     assert.ok(actualTerms.has(expected), `Missing glossary term "${expected}"`);
+  }
+  for (const item of [...formulaReferenceItems, ...glossaryTerms]) {
+    assert.notEqual(item.lessonTarget.chapterId, 'dc-ch5', `${item.id} must not point to planned dc-ch5`);
   }
 });
 

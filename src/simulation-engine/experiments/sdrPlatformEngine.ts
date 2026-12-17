@@ -4,17 +4,13 @@ import { computeAnalyticAndComplexEnvelope } from '../hilbert';
 import { createSeededRng } from '../signals';
 
 export interface SdrSimulationOutput {
-  theoreticalSqnrDb: number;
-  measuredSqnrDb: number;
   imageRejectionRatioDb: number;
   outputSnrDb: number;
   lpfCutoffHz: number;
-  nyquistFreqHz: number;
-  quantizationStepV: number;
+  ifSpanHz: number;
+  carrierOffsetHz: number;
   fftBinResolutionHz: number;
   toneFreqHz: number;
-  apparentToneHz: number;
-  isAliased: boolean;
   iqSamples: Array<{ tMs: number; i: number; q: number; recovered: number; original: number }>;
   iqConstellation: Array<{ i: number; q: number }>;
   spectrumDb: Array<{ freqHz: number; ddcDb: number }>;
@@ -27,92 +23,58 @@ export function runSdrPlatformSimulation(
   const fs = params.sampleRateKsps;
   const n = 512;
   const dt = 1 / fs;
-  const toneFreqHz = params.toneFreqHz ?? 240;
-  const nyquistFreqHz = fs / 2;
-  const isAliased = toneFreqHz > nyquistFreqHz;
-  const modFreq = toneFreqHz % fs;
-  const apparentToneHz = modFreq > nyquistFreqHz ? fs - modFreq : modFreq;
+  const toneFreqHz = Math.max(80, Math.min(800, params.toneFreqHz ?? 240));
   const fftBinResolutionHz = fs / n;
-  const fcOffset = Math.round(fs * 0.16); // IF offset before Digital Down-Conversion
+  const fcOffset = Math.round(fs * 0.16); // IF offset before complex I/Q down-conversion
   const rng = createSeededRng(409);
 
-  // 1. Generate Reference Baseband + Modulated RF/IF Signal
+  // 1. Generate Continuous-Wave Reference Baseband + Modulated RF/IF Signal
   const baseband = new Float64Array(n);
   const rfReal = new Float64Array(n);
 
-  if (params.modulation === 'qpsk') {
-    const sps = 16;
-    const symCount = n / sps;
-    for (let s = 0; s < symCount; s++) {
-      const bi = rng() > 0.5 ? 1 : -1;
-      const bq = rng() > 0.5 ? 1 : -1;
-      for (let k = 0; k < sps; k++) {
-        const idx = s * sps + k;
-        baseband[idx] = bi * 0.7;
-        const wcT = 2 * Math.PI * fcOffset * (idx * dt);
-        rfReal[idx] = (bi * Math.cos(wcT) - bq * Math.sin(wcT)) * 0.7;
-      }
-    }
-  } else {
-    for (let i = 0; i < n; i++) {
-      baseband[i] = Math.cos(2 * Math.PI * toneFreqHz * (i * dt));
-    }
-    const hilb = computeAnalyticAndComplexEnvelope(Array.from(baseband), fs, fcOffset).hilbert;
+  for (let i = 0; i < n; i++) {
+    baseband[i] = Math.cos(2 * Math.PI * toneFreqHz * (i * dt));
+  }
+  const hilb = computeAnalyticAndComplexEnvelope(Array.from(baseband), fs, fcOffset).hilbert;
 
-    for (let i = 0; i < n; i++) {
-      const t = i * dt;
-      const wcT = 2 * Math.PI * fcOffset * t;
-      if (params.modulation === 'am') {
-        rfReal[i] = (1 + 0.75 * baseband[i]) * Math.cos(wcT) * 0.55;
-      } else if (params.modulation === 'dsb-sc') {
-        rfReal[i] = baseband[i] * Math.cos(wcT);
-      } else if (params.modulation === 'ssb-usb') {
-        rfReal[i] = baseband[i] * Math.cos(wcT) - hilb[i] * Math.sin(wcT);
-      } else {
-        // FM
-        const phase = 2.4 * Math.sin(2 * Math.PI * toneFreqHz * t);
-        rfReal[i] = Math.cos(wcT + phase);
-      }
+  for (let i = 0; i < n; i++) {
+    const t = i * dt;
+    const wcT = 2 * Math.PI * fcOffset * t;
+    if (params.modulation === 'am') {
+      rfReal[i] = (1 + 0.75 * baseband[i]) * Math.cos(wcT) * 0.55;
+    } else if (params.modulation === 'dsb-sc') {
+      rfReal[i] = baseband[i] * Math.cos(wcT);
+    } else if (params.modulation === 'ssb-usb') {
+      rfReal[i] = baseband[i] * Math.cos(wcT) - hilb[i] * Math.sin(wcT);
+    } else {
+      // Analog FM
+      const phase = 2.4 * Math.sin(2 * Math.PI * toneFreqHz * t);
+      rfReal[i] = Math.cos(wcT + phase);
     }
   }
 
-  // 2. Channel AWGN + Uniform ADC Quantization
+  // 2. Channel AWGN on IF Front-End Signal
   let sigPow = 0;
   for (let i = 0; i < n; i++) sigPow += rfReal[i] ** 2;
   sigPow /= n;
   const snrLin = Math.pow(10, params.snrDb / 10);
   const noiseStd = Math.sqrt(sigPow / Math.max(1e-6, snrLin));
 
-  const levels = Math.pow(2, params.adcBits);
-  const fullScale = 1.25;
-  const qStep = (2 * fullScale) / (levels - 1);
-  let quantErrPow = 0;
-
-  const adcOut = new Float64Array(n);
+  const noisyRf = new Float64Array(n);
   for (let i = 0; i < n; i++) {
     const u1 = Math.max(1e-9, rng());
     const u2 = rng();
     const g = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-    const analogIn = rfReal[i] + g * noiseStd;
-    const clipped = Math.max(-fullScale, Math.min(fullScale, analogIn));
-    const qVal = Math.round((clipped + fullScale) / qStep) * qStep - fullScale;
-    quantErrPow += (qVal - clipped) ** 2;
-    adcOut[i] = qVal;
+    noisyRf[i] = rfReal[i] + g * noiseStd;
   }
-  quantErrPow /= n;
-  const theoreticalSqnrDb = 6.02 * params.adcBits + 1.76;
-  const measuredSqnrDb = Math.min(
-    98,
-    10 * Math.log10(Math.max(1e-9, sigPow) / Math.max(1e-11, quantErrPow))
-  );
 
-  // 3. Quadrature DDC + Optional Hilbert Analytic Conversion + I/Q Imbalance
+  // 3. Quadrature Down-Conversion (DDC) + Optional Hilbert Analytic Conversion + Analog I/Q Imbalance
   const iMix = new Float64Array(n);
   const qMix = new Float64Array(n);
   const gainErr = params.iqGainImbalancePct / 100;
   const phiErrRad = (params.iqPhaseImbalanceDeg * Math.PI) / 180;
-  const adcHilb = params.hilbertEnabled
-    ? computeAnalyticAndComplexEnvelope(Array.from(adcOut), fs, fcOffset).hilbert
+  const rfHilb = params.hilbertEnabled
+    ? computeAnalyticAndComplexEnvelope(Array.from(noisyRf), fs, fcOffset).hilbert
     : null;
 
   for (let i = 0; i < n; i++) {
@@ -120,19 +82,19 @@ export function runSdrPlatformSimulation(
     const wcT = 2 * Math.PI * fcOffset * t;
     let rawI: number;
     let rawQ: number;
-    if (adcHilb) {
-      // Analytic complex downconversion z(t) * exp(-j wc t)
-      rawI = adcOut[i] * Math.cos(wcT) + adcHilb[i] * Math.sin(wcT);
-      rawQ = adcHilb[i] * Math.cos(wcT) - adcOut[i] * Math.sin(wcT);
+    if (rfHilb) {
+      // Analytic complex down-conversion z(t) * exp(-j wc t)
+      rawI = noisyRf[i] * Math.cos(wcT) + rfHilb[i] * Math.sin(wcT);
+      rawQ = rfHilb[i] * Math.cos(wcT) - noisyRf[i] * Math.sin(wcT);
     } else {
-      rawI = 2 * adcOut[i] * Math.cos(wcT);
-      rawQ = -2 * adcOut[i] * Math.sin(wcT);
+      rawI = 2 * noisyRf[i] * Math.cos(wcT);
+      rawQ = -2 * noisyRf[i] * Math.sin(wcT);
     }
     iMix[i] = rawI * (1 + gainErr);
     qMix[i] = rawQ * Math.cos(phiErrRad) + rawI * Math.sin(phiErrRad);
   }
 
-  // Exact Theoretical + Measured Image Rejection Ratio (IRR)
+  // Exact Image Rejection Ratio (IRR)
   const eps = gainErr / 2;
   const numIrr = 1 + (1 + gainErr) ** 2 - 2 * (1 + gainErr) * Math.cos(phiErrRad);
   const denIrr = 1 + (1 + gainErr) ** 2 + 2 * (1 + gainErr) * Math.cos(phiErrRad);
@@ -141,7 +103,7 @@ export function runSdrPlatformSimulation(
       ? 65.0
       : Math.max(3, 10 * Math.log10(Math.max(1e-7, denIrr) / Math.max(1e-7, numIrr + eps * 1e-4)));
 
-  // 4. Design 33-Tap Hann-Windowed Sinc FIR Digital LPF
+  // 4. 33-Tap Hann-Windowed Sinc LTI Low-Pass Filter |H(f)|
   const lpfCutoffHz = params.lpfCutoffRatio * fs;
   const numTaps = 33;
   const halfTap = (numTaps - 1) / 2;
@@ -157,7 +119,6 @@ export function runSdrPlatformSimulation(
   }
   for (let k = 0; k < numTaps; k++) taps[k] /= tapSum;
 
-  // Apply FIR LPF to I and Q streams
   const iFilt = new Float64Array(n);
   const qFilt = new Float64Array(n);
   for (let i = 0; i < n; i++) {
@@ -174,7 +135,7 @@ export function runSdrPlatformSimulation(
     qFilt[i] = accQ;
   }
 
-  // FIR Filter Magnitude Response |H(f)|
+  // LTI Filter Magnitude Response |H(f)|
   const hPadRe = new Float64Array(n);
   const hPadIm = new Float64Array(n);
   for (let k = 0; k < numTaps; k++) hPadRe[k] = taps[k];
@@ -188,7 +149,7 @@ export function runSdrPlatformSimulation(
     });
   }
 
-  // Complex Baseband Spectrum (two-sided showing image spurs at -f when I/Q imbalanced!)
+  // Complex Baseband Spectrum (two-sided showing image spurs at -f when I/Q imbalanced)
   const specRe = new Float64Array(iMix);
   const specIm = new Float64Array(qMix);
   fftInPlace(specRe, specIm, false);
@@ -227,11 +188,9 @@ export function runSdrPlatformSimulation(
   }
 
   // Compute Output SNR against reference baseband
-  let recPow = 0;
   let refPow = 0;
   let dot = 0;
   for (let i = 24; i < n - 24; i++) {
-    recPow += recovered[i] ** 2;
     refPow += baseband[i] ** 2;
     dot += recovered[i] * baseband[i];
   }
@@ -265,17 +224,13 @@ export function runSdrPlatformSimulation(
   }
 
   return {
-    theoreticalSqnrDb,
-    measuredSqnrDb,
     imageRejectionRatioDb,
     outputSnrDb,
     lpfCutoffHz,
-    nyquistFreqHz,
-    quantizationStepV: qStep,
+    ifSpanHz: fs,
+    carrierOffsetHz: fcOffset,
     fftBinResolutionHz,
     toneFreqHz,
-    apparentToneHz,
-    isAliased,
     iqSamples,
     iqConstellation,
     spectrumDb,

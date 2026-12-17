@@ -211,11 +211,11 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'B', meaning: 'Channel bandwidth', unit: 'Hz' },
         ],
         effectIfIncreased:
-          'Higher SNR produces smoother waveforms, cleaner I/Q dots, and zero bit errors in digital modes.',
+          'Higher SNR produces smoother waveforms, steady constant-envelope I/Q circles, and cleaner recovered audio/telemetry.',
         effectIfDecreased:
           'Lower SNR buries the waveform in jagged thermal static and causes Link Margin to turn negative.',
         simulationEffect:
-          'Controls noise visible on the Satellite time waveform, RF spectrum floor, and I/Q constellation.',
+          'Controls noise visible on the Satellite time waveform, RF spectrum floor, and I/Q phasor circle.',
       },
     ],
     sandboxIntro:
@@ -223,24 +223,24 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
     recommendedMethod: {
       methodName: 'Analog FM (Frequency Modulation)',
       introductoryNote:
-        'Introductory Learning Model: We begin with Analog FM because it shows constant-strength waves clearly in waveforms. Modern satellite systems use digital modulation such as QPSK (Quadrature Phase-Shift Keying) for higher data efficiency.',
+        'Analog Link Model: We use Analog FM and Phase Modulation (PM) because they maintain a constant-strength wave envelope cleanly in waveforms while demonstrating Chapter 3 & 4 power-bandwidth trade-offs.',
       problemItSolves:
         'Spacecraft power amplifiers distort waves if the wave height keeps jumping up and down, and long space journeys add background noise. We need a signal whose height stays steady while shrugging off amplitude noise.',
       howItWorksSimple:
         'Instead of making the radio wave taller or shorter to carry information, Analog FM keeps the wave height completely steady and gently squeezes or stretches the spacing (frequency) between wave peaks to match the message.',
       whySuitableForBeginners:
-        'You can actually see Analog FM working with your own eyes: the wave height stays flat like a ruler while the ripples bunch closer together or spread apart, connecting directly to Chapter 3 without requiring digital coding math first.',
+        'You can actually see Analog FM working with your own eyes: the wave height stays flat like a ruler while the ripples bunch closer together or spread apart, connecting directly to Chapter 3 without extra coding layers.',
       advantages: [
         'Constant wave height lets spacecraft amplifiers run at maximum efficiency without distorting the signal.',
         'Resistant to electrical static and sudden dips in signal loudness.',
         'Easy to visualize how frequency changes carry an original message wave.',
       ],
       limitations: [
-        'Uses a wider slice of radio frequencies than basic amplitude modulation.',
-        'Does not pack computer data bits as tightly as modern digital satellite links.',
+        'Uses a wider slice of radio frequencies than narrowband amplitude modulation.',
+        'Requires pre-detection SNR above the ~10 dB FM threshold to avoid sudden noise clicks.',
       ],
       whyAdvancedDiffers:
-        'Modern commercial satellites and deep-space probes carry compressed digital video and internet packets, so engineers upgrade to digital phase methods like QPSK (Quadrature Phase-Shift Keying) and error-correcting codes once the core wave behavior is mastered.',
+        'To push space links farther with limited solar power, engineers tune the FM deviation index (β), switch between FM and narrowband Phase Modulation (PM), and pair cryogenic ground LNAs with large parabolic dishes.',
       realWorldExample:
         'Early geostationary television satellites and weather-satellite image broadcasts used Analog FM downlinks so home and university dishes could pull clear pictures through weak space paths.',
       whatToObserveInSimulation: [
@@ -518,10 +518,10 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
   {
     applicationId: 'app-optical-fiber',
     friendlyTagline:
-      'Guiding rapid flashes of invisible laser light through hair-thin glass strands to move the internet around the globe.',
+      'Guiding modulated beams of invisible infrared laser light through hair-thin glass strands across cities and oceans.',
     whatIsIt: [
-      'Optical fiber communication sends information as pulses of light traveling inside ultra-pure strands of flexible glass thinner than a human hair.',
-      'Instead of pushing electricity through heavy copper wires—which lose signal quickly and pick up electrical interference—fiber optics trap light inside glass by bouncing it off the walls endlessly, carrying huge amounts of internet traffic across cities and oceans.',
+      'Optical fiber communication sends continuous analog or RF waveforms on beams of light traveling inside ultra-pure strands of flexible glass thinner than a human hair.',
+      'Instead of pushing electricity through heavy copper wires—which lose signal quickly and pick up electrical interference—fiber optics trap light inside glass by bouncing it off the walls endlessly, carrying wide-bandwidth voice, video, and telemetry signals across cities and oceans.',
     ],
     helpfulTerms: [
       {
@@ -537,51 +537,51 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
       {
         term: 'Photodetector',
         plainDefinition:
-          'A fast light sensor at the far end of the fiber that turns incoming flashes of light back into electrical pulses.',
+          'A fast light sensor at the far end of the fiber that turns incoming optical waves back into smooth electrical waveforms.',
       },
     ],
     whereUsedIntro:
-      'Almost every video call, website, and cloud backup travels through fiber optics for most of its trip:',
+      'Optical fiber links carry radio-over-fiber, cable distribution, and long-haul backbone traffic around the world:',
     realWorldUses: [
       {
-        place: 'Home & Campus Fiber Internet',
+        place: 'Home & Campus Fiber Links',
         explanation:
-          'Brings fast, reliable broadband into neighborhoods without slowing down during storms or electrical interference.',
+          'Brings wide-bandwidth signals into neighborhoods without slowing down during storms or electrical interference.',
       },
       {
         place: 'Undersea Transoceanic Cables',
         explanation:
-          'Bundles of glass fibers laid across ocean floors connect continents with almost instant video and web data.',
+          'Bundles of glass fibers laid across ocean floors connect continents using inline optical amplifiers every 60–100 kilometers.',
       },
       {
-        place: 'Data Centers & Hospital Networks',
+        place: 'Remote Antenna & Radio-over-Fiber Feeds',
         explanation:
-          'Links thousands of servers together at enormous speeds without bulky copper heat or radio interference.',
+          'Carries analog RF and IF waveforms smoothly between central stations and distant towers without heavy coaxial cable loss.',
       },
     ],
     howItWorksIntro:
-      'Sending data down an optical fiber works much like signaling across a dark room with a super-fast laser pointer:',
+      'Sending a waveform down an optical fiber works much like guiding an invisible laser beam through a curved glass tunnel:',
     howItWorksSteps: [
-      'Your computer or phone breaks text, audio, or video into binary digits—strings of 1s and 0s.',
-      'A tiny laser or LED light source turns those 1s and 0s into rapid light changes.',
-      'The light enters the glass fiber core, where internal reflection keeps the beam trapped inside even when the cable bends.',
+      'A continuous baseband waveform or audio signal feeds an optical modulator.',
+      'A laser transmitter varies either light brightness (Analog Optical AM) or optical frequency/phase (Analog Optical FM) smoothly.',
+      'The light enters the glass fiber core, where total internal reflection keeps the beam trapped inside even when the cable bends.',
       'Every 50 to 100 kilometers on long routes, optical amplifiers refresh the light brightness before it fades.',
-      'At the destination, a photodetector senses the light flashes and converts them back into electrical 1s and 0s for your screen.',
+      'At the destination, a coherent optical detector and dispersion equalizer recover the clean continuous waveform.',
     ],
     flowNodes: [
-      { id: 'opt-1', label: 'Data Bits', sublabel: 'Stream of 1s & 0s' },
-      { id: 'opt-2', label: 'Laser / LED', sublabel: 'Flashes light ON/OFF' },
-      { id: 'opt-3', label: 'Glass Fiber', sublabel: 'Guides light inside' },
-      { id: 'opt-4', label: 'Photodetector', sublabel: 'Senses light flashes' },
-      { id: 'opt-5', label: 'Electrical Out', sublabel: 'Rebuilds digital bits' },
+      { id: 'opt-1', label: 'Baseband Signal', sublabel: 'Continuous m(t)' },
+      { id: 'opt-2', label: 'Laser Modulator', sublabel: 'Optical AM or FM' },
+      { id: 'opt-3', label: 'Glass Fiber', sublabel: 'Attenuation + Dispersion' },
+      { id: 'opt-4', label: 'Coherent Detector', sublabel: 'Mixes with LO laser' },
+      { id: 'opt-5', label: 'Recovered Wave', sublabel: 'Equalized m(t) out' },
     ],
     componentsIntro:
-      'An introductory fiber-optic link needs only a few clean parts:',
+      'An optical fiber communication link connects four essential building blocks:',
     components: [
       {
-        name: 'Optical Transmitter (LED or Laser)',
+        name: 'Continuous-Wave Laser & Optical Modulator',
         plainRole:
-          'Converts electrical computer signals into pulses of infrared or visible light.',
+          'Imprints smooth baseband amplitude or frequency variations onto a 1550 nm or 1310 nm infrared laser beam.',
       },
       {
         name: 'Glass Fiber Cable',
@@ -589,18 +589,18 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           'Guides the light beam smoothly from source to destination while blocking outside radio interference.',
       },
       {
-        name: 'Optical Receiver (Photodiode)',
+        name: 'Optical Amplifier (EDFA) & Photodiode',
         plainRole:
-          'Catches the arriving light pulses and turns them straight back into an electrical signal.',
+          'Boosts faint optical waves mid-span and converts arriving light back into electrical I/Q signals.',
       },
       {
-        name: 'Signal Regenerator / Decision Circuit',
+        name: 'Chromatic Dispersion Equalizer',
         plainRole:
-          'Checks whether each arriving pulse was bright enough to count as a 1 or dim enough to count as a 0.',
+          'Applies the inverse quadratic phase filter H_CD⁻¹(ω) so smeared signal envelopes snap back into focus.',
       },
     ],
     parameterGuidesIntro:
-      'Glass fiber carries light remarkably far, yet distance, light color, and flash speed still govern link quality. Explore the key optical parameters and formulas below.',
+      'Glass fiber carries light remarkably far, yet distance, wavelength, and modulation bandwidth still govern link quality. Explore the key optical parameters and formulas below.',
     parameterGuides: [
       {
         id: 'opt-wavelength',
@@ -610,10 +610,10 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
         simpleMeaning:
           'The specific infrared "color" of the laser beam traveling inside the glass fiber (invisible to human eyes).',
         whyItMatters:
-          'Standard silica glass lets 1550 nm infrared light pass with the least dimming (0.20 dB/km), whereas 1310 nm suffers slightly more dimming (0.35 dB/km) but almost zero pulse smearing.',
+          'Standard silica glass lets 1550 nm infrared light pass with the least dimming (0.20 dB/km), whereas 1310 nm suffers slightly more dimming (0.35 dB/km) but almost zero waveform smearing.',
         sourceType: 'Equipment Specification',
         howObtained:
-          'Chosen by selecting the laser transmitter module (1310 nm for shorter metro links, 1550 nm for long spans).',
+          'Chosen by selecting the laser transmitter module (1310 nm for shorter low-dispersion links, 1550 nm for long amplified spans).',
         effectIfIncreased:
           'Moving from 1310 nm to 1550 nm reduces fiber dimming per kilometer so light travels much farther before needing amplification.',
         effectIfDecreased:
@@ -642,7 +642,7 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
         effectIfIncreased:
           'Longer fiber or higher attenuation dims the arriving laser beam and reduces Optical Signal-to-Noise Ratio.',
         effectIfDecreased:
-          'Shorter spans keep the arriving light brighter with fewer bit errors.',
+          'Shorter spans keep the arriving light brighter with lower noise.',
         simulationEffect:
           'Updates Total Fiber Loss (dB) and directly lowers OSNR in the Optical link model.',
       },
@@ -654,7 +654,7 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
         simpleMeaning:
           'Compares how bright the useful laser signal is against the faint background glow noise added by optical fiber amplifiers.',
         whyItMatters:
-          'Optical amplifiers boost weak light without converting it back to electricity, but they also add a little spontaneous light hiss. Keeping OSNR high keeps bit errors near zero.',
+          'Optical amplifiers boost weak light without converting it back to electricity, but they also add a little spontaneous light hiss. Keeping OSNR high keeps the recovered analog signal crisp.',
         sourceType: 'Calculated Value',
         howObtained:
           'Calculated from laser launch power (0 dBm), total fiber loss, and the amplifier’s Noise Figure specification.',
@@ -666,67 +666,67 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'NF_EDFA', meaning: 'Amplifier noise figure', unit: 'dB' },
         ],
         effectIfIncreased:
-          'Higher OSNR yields tight constellation clusters and clean binary decisions.',
+          'Higher OSNR yields tight I/Q trajectories, low envelope EVM (%), and high Output SNR.',
         effectIfDecreased:
-          'Lower OSNR scatters received points and increases Bit Error Rate (BER).',
+          'Lower OSNR adds noise to the recovered waveform and lowers Demodulated Output SNR.',
         simulationEffect:
-          'Controls OSNR (dB), Error Vector Magnitude (EVM %), and Measured BER in the Optical simulation.',
+          'Controls OSNR (dB), Envelope EVM (%), and Output SNR (dB) in the Optical simulation.',
       },
       {
-        id: 'opt-bitrate',
-        fullName: 'Symbol Rate & Bit Rate',
-        abbreviation: 'Rs & Rb',
-        unit: 'GBaud (billions of flashes/sec) & Gbps (billions of bits/sec)',
+        id: 'opt-mod-bw',
+        fullName: 'Optical Modulation Bandwidth & Dispersion Broadening',
+        abbreviation: 'B_mod & Δt',
+        unit: 'Gigahertz (GHz) & Picoseconds (ps)',
         simpleMeaning:
-          'Symbol rate is how many laser flashes or states are sent every second; bit rate is how many actual 1s and 0s arrive per second.',
+          'Modulation bandwidth measures how fast the laser signal varies; dispersion broadening measures how much those fast waves smear apart inside glass.',
         whyItMatters:
-          'Simple On-Off Keying sends 1 bit per flash, so 64 GBaud equals 64 Gbps. Upgrading to QPSK (2 bits per flash) doubles data speed to 128 Gbps without flashing the laser any faster.',
+          'Wider modulation bandwidth carries faster waveforms, but glass colors travel at slightly different speeds—so higher bandwidth smears faster unless Chromatic Dispersion Equalization is active.',
         sourceType: 'Calculated Value',
         howObtained:
-          'Calculated by multiplying the transmitter symbol rate by the number of bits carried by each symbol.',
-        formulaLatex: 'R_b = R_s \\times \\log_2(M)',
+          'Computed from fiber dispersion D, span length L, and optical spectral width Δλ proportional to modulation bandwidth.',
+        formulaLatex: '\\Delta t \\approx |D| \\cdot L \\cdot \\left(\\frac{\\lambda^2}{c}\\, B_{\\text{mod}}\\right)',
         formulaVariables: [
-          { symbol: 'R_b', meaning: 'Total data bit rate', unit: 'Gbps' },
-          { symbol: 'R_s', meaning: 'Symbol (flash) rate', unit: 'GBaud' },
-          { symbol: 'log2(M)', meaning: 'Bits per symbol (1 for OOK, 2 for QPSK, 4 for 16-QAM)', unit: 'bits/symbol' },
+          { symbol: '\\Delta t', meaning: 'Group-velocity dispersion time smear', unit: 'ps' },
+          { symbol: 'D', meaning: 'Fiber dispersion coefficient (~17 ps/(nm·km) at 1550 nm)', unit: 'ps/(nm·km)' },
+          { symbol: 'B_{\\text{mod}}', meaning: 'Baseband modulation bandwidth', unit: 'GHz' },
         ],
         effectIfIncreased:
-          'Higher symbol rate increases speed, but shorter light flashes smear more easily from chromatic dispersion.',
+          'Wider modulation bandwidth captures more ASE noise and intensifies quadratic dispersion smearing across long spans.',
         effectIfDecreased:
-          'Lower symbol rate gives pulses more breathing room against fiber dispersion at lower total speed.',
+          'Narrower modulation bandwidth resists dispersion smearing and admits less amplifier noise.',
         simulationEffect:
-          'Updates Bit Rate (Gbps) and pulse-broadening dispersion strength in the Optical engine.',
+          'Updates dispersion broadening factor, Envelope EVM (%), and Demodulated Output SNR in the Optical engine.',
       },
     ],
     sandboxIntro:
-      'Test how Laser Wavelength, Fiber Span Length, and Symbol Rate affect total fiber loss, Optical SNR, and data bit rate.',
+      'Test how Laser Wavelength, Fiber Span Length, and Modulation Bandwidth affect total fiber loss, Optical SNR, and Demodulated Output SNR.',
     recommendedMethod: {
-      methodName: 'On-Off Keying (OOK)',
+      methodName: 'Analog Optical FM (Constant-Envelope Laser Modulation)',
       introductoryNote:
-        'Introductory Learning Model: We start with On-Off Keying because blinking light ON and OFF is the clearest way to learn optical communication. Modern long-haul fiber systems use advanced phase and amplitude schemes like QPSK and QAM.',
+        'Analog Optical Model: Compare constant-envelope Analog Optical FM against intensity-varying Analog Optical AM—seeing directly how Chapter 1 dispersion filtering and Chapter 2–4 modulation noise immunity apply to laser fiber links.',
       problemItSolves:
-        'How do you represent computer data (1s and 0s) on a beam of light in the simplest, most reliable way possible using inexpensive transmitters and light sensors?',
+        'How can an optical link carry wide-bandwidth continuous signals over tens or hundreds of kilometers of glass fiber despite attenuation, EDFA optical noise, and chromatic dispersion?',
       howItWorksSimple:
-        'Light ON means a binary 1. Light OFF means a binary 0. The laser flashes millions or billions of times per second, and the light sensor at the other end simply checks whether light is present during each tick of the clock.',
+        'Analog Optical FM keeps total laser brightness steady while varying optical phase/frequency around 1550 nm, whereas Analog Optical AM varies field amplitude directly—allowing you to compare envelope distortion and noise performance side by side.',
       whySuitableForBeginners:
-        'On-Off Keying requires zero complicated wave math to understand—if you have ever flashed a porch light or Morse-code flashlight to send a signal, you already understand how OOK works.',
+        'Using familiar continuous AM and FM waveforms lets you apply Chapters 1–4 directly to real laser physics without needing digital constellation coding first.',
       advantages: [
-        'Simple hardware: only needs a light switchable on/off and a basic brightness sensor.',
-        'Very intuitive to visualize and easy to verify with a single brightness threshold.',
-        'Still widely used today in short-range fiber cables inside buildings and data centers.',
+        'Constant optical envelope in FM mode resists intensity-dependent laser/fiber nonlinear distortion.',
+        'Coherent I/Q detection recovers both optical amplitude and phase so inverse LTI dispersion filtering works cleanly.',
+        '1550 nm single-mode fiber delivers only ~0.20 dB/km loss across long spans.',
       ],
       limitations: [
-        'Sends only one bit per flash, so speed hits a ceiling when pulses start blurring together over long distances.',
-        'Cannot pack multiple data bits into the phase or tiny amplitude steps of the light wave.',
+        'Wide modulation bandwidths suffer strong chromatic dispersion at 1550 nm unless dispersion equalization is enabled.',
+        'High launch power (> +3 dBm) introduces nonlinear Kerr phase distortion in glass fiber.',
       ],
       whyAdvancedDiffers:
-        'Over transoceanic cables, glass slightly smears fast light flashes together. To reach terabit speeds, modern coherent fiber links switch to complex amplitude-and-phase modulation (like QPSK and 16-QAM) with laser-synchronized digital signal processing.',
+        'Long-haul commercial submarine and metro backbones refine this exact coherent I/Q optical hardware by carefully optimizing launch power, inline EDFA noise figures, narrow-linewidth local-oscillator lasers, and adaptive chromatic-dispersion LTI filters.',
       realWorldExample:
-        'Short fiber-optic patch cords connecting office switches, home optical audio cables, and early Ethernet fiber links rely on simple ON/OFF light pulsing.',
+        'Analog radio-over-fiber (RoF) systems and CATV/antenna remoting trunks modulate continuous RF signals directly onto 1550 nm lasers to feed remote cellular and broadcast towers over kilometers of low-loss glass.',
       whatToObserveInSimulation: [
         'Watch how longer fiber spans lower OSNR (dB) due to cumulative dB/km attenuation.',
-        'See how 1550 nm loses less light per km than 1310 nm while causing more chromatic pulse broadening.',
-        'Compare 1-bit OOK logic with QPSK and 16-QAM bit rates in the simulation readout.',
+        'See how 1550 nm loses less light per km than 1310 nm while causing more chromatic dispersion broadening.',
+        'Toggle Chromatic Dispersion Equalization OFF vs. ON to see blurred waveforms and distorted I/Q circles snap back cleanly.',
       ],
     },
     explorePrompt:
@@ -883,11 +883,11 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'G_array', meaning: 'Maximum directional focusing gain', unit: 'dB' },
         ],
         effectIfIncreased:
-          'More antennas produce a narrower, stronger beam, boosting Effective SNR and download speed when pointed correctly.',
+          'More antennas produce a narrower, stronger beam, boosting Effective SNR and Shannon channel capacity when pointed correctly.',
         effectIfDecreased:
           'Fewer antennas spread energy more broadly with lower received signal strength.',
         simulationEffect:
-          'Sharpens the polar beam pattern and raises Effective SNR (dB) and Throughput (Mbps).',
+          'Sharpens the polar beam pattern and raises Effective SNR (dB) and Channel Capacity (Mbps).',
       },
       {
         id: 'cel-delay-spread',
@@ -897,7 +897,7 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
         simpleMeaning:
           'Delay spread is the time gap between the direct wave from the tower and echoes bouncing off nearby buildings. Coherence bandwidth is how wide a frequency slice stays smooth before echoes cause deep signal dips.',
         whyItMatters:
-          'When echoes arrive hundreds of nanoseconds late, wide signals develop frequency-selective fades—explaining why 4G/5G uses OFDM to break wide channels into narrow subcarriers.',
+          'When echoes arrive hundreds of nanoseconds late, wideband signals develop deep frequency-selective fades across their passband unless an inverse LTI channel equalizer restores the flat channel response.',
         sourceType: 'Calculated Value',
         howObtained:
           'Estimated from the city environment (open suburbs have small delay spread ~40 ns; dense skyscrapers create 150–300 ns echoes).',
@@ -907,65 +907,71 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
           { symbol: 'τ_rms', meaning: 'Multipath echo delay spread', unit: 'seconds (s)' },
         ],
         effectIfIncreased:
-          'Longer building echoes shrink coherence bandwidth and carve deeper frequency notches across the spectrum.',
+          'Longer building echoes shrink coherence bandwidth and carve deeper frequency notches across the passband.',
         effectIfDecreased:
-          'Cleaner line-of-sight paths flatten the spectrum and lower error rates.',
+          'Cleaner line-of-sight paths flatten the spectrum and lower envelope distortion.',
         simulationEffect:
-          'Updates Coherence Bandwidth (MHz) and deepens spectral dips across OFDM subcarriers.',
+          'Updates Coherence Bandwidth (MHz), multipath notches |H(f)|, and Output SNR (dB).',
       },
       {
         id: 'cel-bandwidth',
-        fullName: 'Channel Bandwidth & Network Throughput',
-        abbreviation: 'B & Throughput',
+        fullName: 'Channel Bandwidth & Shannon Capacity Bound',
+        abbreviation: 'B & C',
         unit: 'Megahertz (MHz) & Megabits per second (Mbps)',
         simpleMeaning:
-          'Bandwidth is the width of the radio highway lane assigned to your phone; throughput is how many million bits of video or web data actually finish arriving each second.',
+          'Bandwidth is the width of the radio highway lane assigned to your link; Shannon capacity tells you the theoretical ceiling on information flow across that noisy channel.',
         whyItMatters:
-          'Wider channels act like multi-lane highways—allowing far higher speeds whenever signal strength is clean enough to carry multi-bit symbols.',
+          'Wider channels act like multi-lane highways—combining with high array-focused SNR via the Shannon–Hartley theorem from Chapter 1 to set maximum link capability.',
         sourceType: 'Calculated Value',
         howObtained:
-          'Assigned by the cellular standard (e.g., 20–400 MHz) and combined with symbol efficiency and error rate.',
+          'Computed directly from channel bandwidth B and Effective SNR via C = B · log₂(1 + SNR_eff).',
+        formulaLatex: 'C = B \\log_2(1 + \\text{SNR}_{\\text{eff}})',
+        formulaVariables: [
+          { symbol: 'C', meaning: 'Theoretical Shannon–Hartley channel capacity', unit: 'Mbps' },
+          { symbol: 'B', meaning: 'Assigned RF channel bandwidth', unit: 'MHz' },
+          { symbol: '\\text{SNR}_{\\text{eff}}', meaning: 'Linear Effective Signal-to-Noise Ratio', unit: 'ratio' },
+        ],
         effectIfIncreased:
-          'Wider bandwidth directly increases peak download speed when signal quality is strong.',
+          'Wider bandwidth directly increases theoretical capacity when signal strength stays above noise.',
         effectIfDecreased:
-          'Narrower bandwidth lowers maximum speed while using less scarce radio spectrum.',
+          'Narrower bandwidth lowers maximum capacity while occupying less scarce radio spectrum.',
         simulationEffect:
-          'Directly scales Throughput (Mbps) and subcarrier spacing in the Cellular simulator.',
+          'Directly scales Shannon Channel Capacity (Mbps) in the Phased MIMO simulator.',
       },
     ],
     sandboxIntro:
-      'Adjust Carrier Band, Number of Tower Antennas, and Building Multipath Spread below to see how beam gain, effective signal strength, and throughput change.',
+      'Adjust Carrier Band, Number of Tower Antennas, and Building Multipath Spread below to see how beam gain, effective signal strength, and Shannon capacity change.',
     recommendedMethod: {
-      methodName: 'Analog FM (Historical 1G Introductory Model)',
+      methodName: 'Analog FM with Phased-Array Beamforming',
       introductoryNote:
-        'Historical Introductory Model: We start with Analog FM—the method used in the very first 1G cellular phones—because it builds cleanly on Chapter 3. Modern 4G and 5G networks do NOT use FM; they use digital modulation such as OFDM and QAM.',
+        'Analog Wireless & Phased-Array Model: We pair constant-envelope Analog FM (or AM for comparison) with multi-antenna beam steering and Chapter 1 LTI multipath equalization so you can master beam gain and fading before exploring future digital links.',
       problemItSolves:
-        'Early mobile phone engineers needed a reliable way to carry a human voice over wireless waves between moving cars and city towers even as buildings partially blocked the signal strength.',
+        'Mobile wireless engineers must keep a continuous signal clear between moving users and base stations even as 28 GHz path loss weakens the wave and city buildings create overlapping echo notches.',
       howItWorksSimple:
-        'Just like FM radio broadcasting, first-generation (1G) cellular phones kept the radio wave height steady and shifted the wave frequency gently up and down to match the speaker’s voice.',
+        'Multiple antenna elements shift carrier phase smoothly to point energy straight toward the user, while constant-envelope Analog FM carries the signal without relying on fragile wave-height variations.',
       whySuitableForBeginners:
-        'Starting with Analog FM bridges the gap between everyday radio and cellular engineering. You can understand how voice travels from a handset to a tower using Chapter 3 ideas before tackling modern digital multi-carrier math.',
+        'Connecting Chapter 1 complex I/Q phasors, Chapter 1 LTI equalization, Chapter 3 FM/AM waves, and Chapter 4 path loss lets you see every layer of modern wireless array physics clearly.',
       advantages: [
-        'Carries natural analog speech directly without requiring complex digital compression chips.',
-        'Shrugs off moderate changes in received signal strength as a car drives past trees and buildings.',
-        'Builds directly on standard Frequency/Phase modulation studied early in the course.',
+        'Directional array beamforming focuses energy directly at the target user (+3 dB per doubling of antennas).',
+        'Constant-envelope FM resists moderate signal-strength dips as users move around obstacles.',
+        'LTI channel equalization cancels building-echo notches across wide channels.',
       ],
       limitations: [
-        'Each voice call occupies an entire dedicated radio channel, limiting how many people can talk in one city.',
-        'Analog voice channels cannot easily carry encrypted data, text messages, or fast video.',
+        'High 28 GHz millimeter-wave carriers lose power quickly through walls and rain.',
+        'Narrow beams from 64-element arrays lose gain rapidly if the beam steering angle lags behind a moving user.',
       ],
       whyAdvancedDiffers:
-        'Modern 4G LTE and 5G networks are completely digital. They replace Analog FM with OFDM (splitting one wide channel into hundreds of tiny subcarriers) and QAM (encoding multiple bits in both amplitude and phase), combined with multi-antenna beamforming to serve thousands of high-speed smartphones at once.',
+        'Large base stations scale this same phase-steered antenna geometry to dozens of elements (Massive MIMO), dynamically tracking multiple mobile users and compensating frequency-selective multipath echoes in real time.',
       realWorldExample:
-        'First-generation (1G) mobile phones in the 1980s used Analog FM voice channels—establishing the cellular tower concept still used underneath today’s 5G smartphones.',
+        'First-generation mobile voice systems used constant-envelope Analog FM across cellular towers, while directional millimeter-wave point-to-point relays combine high-gain phased arrays with wideband LTI equalizers.',
       whatToObserveInSimulation: [
         'Increase Antenna Elements from 4 to 64 and watch Beamforming Array Gain jump from 6 dB to 18 dB.',
         'Increase Multipath Delay Spread to see Coherence Bandwidth shrink as echoes bounce off city buildings.',
-        'Notice how wider Channel Bandwidth multiplies Throughput when Effective SNR stays healthy.',
+        'Toggle LTI Channel Equalizer ON vs. OFF under heavy multipath to observe Output SNR and Distortion (%) recover.',
       ],
     },
     explorePrompt:
-      'Open the Cellular & Massive MIMO experiment in the Interactive Laboratory to explore antenna beam steering and OFDM multipath equalization.',
+      'Open the Phased-Array & Massive MIMO experiment in the Interactive Laboratory to explore antenna beam steering and LTI multipath equalization.',
     learnMoreResources: [
       {
         kind: 'youtube',
@@ -982,7 +988,7 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
         title: 'Mobile Network Overview',
         provider: '5GC Textbook',
         description:
-          'Introduces cells, base stations, spectrum sharing, and how mobile networks evolved from 1G analog voice to modern 5G.',
+          'Introduces cells, base stations, spectrum sharing, and how mobile radio networks link users across cities.',
         url: 'https://5gctextbook.com/en/level1/mobile-network/',
       },
     ],
@@ -1226,217 +1232,224 @@ export const beginnerApplicationGuides: BeginnerApplicationGuide[] = [
   {
     applicationId: 'app-sdr-transceiver',
     friendlyTagline:
-      'Turning one flexible radio hardware box into almost any kind of receiver or transmitter simply by changing software.',
+      'Turning one flexible quadrature I/Q radio platform into an AM, DSB-SC, SSB, or FM receiver simply by reconfiguring mathematical blocks.',
     whatIsIt: [
-      'Traditional radios are built with fixed physical parts wired specifically for one job—an AM radio can only play AM stations, and a walkie-talkie can only use its preset channels.',
-      'A Software-Defined Radio (SDR) replaces most of those fixed electronic circuits with computer code. An antenna and converter chip turn radio waves straight into numbers, allowing software to listen to AM radio, FM music, weather satellites, or airplane signals—all with the same hardware.',
+      'Traditional radios are built with fixed physical parts wired specifically for one job—an AM radio can only play AM stations, and a single-band walkie-talkie can only use its preset filter.',
+      'A Software-Defined Radio (SDR) replaces fixed intermediate-frequency crystals and analog discriminators with flexible mathematical mixing, Hilbert 90° phase shifting, and linear filtering—allowing one platform to tune and demodulate AM, DSB-SC, SSB-USB, or FM signals seamlessly.',
     ],
     helpfulTerms: [
       {
-        term: 'Analog-to-Digital Converter (ADC)',
+        term: 'Quadrature I & Q Channels',
         plainDefinition:
-          'A fast microchip that measures a smooth continuous radio wave thousands or millions of times a second and turns it into numbers a computer can read.',
+          'Two parallel signal paths shifted by exactly 90° (cosine and sine) so a receiver can tell positive frequencies apart from negative mirror frequencies.',
       },
       {
-        term: 'Quantization',
+        term: 'Hilbert Transform (90° Shift)',
         plainDefinition:
-          'Rounding a smooth real-world voltage to the nearest discrete stair-step number that fits inside the computer’s bits.',
+          'A mathematical phase shifter that delays every frequency component by 90° so one sideband can be cancelled cleanly.',
       },
       {
         term: 'Baseband',
         plainDefinition:
-          'The slow original message signal after software shifts a high-frequency radio station down near 0 Hz so a computer can easily process it.',
+          'The slow original message signal after quadrature mixing shifts a high-frequency radio station down near 0 Hz.',
       },
     ],
     whereUsedIntro:
-      'Software-Defined Radio powers modern wireless testing, hobbyist radio exploration, and flexible aerospace links:',
+      'Reconfigurable SDR platforms power university wireless testing, radio exploration, and flexible aerospace links:',
     realWorldUses: [
       {
         place: 'University Labs & Radio Hobbyists',
         explanation:
-          'A single $30 USB receiver lets students visually explore FM radio, weather balloons, and aircraft location broadcasts on a laptop.',
+          'A single USB receiver lets students visually explore AM broadcasts, FM stations, weather satellites, and shortwave SSB on a laptop.',
       },
       {
-        place: 'Spacecraft & Satellites in Orbit',
+        place: 'Spacecraft & Ground-Station Receivers',
         explanation:
-          'Engineers can upload a software update from Earth to give an orbiting satellite a new communication mode without launching new hardware.',
+          'Engineers can reconfigure modulation parameters and filter bandwidths without physically rewiring receiver boards.',
       },
       {
-        place: 'Modern Cellular Base Stations',
+        place: 'Multi-Band RF Testbeds',
         explanation:
-          'Lets telecom towers adapt to new wireless standards through software upgrades rather than climbing every tower to swap circuit boards.',
+          'Lets one laboratory transceiver switch instantly between envelope AM, coherent DSB-SC, single-sideband SSB-USB, and wideband FM.',
       },
     ],
     howItWorksIntro:
-      'Instead of tuning physical knobs and coils, an SDR converts incoming radio waves into digital numbers once and does all the tuning in code:',
+      'Instead of swapping physical crystals and coils, an SDR tunes incoming RF waves through quadrature I/Q mixing and mathematical filtering:',
     howItWorksSteps: [
-      'An antenna captures a wide slice of invisible radio waves floating through the air.',
-      'A simple front-end amplifies the weak waves and shifts them into a convenient frequency range.',
-      'An Analog-to-Digital Converter (ADC) snapshots the wave millions of times per second into a stream of numbers.',
-      'Software running on a computer draws the live spectrum and lets you pick a station with a mouse click instead of a hardware dial.',
-      'Digital math filters out neighboring stations and decodes AM, FM, or digital messages straight to your speakers or screen.',
+      'A broadband antenna captures a wide slice of radio waves floating through the air.',
+      'A low-noise front end amplifies the weak waves and shifts them to an intermediate carrier offset.',
+      'A quadrature I/Q mixer splits the wave into In-phase (I) and 90°-shifted Quadrature (Q) branches.',
+      'A linear-phase low-pass filter removes out-of-band noise and unwanted neighboring stations.',
+      'Hilbert phasing and selectable demodulators recover clean AM, DSB-SC, SSB-USB, or FM audio and display the live spectrum.',
     ],
     flowNodes: [
-      { id: 'sdr-1', label: 'Antenna', sublabel: 'Captures wide spectrum' },
+      { id: 'sdr-1', label: 'Antenna', sublabel: 'Captures wide RF band' },
       { id: 'sdr-2', label: 'RF Front End', sublabel: 'Amplifies faint waves' },
-      { id: 'sdr-3', label: 'ADC Chip', sublabel: 'Snapshots wave to numbers' },
-      { id: 'sdr-4', label: 'Software Tuner', sublabel: 'Selects signal in code' },
-      { id: 'sdr-5', label: 'DSP Decoder', sublabel: 'Decodes AM/FM/Digital' },
-      { id: 'sdr-6', label: 'Audio / Screen', sublabel: 'Plays & plots result' },
+      { id: 'sdr-3', label: 'Quad I/Q Mixer', sublabel: 'Splits 0° & 90° paths' },
+      { id: 'sdr-4', label: 'LTI Low-Pass', sublabel: 'Trims adjacent noise' },
+      { id: 'sdr-5', label: 'Hilbert & Demod', sublabel: 'SSB / AM / DSB / FM' },
+      { id: 'sdr-6', label: 'Audio / Screen', sublabel: 'Plots wave & spectrum' },
     ],
     componentsIntro:
-      'An SDR splits hardware and software cleanly into four parts:',
+      'A quadrature SDR pipeline connects four clean functional blocks:',
     components: [
       {
-        name: 'Broadband Antenna',
+        name: 'Broadband Antenna & LNA',
         plainRole:
-          'Picks up many different radio services across wide frequency ranges at once.',
+          'Captures many different radio stations at once while keeping front-end thermal noise low.',
       },
       {
-        name: 'Analog-to-Digital Converter (ADC)',
+        name: 'Quadrature I/Q Mixer & LO',
         plainRole:
-          'Bridges the physical world and the computer by turning smooth waves into fast lists of numbers.',
+          'Shifts the tuned radio frequency down near 0 Hz using cosine (I) and sine (Q) local oscillators.',
       },
       {
-        name: 'Digital Filter & Tuner Code',
+        name: 'Windowed-Sinc LTI Low-Pass Filter',
         plainRole:
-          'Replaces physical coils and capacitors with precise mathematical filters inside software.',
+          'Replaces fixed ceramic or crystal IF filters with a tunable mathematical passband cutoff.',
       },
       {
-        name: 'Software Demodulator',
+        name: 'Hilbert Analytic & Analog Demodulator',
         plainRole:
-          'Runs selectable code modules—one click decodes AM, another decodes FM, and another decodes digital signals.',
+          'Cancels negative mirror bands for SSB-USB and decodes AM, DSB-SC, or FM cleanly.',
       },
     ],
     parameterGuidesIntro:
-      'In an SDR, digital converter bits, sampling speed, and software filter boundaries replace physical knobs. Explore what each parameter represents below.',
+      'In a quadrature SDR, I/Q balance, IF offset, Hilbert phasing, and LTI filter cutoff replace physical tuning coils. Explore what each parameter represents below.',
     parameterGuides: [
       {
-        id: 'sdr-adc-bits',
-        fullName: 'Analog-to-Digital Converter Resolution & Quantization SNR',
-        abbreviation: 'ADC Bits (N) & SQNR',
-        unit: 'Bits & Decibels (dB)',
+        id: 'sdr-irr',
+        fullName: 'I/Q Balance & Image Rejection Ratio',
+        abbreviation: 'ε & IRR',
+        unit: 'Percent (%) & Decibels (dB)',
         simpleMeaning:
-          'How many stair-steps the converter uses to measure wave height (2^N steps). More bits make finer steps and leave less rounding noise.',
+          'Measures how closely the SDR’s two 90°-shifted channels (In-phase I and Quadrature Q) match in strength and phase so mirror-image ghost stations do not leak through.',
         whyItMatters:
-          'If a nearby strong station shouts while you try to hear a whisper-quiet station, a low-bit ADC rounds off the whisper into digital graininess (quantization noise).',
-        sourceType: 'Equipment Specification',
+          'Perfect I/Q paths distinguish positive frequencies (+f) from negative frequencies (−f). Even small mismatches let ghost images bleed onto your tuned station.',
+        sourceType: 'Measured Signal',
         howObtained:
-          'Specified by the SDR’s Analog-to-Digital Converter chip (for example, 8 bits on budget USB dongles vs 12–16 bits on lab SDRs).',
-        formulaLatex: '\\text{SQNR}(\\text{dB}) = 6.02\\,N + 1.76',
+          'Computed from fractional amplitude mismatch (ε) and phase skew (Δφ) between the I and Q receiver branches.',
+        formulaLatex: '\\text{IRR}_{\\text{dB}} \\approx 10\\log_{10}\\!\\left(\\frac{4}{\\epsilon^2 + \\Delta\\phi^2}\\right)',
         formulaVariables: [
-          { symbol: 'SQNR', meaning: 'Ideal Signal-to-Quantization-Noise Ratio', unit: 'dB' },
-          { symbol: 'N', meaning: 'Number of ADC bits per sample', unit: 'bits' },
+          { symbol: '\\text{IRR}', meaning: 'Image Rejection Ratio separating +f from −f', unit: 'dB' },
+          { symbol: '\\epsilon', meaning: 'Fractional I/Q gain mismatch', unit: 'dimensionless' },
+          { symbol: '\\Delta\\phi', meaning: 'Phase deviation from exact 90°', unit: 'rad' },
         ],
         effectIfIncreased:
-          'More ADC bits drop the quantization noise floor dramatically so faint signals stay crisp beside strong neighbors.',
+          'Higher I/Q imbalance lowers IRR and produces a stronger negative-frequency mirror spur in the two-sided spectrum.',
         effectIfDecreased:
-          'Dropping toward 4–6 bits creates visible staircase distortion and raises background digital noise.',
+          'Reducing imbalance toward 0% raises IRR above 45–60 dB and eliminates mirror ghosts.',
         simulationEffect:
-          'Updates Theoretical & Measured SQNR (dB) and the digital noise floor in the SDR engine.',
+          'Updates Image Rejection Ratio (dB) and the mirror-image spur height in the SDR two-sided spectrum.',
       },
       {
-        id: 'sdr-sample-rate',
-        fullName: 'Sample Rate & Nyquist Span',
-        abbreviation: 'fs',
-        unit: 'Samples per second (sps / ksps)',
+        id: 'sdr-if-offset',
+        fullName: 'IF Carrier Offset & Analytic Span',
+        abbreviation: 'f_IF',
+        unit: 'Hertz (Hz)',
         simpleMeaning:
-          'How many snapshots of the radio wave the ADC records every single second.',
+          'The intermediate carrier frequency offset separating the tuned channel from 0 Hz prior to quadrature down-conversion.',
         whyItMatters:
-          'According to the Nyquist sampling rule, you must sample at least twice as fast as the highest frequency in your slice—so faster sampling lets your screen inspect a wider slice of radio spectrum at once.',
-        sourceType: 'Equipment Specification',
+          'Placing the channel cleanly inside the baseband passband prevents DC leakage at 0 Hz while keeping upper and lower sidebands clearly distinguishable.',
+        sourceType: 'Scenario or Geometry',
         howObtained:
-          'Configured in SDR software up to the hardware’s maximum USB or chip speed.',
-        formulaLatex: 'f_{\\max} = \\frac{f_s}{2}',
+          'Set by tuning the local oscillator frequency offset relative to the incoming RF carrier.',
+        formulaLatex: 'f_{\\text{IF}} = f_{\\text{RF}} - f_{\\text{LO}}',
         formulaVariables: [
-          { symbol: 'f_max', meaning: 'Highest distinct frequency captured cleanly', unit: 'Hz' },
-          { symbol: 'f_s', meaning: 'ADC sampling frequency', unit: 'samples/second (Hz)' },
+          { symbol: 'f_{\\text{IF}}', meaning: 'Intermediate carrier offset frequency', unit: 'Hz' },
+          { symbol: 'f_{\\text{RF}}', meaning: 'Incoming radio station frequency', unit: 'Hz' },
+          { symbol: 'f_{\\text{LO}}', meaning: 'Local oscillator tuning frequency', unit: 'Hz' },
         ],
         effectIfIncreased:
-          'Higher sample rate widens the live radio waterfall span you can watch simultaneously.',
+          'Higher IF offset shifts the modulated carrier peak farther right on the RF spectrum.',
         effectIfDecreased:
-          'Lower sample rate narrows the visible slice and requires tighter analog pre-filtering.',
+          'Lower IF offset brings the carrier closer to DC baseband.',
         simulationEffect:
-          'Sets digital time step and spectrum axis span in the SDR simulator.',
+          'Shifts the carrier peak position across the SDR two-sided spectrum plot.',
       },
       {
         id: 'sdr-lpf',
-        fullName: 'Digital Low-Pass Filter Cutoff',
+        fullName: 'LTI Low-Pass Filter Cutoff',
         abbreviation: 'f_cutoff',
-        unit: 'Hertz (Hz) or Ratio of Sample Rate',
+        unit: 'Hertz (Hz)',
         simpleMeaning:
-          'A mathematical boundary inside software that lets the tuned station pass cleanly to your speaker while muting nearby stations at higher frequencies.',
+          'A mathematical frequency boundary that lets the tuned station pass cleanly to your speaker while muting nearby stations and noise at higher frequencies.',
         whyItMatters:
           'In older radios, narrowing a filter meant physically soldering different crystals. In SDR, changing filter width is a single slider!',
         sourceType: 'Calculated Value',
         howObtained:
-          'Calculated by multiplying your chosen filter cutoff ratio by the sample rate (f_cutoff = ratio × f_s).',
-        formulaLatex: 'f_{\\text{cutoff}} = r_{\\text{LPF}} \\cdot f_s',
+          'Calculated by multiplying your chosen normalized filter cutoff ratio by the simulation frequency scale.',
+        formulaLatex: 'f_{\\text{cutoff}} = r_{\\text{LPF}} \\cdot f_{\\text{span}}',
         formulaVariables: [
-          { symbol: 'f_cutoff', meaning: 'Passband edge frequency kept by software', unit: 'Hz' },
-          { symbol: 'r_LPF', meaning: 'Normalized cutoff ratio (0.10 to 0.40)', unit: 'dimensionless' },
-          { symbol: 'f_s', meaning: 'Sample rate', unit: 'Hz' },
+          { symbol: 'f_cutoff', meaning: 'Passband edge frequency kept by the filter', unit: 'Hz' },
+          { symbol: 'r_LPF', meaning: 'Normalized cutoff ratio (0.10 to 0.45)', unit: 'dimensionless' },
+          { symbol: 'f_span', meaning: 'Baseband frequency span', unit: 'Hz' },
         ],
         effectIfIncreased:
           'Wider cutoff passes wide modulation cleanly but admits more out-of-band noise.',
         effectIfDecreased:
           'Tighter cutoff rejects neighboring noise, though cutting too low trims off the signal itself.',
         simulationEffect:
-          'Updates LPF Cutoff (Hz), FIR response curve, and Output SNR (dB).',
+          'Updates LPF Cutoff (Hz), FIR magnitude curve |H(f)|, and Output SNR (dB).',
       },
       {
-        id: 'sdr-irr',
-        fullName: 'I/Q Balance & Image Rejection Ratio',
-        abbreviation: 'IRR',
-        unit: 'Decibels (dB)',
+        id: 'sdr-hilbert',
+        fullName: 'Hilbert Analytic Conversion & Sideband Cancellation',
+        abbreviation: 'H{m(t)}',
+        unit: '90° Phase Shift & Sideband Isolation (dB)',
         simpleMeaning:
-          'Measures how cleanly the SDR’s two 90°-shifted software channels (In-phase I and Quadrature Q) stay balanced so mirror-image ghost stations do not leak through.',
+          'Uses a 90° phase-shifted copy of the message wave to construct an analytic single-sideband signal without bulky analog filters.',
         whyItMatters:
-          'Perfect I/Q paths distinguish positive frequencies (+f) from negative frequencies (−f). Even small hardware mismatches let ghost images bleed onto your tuned station.',
-        sourceType: 'Measured Signal',
+          'Combining in-phase m(t) with quadrature Hilbert-transformed m̂(t) cuts radio bandwidth in half (SSB-USB) and keeps positive frequencies isolated.',
+        sourceType: 'Equipment Specification',
         howObtained:
-          'Computed from amplitude mismatch and phase error between the I and Q receiver branches.',
+          'Computed by applying the Chapter 1 Hilbert transform impulse response 1/(πt) alongside quadrature mixing.',
+        formulaLatex: 's_{\\text{USB}}(t) = m(t)\\cos(\\omega_c t) - \\hat{m}(t)\\sin(\\omega_c t)',
+        formulaVariables: [
+          { symbol: 'm(t)', meaning: 'Original baseband message waveform', unit: 'V' },
+          { symbol: '\\hat{m}(t)', meaning: '90° Hilbert-transformed message', unit: 'V' },
+        ],
         effectIfIncreased:
-          'Higher IRR means cleaner separation between desired stations and mirror-frequency ghosts.',
+          'Enabling Hilbert conversion suppresses the unwanted lower sideband and image energy.',
         effectIfDecreased:
-          'Lower IRR lets unwanted mirror stations leak into the recovered audio.',
+          'Disabling Hilbert phasing reverts SSB-USB into two-sided real modulation.',
         simulationEffect:
-          'Updates Image Rejection Ratio (dB) in the SDR receiver measurements.',
+          'Toggles negative-frequency/lower-sideband cancellation in the SDR two-sided spectrum.',
       },
     ],
     sandboxIntro:
-      'Adjust ADC Resolution (bits), Channel SNR, and Digital Filter Cutoff below to compute live Quantization SNR (SQNR), filter edge frequency, and recovered Output SNR.',
+      'Adjust I/Q Gain Imbalance (%), Channel SNR, and LTI Filter Cutoff below to compute live Image Rejection Ratio (IRR), filter edge frequency, and recovered Output SNR.',
     recommendedMethod: {
-      methodName: 'Software-Tuned Baseband Reception (AM / FM in Software)',
+      methodName: 'Quadrature Baseband Reception (AM / FM / SSB)',
       introductoryNote:
-        'Introductory Learning Model: Start by using software math to tune and decode a familiar AM or FM station cleanly. Once comfortable, the exact same SDR hardware runs advanced SSB, QPSK, and I/Q digital transceivers.',
+        'Analog Quadrature Model: Start by using quadrature I/Q tuning and LTI filtering to decode a familiar AM, DSB-SC, SSB-USB, or FM signal cleanly in one unified Chapters 1–4 pipeline.',
       problemItSolves:
-        'Building a brand-new circuit board every time you want to experiment with a different radio standard is slow and expensive. How can students explore many signal types on one platform?',
+        'Building a brand-new circuit board every time you want to experiment with a different analog modulation format is slow and expensive. How can students explore AM, DSB-SC, SSB, and FM on one platform?',
       howItWorksSimple:
-        'The hardware captures raw radio waves into digital samples just once. Then simple software math acts like a universal radio tuner—first decoding familiar AM or FM stations so you can verify your setup works before moving to advanced modes.',
+        'A quadrature mixer separates incoming waves into cosine (I) and sine (Q) components, applies a tunable LTI low-pass filter, and then lets you switch demodulator formulas with a single click.',
       whySuitableForBeginners:
-        'By seeing AM or FM decoded purely in software side-by-side with its live frequency spectrum, you quickly realize that modulation and filtering are not mysterious magic boxes—they are clear mathematical steps you can adjust live.',
+        'By seeing AM, DSB-SC, SSB-USB, and FM decoded inside one pipeline alongside their live two-sided spectra, you realize that every chapter from Signals & Hilbert Transforms through Superhet & AWGN connects seamlessly.',
       advantages: [
-        'One flexible piece of hardware can experiment with dozens of radio signals.',
-        'Shows live spectrum visuals right alongside recovered audio so learning is immediate.',
-        'Updates and improvements require only software changes, never soldering new parts.',
+        'One flexible quadrature architecture handles AM, DSB-SC, SSB-USB, and FM.',
+        'Shows live two-sided spectrum visuals right alongside recovered audio waveforms.',
+        'Filter bandwidths and demodulator modes reconfigure cleanly without swapping hardware coils.',
       ],
       limitations: [
-        'Fast Analog-to-Digital converters and computers use more battery power than a tiny single-purpose analog radio chip.',
-        'Wideband receivers can be overloaded if a very strong nearby transmitter sits close to a weak signal you want to hear.',
+        'Zero-IF and Low-IF quadrature receivers require tight I/Q amplitude and phase matching to maintain high Image Rejection Ratio (IRR).',
+        'Wideband front ends can overload if a very strong nearby interferer sits beside a weak desired channel.',
       ],
       whyAdvancedDiffers:
-        'Once you grasp software tuning with simple AM/FM, engineers unlock full complex I/Q processing and Hilbert-transform Single-Sideband (SSB) or wideband digital OFDM transceivers—cutting wasted bandwidth in half and supporting high-speed data.',
+        'Once you master quadrature I/Q down-conversion with AM and FM, engineers use Hilbert phasing to achieve Single-Sideband (SSB-USB) bandwidth halving and calibrate I/Q imbalances to push image rejection above 50 dB.',
       realWorldExample:
-        'Plugging an inexpensive RTL-SDR USB stick into a laptop lets beginners click on local FM music stations on a live spectrum waterfall and immediately switch over to tracking aircraft or weather balloons.',
+        'Modern laboratory SDR receivers let students click directly on local AM, FM, or shortwave SSB transmissions on a live spectrum display and inspect both sides of 0 Hz.',
       whatToObserveInSimulation: [
-        'Watch how changing ADC Bits changes Quantization SNR by ~6 dB per bit.',
-        'See how Digital Low-Pass Cutoff Frequency scales directly with sample rate.',
-        'Switch into the full SDR Laboratory to observe I/Q imbalance mirror spurs in real time.',
+        'Watch how raising I/Q Gain Imbalance drops Image Rejection Ratio (dB) and creates a mirror spur at −f_IF.',
+        'See how LTI Low-Pass Cutoff Frequency trims out-of-band noise to boost Output SNR.',
+        'Toggle Hilbert Analytic Conversion while in SSB-USB mode to watch sideband cancellation live.',
       ],
     },
     explorePrompt:
-      'Open the Software-Defined Radio experiment in the Interactive Laboratory to explore ADC quantization, FIR filtering, and I/Q image rejection live.',
+      'Open the Software-Defined Radio experiment in the Interactive Laboratory to explore quadrature I/Q balance, LTI FIR filtering, and SSB Hilbert phasing live.',
     learnMoreResources: [
       {
         kind: 'youtube',

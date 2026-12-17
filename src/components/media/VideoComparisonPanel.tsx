@@ -224,7 +224,7 @@ export function VideoComparisonPanel({
           <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--ml-accent-text)]">
             <Film className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Digital {m.modulation.toUpperCase()} Video Link · {m.resolutionWidth}×{m.resolutionHeight} · {m.frameCount} frames
+              Analog {m.modulation.toUpperCase()} Video Link · {m.resolutionWidth}×{m.resolutionHeight} · {m.frameCount} frames
             </span>
           </div>
           <h2 className="mt-1 sm:mt-1.5 ml-h2">
@@ -313,7 +313,7 @@ export function VideoComparisonPanel({
 
         <div className="shrink-0 w-[84%] sm:w-[68%] snap-start md:w-auto min-w-0 rounded-xl border border-emerald-600/35 bg-emerald-50/40 p-3.5 sm:p-4 space-y-2 sm:space-y-2.5 dark:border-emerald-500/30 dark:bg-[#141920]">
           <div className="flex items-center justify-between gap-2 text-xs sm:text-[15px]">
-            <span className="font-semibold text-emerald-800 dark:text-emerald-300 truncate">Recovered Decoded Frame</span>
+            <span className="font-semibold text-emerald-800 dark:text-emerald-300 truncate">Recovered Analog Frame</span>
             <span className="font-mono text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
               PSNR {(activeMetric?.psnrDb ?? 0).toFixed(1)} dB
             </span>
@@ -351,7 +351,7 @@ export function VideoComparisonPanel({
             Frame Scrubber ({safeFrameIdx + 1} / {frameCount})
           </label>
           <span className="font-mono text-[var(--ml-text-body)] tabular-nums">
-            Lost: {activeMetric?.packetsLost ?? 0}/{activeMetric?.packetsTotal ?? 0} · Errors: {activeMetric?.bitErrors ?? 0}
+            Scanlines: {activeMetric?.scanLinesTotal ?? m.resolutionHeight} · Sync Jitter: {activeMetric?.syncJitterLines ?? 0} lines
           </span>
         </div>
         <input
@@ -385,27 +385,27 @@ export function VideoComparisonPanel({
           </div>
         </div>
         <div className="ml-metric-tile">
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Measured BER</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Video Baseband</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-amber-700 dark:text-amber-300 tabular-nums">
-            {m.measuredBer.toExponential(2)}
+            {m.videoBandwidthMhz.toFixed(1)} MHz
           </div>
         </div>
         <div className="ml-metric-tile">
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Packet Loss</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Occupied RF BW</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
-            {m.packetLossPct.toFixed(1)}%
+            {m.occupiedRfBandwidthMhz.toFixed(1)} MHz
           </div>
         </div>
         <div className="ml-metric-tile">
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Total Bitrate</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Sync Jitter</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
-            {m.totalBitRateKbps.toFixed(1)} kbps
+            {m.syncJitterPct.toFixed(1)}%
           </div>
         </div>
         <div className="ml-metric-tile">
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Corrupt Frames</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Noisy Frames</div>
           <div className="mt-1 sm:mt-1.5 truncate font-mono text-base sm:text-xl font-bold text-[var(--ml-text-primary)] tabular-nums">
-            {m.corruptedFramesCount} / {m.frameCount}
+            {m.noisyFramesCount} / {m.frameCount}
           </div>
         </div>
       </div>
@@ -493,15 +493,15 @@ export function VideoComparisonPanel({
           </div>
           <div className="divide-y divide-[var(--ml-border-subtle)] text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">
             <div className="py-3 first:pt-0">
-              <div className="font-semibold text-[var(--ml-text-primary)]">Why are macroblock artifacts or frame freezes visible?</div>
+              <div className="font-semibold text-[var(--ml-text-primary)]">Why are horizontal snow, ghosting, or line-sync shifts visible?</div>
               <p className="mt-1 ml-body-sm">
-                Each frame is partitioned into 8×8 YCbCr DCT blocks and transmitted as macroblock-row packets. Lost packets trigger temporal error concealment (copying slices from the prior decoded frame), while channel bit errors corrupt quantized DCT coefficients.
+                Each frame is scanned line-by-line into continuous YUV luminance and chrominance waveforms. RF thermal noise produces speckled snow, delayed multipath reflections create right-shifted scanline ghosts, and weak SNR relative to sync lock displaces horizontal blanking lines.
               </p>
             </div>
             <div className="py-3 last:pb-0">
-              <div className="font-semibold text-[var(--ml-text-primary)]">Why can&apos;t video frames use analog AM audio modulation directly?</div>
+              <div className="font-semibold text-[var(--ml-text-primary)]">How does analog video modulation trade RF bandwidth against snow immunity?</div>
               <p className="mt-1 ml-body-sm">
-                Real-world video spans megabits per second of 2D spatial/temporal pixels. Modern networks compress pixels via 2D-DCT and transmit packetized bitstreams over digital constellations like QPSK and 16-QAM—not raw analog amplitude envelopes.
+                Vestigial Sideband AM (VSB-AM) trims redundant sideband spectrum so a 4.2 MHz raster signal fits inside a 6 MHz broadcast channel, whereas analog FM expands bandwidth via Carson&apos;s rule to suppress snow above the FM threshold—with complementary pre-emphasis/de-emphasis calming high-frequency hiss.
               </p>
             </div>
           </div>

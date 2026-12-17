@@ -77,7 +77,7 @@ const SHORT_APP_LABELS: Record<string, string> = {
   'app-satellite-comms': 'Satellite',
   'app-radar-systems': 'Radar',
   'app-optical-fiber': 'Optical',
-  'app-wireless-mimo': '5G MIMO',
+  'app-wireless-mimo': 'MIMO',
   'app-am-fm-broadcast': 'Radio',
   'app-sdr-transceiver': 'SDR',
 };
@@ -834,7 +834,7 @@ function MobileTradeoffsPanel({
           data-active={labMode === 'real-media'}
           className="ml-segmented-tab !min-h-[44px] w-full"
         >
-          Real-Media (A–E)
+          Real-Media (A–D)
         </button>
       </div>
 
@@ -843,7 +843,7 @@ function MobileTradeoffsPanel({
           {!hasSharedMedia && (
             <div className="ml-card rounded-2xl border p-4 space-y-3">
               <p className="ml-body">
-                Upload audio or video in Media Lab to test Experiments A–E on your clip.
+                Upload audio or video in Media Lab to test Experiments A–D on your clip.
               </p>
               <button
                 type="button"

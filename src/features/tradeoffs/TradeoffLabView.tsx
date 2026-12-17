@@ -116,7 +116,7 @@ export function TradeoffLabView({
             </div>
             <div className="ml-metric-tile !bg-[var(--ml-bg-surface)] !py-2.5 !px-3">
               <div className="font-mono text-lg sm:text-xl font-bold text-[var(--ml-accent-text)] tabular-nums">
-                A–E
+                A–D
               </div>
               <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--ml-text-muted)]">
                 Media Labs
@@ -158,7 +158,7 @@ export function TradeoffLabView({
               className="ml-segmented-tab min-h-[44px] sm:min-h-[38px] shrink-0"
             >
               <Music className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Real-Media Experiments (A–E)</span>
+              <span>Real-Media Experiments (A–D)</span>
             </button>
           </div>
 
@@ -197,7 +197,7 @@ export function TradeoffLabView({
           {!hasSharedMedia && (
             <div className="flex flex-col gap-3.5 sm:gap-4 rounded-2xl border ml-card p-4 sm:p-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="ml-body-sm">
-                No audio or video file is currently loaded. Upload a recording or clip in the Real-World Media Lab to run Experiments A–E directly on your media.
+                No audio or video file is currently loaded. Upload a recording or clip in the Real-World Media Lab to run Experiments A–D directly on your media.
               </div>
               <button
                 type="button"

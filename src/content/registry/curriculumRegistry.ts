@@ -52,6 +52,8 @@ export function getCurriculumSummary() {
     totalChapters: all.length,
     publishedChapters: all.filter((c) => c.status === 'published').length,
     plannedChapters: all.filter((c) => c.status === 'planned').length,
-    totalTopics: all.reduce((acc, ch) => acc + ch.topicTitles.length, 0),
+    totalTopics: all
+      .filter((c) => c.status === 'published')
+      .reduce((acc, ch) => acc + ch.topics.length, 0),
   };
 }

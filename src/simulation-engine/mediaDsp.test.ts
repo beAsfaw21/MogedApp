@@ -4,12 +4,11 @@ import {
   createDefaultAudioTransmissionConfig,
   encodeWavBytes,
   runAnalogAudioTransmission,
-  runDigitalAudioTransmission,
 } from './mediaAudioDsp';
 import {
   computeFramePsnrAndSsim,
   createDefaultVideoTransmissionConfig,
-  runDigitalVideoTransmission,
+  runAnalogVideoTransmission,
 } from './mediaVideoDsp';
 import {
   runAudioTradeoffExperiment,
@@ -79,6 +78,13 @@ test('Analog audio pipeline recovers AM, DSB-SC, SSB-USB, FM, and PM accurately 
   assert.equal(dsbRes.metrics.carrierPowerPct, 0);
   assert.ok(dsbRes.metrics.outputSnrDb > amRes.metrics.outputSnrDb);
 
+  const ssbCfg = createDefaultAudioTransmissionConfig();
+  ssbCfg.mode = 'ssb-usb';
+  ssbCfg.channel.snrDb = 24;
+  const ssbRes = runAnalogAudioTransmission(input, 16000, ssbCfg);
+  assert.equal(ssbRes.metrics.carrierPowerPct, 0);
+  assert.ok(ssbRes.metrics.outputSnrDb > 14, `Expected SSB Output SNR > 14 dB, got ${ssbRes.metrics.outputSnrDb}`);
+
   // Severe bandwidth cut (600 Hz) must degrade 880 Hz tone fidelity relative to 3400 Hz
   const narrowCfg = createDefaultAudioTransmissionConfig();
   narrowCfg.mode = 'dsb-sc';
@@ -90,38 +96,23 @@ test('Analog audio pipeline recovers AM, DSB-SC, SSB-USB, FM, and PM accurately 
     'Narrow 600 Hz channel should attenuate the 880 Hz harmonic and lower Output SNR'
   );
 
-  // FM achieves positive processing gain over AM at higher SNR
+  // FM and PM achieve strong above-threshold fidelity
   const fmCfg = createDefaultAudioTransmissionConfig();
   fmCfg.mode = 'fm';
   fmCfg.fmBeta = 2.8;
   fmCfg.channel.snrDb = 24;
   const fmRes = runAnalogAudioTransmission(input, 16000, fmCfg);
   assert.ok(fmRes.metrics.outputSnrDb > 15, `FM Output SNR expected > 15 dB, got ${fmRes.metrics.outputSnrDb}`);
+
+  const pmCfg = createDefaultAudioTransmissionConfig();
+  pmCfg.mode = 'pm';
+  pmCfg.pmDeviationRad = 1.8;
+  pmCfg.channel.snrDb = 24;
+  const pmRes = runAnalogAudioTransmission(input, 16000, pmCfg);
+  assert.ok(pmRes.metrics.outputSnrDb > 11, `PM Output SNR expected > 11 dB, got ${pmRes.metrics.outputSnrDb}`);
 });
 
-test('Digital PCM audio pipeline measures lower BER for BPSK than 16-QAM at equal moderate SNR', () => {
-  const input = generateSyntheticSpeechTone(8000, 0.5);
-
-  const bpskCfg = createDefaultAudioTransmissionConfig();
-  bpskCfg.mode = 'digital-bpsk';
-  bpskCfg.bitsPerSample = 8;
-  bpskCfg.channel.snrDb = 8;
-  const bpskRes = runDigitalAudioTransmission(input, 8000, bpskCfg);
-
-  const qamCfg = createDefaultAudioTransmissionConfig();
-  qamCfg.mode = 'digital-16qam';
-  qamCfg.bitsPerSample = 8;
-  qamCfg.channel.snrDb = 8;
-  const qamRes = runDigitalAudioTransmission(input, 8000, qamCfg);
-
-  assert.ok(
-    (bpskRes.metrics.measuredBer ?? 1) < (qamRes.metrics.measuredBer ?? 0),
-    `BPSK BER (${bpskRes.metrics.measuredBer}) must be strictly lower than 16-QAM BER (${qamRes.metrics.measuredBer}) at 8 dB SNR`
-  );
-  assert.ok(bpskRes.metrics.outputSnrDb > qamRes.metrics.outputSnrDb);
-});
-
-test('Digital video 2D-DCT pipeline achieves high PSNR/SSIM cleanly and degrades measurably under packet loss', () => {
+test('Analog raster video pipeline achieves high PSNR/SSIM cleanly and degrades under narrow bandwidth, AWGN snow, multipath, and low sync SNR', () => {
   const frames = generateSyntheticVideoFrames(128, 72, 4);
   const cleanSelf = computeFramePsnrAndSsim(frames[0].rgba, frames[0].rgba, 128, 72);
   assert.equal(cleanSelf.psnrDb, 60);
@@ -129,32 +120,47 @@ test('Digital video 2D-DCT pipeline achieves high PSNR/SSIM cleanly and degrades
 
   const cleanCfg = createDefaultVideoTransmissionConfig();
   cleanCfg.resolutionTier = 'compact';
-  cleanCfg.qualityFactor = 85;
+  cleanCfg.modulation = 'vsb-am';
+  cleanCfg.videoBandwidthMhz = 5.4;
   cleanCfg.channel.awgnEnabled = false;
-  cleanCfg.channel.packetLossPct = 0;
-  const cleanRes = runDigitalVideoTransmission(frames, null, cleanCfg);
-  assert.ok(cleanRes.metrics.meanPsnrDb > 28, `Clean Q=85 PSNR should exceed 28 dB, got ${cleanRes.metrics.meanPsnrDb}`);
-  assert.ok(cleanRes.metrics.meanSsim > 0.88, `Clean Q=85 SSIM should exceed 0.88, got ${cleanRes.metrics.meanSsim}`);
+  cleanCfg.channel.multipathEnabled = false;
+  const cleanRes = runAnalogVideoTransmission(frames, null, cleanCfg);
+  assert.ok(cleanRes.metrics.meanPsnrDb > 28, `Clean wide-BW analog video PSNR should exceed 28 dB, got ${cleanRes.metrics.meanPsnrDb}`);
+  assert.ok(cleanRes.metrics.meanSsim > 0.88, `Clean wide-BW analog video SSIM should exceed 0.88, got ${cleanRes.metrics.meanSsim}`);
+
+  const narrowCfg = createDefaultVideoTransmissionConfig();
+  narrowCfg.resolutionTier = 'compact';
+  narrowCfg.modulation = 'vsb-am';
+  narrowCfg.videoBandwidthMhz = 1.8;
+  narrowCfg.channel.awgnEnabled = false;
+  const narrowRes = runAnalogVideoTransmission(frames, null, narrowCfg);
+  assert.ok(
+    narrowRes.metrics.meanPsnrDb < cleanRes.metrics.meanPsnrDb,
+    'Narrow 1.8 MHz scanline bandwidth must horizontally blur detail and lower PSNR'
+  );
 
   const impairedCfg = createDefaultVideoTransmissionConfig();
   impairedCfg.resolutionTier = 'compact';
-  impairedCfg.qualityFactor = 85;
+  impairedCfg.modulation = 'am';
+  impairedCfg.videoBandwidthMhz = 4.2;
+  impairedCfg.syncLockStrength = 0.45;
   impairedCfg.channel.awgnEnabled = true;
   impairedCfg.channel.snrDb = 4;
-  impairedCfg.channel.packetLossPct = 20;
-  const impairedRes = runDigitalVideoTransmission(frames, null, impairedCfg);
-  assert.ok(impairedRes.metrics.lostPackets > 0, 'Packet loss setting should drop packets');
+  impairedCfg.channel.multipathEnabled = true;
+  impairedCfg.channel.multipathGain = 0.45;
+  const impairedRes = runAnalogVideoTransmission(frames, null, impairedCfg);
+  assert.ok(impairedRes.metrics.syncJitterPct > 0, 'Low SNR + weak sync lock should produce scanline sync jitter');
   assert.ok(
     impairedRes.metrics.meanPsnrDb < cleanRes.metrics.meanPsnrDb,
-    'Impaired transmission must reduce measured PSNR'
+    'AWGN snow + multipath ghosting must reduce measured PSNR'
   );
   assert.ok(
     impairedRes.metrics.meanSsim < cleanRes.metrics.meanSsim,
-    'Impaired transmission must reduce measured SSIM'
+    'AWGN snow + multipath ghosting must reduce measured SSIM'
   );
 });
 
-test('Real-media trade-off experiments A-E run deterministically and reflect physical laws', () => {
+test('Analog real-media trade-off experiments A-D run deterministically and reflect physical laws', () => {
   const audioAsset = {
     samples: generateSyntheticSpeechTone(12000, 0.5),
     sampleRateHz: 12000,
@@ -173,11 +179,8 @@ test('Real-media trade-off experiments A-E run deterministically and reflect phy
   assert.equal(expC.runs.length, 2);
   assert.equal(expC.runs[1].metrics['Carrier Power %'], '0.0%');
 
-  const expD = runAudioTradeoffExperiment('exp-d-digital-reliability', audioAsset, { snrDb: 8 });
-  assert.equal(expD.runs.length, 3);
-
   const frames = generateSyntheticVideoFrames(128, 72, 4);
-  const expE = runVideoTradeoffExperiment(
+  const expD = runVideoTradeoffExperiment(
     {
       frames,
       fps: 4,
@@ -190,7 +193,7 @@ test('Real-media trade-off experiments A-E run deterministically and reflect phy
     },
     10
   );
-  assert.equal(expE.runs.length, 3);
-  assert.ok(expE.runs[0].videoSampleFrame);
+  assert.equal(expD.experimentId, 'exp-d-analog-video-tradeoff');
+  assert.equal(expD.runs.length, 3);
+  assert.ok(expD.runs[0].videoSampleFrame);
 });
-

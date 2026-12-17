@@ -1,13 +1,9 @@
-import {
-  isDigitalAudioMode,
-  runAnalogAudioTransmission,
-  runDigitalAudioTransmission,
-} from '../simulation-engine/mediaAudioDsp';
+import { runAnalogAudioTransmission } from '../simulation-engine/mediaAudioDsp';
 import {
   runAudioPipelineStage,
   runVideoPipelineStage,
 } from '../simulation-engine/mediaPipelineStages';
-import { runDigitalVideoTransmission } from '../simulation-engine/mediaVideoDsp';
+import { runAnalogVideoTransmission } from '../simulation-engine/mediaVideoDsp';
 import type {
   AudioStageExecutionContext,
   AudioTransmissionConfig,
@@ -56,16 +52,13 @@ self.onmessage = (event: MessageEvent<MediaWorkerRequest>) => {
     };
 
     if (msg.type === 'run-audio') {
-      const result = isDigitalAudioMode(msg.config.mode)
-        ? runDigitalAudioTransmission(msg.samples, msg.sampleRateHz, msg.config, onProgress)
-        : runAnalogAudioTransmission(msg.samples, msg.sampleRateHz, msg.config, onProgress);
-
+      const result = runAnalogAudioTransmission(msg.samples, msg.sampleRateHz, msg.config, onProgress);
       self.postMessage({ type: 'audio-result', result });
       return;
     }
 
     if (msg.type === 'run-video') {
-      const result = runDigitalVideoTransmission(
+      const result = runAnalogVideoTransmission(
         msg.frames,
         msg.audio,
         msg.config,

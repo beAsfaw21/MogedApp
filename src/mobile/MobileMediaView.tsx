@@ -31,10 +31,7 @@ import {
   decodeVideoFileInBrowser,
   validateMediaFileBasic,
 } from '../services/media/browserMediaDecoder';
-import {
-  createDefaultAudioTransmissionConfig,
-  isDigitalAudioMode,
-} from '../simulation-engine/mediaAudioDsp';
+import { createDefaultAudioTransmissionConfig } from '../simulation-engine/mediaAudioDsp';
 import { createDefaultVideoTransmissionConfig } from '../simulation-engine/mediaVideoDsp';
 import type { PlaybackSpeed } from '../simulation-engine/playbackClock';
 import type {
@@ -43,7 +40,7 @@ import type {
   AudioTransmissionConfig,
   MediaKind,
   UploadedMediaMetadata,
-  VideoDigitalModulation,
+  VideoAnalogModulation,
   VideoPipelineStageSnapshot,
   VideoTransmissionConfig,
 } from '../types/mediaLab';
@@ -60,15 +57,12 @@ const AUDIO_MODES: Array<{ id: AudioProcessingMode; label: string; tag: string }
   { id: 'ssb-usb', label: 'SSB-USB', tag: 'Half BW' },
   { id: 'fm', label: 'FM', tag: 'Wideband' },
   { id: 'pm', label: 'PM', tag: 'Phase' },
-  { id: 'digital-bpsk', label: 'BPSK', tag: '1 b/sym' },
-  { id: 'digital-qpsk', label: 'QPSK', tag: '2 b/sym' },
-  { id: 'digital-16qam', label: '16-QAM', tag: '4 b/sym' },
 ];
 
-const VIDEO_MODS: Array<{ id: VideoDigitalModulation; label: string }> = [
-  { id: 'bpsk', label: 'BPSK (Robust)' },
-  { id: 'qpsk', label: 'QPSK (Balanced)' },
-  { id: '16qam', label: '16-QAM (Dense)' },
+const VIDEO_MODS: Array<{ id: VideoAnalogModulation; label: string }> = [
+  { id: 'vsb-am', label: 'VSB-AM (TV)' },
+  { id: 'am', label: 'AM (DSB)' },
+  { id: 'fm', label: 'FM (Wide)' },
 ];
 
 export function MobileMediaView({
@@ -98,7 +92,6 @@ export function MobileMediaView({
   const resetTimerRef = useRef<number | null>(null);
 
   const { mediaKind, file, metadata, audioAsset, videoAsset } = sharedMedia;
-  const isDigitalAudio = isDigitalAudioMode(audioConfig.mode);
 
   const pipeline = useSequentialMediaPipeline({
     mediaKind,
@@ -218,13 +211,12 @@ export function MobileMediaView({
     mediaKind === 'audio'
       ? getAudioProcessGuides(
           audioConfig.mode,
-          audioConfig.basebandSampleRateHz,
-          audioConfig.bitsPerSample
+          audioConfig.basebandSampleRateHz
         )
       : getVideoProcessGuides(
           videoConfig.modulation,
           videoConfig.fps,
-          videoConfig.qualityFactor
+          videoConfig.videoBandwidthMhz
         );
 
   const liveAudioSnapshots: AudioPipelineStageSnapshot[] | undefined =
@@ -541,29 +533,6 @@ export function MobileMediaView({
                   </div>
                 )}
 
-                {isDigitalAudio && (
-                  <div className="py-3">
-                    <label htmlFor="mobile-media-pcm-depth" className="block font-medium text-[var(--ml-text-body)]">
-                      PCM Depth
-                    </label>
-                    <select
-                      id="mobile-media-pcm-depth"
-                      value={audioConfig.bitsPerSample}
-                      onChange={(e) =>
-                        setAudioConfig((prev) => ({
-                          ...prev,
-                          bitsPerSample: Number(e.target.value) as 4 | 6 | 8,
-                        }))
-                      }
-                      className="ml-select mt-1.5 w-full !text-base font-medium !text-[var(--ml-accent-text)]"
-                    >
-                      <option value={4} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">4 bits/sample</option>
-                      <option value={6} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">6 bits/sample</option>
-                      <option value={8} className="bg-white text-slate-900 dark:bg-[#1c222b] dark:text-[#f1f4f8]">8 bits/sample</option>
-                    </select>
-                  </div>
-                )}
-
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
                     <label htmlFor="mobile-media-phase-offset" className="font-medium text-[var(--ml-text-body)]">
@@ -597,24 +566,24 @@ export function MobileMediaView({
               <>
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="mobile-media-dct-q" className="font-medium text-[var(--ml-text-body)]">
-                      2D-DCT Quality (Q)
+                    <label htmlFor="mobile-media-video-bw" className="font-medium text-[var(--ml-text-body)]">
+                      Video Luminance BW
                     </label>
                     <span className="rounded-md bg-[var(--ml-accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ml-accent-text)] tabular-nums">
-                      {videoConfig.qualityFactor}
+                      {videoConfig.videoBandwidthMhz.toFixed(1)} MHz
                     </span>
                   </div>
                   <input
-                    id="mobile-media-dct-q"
+                    id="mobile-media-video-bw"
                     type="range"
-                    min={15}
-                    max={95}
-                    step={5}
-                    value={videoConfig.qualityFactor}
+                    min={1.5}
+                    max={6.0}
+                    step={0.3}
+                    value={videoConfig.videoBandwidthMhz}
                     onChange={(e) =>
                       setVideoConfig((prev) => ({
                         ...prev,
-                        qualityFactor: Number(e.target.value),
+                        videoBandwidthMhz: Number(e.target.value),
                       }))
                     }
                     className="moged-slider mt-2 w-full"
@@ -622,27 +591,24 @@ export function MobileMediaView({
                 </div>
                 <div className="py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="mobile-media-pkt-drop" className="font-medium text-[var(--ml-text-body)]">
-                      Packet Drop (%)
+                    <label htmlFor="mobile-media-sync-lock" className="font-medium text-[var(--ml-text-body)]">
+                      Sync Lock Strength
                     </label>
                     <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
-                      {videoConfig.channel.packetLossPct}%
+                      {Math.round(videoConfig.syncLockStrength * 100)}%
                     </span>
                   </div>
                   <input
-                    id="mobile-media-pkt-drop"
+                    id="mobile-media-sync-lock"
                     type="range"
-                    min={0}
-                    max={30}
-                    step={1}
-                    value={videoConfig.channel.packetLossPct}
+                    min={0.3}
+                    max={1.0}
+                    step={0.05}
+                    value={videoConfig.syncLockStrength}
                     onChange={(e) =>
                       setVideoConfig((prev) => ({
                         ...prev,
-                        channel: {
-                          ...prev.channel,
-                          packetLossPct: Number(e.target.value),
-                        },
+                        syncLockStrength: Number(e.target.value),
                       }))
                     }
                     className="moged-slider mt-2 w-full"
@@ -702,7 +668,7 @@ export function MobileMediaView({
             <span>
               {mediaKind === 'audio'
                 ? 'Transmit & Demodulate Audio'
-                : 'Encode & Transmit Video'}
+                : 'Scan, Transmit & Demodulate Video'}
             </span>
           </button>
         )}

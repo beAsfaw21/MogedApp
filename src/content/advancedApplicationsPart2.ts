@@ -262,16 +262,16 @@ export const advancedApplicationGuidesPart2: AdvancedApplicationGuide[] = [
     applicationId: 'app-sdr-transceiver',
     overview: {
       whatItDoes:
-        'Software-Defined Radio (SDR) platforms replace fixed analog mixers, crystal IF filters, and hardware discriminators with broadband RF front ends feeding high-speed ADCs/DACs, performing NCO tuning, digital down/up-conversion (DDC/DUC), FIR filtering, Hilbert phasing, and multi-standard modulation in software/FPGA DSP.',
+        'Software-Defined Radio (SDR) platforms replace fixed analog intermediate-frequency crystals, mixers, and discriminators with broadband RF front ends feeding flexible quadrature I/Q down/up-conversion, linear-phase FIR filtering, Hilbert analytic phasing, and multi-mode analog demodulation.',
       whereUsed: [
-        'Multi-band tactical, emergency, and cellular base-station transceivers (updating waveforms from 4G to 5G or FM to QPSK via firmware).',
-        'Spectrum monitoring, satellite ground stations, radio astronomy, and RF testbed prototyping (USRP, PlutoSDR, HackRF, RTL-SDR).',
-        'Cognitive radio and multi-protocol IoT gateways decoding heterogeneous standards concurrently.',
+        'Multi-band RF research, satellite ground stations, and flexible aerospace transceivers.',
+        'Spectrum monitoring, radio astronomy, and RF laboratory prototyping (USRP, PlutoSDR, HackRF, RTL-SDR).',
+        'Unified analog receivers decoding AM, DSB-SC, SSB-USB, and FM waveforms on one reconfigurable pipeline.',
       ],
       whyItMatters:
-        'Unifying Chapters 1–5 inside one complex I/Q baseband pipeline turns hardware architecture into software engineering—yet physical converter limits (Nyquist aliasing, ADC quantization SQNR, I/Q imbalance images, and analog front-end nonlinearity) still constrain every bit of DSP performance.',
+        'Unifying Chapters 1–4 inside one complex I/Q baseband pipeline turns fixed hardware tuning into mathematical signal processing—yet physical quadrature imperfections (amplitude mismatch, phase skew, and finite filter selectivity) still govern image rejection and recovered Output SNR.',
       whatStudentsLearn:
-        'Students bridge Chapter 1 Hilbert transforms and FIR filtering, Chapter 2–3 analog/SSB/FM modulation, Chapter 4 noise floors, and Chapter 5 sampling, Nyquist aliasing, and ADC quantization into a complete Rx/Tx SDR DSP chain.',
+        'Students bridge Chapter 1 Hilbert transforms and LTI FIR filtering, Chapter 2 AM/DSB-SC/SSB coherent and envelope demodulation, Chapter 3 FM discrimination and superheterodyne IF architecture, and Chapter 4 AWGN noise floors into a complete quadrature SDR pipeline.',
     },
     objectives: [
       {
@@ -279,75 +279,75 @@ export const advancedApplicationGuidesPart2: AdvancedApplicationGuide[] = [
         code: 'LO-SDR-1',
         bloomVerb: 'Analyze',
         statement:
-          'Trace the complete 8-stage SDR Receiver and Transmitter signal-processing workflows, identifying where RF analog hardware ends and complex I/Q DSP begins.',
+          'Trace the quadrature SDR receiver signal chain from broadband RF front end through complex I/Q down-conversion, LTI FIR channel filtering, and multi-mode analog demodulation.',
       },
       {
         id: 'sdr-lo-2',
         code: 'LO-SDR-2',
         bloomVerb: 'Calculate',
         statement:
-          'Compute theoretical and practical ADC SQNR (6.02B + 1.76 dB), quantization step size Δ, Nyquist aliasing frequencies, and FFT bin resolution Δf = fs / N_FFT.',
+          'Compute quadrature Image Rejection Ratio (IRR) from amplitude mismatch (ε) and phase skew (Δφ), along with FIR cutoff frequency and IF carrier offset.',
       },
       {
         id: 'sdr-lo-3',
         code: 'LO-SDR-3',
         bloomVerb: 'Evaluate',
         statement:
-          'Evaluate how analog quadrature amplitude mismatch (ε) and phase skew (Δφ) degrade Image Rejection Ratio (IRR) and inject mirror spurs at −fm.',
+          'Evaluate how analog quadrature imbalance injects mirror-image spurs at −f_IF in the two-sided complex spectrum and how Hilbert analytic conversion cancels lower sidebands in SSB-USB.',
       },
       {
         id: 'sdr-lo-4',
         code: 'LO-SDR-4',
         bloomVerb: 'Compare',
         statement:
-          'Compare Zero-IF (Direct-Conversion), Low-IF, and Direct-RF-Sampling SDR architectures along with what software simulation captures versus real physical RF hardware.',
+          'Compare Zero-IF (Direct-Conversion), Low-IF, and Superheterodyne IF SDR front-end architectures across image rejection, LO DC leakage, and filter complexity.',
       },
     ],
     architecture: {
       flowNodes: [
         { id: 'adv-sdr-1', label: '1. RF Filter & LNA', sublabel: 'Bandselect + NF (Hardware)' },
-        { id: 'adv-sdr-2', label: '2. Quad Mixer / Clock', sublabel: 'LO tune + I/Q skew risks' },
-        { id: 'adv-sdr-3', label: '3. ADC Quantizer', sublabel: 'B bits, fs, Δ = Vpp/2^B' },
-        { id: 'adv-sdr-4', label: '4. NCO & DDC', sublabel: 'Complex mix exp(−jω_IF t)' },
-        { id: 'adv-sdr-5', label: '5. FIR Decimator', sublabel: '33-tap Hann-sinc LPF' },
-        { id: 'adv-sdr-6', label: '6–8. Hilbert/Demod/FFT', sublabel: 'SSB/AM/FM/QPSK + IRR' },
+        { id: 'adv-sdr-2', label: '2. Quad Mixer / LO', sublabel: 'IF tune + I/Q skew risks' },
+        { id: 'adv-sdr-3', label: '3. Quadrature DDC', sublabel: 'Complex mix exp(−jω_IF t)' },
+        { id: 'adv-sdr-4', label: '4. FIR Channel Filter', sublabel: '33-tap Hann-sinc LTI LPF' },
+        { id: 'adv-sdr-5', label: '5. Hilbert Analytic', sublabel: '90° shift for SSB-USB' },
+        { id: 'adv-sdr-6', label: '6. Multi-Mode Demod', sublabel: 'SSB / AM / DSB / FM + IRR' },
       ],
       blockRoles: [
         {
           block: 'RF Pre-Selector Filter, LNA & Quadrature LO (Steps 1–2)',
           stage: 'Analog RF Front End',
-          role: 'Sets receiver Noise Figure, suppresses out-of-band blockers before aliasing/saturation, and translates GHz RF down to IF or Zero-IF baseband.',
+          role: 'Sets receiver Noise Figure, suppresses out-of-band blockers, and translates GHz RF down to an intermediate offset f_IF or Zero-IF baseband.',
           keyMetricOrSpec: '70 MHz – 6 GHz tuning, LO phase noise, IIP3',
         },
         {
-          block: 'High-Speed ADC / DAC (Step 3)',
-          stage: 'Mixed-Signal Boundary',
-          role: 'Samples continuous waveforms at rate fs and rounds to 2^B quantization levels; establishes fundamental SQNR ceiling and Nyquist zone [0, fs/2].',
-          keyMetricOrSpec: 'SQNR_ideal = 6.02B + 1.76 dB; fs ≥ 2·B_sig',
+          block: 'Complex Quadrature Down-Converter (Step 3)',
+          stage: 'I/Q Mixing Stage',
+          role: 'Splits incoming signal into cosine (I) and sine (Q) branches; fractional gain/phase mismatch leaks unwanted negative-frequency images.',
+          keyMetricOrSpec: 'IRR ≈ 10·log10(4 / (ε² + Δφ²)) dB',
         },
         {
-          block: 'Complex NCO, DDC & FIR Channel Filter (Steps 4–5)',
-          stage: 'Digital Front End (FPGA / DSP)',
-          role: 'Shifts target channel to 0 Hz via complex exponential mixing and removes adjacent channels + images using linear-phase windowed-sinc FIR filtering.',
-          keyMetricOrSpec: 'Δf_FFT = fs / N_FFT; fc = ratio · fs',
+          block: '33-Tap Windowed-Sinc LTI Low-Pass Filter (Step 4)',
+          stage: 'Baseband Selectivity',
+          role: 'Applies a linear-phase Hann-windowed sinc LTI impulse response to isolate the desired station and reject out-of-band AWGN.',
+          keyMetricOrSpec: 'Tunable cutoff ratio 0.10–0.45 of span',
         },
         {
-          block: 'Hilbert Analytic & Multi-Mode Modem (Steps 6–8)',
-          stage: 'Software Baseband',
-          role: 'Executes Chapter 1–5 demodulators (SSB-USB phasing, AM envelope, atan2 FM discriminator, QPSK slicing) and mirrors as an I/Q DUC + DAC on transmit.',
-          keyMetricOrSpec: 'Real-time Output SNR, IRR (dB), spectral monitoring',
+          block: 'Hilbert Analytic & Multi-Mode Analog Demodulator (Steps 5–6)',
+          stage: 'Baseband Recovery',
+          role: 'Executes Chapter 1–4 demodulators (SSB-USB Hilbert phasing, AM envelope, DSB-SC coherent product, FM phase differentiation) on the unified pipeline.',
+          keyMetricOrSpec: 'Real-time Output SNR, IRR (dB), two-sided FFT',
         },
       ],
       domainDistinctions: [
         {
-          title: 'Receiver (Rx) vs. Transmitter (Tx) SDR Pipelines',
+          title: 'Zero-IF vs. Low-IF Quadrature Architectures',
           detail:
-            'In Receive mode, RF passes through LNA → Anti-Alias Filter → ADC → DDC → FIR Decimation → Software Demodulator. In Transmit mode, the chain reverses: Software Modulator generates I/Q samples → Pulse-Shaping / Interpolation FIR → Digital Up-Converter (DUC) → DAC → Reconstruction Filter → Quadrature Upconverter → Power Amplifier.',
+            'In a Zero-IF receiver, the local oscillator sits directly at the signal center frequency, placing the desired signal right around 0 Hz (risking LO DC leakage). In a Low-IF receiver, a controllable carrier offset f_IF keeps the signal off DC so quadrature I/Q imbalance shows clearly as a mirror spur at −f_IF.',
         },
         {
-          title: 'Educational DSP Simulator vs. Physical SDR Hardware',
+          title: 'Educational Complex-Baseband SDR Simulator vs. Physical RF Hardware',
           detail:
-            'MogedLab’s SDR engine accurately computes real quantization error, DDC mixing, 33-tap Hann-sinc FIR filtering, Hilbert image suppression, I/Q gain/phase IRR spurs, and Nyquist aliasing. Real physical hardware (e.g., AD9361/USRP) additionally faces LO DC-offset leakage at 0 Hz, analog mixer IP3 intermodulation, clock jitter at GHz frequencies, and PA nonlinear regrowth.',
+            'MogedLab’s SDR engine accurately models quadrature DDC mixing, 33-tap Hann-sinc LTI FIR filtering, Hilbert image suppression, and I/Q gain/phase IRR spurs. Real physical hardware (e.g., AD9361/USRP) additionally faces LO DC-offset leakage at 0 Hz, analog mixer IP3 intermodulation, and PA nonlinear regrowth.',
         },
       ],
     },
@@ -363,45 +363,44 @@ export const advancedApplicationGuidesPart2: AdvancedApplicationGuide[] = [
         ],
       },
       {
-        id: 'sdr-prin-sampling',
-        title: 'Nyquist Sampling, Aliasing & Uniform Quantization SQNR',
+        id: 'sdr-prin-quad',
+        title: 'Quadrature Mixing, Coherent Phase & Image Rejection Ratio',
         explanation:
-          'Every ADC imposes a Nyquist boundary at fs/2 (or ±fs/2 for complex I/Q pairs) and quantization noise power Δ²/12; Chapter 5 sampling and quantization equations directly govern SDR dynamic range and spur-free bandwidth.',
+          'I/Q amplitude and phase mismatches mirror Chapter 2 coherent quadrature imbalance: asymmetric I and Q gain or phase skew creates an attenuated mirror spur on the opposite side of 0 Hz, degrading Image Rejection Ratio.',
         chapterLinks: [
-          { chapterId: 'dc-ch5', topicId: 'ch5-topic-1', equationId: 'eq-nyquist-sampling', label: 'Ch 5 · Sampling & Aliasing' },
-          { chapterId: 'dc-ch5', topicId: 'ch5-topic-2', equationId: 'eq-sqnr-uniform', label: 'Ch 5 · Quantization & SQNR' },
+          { chapterId: 'dc-ch1', topicId: 'ch1-topic-4', equationId: 'eq-iq-envelope', label: 'Ch 1 · Complex I/Q Representation' },
+          { chapterId: 'dc-ch2', topicId: 'ch2-topic-2', equationId: 'eq-dsb-coherent-rx', label: 'Ch 2 · Coherent I/Q Mixing' },
         ],
       },
       {
         id: 'sdr-prin-fir',
-        title: 'Digital FIR Channel Filtering & Multi-Standard Reconfigurability',
+        title: 'LTI FIR Channel Filtering & Multi-Mode Analog Reconfigurability',
         explanation:
-          'A single 33-tap linear-phase Hann-windowed sinc FIR filter implements the Chapter 1 LTI frequency selectivity in software, letting the exact same DSP core demodulate AM, DSB-SC, SSB-USB, FM, or QPSK.',
+          'A single 33-tap linear-phase Hann-windowed sinc filter implements Chapter 1 LTI frequency selectivity and replaces Chapter 3 superheterodyne IF crystal filters, letting one core demodulate SSB-USB, AM, DSB-SC, or FM.',
         chapterLinks: [
           { chapterId: 'dc-ch1', topicId: 'ch1-topic-lti', equationId: 'eq-frequency-response', label: 'Ch 1 · LTI Filtering' },
-          { chapterId: 'dc-ch5', topicId: 'ch5-topic-8', equationId: 'eq-bpsk-qpsk', label: 'Ch 5 · QPSK Baseband Recovery' },
+          { chapterId: 'dc-ch3', topicId: 'ch3-topic-5', equationId: 'eq-superhet-image', label: 'Ch 3 · Superhet Image Rejection' },
         ],
       },
     ],
     equations: [
       {
-        id: 'adv-sdr-eq-adc',
-        name: 'ADC Quantization Step, Ideal Sinusoidal SQNR & FFT Resolution',
+        id: 'adv-sdr-eq-ddc',
+        name: 'Complex Quadrature Down-Conversion & IF Carrier Offset',
         latex:
-          '\\Delta = \\frac{V_{\\text{pp}}}{2^B}, \\quad \\text{SQNR}_{\\text{dB}} \\approx 6.02 B + 1.76, \\quad f_{\\text{Nyq}} = \\frac{f_s}{2}, \\quad \\Delta f_{\\text{FFT}} = \\frac{f_s}{N_{\\text{FFT}}}',
+          'z_{\\text{BB}}(t) = \\text{LPF}\\!\\left\\{ r_{\\text{RF}}(t) \\cdot e^{-j 2\\pi f_{\\text{LO}} t} \\right\\}, \\qquad f_{\\text{IF}} = f_{\\text{RF}} - f_{\\text{LO}}',
         variables: [
-          { symbol: 'B', meaning: 'ADC resolution in bits', unit: 'bits' },
-          { symbol: 'V_{\\text{pp}}', meaning: 'Full-scale peak-to-peak ADC input swing', unit: 'V' },
-          { symbol: 'f_s', meaning: 'ADC sampling rate', unit: 'samples/s' },
-          { symbol: 'N_{\\text{FFT}}', meaning: 'FFT frame length', unit: 'samples' },
+          { symbol: 'r_{\\text{RF}}(t)', meaning: 'Received passband RF waveform', unit: 'V' },
+          { symbol: 'f_{\\text{LO}}', meaning: 'Local oscillator tuning frequency', unit: 'Hz' },
+          { symbol: 'f_{\\text{IF}}', meaning: 'Residual IF carrier offset inside baseband span', unit: 'Hz' },
         ],
         assumptions: [
-          'Full-scale sinusoidal input without clipping; uniform quantization noise uniformly distributed in [−Δ/2, +Δ/2].',
+          'Complex mixing isolates positive frequency offsets (+f_IF) from negative mirror frequencies (−f_IF) prior to low-pass filtering.',
         ],
         whenToUse:
-          'Use when specifying ADC bit depth to prevent weak desired signals from sinking below quantization noise in the presence of strong blockers.',
+          'Use to compute residual IF frequency placement and design low-pass filter bandwidths cleanly.',
         physicalInterpretation:
-          'Each extra ADC bit halves quantization step Δ and raises dynamic range by 6.02 dB; complex I/Q sampling at fs doubles usable spectral span to [−fs/2, +fs/2] compared with real sampling.',
+          'Multiplying by exp(−jω_LO t) shifts the entire spectrum left by f_LO, centering the desired station near DC or low IF.',
       },
       {
         id: 'adv-sdr-eq-irr',
@@ -414,114 +413,113 @@ export const advancedApplicationGuidesPart2: AdvancedApplicationGuide[] = [
         ],
         assumptions: ['Small-angle approximation holds well for |ε| < 0.15 and |Δφ| < 0.25 rad.'],
         whenToUse:
-          'Use to compute how loudly an interferer at −f_offset leaks into the desired +f_offset channel in Zero-IF/Low-IF SDR receivers.',
+          'Use to compute how loudly an interferer at −f_IF leaks into the desired +f_IF channel in Zero-IF/Low-IF SDR receivers.',
         physicalInterpretation:
-          'Without digital I/Q calibration, even a modest 5% gain mismatch or 4° phase error drops image rejection below 30 dB, allowing an adjacent strong station to ghost onto your desired frequency.',
+          'Without careful I/Q calibration, even a modest 5% gain mismatch or 4° phase error drops image rejection below 30 dB, allowing an adjacent strong station to ghost onto your desired frequency.',
       },
       {
-        id: 'adv-sdr-eq-nyquist',
-        name: 'Nyquist Sampling Limit, Spectral Aliasing Folding & FFT Bin Resolution',
+        id: 'adv-sdr-eq-fir',
+        name: 'Windowed-Sinc LTI Low-Pass Impulse Response & Cutoff',
         latex:
-          'f_{\\text{Nyq}} = \\frac{f_s}{2}, \\qquad f_{\\text{alias}} = \\left|f_m - k f_s\\right| \\in \\left[0, \\frac{f_s}{2}\\right], \\qquad \\Delta f = \\frac{f_s}{N_{\\text{FFT}}}',
+          'h[n] = w_{\\text{Hann}}[n] \\cdot \\frac{\\sin(2\\pi f_c n)}{\\pi n}, \\qquad f_{\\text{cutoff}} = r_{\\text{LPF}} \\cdot f_{\\text{span}}',
         variables: [
-          { symbol: 'f_s', meaning: 'ADC digital sample rate (samples/s)', unit: 'Hz' },
-          { symbol: 'f_m', meaning: 'True analog baseband input frequency', unit: 'Hz' },
-          { symbol: 'f_{\\text{alias}}', meaning: 'Apparent folded frequency inside first Nyquist zone', unit: 'Hz' },
-          { symbol: 'N_{\\text{FFT}}', meaning: 'FFT transform length (512 points in SDR lab)', unit: 'samples' },
+          { symbol: 'w_{\\text{Hann}}[n]', meaning: '33-tap Hann smoothing window controlling sidelobe roll-off', unit: 'dimensionless' },
+          { symbol: 'r_{\\text{LPF}}', meaning: 'Normalized cutoff ratio (0.10 to 0.45)', unit: 'dimensionless' },
+          { symbol: 'f_{\\text{cutoff}}', meaning: 'Low-pass filter −6 dB cutoff edge', unit: 'Hz' },
         ],
         assumptions: [
-          'Real-valued ADC input prior to complex digital down-conversion (complex I/Q sampling extends unambiguous span to [−fs/2, +fs/2]).',
+          'Symmetric odd-tap FIR kernel preserves exact linear phase across the passband.',
         ],
         whenToUse:
-          'Use to verify anti-aliasing filter cutoffs and determine exact spectral bin spacing Δf.',
+          'Use to trade out-of-band noise rejection against high-frequency message preservation in the receiver passband.',
         physicalInterpretation:
-          'Once a tone exceeds fs/2 without analog pre-filtering, sampling irreversibly folds its spectrum onto a false low-frequency ghost tone indistinguishable in software.',
+          'Narrowing cutoff ratio attenuates high-frequency AWGN outside the signal band while overly tight cutoffs begin clipping wide FM/AM sidebands.',
       },
     ],
     systemComparison: {
       title: 'SDR Front-End Hardware Architectures',
-      subtitle: 'Comparing Direct-Conversion Zero-IF, Superheterodyne + IF ADC, and Direct RF Sampling',
-      columns: ['Direct-Conversion (Zero-IF)', 'Superheterodyne + IF Digitization', 'Direct RF Sampling'],
+      subtitle: 'Comparing Direct-Conversion Zero-IF, Low-IF Quadrature, and Superheterodyne Front Ends',
+      columns: ['Direct-Conversion (Zero-IF)', 'Low-IF Quadrature Receiver', 'Classical Superheterodyne IF'],
       rows: [
         {
           criterion: 'Mixing Architecture',
-          values: ['Single quadrature LO mixer straight to complex DC I/Q baseband', 'Analog RF → fixed IF (e.g. 70 MHz) → ADC + digital DDC', 'No analog mixer; ultra-fast GS/s ADC samples RF antenna directly'],
+          values: ['Single quadrature LO mixer straight to 0 Hz complex baseband', 'Quadrature mixer shifts RF to small non-zero f_IF', 'Analog mixer translates RF to high fixed IF (455 kHz / 10.7 MHz)'],
         },
         {
-          criterion: 'Sample Rate Requirement',
-          values: ['Lowest: complex fs ≥ B_signal (covers −fs/2 to +fs/2)', 'Moderate: fs ≥ 2·B_IF (supports bandpass undersampling)', 'Highest: fs ≥ 2·f_max (multi-GS/s ADCs)'],
+          criterion: 'Image Rejection Mechanism',
+          values: ['Relies purely on I/Q amplitude/phase matching (IRR)', 'Combines I/Q phasing with asymmetric bandpass filtering', 'Hardware RF preselector + high f_IF pushes image to fs ± 2f_IF'],
         },
         {
           criterion: 'Primary Vulnerability',
-          values: ['I/Q imbalance image spurs & LO DC-offset leakage at 0 Hz', 'External analog image filter bulk & IF crystal cost', 'ADC clock jitter SNR degradation & high power consumption'],
+          values: ['I/Q imbalance spurs & LO DC-offset leakage at 0 Hz', 'Requires I/Q balance to suppress mirror spur at −f_IF', 'External analog image filter bulk & crystal IF tuning cost'],
         },
         {
-          criterion: 'Hardware Examples & Dynamic Range',
-          values: ['PlutoSDR / USRP B210 (AD9361/AD9363, 12-bit, ~70 dB SFDR)', 'USRP N210 / Communications Test Sets (14–16 bit IF ADCs, > 85 dB)', 'RFSoC Gen3 / FlexRadio HF-VHF (12–14 bit multi-GS/s)'],
+          criterion: 'Reconfigurability',
+          values: ['Supports SSB, AM, DSB-SC, and FM via tunable LPF', 'Avoids 0 Hz DC flicker while staying fully tunable', 'Fixed crystal IF bandwidth limits modulation agility'],
         },
       ],
     },
     interactiveExperiments: [
       {
         id: 'adv-sdr-exp-1',
-        title: 'ADC Quantization, I/Q Imbalance IRR, FIR Filtering & Nyquist Aliasing',
+        title: 'Quadrature I/Q Imbalance IRR, IF Carrier Offset & LTI Filter Tuning',
         objective:
-          'Inspect ADC quantization noise, watch −f mirror spurs appear under I/Q mismatch, tune 33-tap FIR cutoffs, and push baseband tone frequency past fs/2 to trigger Nyquist aliasing.',
+          'Watch −f_IF mirror spurs grow in the two-sided complex spectrum under I/Q mismatch, shift IF carrier offset, and tune the 33-tap Hann-sinc LTI filter cutoff.',
         controlsUsed: [
-          'RF Waveform Mode (SSB-USB, AM, DSB-SC, FM, QPSK), ADC Bits (4–16 bit)',
-          'Test Tone Frequency (120–6,000 Hz), DSP Sample Rate (4096 / 8192 / 16384 sps)',
-          'I/Q Gain & Phase Imbalance, FIR Cutoff Ratio, Hilbert Analytic Toggle',
+          'RF Waveform Mode (SSB-USB, AM, DSB-SC, FM), IF Carrier Offset (300–1,400 Hz)',
+          'I/Q Gain Imbalance (0–25%) & Phase Imbalance (−25° to +25°)',
+          'LTI LPF Cutoff Ratio (0.10–0.45), Hilbert Analytic Toggle, Channel SNR',
         ],
         computedMetrics: [
-          'Ideal vs. Measured SQNR (dB), Quantization Step Δ, Image Rejection Ratio (dB), Output SNR (dB), Nyquist Freq (fs/2), FFT Bin Δf, Aliasing Indicator',
+          'Image Rejection Ratio (dB), LPF Cutoff (Hz), IF Offset (Hz), Output SNR (dB), Two-Sided Complex FFT & |H(f)| Overlay',
         ],
         simplifiedAssumptions: [
-          'Software simulation operates on normalized ±1.25 V full-scale DSP streams; analog LO DC offset leakage and PA nonlinear IP3 effects are omitted.',
+          'Simulation operates on normalized complex baseband units; analog LO DC offset leakage and PA nonlinear IP3 effects are omitted.',
         ],
         observationPrompts: [
-          'Set Sample Rate to 4096 sps (Nyquist 2048 Hz) and raise Tone Frequency to 2800 Hz in DSB-SC/AM mode to observe spectral folding to 1296 Hz.',
-          'Set I/Q Gain Imbalance to 15% and Phase Imbalance to 15°, then compare Image Rejection Ratio and the negative-frequency mirror spur in the two-sided FFT.',
+          'Set I/Q Gain Imbalance to 15% and Phase Imbalance to 15°, then observe Image Rejection Ratio drop and a mirror spur rise at −f_IF in the two-sided spectrum.',
+          'Sweep LTI LPF Cutoff Ratio from 0.40 down to 0.14 in AM/FM mode and balance out-of-band noise rejection against sideband clipping.',
         ],
       },
       {
         id: 'adv-sdr-exp-2',
-        title: 'Hilbert Analytic Conversion & Multi-Standard Software Demodulation',
+        title: 'Hilbert Analytic Conversion & Multi-Mode Analog Demodulation',
         objective:
-          'Test how toggling Hilbert analytic conversion and tuning the 33-tap FIR low-pass filter shapes SSB-USB, FM, and QPSK baseband recovery.',
+          'Test how toggling Hilbert analytic conversion and switching across SSB-USB, AM, DSB-SC, and FM shapes spectral occupancy and baseband recovery on identical front-end hardware.',
         controlsUsed: [
-          'RF Waveform Mode (SSB-USB, FM, QPSK), Hilbert Analytic Conversion Toggle',
-          'FIR LPF Cutoff Ratio (0.10–0.45), RF Front-End SNR (6–34 dB)',
+          'RF Waveform Mode (SSB-USB, AM, DSB-SC, FM), Hilbert Analytic Conversion Toggle',
+          'LPF Cutoff Ratio (0.10–0.45), RF Front-End SNR (6–34 dB)',
         ],
         computedMetrics: [
           'LPF Cutoff (Hz), FIR Magnitude |H(f)|, Time-Domain Recovered Baseband vs. Reference, I/Q Trajectory',
         ],
         simplifiedAssumptions: [
-          '33-tap Hann-windowed sinc FIR demonstrates finite transition-band roll-off rather than multi-stage polyphase CIC/FIR decimation chains.',
+          '33-tap Hann-windowed sinc filter demonstrates finite transition-band roll-off across normalized baseband frequencies.',
         ],
         observationPrompts: [
           'Inspect the FIR Magnitude |H(f)| curve as LPF Cutoff Ratio moves from 0.12 to 0.42 and track out-of-band noise leakage in Output SNR.',
-          'Switch from SSB-USB to QPSK on the identical ADC hardware to verify pure-DSP software reconfigurability.',
+          'Switch across SSB-USB, AM, DSB-SC, and FM on the same quadrature receiver to verify reconfigurable Chapters 1–4 demodulation.',
         ],
       },
     ],
     references: [
       {
-        title: 'Software-Defined Radio for Engineers (Chapters 2–6: I/Q, Sampling, DDC & Architecture)',
+        title: 'Software-Defined Radio for Engineers (Chapters 2–4: I/Q, Quadrature Mixing & Filtering)',
         source: 'T. F. Collins, R. Getz, D. Pu, A. M. Wyglinski (Artech House / Analog Devices)',
         category: 'textbook',
-        scopeNote: 'Industry-standard undergraduate engineering text detailing AD936x transceivers, IRR, ADC SQNR, and DDC/DUC DSP.',
+        scopeNote: 'Industry-standard engineering text detailing quadrature transceivers, IRR imbalance analysis, and complex baseband filtering.',
       },
       {
-        title: 'Understanding Digital Signal Processing (3rd Ed.)',
-        source: 'Richard G. Lyons (Prentice Hall)',
+        title: 'Modern Digital and Analog Communication Systems (5th Ed.)',
+        source: 'B. P. Lathi & Zhi Ding (Oxford University Press)',
         category: 'textbook',
-        scopeNote: 'Rigorous reference on quadrature I/Q processing, Hilbert filters, aliasing, and windowed-sinc FIR design.',
+        scopeNote: 'Rigorous reference on Hilbert transforms, SSB phasing/IRR, coherent DSB-SC, and FM/superheterodyne architectures.',
       },
       {
-        title: 'MogedLab Complex Baseband SDR DSP Engine Note',
+        title: 'MogedLab Complex Baseband SDR Engine Note',
         source: 'MogedLab Educational Model',
         category: 'simplified-model',
-        scopeNote: 'Models quantization, DDC mixing, 33-tap Hann-sinc FIR filtering, Hilbert phasing, IRR, and Nyquist aliasing in normalized DSP units; omits analog PA nonlinearity and LO DC leakage.',
+        scopeNote: 'Models quadrature DDC mixing, 33-tap Hann-sinc LTI filtering, Hilbert phasing, and I/Q IRR in normalized units; omits analog PA nonlinearity and LO DC leakage.',
       },
     ],
   },
@@ -539,7 +537,7 @@ export const advancedApplicationGuidesPart2: AdvancedApplicationGuide[] = [
       whyItMatters:
         'Unmodulated short pulses force an impossible trade-off between fine range resolution (requiring microsecond/nanosecond brevity) and long detection range (requiring high average energy). Simultaneously, Pulse Repetition Frequency (PRF) couples maximum unambiguous range and maximum unambiguous Doppler velocity into a core radar design dilemma.',
       whatStudentsLearn:
-        'Students integrate Chapter 1 rectangular-pulse Fourier duality and LTI matched filtering, Chapter 3 linear-FM chirp phase modulation, Chapter 4 two-way propagation and AWGN thresholding, and Chapter 5 discrete Doppler FFT sampling/aliasing into complete phased-array and pulse-Doppler system design.',
+        'Students integrate Chapter 1 rectangular-pulse Fourier duality and LTI matched filtering, Chapter 3 linear-FM chirp phase modulation, and Chapter 4 two-way propagation, AWGN thresholding, and slow-time Doppler spectral periodicity into complete phased-array and pulse-Doppler system design.',
     },
     objectives: [
       {
@@ -627,11 +625,11 @@ export const advancedApplicationGuidesPart2: AdvancedApplicationGuide[] = [
       },
       {
         id: 'rad-prin-doppler',
-        title: 'Slow-Time Coherent Sampling & Doppler Aliasing (Nyquist on PRF)',
+        title: 'Slow-Time Coherent Phase Progression & PRF Doppler Ambiguity',
         explanation:
-          'Sampling target phase once per Pulse Repetition Interval (T_PRI = 1/PRF) turns PRF into a temporal sampling rate for Doppler frequency fd: whenever |fd| > PRF/2, velocity wraps around exactly via Chapter 5 Nyquist aliasing.',
+          'Tracking echo phase once per Pulse Repetition Interval (T_PRI = 1/PRF) exposes pulse-to-pulse I/Q phasor rotation proportional to Doppler frequency fd: whenever |fd| > PRF/2, apparent velocity wraps periodically across PRF zones in Fourier frequency.',
         chapterLinks: [
-          { chapterId: 'dc-ch5', topicId: 'ch5-topic-1', equationId: 'eq-nyquist-sampling', label: 'Ch 5 · Sampling & Aliasing' },
+          { chapterId: 'dc-ch1', topicId: 'ch1-topic-3', equationId: 'eq-fourier-transform', label: 'Ch 1 · Fourier Spectral Periodicity' },
           { chapterId: 'dc-ch1', topicId: 'ch1-topic-4', equationId: 'eq-iq-envelope', label: 'Ch 1 · Complex I/Q Phase Rotation' },
         ],
       },

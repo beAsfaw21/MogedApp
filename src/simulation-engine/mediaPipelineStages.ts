@@ -23,23 +23,18 @@ import {
   computeSpectrumCorrelation,
   computeWaveformEnvelope,
   generateGaussianNoise,
-  isDigitalAudioMode,
   normalizeAudioPeak,
   resampleLinear,
+  runAnalogAudioTransmission,
 } from './mediaAudioDsp';
 import {
-  buildScaledQMatrix,
+  computeAnalogVideoLinkParams,
   computeFramePsnrAndSsim,
-  dct8x8,
-  idct8x8,
-  modulateAndDemodulatePacketBytes,
-  ZIGZAG_ORDER,
+  rasterScanAndBandlimitFrame,
+  reconstructAnalogVideoFrame,
+  transmitAnalogVideoFrameThroughChannel,
 } from './mediaVideoDsp';
 import { createSeededRng } from './signals';
-
-function getAudioBitDepthInfo(mode: AudioTransmissionConfig['mode']): number {
-  return mode === 'digital-bpsk' ? 1 : mode === 'digital-qpsk' ? 2 : 4;
-}
 
 function channelConfigEqual(
   a: AudioTransmissionConfig['channel'],
@@ -58,8 +53,7 @@ function channelConfigEqual(
     a.interferenceLevelDb === b.interferenceLevelDb &&
     a.multipathEnabled === b.multipathEnabled &&
     a.multipathDelayMs === b.multipathDelayMs &&
-    a.multipathGain === b.multipathGain &&
-    a.packetLossPct === b.packetLossPct
+    a.multipathGain === b.multipathGain
   );
 }
 
@@ -80,28 +74,21 @@ export function getEarliestInvalidatedAudioStage(
     return 0;
   }
 
-  const nextDigital = isDigitalAudioMode(next.mode);
-  if (nextDigital) {
-    if (prev.bitsPerSample !== next.bitsPerSample) {
-      return 1;
-    }
-  } else {
-    if (
-      prev.carrierFrequencyHz !== next.carrierFrequencyHz ||
-      prev.amModulationIndex !== next.amModulationIndex ||
-      prev.fmBeta !== next.fmBeta ||
-      prev.pmDeviationRad !== next.pmDeviationRad ||
-      prev.txPowerScale !== next.txPowerScale
-    ) {
-      return 1;
-    }
+  if (
+    prev.carrierFrequencyHz !== next.carrierFrequencyHz ||
+    prev.amModulationIndex !== next.amModulationIndex ||
+    prev.fmBeta !== next.fmBeta ||
+    prev.pmDeviationRad !== next.pmDeviationRad ||
+    prev.txPowerScale !== next.txPowerScale
+  ) {
+    return 1;
   }
 
   if (!channelConfigEqual(prev.channel, next.channel)) {
     return 2;
   }
 
-  if (!nextDigital && prev.receiverAgcEnabled !== next.receiverAgcEnabled) {
+  if (prev.receiverAgcEnabled !== next.receiverAgcEnabled) {
     return 3;
   }
 
@@ -109,29 +96,33 @@ export function getEarliestInvalidatedAudioStage(
 }
 
 /**
- * Determines the earliest video pipeline stage (0..3) invalidated by a parameter edit.
+ * Determines the earliest analog video pipeline stage (0..3) invalidated by a parameter edit.
  */
 export function getEarliestInvalidatedVideoStage(
   prev: VideoTransmissionConfig,
   next: VideoTransmissionConfig
 ): MediaStageIndex | null {
-  if (prev.fps !== next.fps || prev.resolutionTier !== next.resolutionTier) {
+  if (
+    prev.fps !== next.fps ||
+    prev.resolutionTier !== next.resolutionTier ||
+    prev.audioModulation !== next.audioModulation
+  ) {
     return 0;
   }
 
   if (
-    prev.qualityFactor !== next.qualityFactor ||
-    prev.audioBitsPerSample !== next.audioBitsPerSample ||
-    prev.txPowerScale !== next.txPowerScale ||
-    prev.channel.bandwidthLimitEnabled !== next.channel.bandwidthLimitEnabled ||
-    prev.channel.bandwidthHz !== next.channel.bandwidthHz
+    prev.videoBandwidthMhz !== next.videoBandwidthMhz ||
+    prev.preEmphasisEnabled !== next.preEmphasisEnabled ||
+    prev.txPowerScale !== next.txPowerScale
   ) {
     return 1;
   }
 
   if (
     prev.modulation !== next.modulation ||
-    prev.digitalCarrierGHzLabel !== next.digitalCarrierGHzLabel ||
+    prev.fmDeviationMhz !== next.fmDeviationMhz ||
+    prev.syncLockStrength !== next.syncLockStrength ||
+    prev.rfCarrierMhzLabel !== next.rfCarrierMhzLabel ||
     !channelConfigEqual(prev.channel, next.channel)
   ) {
     return 2;
@@ -141,8 +132,8 @@ export function getEarliestInvalidatedVideoStage(
 }
 
 /**
- * Executes a single sequential stage (0..3) of the Analog OR Digital Audio pipeline,
- * explicitly consuming the intermediate buffer/bits from the preceding stage.
+ * Executes a single sequential stage (0..3) of the Analog Audio pipeline,
+ * explicitly consuming the intermediate waveform buffer from the preceding stage.
  */
 export function runAudioPipelineStage(
   stageIndex: MediaStageIndex,
@@ -154,39 +145,35 @@ export function runAudioPipelineStage(
   shouldCancel?: () => boolean
 ): AudioStageExecutionOutput {
   const t0 = performance.now();
-  const isDigital = isDigitalAudioMode(config.mode);
 
   if (shouldCancel?.()) throw new Error('CANCELLED');
 
   if (stageIndex === 0) {
-    onProgress?.(20, 'Stage 1/4: Conditioning baseband PCM audio');
+    onProgress?.(20, 'Stage 1/4: Conditioning baseband audio message m(t)');
     const maxAudioSec = 30;
     const clippedInput = rawSamples.subarray(
       0,
       Math.min(rawSamples.length, Math.floor(maxAudioSec * inputRateHz))
     );
     const fsBase = config.basebandSampleRateHz;
-    const targetPeak = isDigital ? 0.92 : 0.9;
     const resampled = normalizeAudioPeak(
       resampleLinear(clippedInput, inputRateHz, fsBase),
-      targetPeak
+      0.9
     );
-    const cutoffFrac = isDigital ? 0.45 : 0.44;
     const baseCutoff = Math.min(
-      fsBase * cutoffFrac,
-      config.channel.bandwidthLimitEnabled ? config.channel.bandwidthHz : fsBase * cutoffFrac
+      fsBase * 0.44,
+      config.channel.bandwidthLimitEnabled ? config.channel.bandwidthHz : fsBase * 0.44
     );
     const sourceMessage = applyBlockBandFilter(resampled, fsBase, 0, baseCutoff);
 
     const upsampleFactor = config.mode === 'fm' || config.mode === 'pm' ? 8 : 4;
-    const fsRf = isDigital ? fsBase : fsBase * upsampleFactor;
+    const fsRf = fsBase * upsampleFactor;
     const safeFc = Math.min(fsRf * 0.28, Math.max(fsBase * 0.9, config.carrierFrequencyHz));
     const ac = Math.max(0.2, config.txPowerScale);
     const fmPeakFreqDevHz = Math.min(safeFc * 0.45, config.fmBeta * Math.min(2000, baseCutoff));
 
     const ctx: AudioStageExecutionContext = {
       configSnapshot: config,
-      isDigital,
       fsBase,
       fsRf,
       safeFc,
@@ -197,23 +184,20 @@ export function runAudioPipelineStage(
       sourceMessage,
     };
 
-    const previewSamples = isDigital ? resampled : sourceMessage;
-    const spec = computeAudioSpectrum(previewSamples, fsBase, 256).slice(0, 96);
+    const spec = computeAudioSpectrum(sourceMessage, fsBase, 256).slice(0, 96);
     const durationMs = performance.now() - t0;
 
     const artifact: AudioStageArtifact = {
       stageIndex: 0,
       id: 'source',
-      shortTitle: isDigital ? 'Baseband PCM' : 'Input Message m(t)',
-      label: isDigital ? 'Original PCM Source' : 'Original Baseband m(t)',
-      summary: isDigital
-        ? `Sampled at ${fsBase} Hz and bandlimited to ${Math.round(baseCutoff)} Hz.`
-        : `Sampled at ${fsBase} Hz, peak-normalized to 0.90 V, and pre-filtered at ${Math.round(baseCutoff)} Hz.`,
+      shortTitle: 'Input Message m(t)',
+      label: 'Original Baseband m(t)',
+      summary: `Resampled at ${fsBase} Hz, peak-normalized to 0.90 V, and pre-filtered at ${Math.round(baseCutoff)} Hz.`,
       isPlayableAudio: true,
-      audioNote: `Baseband PCM WAV ready at ${fsBase} Hz.`,
+      audioNote: `Baseband audio preview ready at ${fsBase} Hz.`,
       sampleRateHz: fsBase,
       audioSamples: resampled,
-      waveformPreview: Array.from(previewSamples.subarray(0, Math.min(180, previewSamples.length))),
+      waveformPreview: Array.from(sourceMessage.subarray(0, Math.min(180, sourceMessage.length))),
       envelope: computeWaveformEnvelope(resampled),
       spectrumDb: spec,
       metrics: [
@@ -232,67 +216,6 @@ export function runAudioPipelineStage(
   }
 
   if (stageIndex === 1) {
-    if (isDigital) {
-      onProgress?.(45, 'Stage 2/4: Uniform PCM quantization & packetization');
-      const bandFiltered = prevContext.sourceMessage ?? prevContext.originalResampled;
-      const fsBase = prevContext.fsBase;
-      const n = bandFiltered.length;
-      const bitsPerSample = config.bitsPerSample;
-      const levels = 1 << bitsPerSample;
-      const maxCode = levels - 1;
-      const bitRateBps = fsBase * bitsPerSample;
-
-      const txBits = new Uint8Array(n * bitsPerSample);
-      const quantizedClean = new Float32Array(n);
-      for (let i = 0; i < n; i++) {
-        const norm01 = Math.max(0, Math.min(1, (bandFiltered[i] + 1) * 0.5));
-        const code = Math.min(maxCode, Math.max(0, Math.round(norm01 * maxCode)));
-        quantizedClean[i] = (code / maxCode) * 2 - 1;
-        for (let b = 0; b < bitsPerSample; b++) {
-          txBits[i * bitsPerSample + (bitsPerSample - 1 - b)] = (code >> b) & 1;
-        }
-      }
-      const quantizationSnrDb = computeOutputSnrDb(prevContext.originalResampled, quantizedClean);
-      const packetBits = 512;
-      const totalPackets = Math.ceil(txBits.length / packetBits);
-      const spec = computeAudioSpectrum(quantizedClean, fsBase, 256).slice(0, 96);
-      const durationMs = performance.now() - t0;
-
-      const ctx: AudioStageExecutionContext = {
-        ...prevContext,
-        configSnapshot: config,
-        quantizedClean,
-        txBits,
-        quantizationSnrDb,
-        totalPackets,
-        totalBits: txBits.length,
-        bitRateBps,
-      };
-
-      const artifact: AudioStageArtifact = {
-        stageIndex: 1,
-        id: 'encoder',
-        shortTitle: `${bitsPerSample}-bit PCM`,
-        label: `${bitsPerSample}-bit PCM & Packetizer`,
-        summary: `${levels} quantization levels producing ${bitRateBps.toLocaleString()} bps in ${totalPackets} packets (before channel noise).`,
-        isPlayableAudio: true,
-        audioNote: `Playable quantized PCM (${bitsPerSample}-bit, SQNR ${quantizationSnrDb.toFixed(1)} dB) before channel transmission.`,
-        sampleRateHz: fsBase,
-        audioSamples: quantizedClean,
-        waveformPreview: Array.from(quantizedClean.subarray(0, Math.min(180, quantizedClean.length))),
-        envelope: computeWaveformEnvelope(quantizedClean),
-        spectrumDb: spec,
-        metrics: [
-          { label: 'Bit Rate', value: `${(bitRateBps / 1000).toFixed(1)} kbps` },
-          { label: 'Quant. SNR', value: `${quantizationSnrDb.toFixed(1)} dB` },
-          { label: 'Packets', value: totalPackets.toLocaleString() },
-        ],
-        durationMs,
-      };
-
-      return { stageIndex: 1, artifact, context: ctx };
-    }
-
     onProgress?.(45, `Stage 2/4: Modulating onto ${config.mode.toUpperCase()} RF carrier`);
     const { fsBase, fsRf, safeFc, baseCutoff } = prevContext;
     const ac = Math.max(0.2, config.txPowerScale);
@@ -372,162 +295,6 @@ export function runAudioPipelineStage(
   }
 
   if (stageIndex === 2) {
-    if (isDigital) {
-      onProgress?.(70, `Stage 3/4: Transmitting over ${config.mode.toUpperCase()} channel`);
-      const txBits = prevContext.txBits;
-      if (!txBits) {
-        throw new Error('Missing encoded bitstream from Stage 2.');
-      }
-      const fsBase = prevContext.fsBase;
-      const n = prevContext.originalResampled.length;
-      const bitsPerSample = config.bitsPerSample;
-      const maxCode = (1 << bitsPerSample) - 1;
-      const bitsPerSym = getAudioBitDepthInfo(config.mode);
-      const packetBits = 512;
-      const totalPackets = Math.ceil(txBits.length / packetBits);
-
-      const rxBits = new Uint8Array(txBits.length);
-      const rng = createSeededRng(1042);
-
-      const attenPenaltyDb = Math.max(0, config.channel.attenuationDb * 0.35);
-      const bwPenaltyDb =
-        config.channel.bandwidthLimitEnabled && config.channel.bandwidthHz < 2400
-          ? ((2400 - config.channel.bandwidthHz) / 2400) * 4.5
-          : 0;
-      const effSnrDb = config.channel.snrDb - attenPenaltyDb - bwPenaltyDb;
-      const snrLinear = Math.pow(10, effSnrDb / 10);
-      const noiseStd = config.channel.awgnEnabled
-        ? Math.sqrt(1 / (2 * Math.max(1e-4, snrLinear)))
-        : 0;
-      const phaseRad = (config.channel.phaseOffsetDeg * Math.PI) / 180;
-      const cosP = Math.cos(phaseRad);
-      const sinP = Math.sin(phaseRad);
-
-      const gaussPair = (): [number, number] => {
-        const u1 = Math.max(1e-12, rng());
-        const u2 = rng();
-        const m = noiseStd * Math.sqrt(-2 * Math.log(u1));
-        return [m * Math.cos(2 * Math.PI * u2), m * Math.sin(2 * Math.PI * u2)];
-      };
-
-      let bitErrors = 0;
-      let lostPackets = 0;
-
-      for (let p = 0; p < totalPackets; p++) {
-        const pktStart = p * packetBits;
-        const pktEnd = Math.min(txBits.length, pktStart + packetBits);
-        const pktDropped =
-          config.channel.packetLossPct > 0 && rng() * 100 < config.channel.packetLossPct;
-
-        if (pktDropped) {
-          lostPackets++;
-          for (let b = pktStart; b < pktEnd; b++) {
-            rxBits[b] = 0;
-            if (txBits[b] !== 0) bitErrors++;
-          }
-          continue;
-        }
-
-        for (let idx = pktStart; idx < pktEnd; idx += bitsPerSym) {
-          let sI = 0;
-          let sQ = 0;
-          if (bitsPerSym === 1) {
-            sI = txBits[idx] === 1 ? 1 : -1;
-          } else if (bitsPerSym === 2) {
-            sI = txBits[idx] === 1 ? 1 / Math.SQRT2 : -1 / Math.SQRT2;
-            sQ = (txBits[idx + 1] ?? 0) === 1 ? 1 / Math.SQRT2 : -1 / Math.SQRT2;
-          } else {
-            const b0 = txBits[idx];
-            const b1 = txBits[idx + 1] ?? 0;
-            const b2 = txBits[idx + 2] ?? 0;
-            const b3 = txBits[idx + 3] ?? 0;
-            const levelI = (b0 ? 1 : -1) * (b1 ? 3 : 1);
-            const levelQ = (b2 ? 1 : -1) * (b3 ? 3 : 1);
-            sI = levelI / Math.sqrt(10);
-            sQ = levelQ / Math.sqrt(10);
-          }
-
-          const [nI, nQ] = gaussPair();
-          const rotI = sI * cosP - sQ * sinP;
-          const rotQ = sI * sinP + sQ * cosP;
-          const rI = rotI + nI;
-          const rQ = rotQ + nQ;
-
-          const decBits = [0, 0, 0, 0];
-          if (bitsPerSym === 1) {
-            decBits[0] = rI >= 0 ? 1 : 0;
-          } else if (bitsPerSym === 2) {
-            decBits[0] = rI >= 0 ? 1 : 0;
-            decBits[1] = rQ >= 0 ? 1 : 0;
-          } else {
-            const thresh = 2 / Math.sqrt(10);
-            decBits[0] = rI >= 0 ? 1 : 0;
-            decBits[1] = Math.abs(rI) >= thresh ? 1 : 0;
-            decBits[2] = rQ >= 0 ? 1 : 0;
-            decBits[3] = Math.abs(rQ) >= thresh ? 1 : 0;
-          }
-
-          for (let k = 0; k < bitsPerSym && idx + k < pktEnd; k++) {
-            rxBits[idx + k] = decBits[k];
-            if (decBits[k] !== txBits[idx + k]) bitErrors++;
-          }
-        }
-      }
-
-      // Unpack hard-decision PCM directly (prior to final LPF smoothing) so students can hear/see raw bit flips
-      const rxUnpackedRaw = new Float32Array(n);
-      for (let i = 0; i < n; i++) {
-        let code = 0;
-        for (let b = 0; b < bitsPerSample; b++) {
-          const bit = rxBits[i * bitsPerSample + (bitsPerSample - 1 - b)];
-          code |= bit << b;
-        }
-        rxUnpackedRaw[i] = Math.max(-1, Math.min(1, (code / maxCode) * 2 - 1));
-      }
-
-      const measuredBer = bitErrors / Math.max(1, txBits.length);
-      const packetLossMeasuredPct = (lostPackets / Math.max(1, totalPackets)) * 100;
-      const bitRateBps = prevContext.bitRateBps ?? fsBase * bitsPerSample;
-      const symbolRateHz = bitRateBps / bitsPerSym;
-      const spec = computeAudioSpectrum(rxUnpackedRaw, fsBase, 256).slice(0, 96);
-      const durationMs = performance.now() - t0;
-
-      const ctx: AudioStageExecutionContext = {
-        ...prevContext,
-        configSnapshot: config,
-        rxBits,
-        rxUnpackedRaw,
-        effSnrDb,
-        bitErrors,
-        lostPackets,
-        totalPackets,
-        symbolRateHz,
-      };
-
-      const artifact: AudioStageArtifact = {
-        stageIndex: 2,
-        id: 'channel',
-        shortTitle: `${config.mode.replace('digital-', '').toUpperCase()} Channel`,
-        label: `${config.mode.replace('digital-', '').toUpperCase()} Channel`,
-        summary: `Symbol rate ${(symbolRateHz / 1000).toFixed(1)} kbaud under ${effSnrDb.toFixed(1)} dB effective SNR; raw hard-decision PCM before DAC LPF.`,
-        isPlayableAudio: true,
-        audioNote: `Playable raw unpacked PCM immediately out of hard-decision demapper (BER ${measuredBer.toExponential(2)}, before LPF smoothing).`,
-        sampleRateHz: fsBase,
-        audioSamples: rxUnpackedRaw,
-        waveformPreview: Array.from(rxUnpackedRaw.subarray(0, Math.min(180, rxUnpackedRaw.length))),
-        envelope: computeWaveformEnvelope(rxUnpackedRaw),
-        spectrumDb: spec,
-        metrics: [
-          { label: 'Measured BER', value: measuredBer.toExponential(2) },
-          { label: 'Packet Loss', value: `${packetLossMeasuredPct.toFixed(1)}%` },
-          { label: 'Eff. SNR', value: `${effSnrDb.toFixed(1)} dB` },
-        ],
-        durationMs,
-      };
-
-      return { stageIndex: 2, artifact, context: ctx };
-    }
-
     onProgress?.(70, 'Stage 3/4: Applying RF channel impairments');
     const txRf = prevContext.txRf;
     if (!txRf) {
@@ -623,160 +390,8 @@ export function runAudioPipelineStage(
     return { stageIndex: 2, artifact, context: ctx };
   }
 
-  // Stage 3: Receiver Reconstruction & Final Result
-  if (isDigital) {
-    onProgress?.(92, 'Stage 4/4: Applying baseband LPF & computing audio metrics');
-    const rxRaw = prevContext.rxUnpackedRaw;
-    if (!rxRaw) {
-      throw new Error('Missing channel-unpacked PCM from Stage 3.');
-    }
-    const { fsBase, baseCutoff, originalResampled } = prevContext;
-    const recovered = applyBlockBandFilter(rxRaw, fsBase, 20, baseCutoff);
-    for (let i = 0; i < recovered.length; i++) {
-      recovered[i] = Math.max(-1, Math.min(1, recovered[i]));
-    }
-
-    const origSpec = computeAudioSpectrum(originalResampled, fsBase, 512);
-    const recSpec = computeAudioSpectrum(recovered, fsBase, 512);
-    const outputSnrDb = computeOutputSnrDb(originalResampled, recovered);
-    const spectralCorrelation = computeSpectrumCorrelation(origSpec, recSpec);
-    const bitErrors = prevContext.bitErrors ?? 0;
-    const totalBits = prevContext.totalBits ?? 1;
-    const measuredBer = bitErrors / Math.max(1, totalBits);
-    const lostPackets = prevContext.lostPackets ?? 0;
-    const totalPackets = prevContext.totalPackets ?? 1;
-    const packetLossMeasuredPct = (lostPackets / Math.max(1, totalPackets)) * 100;
-    const bitRateBps = prevContext.bitRateBps ?? fsBase * config.bitsPerSample;
-    const bitsPerSym = getAudioBitDepthInfo(config.mode);
-    const symbolRateHz = prevContext.symbolRateHz ?? bitRateBps / bitsPerSym;
-    const occupiedBwHz = symbolRateHz * 1.25;
-    const effSnrDb = prevContext.effSnrDb ?? config.channel.snrDb;
-    const quantizationSnrDb = prevContext.quantizationSnrDb ?? 0;
-
-    const previewSnip = Array.from(originalResampled.subarray(0, Math.min(160, originalResampled.length)));
-    const quantizedSnip = Array.from(
-      (prevContext.quantizedClean ?? originalResampled).subarray(
-        0,
-        Math.min(160, originalResampled.length)
-      )
-    );
-    const recSnip = Array.from(recovered.subarray(0, Math.min(160, recovered.length)));
-    const durationMs = performance.now() - t0;
-
-    const finalResult: AudioTransmissionResult = {
-      config,
-      originalResampled,
-      recoveredSamples: recovered,
-      sampleRateHz: fsBase,
-      originalEnvelope: computeWaveformEnvelope(originalResampled),
-      recoveredEnvelope: computeWaveformEnvelope(recovered),
-      originalSpectrum: origSpec,
-      recoveredSpectrum: recSpec,
-      stages: [
-        {
-          id: 'source',
-          label: 'Original PCM Source',
-          summary: `Sampled at ${fsBase} Hz and bandlimited to ${Math.round(baseCutoff)} Hz.`,
-          metrics: [
-            { label: 'Sample Rate', value: `${fsBase} Hz` },
-            { label: 'Duration', value: `${(originalResampled.length / fsBase).toFixed(2)} s` },
-          ],
-          waveformPreview: previewSnip,
-          spectrumPreviewDb: origSpec.slice(0, 96),
-        },
-        {
-          id: 'encoder',
-          label: `${config.bitsPerSample}-bit PCM & Packetizer`,
-          summary: `${1 << config.bitsPerSample} quantization levels producing ${bitRateBps.toLocaleString()} bps in ${totalPackets} packets.`,
-          metrics: [
-            { label: 'Bit Rate', value: `${(bitRateBps / 1000).toFixed(1)} kbps` },
-            { label: 'Quant. SNR', value: `${quantizationSnrDb.toFixed(1)} dB` },
-          ],
-          waveformPreview: quantizedSnip,
-          spectrumPreviewDb: origSpec.slice(0, 96),
-        },
-        {
-          id: 'channel',
-          label: `${config.mode.replace('digital-', '').toUpperCase()} Channel`,
-          summary: `Symbol rate ${(symbolRateHz / 1000).toFixed(1)} kbaud under ${effSnrDb.toFixed(1)} dB effective SNR.`,
-          metrics: [
-            { label: 'Measured BER', value: measuredBer.toExponential(2) },
-            { label: 'Packet Loss', value: `${packetLossMeasuredPct.toFixed(1)}%` },
-          ],
-          waveformPreview: Array.from(rxRaw.subarray(0, Math.min(160, rxRaw.length))),
-          spectrumPreviewDb: recSpec.slice(0, 96),
-        },
-        {
-          id: 'recovered',
-          label: 'Decoded Audio Output',
-          summary: `Reconstructed audio after hard-decision demapping and ${Math.round(baseCutoff)} Hz LPF.`,
-          metrics: [
-            { label: 'End-to-End Output SNR', value: `${outputSnrDb.toFixed(1)} dB` },
-            { label: 'Spectral Corr', value: `${(spectralCorrelation * 100).toFixed(1)}%` },
-          ],
-          waveformPreview: recSnip,
-          spectrumPreviewDb: recSpec.slice(0, 96),
-        },
-      ],
-      metrics: {
-        mode: config.mode,
-        isDigital: true,
-        basebandSampleRateHz: fsBase,
-        rfSampleRateHz: symbolRateHz,
-        effectiveBandwidthHz: occupiedBwHz,
-        bitRateBps,
-        txPowerW: config.txPowerScale * config.txPowerScale,
-        carrierPowerPct: null,
-        sidebandPowerPct: null,
-        preDetectionSnrDb: effSnrDb,
-        outputSnrDb,
-        spectralCorrelation,
-        clippingPct: 0,
-        bitErrors,
-        totalBits,
-        measuredBer,
-        packetLossMeasuredPct,
-        quantizationSnrDb,
-        processingTimeMs: durationMs,
-      },
-      assumptions: [
-        `Uniform ${config.bitsPerSample}-bit mid-rise PCM quantizer at fs = ${fsBase} Hz (bit rate ${(bitRateBps / 1000).toFixed(1)} kbps).`,
-        `Complex baseband ${config.mode.replace('digital-', '').toUpperCase()} constellation normalized to unit average symbol energy Es = 1.`,
-        `Hard-decision receiver without FEC; bit errors flip PCM code bits directly and packet drops zero-fill lost payloads.`,
-      ],
-    };
-
-    const artifact: AudioStageArtifact = {
-      stageIndex: 3,
-      id: 'recovered',
-      shortTitle: 'Final Decoded WAV',
-      label: 'Decoded Audio Output',
-      summary: `Reconstructed audio after hard-decision demapping and ${Math.round(baseCutoff)} Hz DAC LPF.`,
-      isPlayableAudio: true,
-      audioNote: `Final filtered audio WAV ready at ${fsBase} Hz (Output SNR ${outputSnrDb.toFixed(1)} dB).`,
-      sampleRateHz: fsBase,
-      audioSamples: recovered,
-      waveformPreview: Array.from(recovered.subarray(0, Math.min(180, recovered.length))),
-      envelope: finalResult.recoveredEnvelope,
-      spectrumDb: recSpec.slice(0, 96),
-      metrics: [
-        { label: 'Output SNR', value: `${outputSnrDb.toFixed(1)} dB` },
-        { label: 'Spectral Corr', value: `${(spectralCorrelation * 100).toFixed(1)}%` },
-        { label: 'BER', value: measuredBer.toExponential(2) },
-      ],
-      durationMs,
-    };
-
-    return {
-      stageIndex: 3,
-      artifact,
-      context: { ...prevContext, recoveredSamples: recovered, result: finalResult },
-      finalResult,
-    };
-  }
-
-  // Analog Stage 3: Demodulate & Reconstruct Audio
-  onProgress?.(92, 'Stage 4/4: Demodulating RF & reconstructing baseband WAV');
+  // Stage 3: Demodulate & Reconstruct Audio
+  onProgress?.(92, 'Stage 4/4: Demodulating RF & reconstructing baseband audio');
   const rxRf = prevContext.rxRf;
   if (!rxRf) {
     throw new Error('Missing received RF waveform from Stage 3.');
@@ -908,7 +523,7 @@ export function runAudioPipelineStage(
       {
         id: 'source',
         label: 'Original Baseband m(t)',
-        summary: `Sampled at ${fsBase} Hz and peak-normalized to 0.90 V.`,
+        summary: `Conditioned at ${fsBase} Hz and peak-normalized to 0.90 V.`,
         metrics: [
           { label: 'Sample Rate', value: `${fsBase} Hz` },
           { label: 'Samples', value: origAligned.length.toLocaleString() },
@@ -941,7 +556,7 @@ export function runAudioPipelineStage(
       {
         id: 'demodulator',
         label: 'Recovered Audio m̂(t)',
-        summary: `Demodulated and low-pass reconstructed back to ${fsBase} Hz PCM.`,
+        summary: `Demodulated and low-pass reconstructed back to ${fsBase} Hz baseband audio.`,
         metrics: [
           { label: 'Output SNR', value: `${outputSnrDb.toFixed(1)} dB` },
           { label: 'Sample Rate', value: `${fsBase} Hz` },
@@ -952,11 +567,9 @@ export function runAudioPipelineStage(
     ],
     metrics: {
       mode: config.mode,
-      isDigital: false,
       basebandSampleRateHz: fsBase,
       rfSampleRateHz: fsRf,
       effectiveBandwidthHz: effBw,
-      bitRateBps: null,
       txPowerW,
       carrierPowerPct,
       sidebandPowerPct,
@@ -964,15 +577,10 @@ export function runAudioPipelineStage(
       outputSnrDb,
       spectralCorrelation,
       clippingPct: (clippedCount / Math.max(1, recovered.length)) * 100,
-      bitErrors: null,
-      totalBits: null,
-      measuredBer: null,
-      packetLossMeasuredPct: null,
-      quantizationSnrDb: null,
       processingTimeMs: durationMs,
     },
     assumptions: [
-      `Uploaded audio resampled to fs_base = ${fsBase} Hz (Nyquist ${fsBase / 2} Hz) and upsampled to fs_RF = ${fsRf} Hz around fc = ${Math.round(safeFc)} Hz.`,
+      `Uploaded audio conditioned at fs_base = ${fsBase} Hz and upsampled to fs_RF = ${fsRf} Hz around fc = ${Math.round(safeFc)} Hz.`,
       `Input normalized to 0.90 V peak so modulation index μ = ${config.amModulationIndex.toFixed(2)} and FM β = ${config.fmBeta.toFixed(2)} reflect real waveform dynamics.`,
       `AWGN calibrated across simulated RF channel at SNR = ${config.channel.snrDb.toFixed(1)} dB with deterministic PRNG seed = 42.`,
     ],
@@ -983,9 +591,9 @@ export function runAudioPipelineStage(
     id: 'demodulator',
     shortTitle: 'Recovered Audio m̂(t)',
     label: 'Recovered Audio m̂(t)',
-    summary: `Demodulated (${config.mode.toUpperCase()}) and low-pass filtered back to ${fsBase} Hz playable WAV.`,
+    summary: `Demodulated (${config.mode.toUpperCase()}) and low-pass filtered back to ${fsBase} Hz playable audio.`,
     isPlayableAudio: true,
-    audioNote: `Final demodulated WAV ready at ${fsBase} Hz (Output SNR ${outputSnrDb.toFixed(1)} dB).`,
+    audioNote: `Final demodulated audio ready at ${fsBase} Hz (Output SNR ${outputSnrDb.toFixed(1)} dB).`,
     sampleRateHz: fsBase,
     audioSamples: recovered,
     waveformPreview: Array.from(recovered.subarray(0, Math.min(180, recovered.length))),
@@ -1009,7 +617,7 @@ export function runAudioPipelineStage(
 }
 
 /**
- * Executes all 4 audio stages sequentially and returns every intermediate stage artifact
+ * Executes all 4 analog audio stages sequentially and returns every intermediate stage artifact
  * alongside the complete end-to-end AudioTransmissionResult.
  */
 export function runAllAudioStages(
@@ -1040,71 +648,8 @@ export function runAllAudioStages(
   return { artifacts, context: ctx, finalResult };
 }
 
-function decodeDctRowIntoRgba(
-  rowBytes: Uint8Array,
-  recRgba: Uint8ClampedArray,
-  by: number,
-  width: number,
-  blocksX: number,
-  yCoeffsKeep: number,
-  cCoeffsKeep: number,
-  qMatrix: Float64Array,
-  yDct: Float64Array,
-  cbDct: Float64Array,
-  crDct: Float64Array,
-  yIdct: Float64Array,
-  cbIdct: Float64Array,
-  crIdct: Float64Array
-): void {
-  let cursor = 0;
-  for (let bx = 0; bx < blocksX; bx++) {
-    yDct.fill(0);
-    cbDct.fill(0);
-    crDct.fill(0);
-
-    for (let k = 0; k < yCoeffsKeep; k++) {
-      const z = ZIGZAG_ORDER[k];
-      const raw = rowBytes[cursor++];
-      const signed = raw > 127 ? raw - 256 : raw;
-      yDct[z] = signed * qMatrix[z];
-    }
-    for (let k = 0; k < cCoeffsKeep; k++) {
-      const z = ZIGZAG_ORDER[k];
-      const raw = rowBytes[cursor++];
-      const signed = raw > 127 ? raw - 256 : raw;
-      cbDct[z] = signed * qMatrix[z] * 1.4;
-    }
-    for (let k = 0; k < cCoeffsKeep; k++) {
-      const z = ZIGZAG_ORDER[k];
-      const raw = rowBytes[cursor++];
-      const signed = raw > 127 ? raw - 256 : raw;
-      crDct[z] = signed * qMatrix[z] * 1.4;
-    }
-
-    idct8x8(yDct, yIdct);
-    idct8x8(cbDct, cbIdct);
-    idct8x8(crDct, crIdct);
-
-    for (let y = 0; y < 8; y++) {
-      for (let x = 0; x < 8; x++) {
-        const pIdx = ((by * 8 + y) * width + (bx * 8 + x)) * 4;
-        const lum = yIdct[y * 8 + x] + 128;
-        const cb = cbIdct[y * 8 + x];
-        const cr = crIdct[y * 8 + x];
-        recRgba[pIdx] = Math.max(0, Math.min(255, Math.round(lum + 1.402 * cr)));
-        recRgba[pIdx + 1] = Math.max(
-          0,
-          Math.min(255, Math.round(lum - 0.344136 * cb - 0.714136 * cr))
-        );
-        recRgba[pIdx + 2] = Math.max(0, Math.min(255, Math.round(lum + 1.772 * cb)));
-        recRgba[pIdx + 3] = 255;
-      }
-    }
-  }
-}
-
 /**
- * Executes a single sequential stage (0..3) of the packetized 8x8 YCbCr 2D-DCT Video + Audio pipeline.
+ * Executes a single sequential stage (0..3) of the Analog Raster-Scanned Video + Sound Subcarrier pipeline.
  */
 export function runVideoPipelineStage(
   stageIndex: MediaStageIndex,
@@ -1123,26 +668,16 @@ export function runVideoPipelineStage(
 
   const width = frames[0].width;
   const height = frames[0].height;
-  const blocksX = Math.floor(width / 8);
-  const blocksY = Math.floor(height / 8);
-  const yCoeffsKeep = Math.max(6, Math.min(32, Math.round((config.qualityFactor / 100) * 30)));
-  const cCoeffsKeep = Math.max(3, Math.min(12, Math.round((config.qualityFactor / 100) * 10)));
-  const bytesPerBlock = yCoeffsKeep + 2 * cCoeffsKeep;
-  const qMatrix = buildScaledQMatrix(config.qualityFactor);
-  const attenPenaltyDb = Math.max(0, config.channel.attenuationDb * 0.35);
-  const multipathPenaltyDb =
-    config.channel.multipathEnabled || config.channel.channelType === 'multipath-fading'
-      ? config.channel.multipathGain * 6.0
-      : 0;
-  const effSnrDb = config.channel.snrDb - attenPenaltyDb - multipathPenaltyDb;
+  const link = computeAnalogVideoLinkParams(config);
+  const chromaSubcarrierMhz = Number((config.videoBandwidthMhz * 0.85).toFixed(2));
 
   if (stageIndex === 0) {
-    onProgress?.(20, 'Stage 1/4: Preparing source RGB frames & audio track');
+    onProgress?.(20, 'Stage 1/4: Preparing source YUV video frames & analog sound');
     let audioResampled: Float32Array | null = null;
     let audioSampleRateHz: number | null = null;
     if (audioAsset && audioAsset.samples.length > 0) {
       const audioCfg: AudioTransmissionConfig = {
-        mode: 'digital-qpsk',
+        mode: config.audioModulation,
         basebandSampleRateHz: 8000,
         carrierFrequencyHz: 14000,
         amModulationIndex: 0.8,
@@ -1150,7 +685,6 @@ export function runVideoPipelineStage(
         pmDeviationRad: 1.8,
         txPowerScale: config.txPowerScale,
         receiverAgcEnabled: true,
-        bitsPerSample: config.audioBitsPerSample,
         channel: config.channel,
       };
       const out0 = runAudioPipelineStage(0, null, audioAsset.samples, audioAsset.sampleRateHz, audioCfg);
@@ -1163,22 +697,18 @@ export function runVideoPipelineStage(
       timestampSec: f.timestampSec,
       psnrDb: 60,
       ssim: 1,
-      packetsTotal: blocksY,
-      packetsLost: 0,
-      bitErrors: 0,
+      scanLinesTotal: height,
+      syncJitterLines: 0,
+      ghostingErrorRms: 0,
     }));
 
     const ctx: VideoStageExecutionContext = {
       configSnapshot: config,
       width,
       height,
-      blocksX,
-      blocksY,
-      yCoeffsKeep,
-      cCoeffsKeep,
-      bytesPerBlock,
-      qMatrix,
-      effSnrDb,
+      effSnrDb: link.effSnrDb,
+      occupiedRfBandwidthMhz: link.occupiedRfBandwidthMhz,
+      carrierPowerPct: link.carrierPowerPct,
       sourceFrames: frames,
       audioResampled,
       audioSampleRateHz,
@@ -1189,20 +719,20 @@ export function runVideoPipelineStage(
     const artifact: VideoStageArtifact = {
       stageIndex: 0,
       id: 'source',
-      shortTitle: 'Source Frames',
-      label: 'Original Video Frames + Audio',
+      shortTitle: 'Source Frames & YUV',
+      label: 'Source Frames & YUV',
       summary: `Extracted ${frames.length} RGB frames (${width}×${height} @ ${config.fps} fps) over ${durationSec.toFixed(1)} s.`,
       frames,
       frameMetrics,
       audioSamples: audioResampled,
       audioSampleRateHz,
       audioNote: audioResampled
-        ? `Synchronized audio sampled at ${audioSampleRateHz} Hz.`
+        ? `Synchronized baseband audio track conditioned at ${audioSampleRateHz} Hz.`
         : 'Video clip contains no audio track.',
       metrics: [
         { label: 'Resolution', value: `${width}×${height}` },
         { label: 'Frame Rate', value: `${config.fps} fps` },
-        { label: 'Macroblocks', value: `${blocksX * blocksY}/frame` },
+        { label: 'Scanlines/Frame', value: `${height}` },
       ],
       durationMs,
     };
@@ -1213,191 +743,61 @@ export function runVideoPipelineStage(
     throw new Error(`Cannot run video stage ${stageIndex} before upstream stages complete.`);
   }
 
-  const yDct = new Float64Array(64);
-  const cbDct = new Float64Array(64);
-  const crDct = new Float64Array(64);
-  const yIdct = new Float64Array(64);
-  const cbIdct = new Float64Array(64);
-  const crIdct = new Float64Array(64);
-
   if (stageIndex === 1) {
-    onProgress?.(45, 'Stage 2/4: Running 8×8 YCbCr 2D-DCT quantization & packetization');
+    onProgress?.(45, 'Stage 2/4: Raster scanning & applying video bandwidth LPF');
     const sourceFrames = prevContext.sourceFrames;
-    const yBlock = new Float64Array(64);
-    const cbBlock = new Float64Array(64);
-    const crBlock = new Float64Array(64);
-
-    const encodedPackets: Uint8Array[][] = [];
-    const compressedFrames: VideoFrameSample[] = [];
-    const compressedFrameMetrics: VideoFrameMetric[] = [];
-    let totalPackets = 0;
-    let totalBits = 0;
+    const scannedFrames: VideoFrameSample[] = [];
+    const scannedFrameMetrics: VideoFrameMetric[] = [];
 
     for (let fIdx = 0; fIdx < sourceFrames.length; fIdx++) {
       if (shouldCancel?.()) throw new Error('CANCELLED');
       const orig = sourceFrames[fIdx];
-      const framePackets: Uint8Array[] = [];
-      const recRgba = new Uint8ClampedArray(orig.rgba.length);
-
-      for (let by = 0; by < blocksY; by++) {
-        const rowBytes = new Uint8Array(blocksX * bytesPerBlock);
-        let cursor = 0;
-
-        for (let bx = 0; bx < blocksX; bx++) {
-          for (let y = 0; y < 8; y++) {
-            for (let x = 0; x < 8; x++) {
-              const pIdx = ((by * 8 + y) * width + (bx * 8 + x)) * 4;
-              const r = orig.rgba[pIdx];
-              const g = orig.rgba[pIdx + 1];
-              const b = orig.rgba[pIdx + 2];
-              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-              const cb = -0.168736 * r - 0.331264 * g + 0.5 * b;
-              const cr = 0.5 * r - 0.418688 * g - 0.081312 * b;
-              yBlock[y * 8 + x] = lum - 128;
-              cbBlock[y * 8 + x] = cb;
-              crBlock[y * 8 + x] = cr;
-            }
-          }
-
-          dct8x8(yBlock, yDct);
-          dct8x8(cbBlock, cbDct);
-          dct8x8(crBlock, crDct);
-
-          for (let k = 0; k < yCoeffsKeep; k++) {
-            const z = ZIGZAG_ORDER[k];
-            const qVal = Math.max(-127, Math.min(127, Math.round(yDct[z] / qMatrix[z])));
-            rowBytes[cursor++] = qVal & 0xff;
-          }
-          for (let k = 0; k < cCoeffsKeep; k++) {
-            const z = ZIGZAG_ORDER[k];
-            const qVal = Math.max(-127, Math.min(127, Math.round(cbDct[z] / (qMatrix[z] * 1.4))));
-            rowBytes[cursor++] = qVal & 0xff;
-          }
-          for (let k = 0; k < cCoeffsKeep; k++) {
-            const z = ZIGZAG_ORDER[k];
-            const qVal = Math.max(-127, Math.min(127, Math.round(crDct[z] / (qMatrix[z] * 1.4))));
-            rowBytes[cursor++] = qVal & 0xff;
-          }
-        }
-
-        framePackets.push(rowBytes);
-        totalPackets++;
-        totalBits += rowBytes.length * 8;
-
-        // Decode clean quantized slice immediately so students can inspect pure DCT compression before channel noise
-        decodeDctRowIntoRgba(
-          rowBytes,
-          recRgba,
-          by,
-          width,
-          blocksX,
-          yCoeffsKeep,
-          cCoeffsKeep,
-          qMatrix,
-          yDct,
-          cbDct,
-          crDct,
-          yIdct,
-          cbIdct,
-          crIdct
-        );
-      }
-
-      encodedPackets.push(framePackets);
-      compressedFrames.push({
-        index: orig.index,
-        timestampSec: orig.timestampSec,
-        width,
-        height,
-        rgba: recRgba,
-      });
-      const { psnrDb, ssim } = computeFramePsnrAndSsim(orig.rgba, recRgba, width, height);
-      compressedFrameMetrics.push({
+      const scanned = rasterScanAndBandlimitFrame(orig, config, link);
+      scannedFrames.push(scanned);
+      const { psnrDb, ssim } = computeFramePsnrAndSsim(orig.rgba, scanned.rgba, width, height);
+      scannedFrameMetrics.push({
         frameIndex: orig.index,
         timestampSec: orig.timestampSec,
         psnrDb,
         ssim,
-        packetsTotal: blocksY,
-        packetsLost: 0,
-        bitErrors: 0,
+        scanLinesTotal: height,
+        syncJitterLines: 0,
+        ghostingErrorRms: 0,
       });
     }
 
-    // Audio encoder stage 1
-    let audioQuantizedClean: Float32Array | null = null;
-    let audioTxBits: Uint8Array | null = null;
-    let audioBitRateKbps = 0;
-    if (audioAsset && audioAsset.samples.length > 0) {
-      const audioCfg: AudioTransmissionConfig = {
-        mode:
-          config.modulation === 'bpsk'
-            ? 'digital-bpsk'
-            : config.modulation === 'qpsk'
-            ? 'digital-qpsk'
-            : 'digital-16qam',
-        basebandSampleRateHz: 8000,
-        carrierFrequencyHz: 14000,
-        amModulationIndex: 0.8,
-        fmBeta: 2.5,
-        pmDeviationRad: 1.8,
-        txPowerScale: config.txPowerScale,
-        receiverAgcEnabled: true,
-        bitsPerSample: config.audioBitsPerSample,
-        channel: config.channel,
-      };
-      const a0 = runAudioPipelineStage(0, null, audioAsset.samples, audioAsset.sampleRateHz, audioCfg);
-      const a1 = runAudioPipelineStage(1, a0.context, audioAsset.samples, audioAsset.sampleRateHz, audioCfg);
-      audioQuantizedClean = a1.context.quantizedClean ?? null;
-      audioTxBits = a1.context.txBits ?? null;
-      audioBitRateKbps = (a1.context.bitRateBps ?? 0) / 1000;
-    }
-
-    const videoBitRateKbps = (blocksX * blocksY * bytesPerBlock * 8 * config.fps) / 1000;
-    const totalBitRateKbps = videoBitRateKbps + audioBitRateKbps;
-    const meanCompPsnr =
-      compressedFrameMetrics.reduce((acc, m) => acc + m.psnrDb, 0) /
-      Math.max(1, compressedFrameMetrics.length);
+    const meanScanPsnr =
+      scannedFrameMetrics.reduce((acc, m) => acc + m.psnrDb, 0) /
+      Math.max(1, scannedFrameMetrics.length);
     const durationMs = performance.now() - t0;
 
     const ctx: VideoStageExecutionContext = {
       ...prevContext,
       configSnapshot: config,
-      width,
-      height,
-      blocksX,
-      blocksY,
-      yCoeffsKeep,
-      cCoeffsKeep,
-      bytesPerBlock,
-      qMatrix,
-      effSnrDb,
-      encodedPackets,
-      compressedFrames,
-      compressedFrameMetrics,
-      totalPackets,
-      totalBits,
-      audioQuantizedClean,
-      audioTxBits,
-      audioBitRateKbps,
+      effSnrDb: link.effSnrDb,
+      occupiedRfBandwidthMhz: link.occupiedRfBandwidthMhz,
+      carrierPowerPct: link.carrierPowerPct,
+      scannedFrames,
+      scannedFrameMetrics,
     };
 
     const artifact: VideoStageArtifact = {
       stageIndex: 1,
-      id: 'encoder',
-      shortTitle: '2D-DCT Encoder',
-      label: '8×8 2D-DCT & Packetizer',
-      summary: `YCbCr 8×8 DCT quantized at Q=${config.qualityFactor} into ${totalPackets} slice packets (pre-channel compression preview).`,
-      frames: compressedFrames,
-      frameMetrics: compressedFrameMetrics,
-      audioSamples: audioQuantizedClean,
+      id: 'scanner',
+      shortTitle: 'Raster Scan & LPF',
+      label: 'Raster Scan & BW Filter',
+      summary: `Horizontal scanline sweep bandlimited to ${config.videoBandwidthMhz.toFixed(1)} MHz luma (${config.preEmphasisEnabled ? 'Pre-emphasis On' : 'Flat'}).`,
+      frames: scannedFrames,
+      frameMetrics: scannedFrameMetrics,
+      audioSamples: null,
       audioSampleRateHz: prevContext.audioSampleRateHz ?? null,
-      audioNote: audioQuantizedClean
-        ? `${config.audioBitsPerSample}-bit quantized PCM audio before channel errors.`
+      audioNote: prevContext.audioResampled
+        ? `Sound modulated onto ${config.audioModulation.toUpperCase()} RF audio subcarrier.`
         : 'No audio track.',
       metrics: [
-        { label: 'Total Bitrate', value: `${totalBitRateKbps.toFixed(1)} kbps` },
-        { label: 'DCT PSNR', value: `${meanCompPsnr.toFixed(2)} dB` },
-        { label: 'Packets', value: totalPackets.toLocaleString() },
+        { label: 'Video BW', value: `${config.videoBandwidthMhz.toFixed(1)} MHz` },
+        { label: 'Scan PSNR', value: `${meanScanPsnr.toFixed(2)} dB` },
+        { label: 'Chroma Subcarrier', value: `${chromaSubcarrierMhz.toFixed(2)} MHz` },
       ],
       durationMs,
     };
@@ -1405,121 +805,44 @@ export function runVideoPipelineStage(
   }
 
   if (stageIndex === 2) {
-    onProgress?.(72, `Stage 3/4: Transmitting packets over ${config.modulation.toUpperCase()} channel`);
-    const encodedPackets = prevContext.encodedPackets;
-    if (!encodedPackets) {
-      throw new Error('Missing encoded macroblock packets from Stage 2.');
+    onProgress?.(72, `Stage 3/4: Propagating over ${config.modulation.toUpperCase()} analog RF channel`);
+    const scannedFrames = prevContext.scannedFrames;
+    if (!scannedFrames) {
+      throw new Error('Missing raster-scanned frames from Stage 2.');
     }
 
     const rng = createSeededRng(2048);
     const sourceFrames = prevContext.sourceFrames;
-    const rxPackets: Array<Array<{ bytes: Uint8Array; dropped: boolean; bitErrors: number }>> = [];
     const channelFrames: VideoFrameSample[] = [];
     const channelFrameMetrics: VideoFrameMetric[] = [];
-    let lostPackets = 0;
-    let totalBitErrors = 0;
+    let syncJitterLinesTotal = 0;
 
-    for (let fIdx = 0; fIdx < sourceFrames.length; fIdx++) {
+    for (let fIdx = 0; fIdx < scannedFrames.length; fIdx++) {
       if (shouldCancel?.()) throw new Error('CANCELLED');
       const orig = sourceFrames[fIdx];
-      const frameRxPackets: Array<{ bytes: Uint8Array; dropped: boolean; bitErrors: number }> = [];
-      const recRgba = new Uint8ClampedArray(orig.rgba.length);
-      let framePacketsLost = 0;
-      let frameBitErrors = 0;
+      const scanned = scannedFrames[fIdx];
+      const { channelFrame, syncJitterLines, ghostingErrorRms } =
+        transmitAnalogVideoFrameThroughChannel(scanned, config, link, rng);
 
-      for (let by = 0; by < blocksY; by++) {
-        const rowBytes = encodedPackets[fIdx][by];
-        const pktDropped =
-          config.channel.packetLossPct > 0 && rng() * 100 < config.channel.packetLossPct;
-
-        if (pktDropped) {
-          lostPackets++;
-          framePacketsLost++;
-          frameRxPackets.push({ bytes: new Uint8Array(rowBytes.length), dropped: true, bitErrors: 0 });
-          // Un-concealed erasure bar so students see the raw channel loss BEFORE Stage 4 concealment
-          for (let y = 0; y < 8; y++) {
-            const rowStart = (by * 8 + y) * width * 4;
-            const rowEnd = rowStart + width * 4;
-            for (let p = rowStart; p < rowEnd; p += 4) {
-              recRgba[p] = 28;
-              recRgba[p + 1] = 34;
-              recRgba[p + 2] = 44;
-              recRgba[p + 3] = 255;
-            }
-          }
-          continue;
-        }
-
-        const txResult = modulateAndDemodulatePacketBytes(
-          rowBytes,
-          config.modulation,
-          effSnrDb,
-          config.channel.phaseOffsetDeg,
-          config.channel.awgnEnabled,
-          rng
-        );
-        totalBitErrors += txResult.bitErrors;
-        frameBitErrors += txResult.bitErrors;
-        frameRxPackets.push({
-          bytes: txResult.rxBytes,
-          dropped: false,
-          bitErrors: txResult.bitErrors,
-        });
-
-        decodeDctRowIntoRgba(
-          txResult.rxBytes,
-          recRgba,
-          by,
-          width,
-          blocksX,
-          yCoeffsKeep,
-          cCoeffsKeep,
-          qMatrix,
-          yDct,
-          cbDct,
-          crDct,
-          yIdct,
-          cbIdct,
-          crIdct
-        );
-      }
-
-      rxPackets.push(frameRxPackets);
-      channelFrames.push({
-        index: orig.index,
-        timestampSec: orig.timestampSec,
-        width,
-        height,
-        rgba: recRgba,
-      });
-      const { psnrDb, ssim } = computeFramePsnrAndSsim(orig.rgba, recRgba, width, height);
+      syncJitterLinesTotal += syncJitterLines;
+      channelFrames.push(channelFrame);
+      const { psnrDb, ssim } = computeFramePsnrAndSsim(orig.rgba, channelFrame.rgba, width, height);
       channelFrameMetrics.push({
         frameIndex: orig.index,
         timestampSec: orig.timestampSec,
         psnrDb,
         ssim,
-        packetsTotal: blocksY,
-        packetsLost: framePacketsLost,
-        bitErrors: frameBitErrors,
+        scanLinesTotal: height,
+        syncJitterLines,
+        ghostingErrorRms,
       });
     }
 
-    // Channel audio stage
-    let audioRxRaw: Float32Array | null = null;
-    let audioRxBits: Uint8Array | null = null;
-    let audioBitErrors = 0;
-    let audioTotalBits = 0;
     let audioRecovered: Float32Array | null = null;
     let audioOutputSnrDb: number | null = null;
-
     if (audioAsset && audioAsset.samples.length > 0) {
       const audioCfg: AudioTransmissionConfig = {
-        mode:
-          config.modulation === 'bpsk'
-            ? 'digital-bpsk'
-            : config.modulation === 'qpsk'
-            ? 'digital-qpsk'
-            : 'digital-16qam',
+        mode: config.audioModulation,
         basebandSampleRateHz: 8000,
         carrierFrequencyHz: 14000,
         amModulationIndex: 0.8,
@@ -1527,26 +850,19 @@ export function runVideoPipelineStage(
         pmDeviationRad: 1.8,
         txPowerScale: config.txPowerScale,
         receiverAgcEnabled: true,
-        bitsPerSample: config.audioBitsPerSample,
         channel: config.channel,
       };
-      const a0 = runAudioPipelineStage(0, null, audioAsset.samples, audioAsset.sampleRateHz, audioCfg);
-      const a1 = runAudioPipelineStage(1, a0.context, audioAsset.samples, audioAsset.sampleRateHz, audioCfg);
-      const a2 = runAudioPipelineStage(2, a1.context, audioAsset.samples, audioAsset.sampleRateHz, audioCfg);
-      const a3 = runAudioPipelineStage(3, a2.context, audioAsset.samples, audioAsset.sampleRateHz, audioCfg);
-      audioRxRaw = a2.context.rxUnpackedRaw ?? null;
-      audioRxBits = a2.context.rxBits ?? null;
-      audioBitErrors = a2.context.bitErrors ?? 0;
-      audioTotalBits = a2.context.totalBits ?? 0;
-      audioRecovered = a3.finalResult?.recoveredSamples ?? null;
-      audioOutputSnrDb = a3.finalResult?.metrics.outputSnrDb ?? null;
+      const audioRes = runAnalogAudioTransmission(
+        audioAsset.samples,
+        audioAsset.sampleRateHz,
+        audioCfg
+      );
+      audioRecovered = audioRes.recoveredSamples;
+      audioOutputSnrDb = audioRes.metrics.outputSnrDb;
     }
 
-    const totalBitsAll = (prevContext.totalBits ?? 0) + audioTotalBits;
-    const totalBitErrorsAll = totalBitErrors + audioBitErrors;
-    const totalPackets = prevContext.totalPackets ?? sourceFrames.length * blocksY;
-    const measuredBer = totalBitErrorsAll / Math.max(1, totalBitsAll);
-    const packetLossPct = (lostPackets / Math.max(1, totalPackets)) * 100;
+    const totalScanLines = sourceFrames.length * height;
+    const syncJitterPct = (syncJitterLinesTotal / Math.max(1, totalScanLines)) * 100;
     const meanChannelPsnr =
       channelFrameMetrics.reduce((acc, m) => acc + m.psnrDb, 0) /
       Math.max(1, channelFrameMetrics.length);
@@ -1555,37 +871,33 @@ export function runVideoPipelineStage(
     const ctx: VideoStageExecutionContext = {
       ...prevContext,
       configSnapshot: config,
-      effSnrDb,
-      rxPackets,
+      effSnrDb: link.effSnrDb,
+      occupiedRfBandwidthMhz: link.occupiedRfBandwidthMhz,
+      carrierPowerPct: link.carrierPowerPct,
       channelFrames,
       channelFrameMetrics,
-      lostPackets,
-      totalBitErrors: totalBitErrorsAll,
-      totalBits: totalBitsAll,
-      audioRxBits,
-      audioRxRaw,
+      syncJitterLinesTotal,
+      totalScanLines,
       audioRecovered,
       audioOutputSnrDb,
-      audioBitErrors,
-      audioTotalBits,
     };
 
     const artifact: VideoStageArtifact = {
       stageIndex: 2,
       id: 'channel',
       shortTitle: `${config.modulation.toUpperCase()} Channel`,
-      label: `${config.modulation.toUpperCase()} Digital Channel`,
-      summary: `Un-concealed channel output at eff SNR ${effSnrDb.toFixed(1)} dB showing real dropped packet rows and bit errors.`,
+      label: `${config.modulation.toUpperCase()} RF Channel`,
+      summary: `Raw RF channel output at eff SNR ${link.effSnrDb.toFixed(1)} dB showing snow, ghosting, and horizontal sync jitter before receiver de-emphasis.`,
       frames: channelFrames,
       frameMetrics: channelFrameMetrics,
-      audioSamples: audioRxRaw,
+      audioSamples: null,
       audioSampleRateHz: prevContext.audioSampleRateHz ?? null,
-      audioNote: audioRxRaw
-        ? `Raw channel-corrupted digital audio before final DAC LPF.`
+      audioNote: prevContext.audioResampled
+        ? `Analog ${config.audioModulation.toUpperCase()} sound subcarrier passing through noisy RF channel.`
         : 'No audio track.',
       metrics: [
-        { label: 'Measured BER', value: measuredBer.toExponential(2) },
-        { label: 'Packet Loss', value: `${packetLossPct.toFixed(1)}%` },
+        { label: 'Occupied RF BW', value: `${link.occupiedRfBandwidthMhz.toFixed(1)} MHz` },
+        { label: 'Sync Jitter', value: `${syncJitterPct.toFixed(1)}%` },
         { label: 'Raw PSNR', value: `${meanChannelPsnr.toFixed(2)} dB` },
       ],
       durationMs,
@@ -1593,109 +905,50 @@ export function runVideoPipelineStage(
     return { stageIndex: 2, artifact, context: ctx };
   }
 
-  // Stage 3: Final IDCT Decoder & Temporal Error Concealment
-  onProgress?.(94, 'Stage 4/4: Applying temporal error concealment & final PSNR/SSIM');
-  const rxPackets = prevContext.rxPackets;
+  // Stage 3: Final Analog Demodulator & De-emphasis Reconstruction
+  onProgress?.(94, 'Stage 4/4: Applying de-emphasis filter & computing PSNR/SSIM');
+  const channelFrames = prevContext.channelFrames;
   const channelFrameMetrics = prevContext.channelFrameMetrics;
-  if (!rxPackets || !channelFrameMetrics) {
-    throw new Error('Missing received channel packets from Stage 3.');
+  if (!channelFrames || !channelFrameMetrics) {
+    throw new Error('Missing noisy channel frames from Stage 3.');
   }
 
   const sourceFrames = prevContext.sourceFrames;
   const recoveredFrames: VideoFrameSample[] = [];
   const frameMetrics: VideoFrameMetric[] = [];
-  let corruptedFramesCount = 0;
+  let noisyFramesCount = 0;
 
-  for (let fIdx = 0; fIdx < sourceFrames.length; fIdx++) {
+  for (let fIdx = 0; fIdx < channelFrames.length; fIdx++) {
     if (shouldCancel?.()) throw new Error('CANCELLED');
     const orig = sourceFrames[fIdx];
-    const recRgba = new Uint8ClampedArray(orig.rgba.length);
-    const prevRgba = fIdx > 0 ? recoveredFrames[fIdx - 1].rgba : null;
+    const recovered = reconstructAnalogVideoFrame(channelFrames[fIdx], config, link);
+    recoveredFrames.push(recovered);
 
-    let framePacketsLost = 0;
-    let frameBitErrors = 0;
-
-    for (let by = 0; by < blocksY; by++) {
-      const pkt = rxPackets[fIdx][by];
-      if (pkt.dropped) {
-        framePacketsLost++;
-        for (let y = 0; y < 8; y++) {
-          const rowStart = (by * 8 + y) * width * 4;
-          const rowEnd = rowStart + width * 4;
-          if (prevRgba) {
-            recRgba.set(prevRgba.subarray(rowStart, rowEnd), rowStart);
-          } else {
-            for (let p = rowStart; p < rowEnd; p += 4) {
-              recRgba[p] = 88;
-              recRgba[p + 1] = 96;
-              recRgba[p + 2] = 112;
-              recRgba[p + 3] = 255;
-            }
-          }
-        }
-        continue;
-      }
-
-      frameBitErrors += pkt.bitErrors;
-      decodeDctRowIntoRgba(
-        pkt.bytes,
-        recRgba,
-        by,
-        width,
-        blocksX,
-        yCoeffsKeep,
-        cCoeffsKeep,
-        qMatrix,
-        yDct,
-        cbDct,
-        crDct,
-        yIdct,
-        cbIdct,
-        crIdct
-      );
-    }
-
-    recoveredFrames.push({
-      index: orig.index,
-      timestampSec: orig.timestampSec,
-      width,
-      height,
-      rgba: recRgba,
-    });
-
-    const { psnrDb, ssim } = computeFramePsnrAndSsim(orig.rgba, recRgba, width, height);
-    if (framePacketsLost > 0 || frameBitErrors > 0) {
-      corruptedFramesCount++;
+    const { psnrDb, ssim } = computeFramePsnrAndSsim(orig.rgba, recovered.rgba, width, height);
+    const chMetric = channelFrameMetrics[fIdx];
+    if (psnrDb < 26 || chMetric.syncJitterLines > 0) {
+      noisyFramesCount++;
     }
     frameMetrics.push({
       frameIndex: orig.index,
       timestampSec: orig.timestampSec,
       psnrDb,
       ssim,
-      packetsTotal: blocksY,
-      packetsLost: framePacketsLost,
-      bitErrors: frameBitErrors,
+      scanLinesTotal: height,
+      syncJitterLines: chMetric.syncJitterLines,
+      ghostingErrorRms: chMetric.ghostingErrorRms,
     });
   }
 
   const durationSec = Math.max(0.25, sourceFrames.length / Math.max(1, config.fps));
-  const videoBitRateKbps = (blocksX * blocksY * bytesPerBlock * 8 * config.fps) / 1000;
-  const audioBitRateKbps = prevContext.audioBitRateKbps ?? 0;
-  const totalBitRateKbps = videoBitRateKbps + audioBitRateKbps;
-  const bitsPerSym = config.modulation === 'bpsk' ? 1 : config.modulation === 'qpsk' ? 2 : 4;
-  const channelBandwidthHz = ((totalBitRateKbps * 1000) / bitsPerSym) * 1.25;
-
   const meanPsnrDb =
     frameMetrics.reduce((acc, m) => acc + m.psnrDb, 0) / Math.max(1, frameMetrics.length);
   const minPsnrDb = Math.min(...frameMetrics.map((m) => m.psnrDb));
   const meanSsim =
     frameMetrics.reduce((acc, m) => acc + m.ssim, 0) / Math.max(1, frameMetrics.length);
-  const totalPackets = prevContext.totalPackets ?? sourceFrames.length * blocksY;
-  const lostPackets = prevContext.lostPackets ?? 0;
-  const totalBits = prevContext.totalBits ?? 1;
-  const totalBitErrors = prevContext.totalBitErrors ?? 0;
-  const measuredBer = totalBitErrors / Math.max(1, totalBits);
-  const packetLossPct = (lostPackets / Math.max(1, totalPackets)) * 100;
+  const totalScanLines = prevContext.totalScanLines ?? sourceFrames.length * height;
+  const syncJitterLinesTotal = prevContext.syncJitterLinesTotal ?? 0;
+  const syncJitterPct = (syncJitterLinesTotal / Math.max(1, totalScanLines)) * 100;
   const durationMs = performance.now() - t0;
 
   const finalResult: VideoTransmissionResult = {
@@ -1709,35 +962,35 @@ export function runVideoPipelineStage(
     stages: [
       {
         id: 'source',
-        label: 'Original Video Frames + Audio',
+        label: 'Source Frames & YUV',
         summary: `Extracted ${sourceFrames.length} RGB frames (${width}×${height} @ ${config.fps} fps) over ${durationSec.toFixed(1)} s.`,
         metrics: [
           { label: 'Resolution', value: `${width}×${height}` },
-          { label: 'Frame Rate', value: `${config.fps} fps` },
+          { label: 'Scanlines/Frame', value: `${height}` },
         ],
       },
       {
-        id: 'encoder',
-        label: '8×8 2D-DCT & Packetizer',
-        summary: `YCbCr 8×8 DCT quantized at Q=${config.qualityFactor} into ${totalPackets} slice packets.`,
+        id: 'scanner',
+        label: 'Raster Scan & BW Filter',
+        summary: `Horizontal scanline sweep bandlimited to ${config.videoBandwidthMhz.toFixed(1)} MHz luma (${config.preEmphasisEnabled ? 'Pre-emphasis On' : 'Flat'}).`,
         metrics: [
-          { label: 'Total Bitrate', value: `${totalBitRateKbps.toFixed(1)} kbps` },
-          { label: 'Packets', value: totalPackets.toLocaleString() },
+          { label: 'Video BW', value: `${config.videoBandwidthMhz.toFixed(1)} MHz` },
+          { label: 'Chroma Subcarrier', value: `${chromaSubcarrierMhz.toFixed(2)} MHz` },
         ],
       },
       {
         id: 'channel',
-        label: `${config.modulation.toUpperCase()} Digital Channel`,
-        summary: `Effective SNR ${effSnrDb.toFixed(1)} dB with ${config.channel.packetLossPct.toFixed(1)}% packet erasure setting.`,
+        label: `${config.modulation.toUpperCase()} RF Channel`,
+        summary: `Effective SNR ${link.effSnrDb.toFixed(1)} dB across ${link.occupiedRfBandwidthMhz.toFixed(1)} MHz RF channel.`,
         metrics: [
-          { label: 'Measured BER', value: measuredBer.toExponential(2) },
-          { label: 'Packet Loss', value: `${packetLossPct.toFixed(1)}%` },
+          { label: 'Occupied RF BW', value: `${link.occupiedRfBandwidthMhz.toFixed(1)} MHz` },
+          { label: 'Sync Jitter', value: `${syncJitterPct.toFixed(1)}%` },
         ],
       },
       {
-        id: 'decoder',
-        label: 'IDCT Decoder & Concealment',
-        summary: `Reconstructed ${recoveredFrames.length} frames with temporal row concealment on dropped packets.`,
+        id: 'receiver',
+        label: 'Demodulator & De-emphasis',
+        summary: `Reconstructed ${recoveredFrames.length} frames via analog detection and ${config.preEmphasisEnabled ? 'de-emphasis LPF' : 'scanline LPF'}.`,
         metrics: [
           { label: 'Mean PSNR', value: `${meanPsnrDb.toFixed(2)} dB` },
           { label: 'Mean SSIM', value: meanSsim.toFixed(3) },
@@ -1750,52 +1003,47 @@ export function runVideoPipelineStage(
       resolutionHeight: height,
       fps: config.fps,
       frameCount: sourceFrames.length,
-      videoBitRateKbps,
-      audioBitRateKbps,
-      totalBitRateKbps,
-      channelBandwidthHz,
-      totalPackets,
-      lostPackets,
-      packetLossPct,
-      totalBits,
-      bitErrors: totalBitErrors,
-      measuredBer,
+      videoBandwidthMhz: config.videoBandwidthMhz,
+      occupiedRfBandwidthMhz: link.occupiedRfBandwidthMhz,
+      chromaSubcarrierMhz,
+      carrierPowerPct: link.carrierPowerPct,
+      syncJitterPct,
       meanPsnrDb,
       minPsnrDb,
       meanSsim,
-      corruptedFramesCount,
+      noisyFramesCount,
       audioOutputSnrDb: prevContext.audioOutputSnrDb ?? null,
       processingTimeMs: durationMs,
     },
     assumptions: [
-      `Frames quantized via real 8×8 YCbCr 2D-DCT keeping ${yCoeffsKeep} luminance & ${cCoeffsKeep}×2 chroma ZigZag coefficients per block (Q = ${config.qualityFactor}).`,
-      `Each macroblock row forms 1 packet serialized to bits and transmitted via ${config.modulation.toUpperCase()} over AWGN (eff SNR ${effSnrDb.toFixed(1)} dB).`,
-      `Dropped packets trigger temporal error concealment from the previous decoded frame; PSNR and SSIM are measured pixel-by-pixel against extracted source frames.`,
+      `Frames scanned line-by-line into continuous ITU-R BT.601 luminance Y(x) (${config.videoBandwidthMhz.toFixed(1)} MHz LPF) and chrominance U/V(x) scanline waveforms.`,
+      `Transmitted via analog ${config.modulation.toUpperCase()} over ${link.occupiedRfBandwidthMhz.toFixed(1)} MHz RF passband around ${config.rfCarrierMhzLabel.toFixed(2)} MHz (eff SNR ${link.effSnrDb.toFixed(1)} dB).`,
+      `Receiver applies ${config.preEmphasisEnabled ? 'de-emphasis snow filtering' : 'baseband scanline LPF'} and measures per-frame PSNR and SSIM against original frames.`,
     ],
   };
 
   const artifact: VideoStageArtifact = {
     stageIndex: 3,
-    id: 'decoder',
-    shortTitle: 'Final Concealed Video',
-    label: 'IDCT Decoder & Concealment',
-    summary: `Reconstructed ${recoveredFrames.length} frames with temporal row concealment on dropped packets.`,
+    id: 'receiver',
+    shortTitle: 'Demodulated Video',
+    label: 'Demodulator & De-emphasis',
+    summary: `Reconstructed ${recoveredFrames.length} frames via analog detection and ${config.preEmphasisEnabled ? 'de-emphasis LPF' : 'scanline LPF'}.`,
     frames: recoveredFrames,
     frameMetrics,
     audioSamples: prevContext.audioRecovered ?? null,
     audioSampleRateHz: prevContext.audioSampleRateHz ?? null,
     audioNote: prevContext.audioRecovered
-      ? `Final reconstructed synchronized digital audio ready (Output SNR ${prevContext.audioOutputSnrDb?.toFixed(1) ?? '—'} dB).`
+      ? `Demodulated ${config.audioModulation.toUpperCase()} sound subcarrier ready (Output SNR ${prevContext.audioOutputSnrDb?.toFixed(1) ?? '—'} dB).`
       : 'No audio track.',
     metrics: [
       { label: 'Mean PSNR', value: `${meanPsnrDb.toFixed(2)} dB` },
       { label: 'Mean SSIM', value: meanSsim.toFixed(3) },
-      { label: 'Corrupted Frames', value: `${corruptedFramesCount}/${sourceFrames.length}` },
+      { label: 'Noisy Frames', value: `${noisyFramesCount}/${sourceFrames.length}` },
     ],
     durationMs,
   };
 
-  onProgress?.(100, 'Video pipeline complete');
+  onProgress?.(100, 'Analog video reconstruction complete');
   return {
     stageIndex: 3,
     artifact,
@@ -1805,7 +1053,7 @@ export function runVideoPipelineStage(
 }
 
 /**
- * Executes all 4 video stages sequentially using the exact same modular stage runners.
+ * Executes all 4 analog video stages sequentially using the modular stage runners.
  */
 export function runAllVideoStages(
   frames: VideoFrameSample[],

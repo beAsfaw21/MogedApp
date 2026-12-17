@@ -1,13 +1,9 @@
-import {
-  isDigitalAudioMode,
-  runAnalogAudioTransmission,
-  runDigitalAudioTransmission,
-} from '../../simulation-engine/mediaAudioDsp';
+import { runAnalogAudioTransmission } from '../../simulation-engine/mediaAudioDsp';
 import {
   runAudioPipelineStage,
   runVideoPipelineStage,
 } from '../../simulation-engine/mediaPipelineStages';
-import { runDigitalVideoTransmission } from '../../simulation-engine/mediaVideoDsp';
+import { runAnalogVideoTransmission } from '../../simulation-engine/mediaVideoDsp';
 import type {
   AudioStageExecutionContext,
   AudioStageExecutionOutput,
@@ -99,7 +95,7 @@ function runWorkerRequest<T>(
 }
 
 /**
- * Executes audio transmission inside a dedicated Web Worker with cancellation support
+ * Executes analog audio transmission inside a dedicated Web Worker with cancellation support
  * and clean main-thread async fallback if Web Workers are unavailable.
  */
 export function executeAudioTransmissionAsync(
@@ -116,10 +112,7 @@ export function executeAudioTransmissionAsync(
       config,
     },
     'audio-result',
-    () =>
-      isDigitalAudioMode(config.mode)
-        ? runDigitalAudioTransmission(samples, sampleRateHz, config, callbacks?.onProgress)
-        : runAnalogAudioTransmission(samples, sampleRateHz, config, callbacks?.onProgress),
+    () => runAnalogAudioTransmission(samples, sampleRateHz, config, callbacks?.onProgress),
     callbacks
   );
 }
@@ -162,7 +155,7 @@ export function executeAudioStageAsync(
 }
 
 /**
- * Executes packetized 2D-DCT digital video transmission inside a dedicated Web Worker
+ * Executes analog raster-scanned video transmission inside a dedicated Web Worker
  * with cancellation support.
  */
 export function executeVideoTransmissionAsync(
@@ -179,14 +172,14 @@ export function executeVideoTransmissionAsync(
       config,
     },
     'video-result',
-    () => runDigitalVideoTransmission(frames, audio, config, callbacks?.onProgress),
+    () => runAnalogVideoTransmission(frames, audio, config, callbacks?.onProgress),
     callbacks
   );
 }
 
 /**
  * Executes a single sequential Video pipeline stage (0..3) in the Web Worker,
- * consuming the prior stage's execution context and real macroblock packets/frames.
+ * consuming the prior stage's execution context and raster scanline buffers/frames.
  */
 export function executeVideoStageAsync(
   stageIndex: MediaStageIndex,

@@ -62,11 +62,11 @@ test('every engineering application has a complete beginner guide', () => {
   }
 });
 
-test('recommended starting methods and core parameter equations match curriculum requirements', () => {
+test('recommended starting methods and core parameter equations match analog curriculum requirements', () => {
   const satellite = getBeginnerGuideByApplicationId('app-satellite-comms');
   assert.ok(satellite);
   assert.match(satellite.recommendedMethod.methodName, /Analog FM/i);
-  assert.match(satellite.recommendedMethod.introductoryNote, /QPSK/i);
+  assert.match(satellite.recommendedMethod.introductoryNote, /Phase Modulation|FM/i);
   assert.ok(satellite.parameterGuides.some((p) => /Transmit Power/i.test(p.fullName) && /10\s*\\log_\{10\}/.test(p.formulaLatex ?? '')));
   assert.ok(satellite.parameterGuides.some((p) => /Ground Dish Gain/i.test(p.fullName) && /dBi/.test(p.unit)));
   assert.ok(satellite.parameterGuides.some((p) => /Slant Range/i.test(p.fullName)));
@@ -74,11 +74,12 @@ test('recommended starting methods and core parameter equations match curriculum
 
   const optical = getBeginnerGuideByApplicationId('app-optical-fiber');
   assert.ok(optical);
-  assert.match(optical.recommendedMethod.methodName, /On-Off Keying \(OOK\)/i);
-  assert.match(optical.recommendedMethod.introductoryNote, /QPSK/i);
+  assert.match(optical.recommendedMethod.methodName, /Analog Optical FM/i);
+  assert.match(optical.recommendedMethod.introductoryNote, /Analog Optical AM/i);
   assert.ok(optical.parameterGuides.some((p) => /Wavelength/i.test(p.fullName)));
   assert.ok(optical.parameterGuides.some((p) => /Attenuation/i.test(p.fullName)));
   assert.ok(optical.parameterGuides.some((p) => /Optical Signal-to-Noise Ratio/i.test(p.fullName) && p.abbreviation === 'OSNR'));
+  assert.ok(optical.parameterGuides.some((p) => /Modulation Bandwidth/i.test(p.fullName)));
 
   const radar = getBeginnerGuideByApplicationId('app-radar-systems');
   assert.ok(radar);
@@ -90,7 +91,13 @@ test('recommended starting methods and core parameter equations match curriculum
   const cellular = getBeginnerGuideByApplicationId('app-wireless-mimo');
   assert.ok(cellular);
   assert.match(cellular.recommendedMethod.methodName, /Analog FM/i);
-  assert.match(cellular.recommendedMethod.introductoryNote, /4G.*5G.*OFDM.*QAM/i);
+  assert.match(cellular.recommendedMethod.introductoryNote, /LTI/i);
   assert.ok(cellular.parameterGuides.some((p) => /Beamforming/i.test(p.fullName)));
   assert.ok(cellular.parameterGuides.some((p) => /Multipath/i.test(p.fullName)));
+
+  const sdr = getBeginnerGuideByApplicationId('app-sdr-transceiver');
+  assert.ok(sdr);
+  assert.match(sdr.recommendedMethod.methodName, /Quadrature Baseband/i);
+  assert.ok(sdr.parameterGuides.some((p) => /Image Rejection Ratio/i.test(p.fullName)));
+  assert.ok(sdr.parameterGuides.some((p) => /Hilbert/i.test(p.fullName)));
 });

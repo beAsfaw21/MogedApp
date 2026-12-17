@@ -1,6 +1,5 @@
 import type {
   AudioPipelineStageSnapshot,
-  AudioProcessingMode,
   AudioTransmissionConfig,
   AudioTransmissionResult,
   MediaChannelConfig,
@@ -23,7 +22,6 @@ export function createDefaultMediaChannelConfig(): MediaChannelConfig {
     multipathEnabled: false,
     multipathDelayMs: 1.8,
     multipathGain: 0.35,
-    packetLossPct: 0,
   };
 }
 
@@ -37,17 +35,8 @@ export function createDefaultAudioTransmissionConfig(): AudioTransmissionConfig 
     pmDeviationRad: 1.8,
     txPowerScale: 1.0,
     receiverAgcEnabled: true,
-    bitsPerSample: 8,
     channel: createDefaultMediaChannelConfig(),
   };
-}
-
-export function isDigitalAudioMode(mode: AudioProcessingMode): boolean {
-  return (
-    mode === 'digital-bpsk' ||
-    mode === 'digital-qpsk' ||
-    mode === 'digital-16qam'
-  );
 }
 
 /**
@@ -94,7 +83,7 @@ export function resampleLinear(
 }
 
 /**
- * Normalizes audio peak to <= 0.92 while preserving relative silence.
+ * Normalizes audio peak to <= 0.90 while preserving relative silence.
  */
 export function normalizeAudioPeak(samples: Float32Array, targetPeak = 0.9): Float32Array {
   let maxAbs = 0;
@@ -358,7 +347,7 @@ export function computeOutputSnrDb(reference: Float32Array, recovered: Float32Ar
 }
 
 /**
- * Encodes mono [-1, 1] PCM Float32Array into standard 16-bit PCM RIFF WAV bytes.
+ * Encodes mono [-1, 1] Float32Array audio into standard 16-bit PCM RIFF WAV bytes for browser playback.
  */
 export function encodeWavBytes(samples: Float32Array, sampleRateHz: number): Uint8Array {
   const numSamples = samples.length;
@@ -376,13 +365,13 @@ export function encodeWavBytes(samples: Float32Array, sampleRateHz: number): Uin
   view.setUint32(4, 36 + dataSize, true);
   writeAscii(8, 'WAVE');
   writeAscii(12, 'fmt ');
-  view.setUint32(16, 16, true); // PCM chunk size
-  view.setUint16(20, 1, true); // PCM format
-  view.setUint16(22, 1, true); // Mono
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
   view.setUint32(24, Math.round(sampleRateHz), true);
-  view.setUint32(28, Math.round(sampleRateHz) * 2, true); // Byte rate
-  view.setUint16(32, 2, true); // Block align
-  view.setUint16(34, 16, true); // Bits per sample
+  view.setUint32(28, Math.round(sampleRateHz) * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
   writeAscii(36, 'data');
   view.setUint32(40, dataSize, true);
 
@@ -413,7 +402,7 @@ export function generateGaussianNoise(len: number, power: number, seed: number):
 
 /**
  * Runs genuine end-to-end Analog Audio Transmission (AM, DSB-SC, SSB-USB, FM, PM)
- * on uploaded PCM audio samples.
+ * on uploaded continuous audio recordings.
  */
 export function runAnalogAudioTransmission(
   rawSamples: Float32Array,
@@ -429,13 +418,16 @@ export function runAnalogAudioTransmission(
     Math.min(rawSamples.length, Math.floor(maxAudioSec * inputRateHz))
   );
 
-  onProgress?.(8, 'Resampling & normalizing audio');
+  onProgress?.(8, 'Resampling & normalizing analog baseband audio');
   const fsBase = config.basebandSampleRateHz;
   const resampled = normalizeAudioPeak(resampleLinear(clippedInput, inputRateHz, fsBase), 0.9);
   if (shouldCancel?.()) throw new Error('CANCELLED');
 
-  // Apply baseband pre-filter to respect Nyquist/channel bandwidth
-  const baseCutoff = Math.min(fsBase * 0.44, config.channel.bandwidthLimitEnabled ? config.channel.bandwidthHz : fsBase * 0.44);
+  // Apply baseband pre-filter to respect channel bandwidth
+  const baseCutoff = Math.min(
+    fsBase * 0.44,
+    config.channel.bandwidthLimitEnabled ? config.channel.bandwidthHz : fsBase * 0.44
+  );
   const sourceMessage = applyBlockBandFilter(resampled, fsBase, 0, baseCutoff);
 
   // Upsample for passband RF carrier modulation (8x for FM/PM Carson headroom, 4x for linear AM/DSB/SSB)
@@ -487,14 +479,11 @@ export function runAnalogAudioTransmission(
       case 'pm':
         txRf[i] = ac * Math.cos(wcT + config.pmDeviationRad * m);
         break;
-      default:
-        txRf[i] = ac * m * Math.cos(wcT);
     }
   }
   if (shouldCancel?.()) throw new Error('CANCELLED');
 
   onProgress?.(52, 'Simulating RF channel impairments');
-  // Channel: Attenuation + Optional Multipath + Optional Interference + AWGN + Optional RF Bandlimit
   const attenGain = Math.pow(10, -config.channel.attenuationDb / 20);
   const delaySamples = Math.max(1, Math.round((config.channel.multipathDelayMs / 1000) * fsRf));
   const cleanChannel = new Float32Array(nRf);
@@ -515,7 +504,6 @@ export function runAnalogAudioTransmission(
   const noisePowerW = config.channel.awgnEnabled ? rxSignalPowerW / targetSnrLinear : 0;
   const noiseVec = generateGaussianNoise(nRf, noisePowerW, 42);
 
-  // Adjacent / co-channel interfering tone
   const interfAmp = config.channel.interferenceEnabled
     ? Math.sqrt(2 * rxSignalPowerW * Math.pow(10, config.channel.interferenceLevelDb / 10))
     : 0;
@@ -527,7 +515,6 @@ export function runAnalogAudioTransmission(
     rxRf[i] = cleanChannel[i] + noiseVec[i] + interf;
   }
 
-  // Optional RF passband bandwidth restriction
   if (config.channel.bandwidthLimitEnabled || config.channel.channelType === 'bandlimited-awgn') {
     const bwSpan =
       config.mode === 'ssb-usb'
@@ -555,7 +542,6 @@ export function runAnalogAudioTransmission(
   const rxFc = safeFc + config.channel.carrierFreqOffsetHz;
 
   if (config.mode === 'am') {
-    // Envelope detector via analytic Hilbert magnitude |z(t)|
     const hilb = computeBlockHilbert(rxScaled);
     const envRaw = new Float32Array(nRf);
     for (let i = 0; i < nRf; i++) {
@@ -576,7 +562,6 @@ export function runAnalogAudioTransmission(
     const normDiv = Math.max(0.05, effAc);
     for (let i = 0; i < nRf; i++) demodRf[i] = baseFilt[i] / normDiv;
   } else {
-    // FM / PM quadrature I/Q baseband discriminator
     const iMix = new Float32Array(nRf);
     const qMix = new Float32Array(nRf);
     for (let i = 0; i < nRf; i++) {
@@ -602,7 +587,6 @@ export function runAnalogAudioTransmission(
       }
       demodRf[0] = demodRf[1] ?? 0;
     } else {
-      // Unwrapped PM
       let prev = Math.atan2(qFilt[0] ?? 0, iFilt[0] ?? 1);
       let unwrapped = prev;
       const kp = Math.max(0.1, config.pmDeviationRad);
@@ -619,11 +603,9 @@ export function runAnalogAudioTransmission(
     }
   }
 
-  // Final baseband audio reconstruction low-pass filter and downsample back to fsBase
   const recBaseRaw = resampleLinear(demodRf, fsRf, fsBase);
   const recFiltered = applyBlockBandFilter(recBaseRaw, fsBase, 20, baseCutoff);
 
-  // Measure clipping (> 1.0 before soft DAC limiter) and clamp output safely for audio playback
   let clippedCount = 0;
   const recovered = new Float32Array(Math.min(resampled.length, recFiltered.length));
   for (let i = 0; i < recovered.length; i++) {
@@ -643,8 +625,7 @@ export function runAnalogAudioTransmission(
   const outputSnrDb = computeOutputSnrDb(origAligned, recovered);
   const spectralCorrelation = computeSpectrumCorrelation(origSpec, recSpec);
 
-  const carrierPowerW =
-    config.mode === 'am' ? (ac * ac) / 2 : 0;
+  const carrierPowerW = config.mode === 'am' ? (ac * ac) / 2 : 0;
   const carrierPowerPct =
     config.mode === 'am' && txPowerW > 1e-9 ? Math.min(100, (carrierPowerW / txPowerW) * 100) : 0;
   const sidebandPowerPct = 100 - carrierPowerPct;
@@ -682,11 +663,9 @@ export function runAnalogAudioTransmission(
     stages,
     metrics: {
       mode: config.mode,
-      isDigital: false,
       basebandSampleRateHz: fsBase,
       rfSampleRateHz: fsRf,
       effectiveBandwidthHz: effBw,
-      bitRateBps: null,
       txPowerW,
       carrierPowerPct,
       sidebandPowerPct,
@@ -694,276 +673,12 @@ export function runAnalogAudioTransmission(
       outputSnrDb,
       spectralCorrelation,
       clippingPct: (clippedCount / Math.max(1, recovered.length)) * 100,
-      bitErrors: null,
-      totalBits: null,
-      measuredBer: null,
-      packetLossMeasuredPct: null,
-      quantizationSnrDb: null,
       processingTimeMs: performance.now() - t0,
     },
     assumptions: [
-      `Uploaded audio resampled to fs_base = ${fsBase} Hz (Nyquist ${fsBase / 2} Hz) and upsampled 4× to fs_RF = ${fsRf} Hz around fc = ${Math.round(safeFc)} Hz.`,
-      `Input normalized to 0.90 V peak so modulation index μ = ${config.amModulationIndex.toFixed(2)} and FM β = ${config.fmBeta.toFixed(2)} reflect real waveform dynamics.`,
+      `Uploaded audio conditioned to baseband rate ${fsBase} Hz and upsampled ${upsampleFactor}× to simulation RF rate fs_RF = ${fsRf} Hz around fc = ${Math.round(safeFc)} Hz.`,
+      `Input normalized to 0.90 V peak so modulation index μ = ${config.amModulationIndex.toFixed(2)} and FM β = ${config.fmBeta.toFixed(2)} reflect real continuous-wave dynamics.`,
       `AWGN calibrated across simulated RF channel at SNR = ${config.channel.snrDb.toFixed(1)} dB with deterministic PRNG seed = 42.`,
-    ],
-  };
-}
-
-/**
- * Runs genuine end-to-end Digital PCM Audio Transmission (BPSK, QPSK, 16-QAM)
- * on uploaded audio samples with real bit quantization, packetization, symbol mapping, and AWGN bit errors.
- */
-export function runDigitalAudioTransmission(
-  rawSamples: Float32Array,
-  inputRateHz: number,
-  config: AudioTransmissionConfig,
-  onProgress?: (pct: number, stageLabel: string) => void,
-  shouldCancel?: () => boolean
-): AudioTransmissionResult {
-  const t0 = performance.now();
-  const maxAudioSec = 30;
-  const clippedInput = rawSamples.subarray(
-    0,
-    Math.min(rawSamples.length, Math.floor(maxAudioSec * inputRateHz))
-  );
-
-  onProgress?.(10, 'Sampling & PCM quantizing audio');
-  const fsBase = config.basebandSampleRateHz;
-  const resampled = normalizeAudioPeak(resampleLinear(clippedInput, inputRateHz, fsBase), 0.92);
-  const baseCutoff = Math.min(fsBase * 0.45, config.channel.bandwidthLimitEnabled ? config.channel.bandwidthHz : fsBase * 0.45);
-  const bandFiltered = applyBlockBandFilter(resampled, fsBase, 0, baseCutoff);
-  if (shouldCancel?.()) throw new Error('CANCELLED');
-
-  const n = bandFiltered.length;
-  const bitsPerSample = config.bitsPerSample;
-  const levels = 1 << bitsPerSample;
-  const maxCode = levels - 1;
-  const bitRateBps = fsBase * bitsPerSample;
-
-  // Step 1: Uniform Mid-Rise PCM Quantizer + Clean Quantized Reference
-  const txBits = new Uint8Array(n * bitsPerSample);
-  const quantizedClean = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const norm01 = Math.max(0, Math.min(1, (bandFiltered[i] + 1) * 0.5));
-    const code = Math.min(maxCode, Math.max(0, Math.round(norm01 * maxCode)));
-    quantizedClean[i] = (code / maxCode) * 2 - 1;
-    for (let b = 0; b < bitsPerSample; b++) {
-      txBits[i * bitsPerSample + (bitsPerSample - 1 - b)] = (code >> b) & 1;
-    }
-  }
-  const quantizationSnrDb = computeOutputSnrDb(resampled, quantizedClean);
-
-  onProgress?.(40, `Modulating & transmitting (${config.mode.toUpperCase()})`);
-  // Step 2: Packetize & Map Bits to Symbols (BPSK=1 bit/sym, QPSK=2, 16-QAM=4)
-  const bitsPerSym =
-    config.mode === 'digital-bpsk' ? 1 : config.mode === 'digital-qpsk' ? 2 : 4;
-  const packetBits = 512;
-  const totalPackets = Math.ceil(txBits.length / packetBits);
-
-  const rxBits = new Uint8Array(txBits.length);
-  const rng = createSeededRng(1042);
-
-  // Calibrate noise variance sigma^2 per real/imag dimension for unit average symbol energy Es = 1:
-  // If Es = 1, complex noise variance N0 = 1 / snrLinear; each real/imag component has variance N0/2 = 1 / (2 * snrLinear).
-  const attenPenaltyDb = Math.max(0, config.channel.attenuationDb * 0.35);
-  const bwPenaltyDb =
-    config.channel.bandwidthLimitEnabled && config.channel.bandwidthHz < 2400
-      ? ((2400 - config.channel.bandwidthHz) / 2400) * 4.5
-      : 0;
-  const effSnrDb = config.channel.snrDb - attenPenaltyDb - bwPenaltyDb;
-  const snrLinear = Math.pow(10, effSnrDb / 10);
-  const noiseStd = config.channel.awgnEnabled ? Math.sqrt(1 / (2 * Math.max(1e-4, snrLinear))) : 0;
-  const phaseRad = (config.channel.phaseOffsetDeg * Math.PI) / 180;
-  const cosP = Math.cos(phaseRad);
-  const sinP = Math.sin(phaseRad);
-
-  const gaussPair = (): [number, number] => {
-    const u1 = Math.max(1e-12, rng());
-    const u2 = rng();
-    const m = noiseStd * Math.sqrt(-2 * Math.log(u1));
-    return [m * Math.cos(2 * Math.PI * u2), m * Math.sin(2 * Math.PI * u2)];
-  };
-
-  let bitErrors = 0;
-  let lostPackets = 0;
-
-  for (let p = 0; p < totalPackets; p++) {
-    const pktStart = p * packetBits;
-    const pktEnd = Math.min(txBits.length, pktStart + packetBits);
-    const pktDropped =
-      config.channel.packetLossPct > 0 && rng() * 100 < config.channel.packetLossPct;
-
-    if (pktDropped) {
-      lostPackets++;
-      // Concealment: leave zero-filled or repeat previous sample later
-      for (let b = pktStart; b < pktEnd; b++) {
-        rxBits[b] = 0;
-        if (txBits[b] !== 0) bitErrors++;
-      }
-      continue;
-    }
-
-    for (let idx = pktStart; idx < pktEnd; idx += bitsPerSym) {
-      let sI = 0;
-      let sQ = 0;
-      if (bitsPerSym === 1) {
-        sI = txBits[idx] === 1 ? 1 : -1;
-      } else if (bitsPerSym === 2) {
-        sI = txBits[idx] === 1 ? 1 / Math.SQRT2 : -1 / Math.SQRT2;
-        sQ = (txBits[idx + 1] ?? 0) === 1 ? 1 / Math.SQRT2 : -1 / Math.SQRT2;
-      } else {
-        // 16-QAM Gray-like 4-level I & Q normalized by 1/sqrt(10) for Es=1
-        const b0 = txBits[idx];
-        const b1 = txBits[idx + 1] ?? 0;
-        const b2 = txBits[idx + 2] ?? 0;
-        const b3 = txBits[idx + 3] ?? 0;
-        const levelI = (b0 ? 1 : -1) * (b1 ? 3 : 1);
-        const levelQ = (b2 ? 1 : -1) * (b3 ? 3 : 1);
-        sI = levelI / Math.sqrt(10);
-        sQ = levelQ / Math.sqrt(10);
-      }
-
-      // Apply Phase Offset + Multipath/Interference perturbation + AWGN
-      const [nI, nQ] = gaussPair();
-      const rotI = sI * cosP - sQ * sinP;
-      const rotQ = sI * sinP + sQ * cosP;
-      const rI = rotI + nI;
-      const rQ = rotQ + nQ;
-
-      // Hard Decision Demapper
-      const decBits = [0, 0, 0, 0];
-      if (bitsPerSym === 1) {
-        decBits[0] = rI >= 0 ? 1 : 0;
-      } else if (bitsPerSym === 2) {
-        decBits[0] = rI >= 0 ? 1 : 0;
-        decBits[1] = rQ >= 0 ? 1 : 0;
-      } else {
-        const thresh = 2 / Math.sqrt(10);
-        decBits[0] = rI >= 0 ? 1 : 0;
-        decBits[1] = Math.abs(rI) >= thresh ? 1 : 0;
-        decBits[2] = rQ >= 0 ? 1 : 0;
-        decBits[3] = Math.abs(rQ) >= thresh ? 1 : 0;
-      }
-
-      for (let k = 0; k < bitsPerSym && idx + k < pktEnd; k++) {
-        rxBits[idx + k] = decBits[k];
-        if (decBits[k] !== txBits[idx + k]) bitErrors++;
-      }
-    }
-  }
-  if (shouldCancel?.()) throw new Error('CANCELLED');
-
-  onProgress?.(78, 'Unpacking PCM & reconstructing audio');
-  const recRaw = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    let code = 0;
-    for (let b = 0; b < bitsPerSample; b++) {
-      const bit = rxBits[i * bitsPerSample + (bitsPerSample - 1 - b)];
-      code |= bit << b;
-    }
-    recRaw[i] = (code / maxCode) * 2 - 1;
-  }
-  const recovered = applyBlockBandFilter(recRaw, fsBase, 20, baseCutoff);
-  for (let i = 0; i < recovered.length; i++) {
-    recovered[i] = Math.max(-1, Math.min(1, recovered[i]));
-  }
-
-  onProgress?.(92, 'Computing BER & Output SNR metrics');
-  const origSpec = computeAudioSpectrum(resampled, fsBase, 512);
-  const recSpec = computeAudioSpectrum(recovered, fsBase, 512);
-  const outputSnrDb = computeOutputSnrDb(resampled, recovered);
-  const spectralCorrelation = computeSpectrumCorrelation(origSpec, recSpec);
-  const measuredBer = bitErrors / Math.max(1, txBits.length);
-  const packetLossMeasuredPct = (lostPackets / Math.max(1, totalPackets)) * 100;
-  const symbolRateHz = bitRateBps / bitsPerSym;
-  const occupiedBwHz = symbolRateHz * 1.25; // Raised-cosine alpha=0.25 estimate
-
-  const previewSnip = Array.from(resampled.subarray(0, Math.min(160, resampled.length)));
-  const recSnip = Array.from(recovered.subarray(0, Math.min(160, recovered.length)));
-
-  const stages: AudioPipelineStageSnapshot[] = [
-    {
-      id: 'source',
-      label: 'Original PCM Source',
-      summary: `Sampled at ${fsBase} Hz and bandlimited to ${Math.round(baseCutoff)} Hz.`,
-      metrics: [
-        { label: 'Sample Rate', value: `${fsBase} Hz` },
-        { label: 'Duration', value: `${(n / fsBase).toFixed(2)} s` },
-      ],
-      waveformPreview: previewSnip,
-      spectrumPreviewDb: origSpec.slice(0, 96),
-    },
-    {
-      id: 'encoder',
-      label: `${bitsPerSample}-bit PCM & Packetizer`,
-      summary: `${levels} quantization levels producing ${bitRateBps.toLocaleString()} bps in ${totalPackets} packets.`,
-      metrics: [
-        { label: 'Bit Rate', value: `${(bitRateBps / 1000).toFixed(1)} kbps` },
-        { label: 'Quant. SNR', value: `${quantizationSnrDb.toFixed(1)} dB` },
-      ],
-      waveformPreview: Array.from(quantizedClean.subarray(0, Math.min(160, quantizedClean.length))),
-      spectrumPreviewDb: origSpec.slice(0, 96),
-    },
-    {
-      id: 'channel',
-      label: `${config.mode.replace('digital-', '').toUpperCase()} Channel`,
-      summary: `Symbol rate ${(symbolRateHz / 1000).toFixed(1)} kbaud under ${effSnrDb.toFixed(1)} dB effective SNR.`,
-      metrics: [
-        { label: 'Measured BER', value: measuredBer.toExponential(2) },
-        { label: 'Packet Loss', value: `${packetLossMeasuredPct.toFixed(1)}%` },
-      ],
-      waveformPreview: recSnip,
-      spectrumPreviewDb: recSpec.slice(0, 96),
-    },
-    {
-      id: 'recovered',
-      label: 'Decoded Audio Output',
-      summary: `Reconstructed audio after hard-decision demapping and ${Math.round(baseCutoff)} Hz LPF.`,
-      metrics: [
-        { label: 'End-to-End Output SNR', value: `${outputSnrDb.toFixed(1)} dB` },
-        { label: 'Spectral Corr', value: `${(spectralCorrelation * 100).toFixed(1)}%` },
-      ],
-      waveformPreview: recSnip,
-      spectrumPreviewDb: recSpec.slice(0, 96),
-    },
-  ];
-
-  onProgress?.(100, 'Complete');
-  return {
-    config,
-    originalResampled: resampled,
-    recoveredSamples: recovered,
-    sampleRateHz: fsBase,
-    originalEnvelope: computeWaveformEnvelope(resampled),
-    recoveredEnvelope: computeWaveformEnvelope(recovered),
-    originalSpectrum: origSpec,
-    recoveredSpectrum: recSpec,
-    stages,
-    metrics: {
-      mode: config.mode,
-      isDigital: true,
-      basebandSampleRateHz: fsBase,
-      rfSampleRateHz: symbolRateHz,
-      effectiveBandwidthHz: occupiedBwHz,
-      bitRateBps,
-      txPowerW: config.txPowerScale * config.txPowerScale,
-      carrierPowerPct: null,
-      sidebandPowerPct: null,
-      preDetectionSnrDb: effSnrDb,
-      outputSnrDb,
-      spectralCorrelation,
-      clippingPct: 0,
-      bitErrors,
-      totalBits: txBits.length,
-      measuredBer,
-      packetLossMeasuredPct,
-      quantizationSnrDb,
-      processingTimeMs: performance.now() - t0,
-    },
-    assumptions: [
-      `Uniform ${bitsPerSample}-bit mid-rise PCM quantizer at fs = ${fsBase} Hz (bit rate ${(bitRateBps / 1000).toFixed(1)} kbps).`,
-      `Complex baseband ${config.mode.replace('digital-', '').toUpperCase()} constellation normalized to unit average symbol energy Es = 1.`,
-      `Hard-decision receiver without FEC; bit errors flip PCM code bits directly and packet drops zero-fill lost payloads.`,
     ],
   };
 }
@@ -986,9 +701,9 @@ function buildAnalogAudioStages(
     {
       id: 'source',
       label: 'Original Baseband m(t)',
-      summary: `Sampled at ${fsBase} Hz and peak-normalized to 0.90 V.`,
+      summary: `Conditioned at ${fsBase} Hz and peak-normalized to 0.90 V.`,
       metrics: [
-        { label: 'Sample Rate', value: `${fsBase} Hz` },
+        { label: 'Baseband Rate', value: `${fsBase} Hz` },
         { label: 'Samples', value: orig.length.toLocaleString() },
       ],
       waveformPreview: Array.from(orig.subarray(0, snipBase)),
@@ -1019,10 +734,10 @@ function buildAnalogAudioStages(
     {
       id: 'demodulator',
       label: 'Recovered Audio m̂(t)',
-      summary: `Demodulated and low-pass reconstructed back to ${fsBase} Hz PCM.`,
+      summary: `Demodulated and low-pass reconstructed back to ${fsBase} Hz audio.`,
       metrics: [
         { label: 'Output SNR', value: `${outSnrDb.toFixed(1)} dB` },
-        { label: 'Sample Rate', value: `${fsBase} Hz` },
+        { label: 'Baseband Rate', value: `${fsBase} Hz` },
       ],
       waveformPreview: Array.from(rec.subarray(0, snipBase)),
       spectrumPreviewDb: computeAudioSpectrum(rec, fsBase, 256).slice(0, 96),

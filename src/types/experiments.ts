@@ -10,11 +10,11 @@ export type ExperimentEngineType =
   | 'satellite-link'
   | 'radar-pulse-doppler'
   | 'optical-coherent'
-  | 'wireless-ofdm-mimo'
+  | 'wireless-mimo-analog'
   | 'broadcast-cw'
   | 'sdr-dsp';
 
-export type SatelliteModulation = 'fm' | 'pm' | 'bpsk' | 'qpsk';
+export type SatelliteModulation = 'fm' | 'pm';
 export type SatelliteBand = 's-band' | 'ka-band';
 
 export interface SatelliteExperimentParams {
@@ -28,7 +28,6 @@ export interface SatelliteExperimentParams {
   channelBandwidthKhz: number; // 20 to 500 kHz
   fmBeta: number;
   messageFreqHz: number;
-  dataRateKbps?: number; // 8 to 2048 kbps for digital Eb/N0 telemetry budgets
   radialVelocityKms?: number; // -8 to +8 km/s line-of-sight velocity for Doppler calculation
 }
 
@@ -51,9 +50,9 @@ export interface OpticalExperimentParams {
   wavelengthNm: 1550 | 1310;
   fiberLengthKm: number; // 10 to 160 km
   attenuationDbPerKm: number; // 0.16 to 0.45 dB/km
-  symbolRateGbaud: number; // 32 to 128 GBaud
+  modulationBwGhz: number; // 10 to 80 GHz analog optical modulation bandwidth
   dispersionPsPerNmKm: number; // 0 to 20 ps/(nm*km)
-  modulation: 'qpsk' | '16qam';
+  modulation: 'analog-am' | 'analog-fm';
   edfaNoiseFigureDb: number; // 3.5 to 8.5 dB
   cdCompensationEnabled: boolean;
   laserLinewidthKhz: number; // 0 to 500 kHz
@@ -66,10 +65,10 @@ export interface WirelessMimoExperimentParams {
   antennaCount: 4 | 8 | 16 | 32 | 64;
   steeringAngleDeg: number; // -60 to +60 deg
   userAngleDeg: number; // -60 to +60 deg
-  modulation: 'qpsk' | '16qam' | '64qam';
+  modulation: 'fm' | 'am';
   delaySpreadNs: number; // 20 to 400 ns
   channelSnrDb: number; // 2 to 30 dB
-  ofdmEqualizationEnabled: boolean;
+  channelEqualizerEnabled: boolean;
   userDistanceM?: number; // 25 to 600 m UE range for FSPL calculation
   channelCondition?: 'los' | 'nlos-blocked' | 'rain-fade'; // Propagation impairment mode
 }
@@ -89,15 +88,14 @@ export interface BroadcastExperimentParams {
 
 export interface SdrExperimentParams {
   tuningFreqMhz: number; // 70 to 6000 MHz
-  sampleRateKsps: 4096 | 8192 | 16384;
-  adcBits: 4 | 6 | 8 | 12 | 16;
-  modulation: 'am' | 'dsb-sc' | 'ssb-usb' | 'fm' | 'qpsk';
-  lpfCutoffRatio: number; // 0.1 to 0.45 of sampleRate
+  sampleRateKsps: 4096 | 8192 | 16384; // Internal SDR IF simulation span (Hz)
+  modulation: 'am' | 'dsb-sc' | 'ssb-usb' | 'fm';
+  lpfCutoffRatio: number; // 0.1 to 0.45 of IF span
   iqGainImbalancePct: number; // 0 to 25 %
   iqPhaseImbalanceDeg: number; // 0 to 25 deg
   snrDb: number; // 6 to 34 dB
   hilbertEnabled: boolean;
-  toneFreqHz?: number; // 120 to 6000 Hz baseband test tone (exceeding fs/2 demonstrates aliasing)
+  toneFreqHz?: number; // 120 to 600 Hz analog baseband test tone
 }
 
 export type ExperimentParamsById = {

@@ -5,7 +5,7 @@ import {
   getExperimentByApplicationId,
   isValidExperimentId,
 } from './content/experiments/experimentRegistry';
-import { getChapterById } from './content/registry/curriculumRegistry';
+import { getChapterById, getChaptersByStatus } from './content/registry/curriculumRegistry';
 import { ApplicationsView } from './features/applications/ApplicationsView';
 import { ArchitectureDocsView } from './features/architecture/ArchitectureDocsView';
 import { HomeView } from './features/home/HomeView';
@@ -184,8 +184,12 @@ export default function App() {
 
   const [completedTopicIds, setCompletedTopicIds] = useState<string[]>(() => {
     try {
+      const validTopicIds = new Set(
+        getChaptersByStatus('published').flatMap((c) => c.topics.map((t) => t.id))
+      );
       const raw = localStorage.getItem(STORAGE_COMPLETED_KEY);
-      return raw ? (JSON.parse(raw) as string[]) : [];
+      const parsed = raw ? (JSON.parse(raw) as string[]) : [];
+      return parsed.filter((id) => validTopicIds.has(id));
     } catch {
       return [];
     }
@@ -193,7 +197,16 @@ export default function App() {
 
   const [recentTopicTitle, setRecentTopicTitle] = useState<string | undefined>(() => {
     try {
-      return localStorage.getItem(STORAGE_RECENT_KEY) ?? undefined;
+      const saved = localStorage.getItem(STORAGE_RECENT_KEY) ?? undefined;
+      if (!saved) return undefined;
+      const validTitles = new Set(
+        getChaptersByStatus('published').flatMap((c) => c.topics.map((t) => t.title))
+      );
+      if (!validTitles.has(saved)) {
+        localStorage.removeItem(STORAGE_RECENT_KEY);
+        return undefined;
+      }
+      return saved;
     } catch {
       return undefined;
     }
