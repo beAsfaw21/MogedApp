@@ -293,17 +293,38 @@ export function demodulateSignal(
   }
 
   if (txRx.demodulation === 'coherent') {
-    const phiErrRad = (txRx.localOscPhaseErrorDeg * Math.PI) / 180;
+    const phaseActive =
+      txRx.localOscPhaseErrorEnabled ?? txRx.localOscPhaseErrorDeg !== 0;
+    const freqActive =
+      txRx.localOscFreqErrorEnabled ?? (txRx.localOscFreqErrorHz ?? 0) !== 0;
+    const phiErrRad = phaseActive
+      ? (txRx.localOscPhaseErrorDeg * Math.PI) / 180
+      : 0;
+    const freqErrHz = freqActive ? (txRx.localOscFreqErrorHz ?? 0) : 0;
+
     const mixed = new Array<number>(n);
     for (let i = 0; i < n; i++) {
       const t = i / sampleRateHz;
       const lo =
-        2 * Math.cos(2 * Math.PI * txRx.carrierFrequencyHz * t + phiErrRad);
+        2 *
+        Math.cos(
+          2 * Math.PI * (txRx.carrierFrequencyHz + freqErrHz) * t + phiErrRad
+        );
       mixed[i] = rx[i] * lo;
     }
     const lpf = applyIdealLowPassFilter(mixed, sampleRateHz, cutoff);
     if (txRx.modulation === 'am') {
-      const carrierDcRef = effCarrierAmp * Math.cos(phiErrRad);
+      let carrierDcRef = effCarrierAmp * Math.cos(phiErrRad);
+      if (Math.abs(freqErrHz) > 1e-6) {
+        const trim = Math.floor(n * 0.05);
+        let meanDc = 0;
+        let count = 0;
+        for (let i = trim; i < n - trim; i++) {
+          meanDc += lpf[i];
+          count++;
+        }
+        carrierDcRef = count > 0 ? meanDc / count : 0;
+      }
       const denom = Math.max(0.05, effCarrierAmp * txRx.amModulationIndex);
       return lpf.map((v) => ((v - carrierDcRef) / denom) * source.amplitude);
     }

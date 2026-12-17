@@ -214,6 +214,56 @@ describe('Chapter 4 Part 1 — AWGN Channel Simulation', () => {
     assert.ok(Math.max(...fm.instFreqHz) > 1340);
     assert.ok(Math.min(...fm.instFreqHz) < 1060);
   });
+
+  it('computes theoretical band-limited AWGN PSD, ensemble averaging variance reduction, and Parseval integral consistency', () => {
+    const res = runAwgnChannelLab({
+      ...createDefaultAwgnChannelConfig(),
+      bandwidthMode: 'manual',
+      manualBandwidthHz: 600,
+      twoSidedPsdWPerHz: 4e-5,
+      psdEstimationMode: 'ensemble-averaging',
+      averagingCount: 36,
+      seed: 2025,
+    });
+
+    const exp = res.psdExperiment;
+    const m = res.measurements;
+
+    // 1. Theoretical band-limited AWGN PSD matches N0 inside passband and 0 outside
+    const n0 = m.oneSidedN0WPerHz;
+    let inBandCount = 0;
+    let outBandNonZero = 0;
+    const passSingleBins: number[] = [];
+    const passAvgBins: number[] = [];
+    for (let k = 0; k < exp.singleSidedFreqs.length; k++) {
+      const f = exp.singleSidedFreqs[k];
+      if (f >= m.passbandLowHz + 16 && f <= m.passbandHighHz - 16) {
+        inBandCount++;
+        assert.ok(Math.abs(exp.theoreticalSingleSidedPsd[k] - n0) < 1e-9);
+        passSingleBins.push(exp.singleRealizationSingleSidedPsd[k]);
+        passAvgBins.push(exp.averagedSingleSidedPsd[k]);
+      } else if (f < m.passbandLowHz - 16 || f > m.passbandHighHz + 16) {
+        if (exp.theoreticalSingleSidedPsd[k] !== 0) outBandNonZero++;
+      }
+    }
+    assert.ok(inBandCount > 40);
+    assert.equal(outBandNonZero, 0);
+
+    // 2. Ensemble averaging significantly reduces bin-to-bin PSD standard deviation vs single realization
+    const stdDev = (arr: number[]) => {
+      const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+      const v = arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / arr.length;
+      return Math.sqrt(v);
+    };
+    const stdSingle = stdDev(passSingleBins);
+    const stdAvg = stdDev(passAvgBins);
+    assert.ok(stdAvg < 0.35 * stdSingle, `Averaged std (${stdAvg}) must be much smaller than single (${stdSingle})`);
+
+    // 3. Parseval integral: sum(PSD * df) ~= sigma^2
+    assert.ok(Math.abs(exp.parsevalTheoreticalW - m.noiseVarianceTheoreticalW) / m.noiseVarianceTheoreticalW < 0.03);
+    assert.ok(Math.abs(exp.parsevalSingleW - m.noiseVarianceMeasuredW) / m.noiseVarianceMeasuredW < 0.08);
+    assert.ok(Math.abs(exp.parsevalAveragedW - m.noiseVarianceTheoreticalW) / m.noiseVarianceTheoreticalW < 0.08);
+  });
 });
 
 describe('Chapter 4 Part 2/3 — SNR & Figure of Merit Comparison', () => {
@@ -346,7 +396,6 @@ describe('Chapter 4 Part 2/3 — SNR & Figure of Merit Comparison', () => {
 
 import {
   createDefaultFmPreDeConfig,
-  FM_PRE_DE_EXPERIMENTS,
   runFmPreDeEmphasisLab,
 } from './fmPreDeEmphasisLab';
 
@@ -375,7 +424,7 @@ describe('Chapter 4 Part 3 — FM Pre-Emphasis & De-Emphasis Simulation', () => 
     assert.ok(res75.theoreticalDeEmphasisGainDb > res50.theoreticalDeEmphasisGainDb + 2.0);
   });
 
-  it('expands pre-emphasized FM deviation and occupied bandwidth and toggles cleanly when disabled', () => {
+  it('expands pre-emphasized FM deviation and occupied bandwidth and matches Original FM when disabled', () => {
     const on = runFmPreDeEmphasisLab({
       ...createDefaultFmPreDeConfig(),
       waveform: 'sine',
@@ -391,13 +440,22 @@ describe('Chapter 4 Part 3 — FM Pre-Emphasis & De-Emphasis Simulation', () => 
       tauPreset: '75us',
     });
 
-    assert.ok(on.peakDevBHz > 2.5 * on.peakDevAHz, 'System B deviation must grow with pre-emphasis');
-    assert.ok(on.carsonBwBHz > on.carsonBwAHz);
-    assert.ok(on.occupiedBw99BHz > on.occupiedBw99AHz);
+    assert.ok(
+      on.peakDevPreEmphasizedHz > 2.5 * on.peakDevOriginalHz,
+      'Pre-emphasized FM deviation must grow with pre-emphasis'
+    );
+    assert.ok(on.carsonBwPreEmphasizedHz > on.carsonBwOriginalHz);
+    assert.ok(on.occupiedBw99PreEmphasizedHz > on.occupiedBw99OriginalHz);
+    assert.equal(on.fmOriginalSignal.length, on.fmPreEmphasizedSignal.length);
 
-    // When disabled, System B collapses to System A
-    assert.ok(Math.abs(off.peakDevBHz - off.peakDevAHz) < 1e-6);
-    assert.ok(Math.abs(off.carsonBwBHz - off.carsonBwAHz) < 1e-6);
+    // When disabled, Pre-Emphasized Message FM collapses identically to Original Message FM
+    assert.ok(Math.abs(off.peakDevPreEmphasizedHz - off.peakDevOriginalHz) < 1e-6);
+    assert.ok(Math.abs(off.carsonBwPreEmphasizedHz - off.carsonBwOriginalHz) < 1e-6);
+    const maxSampleDiff = off.fmOriginalSignal.reduce(
+      (acc, v, idx) => Math.max(acc, Math.abs(v - off.fmPreEmphasizedSignal[idx])),
+      0
+    );
+    assert.ok(maxSampleDiff < 1e-9);
   });
 
   it('shows Case B attenuates wanted high-frequency message while Case C restores m(t) and improves SNR', () => {
@@ -431,7 +489,7 @@ describe('Chapter 4 Part 3 — FM Pre-Emphasis & De-Emphasis Simulation', () => 
     assert.ok(Math.abs(res.deltaSnrCMinusADb - res.theoreticalDeEmphasisGainDb) < 2.2);
   });
 
-  it('reproduces f^2 noise shaping in simulation and runs all 10 guided experiments deterministically', () => {
+  it('reproduces f^2 noise shaping in simulation deterministically for fixed seed across waveforms', () => {
     const res = runFmPreDeEmphasisLab(createDefaultFmPreDeConfig());
     const pts = res.noisePsdCurves;
     const lowAvg =
@@ -444,9 +502,8 @@ describe('Chapter 4 Part 3 — FM Pre-Emphasis & De-Emphasis Simulation', () => 
       pts.slice(-6).reduce((acc, p) => acc + p.simAfterWPerHz, 0) / 6;
     assert.ok(highAfterAvg < 0.15 * highAvg, 'De-emphasis must slash high-frequency noise PSD');
 
-    assert.equal(FM_PRE_DE_EXPERIMENTS.length, 10);
-    for (const exp of FM_PRE_DE_EXPERIMENTS) {
-      const cfg = { ...createDefaultFmPreDeConfig(), ...exp.patch };
+    for (const waveform of ['sine', 'triangle', 'square', 'pulse'] as const) {
+      const cfg = { ...createDefaultFmPreDeConfig(), waveform, seed: 4242 };
       const r1 = runFmPreDeEmphasisLab(cfg);
       const r2 = runFmPreDeEmphasisLab(cfg);
       assert.equal(r1.deltaSnrCMinusADb, r2.deltaSnrCMinusADb);

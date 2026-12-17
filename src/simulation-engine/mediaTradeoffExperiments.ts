@@ -45,7 +45,7 @@ export function runAudioTradeoffExperiment(
         metrics: {
           'Baseband Cutoff': `${bw} Hz`,
           'Occupied RF BW': `${(bw * 2)} Hz`,
-          'Output SINAD': `${res.metrics.outputSinadDb.toFixed(1)} dB`,
+          'Output SNR': `${res.metrics.outputSnrDb.toFixed(1)} dB`,
           'Spectral Corr': `${(res.metrics.spectralCorrelation * 100).toFixed(1)}%`,
         },
       };
@@ -60,7 +60,7 @@ export function runAudioTradeoffExperiment(
         whatRemainedConstant:
           'Your exact uploaded audio, DSB-SC modulation, transmitter power, and channel SNR remained identical.',
         whatImproved:
-          'Wider bandwidth preserved upper speech/music harmonics, boosting spectral correlation and output SINAD.',
+          'Wider bandwidth preserved upper speech/music harmonics, boosting spectral correlation and output SNR.',
         whatDeteriorated:
           'At 1.1 kHz, high-frequency consonants and musical brilliance were stripped away, sounding muffled.',
         whyItHappened:
@@ -95,7 +95,7 @@ export function runAudioTradeoffExperiment(
         metrics: {
           'Channel SNR': `${testSnr} dB`,
           'Occupied BW': `${Math.round(res.metrics.effectiveBandwidthHz)} Hz`,
-          'Output SINAD': `${res.metrics.outputSinadDb.toFixed(1)} dB`,
+          'Output SNR': `${res.metrics.outputSnrDb.toFixed(1)} dB`,
           'Spectral Corr': `${(res.metrics.spectralCorrelation * 100).toFixed(1)}%`,
         },
       };
@@ -143,7 +143,7 @@ export function runAudioTradeoffExperiment(
         metrics: {
           'Carrier Power %': `${(res.metrics.carrierPowerPct ?? 0).toFixed(1)}%`,
           'Sideband Power %': `${(res.metrics.sidebandPowerPct ?? 100).toFixed(1)}%`,
-          'Output SINAD': `${res.metrics.outputSinadDb.toFixed(1)} dB`,
+          'Output SNR': `${res.metrics.outputSnrDb.toFixed(1)} dB`,
           'Receiver Type': s.mode === 'am' ? 'Envelope Detector' : 'Coherent LO',
         },
       };
@@ -158,7 +158,7 @@ export function runAudioTradeoffExperiment(
         whatRemainedConstant:
           'Uploaded audio waveform, 2W occupied bandwidth, and channel SNR.',
         whatImproved:
-          'DSB-SC devotes 100% of RF power to information sidebands, raising output SINAD significantly at equal SNR.',
+          'DSB-SC devotes 100% of RF power to information sidebands, raising output SNR significantly at equal SNR.',
         whatDeteriorated:
           'DSB-SC loses envelope-detector simplicity and requires a phase-synchronized local oscillator at the receiver.',
         whyItHappened:
@@ -192,7 +192,7 @@ export function runAudioTradeoffExperiment(
         'Bit Rate': `${((res.metrics.bitRateBps ?? 0) / 1000).toFixed(1)} kbps`,
         'Symbol BW': `${(res.metrics.effectiveBandwidthHz / 1000).toFixed(1)} kHz`,
         'Measured BER': (res.metrics.measuredBer ?? 0).toExponential(2),
-        'Output SINAD': `${res.metrics.outputSinadDb.toFixed(1)} dB`,
+        'Output SNR': `${res.metrics.outputSnrDb.toFixed(1)} dB`,
       },
     };
   });

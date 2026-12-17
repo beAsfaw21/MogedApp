@@ -40,45 +40,11 @@ export interface ConceptBlock {
   keyTakeaways: string[];
 }
 
-export interface WorkedExample {
-  id: string;
-  title: string;
-  problemStatement: string;
-  given: string[];
-  steps: Array<{
-    label: string;
-    mathLatex?: string;
-    explanation: string;
-  }>;
-  finalAnswer: string;
-}
-
 export interface MisconceptionItem {
   id: string;
   myth: string;
   reality: string;
   engineeringConsequence: string;
-}
-
-export interface ExerciseItem {
-  id: string;
-  prompt: string;
-  hint: string;
-  solutionSummary: string;
-  difficulty: DifficultyLevel;
-}
-
-export interface AssessmentQuestion {
-  id: string;
-  chapterId: string;
-  topicId?: string;
-  type: 'multiple-choice' | 'numerical' | 'conceptual';
-  prompt: string;
-  equationLatex?: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
-  difficulty: DifficultyLevel;
 }
 
 export interface TopicSimulationLink {
@@ -87,9 +53,11 @@ export interface TopicSimulationLink {
   description: string;
   presetMode:
     | 'waveform-explorer'
+    | 'signals-energy-power-symmetry'
     | 'fourier-gibbs'
     | 'fourier-series-complex'
     | 'fourier-transform-pulse'
+    | 'continuous-convolution-lab'
     | 'hilbert-transform-lab'
     | 'hilbert-iq'
     | 'am-modulation'
@@ -106,7 +74,10 @@ export interface TopicSimulationLink {
     | 'scheme-snr-compare'
     | 'awgn-channel-lab'
     | 'analog-noise-fom-lab'
-    | 'fm-pre-de-emphasis-lab';
+    | 'fm-pre-de-emphasis-lab'
+    | 'pll-fm-threshold-lab'
+    | 'superhet-receiver-lab'
+    | 'radio-link-budget-lab';
   defaultParams: {
     waveform?: 'sine' | 'square' | 'triangle' | 'pulse';
     frequencyHz?: number;
@@ -144,10 +115,7 @@ export interface TopicModule {
     system: string;
     role: string;
   }>;
-  workedExamples: WorkedExample[];
   misconceptions: MisconceptionItem[];
-  exercises: ExerciseItem[];
-  knowledgeCheck: AssessmentQuestion[];
   summary: string[];
   references: Array<{
     title: string;
@@ -276,13 +244,6 @@ export interface FormulaVariableItem {
   unit?: string;
 }
 
-export interface FormulaWorkedExampleItem {
-  title: string;
-  given: string[];
-  steps: string[];
-  finalResult: string;
-}
-
 export interface FormulaExplorerInput {
   id: string;
   label: string;
@@ -328,7 +289,6 @@ export interface FormulaReferenceItem {
   variables: FormulaVariableItem[];
   assumptions: string[];
   practicalApplication: string;
-  workedExample: FormulaWorkedExampleItem;
   commonMistakes: string[];
   lessonTarget: ResourceLessonTarget;
   labTarget: ResourceLabTarget;

@@ -19,8 +19,7 @@ export function resolveMobileTab(activeRoute: AppRoute): MobileTabKey {
   if (activeRoute === 'home') return 'home';
   if (
     activeRoute === 'chapters' ||
-    activeRoute === 'chapter-detail' ||
-    activeRoute === 'assessments'
+    activeRoute === 'chapter-detail'
   ) {
     return 'learn';
   }

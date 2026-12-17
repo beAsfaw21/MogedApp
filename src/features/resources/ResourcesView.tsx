@@ -300,10 +300,10 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                       className="ml-btn-secondary !min-h-[44px] sm:!min-h-[40px] !px-3 sm:!px-3.5 !text-xs sm:!text-sm whitespace-nowrap shrink-0"
                     >
                       <span className="hidden md:inline">
-                        {isExpanded ? 'Hide Examples & Tips' : 'Examples & Tips'}
+                        {isExpanded ? 'Hide Practical Tips' : 'Practical Tips'}
                       </span>
                       <span className="md:hidden">
-                        {isExpanded ? 'Hide Details' : 'Variables & Example'}
+                        {isExpanded ? 'Hide Details' : 'Variables & Tips'}
                       </span>
                       {isExpanded ? (
                         <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -405,7 +405,7 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                     </button>
                   </div>
 
-                  {/* Expanded Worked Example, Practical Use & Mistakes */}
+                  {/* Expanded Practical Use & Mistakes */}
                   {isExpanded && (
                     <div className="ml-reveal mt-5 space-y-4 border-t border-[var(--ml-border-subtle)] pt-4 text-[15px]">
                       <div className="ml-callout-accent">
@@ -413,25 +413,6 @@ export function ResourcesView({ onNavigate }: ResourcesViewProps) {
                         <p className="mt-1.5 leading-relaxed text-[var(--ml-text-body)]">
                           {item.practicalApplication}
                         </p>
-                      </div>
-
-                      <div className="rounded-xl border ml-panel p-4">
-                        <h4 className="ml-kicker">
-                          Worked Example · {item.workedExample.title}
-                        </h4>
-                        <div className="mt-2 text-sm text-[var(--ml-text-muted)]">
-                          Given: {item.workedExample.given.join(' · ')}
-                        </div>
-                        <ol className="mt-2.5 space-y-1.5 leading-relaxed text-[var(--ml-text-secondary)]">
-                          {item.workedExample.steps.map((step, idx) => (
-                            <li key={step}>
-                              <span className="font-mono text-[var(--ml-accent-text)]">{idx + 1}.</span> <MathText text={step} />
-                            </li>
-                          ))}
-                        </ol>
-                        <div className="mt-3 inline-block rounded-md bg-emerald-500/15 px-2.5 py-1 font-mono text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-                          Result: <MathText text={item.workedExample.finalResult} />
-                        </div>
                       </div>
 
                       <div className="border-t border-[var(--ml-border-subtle)] pt-3.5">

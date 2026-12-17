@@ -84,16 +84,6 @@ export interface ReceiverCaseMetrics {
   theoreticalMessageGainMag: number;
 }
 
-export interface FmPreDeGuidedExperiment {
-  id: string;
-  number: number;
-  title: string;
-  objective: string;
-  expectedObservation: string;
-  focusCase: ReceiverCaseId | 'all';
-  patch: Partial<FmPreDeEmphasisConfig>;
-}
-
 export interface FmPreDeEmphasisResult {
   config: FmPreDeEmphasisConfig;
   sampleRateHz: number;
@@ -111,16 +101,16 @@ export interface FmPreDeEmphasisResult {
   messagePreEmphasized: number[];
   messageBasebandRef: number[];
 
-  // Modulated FM signals & instantaneous frequencies
-  fmSignalA: number[];
-  fmSignalB: number[];
-  instFreqAHz: number[];
-  instFreqBHz: number[];
+  // Modulated FM signals (s1: Original Message FM, s2: Pre-Emphasized Message FM) & instantaneous frequencies
+  fmOriginalSignal: number[];
+  fmPreEmphasizedSignal: number[];
+  instFreqOriginalHz: number[];
+  instFreqPreEmphasizedHz: number[];
 
   // Identical channel AWGN realization
   channelNoise: number[];
-  receivedFmA: number[];
-  receivedFmB: number[];
+  receivedFmOriginal: number[];
+  receivedFmPreEmphasized: number[];
 
   // Receiver outputs (3 cases)
   recoveredA: number[];
@@ -134,8 +124,8 @@ export interface FmPreDeEmphasisResult {
   spectra: {
     messageOriginal: SpectralAnalysisResult;
     messagePreEmphasized: SpectralAnalysisResult;
-    fmA: SpectralAnalysisResult;
-    fmB: SpectralAnalysisResult;
+    fmOriginal: SpectralAnalysisResult;
+    fmPreEmphasized: SpectralAnalysisResult;
     recoveredA: SpectralAnalysisResult;
     recoveredB: SpectralAnalysisResult;
     recoveredC: SpectralAnalysisResult;
@@ -155,12 +145,12 @@ export interface FmPreDeEmphasisResult {
 
   // Modulation & bandwidth readouts
   kfHzPerV: number;
-  peakDevAHz: number;
-  peakDevBHz: number;
-  carsonBwAHz: number;
-  carsonBwBHz: number;
-  occupiedBw99AHz: number;
-  occupiedBw99BHz: number;
+  peakDevOriginalHz: number;
+  peakDevPreEmphasizedHz: number;
+  carsonBwOriginalHz: number;
+  carsonBwPreEmphasizedHz: number;
+  occupiedBw99OriginalHz: number;
+  occupiedBw99PreEmphasizedHz: number;
   channelNoiseBwHz: number;
   channelNoisePowerW: number;
 
@@ -198,180 +188,6 @@ export function createDefaultFmPreDeConfig(): FmPreDeEmphasisConfig {
     seed: 4242,
   };
 }
-
-export const FM_PRE_DE_EXPERIMENTS: FmPreDeGuidedExperiment[] = [
-  {
-    id: 'prede-exp-1',
-    number: 1,
-    title: '1. Enable & Disable Pre-Emphasis',
-    objective:
-      'Toggle pre-emphasis on vs. off at fm = 5 kHz (above f1 = 2.12 kHz) and inspect the message waveform and spectrum.',
-    expectedObservation:
-      'When enabled, pre-emphasis boosts the 5 kHz message by |H_pe(5 kHz)| ≈ 2.56× (+8.2 dB) and widens System B’s FM spectrum; disabling it collapses System B back to System A.',
-    focusCase: 'all',
-    patch: {
-      ...createDefaultFmPreDeConfig(),
-      waveform: 'sine',
-      messageFreqHz: 5000,
-      preEmphasisEnabled: true,
-      tauPreset: '75us',
-    },
-  },
-  {
-    id: 'prede-exp-2',
-    number: 2,
-    title: '2. De-Emphasis Alone (Case B Distortion)',
-    objective:
-      'Isolate Case B (de-emphasis without pre-emphasis) on a 6 kHz tone or triangle wave to observe both noise reduction and message attenuation.',
-    expectedObservation:
-      'High-frequency noise drops sharply, but the 6 kHz wanted message also shrinks by 1/√(1+(6/2.12)²) ≈ 0.33× (−9.5 dB), producing heavy spectral distortion.',
-    focusCase: 'B',
-    patch: {
-      ...createDefaultFmPreDeConfig(),
-      waveform: 'triangle',
-      messageFreqHz: 3500,
-      preEmphasisEnabled: true,
-      tauPreset: '75us',
-    },
-  },
-  {
-    id: 'prede-exp-3',
-    number: 3,
-    title: '3. Matched Pre- & De-Emphasis Restoration',
-    objective:
-      'Compare Case C (matched τ = 75 μs pre-emphasis + de-emphasis) against Case A and Case B.',
-    expectedObservation:
-      'Because H_pe(f)·H_de(f) = 1, Case C restores full original amplitude and waveform shape while suppressing high-frequency discriminator hiss.',
-    focusCase: 'C',
-    patch: {
-      ...createDefaultFmPreDeConfig(),
-      waveform: 'sine',
-      messageFreqHz: 6000,
-      preEmphasisEnabled: true,
-      tauPreset: '75us',
-    },
-  },
-  {
-    id: 'prede-exp-4',
-    number: 4,
-    title: '4. Compare 50 μs (EU) vs. 75 μs (NA)',
-    objective:
-      'Switch between 50 μs (f1 ≈ 3.18 kHz) and 75 μs (f1 ≈ 2.12 kHz) to compare cutoff frequency, noise reduction, and pre-emphasized FM bandwidth.',
-    expectedObservation:
-      '75 μs starts boosting earlier (2.12 kHz) and delivers ~2.7 dB more de-emphasis noise reduction than 50 μs, at the cost of wider high-frequency FM deviation.',
-    focusCase: 'all',
-    patch: {
-      ...createDefaultFmPreDeConfig(),
-      waveform: 'sine',
-      messageFreqHz: 5000,
-      tauPreset: '50us',
-    },
-  },
-  {
-    id: 'prede-exp-5',
-    number: 5,
-    title: '5. Increase Message Frequency (fm = 9 kHz)',
-    objective:
-      'Raise fm to 9 kHz and observe how pre-emphasis boost, FM Carson bandwidth, Case B attenuation, and Case C SNR evolve.',
-    expectedObservation:
-      'At 9 kHz (≫ f1), |H_pe| exceeds 4.3×, widening FM deviation in System B while Case B collapses to 23% message amplitude and Case C holds full signal fidelity.',
-    focusCase: 'all',
-    patch: {
-      ...createDefaultFmPreDeConfig(),
-      waveform: 'sine',
-      messageFreqHz: 9000,
-      peakFreqDeviationHz: 14_000,
-      basebandBwHz: 15_000,
-      tauPreset: '75us',
-    },
-  },
-  {
-    id: 'prede-exp-6',
-    number: 6,
-    title: '6. Elevated Channel Noise Inspection',
-    objective:
-      'Increase channel noise PSD N0/2 to 2.0×10⁻⁷ W/Hz and compare recovered waveform clarity across Cases A, B, and C.',
-    expectedObservation:
-      'Case A exhibits strong high-frequency fuzz on the recovered wave; Case C preserves clean waveform tracking with > +12 dB output SNR gain.',
-    focusCase: 'all',
-    patch: {
-      ...createDefaultFmPreDeConfig(),
-      waveform: 'sine',
-      messageFreqHz: 4500,
-      twoSidedPsdWPerHz: 2.0e-7,
-      tauPreset: '75us',
-    },
-  },
-  {
-    id: 'prede-exp-7',
-    number: 7,
-    title: '7. Vary FM Frequency Deviation (Δf = 35 kHz)',
-    objective:
-      'Increase nominal FM frequency deviation from 18 kHz to 35 kHz and observe bandwidth expansion alongside post-detection SNR.',
-    expectedObservation:
-      'Raising Δf lifts baseline SNR_post across all three cases (~+5.8 dB) and widens Carson bandwidth, while matched de-emphasis still adds the full +13.2 dB ΔSNR bonus.',
-    focusCase: 'all',
-    patch: {
-      ...createDefaultFmPreDeConfig(),
-      waveform: 'sine',
-      messageFreqHz: 5000,
-      peakFreqDeviationHz: 35_000,
-      tauPreset: '75us',
-    },
-  },
-  {
-    id: 'prede-exp-8',
-    number: 8,
-    title: '8. Compare All Three Receiver Cases (Square Wave)',
-    objective:
-      'Drive both systems with a 2 kHz square wave so harmonics span both below and above f1 = 2.12 kHz.',
-    expectedObservation:
-      'Pre-emphasis spikes square transitions before modulation; Case B rounds/attenuates edges due to uncompensated low-pass de-emphasis, while Case C restores crisp square edges cleanly.',
-    focusCase: 'all',
-    patch: {
-      ...createDefaultFmPreDeConfig(),
-      waveform: 'square',
-      messageFreqHz: 2000,
-      peakFreqDeviationHz: 15_000,
-      tauPreset: '75us',
-    },
-  },
-  {
-    id: 'prede-exp-9',
-    number: 9,
-    title: '9. Simulated vs. Theoretical Noise Spectra',
-    objective:
-      'Inspect Panel C’s noise PSD graph comparing simulated demodulator noise against analytical f² and f²/(1+(2πfτ)²) laws.',
-    expectedObservation:
-      'Before de-emphasis, simulated demodulator noise rises parabolically as f²; after de-emphasis, the spectrum flattens above f1 ≈ 2.12 kHz.',
-    focusCase: 'A',
-    patch: {
-      ...createDefaultFmPreDeConfig(),
-      waveform: 'sine',
-      messageFreqHz: 4000,
-      twoSidedPsdWPerHz: 1.5e-7,
-      tauPreset: '75us',
-    },
-  },
-  {
-    id: 'prede-exp-10',
-    number: 10,
-    title: '10. Measure Net SNR Improvement ΔSNR',
-    objective:
-      'Quantify ΔSNR = SNR_post,C − SNR_post,A across identical channel noise realizations and verify against theoretical de-emphasis gain.',
-    expectedObservation:
-      'Pre-detection SNR stays nearly identical between System A and System B, while post-detection SNR improves by ΔSNR ≈ +13 dB (75 μs, W = 15 kHz).',
-    focusCase: 'C',
-    patch: {
-      ...createDefaultFmPreDeConfig(),
-      waveform: 'sine',
-      messageFreqHz: 5000,
-      twoSidedPsdWPerHz: 1.2e-7,
-      tauPreset: '75us',
-      basebandBwHz: 15_000,
-    },
-  },
-];
 
 /**
  * Applies first-order pre-emphasis H_pe(f) = 1 + j*2*pi*f*tau in the exact frequency domain,
@@ -591,10 +407,10 @@ export function runFmPreDeEmphasisLab(
     ? applyPreEmphasisFilter(messageSourceTx, sampleRateHz, tauSec, txBasebandCapHz)
     : [...messageSourceTx];
 
-  // 3. FM Modulation (System A uses original message; System B uses pre-emphasized message)
+  // 3. FM Modulation (Original Message FM s1(t) uses m(t); Pre-Emphasized Message FM s2(t) uses mp(t))
   // Nominal kf is normalized to 1 V reference so changing Am changes deviation naturally
   const kfHzPerV = config.peakFreqDeviationHz;
-  const modA = modulateAnalogSignal(messageSourceTx, {
+  const modOriginal = modulateAnalogSignal(messageSourceTx, {
     scheme: 'fm',
     carrierAmplitude: config.carrierAmplitude,
     carrierFreqHz: config.carrierFreqHz,
@@ -604,7 +420,7 @@ export function runFmPreDeEmphasisLab(
     pmKp: 1,
     fmKf: kfHzPerV,
   });
-  const modB = modulateAnalogSignal(messagePreEmphasized, {
+  const modPreEmphasized = modulateAnalogSignal(messagePreEmphasized, {
     scheme: 'fm',
     carrierAmplitude: config.carrierAmplitude,
     carrierFreqHz: config.carrierFreqHz,
@@ -616,28 +432,28 @@ export function runFmPreDeEmphasisLab(
   });
 
   // Compute AC peak deviations & Carson bandwidths (do NOT assume identical bandwidths!)
-  const acA = sliceInteriorAc(messageSourceTx, 64).ac;
-  const acB = sliceInteriorAc(messagePreEmphasized, 64).ac;
-  let peakAbsA = 0;
-  let peakAbsB = 0;
-  for (let i = 0; i < acA.length; i++) {
-    const a = Math.abs(acA[i]);
-    if (a > peakAbsA) peakAbsA = a;
+  const acOrig = sliceInteriorAc(messageSourceTx, 64).ac;
+  const acPe = sliceInteriorAc(messagePreEmphasized, 64).ac;
+  let peakAbsOrig = 0;
+  let peakAbsPe = 0;
+  for (let i = 0; i < acOrig.length; i++) {
+    const a = Math.abs(acOrig[i]);
+    if (a > peakAbsOrig) peakAbsOrig = a;
   }
-  for (let i = 0; i < acB.length; i++) {
-    const b = Math.abs(acB[i]);
-    if (b > peakAbsB) peakAbsB = b;
+  for (let i = 0; i < acPe.length; i++) {
+    const b = Math.abs(acPe[i]);
+    if (b > peakAbsPe) peakAbsPe = b;
   }
-  const peakDevAHz = kfHzPerV * peakAbsA;
-  const peakDevBHz = kfHzPerV * peakAbsB;
+  const peakDevOriginalHz = kfHzPerV * peakAbsOrig;
+  const peakDevPreEmphasizedHz = kfHzPerV * peakAbsPe;
 
   const effectiveMsgBwForCarson =
     config.waveform === 'sine'
       ? config.messageFreqHz
       : Math.min(basebandBwHz, msgVec.effectiveBandwidthHz);
 
-  const carsonBwAHz = 2 * (peakDevAHz + effectiveMsgBwForCarson);
-  const carsonBwBHz = 2 * (peakDevBHz + effectiveMsgBwForCarson);
+  const carsonBwOriginalHz = 2 * (peakDevOriginalHz + effectiveMsgBwForCarson);
+  const carsonBwPreEmphasizedHz = 2 * (peakDevPreEmphasizedHz + effectiveMsgBwForCarson);
 
   // 4. Channel bandwidth & identical band-limited AWGN realization
   const maxSafeHalfChannel = Math.max(
@@ -646,7 +462,7 @@ export function runFmPreDeEmphasisLab(
   );
   const autoChannelBwHz = Math.min(
     2 * maxSafeHalfChannel,
-    Math.max(50_000, carsonBwAHz, carsonBwBHz)
+    Math.max(50_000, carsonBwOriginalHz, carsonBwPreEmphasizedHz)
   );
   const channelNoiseBwHz =
     config.channelBwMode === 'manual'
@@ -664,37 +480,37 @@ export function runFmPreDeEmphasisLab(
   });
   const channelNoise = awgn.bandLimited;
 
-  const receivedFmA = new Array<number>(sampleCount);
-  const receivedFmB = new Array<number>(sampleCount);
+  const receivedFmOriginal = new Array<number>(sampleCount);
+  const receivedFmPreEmphasized = new Array<number>(sampleCount);
   for (let i = 0; i < sampleCount; i++) {
-    receivedFmA[i] = modA.transmitted[i] + channelNoise[i];
-    receivedFmB[i] = modB.transmitted[i] + channelNoise[i];
+    receivedFmOriginal[i] = modOriginal.transmitted[i] + channelNoise[i];
+    receivedFmPreEmphasized[i] = modPreEmphasized.transmitted[i] + channelNoise[i];
   }
 
   // 5. Demodulate clean & noisy FM signals (reusing shared FM quadrature discriminator)
   const scaleInvKf = 1 / Math.max(1e-6, kfHzPerV);
-  const demodCleanA = demodulateAnalogSignal(modA.transmitted, {
+  const demodCleanOrig = demodulateAnalogSignal(modOriginal.transmitted, {
     scheme: 'fm',
     carrierFreqHz: config.carrierFreqHz,
     sampleRateHz,
     basebandCutoffHz: basebandBwHz,
   }).map((v) => v * scaleInvKf);
 
-  const demodNoisyA = demodulateAnalogSignal(receivedFmA, {
+  const demodNoisyOrig = demodulateAnalogSignal(receivedFmOriginal, {
     scheme: 'fm',
     carrierFreqHz: config.carrierFreqHz,
     sampleRateHz,
     basebandCutoffHz: basebandBwHz,
   }).map((v) => v * scaleInvKf);
 
-  const demodCleanB = demodulateAnalogSignal(modB.transmitted, {
+  const demodCleanPe = demodulateAnalogSignal(modPreEmphasized.transmitted, {
     scheme: 'fm',
     carrierFreqHz: config.carrierFreqHz,
     sampleRateHz,
     basebandCutoffHz: basebandBwHz,
   }).map((v) => v * scaleInvKf);
 
-  const demodNoisyB = demodulateAnalogSignal(receivedFmB, {
+  const demodNoisyPe = demodulateAnalogSignal(receivedFmPreEmphasized, {
     scheme: 'fm',
     carrierFreqHz: config.carrierFreqHz,
     sampleRateHz,
@@ -705,14 +521,14 @@ export function runFmPreDeEmphasisLab(
   //    Case A: Neither pre-emphasis nor de-emphasis
   //    Case B: De-emphasis without pre-emphasis
   //    Case C: Matched pre-emphasis + de-emphasis
-  const cleanA = demodCleanA;
-  const noisyA = demodNoisyA;
+  const cleanA = demodCleanOrig;
+  const noisyA = demodNoisyOrig;
 
-  const cleanB = applyDeEmphasisFilter(demodCleanA, sampleRateHz, tauSec);
-  const noisyB = applyDeEmphasisFilter(demodNoisyA, sampleRateHz, tauSec);
+  const cleanB = applyDeEmphasisFilter(demodCleanOrig, sampleRateHz, tauSec);
+  const noisyB = applyDeEmphasisFilter(demodNoisyOrig, sampleRateHz, tauSec);
 
-  const cleanC = applyDeEmphasisFilter(demodCleanB, sampleRateHz, tauSec);
-  const noisyC = applyDeEmphasisFilter(demodNoisyB, sampleRateHz, tauSec);
+  const cleanC = applyDeEmphasisFilter(demodCleanPe, sampleRateHz, tauSec);
+  const noisyC = applyDeEmphasisFilter(demodNoisyPe, sampleRateHz, tauSec);
 
   // Exact noise residuals per case (for PSD & power measurement)
   const noiseResidualA = new Array<number>(sampleCount);
@@ -741,12 +557,12 @@ export function runFmPreDeEmphasisLab(
   const refAc = sliceInteriorAc(messageBasebandRef, trim);
   const refPower = Math.max(1e-12, refAc.variance);
 
-  const psA = computeMeanPower(modA.transmitted);
-  const psB = computeMeanPower(modB.transmitted);
+  const psOrig = computeMeanPower(modOriginal.transmitted);
+  const psPe = computeMeanPower(modPreEmphasized.transmitted);
   const pnChannel = Math.max(1e-18, awgn.measuredVariance);
 
-  const preSnrALinear = psA / pnChannel;
-  const preSnrBLinear = psB / pnChannel;
+  const preSnrOrigLinear = psOrig / pnChannel;
+  const preSnrPeLinear = psPe / pnChannel;
 
   const evalCase = (
     caseId: ReceiverCaseId,
@@ -790,16 +606,16 @@ export function runFmPreDeEmphasisLab(
     };
   };
 
-  // Pre-compute post-detection SNR before de-emphasis for System A and System B
-  const postBeforeDeA = toDb(
-    Math.max(1e-15, sliceInteriorAc(demodCleanA, trim).variance) /
+  // Pre-compute post-detection SNR before de-emphasis for Original Message FM and Pre-Emphasized Message FM
+  const postBeforeDeOrig = toDb(
+    Math.max(1e-15, sliceInteriorAc(demodCleanOrig, trim).variance) /
       Math.max(1e-18, sliceInteriorAc(noiseResidualA, trim).variance),
     -60
   );
-  const noiseBeforeDeB = demodNoisyB.map((v, i) => v - demodCleanB[i]);
-  const postBeforeDeB = toDb(
-    Math.max(1e-15, sliceInteriorAc(demodCleanB, trim).variance) /
-      Math.max(1e-18, sliceInteriorAc(noiseBeforeDeB, trim).variance),
+  const noiseBeforeDePe = demodNoisyPe.map((v, i) => v - demodCleanPe[i]);
+  const postBeforeDePe = toDb(
+    Math.max(1e-15, sliceInteriorAc(demodCleanPe, trim).variance) /
+      Math.max(1e-18, sliceInteriorAc(noiseBeforeDePe, trim).variance),
     -60
   );
 
@@ -813,8 +629,8 @@ export function runFmPreDeEmphasisLab(
     'No pre-emphasis, no de-emphasis',
     cleanA,
     noiseResidualA,
-    preSnrALinear,
-    postBeforeDeA,
+    preSnrOrigLinear,
+    postBeforeDeOrig,
     1.0
   );
   const caseB = evalCase(
@@ -823,8 +639,8 @@ export function runFmPreDeEmphasisLab(
     'No pre-emphasis, de-emphasis applied',
     cleanB,
     noiseResidualB,
-    preSnrALinear,
-    postBeforeDeA,
+    preSnrOrigLinear,
+    postBeforeDeOrig,
     hDeToneMag
   );
   const caseC = evalCase(
@@ -837,8 +653,8 @@ export function runFmPreDeEmphasisLab(
       : 'Pre-emphasis OFF → behaves like Case B',
     cleanC,
     noiseResidualC,
-    preSnrBLinear,
-    postBeforeDeB,
+    preSnrPeLinear,
+    postBeforeDePe,
     hPeToneMag * hDeToneMag
   );
 
@@ -848,14 +664,14 @@ export function runFmPreDeEmphasisLab(
   // 7. Compute calibrated spectra for Panels A and C
   const specMsgOrig = computeCalibratedSpectrumAndPsd(messageSourceTx, sampleRateHz);
   const specMsgPe = computeCalibratedSpectrumAndPsd(messagePreEmphasized, sampleRateHz);
-  const specFmA = computeCalibratedSpectrumAndPsd(modA.transmitted, sampleRateHz);
-  const specFmB = computeCalibratedSpectrumAndPsd(modB.transmitted, sampleRateHz);
+  const specFmOriginal = computeCalibratedSpectrumAndPsd(modOriginal.transmitted, sampleRateHz);
+  const specFmPreEmphasized = computeCalibratedSpectrumAndPsd(modPreEmphasized.transmitted, sampleRateHz);
   const specRecA = computeCalibratedSpectrumAndPsd(noisyA, sampleRateHz);
   const specRecB = computeCalibratedSpectrumAndPsd(noisyB, sampleRateHz);
   const specRecC = computeCalibratedSpectrumAndPsd(noisyC, sampleRateHz);
 
-  const occupiedBw99AHz = measure99OccupiedBwHz(specFmA, config.carrierFreqHz, maxSafeHalfChannel);
-  const occupiedBw99BHz = measure99OccupiedBwHz(specFmB, config.carrierFreqHz, maxSafeHalfChannel);
+  const occupiedBw99OriginalHz = measure99OccupiedBwHz(specFmOriginal, config.carrierFreqHz, maxSafeHalfChannel);
+  const occupiedBw99PreEmphasizedHz = measure99OccupiedBwHz(specFmPreEmphasized, config.carrierFreqHz, maxSafeHalfChannel);
 
   // 8. Panel B: Filter magnitude, phase, complementary response, and impulse response
   const filterMaxFreqHz = Math.max(20_000, Math.round(basebandBwHz * 1.4));
@@ -960,13 +776,13 @@ export function runFmPreDeEmphasisLab(
     messageOriginal,
     messagePreEmphasized,
     messageBasebandRef,
-    fmSignalA: modA.transmitted,
-    fmSignalB: modB.transmitted,
-    instFreqAHz: modA.instFreqHz,
-    instFreqBHz: modB.instFreqHz,
+    fmOriginalSignal: modOriginal.transmitted,
+    fmPreEmphasizedSignal: modPreEmphasized.transmitted,
+    instFreqOriginalHz: modOriginal.instFreqHz,
+    instFreqPreEmphasizedHz: modPreEmphasized.instFreqHz,
     channelNoise,
-    receivedFmA,
-    receivedFmB,
+    receivedFmOriginal,
+    receivedFmPreEmphasized,
     recoveredA: noisyA,
     recoveredB: noisyB,
     recoveredC: noisyC,
@@ -976,8 +792,8 @@ export function runFmPreDeEmphasisLab(
     spectra: {
       messageOriginal: specMsgOrig,
       messagePreEmphasized: specMsgPe,
-      fmA: specFmA,
-      fmB: specFmB,
+      fmOriginal: specFmOriginal,
+      fmPreEmphasized: specFmPreEmphasized,
       recoveredA: specRecA,
       recoveredB: specRecB,
       recoveredC: specRecC,
@@ -991,12 +807,12 @@ export function runFmPreDeEmphasisLab(
     integratedNoiseTheoryAfterW,
     theoreticalDeEmphasisGainDb,
     kfHzPerV,
-    peakDevAHz,
-    peakDevBHz,
-    carsonBwAHz,
-    carsonBwBHz,
-    occupiedBw99AHz,
-    occupiedBw99BHz,
+    peakDevOriginalHz,
+    peakDevPreEmphasizedHz,
+    carsonBwOriginalHz,
+    carsonBwPreEmphasizedHz,
+    occupiedBw99OriginalHz,
+    occupiedBw99PreEmphasizedHz,
     channelNoiseBwHz,
     channelNoisePowerW: awgn.measuredVariance,
     cases: [caseA, caseB, caseC],

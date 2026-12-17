@@ -1,5 +1,16 @@
-import { useMemo, useState } from 'react';
-import { Activity, AlertTriangle, RefreshCw, Sliders, ZoomIn, ZoomOut } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Activity,
+  AlertTriangle,
+  Pause,
+  Play,
+  RefreshCw,
+  Shuffle,
+  Sliders,
+  Sparkles,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { useChartTheme } from '../../context/ThemeContext';
 import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
 import {
@@ -17,6 +28,7 @@ import {
   updateConfigFromTwoSidedPsd,
   type AttenuationInputMode,
   type AwgnChannelLabConfig,
+  type AwgnPsdEstimationMode,
 } from '../../simulation-engine/awgnChannelLab';
 import { MathFormula } from '../ui/MathFormula';
 import { ParameterSlider } from '../ui/ParameterSlider';
@@ -56,9 +68,33 @@ export function AwgnChannelLabPanel({
   const [panFraction, setPanFraction] = useState<number>(0); // 0..1 of remaining window
   const [hoveredViewIdx, setHoveredViewIdx] = useState<number | null>(null);
   const [controlsTab, setControlsTab] = useState<'message' | 'modulator' | 'channel'>('message');
+  const [realizationProgress, setRealizationProgress] = useState<number | null>(null);
+  const [isAveragingPlaying, setIsAveragingPlaying] = useState(false);
 
   const result = useMemo(() => runAwgnChannelLab(config), [config]);
   const m = result.measurements;
+  const psdExp = result.psdExperiment;
+
+  const maxRealizations = Math.max(1, psdExp.cumulativeSingleSidedFrames.length);
+  const activeRealizationCount =
+    realizationProgress === null
+      ? maxRealizations
+      : Math.min(maxRealizations, Math.max(1, realizationProgress));
+
+  useEffect(() => {
+    if (!isAveragingPlaying || config.psdEstimationMode !== 'ensemble-averaging') return;
+    const timer = window.setInterval(() => {
+      setRealizationProgress((prev) => {
+        const current = prev === null ? 1 : prev;
+        if (current >= maxRealizations) {
+          setIsAveragingPlaying(false);
+          return maxRealizations;
+        }
+        return current + 1;
+      });
+    }, 140);
+    return () => window.clearInterval(timer);
+  }, [isAveragingPlaying, maxRealizations, config.psdEstimationMode]);
 
   // Determine visible sample window based on zoom & pan
   const totalSamples = result.timeSec.length;
@@ -1309,7 +1345,7 @@ export function AwgnChannelLabPanel({
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-3">
           {renderSpectrumBox(
             'Message Signal Spectrum |M(f)|',
             result.spectra.message,
@@ -1330,18 +1366,6 @@ export function AwgnChannelLabPanel({
             'r(t) = a·s(t) + n(t)'
           )}
           {renderSpectrumBox(
-            `Band-Limited AWGN PSD (${specSideMode === 'single' ? 'N₀' : 'N₀/2'} inside B)`,
-            result.spectra.noise,
-            'psd',
-            rfLowFocus,
-            rfSpanHz,
-            chart.traceDemod,
-            undefined,
-            undefined,
-            undefined,
-            { lowHz: m.passbandLowHz, highHz: m.passbandHighHz }
-          )}
-          {renderSpectrumBox(
             'Received Signal Total PSD S_r(f)',
             result.spectra.received,
             'psd',
@@ -1354,6 +1378,528 @@ export function AwgnChannelLabPanel({
             { lowHz: m.passbandLowHz, highHz: m.passbandHighHz }
           )}
         </div>
+
+        {/* Dedicated Band-Limited AWGN PSD & Ensemble Averaging Card */}
+        {(() => {
+          const psdMode: AwgnPsdEstimationMode =
+            config.psdEstimationMode ?? 'ensemble-averaging';
+          const frameIdx = Math.max(
+            0,
+            Math.min(psdExp.cumulativeSingleSidedFrames.length - 1, activeRealizationCount - 1)
+          );
+
+          const singleFreqs =
+            specSideMode === 'single' ? psdExp.singleSidedFreqs : psdExp.twoSidedFreqs;
+          const singleArr =
+            psdMode === 'ensemble-averaging'
+              ? specSideMode === 'single'
+                ? Array.from(psdExp.realizationSingleSidedFrames[frameIdx])
+                : Array.from(psdExp.realizationTwoSidedFrames[frameIdx])
+              : specSideMode === 'single'
+                ? psdExp.singleRealizationSingleSidedPsd
+                : psdExp.singleRealizationTwoSidedPsd;
+
+          const avgFreqs = singleFreqs;
+          const avgArr =
+            psdMode === 'ensemble-averaging'
+              ? specSideMode === 'single'
+                ? Array.from(psdExp.cumulativeSingleSidedFrames[frameIdx])
+                : Array.from(psdExp.cumulativeTwoSidedFrames[frameIdx])
+              : null;
+
+          const theoArr =
+            specSideMode === 'single'
+              ? psdExp.theoreticalSingleSidedPsd
+              : psdExp.theoreticalTwoSidedPsd;
+
+          const parsevalActiveAvgW =
+            psdMode === 'ensemble-averaging'
+              ? (() => {
+                  const frame = psdExp.cumulativeSingleSidedFrames[frameIdx];
+                  let sum = 0;
+                  for (let i = 0; i < frame.length; i++) sum += frame[i] * psdExp.dfHz;
+                  return sum;
+                })()
+              : psdExp.parsevalSingleW;
+
+          const W = 860;
+          const H = compactMobileMode ? 210 : 250;
+          const padL = 58;
+          const padR = 16;
+          const padT = 18;
+          const padB = 30;
+          const plotW = W - padL - padR;
+          const plotH = H - padT - padB;
+
+          const xLo = specSideMode === 'single' ? Math.max(0, rfLowFocus) : -rfSpanHz;
+          const xHi = rfSpanHz;
+
+          const singleIndices: number[] = [];
+          for (let i = 0; i < singleFreqs.length; i++) {
+            if (singleFreqs[i] >= xLo && singleFreqs[i] <= xHi) singleIndices.push(i);
+          }
+          const avgIndices: number[] = [];
+          for (let i = 0; i < avgFreqs.length; i++) {
+            if (avgFreqs[i] >= xLo && avgFreqs[i] <= xHi) avgIndices.push(i);
+          }
+
+          const floorDb = -110;
+          const toDisplayY = (val: number) => {
+            if (specUnitMode === 'linear') return val;
+            return Math.max(floorDb, 10 * Math.log10(Math.max(1e-12, val)));
+          };
+
+          let yMin = specUnitMode === 'linear' ? 0 : floorDb;
+          let yMax = specUnitMode === 'linear' ? 1e-6 : -120;
+
+          if (specUnitMode === 'linear') {
+            for (const idx of singleIndices) {
+              if (singleArr[idx] > yMax) yMax = singleArr[idx];
+              if (theoArr[idx] > yMax) yMax = theoArr[idx];
+            }
+            if (avgArr) {
+              for (const idx of avgIndices) {
+                if (avgArr[idx] > yMax) yMax = avgArr[idx];
+              }
+            }
+            yMax *= 1.18;
+          } else {
+            for (const idx of singleIndices) {
+              const sDb = toDisplayY(singleArr[idx]);
+              const tDb = toDisplayY(theoArr[idx]);
+              if (sDb > yMax) yMax = sDb;
+              if (tDb > yMax) yMax = tDb;
+            }
+            if (avgArr) {
+              for (const idx of avgIndices) {
+                const aDb = toDisplayY(avgArr[idx]);
+                if (aDb > yMax) yMax = aDb;
+              }
+            }
+            yMax = Math.max(yMin + 20, yMax + 6);
+          }
+
+          const toX = (f: number) =>
+            padL + ((f - xLo) / Math.max(1, xHi - xLo)) * plotW;
+          const toY = (v: number) =>
+            padT + ((yMax - v) / Math.max(1e-9, yMax - yMin)) * plotH;
+
+          const buildPathFor = (freqs: number[], vals: number[], indices: number[]) => {
+            const maxPts = 320;
+            const bucketSize = Math.max(1, Math.floor(indices.length / maxPts));
+            let path = '';
+            for (let b = 0; b < indices.length; b += bucketSize) {
+              let bestIdx = indices[b];
+              let bestVal = vals[bestIdx];
+              for (let j = b + 1; j < Math.min(indices.length, b + bucketSize); j++) {
+                const cand = indices[j];
+                if (vals[cand] > bestVal) {
+                  bestVal = vals[cand];
+                  bestIdx = cand;
+                }
+              }
+              const x = toX(freqs[bestIdx]).toFixed(1);
+              const y = toY(toDisplayY(bestVal)).toFixed(1);
+              path += b === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`;
+            }
+            return path;
+          };
+
+          const singlePath = buildPathFor(singleFreqs, singleArr, singleIndices);
+          const avgPath = avgArr ? buildPathFor(avgFreqs, avgArr, avgIndices) : '';
+          const theoPath = singleIndices
+            .map((idx, pos) => {
+              const x = toX(singleFreqs[idx]).toFixed(1);
+              const y = toY(toDisplayY(theoArr[idx])).toFixed(1);
+              return pos === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`;
+            })
+            .join(' ');
+
+          const xTicks =
+            specSideMode === 'single'
+              ? [xLo, (xLo + xHi) / 2, xHi]
+              : [-xHi, -config.carrierFreqHz, 0, config.carrierFreqHz, xHi];
+
+          return (
+            <div className="ml-panel rounded-2xl border p-4 space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h4 className="font-display text-sm sm:text-base font-bold text-[var(--ml-text-primary)]">
+                    Band-Limited AWGN PSD &amp; Statistical Averaging ({specSideMode === 'single' ? 'One-Sided N₀' : 'Two-Sided N₀/2'})
+                  </h4>
+                  <p className="text-xs text-[var(--ml-text-muted)]">
+                    Compare a single random noise periodogram against averaged PSD estimates and the Theoretical Band-Limited AWGN PSD{' '}
+                    <MathFormula latex="S_y(f)=|H(f)|^2 S_n(f)" />.
+                  </p>
+                </div>
+
+                {/* Mode Switcher */}
+                <div className="ml-segmented">
+                  {(
+                    [
+                      { id: 'single', label: 'Single Periodogram' },
+                      { id: 'ensemble-averaging', label: 'Noise Realization and PSD Averaging' },
+                    ] as Array<{ id: AwgnPsdEstimationMode; label: string }>
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-active={psdMode === opt.id}
+                      aria-pressed={psdMode === opt.id}
+                      onClick={() => {
+                        setIsAveragingPlaying(false);
+                        setRealizationProgress(null);
+                        setConfig((c) => ({ ...c, psdEstimationMode: opt.id }));
+                      }}
+                      className="ml-segmented-tab !min-h-[34px] !px-2.5 !text-xs"
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Experiment Action Toolbar */}
+              <div className="grid gap-3 md:grid-cols-12 items-end">
+                <div className="md:col-span-3 space-y-1">
+                  <label
+                    htmlFor="awgn-psd-seed"
+                    className="block text-[11px] font-medium text-[var(--ml-text-muted)]"
+                  >
+                    PRNG Seed (Effective: {psdExp.effectiveSeed})
+                  </label>
+                  <input
+                    id="awgn-psd-seed"
+                    type="number"
+                    value={config.seed}
+                    onChange={(e) => {
+                      const parsed = Number(e.target.value);
+                      if (Number.isFinite(parsed)) {
+                        setIsAveragingPlaying(false);
+                        setRealizationProgress(null);
+                        setConfig((c) => ({
+                          ...c,
+                          seed: Math.round(parsed),
+                          realizationOffset: 0,
+                        }));
+                      }
+                    }}
+                    className="ml-input w-full !py-1.5 font-mono text-xs tabular-nums"
+                  />
+                </div>
+
+                {psdMode === 'ensemble-averaging' && (
+                  <div className="md:col-span-4">
+                    <ParameterSlider
+                      variant="compact"
+                      label="Number of Realizations (M)"
+                      value={config.averagingCount ?? 10}
+                      min={1}
+                      max={100}
+                      step={1}
+                      defaultValue={10}
+                      precision={0}
+                      hint={`Showing ${activeRealizationCount} / ${psdExp.averagingCount} averaged`}
+                      onChange={(v) => {
+                        setIsAveragingPlaying(false);
+                        setRealizationProgress(null);
+                        setConfig((c) => ({ ...c, averagingCount: Math.round(v) }));
+                      }}
+                    />
+                  </div>
+                )}
+
+                <div
+                  className={`${
+                    psdMode === 'single' ? 'md:col-span-9' : 'md:col-span-5'
+                  } flex flex-wrap items-center justify-end gap-2`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAveragingPlaying(false);
+                      setRealizationProgress(null);
+                      setConfig((c) => ({
+                        ...c,
+                        realizationOffset: (c.realizationOffset ?? 0) + 1,
+                      }));
+                    }}
+                    className="ml-btn-secondary !min-h-[34px] !px-3 text-xs"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    Generate New Realization
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAveragingPlaying(false);
+                      setRealizationProgress(null);
+                      setConfig((c) => ({
+                        ...c,
+                        seed: Math.floor(100 + Math.random() * 9800),
+                        realizationOffset: 0,
+                      }));
+                    }}
+                    className="ml-btn-secondary !min-h-[34px] !px-3 text-xs"
+                  >
+                    <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                    Generate New Seed Sequence
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAveragingPlaying(false);
+                      setRealizationProgress(null);
+                      setConfig((c) => ({
+                        ...c,
+                        seed: 1337,
+                        averagingCount: 10,
+                        realizationOffset: 0,
+                      }));
+                    }}
+                    className="ml-btn-secondary !min-h-[34px] !px-3 text-xs"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Reset Experiment
+                  </button>
+                </div>
+              </div>
+
+              {/* Progressive Ensemble Averaging Playback Scrubber */}
+              {psdMode === 'ensemble-averaging' && psdExp.cumulativeSingleSidedFrames.length > 1 && (
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-3 py-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isAveragingPlaying) {
+                        setIsAveragingPlaying(false);
+                      } else {
+                        if (activeRealizationCount >= maxRealizations) {
+                          setRealizationProgress(1);
+                        }
+                        setIsAveragingPlaying(true);
+                      }
+                    }}
+                    className="ml-btn-secondary !min-h-[30px] !px-2.5 text-xs"
+                  >
+                    {isAveragingPlaying ? (
+                      <>
+                        <Pause className="h-3 w-3" aria-hidden="true" /> Pause
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-3 w-3" aria-hidden="true" /> Animate Averaging
+                      </>
+                    )}
+                  </button>
+                  <input
+                    type="range"
+                    min={1}
+                    max={maxRealizations}
+                    step={1}
+                    value={activeRealizationCount}
+                    aria-label="Progressive realization averaging count"
+                    onChange={(e) => {
+                      setIsAveragingPlaying(false);
+                      setRealizationProgress(Number(e.target.value));
+                    }}
+                    className="h-2 flex-1 min-w-[140px] cursor-pointer accent-[var(--ml-accent)]"
+                  />
+                  <span className="font-mono text-xs text-[var(--ml-text-primary)] tabular-nums">
+                    k = {activeRealizationCount} / {maxRealizations} realizations
+                  </span>
+                </div>
+              )}
+
+              {/* SVG Chart */}
+              <div className="ml-plot rounded-xl border p-2">
+                <svg
+                  viewBox={`0 0 ${W} ${H}`}
+                  className="w-full overflow-visible rounded-lg"
+                  style={{ background: chart.plotBg }}
+                >
+                  {/* Passband highlight */}
+                  <rect
+                    x={Math.max(padL, toX(m.passbandLowHz))}
+                    y={padT}
+                    width={Math.max(
+                      0,
+                      Math.min(padL + plotW, toX(m.passbandHighHz)) -
+                        Math.max(padL, toX(m.passbandLowHz))
+                    )}
+                    height={plotH}
+                    fill={chart.bwShadeFill}
+                    stroke={chart.bwShadeStroke}
+                    strokeDasharray="4 3"
+                  />
+                  {specSideMode === 'double' && (
+                    <rect
+                      x={Math.max(padL, toX(-m.passbandHighHz))}
+                      y={padT}
+                      width={Math.max(
+                        0,
+                        Math.min(padL + plotW, toX(-m.passbandLowHz)) -
+                          Math.max(padL, toX(-m.passbandHighHz))
+                      )}
+                      height={plotH}
+                      fill={chart.bwShadeFill}
+                      stroke={chart.bwShadeStroke}
+                      strokeDasharray="4 3"
+                    />
+                  )}
+
+                  {[0.25, 0.5, 0.75].map((frac) => (
+                    <line
+                      key={frac}
+                      x1={padL}
+                      y1={padT + frac * plotH}
+                      x2={padL + plotW}
+                      y2={padT + frac * plotH}
+                      stroke={chart.grid}
+                    />
+                  ))}
+
+                  {/* 1. Single-Realization Noise Periodogram */}
+                  {singlePath && (
+                    <path
+                      d={singlePath}
+                      fill="none"
+                      stroke={chart.traceDemod}
+                      strokeWidth={psdMode === 'single' ? 1.8 : 1.1}
+                      opacity={psdMode === 'single' ? 0.95 : 0.42}
+                    />
+                  )}
+
+                  {/* 2. Averaged PSD Estimate */}
+                  {avgPath && (
+                    <path
+                      d={avgPath}
+                      fill="none"
+                      stroke={chart.tracePrimary}
+                      strokeWidth={2.2}
+                    />
+                  )}
+
+                  {/* 3. Theoretical Band-Limited AWGN PSD */}
+                  {theoPath && (
+                    <path
+                      d={theoPath}
+                      fill="none"
+                      stroke={chart.traceMessage}
+                      strokeWidth={2.0}
+                      strokeDasharray="6 4"
+                    />
+                  )}
+
+                  <text
+                    x={padL - 6}
+                    y={padT + 9}
+                    textAnchor="end"
+                    fill={chart.tick}
+                    fontSize={10}
+                    fontFamily="monospace"
+                  >
+                    {specUnitMode === 'db' ? `${yMax.toFixed(0)} dB` : yMax.toExponential(1)}
+                  </text>
+                  <text
+                    x={padL - 6}
+                    y={padT + plotH}
+                    textAnchor="end"
+                    fill={chart.tick}
+                    fontSize={10}
+                    fontFamily="monospace"
+                  >
+                    {specUnitMode === 'db' ? `${yMin.toFixed(0)} dB` : '0'}
+                  </text>
+
+                  {xTicks.map((tickHz, idx) => {
+                    const tx = toX(tickHz);
+                    if (tx < padL - 4 || tx > padL + plotW + 4) return null;
+                    return (
+                      <text
+                        key={`${tickHz}-${idx}`}
+                        x={tx}
+                        y={H - 8}
+                        textAnchor="middle"
+                        fill={chart.tick}
+                        fontSize={10}
+                        fontFamily="monospace"
+                      >
+                        {Math.round(tickHz)} Hz
+                      </text>
+                    );
+                  })}
+                </svg>
+              </div>
+
+              {/* Exact Required Trace Legend */}
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--ml-text-body)]">
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <span
+                    className="inline-block h-0.5 w-5"
+                    style={{
+                      backgroundColor: chart.traceDemod,
+                      opacity: psdMode === 'single' ? 1 : 0.65,
+                    }}
+                  />
+                  Single-Realization Noise Periodogram
+                </span>
+                {psdMode !== 'single' && (
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ml-text-primary)]">
+                    <span
+                      className="inline-block h-0.5 w-5"
+                      style={{ backgroundColor: chart.tracePrimary }}
+                    />
+                    Averaged PSD Estimate
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <span
+                    className="inline-block h-0.5 w-5 border-t-2 border-dashed"
+                    style={{ borderColor: chart.traceMessage }}
+                  />
+                  Theoretical Band-Limited AWGN PSD
+                </span>
+              </div>
+
+              {/* Parseval Verification & Comparison Note */}
+              <div className="grid gap-3 md:grid-cols-4 text-xs">
+                <div className="ml-metric-tile rounded-xl border p-2.5">
+                  <div className="text-[11px] text-[var(--ml-text-muted)]">
+                    Parseval ∫ Periodogram df
+                  </div>
+                  <div className="mt-0.5 font-mono font-semibold text-[var(--ml-text-primary)] tabular-nums">
+                    {psdExp.parsevalSingleW.toFixed(5)} W
+                  </div>
+                </div>
+                <div className="ml-metric-tile rounded-xl border p-2.5">
+                  <div className="text-[11px] text-[var(--ml-text-muted)]">
+                    Parseval ∫ Averaged PSD df
+                  </div>
+                  <div className="mt-0.5 font-mono font-semibold text-[var(--ml-text-primary)] tabular-nums">
+                    {parsevalActiveAvgW.toFixed(5)} W
+                  </div>
+                </div>
+                <div className="ml-metric-tile rounded-xl border p-2.5">
+                  <div className="text-[11px] text-[var(--ml-text-muted)]">
+                    Time Variance σ² (Meas / Theo)
+                  </div>
+                  <div className="mt-0.5 font-mono font-semibold text-[var(--ml-text-primary)] tabular-nums">
+                    {m.noiseVarianceMeasuredW.toFixed(5)} / {m.noiseVarianceTheoreticalW.toFixed(5)} W
+                  </div>
+                </div>
+                <div className="ml-metric-tile rounded-xl border p-2.5">
+                  <div className="text-[11px] text-[var(--ml-text-muted)]">
+                    Frequency Resolution Δf
+                  </div>
+                  <div className="mt-0.5 font-mono font-semibold text-[var(--ml-text-primary)] tabular-nums">
+                    {psdExp.dfHz.toFixed(1)} Hz (N={m.sampleCount})
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Statistical Noise Verification & Quantitative Measurements */}

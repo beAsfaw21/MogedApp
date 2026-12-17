@@ -150,7 +150,7 @@ export function SignalChainAnimator({
         refValues: slices.map((s) => s.message),
         refColor: palette.traceMessage,
         yScale: maxMsg,
-        badge: `SINAD ${result.measurements.outputSinadDb.toFixed(1)} dB`,
+        badge: `SNR ${result.measurements.outputSnrDb.toFixed(1)} dB`,
       },
     ];
 

@@ -37,6 +37,7 @@ export function createDefaultSimulationConfig(): SimulationConfig {
       pmDeviationRad: 1.5,
       demodulation: 'envelope',
       localOscPhaseErrorDeg: 0,
+      localOscFreqErrorHz: 0,
       receiverAgcEnabled: true,
     },
     channel: {
@@ -252,32 +253,32 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
 
   let cleanDemPower = 0;
   let outNoisePower = 0;
-  let sinadSigPower = 0;
-  let sinadErrPower = 0;
+  let outSigPower = 0;
+  let outErrPower = 0;
 
   for (let i = startW; i < endW; i++) {
     cleanDemPower += demodClean[i] * demodClean[i];
     const nDiff = demodulated[i] - demodClean[i];
     outNoisePower += nDiff * nDiff;
 
-    sinadSigPower += message[i] * message[i];
+    outSigPower += message[i] * message[i];
     const mDiff = demodulated[i] - message[i];
-    sinadErrPower += mDiff * mDiff;
+    outErrPower += mDiff * mDiff;
   }
   cleanDemPower /= interiorLen;
   outNoisePower /= interiorLen;
-  sinadSigPower /= interiorLen;
-  sinadErrPower /= interiorLen;
+  outSigPower /= interiorLen;
+  outErrPower /= interiorLen;
 
   const postDetectionSnrDb =
     !channel.awgnEnabled || outNoisePower <= 1e-12
       ? 60
       : Math.max(-20, Math.min(60, 10 * Math.log10(Math.max(1e-12, cleanDemPower) / outNoisePower)));
 
-  const outputSinadDb =
-    sinadErrPower <= 1e-12
+  const outputSnrDb =
+    outErrPower <= 1e-12
       ? 60
-      : Math.max(-20, Math.min(60, 10 * Math.log10(Math.max(1e-12, sinadSigPower) / sinadErrPower)));
+      : Math.max(-20, Math.min(60, 10 * Math.log10(Math.max(1e-12, outSigPower) / outErrPower)));
 
   const bwBounds = computeBandwidthBounds(txRx, source.frequencyHz);
   const carsonBandwidthHz = bwBounds.bandwidthHz;
@@ -322,7 +323,7 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
       noisePowerW: measuredNoisePowerW,
       preDetectionSnrDb,
       postDetectionSnrDb,
-      outputSinadDb,
+      outputSnrDb,
       peakTxAmplitudeV,
       rmsTxAmplitudeV: Math.sqrt(txPowerW),
       carsonBandwidthHz,

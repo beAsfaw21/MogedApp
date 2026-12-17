@@ -43,6 +43,8 @@ export const APPLICATION_EXPERIMENT_REGISTRY: {
       channelBandwidthKhz: 180,
       fmBeta: 3.2,
       messageFreqHz: 40,
+      dataRateKbps: 64,
+      radialVelocityKms: 3.2,
     },
   },
 
@@ -53,25 +55,24 @@ export const APPLICATION_EXPERIMENT_REGISTRY: {
     domain: 'Radar Engineering',
     experimentTitle: 'Radar Signal Processing Experiment',
     shortSubtitle:
-      'Analyze linear-FM chirp waveforms, matched-filter pulse compression, target range echoes, and Doppler velocity shifts.',
+      'Analyze ULA phased-array steering, linear-FM chirp pulse compression, stationary clutter rejection, and range/Doppler ambiguities.',
     engineType: 'radar-pulse-doppler',
-    simulationModelName: 'LFM Chirp + FFT Matched-Filter Pulse Compression & Doppler Engine',
+    simulationModelName: 'ULA Phased-Array + LFM Chirp Matched Filter & Pulse-Doppler Clutter Engine',
     beginnerOverview:
-      'A radar transmits a short high-energy pulse and listens for weak echoes bouncing off distant targets. Linear-FM (LFM) chirp modulation sweeps frequency across a wide pulse so a matched filter can compress the echo in time—delivering sharp range resolution (c / 2B) without needing impossibly high peak transmitter power.',
+      'A radar steers beams electronically using phased arrays, transmits frequency-swept LFM pulses so matched filtering yields sharp range resolution (c / 2B), and uses coherent Doppler FFTs across multiple pulses to separate moving targets from stationary ground clutter.',
     recommendedConditions:
-      'Start with Pulse Width τ = 10 μs, Chirp Bandwidth B = 20 MHz, Target Range = 18 km, and Velocity = +140 m/s.',
+      'Start with 16-element ULA (d/λ = 0.50), Pulse Width τ = 10 μs, Chirp Bandwidth B = 20 MHz, Range = 18 km, and Velocity = +140 m/s.',
     guidedSteps: [
-      'Compare the wide transmitted pulse duration against the razor-sharp spike at 18 km in the Matched-Filter Range Profile.',
-      'Toggle Pulse Compression Off (unmodulated pulse) and watch range resolution blur dramatically.',
-      'Drag Target Radial Velocity from +140 m/s to −220 m/s and watch the Doppler frequency shift flip sign.',
-      'Lower Radar SNR below 0 dB to see how matched-filter processing gain (BT = B·τ) pulls echoes out of thermal noise.',
+      'Experiment 1 (Phased Array): Vary Steering Angle and increase Element Spacing d/λ past 0.55 to see spatial grating lobes form.',
+      'Experiment 2 (Pulse Compression): Toggle LFM Pulse Compression Off vs. On and watch range resolution and low-SNR detection transform.',
+      'Experiment 3 (Pulse-Doppler & Ambiguity): Toggle Stationary Clutter, raise PRF to fold Target Range past R_unamb, or push velocity past ±v_unamb to observe Doppler aliasing.',
     ],
     assumptions: [
-      'Single-target point-scatterer complex baseband model (range delay mapped across one PRI range window up to c / (2·PRF)).',
-      'Two-way radar echo amplitude follows R⁻² relative normalization inside the receiver SNR setting so range peak alignment and compression gain stay clear at all ranges.',
-      'Doppler shift f_d = 2·v·f_c / c is evaluated across coherent pulse train samples (16-pulse CPI) for spectral velocity estimation.',
+      'Phased-array pattern models a far-field uniform linear array with progressive phase shift Δφ = −2π(d/λ)sin(θ0).',
+      'Two-way radar echo amplitude follows R⁻² relative normalization inside the receiver SNR setting so range peak alignment and compression gain stay clear.',
+      'Doppler shift fd = 2·v·fc / c is evaluated across a 16-pulse coherent processing interval (CPI) with optional zero-Doppler stationary clutter.',
     ],
-    relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4'],
+    relatedChapterIds: ['dc-ch1', 'dc-ch3', 'dc-ch4', 'dc-ch5'],
     defaultParams: {
       pulseWidthUs: 10,
       chirpBandwidthMhz: 20,
@@ -81,6 +82,10 @@ export const APPLICATION_EXPERIMENT_REGISTRY: {
       targetRangeKm: 18,
       targetVelocityMps: 140,
       snrDb: 8,
+      arrayElementCount: 16,
+      elementSpacingLambda: 0.5,
+      steeringAngleDeg: 15,
+      clutterEnabled: true,
     },
   },
 
@@ -91,23 +96,23 @@ export const APPLICATION_EXPERIMENT_REGISTRY: {
     domain: 'Optical Communications',
     experimentTitle: 'Optical Communication Experiment',
     shortSubtitle:
-      'Simulate 1550 nm complex-baseband I/Q optical modulation, fiber attenuation, chromatic dispersion, EDFA ASE noise, and DSP equalization.',
+      'Simulate 1550 nm complex-baseband I/Q optical modulation, launch power budgets, chromatic dispersion, EDFA ASE noise, and DSP equalization.',
     engineType: 'optical-coherent',
     simulationModelName: 'Educational Single-Polarization Complex-Baseband Optical Fiber Model',
     beginnerOverview:
       'Long-haul fiber links encode bits onto both the amplitude and phase (I/Q) of a 1550 nm infrared laser (~193 THz). Over tens of kilometers, chromatic dispersion causes different spectral components to travel at slightly different speeds, smearing symbols together—until coherent DSP reverses the dispersion.',
     recommendedConditions:
-      'Begin at 1550 nm, 80 km span, 64 GBaud QPSK with Chromatic Dispersion Compensation (CDC) enabled, then toggle CDC Off or switch to 16-QAM.',
+      'Begin at 1550 nm, 0 dBm launch power, 80 km span, 64 GBaud QPSK with Chromatic Dispersion Compensation (CDC) enabled, then toggle CDC Off or switch to 16-QAM.',
     guidedSteps: [
-      'Observe the clean QPSK constellation with CDC enabled at 80 km and inspect the calculated OSNR (dB).',
+      'Observe the clean QPSK constellation with CDC enabled at 80 km and inspect Received Optical Power (dBm) and OSNR (dB).',
       'Disable Chromatic Dispersion Compensation (CDC) and watch dispersion spin and smear the constellation cloud.',
       'Switch wavelength from 1550 nm (0.20 dB/km, D ≈ 17 ps/nm·km) to 1310 nm (0.35 dB/km, near-zero dispersion) to compare attenuation vs. dispersion.',
-      'Increase fiber length toward 140 km or switch to 16-QAM to see OSNR and laser phase noise erode BER.',
+      'Adjust Launch Power (dBm) and notice both linear OSNR gain and the Kerr nonlinear distortion threshold above +3 dBm.',
     ],
     assumptions: [
       'Educational approximation: models a single-polarization complex-baseband optical envelope around λ = 1550 nm or 1310 nm rather than full dual-polarization split-step nonlinear Schrödinger propagation.',
       'Chromatic dispersion applies exact quadratic frequency-domain phase transfer H_CD(ω) = exp(+j·0.5·β₂·L·ω²), inverted when DSP CDC equalization is enabled.',
-      'OSNR is derived from span loss (α·L), 0 dBm launch power per channel, and EDFA spontaneous emission noise figure in a 0.1 nm (12.5 GHz) reference bandwidth.',
+      'OSNR is derived from span loss (α·L), configurable optical launch power (default 0 dBm), and EDFA noise figure in a 0.1 nm (12.5 GHz) reference bandwidth.',
     ],
     relatedChapterIds: ['dc-ch1', 'dc-ch2', 'dc-ch4', 'dc-ch5'],
     defaultParams: {
@@ -120,6 +125,7 @@ export const APPLICATION_EXPERIMENT_REGISTRY: {
       edfaNoiseFigureDb: 5.0,
       cdCompensationEnabled: true,
       laserLinewidthKhz: 100,
+      launchPowerDbm: 0,
     },
   },
 
@@ -130,23 +136,23 @@ export const APPLICATION_EXPERIMENT_REGISTRY: {
     domain: 'Mobile & Wireless Networks',
     experimentTitle: 'Cellular and Wireless Communication Experiment',
     shortSubtitle:
-      'Experiment with ULA antenna beamforming, OFDM subcarriers, wideband multipath delay spread, and adaptive QAM constellations.',
+      'Experiment with ULA antenna beamforming, FSPL + blockage propagation, OFDM subcarriers, and adaptive QAM constellations.',
     engineType: 'wireless-ofdm-mimo',
-    simulationModelName: 'ULA Phased-Array Beamformer + Tapped-Delay Multipath OFDM-QAM Engine',
+    simulationModelName: 'ULA Phased-Array Beamformer + FSPL/Blockage + Multipath OFDM-QAM Engine',
     beginnerOverview:
       '5G/6G base stations pack dozens of tiny antennas together to focus RF energy into a narrow beam aimed straight at your phone (Massive MIMO beamforming), while splitting wideband data into hundreds of orthogonal OFDM subcarriers so urban building reflections do not scramble symbols.',
     recommendedConditions:
-      'Start at 28 GHz mmWave, 16 antennas aligned with User Angle +25°, 16-QAM modulation, and 120 ns multipath delay spread.',
+      'Start at 28 GHz mmWave, 16 antennas aligned with User Angle +25° at 120 m LOS, 16-QAM modulation, and 120 ns multipath delay spread.',
     guidedSteps: [
-      'Increase Antenna Elements from 4 to 64 and watch the polar/angular beam pattern sharpen and Array Gain rise.',
+      'Increase Antenna Elements from 4 to 64 and watch Array Gain rise (+6 to +18 dB) while beamwidth narrows—noting beamforming boosts SNR rather than multiplying spatial streams by N.',
       'Misalign Beam Steering Angle away from User Angle to observe received SNR and I/Q constellation collapse.',
-      'Increase Multipath Delay Spread from 40 ns to 350 ns and inspect the deep frequency-selective notches in |H(f)| across OFDM subcarriers.',
-      'Toggle One-Tap OFDM Frequency Equalization Off vs. On to see why OFDM makes multipath channels easy to equalize.',
+      'Compare 3.5 GHz vs. 28 GHz under User Distance and NLOS Blocked / Rain Fade channel conditions.',
+      'Toggle One-Tap OFDM Frequency Equalization Off vs. On across high delay spread to inspect |H(k)| correction.',
     ],
     assumptions: [
-      'Uniform Linear Array (ULA) with half-wavelength (λ/2) element spacing and isotropic element pattern over [-90°, +90°].',
-      '64-subcarrier FFT-based OFDM block with frequency-selective tapped-delay multipath channel + AWGN scaled by beamforming gain.',
-      'One-tap zero-forcing subcarrier equalization assumes accurate channel estimation per subcarrier.',
+      'Uniform Linear Array (ULA) with half-wavelength (λ/2) element spacing and single-stream beamforming.',
+      'Path-loss calculations use Friis FSPL relative to a 100 m 28 GHz baseline plus representative NLOS blockage (22 dB at 28 GHz, 8 dB at 3.5 GHz) and rain fade (10 dB at 28 GHz).',
+      '64-subcarrier FFT-based OFDM block assumes cyclic prefix exceeds maximum delay spread.',
     ],
     relatedChapterIds: ['dc-ch1', 'dc-ch4', 'dc-ch5', 'dc-ch7'],
     defaultParams: {
@@ -159,6 +165,8 @@ export const APPLICATION_EXPERIMENT_REGISTRY: {
       delaySpreadNs: 120,
       channelSnrDb: 16,
       ofdmEqualizationEnabled: true,
+      userDistanceM: 120,
+      channelCondition: 'los',
     },
   },
 
@@ -169,26 +177,27 @@ export const APPLICATION_EXPERIMENT_REGISTRY: {
     domain: 'Radio Broadcasting',
     experimentTitle: 'AM/FM Broadcasting Experiment',
     shortSubtitle:
-      'Compare AM envelope broadcasting and Wideband FM radio directly under matched noise, bandwidth, and audio tone conditions.',
+      'Compare MW AM Broadcast, VHF Aviation AM Voice, and VHF FM Broadcast under matched noise, bandwidth, and over-modulation conditions.',
     engineType: 'broadcast-cw',
-    simulationModelName: 'Calibrated Continuous-Wave AM Envelope vs. WBFM Quadrature Simulator',
+    simulationModelName: 'Calibrated Continuous-Wave AM (MW/Aviation) vs. WBFM Quadrature Simulator',
     beginnerOverview:
-      'AM broadcast stations fit inside tight 10 kHz channels using simple envelope receivers, making them vulnerable to atmospheric static and over-modulation. FM radio stations occupy 200 kHz channels (±75 kHz deviation) to achieve dramatic noise suppression above the FM threshold.',
+      'MW AM broadcast (10 kHz), VHF FM broadcast (200 kHz), and Aviation VHF AM (118–137 MHz, 8.33/25 kHz) serve distinct real-world requirements—trading power efficiency, spectral footprint, noise immunity, and simultaneous multi-user audibility.',
     recommendedConditions:
-      'Start in AM mode (μ = 0.85, 18 dB SNR), then click Switch to FM Broadcast at the exact same channel SNR to hear and measure the post-detection SNR jump.',
+      'Start in MW AM Broadcast (μ = 0.85, 18 dB SNR), toggle Aviation VHF AM to compare service parameters, then click Switch to FM Broadcast at equal SNR.',
     guidedSteps: [
-      'Inspect the Carrier Power vs. Sideband Power ratio in AM mode—notice how much power the unmodulated carrier consumes.',
+      'Compare MW AM Broadcast (540–1700 kHz, 10 kHz) against Aviation VHF AM (118–137 MHz, 8.33/25 kHz).',
       'Push AM Modulation Index μ past 1.0 to observe envelope phase-reversal distortion.',
-      'Switch Mode from AM to FM and compare Occupied Bandwidth (200 kHz scale) against Post-Detection SNR.',
+      'Switch Mode from AM to FM and compare Occupied Bandwidth (180–200 kHz) against Post-Detection SNR.',
       'Lower Channel SNR below 8 dB in FM mode to observe the classic FM threshold effect.',
     ],
     assumptions: [
-      'Broadcast carrier frequencies (540–1700 kHz AM, 88.1–107.9 MHz FM) label the real-world regulatory band while DSP synthesis runs on a scaled 640 Hz RF carrier at 8192 Hz sample rate.',
+      'Service labels (MW AM 540–1700 kHz, Aviation VHF 118–137 MHz, FM Broadcast 88.1–107.9 MHz) reflect regulatory bands while DSP synthesis runs on a scaled 640/704 Hz RF carrier.',
       'FM peak deviation (15–75 kHz) maps linearly to Carson modulation index β = Δf / 15 kHz for visualizable sidebands.',
     ],
     relatedChapterIds: ['dc-ch2', 'dc-ch3', 'dc-ch4'],
     defaultParams: {
       mode: 'am',
+      amService: 'mw-broadcast',
       amStationKhz: 1010,
       fmStationMhz: 98.5,
       amModulationIndex: 0.85,
@@ -207,24 +216,24 @@ export const APPLICATION_EXPERIMENT_REGISTRY: {
     domain: 'Digital Communication Systems',
     experimentTitle: 'Software-Defined Radio Experiment',
     shortSubtitle:
-      'Explore ADC quantization noise, Hilbert I/Q analytic conversion, windowed-sinc digital filtering, and I/Q imbalance in an SDR receiver.',
+      'Explore ADC quantization noise, Nyquist aliasing, Hilbert I/Q conversion, windowed-sinc FIR filtering, and I/Q imbalance in an SDR pipeline.',
     engineType: 'sdr-dsp',
-    simulationModelName: 'Complex I/Q DDC + Quantized ADC + FIR Filter + Hilbert SDR Engine',
+    simulationModelName: 'Complex I/Q DDC + Quantized ADC + Aliasing + FIR Filter + Hilbert SDR Engine',
     beginnerOverview:
-      'Instead of building fixed analog inductors and crystal filters for each radio standard, a Software-Defined Radio digitizes a wide swath of RF spectrum with an Analog-to-Digital Converter (ADC) and performs tuning, I/Q splitting, filtering, and demodulation purely in software math.',
+      'Instead of building fixed analog inductors and crystal filters for each radio standard, a Software-Defined Radio digitizes RF spectrum with an ADC and performs tuning, I/Q splitting, filtering, and demodulation purely in software math.',
     recommendedConditions:
-      'Start with 12-bit ADC, SSB-USB mode, 8192 sps DSP sample rate, and 0% I/Q imbalance, then inject I/Q imbalance or drop ADC bits.',
+      'Start with 12-bit ADC, SSB-USB mode, 8192 sps DSP sample rate, and 240 Hz tone; then vary tone frequency past fs/2 to test aliasing or inject I/Q imbalance.',
     guidedSteps: [
-      'Lower ADC Resolution from 12 bits down to 4 bits to see the quantization noise floor rise in the FFT spectrum.',
-      'Inject 15% I/Q Gain Imbalance or 15° Phase Imbalance—watch a mirror image spur appear on the opposite side of the carrier and compute Image Rejection Ratio (IRR).',
-      'Tighten the Digital Low-Pass Filter cutoff to inspect the FIR frequency response |H(f)| and recovered baseband fidelity.',
-      'Switch modulation between SSB-USB, AM, FM, and QPSK inside the same unified SDR receiver pipeline.',
+      'Lower ADC Resolution from 12 bits down to 4 bits to see the quantization noise floor and Δ step size change.',
+      'Inject 15% I/Q Gain Imbalance or 15° Phase Imbalance—watch a mirror image spur appear on the opposite side of DC and read IRR (dB).',
+      'Push Test Tone Frequency above Nyquist (fs/2) to observe spectral aliasing fold back inside the passband.',
+      'Tighten the Digital Low-Pass Filter cutoff to inspect the FIR frequency response |H(f)| and FFT bin resolution Δf.',
     ],
     assumptions: [
-      'Tuning frequency (70 MHz – 6 GHz) represents the RF front-end local oscillator; DSP stages operate on complex baseband I/Q samples after digital down-conversion.',
-      'FIR low-pass filter uses a 33-tap Hann-windowed sinc kernel applied directly to the I and Q baseband streams.',
+      'Software simulation models normalized ±1.25 V ADC quantization, complex DDC, 33-tap Hann-sinc FIR filtering, and aliasing; physical hardware also faces analog LO DC offset and front-end IP3 intermodulation.',
+      'Waveforms are mixed at an internal intermediate frequency fc_offset = 0.16·fs over 512 samples so two-sided FFT spurs, FIR skirts, and folded aliases remain clearly visible.',
     ],
-    relatedChapterIds: ['dc-ch1', 'dc-ch2', 'dc-ch3', 'dc-ch4'],
+    relatedChapterIds: ['dc-ch1', 'dc-ch2', 'dc-ch3', 'dc-ch4', 'dc-ch5'],
     defaultParams: {
       tuningFreqMhz: 915,
       sampleRateKsps: 8192,
@@ -235,6 +244,7 @@ export const APPLICATION_EXPERIMENT_REGISTRY: {
       iqPhaseImbalanceDeg: 0,
       snrDb: 24,
       hilbertEnabled: true,
+      toneFreqHz: 240,
     },
   },
 };

@@ -72,8 +72,8 @@ test('Sequential Analog Audio stages 0->1->2->3 match runAnalogAudioTransmission
   assert.equal(seq.artifacts[3].isPlayableAudio, true);
 
   assert.ok(
-    Math.abs(seq.finalResult.metrics.outputSinadDb - monoResult.metrics.outputSinadDb) < 1e-6,
-    'Sequential analog output SINAD must match one-shot pipeline'
+    Math.abs(seq.finalResult.metrics.outputSnrDb - monoResult.metrics.outputSnrDb) < 1e-6,
+    'Sequential analog output SNR must match one-shot pipeline'
   );
   assert.equal(seq.finalResult.recoveredSamples.length, monoResult.recoveredSamples.length);
   for (let i = 0; i < seq.finalResult.recoveredSamples.length; i += 20) {
@@ -106,7 +106,7 @@ test('Sequential Digital Audio stages preserve PCM playability in stages 0,1,2,3
 
   assert.equal(s3.finalResult.metrics.bitErrors, monoResult.metrics.bitErrors);
   assert.ok(
-    Math.abs(s3.finalResult.metrics.outputSinadDb - monoResult.metrics.outputSinadDb) < 1e-6
+    Math.abs(s3.finalResult.metrics.outputSnrDb - monoResult.metrics.outputSnrDb) < 1e-6
   );
 });
 

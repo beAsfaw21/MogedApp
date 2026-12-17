@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronUp, Cpu, Radio, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, ChevronDown, ChevronUp, Cpu, Radio, SlidersHorizontal } from 'lucide-react';
+import { AdvancedApplicationGuideView } from '../../components/applications/AdvancedApplicationGuideView';
 import { BeginnerApplicationsView } from '../../components/applications/BeginnerApplicationsView';
-import type { AppRoute } from '../../components/layout/Navbar';
 import { HorizontalCarousel } from '../../components/ui/HorizontalCarousel';
 import { ResilientImage } from '../../components/ui/ResilientImage';
 import { engineeringApplications } from '../../content/applications';
@@ -10,13 +10,15 @@ import {
   getExperimentById,
 } from '../../content/experiments/experimentRegistry';
 import { getChapterById } from '../../content/registry/curriculumRegistry';
+import type { NavigateFn } from '../../content/resourceNavigation';
 import { handleRovingTabKeyDown } from '../../utils/a11y';
+import { scrollIntoViewRespectingMotion } from '../../utils/motion';
 import type { EngineeringApplication } from '../../types/curriculum';
 
 type ApplicationsViewMode = 'beginner' | 'advanced';
 
 interface ApplicationsViewProps {
-  onNavigate: (route: AppRoute, options?: { chapterId?: string }) => void;
+  onNavigate: NavigateFn;
   onSimulateApplication: (app: EngineeringApplication) => void;
 }
 
@@ -26,6 +28,7 @@ const CHAPTER_FILTERS = [
   { id: 'dc-ch2', label: 'Ch 2 · AM, DSB & SSB' },
   { id: 'dc-ch3', label: 'Ch 3 · Angle Modulation' },
   { id: 'dc-ch4', label: 'Ch 4 · AWGN Links' },
+  { id: 'dc-ch5', label: 'Ch 5 · Digital Systems' },
 ];
 
 export function ApplicationsView({
@@ -35,6 +38,10 @@ export function ApplicationsView({
   const [viewMode, setViewMode] = useState<ApplicationsViewMode>('beginner');
   const [selectedChapterFilter, setSelectedChapterFilter] = useState<string>('all');
   const [expandedChainIds, setExpandedChainIds] = useState<Record<string, boolean>>({});
+  const [selectedAdvancedAppId, setSelectedAdvancedAppId] = useState<string>(
+    () => engineeringApplications[0]?.id ?? 'app-satellite-comms'
+  );
+  const advancedGuideRef = useRef<HTMLDivElement | null>(null);
 
   const filteredApplications = useMemo(() => {
     if (selectedChapterFilter === 'all') return engineeringApplications;
@@ -43,8 +50,31 @@ export function ApplicationsView({
     );
   }, [selectedChapterFilter]);
 
+  useEffect(() => {
+    if (
+      filteredApplications.length > 0 &&
+      !filteredApplications.some((a) => a.id === selectedAdvancedAppId)
+    ) {
+      setSelectedAdvancedAppId(filteredApplications[0].id);
+    }
+  }, [filteredApplications, selectedAdvancedAppId]);
+
+  const activeAdvancedApp = useMemo(
+    () =>
+      filteredApplications.find((a) => a.id === selectedAdvancedAppId) ??
+      filteredApplications[0],
+    [filteredApplications, selectedAdvancedAppId]
+  );
+
   const toggleChain = (appId: string) => {
     setExpandedChainIds((prev) => ({ ...prev, [appId]: !prev[appId] }));
+  };
+
+  const handleSelectAdvancedGuide = (appId: string) => {
+    setSelectedAdvancedAppId(appId);
+    window.requestAnimationFrame(() => {
+      scrollIntoViewRespectingMotion(advancedGuideRef.current, 'start');
+    });
   };
 
   return (
@@ -158,27 +188,33 @@ export function ApplicationsView({
           onSimulateApplication={onSimulateApplication}
         />
       ) : (
-        <div className="mt-5 sm:mt-8">
-          <div className="mb-4 flex items-center justify-between gap-2 text-xs font-mono uppercase tracking-wider text-[var(--ml-text-muted)]">
-            <span>System Architectures</span>
-            <span className="tabular-nums">{filteredApplications.length} systems shown</span>
-          </div>
-          <HorizontalCarousel
-            ariaLabel="System architectures"
-            mobileLayout="vertical"
-            recalcKey={`${selectedChapterFilter}-${filteredApplications.length}`}
-            hintLabel={`${filteredApplications.length} Systems`}
-          >
-            {filteredApplications.map((app) => {
-            const isChainOpen = Boolean(expandedChainIds[app.id]);
-            const linkedExp = app.experimentId
-              ? getExperimentById(app.experimentId)
-              : getExperimentByApplicationId(app.id);
-            return (
-              <article
-                key={app.id}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border ml-card ml-card-interactive min-w-0 md:w-[440px] lg:w-[485px] xl:w-[515px] md:shrink-0 md:snap-start"
-              >
+        <div className="mt-5 sm:mt-8 space-y-6 sm:space-y-8">
+          <div>
+            <div className="mb-4 flex items-center justify-between gap-2 text-xs font-mono uppercase tracking-wider text-[var(--ml-text-muted)]">
+              <span>System Architectures &amp; Undergraduate Engineering Guides</span>
+              <span className="tabular-nums">{filteredApplications.length} systems shown</span>
+            </div>
+            <HorizontalCarousel
+              ariaLabel="System architectures"
+              mobileLayout="vertical"
+              recalcKey={`${selectedChapterFilter}-${filteredApplications.length}`}
+              hintLabel={`${filteredApplications.length} Systems`}
+            >
+              {filteredApplications.map((app) => {
+                const isChainOpen = Boolean(expandedChainIds[app.id]);
+                const isGuideSelected = activeAdvancedApp?.id === app.id;
+                const linkedExp = app.experimentId
+                  ? getExperimentById(app.experimentId)
+                  : getExperimentByApplicationId(app.id);
+                return (
+                  <article
+                    key={app.id}
+                    className={`group flex flex-col justify-between overflow-hidden rounded-2xl border ml-card ml-card-interactive min-w-0 md:w-[440px] lg:w-[485px] xl:w-[515px] md:shrink-0 md:snap-start ${
+                      isGuideSelected
+                        ? 'border-[var(--ml-accent)] ring-1 ring-[var(--ml-accent)]/35'
+                        : ''
+                    }`}
+                  >
               <div className="min-w-0">
                 {app.imageUrl && (
                   <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]">
@@ -288,7 +324,7 @@ export function ApplicationsView({
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-t border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-4 py-3.5 sm:px-6 sm:py-4">
+              <div className="flex flex-col gap-2.5 border-t border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--ml-text-muted)]">
                   <span>Chapters:</span>
                   {app.relatedChapterIds.map((chId) => {
@@ -307,26 +343,53 @@ export function ApplicationsView({
                   })}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onSimulateApplication(app)}
-                  data-experiment-id={linkedExp?.experimentId ?? ''}
-                  aria-label={
-                    linkedExp
-                      ? `Simulate ${app.title} in ${linkedExp.experimentTitle}`
-                      : `Simulate ${app.title} in Laboratory`
-                  }
-                  className="ml-btn-primary min-h-[44px] w-full sm:w-auto rounded-xl px-4 py-2 text-sm whitespace-nowrap shrink-0"
-                >
-                  <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                  <span>Simulate in Laboratory</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectAdvancedGuide(app.id)}
+                    aria-pressed={isGuideSelected}
+                    className={
+                      isGuideSelected
+                        ? 'ml-btn-secondary !border-[var(--ml-accent)] !text-[var(--ml-accent-text)] min-h-[44px] w-full sm:w-auto justify-center whitespace-nowrap'
+                        : 'ml-btn-secondary min-h-[44px] w-full sm:w-auto justify-center whitespace-nowrap'
+                    }
+                  >
+                    <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{isGuideSelected ? 'Viewing Guide Below' : 'Open Engineering Guide'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onSimulateApplication(app)}
+                    data-experiment-id={linkedExp?.experimentId ?? ''}
+                    aria-label={
+                      linkedExp
+                        ? `Simulate ${app.title} in ${linkedExp.experimentTitle}`
+                        : `Simulate ${app.title} in Laboratory`
+                    }
+                    className="ml-btn-primary min-h-[44px] w-full sm:flex-1 rounded-xl px-4 py-2 text-sm whitespace-nowrap"
+                  >
+                    <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                    <span>Simulate in Lab</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </article>
           );
         })}
           </HorizontalCarousel>
+          </div>
+
+          {activeAdvancedApp && (
+            <div ref={advancedGuideRef} id="advanced-guide-workspace" className="scroll-mt-24">
+              <AdvancedApplicationGuideView
+                application={activeAdvancedApp}
+                onNavigate={onNavigate}
+                onSimulateApplication={onSimulateApplication}
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -35,7 +35,10 @@ export interface TxRxConfig {
   fmBeta: number; // Modulation index beta for FM (0.2 to 8)
   pmDeviationRad: number; // Phase sensitivity kp * Am (rad)
   demodulation: DemodulationScheme;
+  localOscPhaseErrorEnabled?: boolean; // Enables coherent LO phase offset
   localOscPhaseErrorDeg: number; // Coherent receiver phase offset (degrees)
+  localOscFreqErrorEnabled?: boolean; // Enables coherent LO frequency offset
+  localOscFreqErrorHz?: number; // Coherent receiver frequency offset (Hz)
   receiverAgcEnabled: boolean; // Compensates channel path attenuation at receiver
 }
 
@@ -96,7 +99,7 @@ export interface SignalMeasurements {
   noisePowerW: number;
   preDetectionSnrDb: number;
   postDetectionSnrDb: number;
-  outputSinadDb: number;
+  outputSnrDb: number;
   peakTxAmplitudeV: number;
   rmsTxAmplitudeV: number;
   carsonBandwidthHz: number;

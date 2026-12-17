@@ -6,8 +6,6 @@ import {
   ChevronDown,
   ChevronUp,
   FlaskConical,
-  HelpCircle,
-  Lightbulb,
 } from 'lucide-react';
 import type { AppRoute } from '../../components/layout/Navbar';
 import { MathFormula, MathText } from '../../components/ui/MathFormula';
@@ -23,12 +21,18 @@ import { AnalogNoisePerformancePanel } from '../../components/lab/AnalogNoisePer
 import { AngleModulationPanel } from '../../components/lab/AngleModulationPanel';
 import { AwgnChannelLabPanel } from '../../components/lab/AwgnChannelLabPanel';
 import { BesselCarsonLabPanel } from '../../components/lab/BesselCarsonLabPanel';
+import { ContinuousConvolutionLabPanel } from '../../components/lab/ContinuousConvolutionLabPanel';
+import { EnergyPowerSymmetryLabPanel } from '../../components/lab/EnergyPowerSymmetryLabPanel';
 import { FmPreDeEmphasisLabPanel } from '../../components/lab/FmPreDeEmphasisLabPanel';
+import { FourierPropertiesLabPanel } from '../../components/lab/FourierPropertiesLabPanel';
 import { FourierSeriesLabPanel } from '../../components/lab/FourierSeriesLabPanel';
 import { FourierTransformPulsePanel } from '../../components/lab/FourierTransformPulsePanel';
 import { HilbertTransformLabPanel } from '../../components/lab/HilbertTransformLabPanel';
+import { PllFmThresholdLabPanel } from '../../components/lab/PllFmThresholdLabPanel';
+import { RadioLinkBudgetLabPanel } from '../../components/lab/RadioLinkBudgetLabPanel';
 import { SignalChainAnimator } from '../../components/lab/SignalChainAnimator';
 import { SimulationPlaybackBar } from '../../components/lab/SimulationPlaybackBar';
+import { SuperhetReceiverLabPanel } from '../../components/lab/SuperhetReceiverLabPanel';
 import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
 import { getChapterById } from '../../content/registry/curriculumRegistry';
 import { getTradeoffsByTopicId } from '../../content/tradeoffs/tradeoffRegistry';
@@ -508,8 +512,6 @@ function TopicRenderer({
   onOpenInTradeoffLab,
 }: TopicRendererProps) {
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
-  const [quizSelection, setQuizSelection] = useState<Record<string, number>>({});
-  const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
   const [mobileOpenSections, setMobileOpenSections] = useState<Record<string, boolean>>({});
   const toggleMobileSection = (key: string) => {
     setMobileOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -548,8 +550,20 @@ function TopicRenderer({
   const [modIndex, setModIndex] = useState<number>(
     topic.simulation?.defaultParams.modulationIndex ?? 0.8
   );
+  const [loPhaseErrorEnabled, setLoPhaseErrorEnabled] = useState<boolean>(
+    Boolean(
+      topic.simulation?.defaultParams.localOscPhaseErrorDeg &&
+        topic.simulation.defaultParams.localOscPhaseErrorDeg !== 0
+    )
+  );
   const [loPhaseErrorDeg, setLoPhaseErrorDeg] = useState<number>(
     topic.simulation?.defaultParams.localOscPhaseErrorDeg ?? 0
+  );
+  const [loFreqErrorEnabled, setLoFreqErrorEnabled] = useState<boolean>(false);
+  const [loFreqErrorHz, setLoFreqErrorHz] = useState<number>(0);
+  const [attenuationDb, setAttenuationDb] = useState<number>(0);
+  const [awgnEnabled, setAwgnEnabled] = useState<boolean>(
+    topic.simulation?.defaultParams.awgnEnabled ?? false
   );
   const [snrDb, setSnrDb] = useState<number>(
     topic.simulation?.defaultParams.snrDb ?? 18
@@ -575,7 +589,13 @@ function TopicRenderer({
     setCarrierFreqHz(topic.simulation?.defaultParams.carrierFreqHz ?? 640);
     setHarmonicsCount(topic.simulation?.defaultParams.harmonicsCount ?? 7);
     setModIndex(topic.simulation?.defaultParams.modulationIndex ?? 0.8);
-    setLoPhaseErrorDeg(topic.simulation?.defaultParams.localOscPhaseErrorDeg ?? 0);
+    const defaultLoPhase = topic.simulation?.defaultParams.localOscPhaseErrorDeg ?? 0;
+    setLoPhaseErrorEnabled(defaultLoPhase !== 0);
+    setLoPhaseErrorDeg(defaultLoPhase);
+    setLoFreqErrorEnabled(false);
+    setLoFreqErrorHz(0);
+    setAttenuationDb(0);
+    setAwgnEnabled(topic.simulation?.defaultParams.awgnEnabled ?? false);
     setSnrDb(topic.simulation?.defaultParams.snrDb ?? 18);
     const defaultMod = topic.simulation?.defaultParams.modulationScheme;
     setSchemeOverride(defaultMod && defaultMod !== 'baseband' ? defaultMod : 'fm');
@@ -591,8 +611,6 @@ function TopicRenderer({
             ? 'pm'
             : 'fm'
     );
-    setQuizSelection({});
-    setRevealedHints({});
     setActiveCmpIndex(0);
     setMobileOpenSections({
       concepts:
@@ -650,30 +668,54 @@ function TopicRenderer({
     if (preset === 'am-modulation') {
       cfg.txRx.modulation = 'am';
       cfg.txRx.amModulationIndex = modIndex;
-      cfg.txRx.demodulation =
-        topic.simulation?.defaultParams.demodulationScheme === 'coherent'
-          ? demodOverride
-          : 'envelope';
-      cfg.channel.awgnEnabled = false;
+      cfg.txRx.demodulation = demodOverride;
+      cfg.txRx.localOscPhaseErrorEnabled = loPhaseErrorEnabled;
+      cfg.txRx.localOscPhaseErrorDeg = loPhaseErrorEnabled ? loPhaseErrorDeg : 0;
+      cfg.txRx.localOscFreqErrorEnabled = loFreqErrorEnabled;
+      cfg.txRx.localOscFreqErrorHz = loFreqErrorEnabled ? loFreqErrorHz : 0;
+      cfg.channel.attenuationDb = attenuationDb;
+      cfg.channel.awgnEnabled = awgnEnabled;
+      cfg.channel.snrDb = snrDb;
     } else if (preset === 'dsb-sc') {
       cfg.txRx.modulation = 'dsb-sc';
       cfg.txRx.demodulation = demodOverride;
-      cfg.txRx.localOscPhaseErrorDeg = loPhaseErrorDeg;
-      cfg.channel.awgnEnabled = false;
+      cfg.txRx.localOscPhaseErrorEnabled = loPhaseErrorEnabled;
+      cfg.txRx.localOscPhaseErrorDeg = loPhaseErrorEnabled ? loPhaseErrorDeg : 0;
+      cfg.txRx.localOscFreqErrorEnabled = loFreqErrorEnabled;
+      cfg.txRx.localOscFreqErrorHz = loFreqErrorEnabled ? loFreqErrorHz : 0;
+      cfg.channel.attenuationDb = attenuationDb;
+      cfg.channel.awgnEnabled = awgnEnabled;
+      cfg.channel.snrDb = snrDb;
     } else if (preset === 'ssb-usb') {
       cfg.txRx.modulation = schemeOverride === 'ssb-lsb' ? 'ssb-lsb' : 'ssb-usb';
       cfg.txRx.demodulation = 'coherent';
-      cfg.txRx.localOscPhaseErrorDeg = loPhaseErrorDeg;
-      cfg.channel.awgnEnabled = false;
+      cfg.txRx.localOscPhaseErrorEnabled = loPhaseErrorEnabled;
+      cfg.txRx.localOscPhaseErrorDeg = loPhaseErrorEnabled ? loPhaseErrorDeg : 0;
+      cfg.txRx.localOscFreqErrorEnabled = loFreqErrorEnabled;
+      cfg.txRx.localOscFreqErrorHz = loFreqErrorEnabled ? loFreqErrorHz : 0;
+      cfg.channel.attenuationDb = attenuationDb;
+      cfg.channel.awgnEnabled = awgnEnabled;
+      cfg.channel.snrDb = snrDb;
     } else if (preset === 'vsb-modulation') {
       cfg.txRx.modulation = 'vsb';
       cfg.txRx.demodulation = 'coherent';
-      cfg.channel.awgnEnabled = false;
+      cfg.txRx.localOscPhaseErrorEnabled = loPhaseErrorEnabled;
+      cfg.txRx.localOscPhaseErrorDeg = loPhaseErrorEnabled ? loPhaseErrorDeg : 0;
+      cfg.txRx.localOscFreqErrorEnabled = loFreqErrorEnabled;
+      cfg.txRx.localOscFreqErrorHz = loFreqErrorEnabled ? loFreqErrorHz : 0;
+      cfg.channel.attenuationDb = attenuationDb;
+      cfg.channel.awgnEnabled = awgnEnabled;
+      cfg.channel.snrDb = snrDb;
     } else if (preset === 'lo-phase-error') {
       cfg.txRx.modulation = 'dsb-sc';
       cfg.txRx.demodulation = 'coherent';
-      cfg.txRx.localOscPhaseErrorDeg = loPhaseErrorDeg;
-      cfg.channel.awgnEnabled = false;
+      cfg.txRx.localOscPhaseErrorEnabled = loPhaseErrorEnabled;
+      cfg.txRx.localOscPhaseErrorDeg = loPhaseErrorEnabled ? loPhaseErrorDeg : 0;
+      cfg.txRx.localOscFreqErrorEnabled = loFreqErrorEnabled;
+      cfg.txRx.localOscFreqErrorHz = loFreqErrorEnabled ? loFreqErrorHz : 0;
+      cfg.channel.attenuationDb = attenuationDb;
+      cfg.channel.awgnEnabled = awgnEnabled;
+      cfg.channel.snrDb = snrDb;
     } else if (preset === 'fm-modulation') {
       cfg.txRx.modulation = 'fm';
       cfg.txRx.fmBeta = modIndex;
@@ -719,23 +761,38 @@ function TopicRenderer({
     carrierFreqHz,
     harmonicsCount,
     modIndex,
+    loPhaseErrorEnabled,
     loPhaseErrorDeg,
+    loFreqErrorEnabled,
+    loFreqErrorHz,
+    attenuationDb,
+    awgnEnabled,
     snrDb,
     schemeOverride,
     demodOverride,
   ]);
 
   const visibleTraces: TraceKey[] = useMemo(() => {
+    const showReceived = attenuationDb > 0 || awgnEnabled;
     switch (simData.preset) {
       case 'fourier-gibbs':
         return ['message', 'fourierApprox'];
       case 'am-modulation':
-        return ['transmitted', 'envelope', 'demodulated'];
+        if (demodOverride === 'coherent') {
+          return showReceived
+            ? ['transmitted', 'received', 'message', 'demodulated']
+            : ['transmitted', 'message', 'demodulated'];
+        }
+        return showReceived
+          ? ['transmitted', 'received', 'envelope', 'demodulated']
+          : ['transmitted', 'envelope', 'demodulated'];
       case 'dsb-sc':
       case 'ssb-usb':
       case 'vsb-modulation':
       case 'lo-phase-error':
-        return ['message', 'demodulated', 'transmitted'];
+        return showReceived
+          ? ['message', 'received', 'demodulated', 'transmitted']
+          : ['message', 'demodulated', 'transmitted'];
       case 'fm-modulation':
       case 'pm-modulation':
         return ['transmitted', 'message', 'demodulated'];
@@ -745,7 +802,7 @@ function TopicRenderer({
       default:
         return ['message', 'fourierApprox'];
     }
-  }, [simData.preset]);
+  }, [simData.preset, attenuationDb, awgnEnabled, demodOverride]);
 
   const displayedEquations = useMemo(() => {
     if (topic.id !== 'ch3-topic-1') return topic.equations;
@@ -764,6 +821,8 @@ function TopicRenderer({
   }, [topic.id, topic.derivations, angleMode]);
 
   const isCustomLabPreset =
+    simData.preset === 'signals-energy-power-symmetry' ||
+    simData.preset === 'continuous-convolution-lab' ||
     simData.preset === 'fourier-series-complex' ||
     simData.preset === 'fourier-transform-pulse' ||
     simData.preset === 'hilbert-transform-lab' ||
@@ -772,7 +831,10 @@ function TopicRenderer({
     simData.preset === 'bessel-carson-lab' ||
     simData.preset === 'awgn-channel-lab' ||
     simData.preset === 'analog-noise-fom-lab' ||
-    simData.preset === 'fm-pre-de-emphasis-lab';
+    simData.preset === 'fm-pre-de-emphasis-lab' ||
+    simData.preset === 'pll-fm-threshold-lab' ||
+    simData.preset === 'superhet-receiver-lab' ||
+    simData.preset === 'radio-link-budget-lab';
 
   const topicWindowSamples = Math.min(320, simData.result.samples.length);
   const topicPlayback = useSimulationPlayback({
@@ -1074,8 +1136,33 @@ function TopicRenderer({
 
           {isCustomLabPreset ? (
             <div className="mt-6">
+              {simData.preset === 'signals-energy-power-symmetry' && (
+                <EnergyPowerSymmetryLabPanel />
+              )}
+              {simData.preset === 'continuous-convolution-lab' && (
+                <ContinuousConvolutionLabPanel />
+              )}
               {simData.preset === 'fourier-series-complex' && <FourierSeriesLabPanel />}
-              {simData.preset === 'fourier-transform-pulse' && <FourierTransformPulsePanel />}
+              {simData.preset === 'fourier-transform-pulse' && (
+                <div className="space-y-8">
+                  <FourierTransformPulsePanel />
+
+                  <div className="border-t border-[var(--ml-border-subtle)] pt-8 space-y-4">
+                    <div>
+                      <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">
+                        Additional Interactive Simulation · Chapter 1
+                      </div>
+                      <h3 className="mt-1 font-display text-lg sm:text-2xl font-bold text-[#17243a] dark:text-white">
+                        Fourier Transform Properties Explorer
+                      </h3>
+                      <p className="mt-1 text-sm sm:text-base text-[var(--ml-text-muted)]">
+                        Compare original and transformed signals simultaneously in the time and frequency domains across seven core continuous-time Fourier transform properties.
+                      </p>
+                    </div>
+                    <FourierPropertiesLabPanel />
+                  </div>
+                </div>
+              )}
               {simData.preset === 'hilbert-transform-lab' && <HilbertTransformLabPanel />}
               {simData.preset === 'am-family-compare' && <AmComparisonLabPanel />}
               {simData.preset === 'angle-fundamentals' && (
@@ -1085,6 +1172,9 @@ function TopicRenderer({
               {simData.preset === 'awgn-channel-lab' && <AwgnChannelLabPanel />}
               {simData.preset === 'analog-noise-fom-lab' && <AnalogNoisePerformancePanel />}
               {simData.preset === 'fm-pre-de-emphasis-lab' && <FmPreDeEmphasisLabPanel />}
+              {simData.preset === 'pll-fm-threshold-lab' && <PllFmThresholdLabPanel />}
+              {simData.preset === 'superhet-receiver-lab' && <SuperhetReceiverLabPanel />}
+              {simData.preset === 'radio-link-budget-lab' && <RadioLinkBudgetLabPanel />}
             </div>
           ) : (
             <>
@@ -1146,39 +1236,19 @@ function TopicRenderer({
                     />
                   </div>
                 ) : simData.preset === 'dsb-sc' ? (
-                  <div className="space-y-3">
-                    <div>
-                      <label htmlFor="topic-demod-select" className="block text-xs sm:text-sm font-medium text-[var(--ml-text-secondary)]">
-                        Receiver Detector
-                      </label>
-                      <select
-                        id="topic-demod-select"
-                        value={demodOverride}
-                        onChange={(e) => setDemodOverride(e.target.value as 'envelope' | 'coherent')}
-                        className="ml-select mt-1.5 w-full !text-xs sm:!text-sm"
-                      >
-                        <option value="coherent" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Coherent LO (Exact Recovery)</option>
-                        <option value="envelope" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Envelope Detector (Rectified Distortion)</option>
-                      </select>
-                    </div>
-                    <div>
-                      <div className="flex justify-between text-xs sm:text-sm">
-                        <label htmlFor="topic-dsb-lo-slider" className="font-medium text-[var(--ml-text-secondary)]">
-                          LO Phase Error (Δφ)
-                        </label>
-                        <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{loPhaseErrorDeg}°</span>
-                      </div>
-                      <input
-                        id="topic-dsb-lo-slider"
-                        type="range"
-                        min={0}
-                        max={90}
-                        step={5}
-                        value={loPhaseErrorDeg}
-                        onChange={(e) => setLoPhaseErrorDeg(Number(e.target.value))}
-                        className="moged-slider mt-2 w-full"
-                      />
-                    </div>
+                  <div>
+                    <label htmlFor="topic-demod-select" className="block text-xs sm:text-sm font-medium text-[var(--ml-text-secondary)]">
+                      Receiver Detector
+                    </label>
+                    <select
+                      id="topic-demod-select"
+                      value={demodOverride}
+                      onChange={(e) => setDemodOverride(e.target.value as 'envelope' | 'coherent')}
+                      className="ml-select mt-1.5 w-full !text-xs sm:!text-sm"
+                    >
+                      <option value="coherent" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Coherent LO (Exact Recovery)</option>
+                      <option value="envelope" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Envelope Detector (Rectified Distortion)</option>
+                    </select>
                   </div>
                 ) : simData.preset === 'ssb-usb' ? (
                   <div>
@@ -1203,23 +1273,11 @@ function TopicRenderer({
                     </div>
                   </div>
                 ) : simData.preset === 'lo-phase-error' ? (
-                  <div>
-                    <div className="flex justify-between text-xs sm:text-sm">
-                      <label htmlFor="topic-lo-slider" className="font-medium text-[var(--ml-text-secondary)]">
-                        LO Phase Sync Error (Δφ)
-                      </label>
-                      <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{loPhaseErrorDeg}°</span>
+                  <div className="ml-card rounded-lg border p-3 text-xs text-[var(--ml-text-body)]">
+                    <div className="font-semibold text-[var(--ml-accent-text)]">Coherent LO Sync</div>
+                    <div className="mt-1 font-mono text-[var(--ml-text-muted)]">
+                      y(t) ∝ m(t)cos(2πΔf·t + Δφ)
                     </div>
-                    <input
-                      id="topic-lo-slider"
-                      type="range"
-                      min={0}
-                      max={90}
-                      step={5}
-                      value={loPhaseErrorDeg}
-                      onChange={(e) => setLoPhaseErrorDeg(Number(e.target.value))}
-                      className="moged-slider mt-3 w-full"
-                    />
                   </div>
                 ) : simData.preset === 'scheme-snr-compare' ? (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1 min-w-0">
@@ -1348,6 +1406,174 @@ function TopicRenderer({
                 )}
               </div>
 
+              {(simData.preset === 'am-modulation' ||
+                simData.preset === 'dsb-sc' ||
+                simData.preset === 'ssb-usb' ||
+                simData.preset === 'vsb-modulation' ||
+                simData.preset === 'lo-phase-error') && (
+                <div className="ml-panel mt-3 rounded-xl border p-4 sm:p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-sm font-semibold text-[var(--ml-text-primary)]">
+                      Channel Attenuation &amp; Receiver LO Impairments
+                    </div>
+                    {simData.preset === 'am-modulation' && (
+                      <div className="flex items-center gap-2 text-xs">
+                        <label htmlFor="topic-am-demod-select" className="font-medium text-[var(--ml-text-secondary)]">
+                          AM Detector:
+                        </label>
+                        <select
+                          id="topic-am-demod-select"
+                          value={demodOverride}
+                          onChange={(e) => setDemodOverride(e.target.value as 'envelope' | 'coherent')}
+                          className="ml-select !min-h-[34px] !py-1 !text-xs"
+                        >
+                          <option value="envelope" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Envelope (Noncoherent)</option>
+                          <option value="coherent" className="bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]">Coherent LO</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    {/* A. Phase Error Toggle */}
+                    <div className="ml-card rounded-xl border p-3.5 space-y-2">
+                      <label className="flex min-h-[36px] items-center justify-between gap-2 text-xs sm:text-sm font-medium text-[var(--ml-text-primary)] cursor-pointer">
+                        <span>Phase Error Toggle (Δφ)</span>
+                        <input
+                          type="checkbox"
+                          checked={loPhaseErrorEnabled}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setLoPhaseErrorEnabled(checked);
+                            if (checked && loPhaseErrorDeg === 0) setLoPhaseErrorDeg(45);
+                          }}
+                          className="h-4 w-4 accent-[var(--ml-accent)] cursor-pointer"
+                        />
+                      </label>
+                      {loPhaseErrorEnabled ? (
+                        <div>
+                          <div className="flex justify-between text-xs">
+                            <span className="text-[var(--ml-text-muted)]">LO Phase Offset</span>
+                            <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{loPhaseErrorDeg}°</span>
+                          </div>
+                          <input
+                            type="range"
+                            aria-label="LO Phase Error in degrees"
+                            min={-180}
+                            max={180}
+                            step={5}
+                            value={loPhaseErrorDeg}
+                            onChange={(e) => setLoPhaseErrorDeg(Number(e.target.value))}
+                            className="moged-slider mt-2 w-full"
+                          />
+                        </div>
+                      ) : (
+                        <div className="text-xs text-[var(--ml-text-muted)]">Off (Δφ = 0°)</div>
+                      )}
+                    </div>
+
+                    {/* B. Frequency Error Toggle */}
+                    <div className="ml-card rounded-xl border p-3.5 space-y-2">
+                      <label className="flex min-h-[36px] items-center justify-between gap-2 text-xs sm:text-sm font-medium text-[var(--ml-text-primary)] cursor-pointer">
+                        <span>Frequency Error Toggle (Δf)</span>
+                        <input
+                          type="checkbox"
+                          checked={loFreqErrorEnabled}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setLoFreqErrorEnabled(checked);
+                            if (checked && loFreqErrorHz === 0) setLoFreqErrorHz(12);
+                          }}
+                          className="h-4 w-4 accent-[var(--ml-accent)] cursor-pointer"
+                        />
+                      </label>
+                      {loFreqErrorEnabled ? (
+                        <div>
+                          <div className="flex justify-between text-xs">
+                            <span className="text-[var(--ml-text-muted)]">LO Frequency Offset</span>
+                            <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{loFreqErrorHz} Hz</span>
+                          </div>
+                          <input
+                            type="range"
+                            aria-label="LO Frequency Error in Hz"
+                            min={-40}
+                            max={40}
+                            step={2}
+                            value={loFreqErrorHz}
+                            onChange={(e) => setLoFreqErrorHz(Number(e.target.value))}
+                            className="moged-slider mt-2 w-full"
+                          />
+                        </div>
+                      ) : (
+                        <div className="text-xs text-[var(--ml-text-muted)]">Off (Δf = 0 Hz)</div>
+                      )}
+                    </div>
+
+                    {/* C. Channel Attenuation Dial */}
+                    <div className="ml-card rounded-xl border p-3.5 space-y-2">
+                      <div className="flex justify-between text-xs sm:text-sm">
+                        <label htmlFor="topic-atten-slider" className="font-medium text-[var(--ml-text-primary)]">
+                          Channel Attenuation
+                        </label>
+                        <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{attenuationDb} dB</span>
+                      </div>
+                      <input
+                        id="topic-atten-slider"
+                        type="range"
+                        min={0}
+                        max={24}
+                        step={1}
+                        value={attenuationDb}
+                        onChange={(e) => setAttenuationDb(Number(e.target.value))}
+                        className="moged-slider mt-2 w-full"
+                      />
+                      <div className="text-[11px] text-[var(--ml-text-muted)]">
+                        Attenuates r(t) before demodulation; equal signal &amp; channel noise scaling preserves SNR.
+                      </div>
+                    </div>
+
+                    {/* Channel AWGN Toggle */}
+                    <div className="ml-card rounded-xl border p-3.5 space-y-2">
+                      <label className="flex min-h-[36px] items-center justify-between gap-2 text-xs sm:text-sm font-medium text-[var(--ml-text-primary)] cursor-pointer">
+                        <span>Channel AWGN</span>
+                        <input
+                          type="checkbox"
+                          checked={awgnEnabled}
+                          onChange={(e) => setAwgnEnabled(e.target.checked)}
+                          className="h-4 w-4 accent-[var(--ml-accent)] cursor-pointer"
+                        />
+                      </label>
+                      {awgnEnabled ? (
+                        <div>
+                          <div className="flex justify-between text-xs">
+                            <span className="text-[var(--ml-text-muted)]">Channel SNR</span>
+                            <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">{snrDb} dB</span>
+                          </div>
+                          <input
+                            type="range"
+                            aria-label="Channel SNR in dB"
+                            min={4}
+                            max={30}
+                            step={1}
+                            value={snrDb}
+                            onChange={(e) => setSnrDb(Number(e.target.value))}
+                            className="moged-slider mt-2 w-full"
+                          />
+                        </div>
+                      ) : (
+                        <div className="text-xs text-[var(--ml-text-muted)]">Noiseless channel</div>
+                      )}
+                    </div>
+                  </div>
+
+                  {simData.cfg.txRx.demodulation === 'envelope' && (loPhaseErrorEnabled || loFreqErrorEnabled) && (
+                    <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-3 py-2 text-xs text-[var(--ml-text-secondary)]">
+                      Noncoherent Envelope Detector selected: LO phase/frequency mismatches do not affect envelope detection. Select Coherent LO to inspect synchronous phase/frequency errors.
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Live Plots & Dynamic Propagation */}
               <div className="mt-4 sm:mt-6 space-y-4 sm:space-y-5">
                 <SimulationPlaybackBar
@@ -1419,11 +1645,17 @@ function TopicRenderer({
               </div>
 
               {/* Real-time Numerical Readouts */}
-              <div className="ml-panel mt-4 sm:mt-5 grid grid-cols-2 gap-3 sm:gap-4 rounded-xl border p-3.5 sm:p-5 lg:grid-cols-2 xl:grid-cols-4">
+              <div className="ml-panel mt-4 sm:mt-5 grid grid-cols-2 gap-3 sm:gap-4 rounded-xl border p-3.5 sm:p-5 sm:grid-cols-3 xl:grid-cols-5">
                 <div className="min-w-0">
                   <div className="text-xs sm:text-sm text-[var(--ml-text-muted)]">Tx Power</div>
                   <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-[#17243a] dark:text-white tabular-nums truncate">
                     {simData.result.measurements.txPowerW.toFixed(3)} W
+                  </div>
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs sm:text-sm text-[var(--ml-text-muted)]">Rx Power</div>
+                  <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-[#17243a] dark:text-white tabular-nums truncate">
+                    {simData.result.measurements.rxSignalPowerW.toFixed(4)} W
                   </div>
                 </div>
                 <div className="min-w-0">
@@ -1441,9 +1673,9 @@ function TopicRenderer({
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm text-[var(--ml-text-muted)]">Output SINAD</div>
+                  <div className="text-xs sm:text-sm text-[var(--ml-text-muted)]">Output SNR</div>
                   <div className="mt-0.5 sm:mt-1 font-mono text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums truncate">
-                    {simData.result.measurements.outputSinadDb.toFixed(1)} dB
+                    {simData.result.measurements.outputSnrDb.toFixed(1)} dB
                   </div>
                 </div>
               </div>
@@ -1452,9 +1684,9 @@ function TopicRenderer({
         </section>
       )}
 
-      {/* 11 & 12. Practical Applications & Worked Examples */}
-      <section className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 min-w-0">
-        <div className="ml-card min-w-0 rounded-2xl border p-5 sm:p-7">
+      {/* 11. Practical Applications */}
+      {topic.practicalApplications.length > 0 && (
+        <section className="ml-card min-w-0 rounded-2xl border p-5 sm:p-7">
           <MobileCollapsibleBlock
             title={`Practical Applications (${topic.practicalApplications.length})`}
             subtitle={topic.practicalApplications[0]?.system}
@@ -1471,42 +1703,8 @@ function TopicRenderer({
               ))}
             </div>
           </MobileCollapsibleBlock>
-        </div>
-
-        <div className="ml-card min-w-0 rounded-2xl border p-5 sm:p-7">
-          <MobileCollapsibleBlock
-            title={`Worked Examples (${topic.workedExamples.length})`}
-            subtitle={topic.workedExamples[0]?.title}
-            isOpen={Boolean(mobileOpenSections.examples)}
-            onToggle={() => toggleMobileSection('examples')}
-          >
-            <h2 className="hidden md:block ml-h2">Worked Examples</h2>
-            <div className="mt-1 md:mt-4 divide-y divide-[var(--ml-border-subtle)]">
-              {topic.workedExamples.map((ex) => (
-                <div key={ex.id} className="min-w-0 py-4 first:pt-0 last:pb-0">
-                  <div className="text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">{ex.title}</div>
-                  <p className="mt-1 text-sm sm:text-[15px] leading-relaxed text-[var(--ml-text-muted)]">{ex.problemStatement}</p>
-                  <div className="mt-3 space-y-2.5 text-sm sm:text-[15px] text-[var(--ml-text-body)]">
-                    {ex.steps.map((s) => (
-                      <div key={s.label} className="min-w-0">
-                        <span className="font-semibold text-[var(--ml-accent-text)]"><MathText text={s.label} />:</span> <MathText text={s.explanation} />
-                        {s.mathLatex && (
-                          <div className="ml-plot mt-1.5 max-w-full rounded-lg border px-3 py-2 min-w-0">
-                            <MathFormula latex={s.mathLatex} displayMode />
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="ml-callout-accent mt-3.5 text-sm sm:text-[15px] font-semibold text-emerald-700 dark:text-emerald-300">
-                    Answer: {ex.finalAnswer}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </MobileCollapsibleBlock>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 12.5 Engineering Trade-off Lab Comparison for Topic */}
       {topicComparisons.length > 0 && (
@@ -1539,11 +1737,9 @@ function TopicRenderer({
         </section>
       )}
 
-      {/* 13 & 14. Common Misconceptions & Exercises */}
-      {(topic.misconceptions.length > 0 || topic.exercises.length > 0) && (
-      <section className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 min-w-0">
-        {topic.misconceptions.length > 0 && (
-        <div className="ml-card min-w-0 rounded-2xl border p-5 sm:p-7">
+      {/* 13. Common Misconceptions */}
+      {topic.misconceptions.length > 0 && (
+        <section className="ml-card min-w-0 rounded-2xl border p-5 sm:p-7">
           <MobileCollapsibleBlock
             title={`Common Misconceptions (${topic.misconceptions.length})`}
             subtitle={topic.misconceptions[0]?.myth}
@@ -1561,122 +1757,6 @@ function TopicRenderer({
               ))}
             </div>
           </MobileCollapsibleBlock>
-        </div>
-        )}
-
-        {topic.exercises.length > 0 && (
-        <div className="ml-card min-w-0 rounded-2xl border p-5 sm:p-7">
-          <MobileCollapsibleBlock
-            title={`Practice Exercises (${topic.exercises.length})`}
-            subtitle="Self-study problems with hints & solutions"
-            isOpen={Boolean(mobileOpenSections.exercises)}
-            onToggle={() => toggleMobileSection('exercises')}
-          >
-            <h2 className="hidden md:block ml-h2">Practice Exercises</h2>
-            <div className="mt-1 md:mt-4 divide-y divide-[var(--ml-border-subtle)]">
-              {topic.exercises.map((exe) => {
-                const revealed = Boolean(revealedHints[exe.id]);
-                return (
-                  <div key={exe.id} className="min-w-0 py-4 first:pt-0 last:pb-0 text-sm sm:text-[15px]">
-                    <p className="leading-relaxed text-[var(--ml-text-primary)]"><MathText text={exe.prompt} /></p>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setRevealedHints((prev) => ({ ...prev, [exe.id]: !prev[exe.id] }))
-                      }
-                      aria-expanded={revealed}
-                      className="ml-btn-quiet mt-2 !px-0 font-semibold !text-[var(--ml-accent-text)] hover:!bg-transparent"
-                    >
-                      <Lightbulb className="h-4 w-4" aria-hidden="true" />
-                      <span>{revealed ? 'Hide Hint & Solution' : 'Reveal Hint & Solution'}</span>
-                    </button>
-                    {revealed && (
-                      <div className="ml-callout-accent ml-reveal mt-2.5 space-y-1.5 text-sm leading-relaxed">
-                        <div className="text-[var(--ml-text-body)]"><strong className="text-[var(--ml-text-primary)]">Hint:</strong> <MathText text={exe.hint} /></div>
-                        <div className="text-emerald-700 dark:text-emerald-300 font-medium"><strong>Solution:</strong> <MathText text={exe.solutionSummary} /></div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </MobileCollapsibleBlock>
-        </div>
-        )}
-      </section>
-      )}
-
-      {/* 15. Knowledge Check */}
-      {topic.knowledgeCheck.length > 0 && (
-        <section className="ml-card rounded-2xl border p-5 sm:p-8">
-          <div className="flex items-center gap-2.5">
-            <HelpCircle className="h-5 w-5 text-[var(--ml-accent-text)] shrink-0" aria-hidden="true" />
-            <h2 className="ml-h2">Knowledge Check</h2>
-          </div>
-
-          <div className="mt-4 sm:mt-5 space-y-5 sm:space-y-6">
-            {topic.knowledgeCheck.map((q) => {
-              const selectedIdx = quizSelection[q.id];
-              const answered = selectedIdx !== undefined;
-              const isCorrect = selectedIdx === q.correctIndex;
-
-              return (
-                <div key={q.id} className="ml-panel rounded-xl border p-4 sm:p-6">
-                  <p className="text-[15px] sm:text-lg font-medium text-[var(--ml-text-primary)] leading-relaxed"><MathText text={q.prompt} /></p>
-                  <div className="mt-3.5 sm:mt-4 grid gap-2.5 sm:gap-3 sm:grid-cols-2">
-                    {q.options.map((opt, idx) => {
-                      const isPicked = selectedIdx === idx;
-                      const letter = String.fromCharCode(65 + idx);
-                      let btnStyle =
-                        'ml-card border text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)]';
-                      let badgeStyle =
-                        'border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)]';
-                      if (answered) {
-                        if (idx === q.correctIndex) {
-                          btnStyle = 'border-emerald-600/60 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-500/12 dark:text-emerald-200';
-                          badgeStyle = 'border-emerald-600/40 bg-emerald-600 text-white';
-                        } else if (isPicked) {
-                          btnStyle = 'border-rose-600/60 bg-rose-50 text-rose-900 dark:border-rose-500/60 dark:bg-rose-500/12 dark:text-rose-200';
-                          badgeStyle = 'border-rose-600/40 bg-rose-600 text-white';
-                        }
-                      }
-
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() =>
-                            setQuizSelection((prev) => ({ ...prev, [q.id]: idx }))
-                          }
-                          aria-pressed={isPicked}
-                          className={`flex min-h-[46px] items-start gap-2.5 rounded-xl border px-3.5 sm:px-4 py-2.5 sm:py-3 text-left text-sm sm:text-[15px] font-medium transition-colors cursor-pointer ${btnStyle}`}
-                        >
-                          <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${badgeStyle}`} aria-hidden="true">
-                            {letter}
-                          </span>
-                          <span>{opt}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {answered && (
-                    <div
-                      role="status"
-                      aria-live="polite"
-                      className={`ml-reveal mt-3.5 sm:mt-4 rounded-xl border px-3.5 py-2.5 text-sm sm:text-[15px] leading-relaxed ${
-                        isCorrect
-                          ? 'border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
-                          : 'border-amber-600/30 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300'
-                      }`}
-                    >
-                      <span className="font-semibold">{isCorrect ? 'Correct: ' : 'Review: '}</span>
-                      <MathText text={q.explanation} />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
         </section>
       )}
 

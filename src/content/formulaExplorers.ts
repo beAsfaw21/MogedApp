@@ -345,9 +345,10 @@ export const formulaExplorerModels: Record<string, FormulaExplorerModel> = {
     compute: ({ beta, gammaDb }) => {
       const fomLinear = 1.5 * beta * beta;
       const fomDb = 10 * Math.log10(fomLinear);
-      const snrOutDb = gammaDb + fomDb;
+      const gammaLinear = Math.pow(10, gammaDb / 10);
+      const snrOutDb = 10 * Math.log10(gammaLinear * fomLinear);
       // Approximate pre-detection SNR = gamma / (2*(beta+1))
-      const preDetSnrDb = gammaDb - 10 * Math.log10(2 * (beta + 1));
+      const preDetSnrDb = 10 * Math.log10(gammaLinear / (2 * (beta + 1)));
       const belowThreshold = preDetSnrDb < 10.5;
       return {
         outputs: [

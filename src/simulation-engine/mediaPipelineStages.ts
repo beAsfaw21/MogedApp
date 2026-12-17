@@ -19,7 +19,7 @@ import {
   computeAudioSpectrum,
   computeBlockHilbert,
   computeMeanSquare,
-  computeSinadDb,
+  computeOutputSnrDb,
   computeSpectrumCorrelation,
   computeWaveformEnvelope,
   generateGaussianNoise,
@@ -252,7 +252,7 @@ export function runAudioPipelineStage(
           txBits[i * bitsPerSample + (bitsPerSample - 1 - b)] = (code >> b) & 1;
         }
       }
-      const quantizationSnrDb = computeSinadDb(prevContext.originalResampled, quantizedClean);
+      const quantizationSnrDb = computeOutputSnrDb(prevContext.originalResampled, quantizedClean);
       const packetBits = 512;
       const totalPackets = Math.ceil(txBits.length / packetBits);
       const spec = computeAudioSpectrum(quantizedClean, fsBase, 256).slice(0, 96);
@@ -638,7 +638,7 @@ export function runAudioPipelineStage(
 
     const origSpec = computeAudioSpectrum(originalResampled, fsBase, 512);
     const recSpec = computeAudioSpectrum(recovered, fsBase, 512);
-    const outputSinadDb = computeSinadDb(originalResampled, recovered);
+    const outputSnrDb = computeOutputSnrDb(originalResampled, recovered);
     const spectralCorrelation = computeSpectrumCorrelation(origSpec, recSpec);
     const bitErrors = prevContext.bitErrors ?? 0;
     const totalBits = prevContext.totalBits ?? 1;
@@ -711,7 +711,7 @@ export function runAudioPipelineStage(
           label: 'Decoded Audio Output',
           summary: `Reconstructed audio after hard-decision demapping and ${Math.round(baseCutoff)} Hz LPF.`,
           metrics: [
-            { label: 'End-to-End SINAD', value: `${outputSinadDb.toFixed(1)} dB` },
+            { label: 'End-to-End Output SNR', value: `${outputSnrDb.toFixed(1)} dB` },
             { label: 'Spectral Corr', value: `${(spectralCorrelation * 100).toFixed(1)}%` },
           ],
           waveformPreview: recSnip,
@@ -729,7 +729,7 @@ export function runAudioPipelineStage(
         carrierPowerPct: null,
         sidebandPowerPct: null,
         preDetectionSnrDb: effSnrDb,
-        outputSinadDb,
+        outputSnrDb,
         spectralCorrelation,
         clippingPct: 0,
         bitErrors,
@@ -753,14 +753,14 @@ export function runAudioPipelineStage(
       label: 'Decoded Audio Output',
       summary: `Reconstructed audio after hard-decision demapping and ${Math.round(baseCutoff)} Hz DAC LPF.`,
       isPlayableAudio: true,
-      audioNote: `Final filtered audio WAV ready at ${fsBase} Hz (SINAD ${outputSinadDb.toFixed(1)} dB).`,
+      audioNote: `Final filtered audio WAV ready at ${fsBase} Hz (Output SNR ${outputSnrDb.toFixed(1)} dB).`,
       sampleRateHz: fsBase,
       audioSamples: recovered,
       waveformPreview: Array.from(recovered.subarray(0, Math.min(180, recovered.length))),
       envelope: finalResult.recoveredEnvelope,
       spectrumDb: recSpec.slice(0, 96),
       metrics: [
-        { label: 'Output SINAD', value: `${outputSinadDb.toFixed(1)} dB` },
+        { label: 'Output SNR', value: `${outputSnrDb.toFixed(1)} dB` },
         { label: 'Spectral Corr', value: `${(spectralCorrelation * 100).toFixed(1)}%` },
         { label: 'BER', value: measuredBer.toExponential(2) },
       ],
@@ -876,7 +876,7 @@ export function runAudioPipelineStage(
   const origAligned = originalResampled.subarray(0, recovered.length);
   const origSpec = computeAudioSpectrum(origAligned, fsBase, 512);
   const recSpec = computeAudioSpectrum(recovered, fsBase, 512);
-  const outputSinadDb = computeSinadDb(origAligned, recovered);
+  const outputSnrDb = computeOutputSnrDb(origAligned, recovered);
   const spectralCorrelation = computeSpectrumCorrelation(origSpec, recSpec);
 
   const carrierPowerW = config.mode === 'am' ? (ac * ac) / 2 : 0;
@@ -943,7 +943,7 @@ export function runAudioPipelineStage(
         label: 'Recovered Audio m̂(t)',
         summary: `Demodulated and low-pass reconstructed back to ${fsBase} Hz PCM.`,
         metrics: [
-          { label: 'Output SINAD', value: `${outputSinadDb.toFixed(1)} dB` },
+          { label: 'Output SNR', value: `${outputSnrDb.toFixed(1)} dB` },
           { label: 'Sample Rate', value: `${fsBase} Hz` },
         ],
         waveformPreview: Array.from(recovered.subarray(0, snipBase)),
@@ -961,7 +961,7 @@ export function runAudioPipelineStage(
       carrierPowerPct,
       sidebandPowerPct,
       preDetectionSnrDb,
-      outputSinadDb,
+      outputSnrDb,
       spectralCorrelation,
       clippingPct: (clippedCount / Math.max(1, recovered.length)) * 100,
       bitErrors: null,
@@ -985,14 +985,14 @@ export function runAudioPipelineStage(
     label: 'Recovered Audio m̂(t)',
     summary: `Demodulated (${config.mode.toUpperCase()}) and low-pass filtered back to ${fsBase} Hz playable WAV.`,
     isPlayableAudio: true,
-    audioNote: `Final demodulated WAV ready at ${fsBase} Hz (SINAD ${outputSinadDb.toFixed(1)} dB).`,
+    audioNote: `Final demodulated WAV ready at ${fsBase} Hz (Output SNR ${outputSnrDb.toFixed(1)} dB).`,
     sampleRateHz: fsBase,
     audioSamples: recovered,
     waveformPreview: Array.from(recovered.subarray(0, Math.min(180, recovered.length))),
     envelope: finalResult.recoveredEnvelope,
     spectrumDb: recSpec.slice(0, 96),
     metrics: [
-      { label: 'Output SINAD', value: `${outputSinadDb.toFixed(1)} dB` },
+      { label: 'Output SNR', value: `${outputSnrDb.toFixed(1)} dB` },
       { label: 'Spectral Corr', value: `${(spectralCorrelation * 100).toFixed(1)}%` },
       { label: 'Clipping', value: `${finalResult.metrics.clippingPct.toFixed(2)}%` },
     ],
@@ -1510,7 +1510,7 @@ export function runVideoPipelineStage(
     let audioBitErrors = 0;
     let audioTotalBits = 0;
     let audioRecovered: Float32Array | null = null;
-    let audioSinadDb: number | null = null;
+    let audioOutputSnrDb: number | null = null;
 
     if (audioAsset && audioAsset.samples.length > 0) {
       const audioCfg: AudioTransmissionConfig = {
@@ -1539,7 +1539,7 @@ export function runVideoPipelineStage(
       audioBitErrors = a2.context.bitErrors ?? 0;
       audioTotalBits = a2.context.totalBits ?? 0;
       audioRecovered = a3.finalResult?.recoveredSamples ?? null;
-      audioSinadDb = a3.finalResult?.metrics.outputSinadDb ?? null;
+      audioOutputSnrDb = a3.finalResult?.metrics.outputSnrDb ?? null;
     }
 
     const totalBitsAll = (prevContext.totalBits ?? 0) + audioTotalBits;
@@ -1565,7 +1565,7 @@ export function runVideoPipelineStage(
       audioRxBits,
       audioRxRaw,
       audioRecovered,
-      audioSinadDb,
+      audioOutputSnrDb,
       audioBitErrors,
       audioTotalBits,
     };
@@ -1764,7 +1764,7 @@ export function runVideoPipelineStage(
       minPsnrDb,
       meanSsim,
       corruptedFramesCount,
-      audioSinadDb: prevContext.audioSinadDb ?? null,
+      audioOutputSnrDb: prevContext.audioOutputSnrDb ?? null,
       processingTimeMs: durationMs,
     },
     assumptions: [
@@ -1785,7 +1785,7 @@ export function runVideoPipelineStage(
     audioSamples: prevContext.audioRecovered ?? null,
     audioSampleRateHz: prevContext.audioSampleRateHz ?? null,
     audioNote: prevContext.audioRecovered
-      ? `Final reconstructed synchronized digital audio ready (SINAD ${prevContext.audioSinadDb?.toFixed(1) ?? '—'} dB).`
+      ? `Final reconstructed synchronized digital audio ready (Output SNR ${prevContext.audioOutputSnrDb?.toFixed(1) ?? '—'} dB).`
       : 'No audio track.',
     metrics: [
       { label: 'Mean PSNR', value: `${meanPsnrDb.toFixed(2)} dB` },

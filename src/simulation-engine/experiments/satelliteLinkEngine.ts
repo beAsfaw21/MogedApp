@@ -14,7 +14,12 @@ export interface SatelliteLinkSimulationOutput {
   eirpDbw: number;
   receivedPowerDbw: number;
   noisePowerDbw: number;
+  noiseSpectralDensityDbwHz: number;
   cn0DbHz: number;
+  ebNoDb: number;
+  dataRateKbps: number;
+  propagationDelayMs: number;
+  dopplerShiftKhz: number;
   preDetectionSnrDb: number;
   postDetectionSnrDb: number;
   linkMarginDb: number;
@@ -40,10 +45,16 @@ export function runSatelliteLinkSimulation(
     eirpDbw - fsplDb - atmosphericLossDb + params.rxAntennaGainDbi;
 
   const bwHz = Math.max(1000, params.channelBandwidthKhz * 1000);
+  const dataRateKbps = Math.max(1, params.dataRateKbps ?? 64);
+  const dataRateBps = dataRateKbps * 1000;
   const noisePowerW = BOLTZMANN_K * params.noiseTempK * bwHz;
   const noisePowerDbw = 10 * Math.log10(noisePowerW);
-  const cn0DbHz =
-    receivedPowerDbw - 10 * Math.log10(BOLTZMANN_K * params.noiseTempK);
+  const noiseSpectralDensityDbwHz = 10 * Math.log10(BOLTZMANN_K * params.noiseTempK);
+  const cn0DbHz = receivedPowerDbw - noiseSpectralDensityDbwHz;
+  const ebNoDb = cn0DbHz - 10 * Math.log10(dataRateBps);
+  const propagationDelayMs = (distM / SPEED_OF_LIGHT) * 1000;
+  const radialVelMps = (params.radialVelocityKms ?? 3.2) * 1000;
+  const dopplerShiftKhz = ((radialVelMps / SPEED_OF_LIGHT) * freqHz) / 1000;
   const preDetectionSnrDb = receivedPowerDbw - noisePowerDbw;
 
   // Map link-budget SNR cleanly into waveform engine (-4 to 35 dB numeric window)
@@ -96,7 +107,12 @@ export function runSatelliteLinkSimulation(
       eirpDbw,
       receivedPowerDbw,
       noisePowerDbw,
+      noiseSpectralDensityDbwHz,
       cn0DbHz,
+      ebNoDb,
+      dataRateKbps,
+      propagationDelayMs,
+      dopplerShiftKhz,
       preDetectionSnrDb,
       postDetectionSnrDb: preDetectionSnrDb + processingGainDb,
       linkMarginDb: preDetectionSnrDb - 10.0,
@@ -193,7 +209,7 @@ export function runSatelliteLinkSimulation(
   }
 
   const digitalBer = bitErrors / totalBits;
-  const requiredSnrDb = params.modulation === 'bpsk' ? 9.6 : 10.6;
+  const requiredEbNoDb = 9.6; // Uncoded BER ~ 1e-5 benchmark for BPSK & QPSK
 
   return {
     fsplDb,
@@ -202,11 +218,16 @@ export function runSatelliteLinkSimulation(
     eirpDbw,
     receivedPowerDbw,
     noisePowerDbw,
+    noiseSpectralDensityDbwHz,
     cn0DbHz,
+    ebNoDb,
+    dataRateKbps,
+    propagationDelayMs,
+    dopplerShiftKhz,
     preDetectionSnrDb,
     postDetectionSnrDb: preDetectionSnrDb + (params.modulation === 'bpsk' ? 3.0 : 0),
-    linkMarginDb: preDetectionSnrDb - requiredSnrDb,
-    occupiedBandwidthKhz: params.channelBandwidthKhz / bitsPerSym,
+    linkMarginDb: ebNoDb - requiredEbNoDb,
+    occupiedBandwidthKhz: Math.max(dataRateKbps / bitsPerSym, params.channelBandwidthKhz / bitsPerSym),
     digitalBer,
     waveformPreview,
     spectrumPreview,

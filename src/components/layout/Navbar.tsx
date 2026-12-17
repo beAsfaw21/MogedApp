@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
-  ClipboardCheck,
   Compass,
   FileCode2,
   Home,
@@ -31,7 +30,6 @@ export type AppRoute =
   | 'tradeoffs'
   | 'applications'
   | 'resources'
-  | 'assessments'
   | 'architecture';
 
 interface NavbarProps {
@@ -49,7 +47,6 @@ const NAV_ITEMS: Array<{ route: AppRoute; label: string }> = [
   { route: 'tradeoffs', label: 'Trade-off Lab' },
   { route: 'applications', label: 'Applications' },
   { route: 'resources', label: 'Resources' },
-  { route: 'assessments', label: 'Assessments' },
 ];
 
 const MORE_SHEET_ROUTES: Array<{
@@ -75,12 +72,6 @@ const MORE_SHEET_ROUTES: Array<{
     label: 'Resources',
     subtitle: 'Textbooks, standards & interactive equation sheet',
     icon: Library,
-  },
-  {
-    route: 'assessments',
-    label: 'Assessments',
-    subtitle: 'Conceptual & numerical quizzes with solutions',
-    icon: ClipboardCheck,
   },
   {
     route: 'architecture',
@@ -449,7 +440,6 @@ export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
     activeRoute === 'tradeoffs' ||
     activeRoute === 'applications' ||
     activeRoute === 'resources' ||
-    activeRoute === 'assessments' ||
     activeRoute === 'architecture';
 
   const handleNavigate = (route: AppRoute) => {
@@ -528,7 +518,7 @@ export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
                   Explore Workspaces
                 </h2>
                 <p className="text-xs text-[var(--ml-text-muted)]">
-                  Trade-offs, real systems, formulas &amp; assessments
+                  Trade-offs, real systems &amp; equation sheet
                 </p>
               </div>
               <button

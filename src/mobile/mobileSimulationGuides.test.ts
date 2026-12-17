@@ -35,7 +35,12 @@ describe('mobileSimulationGuides', () => {
           carrierFreqHz: topic.simulation?.defaultParams.carrierFreqHz ?? 640,
           harmonicsCount: topic.simulation?.defaultParams.harmonicsCount ?? 7,
           modIndex: topic.simulation?.defaultParams.modulationIndex ?? 0.85,
+          loPhaseErrorEnabled: false,
           loPhaseErrorDeg: topic.simulation?.defaultParams.localOscPhaseErrorDeg ?? 0,
+          loFreqErrorEnabled: false,
+          loFreqErrorHz: 0,
+          attenuationDb: 0,
+          awgnEnabled: topic.simulation?.defaultParams.awgnEnabled ?? true,
           snrDb: topic.simulation?.defaultParams.snrDb ?? 18,
           demodOverride:
             topic.simulation?.defaultParams.demodulationScheme === 'envelope'

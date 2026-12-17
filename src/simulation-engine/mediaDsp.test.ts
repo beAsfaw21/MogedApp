@@ -69,7 +69,7 @@ test('Analog audio pipeline recovers AM, DSB-SC, SSB-USB, FM, and PM accurately 
   amCfg.mode = 'am';
   amCfg.channel.snrDb = 24;
   const amRes = runAnalogAudioTransmission(input, 16000, amCfg);
-  assert.ok(amRes.metrics.outputSinadDb > 12, `Expected AM SINAD > 12 dB, got ${amRes.metrics.outputSinadDb}`);
+  assert.ok(amRes.metrics.outputSnrDb > 12, `Expected AM Output SNR > 12 dB, got ${amRes.metrics.outputSnrDb}`);
   assert.ok((amRes.metrics.carrierPowerPct ?? 0) > 50, 'Conventional AM should spend >50% power on carrier');
 
   const dsbCfg = createDefaultAudioTransmissionConfig();
@@ -77,7 +77,7 @@ test('Analog audio pipeline recovers AM, DSB-SC, SSB-USB, FM, and PM accurately 
   dsbCfg.channel.snrDb = 24;
   const dsbRes = runAnalogAudioTransmission(input, 16000, dsbCfg);
   assert.equal(dsbRes.metrics.carrierPowerPct, 0);
-  assert.ok(dsbRes.metrics.outputSinadDb > amRes.metrics.outputSinadDb);
+  assert.ok(dsbRes.metrics.outputSnrDb > amRes.metrics.outputSnrDb);
 
   // Severe bandwidth cut (600 Hz) must degrade 880 Hz tone fidelity relative to 3400 Hz
   const narrowCfg = createDefaultAudioTransmissionConfig();
@@ -86,8 +86,8 @@ test('Analog audio pipeline recovers AM, DSB-SC, SSB-USB, FM, and PM accurately 
   narrowCfg.channel.snrDb = 24;
   const narrowRes = runAnalogAudioTransmission(input, 16000, narrowCfg);
   assert.ok(
-    narrowRes.metrics.outputSinadDb < dsbRes.metrics.outputSinadDb - 1.0,
-    'Narrow 600 Hz channel should attenuate the 880 Hz harmonic and lower SINAD'
+    narrowRes.metrics.outputSnrDb < dsbRes.metrics.outputSnrDb - 1.0,
+    'Narrow 600 Hz channel should attenuate the 880 Hz harmonic and lower Output SNR'
   );
 
   // FM achieves positive processing gain over AM at higher SNR
@@ -96,7 +96,7 @@ test('Analog audio pipeline recovers AM, DSB-SC, SSB-USB, FM, and PM accurately 
   fmCfg.fmBeta = 2.8;
   fmCfg.channel.snrDb = 24;
   const fmRes = runAnalogAudioTransmission(input, 16000, fmCfg);
-  assert.ok(fmRes.metrics.outputSinadDb > 15, `FM SINAD expected > 15 dB, got ${fmRes.metrics.outputSinadDb}`);
+  assert.ok(fmRes.metrics.outputSnrDb > 15, `FM Output SNR expected > 15 dB, got ${fmRes.metrics.outputSnrDb}`);
 });
 
 test('Digital PCM audio pipeline measures lower BER for BPSK than 16-QAM at equal moderate SNR', () => {
@@ -118,7 +118,7 @@ test('Digital PCM audio pipeline measures lower BER for BPSK than 16-QAM at equa
     (bpskRes.metrics.measuredBer ?? 1) < (qamRes.metrics.measuredBer ?? 0),
     `BPSK BER (${bpskRes.metrics.measuredBer}) must be strictly lower than 16-QAM BER (${qamRes.metrics.measuredBer}) at 8 dB SNR`
   );
-  assert.ok(bpskRes.metrics.outputSinadDb > qamRes.metrics.outputSinadDb);
+  assert.ok(bpskRes.metrics.outputSnrDb > qamRes.metrics.outputSnrDb);
 });
 
 test('Digital video 2D-DCT pipeline achieves high PSNR/SSIM cleanly and degrades measurably under packet loss', () => {

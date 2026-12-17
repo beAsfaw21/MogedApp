@@ -432,7 +432,7 @@ export function VideoComparisonPanel({
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[15px]">
               <span className="font-semibold text-emerald-800 dark:text-emerald-300">Recovered Audio Stream</span>
               <span className="font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">
-                SINAD {m.audioSinadDb !== null ? `${m.audioSinadDb.toFixed(1)} dB` : '—'}
+                Output SNR {m.audioOutputSnrDb !== null ? `${m.audioOutputSnrDb.toFixed(1)} dB` : '—'}
               </span>
             </div>
             <audio

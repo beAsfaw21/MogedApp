@@ -184,15 +184,6 @@ export function Footer({ onNavigate }: FooterProps) {
                     Engineering Applications
                   </button>
                 </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('assessments')}
-                    className="inline-flex min-h-[44px] sm:min-h-[32px] dark:max-md:min-h-[44px] dark:max-md:w-full dark:max-md:py-1 items-center text-left hover:text-[#5eead4] dark:max-md:hover:text-[#79cfc8] hover:underline underline-offset-4 decoration-[#2dd4bf]/50 dark:decoration-[#47d3d5]/45 dark:max-md:decoration-[#a88bbe]/55 transition-colors duration-150 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35c6c8] dark:max-md:focus-visible:outline-[#79cfc8]"
-                  >
-                    Chapter Assessments
-                  </button>
-                </li>
               </ul>
             </div>
 

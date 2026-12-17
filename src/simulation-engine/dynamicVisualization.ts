@@ -236,7 +236,7 @@ export function describeSignalChainSnapshot(
 
   let rxExplain = '';
   if (mod === 'baseband') {
-    rxExplain = `Baseband output matches input within ${measurements.outputSinadDb.toFixed(1)} dB SINAD.`;
+    rxExplain = `Baseband output matches input within ${measurements.outputSnrDb.toFixed(1)} dB Output SNR.`;
   } else if (txRx.demodulation === 'coherent' && txRx.localOscPhaseErrorDeg > 0) {
     const cosGain = Math.cos((txRx.localOscPhaseErrorDeg * Math.PI) / 180).toFixed(2);
     rxExplain = `LO phase error Δφ = ${txRx.localOscPhaseErrorDeg}° scales recovered amplitude by cos(Δφ) = ${cosGain}.`;
@@ -244,7 +244,7 @@ export function describeSignalChainSnapshot(
     const gain = measurements.postDetectionSnrDb - measurements.preDetectionSnrDb;
     rxExplain = `Quadrature FM discriminator converts frequency changes back to voltage (${gain >= 0 ? `+${gain.toFixed(1)}` : gain.toFixed(1)} dB SNR processing gain).`;
   } else {
-    rxExplain = `${txRx.demodulation} recovery achieves ${measurements.outputSinadDb.toFixed(1)} dB SINAD${txRx.receiverAgcEnabled ? ' with AGC scale lock' : ''}.`;
+    rxExplain = `${txRx.demodulation} recovery achieves ${measurements.outputSnrDb.toFixed(1)} dB Output SNR${txRx.receiverAgcEnabled ? ' with AGC scale lock' : ''}.`;
   }
 
   return [

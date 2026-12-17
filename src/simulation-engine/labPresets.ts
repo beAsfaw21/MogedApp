@@ -49,7 +49,7 @@ export const PRESET_GUIDES: Record<Exclude<LabPresetId, 'custom'>, GuideMetadata
   'am-overmod': {
     title: 'AM Over-Modulation Distortion (μ = 1.45)',
     description:
-      'When μ > 1.0, 1 + μ·m(t)/Am drops below zero and reverses carrier phase. Notice Output SINAD collapsing even without channel noise.',
+      'When μ > 1.0, 1 + μ·m(t)/Am drops below zero and reverses carrier phase. Notice Output SNR collapsing even without channel noise.',
   },
   'ssb-usb': {
     title: 'Hilbert-Phasing SSB-USB (50% Bandwidth Saving)',
@@ -215,6 +215,7 @@ export function buildPresetSimulationState(id: Exclude<LabPresetId, 'custom'>): 
   } else if (id === 'dsb-phase-err') {
     next.txRx.modulation = 'dsb-sc';
     next.txRx.demodulation = 'coherent';
+    next.txRx.localOscPhaseErrorEnabled = true;
     next.txRx.localOscPhaseErrorDeg = 65;
     next.channel.awgnEnabled = false;
     visibleTraces = ['message', 'demodulated', 'transmitted'];

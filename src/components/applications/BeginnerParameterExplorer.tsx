@@ -220,7 +220,7 @@ export function BeginnerParameterExplorer({
                       {param.simpleMeaning}
                     </p>
                     <div className="mt-1.5 md:hidden font-mono text-xs text-[var(--ml-accent-text)]">
-                      {isOpen ? 'Hide formula & numerical example' : 'Tap for unit, formula & numerical example'}
+                      {isOpen ? 'Hide formula & units' : 'Tap for unit, formula & impact'}
                     </div>
                     <div className="hidden md:block mt-1 text-sm text-[var(--ml-text-muted)]">
                       Unit: <span className="font-mono text-[var(--ml-text-secondary)]">{param.unit}</span> · Source: {param.sourceType}
@@ -319,22 +319,6 @@ export function BeginnerParameterExplorer({
                         )}
                       </div>
                     )}
-
-                    <div className="ml-callout-accent min-w-0">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                          Worked Numerical Example
-                        </span>
-                        <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-                          Result: {param.numericalExampleResult}
-                        </span>
-                      </div>
-                      <ol className="mt-2.5 sm:mt-3 space-y-1.5 sm:space-y-2 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)] list-decimal pl-5 break-words">
-                        {param.numericalExampleSteps.map((step, i) => (
-                          <li key={i}>{step}</li>
-                        ))}
-                      </ol>
-                    </div>
 
                     <div className="grid gap-4 sm:gap-5 md:grid-cols-3 border-t border-[var(--ml-border-subtle)] pt-4 sm:pt-5 text-sm sm:text-[15px]">
                       <div className="min-w-0">
@@ -885,7 +869,7 @@ export function BeginnerParameterExplorer({
                   2. Useful Sideband Power = <span className="text-amber-700 dark:text-amber-300 font-semibold">{brdLive.output.activeResult.measurements.modulationEfficiencyPct.toFixed(1)}%</span>
                 </div>
                 <div className="px-4 py-2.5">
-                  3. Post-Detection Audio SNR = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{brdLive.output.activeResult.measurements.postDetectionSnrDb.toFixed(1)} dB</span> (Output SINAD: {brdLive.output.activeResult.measurements.outputSinadDb.toFixed(1)} dB)
+                  3. Post-Detection Audio SNR = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{brdLive.output.activeResult.measurements.postDetectionSnrDb.toFixed(1)} dB</span> (Output SNR: {brdLive.output.activeResult.measurements.outputSnrDb.toFixed(1)} dB)
                 </div>
                 <div className="px-4 py-2.5">
                   4. Counterpart ({brdLive.output.comparisonCounterpart.mode.toUpperCase()}) at same {brdSnrDb} dB channel = <span className="text-[var(--ml-text-primary)] font-semibold">{brdLive.output.comparisonCounterpart.postDetectionSnrDb.toFixed(1)} dB</span>
@@ -969,7 +953,7 @@ export function BeginnerParameterExplorer({
                   3. Software Filter Cutoff = {sdrLpfRatio.toFixed(2)} × 8,192 Hz = <span className="text-[var(--ml-accent-text)] font-semibold">{Math.round(sdrLive.output.lpfCutoffHz)} Hz</span>
                 </div>
                 <div className="px-4 py-2.5">
-                  4. Recovered Output SINAD = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{sdrLive.output.outputSinadDb.toFixed(1)} dB</span>
+                  4. Recovered Output SNR = <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{sdrLive.output.outputSnrDb.toFixed(1)} dB</span>
                 </div>
               </div>
             </div>
