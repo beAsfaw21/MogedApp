@@ -524,7 +524,7 @@ export function runDigitalVideoTransmission(
   let recoveredAudio: Float32Array | null = null;
   let originalAudioResampled: Float32Array | null = null;
   let audioSampleRateHz: number | null = null;
-  let audioSinadDb: number | null = null;
+  let audioOutputSnrDb: number | null = null;
   let audioBitRateKbps = 0;
 
   if (audioAsset && audioAsset.samples.length > 0) {
@@ -551,7 +551,7 @@ export function runDigitalVideoTransmission(
     recoveredAudio = audioRes.recoveredSamples;
     originalAudioResampled = audioRes.originalResampled;
     audioSampleRateHz = audioRes.sampleRateHz;
-    audioSinadDb = audioRes.metrics.outputSinadDb;
+    audioOutputSnrDb = audioRes.metrics.outputSnrDb;
     audioBitRateKbps = (audioRes.metrics.bitRateBps ?? 0) / 1000;
     totalBits += audioRes.metrics.totalBits ?? 0;
     totalBitErrors += audioRes.metrics.bitErrors ?? 0;
@@ -640,7 +640,7 @@ export function runDigitalVideoTransmission(
       minPsnrDb,
       meanSsim,
       corruptedFramesCount,
-      audioSinadDb,
+      audioOutputSnrDb,
       processingTimeMs: performance.now() - t0,
     },
     assumptions: [

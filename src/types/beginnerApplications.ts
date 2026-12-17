@@ -20,8 +20,6 @@ export interface BeginnerParameterGuide {
   howObtained: string;
   formulaLatex?: string;
   formulaVariables?: Array<{ symbol: string; meaning: string; unit: string }>;
-  numericalExampleSteps: string[];
-  numericalExampleResult: string;
   effectIfIncreased: string;
   effectIfDecreased: string;
   simulationEffect: string;

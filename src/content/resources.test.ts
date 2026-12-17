@@ -44,7 +44,6 @@ test('Core Equation Sheet preserves original formulas and adds required coverage
     assert.ok(f.variables.length >= 2, `${id} needs variable definitions`);
     assert.ok(f.assumptions.length >= 1, `${id} needs assumptions`);
     assert.ok(f.practicalApplication.length > 10, `${id} needs practicalApplication`);
-    assert.ok(f.workedExample.steps.length >= 2, `${id} needs workedExample steps`);
     assert.ok(f.commonMistakes.length >= 1, `${id} needs commonMistakes`);
   }
 
@@ -197,8 +196,8 @@ test('Every labTarget configures a valid experiment override or working General 
 
       const simResult = runSimulation(cfg);
       assert.ok(
-        Number.isFinite(simResult.measurements.outputSinadDb),
-        `${item.id} labPreset produced invalid SINAD`
+        Number.isFinite(simResult.measurements.outputSnrDb),
+        `${item.id} labPreset produced invalid Output SNR`
       );
       assert.ok(
         simResult.measurements.carsonBandwidthHz > 0,

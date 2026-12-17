@@ -20,7 +20,7 @@ export interface SnrSweepPoint {
     {
       preDetectionSnrDb: number;
       postDetectionSnrDb: number;
-      outputSinadDb: number;
+      outputSnrDb: number;
     }
   >;
 }
@@ -131,10 +131,11 @@ export function computeTheoreticalBenchmark(
 
   let outputSnrDb: number | null = null;
   if (conditions.awgnEnabled && fomLinear !== null && fomLinear > 0) {
-    // Benchmark channel SNR gamma = S_R / (N0 * W), while simulated channel injects noise over Nyquist B_sim = fs/2.
-    // Adjusted benchmark gamma referenced to pre-detection SNR over Carson BW:
-    // Here we compute theoretical relative scaling from simulated pre-detection gamma_sim = P_rx / (N_0 * fm).
-    outputSnrDb = conditions.snrDb + 10 * Math.log10(fomLinear);
+    // Compute linear SNR_ref and multiply by linear Figure of Merit before converting to dB:
+    // SNR_output = FOM * SNR_ref, where SNR_ref = S_R / (N_0 * W) = (B_T / W) * SNR_pre
+    const snrRefLinear = Math.pow(10, conditions.snrDb / 10);
+    const snrOutLinear = fomLinear * snrRefLinear;
+    outputSnrDb = 10 * Math.log10(Math.max(1e-12, snrOutLinear));
   }
 
   return { bandwidthHz, efficiencyPct, fomLinear, outputSnrDb };
@@ -201,7 +202,7 @@ export function runSynchronizedComparison(
         metricsByMethodId[method.id] = {
           preDetectionSnrDb: res.measurements.preDetectionSnrDb,
           postDetectionSnrDb: res.measurements.postDetectionSnrDb,
-          outputSinadDb: res.measurements.outputSinadDb,
+          outputSnrDb: res.measurements.outputSnrDb,
         };
       }
       snrSweep.push({ channelSnrDb: snr, metricsByMethodId });

@@ -10,6 +10,7 @@ import {
   Sliders,
   X,
 } from 'lucide-react';
+import { ModulationSchemeLabPanel } from '../components/lab/ModulationSchemeLabPanel';
 import { SignalChainAnimator } from '../components/lab/SignalChainAnimator';
 import { SimulationPlaybackBar } from '../components/lab/SimulationPlaybackBar';
 import { BroadcastExperimentPanel } from '../components/lab/experiments/BroadcastExperimentPanel';
@@ -77,6 +78,7 @@ interface MobileLabViewProps {
   onNavigate?: NavigateFn;
 }
 
+type MobileLabMode = 'general' | 'scheme-analysis';
 type PlotStageTab = 'oscilloscope' | 'chain' | 'spectrum' | 'iq';
 type SheetTab = 'source' | 'txrx' | 'channel';
 
@@ -109,6 +111,13 @@ export function MobileLabView({
     }
   );
   const [isAdvancedMode, setIsAdvancedMode] = useState(false);
+  const [labMode, setLabMode] = useState<MobileLabMode>('general');
+
+  useEffect(() => {
+    if (externalPreset || activeExperimentId) {
+      setLabMode('general');
+    }
+  }, [externalPreset, activeExperimentId]);
 
   useEffect(() => {
     if (!activeExperimentId) return;
@@ -166,6 +175,7 @@ export function MobileLabView({
     if (p.fmBeta !== undefined) next.txRx.fmBeta = p.fmBeta;
     if (p.pmDeviationRad !== undefined) next.txRx.pmDeviationRad = p.pmDeviationRad;
     if (p.localOscPhaseErrorDeg !== undefined) {
+      next.txRx.localOscPhaseErrorEnabled = p.localOscPhaseErrorDeg !== 0;
       next.txRx.localOscPhaseErrorDeg = p.localOscPhaseErrorDeg;
     }
     if (p.carrierFrequencyHz !== undefined) next.txRx.carrierFrequencyHz = p.carrierFrequencyHz;
@@ -500,6 +510,40 @@ export function MobileLabView({
         </div>
       )}
 
+      {/* Laboratory Mode Switcher */}
+      <div
+        className="ml-segmented !grid grid-cols-2 w-full"
+        role="tablist"
+        aria-label="Laboratory mode"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={labMode === 'general'}
+          data-active={labMode === 'general'}
+          onClick={() => setLabMode('general')}
+          onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
+          className="ml-segmented-tab !min-h-[42px] w-full truncate !px-2 !text-xs"
+        >
+          General Lab
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={labMode === 'scheme-analysis'}
+          data-active={labMode === 'scheme-analysis'}
+          onClick={() => setLabMode('scheme-analysis')}
+          onKeyDown={(e) => handleRovingTabKeyDown(e, 'horizontal', true)}
+          className="ml-segmented-tab !min-h-[42px] w-full truncate !px-2 !text-xs"
+        >
+          Scheme Analysis
+        </button>
+      </div>
+
+      {labMode === 'scheme-analysis' ? (
+        <ModulationSchemeLabPanel compactMobileMode />
+      ) : (
+        <>
       {/* Top Action & Guided Lab Launcher */}
       <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0 flex-1">
@@ -745,10 +789,10 @@ export function MobileLabView({
         {/* Compact 4-Metric Telemetry Strip */}
         <div className="ml-card grid grid-cols-2 gap-2.5 rounded-2xl border p-3.5 text-sm">
           <div className="ml-metric-tile">
-            <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">Output SINAD</div>
+            <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">Output SNR</div>
             <div className="mt-0.5 font-mono text-base font-bold text-[var(--ml-accent-text)] tabular-nums">
-              {Number.isFinite(result.measurements.outputSinadDb)
-                ? `${result.measurements.outputSinadDb.toFixed(1)} dB`
+              {Number.isFinite(result.measurements.outputSnrDb)
+                ? `${result.measurements.outputSnrDb.toFixed(1)} dB`
                 : 'Clean'}
             </div>
           </div>
@@ -765,9 +809,9 @@ export function MobileLabView({
             </div>
           </div>
           <div className="ml-metric-tile">
-            <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">Peak Tx Amp</div>
+            <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">Rx Signal Power</div>
             <div className="mt-0.5 font-mono text-base font-bold text-[var(--ml-text-secondary)] tabular-nums">
-              {result.measurements.peakTxAmplitudeV.toFixed(2)} V
+              {result.measurements.rxSignalPowerW.toFixed(4)} W
             </div>
           </div>
         </div>
@@ -1179,29 +1223,104 @@ export function MobileLabView({
                   />
                 </div>
 
-                <div className="py-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="sheet-lo-phase-slider" className="font-medium text-[var(--ml-text-secondary)]">
-                      LO Phase Sync Error (Δφ)
-                    </label>
-                    <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
-                      {config.txRx.localOscPhaseErrorDeg}°
-                    </span>
-                  </div>
-                  <input
-                    id="sheet-lo-phase-slider"
-                    type="range"
-                    min={0}
-                    max={90}
-                    step={5}
-                    value={config.txRx.localOscPhaseErrorDeg}
-                    onChange={(e) =>
-                      updateTxRx({
-                        localOscPhaseErrorDeg: Number(e.target.value),
-                      })
-                    }
-                    className="moged-slider mt-2 w-full"
-                  />
+                <div className="py-3 space-y-2.5">
+                  <label className="flex min-h-[38px] items-center justify-between gap-2 font-medium text-[var(--ml-text-secondary)] cursor-pointer">
+                    <span>LO Phase Error Toggle (Δφ)</span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(config.txRx.localOscPhaseErrorEnabled)}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        updateTxRx({
+                          localOscPhaseErrorEnabled: checked,
+                          localOscPhaseErrorDeg:
+                            checked && config.txRx.localOscPhaseErrorDeg === 0
+                              ? 45
+                              : config.txRx.localOscPhaseErrorDeg,
+                        });
+                      }}
+                      className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8]"
+                    />
+                  </label>
+                  {config.txRx.localOscPhaseErrorEnabled && (
+                    <>
+                      <div className="flex items-center justify-between gap-2">
+                        <label htmlFor="sheet-lo-phase-slider" className="text-xs text-[var(--ml-text-muted)]">
+                          Phase Offset (Δφ)
+                        </label>
+                        <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
+                          {config.txRx.localOscPhaseErrorDeg}°
+                        </span>
+                      </div>
+                      <input
+                        id="sheet-lo-phase-slider"
+                        type="range"
+                        min={-180}
+                        max={180}
+                        step={5}
+                        value={config.txRx.localOscPhaseErrorDeg}
+                        onChange={(e) =>
+                          updateTxRx({
+                            localOscPhaseErrorDeg: Number(e.target.value),
+                          })
+                        }
+                        className="moged-slider w-full"
+                      />
+                    </>
+                  )}
+                </div>
+
+                <div className="py-3 space-y-2.5">
+                  <label className="flex min-h-[38px] items-center justify-between gap-2 font-medium text-[var(--ml-text-secondary)] cursor-pointer">
+                    <span>LO Frequency Error Toggle (Δf)</span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(config.txRx.localOscFreqErrorEnabled)}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        updateTxRx({
+                          localOscFreqErrorEnabled: checked,
+                          localOscFreqErrorHz:
+                            checked && (config.txRx.localOscFreqErrorHz ?? 0) === 0
+                              ? 12
+                              : (config.txRx.localOscFreqErrorHz ?? 0),
+                        });
+                      }}
+                      className="h-4 w-4 accent-[#087f8c] dark:accent-[#35c6c8]"
+                    />
+                  </label>
+                  {config.txRx.localOscFreqErrorEnabled && (
+                    <>
+                      <div className="flex items-center justify-between gap-2">
+                        <label htmlFor="sheet-lo-freq-slider" className="text-xs text-[var(--ml-text-muted)]">
+                          Frequency Offset (Δf)
+                        </label>
+                        <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
+                          {config.txRx.localOscFreqErrorHz ?? 0} Hz
+                        </span>
+                      </div>
+                      <input
+                        id="sheet-lo-freq-slider"
+                        type="range"
+                        min={-60}
+                        max={60}
+                        step={2}
+                        value={config.txRx.localOscFreqErrorHz ?? 0}
+                        onChange={(e) =>
+                          updateTxRx({
+                            localOscFreqErrorHz: Number(e.target.value),
+                          })
+                        }
+                        className="moged-slider w-full"
+                      />
+                    </>
+                  )}
+                  {config.txRx.demodulation === 'envelope' &&
+                    (config.txRx.localOscPhaseErrorEnabled || config.txRx.localOscFreqErrorEnabled) && (
+                      <p className="text-xs text-[var(--ml-text-muted)]">
+                        Noncoherent envelope detection ignores LO phase/frequency mismatch.
+                      </p>
+                    )}
                 </div>
               </div>
             )}
@@ -1221,7 +1340,7 @@ export function MobileLabView({
                     id="sheet-atten-slider"
                     type="range"
                     min={0}
-                    max={18}
+                    max={24}
                     step={1}
                     value={config.channel.attenuationDb}
                     onChange={(e) =>
@@ -1229,6 +1348,9 @@ export function MobileLabView({
                     }
                     className="moged-slider mt-2 w-full"
                   />
+                  <p className="mt-1.5 text-xs text-[var(--ml-text-muted)]">
+                    Attenuates r(t) before demodulation; equal signal &amp; noise attenuation preserves SNR.
+                  </p>
                 </div>
 
                 <label
@@ -1258,6 +1380,8 @@ export function MobileLabView({
             </button>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

@@ -5,7 +5,6 @@ import { useSimulationPlayback } from '../../hooks/useSimulationPlayback';
 import type { Ch4WaveformType } from '../../simulation-engine/analogNoiseCore';
 import {
   createDefaultFmPreDeConfig,
-  FM_PRE_DE_EXPERIMENTS,
   runFmPreDeEmphasisLab,
   type FmPreDeEmphasisConfig,
   type PreDeChannelBwMode,
@@ -27,6 +26,29 @@ const WAVEFORM_OPTIONS: Array<{ id: Ch4WaveformType; label: string }> = [
   { id: 'pulse', label: 'Rectangular Pulse' },
 ];
 
+const ZOOM_PRESETS_US = [80, 160, 350, 800] as const;
+
+function buildSmoothZoomPath(pts: Array<{ x: number; y: number }>): string {
+  if (pts.length === 0) return '';
+  if (pts.length === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  if (pts.length === 2) {
+    return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)} L ${pts[1].x.toFixed(1)} ${pts[1].y.toFixed(1)}`;
+  }
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
 export function FmPreDeEmphasisLabPanel({
   compactMobileMode = false,
 }: FmPreDeEmphasisLabPanelProps = {}) {
@@ -34,16 +56,15 @@ export function FmPreDeEmphasisLabPanel({
   const [config, setConfig] = useState<FmPreDeEmphasisConfig>(() =>
     createDefaultFmPreDeConfig()
   );
-  const [activeExpId, setActiveExpId] = useState<string>('prede-exp-1');
   const [controlsTab, setControlsTab] = useState<'msg-pe' | 'fm-ch' | 'de-rx'>('msg-pe');
   const [focusCase, setFocusCase] = useState<ReceiverCaseId | 'all'>('all');
   const [filterScaleMode, setFilterScaleMode] = useState<'db' | 'linear'>('db');
   const [rfSpecScale, setRfSpecScale] = useState<'linear' | 'db'>('db');
+  const [zoomDurationUs, setZoomDurationUs] = useState<number>(160);
+  const [zoomPanPct, setZoomPanPct] = useState<number>(15);
+  const [overlayFmWaveforms, setOverlayFmWaveforms] = useState<boolean>(false);
 
   const result = useMemo(() => runFmPreDeEmphasisLab(config), [config]);
-
-  const activeExperiment =
-    FM_PRE_DE_EXPERIMENTS.find((e) => e.id === activeExpId) ?? null;
 
   // Choose an interior steady-state time window covering ~2.5-3.5 message cycles
   const targetWindowSec = Math.min(
@@ -59,8 +80,20 @@ export function FmPreDeEmphasisLabPanel({
     Math.floor(result.sampleCount * 0.1)
   );
 
-  // Also show an ultra-zoomed RF FM carrier snippet (~140 us) so frequency-deviation compression is visible
-  const rfZoomSamples = Math.min(windowSamples, Math.max(96, Math.round(0.00018 * result.sampleRateHz)));
+  // Interactive zoom window inside steady-state portion for synchronized m(t), m_p(t), s1(t), s2(t)
+  const zoomSamples = Math.min(
+    result.sampleCount,
+    Math.max(48, Math.round((zoomDurationUs * 1e-6) * result.sampleRateHz))
+  );
+  const minZoomStart = Math.min(
+    Math.max(0, result.sampleCount - zoomSamples),
+    Math.floor(result.sampleCount * 0.08)
+  );
+  const maxZoomStart = Math.max(minZoomStart, result.sampleCount - zoomSamples);
+  const zoomStartIdx = Math.min(
+    maxZoomStart,
+    minZoomStart + Math.round(((maxZoomStart - minZoomStart) * zoomPanPct) / 100)
+  );
 
   const playback = useSimulationPlayback({
     totalSteps: Math.max(1, windowSamples),
@@ -81,19 +114,12 @@ export function FmPreDeEmphasisLabPanel({
   const updateConfig = (
     updater: (prev: FmPreDeEmphasisConfig) => FmPreDeEmphasisConfig
   ) => {
-    setActiveExpId('');
     setConfig(updater);
   };
 
-  const applyExperiment = (expId: string) => {
-    const found = FM_PRE_DE_EXPERIMENTS.find((e) => e.id === expId);
-    if (!found) return;
-    setActiveExpId(found.id);
-    setFocusCase(found.focusCase);
-    setConfig({
-      ...createDefaultFmPreDeConfig(),
-      ...found.patch,
-    });
+  const resetDefaults = () => {
+    setFocusCase('all');
+    setConfig(createDefaultFmPreDeConfig());
   };
 
   const caseColors = {
@@ -1228,96 +1254,31 @@ export function FmPreDeEmphasisLabPanel({
   const msgSpecMaxHz = Math.max(16_000, Math.round(result.config.basebandBwHz * 1.35));
   const rfSpanHalfHz = Math.max(
     45_000,
-    Math.ceil((Math.max(result.carsonBwAHz, result.carsonBwBHz) * 0.85) / 10_000) * 10_000
+    Math.ceil((Math.max(result.carsonBwOriginalHz, result.carsonBwPreEmphasizedHz) * 0.85) / 10_000) * 10_000
   );
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      {/* Parallel System Architecture Overview */}
+      {/* Parallel Transmitter Architecture Overview */}
       <div className="grid gap-3 md:grid-cols-2">
         <div className="ml-panel rounded-xl border p-3.5 space-y-1">
           <div className="flex items-center gap-2 text-xs font-mono font-semibold text-amber-700 dark:text-amber-300">
             <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: caseColors.A }} />
-            System A · Conventional FM (Baseline)
+            Original Message FM · s₁(t) (No Pre-Emphasis)
           </div>
           <p className="text-xs sm:text-sm text-[var(--ml-text-body)]">
-            m(t) → FM Modulator → AWGN Channel n(t) → FM Demodulator → LPF → m̂_A(t)
+            m(t) → FM Modulator → s₁(t) → AWGN Channel n(t) → FM Demodulator → LPF → m̂_A(t)
           </p>
         </div>
         <div className="ml-panel rounded-xl border p-3.5 space-y-1">
           <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[var(--ml-accent-text)]">
             <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: caseColors.C }} />
-            System B · Pre-emphasis &amp; De-emphasis FM
+            Pre-Emphasized Message FM · s₂(t) (With H_pe &amp; H_de)
           </div>
           <p className="text-xs sm:text-sm text-[var(--ml-text-body)]">
-            m(t) → H_pe(f) → FM Modulator → AWGN n(t) → FM Demod → H_de(f) → m̂_C(t)
+            m(t) → H_pe(f) → m_p(t) → FM Modulator → s₂(t) → AWGN n(t) → FM Demod → H_de(f) → m̂_C(t)
           </p>
         </div>
-      </div>
-
-      {/* 10 Guided Experiments & Reset / Seed Bar */}
-      <div className="ml-panel rounded-xl border p-3.5 sm:p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm sm:text-base font-bold text-[var(--ml-text-primary)]">
-              Guided Pre-Emphasis &amp; De-Emphasis Experiments (1–10)
-            </h3>
-            <p className="text-xs text-[var(--ml-text-muted)]">
-              Both parallel systems share identical message, carrier, nominal deviation, and AWGN noise realization (seed {config.seed}).
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => updateConfig((c) => ({ ...c, seed: ((c.seed * 1103515245 + 12345) >>> 0) % 99991 + 100 }))}
-              className="ml-btn-secondary !min-h-[36px] !px-3 !text-xs"
-            >
-              New Noise Seed ({config.seed})
-            </button>
-            <button
-              type="button"
-              onClick={() => applyExperiment('prede-exp-1')}
-              className="ml-btn-secondary !min-h-[36px] !px-3 !text-xs"
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-5">
-          {FM_PRE_DE_EXPERIMENTS.map((exp) => {
-            const active = activeExpId === exp.id;
-            return (
-              <button
-                key={exp.id}
-                type="button"
-                onClick={() => applyExperiment(exp.id)}
-                aria-pressed={active}
-                className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] font-semibold'
-                    : 'border-[var(--ml-border)] bg-[var(--ml-bg-surface)] text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)]'
-                }`}
-              >
-                {exp.title}
-              </button>
-            );
-          })}
-        </div>
-
-        {activeExperiment && (
-          <div className="ml-callout-accent text-xs sm:text-sm space-y-1">
-            <div>
-              <span className="font-semibold text-[var(--ml-accent-text)]">Objective:</span>{' '}
-              {activeExperiment.objective}
-            </div>
-            <div>
-              <span className="font-semibold text-[var(--ml-accent-text)]">Expected Observation:</span>{' '}
-              {activeExperiment.expectedObservation}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Parameter Control Deck */}
@@ -1345,8 +1306,25 @@ export function FmPreDeEmphasisLabPanel({
             ))}
           </div>
 
-          <div className="font-mono text-xs text-[var(--ml-text-muted)]">
-            τ = {result.tauUs.toFixed(0)} μs · f₁ = {(result.cutoffFreqHz / 1000).toFixed(2)} kHz · Pre-emphasis {config.preEmphasisEnabled ? 'ON' : 'OFF'}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-xs text-[var(--ml-text-muted)]">
+              τ = {result.tauUs.toFixed(0)} μs · f₁ = {(result.cutoffFreqHz / 1000).toFixed(2)} kHz · Pre-emphasis {config.preEmphasisEnabled ? 'ON' : 'OFF'}
+            </span>
+            <button
+              type="button"
+              onClick={() => updateConfig((c) => ({ ...c, seed: ((c.seed * 1103515245 + 12345) >>> 0) % 99991 + 100 }))}
+              className="ml-btn-secondary !min-h-[34px] !px-2.5 !text-xs"
+            >
+              New Noise Seed ({config.seed})
+            </button>
+            <button
+              type="button"
+              onClick={resetDefaults}
+              className="ml-btn-secondary !min-h-[34px] !px-2.5 !text-xs"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset</span>
+            </button>
           </div>
         </div>
 
@@ -1436,7 +1414,7 @@ export function FmPreDeEmphasisLabPanel({
             <div className="space-y-3">
               <div>
                 <div className="text-xs sm:text-sm font-medium text-[var(--ml-text-secondary)]">
-                  Pre-Emphasis Filter (System B)
+                  Pre-Emphasis Filter H_pe(f)
                 </div>
                 <div className="ml-segmented mt-1.5 !grid grid-cols-2 w-full">
                   <button
@@ -1775,7 +1753,7 @@ export function FmPreDeEmphasisLabPanel({
         progressPct={
           windowSamples > 1 ? (playback.cursorIndex / (windowSamples - 1)) * 100 : 0
         }
-        stageLabel="Parallel System A (Conventional FM) vs. System B (Pre/De-emphasized FM)"
+        stageLabel="Original Message FM (s₁) vs. Pre-Emphasized Message FM (s₂)"
         readoutText={playbackReadout}
       />
 
@@ -1792,12 +1770,12 @@ export function FmPreDeEmphasisLabPanel({
         </div>
 
         <div className="ml-panel rounded-xl border p-3">
-          <div className="text-xs text-[var(--ml-text-muted)]">Peak Dev (Sys A vs. B)</div>
+          <div className="text-xs text-[var(--ml-text-muted)]">Peak Dev (s₁ vs. s₂)</div>
           <div className="mt-0.5 font-mono text-base sm:text-lg font-bold text-[var(--ml-text-primary)] tabular-nums">
-            {(result.peakDevAHz / 1000).toFixed(1)} vs. {(result.peakDevBHz / 1000).toFixed(1)} kHz
+            {(result.peakDevOriginalHz / 1000).toFixed(1)} vs. {(result.peakDevPreEmphasizedHz / 1000).toFixed(1)} kHz
           </div>
           <div className="text-[11px] text-[var(--ml-text-muted)]">
-            Carson BW: {(result.carsonBwAHz / 1000).toFixed(0)} vs. {(result.carsonBwBHz / 1000).toFixed(0)} kHz
+            Carson BW: {(result.carsonBwOriginalHz / 1000).toFixed(0)} vs. {(result.carsonBwPreEmphasizedHz / 1000).toFixed(0)} kHz
           </div>
         </div>
 
@@ -1831,7 +1809,7 @@ export function FmPreDeEmphasisLabPanel({
               Panel A · FM Modulation Comparison
             </div>
             <h3 className="ml-h3 mt-0.5">
-              Message Boosting, Instantaneous Frequency Deviation &amp; Occupied Bandwidth
+              Message Boosting, Transmitted FM Waveforms &amp; Occupied Bandwidth
             </h3>
           </div>
           <div className="ml-segmented">
@@ -1856,7 +1834,7 @@ export function FmPreDeEmphasisLabPanel({
 
         <div className="grid gap-4 lg:grid-cols-2">
           {renderTimeOverlayChart(
-            'Time Domain: Original m(t) vs. Pre-Emphasized m_pe(t)',
+            'Time Domain: Original m(t) vs. Pre-Emphasized m_p(t)',
             [
               {
                 id: 'm-orig',
@@ -1867,7 +1845,7 @@ export function FmPreDeEmphasisLabPanel({
               {
                 id: 'm-pe',
                 label: config.preEmphasisEnabled
-                  ? 'Pre-emphasized m_pe(t)'
+                  ? 'Pre-emphasized m_p(t)'
                   : 'Pre-emphasis Bypassed',
                 data: result.messagePreEmphasized,
                 color: caseColors.C,
@@ -1879,7 +1857,7 @@ export function FmPreDeEmphasisLabPanel({
           )}
 
           {renderSpectrumOverlay(
-            'Message Spectrum: |M(f)| vs. |M_pe(f)|',
+            'Message Spectrum: |M(f)| vs. |M_p(f)|',
             [
               {
                 id: 'spec-orig',
@@ -1890,7 +1868,7 @@ export function FmPreDeEmphasisLabPanel({
               },
               {
                 id: 'spec-pe',
-                label: '|M_pe(f)| Pre-emphasized',
+                label: '|M_p(f)| Pre-emphasized',
                 freqs: result.spectra.messagePreEmphasized.singleSidedFreqs,
                 vals: result.spectra.messagePreEmphasized.singleSidedMagV,
                 color: caseColors.C,
@@ -1903,84 +1881,322 @@ export function FmPreDeEmphasisLabPanel({
             result.cutoffFreqHz,
             'f₁'
           )}
-
-          {renderTimeOverlayChart(
-            'Instantaneous Frequency Deviation f_i(t) − f_c (System A vs. System B)',
-            [
-              {
-                id: 'fi-a',
-                label: `System A (Δf=${(result.peakDevAHz / 1000).toFixed(1)} kHz)`,
-                data: result.instFreqAHz,
-                color: caseColors.A,
-              },
-              {
-                id: 'fi-b',
-                label: `System B (Δf=${(result.peakDevBHz / 1000).toFixed(1)} kHz)`,
-                data: result.instFreqBHz,
-                color: caseColors.C,
-              },
-            ],
-            windowSamples,
-            'Hz',
-            config.carrierFreqHz
-          )}
-
-          {renderSpectrumOverlay(
-            'FM RF Spectrum Comparison: System A vs. System B',
-            [
-              {
-                id: 'rf-a',
-                label: `FM A (BW99=${(result.occupiedBw99AHz / 1000).toFixed(1)} kHz)`,
-                freqs: result.spectra.fmA.singleSidedFreqs,
-                vals: result.spectra.fmA.singleSidedMagV,
-                color: caseColors.A,
-              },
-              {
-                id: 'rf-b',
-                label: `FM B (BW99=${(result.occupiedBw99BHz / 1000).toFixed(1)} kHz)`,
-                freqs: result.spectra.fmB.singleSidedFreqs,
-                vals: result.spectra.fmB.singleSidedMagV,
-                color: caseColors.C,
-              },
-            ],
-            Math.max(0, config.carrierFreqHz - rfSpanHalfHz),
-            Math.min(result.sampleRateHz / 2, config.carrierFreqHz + rfSpanHalfHz),
-            rfSpecScale,
-            rfSpecScale === 'db' ? 'dBV' : 'V',
-            config.carrierFreqHz,
-            'f_c'
-          )}
         </div>
 
-        {renderTimeOverlayChart(
-          `Zoomed RF FM Signals (${((rfZoomSamples / result.sampleRateHz) * 1e6).toFixed(0)} μs): System A s_A(t) vs. System B s_B(t)`,
+        {/* Synchronized Interactive-Zoom Message & Transmitted FM Waveform Comparison */}
+        {(() => {
+          const W = 860;
+          const HTrack = compactMobileMode ? 128 : 146;
+          const padL = 54;
+          const padR = 16;
+          const padT = 14;
+          const padB = 22;
+          const plotW = W - padL - padR;
+          const plotH = HTrack - padT - padB;
+
+          const startMs = result.timeSec[zoomStartIdx] * 1000;
+          const endMs = result.timeSec[zoomStartIdx + zoomSamples - 1] * 1000;
+          const stride = Math.max(1, Math.floor(zoomSamples / 360));
+          const toX = (localIdx: number) =>
+            padL + (localIdx / Math.max(1, zoomSamples - 1)) * plotW;
+
+          const buildWaveformPath = (arr: number[], yMaxVal: number) => {
+            const toY = (v: number) =>
+              padT + ((yMaxVal - v) / Math.max(1e-6, 2 * yMaxVal)) * plotH;
+            const pts: Array<{ x: number; y: number }> = [];
+            for (let i = 0; i < zoomSamples; i += stride) {
+              pts.push({ x: toX(i), y: toY(arr[zoomStartIdx + i]) });
+            }
+            if ((zoomSamples - 1) % stride !== 0) {
+              pts.push({
+                x: toX(zoomSamples - 1),
+                y: toY(arr[zoomStartIdx + zoomSamples - 1]),
+              });
+            }
+            return stride === 1
+              ? buildSmoothZoomPath(pts)
+              : pts
+                  .map(
+                    (pt, idx) =>
+                      `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`
+                  )
+                  .join(' ');
+          };
+
+          let msgPeak = 0.25;
+          for (let i = 0; i < zoomSamples; i++) {
+            msgPeak = Math.max(
+              msgPeak,
+              Math.abs(result.messageOriginal[zoomStartIdx + i]),
+              Math.abs(result.messagePreEmphasized[zoomStartIdx + i])
+            );
+          }
+          msgPeak *= 1.15;
+
+          const fmPeak = Math.max(0.25, config.carrierAmplitude) * 1.15;
+          const msgOrigPath = buildWaveformPath(result.messageOriginal, msgPeak);
+          const msgPePath = buildWaveformPath(result.messagePreEmphasized, msgPeak);
+          const fmOrigPath = buildWaveformPath(result.fmOriginalSignal, fmPeak);
+          const fmPePath = buildWaveformPath(result.fmPreEmphasizedSignal, fmPeak);
+
+          const renderTrack = (
+            trackTitle: string,
+            yLabelMax: string,
+            legendItems: Array<{ label: string; color: string; dashed?: boolean }>,
+            paths: Array<{ id: string; d: string; color: string; dashed?: boolean; opacity?: number }>
+          ) => (
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[var(--ml-text-primary)]">{trackTitle}</span>
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--ml-text-muted)]">
+                  {legendItems.map((item) => (
+                    <span key={item.label} className="inline-flex items-center gap-1.5">
+                      <span
+                        className="inline-block h-0.5 w-3.5"
+                        style={{
+                          background: item.dashed ? 'transparent' : item.color,
+                          borderBottom: item.dashed ? `2px dashed ${item.color}` : undefined,
+                        }}
+                      />
+                      {item.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <svg
+                viewBox={`0 0 ${W} ${HTrack}`}
+                className="w-full rounded-lg border border-[var(--ml-border-subtle)]"
+                style={{ background: chart.plotBg }}
+              >
+                {[0.25, 0.5, 0.75].map((frac) => (
+                  <line
+                    key={frac}
+                    x1={padL}
+                    y1={padT + frac * plotH}
+                    x2={padL + plotW}
+                    y2={padT + frac * plotH}
+                    stroke={frac === 0.5 ? chart.axis : chart.grid}
+                    strokeDasharray={frac === 0.5 ? undefined : '3 3'}
+                  />
+                ))}
+                {paths.map((p) => (
+                  <path
+                    key={p.id}
+                    d={p.d}
+                    fill="none"
+                    stroke={p.color}
+                    strokeWidth={1.7}
+                    strokeDasharray={p.dashed ? '5 3' : undefined}
+                    opacity={p.opacity ?? 1}
+                  />
+                ))}
+                <text
+                  x={padL - 5}
+                  y={padT + 9}
+                  textAnchor="end"
+                  fill={chart.tick}
+                  fontSize={9.5}
+                  fontFamily="monospace"
+                >
+                  +{yLabelMax}
+                </text>
+                <text
+                  x={padL - 5}
+                  y={padT + plotH}
+                  textAnchor="end"
+                  fill={chart.tick}
+                  fontSize={9.5}
+                  fontFamily="monospace"
+                >
+                  −{yLabelMax}
+                </text>
+                <text
+                  x={padL}
+                  y={HTrack - 5}
+                  textAnchor="start"
+                  fill={chart.tick}
+                  fontSize={9.5}
+                  fontFamily="monospace"
+                >
+                  {startMs.toFixed(3)} ms
+                </text>
+                <text
+                  x={padL + plotW / 2}
+                  y={HTrack - 5}
+                  textAnchor="middle"
+                  fill={chart.tick}
+                  fontSize={9.5}
+                  fontFamily="monospace"
+                >
+                  Δt = {zoomDurationUs} μs ({zoomSamples} samples @ {(result.sampleRateHz / 1000).toFixed(0)} kHz)
+                </text>
+                <text
+                  x={padL + plotW}
+                  y={HTrack - 5}
+                  textAnchor="end"
+                  fill={chart.tick}
+                  fontSize={9.5}
+                  fontFamily="monospace"
+                >
+                  {endMs.toFixed(3)} ms
+                </text>
+              </svg>
+            </div>
+          );
+
+          return (
+            <div className="ml-panel rounded-xl border p-3.5 sm:p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ml-border-subtle)] pb-2.5">
+                <div>
+                  <h4 className="text-xs sm:text-sm font-bold text-[var(--ml-text-primary)]">
+                    Synchronized Message &amp; Transmitted FM Waveforms (Identical Time Axis, f_c, A_c, k_f)
+                  </h4>
+                  <p className="text-xs text-[var(--ml-text-muted)]">
+                    Inspect how boosted m_p(t) compresses and stretches carrier cycle spacing in s₂(t) compared to s₁(t).
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="ml-segmented" aria-label="Time zoom window">
+                    {ZOOM_PRESETS_US.map((us) => (
+                      <button
+                        key={us}
+                        type="button"
+                        data-active={zoomDurationUs === us}
+                        onClick={() => setZoomDurationUs(us)}
+                        className="ml-segmented-tab !min-h-[32px] !px-2.5 !text-xs"
+                      >
+                        {us} μs
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    aria-pressed={overlayFmWaveforms}
+                    data-active={overlayFmWaveforms}
+                    onClick={() => setOverlayFmWaveforms((v) => !v)}
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      overlayFmWaveforms
+                        ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] font-semibold'
+                        : 'border-[var(--ml-border)] bg-[var(--ml-bg-surface)] text-[var(--ml-text-secondary)]'
+                    }`}
+                  >
+                    {overlayFmWaveforms ? 'Split s₁ & s₂ Tracks' : 'Overlay s₁ & s₂'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="font-medium text-[var(--ml-text-secondary)]">
+                  Time Window Pan:
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={zoomPanPct}
+                  aria-label="Synchronized waveform time window position"
+                  onChange={(e) => setZoomPanPct(Number(e.target.value))}
+                  className="h-2 flex-1 min-w-[160px] cursor-pointer accent-[var(--ml-accent)]"
+                />
+                <span className="font-mono text-[11px] text-[var(--ml-text-muted)] tabular-nums">
+                  {startMs.toFixed(3)} – {endMs.toFixed(3)} ms
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {renderTrack(
+                  '1. Message m(t) & Pre-Emphasized Message m_p(t)',
+                  `${msgPeak.toFixed(2)} V`,
+                  [
+                    { label: 'Original m(t)', color: caseColors.A },
+                    {
+                      label: config.preEmphasisEnabled ? 'Pre-emphasized m_p(t)' : 'm_p(t) (Bypassed)',
+                      color: caseColors.C,
+                      dashed: !config.preEmphasisEnabled,
+                    },
+                  ],
+                  [
+                    { id: 'zoom-m', d: msgOrigPath, color: caseColors.A },
+                    {
+                      id: 'zoom-mp',
+                      d: msgPePath,
+                      color: caseColors.C,
+                      dashed: !config.preEmphasisEnabled,
+                    },
+                  ]
+                )}
+
+                {overlayFmWaveforms ? (
+                  renderTrack(
+                    '2. Original Message FM s₁(t) & Pre-Emphasized Message FM s₂(t) (Overlaid)',
+                    `${fmPeak.toFixed(2)} V`,
+                    [
+                      { label: 'Original Message FM s₁(t)', color: caseColors.A },
+                      { label: 'Pre-Emphasized Message FM s₂(t)', color: caseColors.C },
+                    ],
+                    [
+                      { id: 'zoom-s1-ov', d: fmOrigPath, color: caseColors.A, opacity: 0.85 },
+                      { id: 'zoom-s2-ov', d: fmPePath, color: caseColors.C, opacity: 0.9 },
+                    ]
+                  )
+                ) : (
+                  <>
+                    {renderTrack(
+                      '2. Original Message FM · s₁(t) = A_c cos[2π f_c t + 2π k_f ∫ m(τ) dτ]',
+                      `${fmPeak.toFixed(2)} V`,
+                      [{ label: `s₁(t) (Δf = ${(result.peakDevOriginalHz / 1000).toFixed(1)} kHz)`, color: caseColors.A }],
+                      [{ id: 'zoom-s1', d: fmOrigPath, color: caseColors.A }]
+                    )}
+                    {renderTrack(
+                      '3. Pre-Emphasized Message FM · s₂(t) = A_c cos[2π f_c t + 2π k_f ∫ m_p(τ) dτ]',
+                      `${fmPeak.toFixed(2)} V`,
+                      [{ label: `s₂(t) (Δf = ${(result.peakDevPreEmphasizedHz / 1000).toFixed(1)} kHz)`, color: caseColors.C }],
+                      [{ id: 'zoom-s2', d: fmPePath, color: caseColors.C }]
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })()}
+
+        {renderSpectrumOverlay(
+          'FM RF Spectrum Comparison: Original Message FM vs. Pre-Emphasized Message FM',
           [
             {
-              id: 's-a',
-              label: 'Conventional FM s_A(t)',
-              data: result.fmSignalA,
+              id: 'rf-orig',
+              label: `Original FM s₁ (BW99=${(result.occupiedBw99OriginalHz / 1000).toFixed(1)} kHz)`,
+              freqs: result.spectra.fmOriginal.singleSidedFreqs,
+              vals: result.spectra.fmOriginal.singleSidedMagV,
               color: caseColors.A,
             },
             {
-              id: 's-b',
-              label: 'Pre-Emphasized FM s_B(t)',
-              data: result.fmSignalB,
+              id: 'rf-pe',
+              label: `Pre-Emphasized FM s₂ (BW99=${(result.occupiedBw99PreEmphasizedHz / 1000).toFixed(1)} kHz)`,
+              freqs: result.spectra.fmPreEmphasized.singleSidedFreqs,
+              vals: result.spectra.fmPreEmphasized.singleSidedMagV,
               color: caseColors.C,
             },
           ],
-          rfZoomSamples,
-          'V'
+          Math.max(0, config.carrierFreqHz - rfSpanHalfHz),
+          Math.min(result.sampleRateHz / 2, config.carrierFreqHz + rfSpanHalfHz),
+          rfSpecScale,
+          rfSpecScale === 'db' ? 'dBV' : 'V',
+          config.carrierFreqHz,
+          'f_c'
         )}
 
         <div className="ml-callout-accent text-xs sm:text-sm">
           <span className="font-semibold text-[var(--ml-accent-text)]">Bandwidth Insight:</span>{' '}
           {config.preEmphasisEnabled ? (
             <>
-              Pre-emphasis amplifies message components above f₁ = {(result.cutoffFreqHz / 1000).toFixed(2)} kHz, raising System B’s peak frequency deviation from {(result.peakDevAHz / 1000).toFixed(1)} kHz to {(result.peakDevBHz / 1000).toFixed(1)} kHz and expanding 99%-power occupied RF bandwidth from {(result.occupiedBw99AHz / 1000).toFixed(1)} kHz to {(result.occupiedBw99BHz / 1000).toFixed(1)} kHz.
+              Pre-emphasis amplifies message components above f₁ = {(result.cutoffFreqHz / 1000).toFixed(2)} kHz, raising Pre-Emphasized Message FM (s₂) peak frequency deviation from {(result.peakDevOriginalHz / 1000).toFixed(1)} kHz to {(result.peakDevPreEmphasizedHz / 1000).toFixed(1)} kHz and expanding 99%-power occupied RF bandwidth from {(result.occupiedBw99OriginalHz / 1000).toFixed(1)} kHz to {(result.occupiedBw99PreEmphasizedHz / 1000).toFixed(1)} kHz.
             </>
           ) : (
             <>
-              Pre-emphasis is currently disabled, so System B receives the unmodified message m(t) and occupies the exact same {(result.occupiedBw99AHz / 1000).toFixed(1)} kHz RF bandwidth as System A.
+              Pre-emphasis is currently disabled, so Pre-Emphasized Message FM (s₂) receives the unmodified message m(t) and occupies the exact same {(result.occupiedBw99OriginalHz / 1000).toFixed(1)} kHz RF bandwidth as Original Message FM (s₁).
             </>
           )}
         </div>

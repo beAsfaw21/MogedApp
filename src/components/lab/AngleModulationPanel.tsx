@@ -11,14 +11,12 @@ import type { WaveformType } from '../../types/simulation';
 import { MathFormula } from '../ui/MathFormula';
 import { ParameterSlider } from '../ui/ParameterSlider';
 import { OscilloscopePlot } from '../visualizations/OscilloscopePlot';
-import { PowerQualityBreakdownPanel } from './PowerQualityBreakdownPanel';
 import { SimulationPlaybackBar } from './SimulationPlaybackBar';
 
 interface AngleModulationPanelProps {
   initialMode?: AngleMode;
   activeMode?: AngleMode;
   onModeChange?: (mode: AngleMode) => void;
-  showIdenticalComparison?: boolean;
   compactMobileMode?: boolean;
 }
 
@@ -26,7 +24,6 @@ export function AngleModulationPanel({
   initialMode = 'fm',
   activeMode: controlledMode,
   onModeChange,
-  showIdenticalComparison = true,
   compactMobileMode = false,
 }: AngleModulationPanelProps) {
   const palette = useChartTheme();
@@ -574,15 +571,6 @@ export function AngleModulationPanel({
           </div>
         </div>
       </div>
-
-      {/* Test Methods Under Identical Conditions (No Verified FFT Spectrum, No SNR in Part 1) */}
-      {showIdenticalComparison && (
-        <PowerQualityBreakdownPanel
-          activeMode={cfg.activeMode}
-          breakdowns={result.breakdowns}
-          identicalConditions={result.identicalConditions}
-        />
-      )}
     </div>
   );
 }

@@ -240,17 +240,17 @@ export const chapter1Signals: ChapterModule = {
         },
       ],
       visualExplanationNote:
-        'Toggle between Sine, Square, Triangle, and Pulse waveforms below to watch how duty cycle, RMS power, and sharp edges add higher-frequency components X(f) in the FFT spectrum that recombine to form x(t).',
+        'Use the interactive Energy & Power Signals and Even/Odd Decomposition Lab below to inspect E(T) and P(T) across dynamic observation windows and decompose waveforms into orthogonal even and odd parts.',
       simulation: {
-        id: 'sim-ch1-waveforms',
-        title: 'Waveform, Harmonics & Power Explorer',
-        description: 'Inspect time-domain amplitude, waveform shapes, average Tx power, and exact FFT harmonic spectrum.',
-        presetMode: 'waveform-explorer',
+        id: 'sim-ch1-energy-power-symmetry',
+        title: 'Energy/Power Signals & Even/Odd Decomposition Lab',
+        description:
+          'Classify energy, power, and neither signals via E(T) and P(T) curves, and decompose waveforms into orthogonal even and odd parts with interactive time reversal and reconstruction.',
+        presetMode: 'signals-energy-power-symmetry',
         defaultParams: {
           waveform: 'pulse',
-          frequencyHz: 40,
-          amplitude: 1.2,
-          harmonicsCount: 9,
+          frequencyHz: 1,
+          amplitude: 2.0,
           modulationScheme: 'baseband',
           awgnEnabled: false,
         },
@@ -263,53 +263,6 @@ export const chapter1Signals: ChapterModule = {
         {
           system: 'RF Local Oscillators & Multi-Tone Test Signals',
           role: 'High-purity sinusoidal oscillators mix baseband messages up to microwave bands, while multi-tone RMS sums characterize PA linearity.',
-        },
-      ],
-      workedExamples: [
-        {
-          id: 'ex-ch1-1',
-          title: 'Reconstructing a Cosine Signal from Its Spectrum X(f)',
-          problemStatement:
-            'A frequency spectrum contains two symmetric impulses at ±500 Hz with weight 3 V each: X(f) = 3δ(f − 500) + 3δ(f + 500). Find the time-domain signal x(t).',
-          given: ['X(f) = 3δ(f − 500) + 3δ(f + 500)', 'f0 = 500 Hz'],
-          steps: [
-            {
-              label: 'Substitute X(f) into the Inverse Fourier Transform',
-              mathLatex: 'x(t) = \\int_{-\\infty}^{\\infty} \\big[3\\delta(f - 500) + 3\\delta(f + 500)\\big] e^{j2\\pi f t}\\, df',
-              explanation: 'Use the sifting property of the Dirac delta function at f = +500 Hz and f = −500 Hz.',
-            },
-            {
-              label: 'Evaluate and apply Euler’s identity',
-              mathLatex: 'x(t) = 3 e^{j2\\pi (500) t} + 3 e^{-j2\\pi (500) t} = 6\\cos(2\\pi \\cdot 500\\, t)\\text{ V}',
-              explanation: 'Symmetric positive and negative frequency phasors cancel imaginary parts and add in phase.',
-            },
-          ],
-          finalAnswer: 'x(t) = 6 cos(2π · 500 t) V (peak amplitude 6 V at 500 Hz).',
-        },
-        {
-          id: 'ex-ch1-1b',
-          title: 'Energy vs. Power Classification & Multi-Tone RMS Calculation',
-          problemStatement:
-            'Evaluate (a) whether x1(t) = 4 e^{−2t} u(t) V is an energy or power signal and compute its normalized energy into 1 Ω; (b) the RMS voltage and power into a 50 Ω antenna load for x2(t) = 2 + 6 cos(2π·100 t) + 4 sin(2π·300 t) V.',
-          given: ['x1(t) = 4 e^{−2t} u(t) V', 'x2(t) = 2 + 6 cos(200πt) + 4 sin(600πt) V', 'R = 50 Ω'],
-          steps: [
-            {
-              label: 'Integrate |x1(t)|² over [0, ∞) to test finite energy',
-              mathLatex: 'E_{x1} = \\int_0^\\infty 16 e^{-4t}\\,dt = \\left[-4 e^{-4t}\\right]_0^\\infty = 4\\text{ J (1}\\,\\Omega\\text{)}, \\quad P_{x1} = \\lim_{T\\to\\infty}\\frac{4}{T} = 0',
-              explanation: 'Because 0 < E < ∞, x1(t) is an energy signal with zero long-term average power.',
-            },
-            {
-              label: 'Sum orthogonal DC and harmonic powers of x2(t)',
-              mathLatex: 'P_{x2,1\\Omega} = V_{\\text{dc}}^2 + \\frac{A_1^2}{2} + \\frac{A_2^2}{2} = 2^2 + \\frac{6^2}{2} + \\frac{4^2}{2} = 4 + 18 + 8 = 30\\text{ V}^2',
-              explanation: 'DC, 100 Hz, and 300 Hz components are orthogonal over common period T0 = 10 ms.',
-            },
-            {
-              label: 'Compute RMS voltage and 50 Ω load power',
-              mathLatex: 'x_{2,\\text{rms}} = \\sqrt{30} = 5.477\\text{ V}, \\qquad P_{50\\Omega} = \\frac{P_{x2,1\\Omega}}{50\\,\\Omega} = \\frac{30}{50} = 0.600\\text{ W } (+27.8\\text{ dBm})',
-              explanation: 'Dividing mean-square voltage by 50 Ω gives true physical power delivered to the RF load.',
-            },
-          ],
-          finalAnswer: 'x1(t) is an energy signal (E = 4 J, P = 0); x2(t) is a power signal with V_rms = 5.48 V and P_50Ω = 0.60 W.',
         },
       ],
       misconceptions: [
@@ -328,58 +281,6 @@ export const chapter1Signals: ChapterModule = {
             'Factoring out the scaling yields x(2(t − 3)), meaning the correct shift in the compressed coordinate is only 3 seconds—equivalently: shift right by 6 first, then compress toward the origin t = 0 so t = 6 moves to t = 3.',
           engineeringConsequence:
             'Misordering shift and scale misaligns radar echo timing and filter impulse delays.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch1-1',
-          prompt:
-            'Use x(t) = ∫ X(f) e^{j2πft} df to find x(t) when X(f) = j2[δ(f + 100) − δ(f − 100)].',
-          hint: 'Evaluate at f = −100 and f = +100 and apply sin(θ) = (e^{jθ} − e^{−jθ})/(2j).',
-          solutionSummary: 'x(t) = 4 sin(2π · 100 t) V.',
-          difficulty: 'foundational',
-        },
-        {
-          id: 'exe-ch1-1b',
-          prompt:
-            'Decompose x(t) = e^{−t} u(t) into its even part x_e(t) and odd part x_o(t), and compute the RMS value of a unipolar pulse train of peak 5 V and duty cycle d = 25%.',
-          hint: 'Apply x_e(t) = [x(t) + x(−t)]/2 and P = A² d for a unipolar pulse train.',
-          solutionSummary:
-            'x_e(t) = ½ e^{−|t|}; x_o(t) = ½ sgn(t) e^{−|t|}. Pulse train: P = 25 × 0.25 = 6.25 V² ⇒ V_rms = 2.50 V.',
-          difficulty: 'intermediate',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch1-1',
-          chapterId: 'dc-ch1',
-          topicId: 'ch1-topic-1',
-          type: 'conceptual',
-          prompt:
-            'In the time-domain synthesis equation x(t) = ∫_{-∞}^{∞} X(f) e^{j2πft} df, what does X(f) represent?',
-          options: [
-            'The instantaneous time-domain derivative dx/dt',
-            'The complex spectral weight (amplitude and phase) at frequency f',
-            'The sampling interval Ts of an analog-to-digital converter',
-            'Only the positive-frequency envelope of x(t)',
-          ],
-          correctIndex: 1,
-          explanation:
-            'X(f) specifies the magnitude and phase weight assigned to each frequency component f before integrating across (−∞, +∞) to reconstruct x(t).',
-          difficulty: 'foundational',
-        },
-        {
-          id: 'kc-ch1-1b',
-          chapterId: 'dc-ch1',
-          topicId: 'ch1-topic-1',
-          type: 'numerical',
-          prompt:
-            'What is the RMS voltage of the composite signal x(t) = 3 + 4√2 cos(2π · 50 t) V?',
-          options: ['3.0 V', '5.0 V', '7.0 V', '8.66 V'],
-          correctIndex: 1,
-          explanation:
-            'Mean-square power P = V_dc² + A²/2 = 3² + (4√2)²/2 = 9 + 16 = 25 V², so x_rms = √25 = 5.0 V.',
-          difficulty: 'foundational',
         },
       ],
       summary: [
@@ -555,49 +456,6 @@ export const chapter1Signals: ChapterModule = {
           role: 'Selecting duty cycle d = 0.5 eliminates all even harmonics in clock drivers; d = 1/3 cancels the 3rd harmonic.',
         },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch1-2',
-          title: 'Fraction of Square Wave Power in First 3 Odd Harmonics',
-          problemStatement:
-            'For a ±1 V square wave, what percentage of total power (1 W) is captured by harmonics n = 1, 3, and 5?',
-          given: ['A = 1 V', 'P_total = 1 W', 'Bn = 4/(n*pi)'],
-          steps: [
-            {
-              label: 'Compute power per odd harmonic Pn = Bn² / 2',
-              mathLatex:
-                'P_1 = \\frac{(4/\\pi)^2}{2} = 0.8106,\\; P_3 = \\frac{0.8106}{9} = 0.0901,\\; P_5 = \\frac{0.8106}{25} = 0.0324',
-              explanation: 'Harmonic power drops with 1/n².',
-            },
-            {
-              label: 'Sum the first three terms',
-              mathLatex: 'P_{1+3+5} = 0.8106 + 0.0901 + 0.0324 = 0.9331\\text{ W (93.31\\%)}',
-              explanation: 'Over 93% of the square wave power lies within the 5th harmonic.',
-            },
-          ],
-          finalAnswer: '93.31% of total power is captured by the 1st, 3rd, and 5th harmonics.',
-        },
-        {
-          id: 'ex-ch1-2b',
-          title: 'Two-Sided Spectrum & Missing Harmonics of a 25% Duty-Cycle Pulse Train',
-          problemStatement:
-            'A unipolar rectangular pulse train has peak amplitude A = 4 V, period T0 = 1 ms (f0 = 1 kHz), and pulse width τ = 0.25 ms centered at t = 0. Find c0, c1, c2, c4, and the phase ∠c_n for n = 1..5.',
-          given: ['A = 4 V', 'T0 = 1 ms ⇒ f0 = 1 kHz', 'τ = 0.25 ms ⇒ d = 0.25'],
-          steps: [
-            {
-              label: 'Evaluate formula c_n = A d sinc(n d) = 1.0 sinc(0.25 n)',
-              mathLatex: 'c_0 = 4(0.25) = 1.0\\text{ V}, \\quad c_1 = \\frac{\\sin(\\pi/4)}{\\pi/4} = 0.900\\text{ V}, \\quad c_2 = \\frac{\\sin(\\pi/2)}{\\pi/2} = 0.637\\text{ V}',
-              explanation: 'All c_n are purely real because the pulse is centered at t = 0 (even symmetry).',
-            },
-            {
-              label: 'Check harmonic n = 4 null and n = 5 sign inversion',
-              mathLatex: 'c_4 = \\frac{\\sin(\\pi)}{\\pi} = 0\\text{ V}, \\qquad c_5 = \\frac{\\sin(5\\pi/4)}{5\\pi/4} = -0.180\\text{ V } (|c_5|=0.180\\text{ V},\\; \\angle c_5 = \\pi\\text{ rad})',
-              explanation: 'Every 4th harmonic vanishes because n·d = 4(0.25) = 1; negative sinc lobes flip phase by 180° (π rad).',
-            },
-          ],
-          finalAnswer: 'c0 = 1.0 V, c1 = 0.900 V, c2 = 0.637 V, c4 = 0 V (null), c5 = −0.180 V (|c5| = 0.180 V, ∠ = 180°).',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch1-2',
@@ -606,57 +464,6 @@ export const chapter1Signals: ChapterModule = {
             'Increasing N squeezes the ringing closer to the discontinuity in time, but the peak overshoot remains fixed at ≈ 8.95% of the step jump height (Wilbraham–Gibbs constant).',
           engineeringConsequence:
             'To suppress ringing in digital signals, engineers shape edges smoothly (e.g., raised-cosine or Gaussian roll-off) rather than relying on abrupt brick-wall low-pass truncation.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch1-2',
-          prompt:
-            'Compute the trigonometric coefficients a0, an, bn for a half-wave rectified sine wave x(t) = A sin(2πf0 t) for 0 ≤ t ≤ T0/2 and 0 for T0/2 < t < T0.',
-          hint: 'Evaluate a0 over half a period, notice x(t) is neither even nor odd, and integrate sin(θ)cos(nθ).',
-          solutionSummary: 'a0 = A/π; b1 = A/2 and bn = 0 (n > 1); a_n = −2A / [π(n² − 1)] for even n ≥ 2 and a_n = 0 for odd n.',
-          difficulty: 'intermediate',
-        },
-        {
-          id: 'exe-ch1-2b',
-          prompt:
-            'A periodic signal has c0 = 2 V, c_±1 = 1.5∠∓30° V, and c_±3 = 0.5∠∓90° V (all other cn = 0). Write x(t) in real cosine form and compute total normalized power.',
-          hint: 'Combine c_n e^{j2πnf0t} + c_{−n} e^{-j2πnf0t} = 2|c_n| cos(2πnf0t + ∠c_n), and sum |cn|².',
-          solutionSummary: 'x(t) = 2 + 3 cos(2πf0 t − 30°) + 1 cos(6πf0 t − 90°) V; P = 2² + 2(1.5²) + 2(0.5²) = 9.0 W.',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch1-2',
-          chapterId: 'dc-ch1',
-          topicId: 'ch1-topic-2',
-          type: 'conceptual',
-          prompt:
-            'What happens to a periodic square wave’s Gibbs overshoot peak when the harmonic truncation order increases from N = 9 to N = 99?',
-          options: [
-            'The peak overshoot drops linearly to 0.9%',
-            'The ringing compresses narrower around the jump, while peak overshoot stays near 8.95% of the step height',
-            'The fundamental frequency shifts upward by 11×',
-            'Even harmonics appear to stabilize the edge',
-          ],
-          correctIndex: 1,
-          explanation:
-            'Because truncating a Fourier series acts as sinc-like Dirichlet kernel convolution, higher N narrows the ripple width without reducing the ~8.95% peak overshoot.',
-          difficulty: 'foundational',
-        },
-        {
-          id: 'kc-ch1-2b',
-          chapterId: 'dc-ch1',
-          topicId: 'ch1-topic-2',
-          type: 'numerical',
-          prompt:
-            'A symmetric periodic pulse train has pulse duration τ = 2 ms and period T0 = 10 ms (f0 = 100 Hz). At what lowest positive harmonic frequency does the sinc spectral envelope hit its first exact zero?',
-          options: ['100 Hz', '200 Hz', '500 Hz', '1000 Hz'],
-          correctIndex: 2,
-          explanation:
-            'Duty cycle d = τ/T0 = 0.2. Nulls occur at n = 1/d = 5, corresponding to frequency n f0 = 5 × 100 Hz = 500 Hz (= 1/τ).',
-          difficulty: 'intermediate',
         },
       ],
       summary: [
@@ -850,48 +657,6 @@ export const chapter1Signals: ChapterModule = {
           role: 'Telecom regulators bound PSD S_x(f) so sideband tails (1/f for rect vs. 1/f² for triangle vs. Gaussian) do not spill into neighboring bands.',
         },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch1-3',
-          title: 'First-Null Bandwidth of a Microsecond Pulse',
-          problemStatement:
-            'A radar transmits a rectangular baseband pulse of duration τ = 2 μs. Find its first-null bandwidth.',
-          given: ['τ = 2 × 10⁻⁶ s'],
-          steps: [
-            {
-              label: 'Locate first zero of sinc(fτ)',
-              mathLatex: 'f_1 = \\frac{1}{\\tau} = \\frac{1}{2 \\times 10^{-6}\\text{ s}} = 500\\text{ kHz}',
-              explanation: 'The main lobe spans from 0 to 500 kHz in baseband (1 MHz RF passband).',
-            },
-          ],
-          finalAnswer: '500 kHz baseband null bandwidth.',
-        },
-        {
-          id: 'ex-ch1-3b',
-          title: 'Shifted Exponential Pulse: Transform, 3-dB Bandwidth & 90% Essential Energy Bandwidth',
-          problemStatement:
-            'A causal exponentially decaying pulse x(t) = 2 e^{−1000(t − 0.001)} u(t − 0.001) V arrives delayed by 1 ms. Compute (a) its Fourier transform X(f), (b) its total normalized energy E_x and ESD Ψ_x(f), (c) its −3 dB bandwidth, and (d) its 90% essential energy bandwidth.',
-          given: ['A = 2 V', 'a = 1000 s⁻¹', 't0 = 1 ms'],
-          steps: [
-            {
-              label: 'Apply e^{−at} u(t) ⟺ 1/(a + j2πf) and time-shift theorem',
-              mathLatex: 'X(f) = \\frac{2\\, e^{-j2\\pi f(0.001)}}{1000 + j2\\pi f}, \\qquad \\Psi_x(f) = |X(f)|^2 = \\frac{4}{1000^2 + (2\\pi f)^2}',
-              explanation: 'Time shift t0 = 1 ms alters phase ∠X(f) linearly without changing magnitude |X(f)| or ESD Ψ_x(f).',
-            },
-            {
-              label: 'Compute total energy and −3 dB half-power bandwidth',
-              mathLatex: 'E_x = \\int_0^\\infty 4 e^{-2000 u}\\,du = \\frac{4}{2000} = 2.0\\text{ mJ}, \\qquad |X(f_{3\\text{dB}})|^2 = \\frac{1}{2}|X(0)|^2 \\implies f_{3\\text{dB}} = \\frac{1000}{2\\pi} = 159.2\\text{ Hz}',
-              explanation: 'At 159.2 Hz, energy spectral density drops to half of its DC peak.',
-            },
-            {
-              label: 'Solve for 90% essential energy bandwidth B_90',
-              mathLatex: '2\\int_0^{B_{90}} \\frac{4}{a^2 + (2\\pi f)^2}\\,df = 0.90\\,E_x \\implies \\frac{2}{\\pi}\\arctan\\!\\left(\\frac{2\\pi B_{90}}{1000}\\right) = 0.90 \\implies B_{90} = \\frac{1000}{2\\pi}\\tan(0.45\\pi) = 1005\\text{ Hz}',
-              explanation: 'Notice 90% essential bandwidth (1005 Hz) is over 6× wider than the −3 dB bandwidth (159 Hz) due to slow 1/f² asymptotic ESD roll-off.',
-            },
-          ],
-          finalAnswer: 'X(f) = 2 e^{-j2π·0.001 f}/(1000 + j2πf); E_x = 2.0 mJ; B_3dB = 159.2 Hz; B_90% = 1.005 kHz.',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch1-3',
@@ -900,62 +665,6 @@ export const chapter1Signals: ChapterModule = {
             'Time shifting x(t − t0) multiplies X(f) by e^{−j2πf t0}, which has unit magnitude |e^{−j2πf t0}| = 1 at every frequency; only the phase spectrum ∠X(f) tilts linearly.',
           engineeringConsequence:
             'Moving t0 in the Single-Pulse lab changes Re{X(f)}, Im{X(f)}, and ∠X(f) dramatically while leaving |X(f)| and pulse energy completely invariant.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch1-3',
-          prompt:
-            'Use the duality property on rect(t/τ) ⟺ τ sinc(fτ) to find the Fourier transform of the ideal bandlimited sinc pulse g(t) = 2B sinc(2Bt).',
-          hint: 'Duality says x(t) ⟺ X(f) implies X(t) ⟺ x(−f); set τ = 2B.',
-          solutionSummary: 'G(f) = rect(f / (2B)), meaning g(t) = 2B sinc(2Bt) is strictly bandlimited to |f| ≤ B with flat unity amplitude.',
-          difficulty: 'intermediate',
-        },
-        {
-          id: 'exe-ch1-3b',
-          prompt:
-            'A Gaussian pulse x(t) = e^{−π(t/τ)²} with τ = 1 ms has Fourier transform X(f) = τ e^{−π(fτ)²}. Compute its −3 dB bandwidth.',
-          hint: 'Solve |X(f)|² / |X(0)|² = e^{−2π(fτ)²} = 0.5.',
-          solutionSummary: 'f_3dB = √(ln 2 / (2π)) / τ ≈ 0.332 / 0.001 = 332 Hz.',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch1-3',
-          chapterId: 'dc-ch1',
-          topicId: 'ch1-topic-3',
-          type: 'numerical',
-          prompt:
-            'A baseband rectangular pulse has duration τ = 5 μs and is doubled in speed so its compressed duration is τ_new = 2.5 μs. How does its first-null bandwidth change?',
-          options: [
-            'Halves from 200 kHz to 100 kHz',
-            'Doubles from 200 kHz to 400 kHz',
-            'Stays fixed at 200 kHz while amplitude doubles',
-            'Quadruples to 800 kHz',
-          ],
-          correctIndex: 1,
-          explanation:
-            'By time-scaling reciprocity f_null = 1/τ, halving pulse duration from 5 μs to 2.5 μs doubles the first-null bandwidth from 200 kHz to 400 kHz.',
-          difficulty: 'foundational',
-        },
-        {
-          id: 'kc-ch1-3b',
-          chapterId: 'dc-ch1',
-          topicId: 'ch1-topic-3',
-          type: 'conceptual',
-          prompt:
-            'Which statement accurately distinguishes Energy Spectral Density Ψ_x(f) from Power Spectral Density S_x(f)?',
-          options: [
-            'ESD applies to periodic signals and integrates to average power; PSD applies to finite-duration pulses',
-            'ESD = |X(f)|² applies to finite-energy signals and integrates to total energy E_x; PSD applies to finite-power signals and integrates to average power P_x',
-            'Both ESD and PSD can take negative values when phase is 180°',
-            'ESD and PSD are always identical in magnitude and units',
-          ],
-          correctIndex: 1,
-          explanation:
-            'ESD Ψ_x(f) = |X(f)|² (J/Hz) characterizes energy signals; PSD S_x(f) (W/Hz), the Fourier transform of autocorrelation R_x(τ), characterizes persistent power signals and random processes.',
-          difficulty: 'intermediate',
         },
       ],
       summary: [
@@ -1117,48 +826,6 @@ export const chapter1Signals: ChapterModule = {
           role: 'Computing |z(t)| and d/dt arg(z(t)) tracks AM envelopes and FM instantaneous frequency cleanly in DSP receivers.',
         },
       ],
-      workedExamples: [
-        {
-          id: 'ex-ch1-4',
-          title: 'Complex Envelope of a Pure AM Signal',
-          problemStatement:
-            'Find I(t), Q(t), and |z̃(t)| for s(t) = Ac[1 + μ cos(2πfm t)] cos(2πfc t) with μ ≤ 1.',
-          given: ['s(t) = Ac(1 + μ cos(ωm t)) cos(ωc t)', 'fc >> fm'],
-          steps: [
-            {
-              label: 'Identify quadrature components in s(t) = I(t)cos(ωct) - Q(t)sin(ωct)',
-              mathLatex: 'I(t) = A_c(1 + \\mu \\cos(2\\pi f_m t)), \\quad Q(t) = 0',
-              explanation: 'Because there is no sin(ωct) term, Q(t) vanishes identically.',
-            },
-            {
-              label: 'Compute envelope magnitude',
-              mathLatex: '|\\tilde{z}(t)| = \\sqrt{I^2(t) + Q^2(t)} = A_c(1 + \\mu \\cos(2\\pi f_m t))',
-              explanation: 'When μ ≤ 1, 1 + μ cos(ωmt) ≥ 0, so the envelope accurately tracks the message.',
-            },
-          ],
-          finalAnswer: 'I(t) = Ac(1 + μ cos(2πfmt)), Q(t) = 0, |z̃(t)| = Ac(1 + μ cos(2πfmt)).',
-        },
-        {
-          id: 'ex-ch1-4b',
-          title: 'Analytic Signal & Complex Envelope of an Upper-Sideband Tone',
-          problemStatement:
-            'Use Bedrosian’s theorem to compute the Hilbert transform ŝ(t), analytic signal z(t), and baseband complex envelope z̃(t) relative to reference carrier fc for s(t) = 5 cos(2π(fc + fm)t) with fc = 100 kHz and fm = 2 kHz.',
-          given: ['s(t) = 5 cos(2π·102 kHz·t)', 'fc = 100 kHz', 'fm = 2 kHz'],
-          steps: [
-            {
-              label: 'Compute Hilbert transform of a pure positive-frequency cosine',
-              mathLatex: '\\hat{s}(t) = 5\\sin\\big(2\\pi(f_c + f_m)t\\big)',
-              explanation: 'Hilbert shifts cosine by −90° to sine.',
-            },
-            {
-              label: 'Form analytic signal and down-convert by e^{−j2πfc t}',
-              mathLatex: 'z(t) = 5 e^{j2\\pi(f_c + f_m)t} \\implies \\tilde{z}(t) = z(t) e^{-j2\\pi f_c t} = 5 e^{j2\\pi f_m t} = 5\\cos(2\\pi f_m t) + j\\,5\\sin(2\\pi f_m t)',
-              explanation: 'Separating real and imaginary parts gives I(t) = 5 cos(2πfm t) and Q(t) = 5 sin(2πfm t) = m̂(t).',
-            },
-          ],
-          finalAnswer: 'I(t) = 5 cos(2π·2 kHz·t), Q(t) = 5 sin(2π·2 kHz·t), constant envelope |z̃(t)| = 5 V.',
-        },
-      ],
       misconceptions: [
         {
           id: 'misc-ch1-4',
@@ -1167,43 +834,6 @@ export const chapter1Signals: ChapterModule = {
             'I and Q are orthogonal mathematical projections (cosine and sine carrier components) combined onto a single physical RF signal.',
           engineeringConsequence:
             'If the receiver local oscillator drifts in phase by θ, I and Q leak into each other via a rotation matrix.',
-        },
-      ],
-      exercises: [
-        {
-          id: 'exe-ch1-4',
-          prompt: 'Show that the Hilbert transform applied twice yields −x(t) for signals with zero DC component.',
-          hint: 'Multiply H(f) = −j sgn(f) by itself.',
-          solutionSummary: '(−j sgn(f))² = −1 for all f ≠ 0, representing a total 180° phase inversion.',
-          difficulty: 'intermediate',
-        },
-        {
-          id: 'exe-ch1-4b',
-          prompt:
-            'Use Bedrosian’s theorem to find the Hilbert transform of s(t) = m(t) cos(2π·500 kHz·t) where m(t) is bandlimited to 4 kHz.',
-          hint: 'Since 500 kHz > 4 kHz, m(t) and cos(2πfc t) occupy disjoint spectral bands.',
-          solutionSummary: 'ŝ(t) = m(t) sin(2π · 500 kHz · t).',
-          difficulty: 'foundational',
-        },
-      ],
-      knowledgeCheck: [
-        {
-          id: 'kc-ch1-4',
-          chapterId: 'dc-ch1',
-          topicId: 'ch1-topic-4',
-          type: 'conceptual',
-          prompt:
-            'What effect does forming the analytic signal z(t) = x(t) + j x̂(t) have on the frequency spectrum of a real signal x(t)?',
-          options: [
-            'It doubles negative frequencies and eliminates positive frequencies',
-            'It cancels all negative-frequency components (Z(f) = 0 for f < 0) and doubles positive frequencies',
-            'It leaves both negative and positive frequencies completely unchanged',
-            'It removes the fundamental frequency and keeps only odd harmonics',
-          ],
-          correctIndex: 1,
-          explanation:
-            'Because H(f) = −j sgn(f), multiplying by j adds +1 for f > 0 and −1 for f < 0, doubling positive frequencies and zeroing all f < 0.',
-          difficulty: 'intermediate',
         },
       ],
       summary: [

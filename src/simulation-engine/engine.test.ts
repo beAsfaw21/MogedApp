@@ -98,13 +98,13 @@ test('SSB-USB and SSB-LSB suppress opposite sideband and halve bandwidth', () =>
   const usb = runSimulation(cfg);
   assert.equal(usb.measurements.dominantTxFreqHz, 688);
   assert.equal(usb.measurements.carsonBandwidthHz, 48);
-  assert.ok(usb.measurements.outputSinadDb > 25, `Expected clean USB demod, got SINAD=${usb.measurements.outputSinadDb}`);
+  assert.ok(usb.measurements.outputSnrDb > 25, `Expected clean USB demod, got Output SNR=${usb.measurements.outputSnrDb}`);
 
   cfg.txRx.modulation = 'ssb-lsb';
   const lsb = runSimulation(cfg);
   assert.equal(lsb.measurements.dominantTxFreqHz, 592);
   assert.equal(lsb.measurements.carsonBandwidthHz, 48);
-  assert.ok(lsb.measurements.outputSinadDb > 25, `Expected clean LSB demod, got SINAD=${lsb.measurements.outputSinadDb}`);
+  assert.ok(lsb.measurements.outputSnrDb > 25, `Expected clean LSB demod, got Output SNR=${lsb.measurements.outputSnrDb}`);
 });
 
 test('DSB-SC coherent detection obeys cos(phi_err) attenuation and quadrature null', () => {
@@ -139,10 +139,10 @@ test('PM modulation and phase-PM demodulation accurately recover baseband messag
   cfg.channel.awgnEnabled = false;
 
   const res = runSimulation(cfg);
-  assert.ok(res.measurements.outputSinadDb > 30, `Expected high PM recovery SINAD, got ${res.measurements.outputSinadDb}`);
+  assert.ok(res.measurements.outputSnrDb > 30, `Expected high PM recovery Output SNR, got ${res.measurements.outputSnrDb}`);
 });
 
-test('runSimulation detects AM over-modulation SINAD drop and calibrates AWGN SNR accurately', () => {
+test('runSimulation detects AM over-modulation Output SNR drop and calibrates AWGN SNR accurately', () => {
   const cfg = createDefaultSimulationConfig();
   cfg.txRx.modulation = 'am';
   cfg.txRx.demodulation = 'envelope';
@@ -153,8 +153,8 @@ test('runSimulation detects AM over-modulation SINAD drop and calibrates AWGN SN
   cfg.txRx.amModulationIndex = 1.45;
   const overModAm = runSimulation(cfg);
   assert.equal(overModAm.measurements.isOverModulated, true);
-  assert.ok(linearAm.measurements.outputSinadDb > 25);
-  assert.ok(overModAm.measurements.outputSinadDb < 14, `Expected SINAD drop on over-modulation, got ${overModAm.measurements.outputSinadDb}`);
+  assert.ok(linearAm.measurements.outputSnrDb > 25);
+  assert.ok(overModAm.measurements.outputSnrDb < 14, `Expected Output SNR drop on over-modulation, got ${overModAm.measurements.outputSnrDb}`);
 
   cfg.txRx.amModulationIndex = 0.8;
   cfg.channel.awgnEnabled = true;
@@ -178,7 +178,7 @@ test('VSB modulation passes upper sideband + vestigial filter cleanly and cohere
 
   const res = runSimulation(cfg);
   assert.equal(res.measurements.carsonBandwidthHz, 48 * 1.25);
-  assert.ok(res.measurements.outputSinadDb > 25, `Expected clean VSB demod, got SINAD=${res.measurements.outputSinadDb}`);
+  assert.ok(res.measurements.outputSnrDb > 25, `Expected clean VSB demod, got Output SNR=${res.measurements.outputSnrDb}`);
 });
 
 test('ensureAdequateSampling scales sampleRateHz and sampleCount for high manual carrier frequencies', () => {

@@ -210,14 +210,14 @@ export function getAudioProcessGuides(
         `Map each noisy received I/Q symbol back to the nearest ${modLabel} constellation point to recover bits.`,
         'Reassemble decoded bit words into signed PCM voltage levels.',
         'Where packets were lost, repeat or smoothly attenuate the previous packet (packet concealment) instead of playing garbage.',
-        'Filter the reconstructed audio and score end-to-end quality using SINAD (Signal-to-Noise-and-Distortion) and spectral correlation.',
+        'Filter the reconstructed audio and score end-to-end quality using Output SNR (Signal-to-Noise-and-Distortion ratio) and spectral correlation.',
       ],
       equations: [
         {
-          title: 'End-to-End Output SINAD',
-          latex: '\\text{SINAD}_{\\text{dB}} = 10 \\log_{10}\\!\\left(\\frac{P_{\\text{signal}}}{P_{\\text{noise + distortion}}}\\right)',
+          title: 'End-to-End Output SNR',
+          latex: '\\text{SNR}_{\\text{out,dB}} = 10 \\log_{10}\\!\\left(\\frac{P_{\\text{signal}}}{P_{\\text{noise + distortion}}}\\right)',
           variables: [
-            { symbol: '\\text{SINAD}_{\\text{dB}}', meaning: 'Signal-to-noise-and-distortion ratio', unit: 'dB' },
+            { symbol: '\\text{SNR}_{\\text{out,dB}}', meaning: 'Recovered output signal-to-noise ratio', unit: 'dB' },
             { symbol: 'P_{\\text{signal}}', meaning: 'Clean original audio power', unit: 'W' },
             { symbol: 'P_{\\text{noise + distortion}}', meaning: 'Mean squared difference between input and output audio', unit: 'W' },
           ],
@@ -228,7 +228,7 @@ export function getAudioProcessGuides(
       visualFlow: {
         input: 'Noisy I/Q symbols + packet erasure flags',
         intermediate: 'Nearest-neighbor demapper, PCM DAC reconstruction & packet smoothing',
-        output: 'Playable recovered audio waveform & SINAD / correlation telemetry',
+        output: 'Playable recovered audio waveform & Output SNR / correlation telemetry',
         visualCue:
           'Play Original vs Recovered audio side by side and notice the "digital cliff": clean sound above threshold, sharp clicks below it.',
       },
@@ -471,18 +471,18 @@ export function getAudioProcessGuides(
           ? 'Track complex phase changes between consecutive samples to extract instantaneous frequency (FM) or phase (PM) without amplitude noise.'
           : 'Multiply noisy signal r(t) by a local oscillator shifted by your configured phase/frequency offset and low-pass filter to isolate baseband.',
       'Apply a sharp baseband reconstruction filter to suppress out-of-band noise.',
-      'Score fidelity objectively using Output SINAD (dB) and Spectral Correlation against the clean original recording.',
+      'Score fidelity objectively using Output SNR (dB) and Spectral Correlation against the clean original recording.',
     ],
     equations: [
       {
         title:
           mode === 'dsb-sc' || mode === 'ssb-usb'
             ? 'Coherent Demodulator Cosine Attenuation'
-            : 'Output Signal-to-Noise-and-Distortion (SINAD)',
+            : 'Demodulated Output SNR',
         latex:
           mode === 'dsb-sc' || mode === 'ssb-usb'
             ? 'y_{\\text{demod}}(t) = \\frac{1}{2} A_c\\, m(t)\\, \\cos(\\Delta\\phi)'
-            : '\\text{SINAD}_{\\text{dB}} = 10 \\log_{10}\\!\\left(\\frac{P_{\\text{signal}}}{P_{\\text{error}}}\\right)',
+            : '\\text{SNR}_{\\text{out,dB}} = 10 \\log_{10}\\!\\left(\\frac{P_{\\text{signal}}}{P_{\\text{error}}}\\right)',
         variables:
           mode === 'dsb-sc' || mode === 'ssb-usb'
             ? [
@@ -497,7 +497,7 @@ export function getAudioProcessGuides(
         plainMeaning:
           mode === 'dsb-sc' || mode === 'ssb-usb'
             ? 'At Δφ = 90°, cos(90°) = 0 and the recovered audio vanishes completely (quadrature null effect)!'
-            : 'Higher Output SINAD (e.g., > 25 dB) means crisp, faithful sound; low SINAD (< 10 dB) means heavy hiss or distortion.',
+            : 'Higher Output SNR (e.g., > 25 dB) means crisp, faithful sound; low Output SNR (< 10 dB) means heavy hiss or distortion.',
       },
     ],
     visualFlow: {

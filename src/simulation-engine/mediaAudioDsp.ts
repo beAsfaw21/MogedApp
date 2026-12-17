@@ -332,7 +332,7 @@ export function computeSpectrumCorrelation(
   return Math.max(0, Math.min(1, num / denom));
 }
 
-export function computeSinadDb(reference: Float32Array, recovered: Float32Array): number {
+export function computeOutputSnrDb(reference: Float32Array, recovered: Float32Array): number {
   const len = Math.min(reference.length, recovered.length);
   if (len < 16) return 0;
   // Gain-align recovered signal via optimal scalar projection to avoid minor gain bias
@@ -640,7 +640,7 @@ export function runAnalogAudioTransmission(
   const measuredNoiseW = Math.max(0, computeMeanSquare(rxRf) - rxSignalPowerW);
   const preDetectionSnrDb =
     measuredNoiseW > 1e-12 ? 10 * Math.log10(rxSignalPowerW / measuredNoiseW) : 60;
-  const outputSinadDb = computeSinadDb(origAligned, recovered);
+  const outputSnrDb = computeOutputSnrDb(origAligned, recovered);
   const spectralCorrelation = computeSpectrumCorrelation(origSpec, recSpec);
 
   const carrierPowerW =
@@ -666,7 +666,7 @@ export function runAnalogAudioTransmission(
     config,
     txPowerW,
     preDetectionSnrDb,
-    outputSinadDb
+    outputSnrDb
   );
 
   onProgress?.(100, 'Complete');
@@ -691,7 +691,7 @@ export function runAnalogAudioTransmission(
       carrierPowerPct,
       sidebandPowerPct,
       preDetectionSnrDb,
-      outputSinadDb,
+      outputSnrDb,
       spectralCorrelation,
       clippingPct: (clippedCount / Math.max(1, recovered.length)) * 100,
       bitErrors: null,
@@ -751,7 +751,7 @@ export function runDigitalAudioTransmission(
       txBits[i * bitsPerSample + (bitsPerSample - 1 - b)] = (code >> b) & 1;
     }
   }
-  const quantizationSnrDb = computeSinadDb(resampled, quantizedClean);
+  const quantizationSnrDb = computeOutputSnrDb(resampled, quantizedClean);
 
   onProgress?.(40, `Modulating & transmitting (${config.mode.toUpperCase()})`);
   // Step 2: Packetize & Map Bits to Symbols (BPSK=1 bit/sym, QPSK=2, 16-QAM=4)
@@ -868,10 +868,10 @@ export function runDigitalAudioTransmission(
     recovered[i] = Math.max(-1, Math.min(1, recovered[i]));
   }
 
-  onProgress?.(92, 'Computing BER & SINAD metrics');
+  onProgress?.(92, 'Computing BER & Output SNR metrics');
   const origSpec = computeAudioSpectrum(resampled, fsBase, 512);
   const recSpec = computeAudioSpectrum(recovered, fsBase, 512);
-  const outputSinadDb = computeSinadDb(resampled, recovered);
+  const outputSnrDb = computeOutputSnrDb(resampled, recovered);
   const spectralCorrelation = computeSpectrumCorrelation(origSpec, recSpec);
   const measuredBer = bitErrors / Math.max(1, txBits.length);
   const packetLossMeasuredPct = (lostPackets / Math.max(1, totalPackets)) * 100;
@@ -920,7 +920,7 @@ export function runDigitalAudioTransmission(
       label: 'Decoded Audio Output',
       summary: `Reconstructed audio after hard-decision demapping and ${Math.round(baseCutoff)} Hz LPF.`,
       metrics: [
-        { label: 'End-to-End SINAD', value: `${outputSinadDb.toFixed(1)} dB` },
+        { label: 'End-to-End Output SNR', value: `${outputSnrDb.toFixed(1)} dB` },
         { label: 'Spectral Corr', value: `${(spectralCorrelation * 100).toFixed(1)}%` },
       ],
       waveformPreview: recSnip,
@@ -950,7 +950,7 @@ export function runDigitalAudioTransmission(
       carrierPowerPct: null,
       sidebandPowerPct: null,
       preDetectionSnrDb: effSnrDb,
-      outputSinadDb,
+      outputSnrDb,
       spectralCorrelation,
       clippingPct: 0,
       bitErrors,
@@ -978,7 +978,7 @@ function buildAnalogAudioStages(
   config: AudioTransmissionConfig,
   txPowerW: number,
   preSnrDb: number,
-  outSinadDb: number
+  outSnrDb: number
 ): AudioPipelineStageSnapshot[] {
   const snipBase = Math.min(160, orig.length);
   const snipRf = Math.min(160, txRf.length);
@@ -1021,7 +1021,7 @@ function buildAnalogAudioStages(
       label: 'Recovered Audio m̂(t)',
       summary: `Demodulated and low-pass reconstructed back to ${fsBase} Hz PCM.`,
       metrics: [
-        { label: 'Output SINAD', value: `${outSinadDb.toFixed(1)} dB` },
+        { label: 'Output SNR', value: `${outSnrDb.toFixed(1)} dB` },
         { label: 'Sample Rate', value: `${fsBase} Hz` },
       ],
       waveformPreview: Array.from(rec.subarray(0, snipBase)),

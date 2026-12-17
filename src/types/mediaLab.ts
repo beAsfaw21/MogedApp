@@ -115,7 +115,7 @@ export interface AudioTransmissionMetrics {
   carrierPowerPct: number | null;
   sidebandPowerPct: number | null;
   preDetectionSnrDb: number;
-  outputSinadDb: number;
+  outputSnrDb: number;
   spectralCorrelation: number; // 0..1 Pearson correlation between original & recovered spectra
   clippingPct: number;
   bitErrors: number | null;
@@ -177,7 +177,7 @@ export interface VideoTransmissionMetrics {
   minPsnrDb: number;
   meanSsim: number;
   corruptedFramesCount: number;
-  audioSinadDb: number | null;
+  audioOutputSnrDb: number | null;
   processingTimeMs: number;
 }
 
@@ -334,7 +334,7 @@ export interface VideoStageExecutionContext {
   audioRxBits?: Uint8Array | null;
   audioRxRaw?: Float32Array | null;
   audioRecovered?: Float32Array | null;
-  audioSinadDb?: number | null;
+  audioOutputSnrDb?: number | null;
   audioBitRateKbps?: number;
   audioBitErrors?: number;
   audioTotalBits?: number;

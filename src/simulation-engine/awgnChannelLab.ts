@@ -14,13 +14,15 @@ import {
   type SpectralAnalysisResult,
   type SsbSideband,
 } from './analogNoiseCore';
-import { computeMeanPower } from './signals';
+import { fftInPlace } from './fourier';
+import { computeMeanPower, createSeededRng } from './signals';
 
 export const BOLTZMANN_J_PER_K = 1.380649e-23;
 
 export type AwgnBandwidthMode = 'auto' | 'manual';
 export type AwgnNoiseInputMode = 'psd-sigma-snr' | 'thermal-ktb';
 export type AttenuationInputMode = 'db' | 'linear';
+export type AwgnPsdEstimationMode = 'single' | 'ensemble-averaging';
 
 export interface AwgnChannelLabConfig {
   // Message generator
@@ -50,6 +52,11 @@ export interface AwgnChannelLabConfig {
   temperatureK: number; // Thermal noise T (K)
   txReferencePowerDbm: number; // Physical calibration level for kTB mode (dBm)
   seed: number;
+
+  // Statistical PSD Averaging Experiment
+  psdEstimationMode?: AwgnPsdEstimationMode;
+  averagingCount?: number; // M in [1, 100]
+  realizationOffset?: number; // Incremented on "Generate New Realization"
 }
 
 export interface AwgnChannelMeasurements {
@@ -116,6 +123,31 @@ export interface AwgnChannelLabResult {
   };
   noiseHistogram: NoiseHistogramBin[];
   measurements: AwgnChannelMeasurements;
+  psdExperiment: AwgnPsdExperimentResult;
+}
+
+export interface AwgnPsdExperimentResult {
+  mode: AwgnPsdEstimationMode;
+  effectiveSeed: number;
+  averagingCount: number;
+  dfHz: number;
+  singleSidedFreqs: number[];
+  twoSidedFreqs: number[];
+  singleRealizationSingleSidedPsd: number[];
+  singleRealizationTwoSidedPsd: number[];
+  averagedSingleSidedPsd: number[];
+  averagedTwoSidedPsd: number[];
+  /** Cumulative ensemble average per step k = 1..M (index k-1) for progressive playback */
+  cumulativeSingleSidedFrames: Float32Array[];
+  cumulativeTwoSidedFrames: Float32Array[];
+  /** Latest realization per step k = 1..M (index k-1) for progressive playback */
+  realizationSingleSidedFrames: Float32Array[];
+  realizationTwoSidedFrames: Float32Array[];
+  theoreticalSingleSidedPsd: number[];
+  theoreticalTwoSidedPsd: number[];
+  parsevalSingleW: number;
+  parsevalAveragedW: number;
+  parsevalTheoreticalW: number;
 }
 
 export function createDefaultAwgnChannelConfig(): AwgnChannelLabConfig {
@@ -140,6 +172,9 @@ export function createDefaultAwgnChannelConfig(): AwgnChannelLabConfig {
     temperatureK: 290,
     txReferencePowerDbm: -124,
     seed: 1337,
+    psdEstimationMode: 'ensemble-averaging',
+    averagingCount: 10,
+    realizationOffset: 0,
   };
 }
 
@@ -398,13 +433,15 @@ export function runAwgnChannelLab(config: AwgnChannelLabConfig): AwgnChannelLabR
           }
       : undefined;
 
+  const effectiveSeed = config.seed + (config.realizationOffset ?? 0) * 7919;
+
   const awgn = generateBandLimitedAwgn({
     length: sampleCount,
     sampleRateHz,
     centerFreqHz: config.carrierFreqHz,
     bandwidthHz: channelNoiseBandwidthHz,
     oneSidedN0: effectiveOneSidedN0,
-    seed: config.seed,
+    seed: effectiveSeed,
     passbandRangeOverride,
   });
 
@@ -435,6 +472,23 @@ export function runAwgnChannelLab(config: AwgnChannelLabConfig): AwgnChannelLabR
           ? bwInfo.peakPhaseDeviationRad
           : 1;
 
+  const noiseSpectrum = computeCalibratedSpectrumAndPsd(awgn.bandLimited, sampleRateHz);
+
+  const psdExperiment = computeNoisePsdExperiment({
+    mode: config.psdEstimationMode ?? 'ensemble-averaging',
+    averagingCount: Math.min(100, Math.max(1, Math.round(config.averagingCount ?? 10))),
+    baseSeed: config.seed,
+    effectiveSeed,
+    realizationOffset: config.realizationOffset ?? 0,
+    sampleCount,
+    sampleRateHz,
+    passbandLowHz: awgn.passbandLowHz,
+    passbandHighHz: awgn.passbandHighHz,
+    effectiveBandwidthHz: awgn.effectiveBandwidthHz,
+    oneSidedN0: effectiveOneSidedN0,
+    firstRealizationSpectrum: noiseSpectrum,
+  });
+
   return {
     config,
     timeSec,
@@ -449,7 +503,7 @@ export function runAwgnChannelLab(config: AwgnChannelLabConfig): AwgnChannelLabR
     spectra: {
       message: computeCalibratedSpectrumAndPsd(msg.samples, sampleRateHz),
       transmitted: computeCalibratedSpectrumAndPsd(mod.transmitted, sampleRateHz),
-      noise: computeCalibratedSpectrumAndPsd(awgn.bandLimited, sampleRateHz),
+      noise: noiseSpectrum,
       received: computeCalibratedSpectrumAndPsd(received, sampleRateHz),
     },
     noiseHistogram: computeGaussianHistogram(
@@ -493,5 +547,231 @@ export function runAwgnChannelLab(config: AwgnChannelLabConfig): AwgnChannelLabR
       thermalN0WPerHz,
       thermalRxSignalPowerDbm,
     },
+    psdExperiment,
+  };
+}
+
+interface ComputeNoisePsdExperimentOpts {
+  mode: AwgnPsdEstimationMode;
+  averagingCount: number;
+  baseSeed: number;
+  effectiveSeed: number;
+  realizationOffset: number;
+  sampleCount: number;
+  sampleRateHz: number;
+  passbandLowHz: number;
+  passbandHighHz: number;
+  effectiveBandwidthHz: number;
+  oneSidedN0: number;
+  firstRealizationSpectrum: SpectralAnalysisResult;
+}
+
+function computeNoisePsdExperiment(
+  opts: ComputeNoisePsdExperimentOpts
+): AwgnPsdExperimentResult {
+  const {
+    mode,
+    averagingCount,
+    baseSeed,
+    effectiveSeed,
+    realizationOffset,
+    sampleCount,
+    sampleRateHz,
+    passbandLowHz,
+    passbandHighHz,
+    effectiveBandwidthHz,
+    oneSidedN0,
+    firstRealizationSpectrum,
+  } = opts;
+
+  const half = sampleCount >> 1;
+  const dfHz = firstRealizationSpectrum.dfHz;
+
+  // Theoretical band-limited AWGN PSD: S_y(f) = |H(f)|^2 S_n(f)
+  const theoreticalSingleSidedPsd = new Array<number>(half);
+  const theoreticalTwoSidedPsd = new Array<number>(sampleCount);
+  let parsevalTheoreticalW = 0;
+
+  for (let k = 0; k < half; k++) {
+    const f = firstRealizationSpectrum.singleSidedFreqs[k];
+    const inBand = f >= passbandLowHz && f <= passbandHighHz && !(passbandLowHz > 0 && k === 0);
+    const val = inBand ? (k === 0 ? oneSidedN0 * 0.5 : oneSidedN0) : 0;
+    theoreticalSingleSidedPsd[k] = val;
+    parsevalTheoreticalW += val * dfHz;
+  }
+
+  for (let idx = 0; idx < sampleCount; idx++) {
+    const fAbs = Math.abs(firstRealizationSpectrum.twoSidedFreqs[idx]);
+    const inBand =
+      fAbs >= passbandLowHz &&
+      fAbs <= passbandHighHz &&
+      !(passbandLowHz > 0 && fAbs === 0);
+    theoreticalTwoSidedPsd[idx] = inBand ? oneSidedN0 * 0.5 : 0;
+  }
+
+  const singlePsd0 = firstRealizationSpectrum.singleSidedPsdWPerHz;
+  const twoPsd0 = firstRealizationSpectrum.twoSidedPsdWPerHz;
+
+  let parsevalSingleW = 0;
+  for (let k = 0; k < half; k++) parsevalSingleW += singlePsd0[k] * dfHz;
+
+  if (mode !== 'ensemble-averaging' || averagingCount <= 1 || oneSidedN0 <= 0 || effectiveBandwidthHz <= 0) {
+    const f0Single = Float32Array.from(singlePsd0);
+    const f0Two = Float32Array.from(twoPsd0);
+    return {
+      mode,
+      effectiveSeed,
+      averagingCount,
+      dfHz,
+      singleSidedFreqs: firstRealizationSpectrum.singleSidedFreqs,
+      twoSidedFreqs: firstRealizationSpectrum.twoSidedFreqs,
+      singleRealizationSingleSidedPsd: singlePsd0,
+      singleRealizationTwoSidedPsd: twoPsd0,
+      averagedSingleSidedPsd: [...singlePsd0],
+      averagedTwoSidedPsd: [...twoPsd0],
+      cumulativeSingleSidedFrames: [f0Single],
+      cumulativeTwoSidedFrames: [f0Two],
+      realizationSingleSidedFrames: [f0Single],
+      realizationTwoSidedFrames: [f0Two],
+      theoreticalSingleSidedPsd,
+      theoreticalTwoSidedPsd,
+      parsevalSingleW,
+      parsevalAveragedW: parsevalSingleW,
+      parsevalTheoreticalW,
+    };
+  }
+
+  // Ensemble averaging across M independent realizations using reusable typed buffers
+  const nyquist = sampleRateHz / 2;
+  const re = new Float64Array(sampleCount);
+  const im = new Float64Array(sampleCount);
+  const hann = new Float64Array(sampleCount);
+  let winSqSum = 0;
+  for (let i = 0; i < sampleCount; i++) {
+    const w = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (sampleCount - 1)));
+    hann[i] = w;
+    winSqSum += w * w;
+  }
+
+  // Precompute passband mask & bandwidth scale once
+  const passMask = new Uint8Array(sampleCount);
+  let passedBinWeight = 0;
+  for (let k = 0; k < sampleCount; k++) {
+    const absFreq = k <= half ? k * dfHz : (sampleCount - k) * dfHz;
+    const inBand =
+      absFreq >= Math.max(0, passbandLowHz) &&
+      absFreq <= Math.min(nyquist, passbandHighHz) &&
+      !(passbandLowHz > 0 && k === 0);
+    if (inBand) {
+      passMask[k] = 1;
+      passedBinWeight += 0.5;
+    }
+  }
+  const binBandwidthHz = passedBinWeight * dfHz;
+  const bwScale =
+    effectiveBandwidthHz > 0 && binBandwidthHz > 0
+      ? Math.sqrt(effectiveBandwidthHz / binBandwidthHz)
+      : 1;
+  const whiteStd = Math.sqrt((oneSidedN0 / 2) * sampleRateHz);
+
+  const sumSingle = new Float64Array(half);
+  const sumTwo = new Float64Array(sampleCount);
+
+  for (let k = 0; k < half; k++) sumSingle[k] = singlePsd0[k];
+  for (let idx = 0; idx < sampleCount; idx++) sumTwo[idx] = twoPsd0[idx];
+
+  const cumulativeSingleSidedFrames: Float32Array[] = [Float32Array.from(singlePsd0)];
+  const cumulativeTwoSidedFrames: Float32Array[] = [Float32Array.from(twoPsd0)];
+  const realizationSingleSidedFrames: Float32Array[] = [Float32Array.from(singlePsd0)];
+  const realizationTwoSidedFrames: Float32Array[] = [Float32Array.from(twoPsd0)];
+
+  for (let m = 1; m < averagingCount; m++) {
+    const seedM = baseSeed + (realizationOffset + m) * 7919;
+    const rng = createSeededRng(seedM);
+
+    for (let i = 0; i < sampleCount; i += 2) {
+      const u1 = Math.max(1e-12, rng());
+      const u2 = rng();
+      const mag = whiteStd * Math.sqrt(-2.0 * Math.log(u1));
+      re[i] = mag * Math.cos(2 * Math.PI * u2);
+      im[i] = 0;
+      if (i + 1 < sampleCount) {
+        re[i + 1] = mag * Math.sin(2 * Math.PI * u2);
+        im[i + 1] = 0;
+      }
+    }
+
+    fftInPlace(re, im, false);
+    for (let k = 0; k < sampleCount; k++) {
+      if (passMask[k]) {
+        re[k] *= bwScale;
+        im[k] *= bwScale;
+      } else {
+        re[k] = 0;
+        im[k] = 0;
+      }
+    }
+    fftInPlace(re, im, true);
+
+    for (let i = 0; i < sampleCount; i++) {
+      re[i] *= hann[i];
+      im[i] = 0;
+    }
+    fftInPlace(re, im, false);
+
+    const invCount = 1 / (m + 1);
+    const singleSnap = new Float32Array(half);
+    const cumSingleSnap = new Float32Array(half);
+    for (let k = 0; k < half; k++) {
+      const magSq = re[k] * re[k] + im[k] * im[k];
+      const val = (k === 0 ? 1 : 2) * (magSq / (sampleRateHz * winSqSum));
+      singleSnap[k] = val;
+      sumSingle[k] += val;
+      cumSingleSnap[k] = sumSingle[k] * invCount;
+    }
+
+    const twoSnap = new Float32Array(sampleCount);
+    const cumTwoSnap = new Float32Array(sampleCount);
+    for (let idx = 0; idx < sampleCount; idx++) {
+      const signedK = idx - half;
+      const bin = signedK >= 0 ? signedK : sampleCount + signedK;
+      const magSq = re[bin] * re[bin] + im[bin] * im[bin];
+      const val = magSq / (sampleRateHz * winSqSum);
+      twoSnap[idx] = val;
+      sumTwo[idx] += val;
+      cumTwoSnap[idx] = sumTwo[idx] * invCount;
+    }
+
+    realizationSingleSidedFrames.push(singleSnap);
+    realizationTwoSidedFrames.push(twoSnap);
+    cumulativeSingleSidedFrames.push(cumSingleSnap);
+    cumulativeTwoSidedFrames.push(cumTwoSnap);
+  }
+
+  const finalSingle = Array.from(cumulativeSingleSidedFrames[cumulativeSingleSidedFrames.length - 1]);
+  const finalTwo = Array.from(cumulativeTwoSidedFrames[cumulativeTwoSidedFrames.length - 1]);
+  let parsevalAveragedW = 0;
+  for (let k = 0; k < half; k++) parsevalAveragedW += finalSingle[k] * dfHz;
+
+  return {
+    mode,
+    effectiveSeed,
+    averagingCount,
+    dfHz,
+    singleSidedFreqs: firstRealizationSpectrum.singleSidedFreqs,
+    twoSidedFreqs: firstRealizationSpectrum.twoSidedFreqs,
+    singleRealizationSingleSidedPsd: singlePsd0,
+    singleRealizationTwoSidedPsd: twoPsd0,
+    averagedSingleSidedPsd: finalSingle,
+    averagedTwoSidedPsd: finalTwo,
+    cumulativeSingleSidedFrames,
+    cumulativeTwoSidedFrames,
+    realizationSingleSidedFrames,
+    realizationTwoSidedFrames,
+    theoreticalSingleSidedPsd,
+    theoreticalTwoSidedPsd,
+    parsevalSingleW,
+    parsevalAveragedW,
+    parsevalTheoreticalW,
   };
 }

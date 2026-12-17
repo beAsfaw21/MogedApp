@@ -206,6 +206,40 @@ export function WirelessMimoExperimentPanel({
           {isAdvancedMode && (
             <div className="space-y-4 border-t border-[var(--ml-border)] pt-3.5">
               <div className="space-y-2">
+                <div className="font-medium text-[var(--ml-text-secondary)]">Propagation Condition</div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: 'los', label: 'LOS Clear' },
+                      { id: 'nlos-blocked', label: 'NLOS Wall' },
+                      { id: 'rain-fade', label: 'Rain Fade' },
+                    ] as const
+                  ).map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => onChange({ ...params, channelCondition: c.id })}
+                      data-active={(params.channelCondition ?? 'los') === c.id}
+                      className="ml-chip w-full !min-h-[40px] !px-1.5 text-xs"
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <SliderRow
+                id="mimo-dist"
+                label="User Range (d)"
+                value={params.userDistanceM ?? 120}
+                min={25}
+                max={600}
+                step={25}
+                unit="m"
+                onChange={(v) => onChange({ ...params, userDistanceM: v })}
+              />
+
+              <div className="space-y-2">
                 <div className="font-medium text-[var(--ml-text-secondary)]">Channel Bandwidth</div>
                 <div className="grid grid-cols-3 gap-2">
                   {([100, 200, 400] as const).map((bw) => (
@@ -224,7 +258,7 @@ export function WirelessMimoExperimentPanel({
 
               <SliderRow
                 id="mimo-snr"
-                label="Base Omni Channel SNR"
+                label="Base Reference SNR (100 m)"
                 value={params.channelSnrDb}
                 min={2}
                 max={30}
@@ -249,7 +283,7 @@ export function WirelessMimoExperimentPanel({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <MetricCard
               label="Array Beam Gain"
               value={`${sim.beamGainDb >= 0 ? '+' : ''}${sim.beamGainDb.toFixed(1)} dB`}
@@ -260,6 +294,7 @@ export function WirelessMimoExperimentPanel({
               value={`${sim.pointingErrorDeg}°`}
               accent={sim.pointingErrorDeg <= 6 ? 'text-[var(--ml-accent-text)]' : 'text-amber-700 dark:text-amber-300'}
             />
+            <MetricCard label="FSPL + Blockage" value={`${(sim.fsplDb + sim.excessAttenuationDb).toFixed(1)} dB`} />
             <MetricCard
               label="Effective SNR"
               value={`${sim.effectiveSnrDb.toFixed(1)} dB`}
@@ -276,11 +311,19 @@ export function WirelessMimoExperimentPanel({
               accent={sim.measuredBer < 0.01 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-400'}
             />
             <MetricCard
+              label="Spectral Eff."
+              value={`${sim.spectralEfficiencyBpsHz.toFixed(2)} b/s/Hz`}
+            />
+            <MetricCard
               label="Est. Throughput"
               value={`${sim.throughputMbps.toFixed(0)} Mbps`}
               accent="text-[var(--ml-text-primary)]"
             />
           </div>
+          <p className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-surface-soft)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ml-text-body)]">
+            <span className="font-mono font-semibold text-[var(--ml-accent-text)]">Shannon Upper Bound: {sim.shannonBoundBpsHz.toFixed(2)} bps/Hz</span>{' '}
+            · Single-stream coherent ULA beamforming model (captures 10·log10(N) array gain + 1-tap OFDM equalization; multi-user spatial multiplexing rank &gt; 1 multiplies capacity further in full MIMO).
+          </p>
         </section>
 
         <SimulationPlaybackBar

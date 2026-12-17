@@ -147,23 +147,7 @@ export const topic1CommunicationFundamentals: TopicModule = {
       latex: '\\text{SNR}_{\\text{dB}} = P_{t,\\text{dBm}} - L_{\\text{ch,dB}} - \\big(-174\\text{ dBm/Hz} + 10\\log_{10}B\\big)',
     },
   ],
-  visualExplanationNote:
-    'Use the interactive Signal Explorer below to inspect an electrical baseband waveform m(t) in both time and frequency, or open the 4-stage Signal Laboratory (Source → Tx/Rx → Channel → Displays) and Real-World Media Lab to watch a complete audio/video communication chain in action.',
-  simulation: {
-    id: 'sim-ch1-fundamentals',
-    title: 'Baseband Signal, Spectrum & Link Chain Explorer',
-    description:
-      'Inspect time-domain source waveforms alongside their occupied frequency bandwidth before modulation and channel impairments.',
-    presetMode: 'waveform-explorer',
-    defaultParams: {
-      waveform: 'sine',
-      frequencyHz: 40,
-      amplitude: 1.0,
-      harmonicsCount: 5,
-      modulationScheme: 'baseband',
-      awgnEnabled: false,
-    },
-  },
+  visualExplanationNote: '',
   practicalApplications: [
     {
       system: 'FM / AM Broadcast Radio & Cellular Wireless',
@@ -174,74 +158,12 @@ export const topic1CommunicationFundamentals: TopicModule = {
       role: 'Uses laser intensity/coherent modulation at ~193 THz (1550 nm) inside ultra-low-loss silica fiber to achieve multi-terabit/s capacity across oceans.',
     },
   ],
-  workedExamples: [
-    {
-      id: 'ex-ch1-0a',
-      title: 'End-to-End Link Budget: Baseband Antenna Size vs. RF Link SNR',
-      problemStatement:
-        'A weather telemetry transmitter radiates Pt = 100 mW (+20 dBm) at fc = 433 MHz across a path with 95 dB total propagation loss. The receiver operates at T = 290 K with channel bandwidth B = 25 kHz. (a) Find the quarter-wave antenna height at 433 MHz vs. baseband 2 kHz. (b) Compute received signal power S_R, thermal noise power N, and received SNR in dB.',
-      given: ['Pt = 100 mW (+20 dBm)', 'fc = 433 MHz', 'L_ch = 95 dB', 'T = 290 K', 'B = 25 kHz'],
-      steps: [
-        {
-          label: 'Compare resonant quarter-wave antenna sizes',
-          mathLatex: 'L_{433\\text{ MHz}} = \\frac{3\\times 10^8}{4(433\\times 10^6)} = 0.173\\text{ m } (17.3\\text{ cm}), \\qquad L_{2\\text{ kHz}} = \\frac{3\\times 10^8}{4(2\\times 10^3)} = 37.5\\text{ km}',
-          explanation: 'Carrier modulation shrinks the required monopole antenna from 37.5 km down to a pocket-sized 17.3 cm.',
-        },
-        {
-          label: 'Compute received signal power in dBm and Watts',
-          mathLatex: 'S_{R,\\text{dBm}} = 20\\text{ dBm} - 95\\text{ dB} = -75\\text{ dBm} \\quad (3.16 \\times 10^{-11}\\text{ W})',
-          explanation: 'Path loss reduces transmitted 100 mW down to 31.6 picowatts at the receiver input.',
-        },
-        {
-          label: 'Compute thermal noise power in B = 25 kHz and link SNR',
-          mathLatex: 'N = k_B T B = (1.38\\times 10^{-23})(290)(2.5\\times 10^4) = 1.00\\times 10^{-16}\\text{ W } (-130.0\\text{ dBm})',
-          explanation: 'At 290 K, N0 ≈ −174 dBm/Hz plus 10 log10(25,000) = 44.0 dB gives −130.0 dBm noise floor.',
-        },
-        {
-          label: 'Subtract noise floor from received signal power',
-          mathLatex: '\\text{SNR}_{\\text{dB}} = -75.0\\text{ dBm} - (-130.0\\text{ dBm}) = +55.0\\text{ dB}',
-          explanation: 'A +55 dB SNR provides ample margin for clean analog or high-rate digital recovery.',
-        },
-      ],
-      finalAnswer: 'Antenna length = 17.3 cm (vs. 37.5 km unmodulated); S_R = −75 dBm, N = −130 dBm, link SNR = 55.0 dB.',
-    },
-  ],
   misconceptions: [
     {
       id: 'misc-ch1-0',
       myth: 'Modulation creates new information or increases the intrinsic energy of the baseband message.',
       reality: 'Modulation merely translates or reshapes the baseband information onto a high-frequency carrier so the channel and antennas can carry it efficiently; the transmitter power amplifier supplies RF energy.',
       engineeringConsequence: 'Designing a link always starts with the baseband message bandwidth W and required SNR, not carrier frequency alone.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'exe-ch1-0',
-      prompt:
-        'A remote IoT sensor transmits Pt = 10 mW (+10 dBm) at fc = 915 MHz across a 110 dB path loss into a B = 125 kHz receiver at T = 290 K. Find (a) the quarter-wave antenna length, (b) thermal noise power N in dBm, and (c) received SNR in dB.',
-      hint: 'Use L = c/(4fc), N_dBm ≈ −174 + 10 log10(B), and SNR_dB = S_R,dBm − N_dBm.',
-      solutionSummary: 'L = 8.20 cm; N_dBm = −174 + 50.97 = −123.0 dBm; S_R,dBm = 10 − 110 = −100 dBm; SNR = +23.0 dB.',
-      difficulty: 'foundational',
-    },
-  ],
-  knowledgeCheck: [
-    {
-      id: 'kc-ch1-0',
-      chapterId: 'dc-ch1',
-      topicId: 'ch1-topic-0',
-      type: 'conceptual',
-      prompt:
-        'In a general communication system block diagram, which block converts a physical quantity (such as acoustic speech pressure or light intensity) into an electrical baseband signal m(t)?',
-      options: [
-        'Channel encoder / modulator',
-        'Input transducer',
-        'Bandpass RF preselector',
-        'Output transducer',
-      ],
-      correctIndex: 1,
-      explanation:
-        'The input transducer (e.g., microphone or optical photodiode) translates non-electrical physical variations from the information source into an electrical waveform m(t) for the transmitter.',
-      difficulty: 'foundational',
     },
   ],
   summary: [
@@ -408,18 +330,17 @@ export const topic1LtiSystemsAndFilters: TopicModule = {
     },
   ],
   visualExplanationNote:
-    'In the Single-Pulse Fourier Transform viewer below, switch between Rectangular and Triangular pulses: notice mathematically that a Triangular pulse Λ(t/τ) is the exact self-convolution of two Rectangular pulses, so its spectrum τ sinc²(fτ) is the square of the rectangular pulse spectrum τ sinc(fτ). Note: MogedLab does not yet include a standalone animated sliding-convolution visualizer or multi-order Butterworth Bode designer; live FIR LPF cutoff filtering can also be tested in the SDR Experiment, and 1st-order RC Bode/impulse curves appear in Chapter 4 Part 3.',
+    'Use the Continuous-Time Convolution Interactive Lab below to select x(t) and h(t), step through folding h(τ) → h(−τ), shifting h(t − τ), multiplying x(τ)h(t − τ), tracking dynamic integration bounds [L(t), U(t)], and tracing y(t) = ∫ x(τ)h(t − τ) dτ.',
   simulation: {
-    id: 'sim-ch1-lti',
-    title: 'Pulse Shaping & Convolution Duality Explorer (Rect vs. Tri)',
+    id: 'sim-ch1-lti-convolution',
+    title: 'Continuous-Time Convolution Interactive Lab',
     description:
-      'Compare rect(t/τ) ⟺ τ sinc(fτ) against its self-convolved triangular pulse Λ(t/τ) ⟺ τ sinc²(fτ) across magnitude and phase spectra.',
-    presetMode: 'fourier-transform-pulse',
+      'Step through folding h(τ) → h(−τ), shifting h(t − τ), pointwise multiplication, dynamic integration limits, and continuous-time output construction y(t) = ∫ x(τ)h(t − τ) dτ.',
+    presetMode: 'continuous-convolution-lab',
     defaultParams: {
-      waveform: 'triangle',
-      frequencyHz: 24,
-      amplitude: 1.5,
-      harmonicsCount: 15,
+      waveform: 'pulse',
+      frequencyHz: 1,
+      amplitude: 1.0,
       modulationScheme: 'baseband',
       awgnEnabled: false,
     },
@@ -434,111 +355,12 @@ export const topic1LtiSystemsAndFilters: TopicModule = {
       role: 'Raised-cosine and Butterworth LPFs constrain transmitted pulse spectra inside channel masks and prevent aliasing before ADC sampling.',
     },
   ],
-  workedExamples: [
-    {
-      id: 'ex-ch1-lti-1',
-      title: '1st-Order RC Low-Pass Filter for Coherent Receiver 2fc Rejection',
-      problemStatement:
-        'A coherent DSB-SC mixer outputs the desired audio band [0, 4 kHz] plus an unwanted double-carrier product at 2fc = 200 kHz. A first-order RC low-pass filter has R = 1 kΩ and C = 15.9 nF. Calculate (a) the −3 dB cutoff frequency fc, (b) attenuation in dB at 4 kHz vs. 200 kHz, and (c) the noise-equivalent bandwidth B_N.',
-      given: ['R = 1000 Ω', 'C = 15.9 × 10⁻⁹ F', 'f_msg = 4 kHz', '2fc = 200 kHz'],
-      steps: [
-        {
-          label: 'Compute −3 dB cutoff frequency',
-          mathLatex: 'f_{3\\text{dB}} = \\frac{1}{2\\pi R C} = \\frac{1}{2\\pi (1000)(15.9\\times 10^{-9})} \\approx 10.01\\text{ kHz}',
-          explanation: 'Placing the cutoff at 10 kHz keeps the 0–4 kHz voice band in the flat passband.',
-        },
-        {
-          label: 'Evaluate |H(f)| and dB loss at 4 kHz and 200 kHz',
-          mathLatex: '|H(4\\text{ kHz})| = \\frac{1}{\\sqrt{1+(4/10)^2}} = 0.928\\;(-0.65\\text{ dB}), \\qquad |H(200\\text{ kHz})| = \\frac{1}{\\sqrt{1+(20)^2}} = 0.0499\\;(-26.0\\text{ dB})',
-          explanation: 'A single-pole RC filter loses only 0.65 dB at 4 kHz while attenuating 200 kHz by 26 dB (requiring a higher-order filter if deeper carrier suppression is needed).',
-        },
-        {
-          label: 'Compute noise-equivalent bandwidth B_N',
-          mathLatex: 'B_N = \\frac{\\pi}{2} f_{3\\text{dB}} = 1.571 \\times 10.01\\text{ kHz} = 15.72\\text{ kHz}',
-          explanation: 'Because the 1st-order roll-off is gradual (−20 dB/dec), it admits 57% more white noise than a brick-wall 10 kHz filter.',
-        },
-      ],
-      finalAnswer: 'f_3dB = 10.0 kHz; −0.65 dB at 4 kHz vs. −26.0 dB at 200 kHz; noise-equivalent bandwidth B_N = 15.72 kHz.',
-    },
-    {
-      id: 'ex-ch1-lti-2',
-      title: 'Distortionless Linear-Phase Verification on a Multi-Tone Signal',
-      problemStatement:
-        'An LTI channel has frequency response H(f) = 0.5 e^{−j 4π×10⁻³ f} across |f| ≤ 20 kHz. What is the output y(t) when x(t) = 4 cos(2π·1000 t) + 2 sin(2π·5000 t) passes through it?',
-      given: ['|H(f)| = K = 0.5', 'θ(f) = −2π(2 ms) f', 'Input tones at 1 kHz and 5 kHz (inside 20 kHz)'],
-      steps: [
-        {
-          label: 'Identify gain K and constant group delay td',
-          mathLatex: 'K = 0.5, \\qquad -2\\pi f t_d = -4\\pi\\times 10^{-3} f \\implies t_d = 2\\text{ ms}',
-          explanation: 'Both 1 kHz and 5 kHz sit inside the flat-magnitude, linear-phase band.',
-        },
-        {
-          label: 'Apply distortionless input-output relation y(t) = K x(t − td)',
-          mathLatex: 'y(t) = 0.5\\big[4\\cos(2\\pi\\cdot 1000(t - 0.002)) + 2\\sin(2\\pi\\cdot 5000(t - 0.002))\\big] = 2\\cos(2\\pi\\cdot 1000 t - 4\\pi) + \\sin(2\\pi\\cdot 5000 t - 20\\pi)',
-          explanation: 'Because 4π and 20π are integer multiples of 2π, both tones even align in phase at td = 2 ms while preserving exact relative waveform timing.',
-        },
-      ],
-      finalAnswer: 'y(t) = 0.5 x(t − 2 ms) = 2 cos(2π·1000 t) + sin(2π·5000 t) — pure scaled delay with zero waveform distortion.',
-    },
-  ],
   misconceptions: [
     {
       id: 'misc-ch1-lti',
       myth: 'An ideal brick-wall filter is physically achievable if we simply use high-precision op-amps or long digital filters.',
       reality: 'An ideal rectangular frequency response H(f) = rect(f/2B) transforms to h(t) = 2B sinc(2Bt), which is non-zero for all t < 0 and therefore violates causality; any causal physical filter can only approximate the brick-wall transition using finite roll-off and nonzero delay.',
       engineeringConsequence: 'Real communication channels always require guard bands between adjacent stations to accommodate gradual filter transition skirts.',
-    },
-  ],
-  exercises: [
-    {
-      id: 'exe-ch1-lti-1',
-      prompt:
-        'Test whether the system y(t) = t · x(t) is (a) linear, (b) time-invariant, (c) causal, and (d) BIBO stable.',
-      hint: 'Check y(t) for a shifted input x(t − t0) versus shifting the output y(t − t0); consider bounded x(t) = 1 as t → ∞.',
-      solutionSummary:
-        'Linear: Yes; Time-Invariant: No (shifted input yields t·x(t − t0) ≠ (t − t0)·x(t − t0)); Causal: Yes (depends only on current t); BIBO Stable: No (x(t) = 1 produces unbounded y(t) = t).',
-      difficulty: 'foundational',
-    },
-    {
-      id: 'exe-ch1-lti-2',
-      prompt:
-        'A 3rd-order Butterworth low-pass filter has −3 dB cutoff fc = 10 kHz and magnitude |H(f)| = 1 / √(1 + (f/fc)⁶). Calculate its gain in dB at f = 40 kHz.',
-      hint: 'Evaluate 10 log10(|H(f)|²) = −10 log10(1 + (f/fc)⁶).',
-      solutionSummary: 'At f/fc = 4, 4⁶ = 4096, so Gain = −10 log10(4097) = −36.12 dB (much steeper than the −12.3 dB of a 1st-order RC filter).',
-      difficulty: 'intermediate',
-    },
-  ],
-  knowledgeCheck: [
-    {
-      id: 'kc-ch1-lti-1',
-      chapterId: 'dc-ch1',
-      topicId: 'ch1-topic-lti',
-      type: 'conceptual',
-      prompt:
-        'Which pair of frequency-response conditions guarantees distortionless LTI transmission across a message band |f| ≤ W?',
-      options: [
-        'Flat magnitude |H(f)| = K and constant zero phase ∠H(f) = 0 only',
-        'Flat magnitude |H(f)| = K and linear phase ∠H(f) = −2π f td',
-        'Exponentially decaying magnitude and parabolic phase',
-        'Infinite bandwidth and causal step response',
-      ],
-      correctIndex: 1,
-      explanation:
-        'Because time delay x(t − td) multiplies X(f) by e^{−j2πf td}, distortionless scaling y(t) = K x(t − td) requires flat passband gain K and linear phase slope −2π td (constant group delay).',
-      difficulty: 'foundational',
-    },
-    {
-      id: 'kc-ch1-lti-2',
-      chapterId: 'dc-ch1',
-      topicId: 'ch1-topic-lti',
-      type: 'numerical',
-      prompt:
-        'An ideal white noise source with single-sided PSD N0 = 10⁻¹² W/Hz drives a first-order RC low-pass filter with −3 dB cutoff f_3dB = 10 kHz. How much total noise power appears at the filter output?',
-      options: ['1.00 × 10⁻⁸ W', '1.57 × 10⁻⁸ W', '2.00 × 10⁻⁸ W', '3.14 × 10⁻⁸ W'],
-      correctIndex: 1,
-      explanation:
-        'A 1st-order RC filter has noise-equivalent bandwidth B_N = (π/2) f_3dB ≈ 15.71 kHz, so P_n = N0 · B_N = 10⁻¹² × 15,708 ≈ 1.57 × 10⁻⁸ W.',
-      difficulty: 'intermediate',
     },
   ],
   summary: [

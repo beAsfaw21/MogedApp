@@ -159,7 +159,7 @@ export function AudioComparisonPanel({
         q: 'Why did the recovered audio differ from the original recording?',
         a: m.isDigital
           ? `Your audio was quantized to ${result.config.bitsPerSample}-bit PCM (${(m.quantizationSnrDb ?? 0).toFixed(1)} dB SQNR) and transmitted over ${formatModeTitle(m.mode)}. Measured channel bit errors (${m.bitErrors ?? 0} errors, BER ${(m.measuredBer ?? 0).toExponential(2)}) and packet erasures (${(m.packetLossMeasuredPct ?? 0).toFixed(1)}%) introduce impulsive clicks or stale interpolated segments.`
-          : `Additive Gaussian channel noise (pre-detection SNR ${m.preDetectionSnrDb.toFixed(1)} dB), ${result.config.channel.bandwidthLimitEnabled ? `a ${result.config.channel.bandwidthHz} Hz channel passband cutoff, ` : ''}and ${result.config.channel.phaseOffsetDeg !== 0 || result.config.channel.carrierFreqOffsetHz !== 0 ? 'carrier phase/frequency synchronization mismatch' : 'demodulator noise'} altered the reconstructed audio waveform, yielding ${m.outputSinadDb.toFixed(1)} dB output SINAD.`,
+          : `Additive Gaussian channel noise (pre-detection SNR ${m.preDetectionSnrDb.toFixed(1)} dB), ${result.config.channel.bandwidthLimitEnabled ? `a ${result.config.channel.bandwidthHz} Hz channel passband cutoff, ` : ''}and ${result.config.channel.phaseOffsetDeg !== 0 || result.config.channel.carrierFreqOffsetHz !== 0 ? 'carrier phase/frequency synchronization mismatch' : 'demodulator noise'} altered the reconstructed audio waveform, yielding ${m.outputSnrDb.toFixed(1)} dB output SNR.`,
       },
       {
         q: 'How did channel bandwidth or constellation choice shape high-frequency detail?',
@@ -238,7 +238,7 @@ export function AudioComparisonPanel({
         <div className="min-w-0 rounded-xl border border-emerald-600/35 bg-emerald-50/40 p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 dark:border-emerald-500/30 dark:bg-[#141920]">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[15px]">
             <span className="font-semibold text-emerald-800 dark:text-emerald-300">Recovered Output After Channel</span>
-            <span className="font-mono text-emerald-700 dark:text-emerald-400">SINAD {m.outputSinadDb.toFixed(1)} dB</span>
+            <span className="font-mono text-emerald-700 dark:text-emerald-400">Output SNR {m.outputSnrDb.toFixed(1)} dB</span>
           </div>
           <audio
             ref={recoveredAudioRef}
@@ -258,9 +258,9 @@ export function AudioComparisonPanel({
       {/* Quantitative Telemetry Cards */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
         <div className="ml-metric-tile">
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Output SINAD</div>
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">Output SNR</div>
           <div className="mt-1 truncate font-mono text-base sm:text-xl font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
-            {m.outputSinadDb.toFixed(1)} dB
+            {m.outputSnrDb.toFixed(1)} dB
           </div>
         </div>
         <div className="ml-metric-tile">

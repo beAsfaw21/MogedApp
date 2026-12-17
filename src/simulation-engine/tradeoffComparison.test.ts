@@ -124,7 +124,7 @@ test('synchronized AM vs DSB-SC vs SSB comparison yields identical source power,
   assert.equal(amEntry.theoreticalBandwidthHz, 96);
 });
 
-test('synchronized AWGN SNR sweep captures WBFM threshold rise and superior high-SNR SINAD over AM', () => {
+test('synchronized AWGN SNR sweep captures WBFM threshold rise and superior high-SNR Output SNR over AM', () => {
   const conditions = buildDefaultConditions({
     enabled: true,
     comparisonType: 'awgn-schemes',
@@ -148,16 +148,16 @@ test('synchronized AWGN SNR sweep captures WBFM threshold rise and superior high
   const highSnrPoint = report.snrSweep.find((p) => p.channelSnrDb === 22)!;
   const lowSnrPoint = report.snrSweep.find((p) => p.channelSnrDb === 2)!;
 
-  // At 22 dB, WBFM delivers clean high SINAD and outperforms AM
+  // At 22 dB, WBFM delivers clean high Output SNR and outperforms AM
   assert.ok(
-    highSnrPoint.metricsByMethodId['wbfm'].outputSinadDb >
-      highSnrPoint.metricsByMethodId['am'].outputSinadDb
+    highSnrPoint.metricsByMethodId['wbfm'].outputSnrDb >
+      highSnrPoint.metricsByMethodId['am'].outputSnrDb
   );
 
   // FM exhibits steep improvement from 2 dB (threshold region) to 22 dB (above threshold)
   const fmGainAcrossSweep =
-    highSnrPoint.metricsByMethodId['wbfm'].outputSinadDb -
-    lowSnrPoint.metricsByMethodId['wbfm'].outputSinadDb;
+    highSnrPoint.metricsByMethodId['wbfm'].outputSnrDb -
+    lowSnrPoint.metricsByMethodId['wbfm'].outputSnrDb;
   assert.ok(fmGainAcrossSweep > 15, `Expected >15 dB FM transition, got ${fmGainAcrossSweep}`);
 });
 

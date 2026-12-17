@@ -25,16 +25,6 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     practicalApplication:
       'Used in OFDM inverse FFT (IFFT) baseband synthesis and arbitrary waveform generators to convert spectral bin weights directly into transmitted time waveforms.',
-    workedExample: {
-      title: 'Reconstructing a Pure Cosine Tone from Spectral Impulses',
-      given: ['X(f) = 3δ(f − 500) + 3δ(f + 500) V/Hz', 'f0 = 500 Hz'],
-      steps: [
-        'Substitute $X(f)$ into $x(t) = \\int [3\\delta(f - 500) + 3\\delta(f + 500)] e^{j2\\pi ft}\\,df$.',
-        'Apply the Dirac sifting property at $f = +500\\text{ Hz}$ and $f = -500\\text{ Hz}$: $x(t) = 3e^{j2\\pi(500)t} + 3e^{-j2\\pi(500)t}$.',
-        'Combine conjugate phasors via Euler’s identity $\\cos(\\theta) = (e^{j\\theta} + e^{-j\\theta})/2$.',
-      ],
-      finalResult: 'x(t) = 6 cos(2π · 500 t) V (peak amplitude 6 V at 500 Hz).',
-    },
     commonMistakes: [
       'Forgetting negative frequencies (−f0): integrating only over [0, ∞) produces a complex analytic signal rather than the real voltage x(t).',
       'Mixing Hz (f) and rad/s (ω): angular-frequency IFT requires multiplying the integral by 1/(2π).',
@@ -94,16 +84,6 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     practicalApplication:
       'Used to compute how much signal power survives a band-limiting RF/IF filter by summing |c_n|² only for harmonics inside the passband.',
-    workedExample: {
-      title: 'Square Wave Power Captured in First 3 Odd Harmonics',
-      given: ['Symmetric ±1 V square wave (P_total = A² = 1.00 W)', '|c_n| = 2/(nπ) for odd n'],
-      steps: [
-        'Each odd harmonic pair (±n) contributes $P_n = 2|c_n|^2 = 8 / (n^2\\pi^2)\\text{ W}$.',
-        'Compute $P_1 = 0.8106\\text{ W}$, $P_3 = 0.0901\\text{ W}$, $P_5 = 0.0324\\text{ W}$.',
-        'Sum $P_{1+3+5} = 0.8106 + 0.0901 + 0.0324 = 0.9331\\text{ W}$.',
-      ],
-      finalResult: '93.31% of total square-wave power lies in harmonics n = 1, 3, and 5.',
-    },
     commonMistakes: [
       'Forgetting both $+n$ and $-n$ coefficients in $\\sum|c_n|^2$: a real cosine $A\\cos(\\omega_0 t)$ has $c_{+1} = A/2$ and $c_{-1} = A/2$, giving $(A/2)^2 + (A/2)^2 = A^2/2$.',
       'Confusing ±A square-wave power (A²) with sinusoidal power (A²/2).',
@@ -164,15 +144,6 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     practicalApplication:
       'Sets radar range-resolution vs. receiver bandwidth trade-offs and determines the minimum channel bandwidth needed to pass digital rectangular symbols without severe distortion.',
-    workedExample: {
-      title: 'First-Null Bandwidth of a 2 μs Radar/Digital Pulse',
-      given: ['Pulse width τ = 2 μs = 2 × 10⁻⁶ s', 'Unit amplitude A = 1 V'],
-      steps: [
-        'Evaluate the first zero crossing of sinc(fτ), which occurs at fτ = 1.',
-        'Solve f_null = 1 / τ = 1 / (2 × 10⁻⁶ s) = 500,000 Hz.',
-      ],
-      finalResult: 'First-null positive bandwidth B_null = 500 kHz (two-sided main lobe = 1.0 MHz).',
-    },
     commonMistakes: [
       'Using unnormalized math sinc(x) = sin(x)/x without the π factor—that shifts the zero crossing erroneously to f = π/τ.',
       'Assuming a rectangular pulse is strictly bandlimited; sinc(fτ) tails decay slowly as 1/f.',
@@ -227,15 +198,6 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     practicalApplication:
       'Forms the mathematical foundation of every modern Software-Defined Radio (SDR), QAM/OFDM modem, and Hilbert-phasing SSB transmitter.',
-    workedExample: {
-      title: 'Analytic Form of a Modulated Cosine Carrier',
-      given: ['x(t) = A(t) cos(2πfc t + θ(t))', 'A(t) varies slowly compared to fc'],
-      steps: [
-        'By Bedrosian’s theorem, the Hilbert transform shifts only the fast carrier: $\\hat{x}(t) = A(t)\\sin(2\\pi f_c t + \\theta(t))$.',
-        'Combine $z(t) = x(t) + j\\hat{x}(t) = A(t)[\\cos(2\\pi f_c t + \\theta(t)) + j\\sin(2\\pi f_c t + \\theta(t))] = A(t)e^{j\\theta(t)}e^{j2\\pi f_c t}$.',
-      ],
-      finalResult: 'Complex envelope is $\\tilde{x}(t) = A(t)e^{j\\theta(t)}$, with $|z(t)| = A(t)$ directly giving the instantaneous envelope.',
-    },
     commonMistakes: [
       'Dropping the factor of 2 in Z(f) = 2u(f)X(f), which halves the energy unless accounted for.',
       'Forgetting the minus sign in $x(t) = \\text{Re}\\{(I + jQ)e^{j\\omega_c t}\\} = I(t)\\cos(\\omega_c t) - Q(t)\\sin(\\omega_c t)$.',
@@ -290,16 +252,6 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     practicalApplication:
       'Used in commercial MW AM radio broadcasting (540–1700 kHz) and VHF aviation voice (118–137 MHz) where low-cost non-coherent receivers dominate.',
-    workedExample: {
-      title: 'AM Efficiency & Sideband Power at μ = 0.8',
-      given: ['Carrier power Pc = 50 W (Ac = 10 V across 1 Ω)', 'Sinusoidal tone modulation index μ = 0.8'],
-      steps: [
-        'Compute η = μ² / (2 + μ²) = 0.64 / (2 + 0.64) = 0.64 / 2.64 = 0.2424 (24.24%).',
-        'Sideband power Psb = Pc · (μ² / 2) = 50 · (0.64 / 2) = 16.0 W.',
-        'Total transmitted power Pt = Pc + Psb = 50 + 16 = 66.0 W.',
-      ],
-      finalResult: 'Efficiency η = 24.24% (16.0 W information sidebands out of 66.0 W total).',
-    },
     commonMistakes: [
       'Applying η = μ²/(2 + μ²) to speech or square-wave messages (a ±1 square wave has ⟨m_n²⟩ = 1, giving η = μ²/(1 + μ²) = 50% at μ = 1).',
       'Allowing μ > 1 with an envelope detector, causing phase-inversion clipping.',
@@ -354,16 +306,6 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     practicalApplication:
       'Explains why DSB-SC, BPSK, and QAM receivers require Costas loops or pilot tones to keep |φerr| within a few degrees.',
-    workedExample: {
-      title: 'DSB-SC Signal Attenuation Under 60° LO Phase Error',
-      given: ['φerr = 60°', 'Normalized peak amplitude Ac = 2.0 V'],
-      steps: [
-        'Evaluate attenuation factor cos(60°) = 0.500.',
-        'Compute recovered peak amplitude: 2.0 V × 0.500 = 1.0 V.',
-        'Compute power loss in dB: 20 log10(0.500) = −6.02 dB.',
-      ],
-      finalResult: 'Output amplitude drops by 50% (−6.02 dB power penalty).',
-    },
     commonMistakes: [
       'Computing power loss as 10 log10(cos φerr) instead of 20 log10(|cos φerr|) — power scales with amplitude squared!',
       'Assuming envelope detection can bypass LO phase sync on DSB-SC (envelope detector outputs |m(t)|, destroying sign reversals).',
@@ -425,15 +367,6 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     practicalApplication:
       'Standard for HF aeronautical/maritime voice links and analog frequency-division multiplexing (FDM) voice trunks requiring maximum spectral packing.',
-    workedExample: {
-      title: 'USB Cancellation for a Single Cosine Tone',
-      given: ['m_n(t) = cos(2πfm t)', 'Hilbert transform m̂_n(t) = sin(2πfm t)'],
-      steps: [
-        'Substitute into USB formula: s_USB(t) = Ac[cos(ωm t)cos(ωc t) − sin(ωm t)sin(ωc t)].',
-        'Apply trigonometric sum identity cos(A + B) = cos A cos B − sin A sin B.',
-      ],
-      finalResult: 's_USB(t) = Ac cos(2π(fc + fm)t) — pure single tone at fc + fm with zero LSB energy.',
-    },
     commonMistakes: [
       'Swapping the sign: (−) produces USB and (+) produces LSB.',
       'Using an envelope detector on SSB — without a carrier, envelope detection severely distorts non-sinusoidal signals.',
@@ -494,15 +427,6 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     practicalApplication:
       'Allows RF power amplifiers in satellites, FM broadcasters, and walkie-talkies to run in saturated Class-C/nonlinear mode without amplitude distortion.',
-    workedExample: {
-      title: 'Computing FM Modulation Index for a VHF Broadcast Tone',
-      given: ['kf = 25 kHz/V', 'Am = 3 V', 'fm = 15 kHz'],
-      steps: [
-        'Peak frequency deviation Δf = kf · Am = 25 kHz/V × 3 V = 75 kHz.',
-        'Modulation index β = Δf / fm = 75 kHz / 15 kHz = 5.0 rad.',
-      ],
-      finalResult: 'Δf = 75 kHz, β = 5.0 (Wideband FM).',
-    },
     commonMistakes: [
       'Confusing FM and PM: in PM, peak phase deviation Δθ = kp Am is independent of fm and Δf scales linearly with fm; in FM, Δf is independent of fm and β scales as 1/fm.',
     ],
@@ -564,15 +488,6 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     practicalApplication:
       'Determines channel spacing in VHF FM radio (Δf = 75 kHz, fm = 15 kHz → BT = 180 kHz inside 200 kHz channels) and satellite telemetry.',
-    workedExample: {
-      title: 'Standard VHF Broadcast FM Channel Bandwidth',
-      given: ['Δf = 75 kHz', 'fm = 15 kHz'],
-      steps: [
-        'Compute modulation index β = 75 / 15 = 5.0.',
-        'Apply Carson’s rule: BT = 2(5.0 + 1) × 15 kHz = 2(75 + 15) kHz = 180 kHz.',
-      ],
-      finalResult: 'Occupied 98% Carson bandwidth BT = 180 kHz (leaving 20 kHz guard band in a 200 kHz channel).',
-    },
     commonMistakes: [
       'Assuming FM bandwidth is strictly 2Δf — omitting + fm underestimates narrowband/moderate-β bandwidth by 100% or more.',
       'Forgetting the factor of 2 (reporting one-sided half-bandwidth instead of full RF passband width).',
@@ -630,16 +545,6 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     practicalApplication:
       'Sets the fundamental receiver sensitivity floor (−174 dBm/Hz at 290 K) in satellite link budgets, 5G base stations, and radar receivers.',
-    workedExample: {
-      title: 'Thermal Noise Floor in a 200 kHz Receiver at 290 K',
-      given: ['T_sys = 290 K', 'B = 200 kHz = 2 × 10⁵ Hz', 'kB = 1.380649 × 10⁻²³ J/K'],
-      steps: [
-        'Compute N0 = kB T_sys = 1.380649 × 10⁻²³ × 290 = 4.0039 × 10⁻²¹ W/Hz (−173.98 dBm/Hz).',
-        'Multiply by bandwidth B: N = N0 B = 4.0039 × 10⁻²¹ × 2 × 10⁵ = 8.0078 × 10⁻¹⁶ W.',
-        'Convert to dBm: 10 log10(8.0078 × 10⁻¹⁶ × 1000) = −120.96 dBm.',
-      ],
-      finalResult: 'Receiver thermal noise power N ≈ 8.01 × 10⁻¹⁶ W (−121.0 dBm).',
-    },
     commonMistakes: [
       'Multiplying N0/2 by B instead of 2B for a real bandpass signal — forgetting the negative-frequency passband loses a factor of 2 (3 dB error)!',
       'Using carrier bandwidth instead of receiver IF filter bandwidth when calculating pre-detection SNR.',
@@ -695,16 +600,6 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
     ],
     practicalApplication:
       'Explains why FM broadcasting and satellite telemetry achieve crisp audio/data even under modest carrier power, and why pre-emphasis/de-emphasis further suppresses high-frequency f² noise.',
-    workedExample: {
-      title: 'Output SNR Boost for β = 4 WBFM at γ = 15 dB',
-      given: ['β = 4.0', 'Baseband reference SNR γ = 15 dB (31.62 linear)'],
-      steps: [
-        'Compute FoM_WBFM = 1.5 × 4² = 24.0 (10 log10(24) = +13.80 dB).',
-        'Check pre-detection SNR ≈ 15 − 10 log10(2·(4 + 1)) = 15 − 10.0 = 5.0 dB (Wait: below 10 dB threshold!).',
-        'If γ = 22 dB instead, pre-detection SNR = 12.0 dB (above threshold) → SNR_O = 22 + 13.80 = 35.80 dB.',
-      ],
-      finalResult: 'FoM = 24 (+13.8 dB); valid once pre-detection SNR exceeds ~10–12 dB.',
-    },
     commonMistakes: [
       'Applying (3/2)β² indefinitely for huge β without checking whether widened BT pushed pre-detection SNR below the ~10 dB FM threshold.',
       'Confusing baseband reference SNR γ = SR/(N0 W) with pre-detection RF SNR = SR/(N0 BT).',
@@ -719,7 +614,7 @@ export const formulaReferenceItems: FormulaReferenceItem[] = [
       mode: 'general-lab',
       presetKey: 'low-snr',
       label: 'WBFM AWGN Processing Gain Lab',
-      description: 'Compare pre-detection channel SNR against post-detection output SINAD across β and SNR.',
+      description: 'Compare pre-detection channel SNR against post-detection Output SNR across β and SNR.',
       labPreset: {
         title: 'WBFM AWGN Processing Gain & Threshold',
         guide:
@@ -867,10 +762,10 @@ export const glossaryTerms: GlossaryTerm[] = [
       mode: 'general-lab',
       presetKey: 'low-snr',
       label: 'WBFM Noise Processing Gain Lab',
-      description: 'Measure post-detection SINAD improvement relative to noisy channel SNR.',
+      description: 'Measure post-detection Output SNR improvement relative to noisy channel SNR.',
       labPreset: {
         title: 'Figure of Merit & AWGN Processing Gain',
-        guide: 'Compare channel SNR against demodulated output SINAD in wideband FM.',
+        guide: 'Compare channel SNR against demodulated Output SNR in wideband FM.',
         waveform: 'sine',
         frequencyHz: 40,
         modulation: 'fm',
@@ -975,7 +870,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       mode: 'general-lab',
       presetKey: 'am-overmod',
       label: 'AM Over-Modulation Lab (μ = 1.45)',
-      description: 'Observe envelope phase reversal and SINAD collapse when μ exceeds 1.0.',
+      description: 'Observe envelope phase reversal and Output SNR collapse when μ exceeds 1.0.',
       labPreset: {
         title: 'AM Over-Modulation Distortion (μ = 1.45)',
         guide: 'Compare the carrier zero-crossing phase flips against the rectified envelope detector output.',
@@ -1380,13 +1275,13 @@ export const glossaryTerms: GlossaryTerm[] = [
     symbol: 'M\\text{-QAM}',
     category: 'digital-systems',
     chapterId: 'dc-ch5',
-    topicId: undefined,
-    sectionId: 'planned-syllabus',
+    topicId: 'ch5-topic-9',
+    sectionId: 'eq-mqam-signal',
     definition: 'Digital modulation encoding log2(M) bits per symbol onto both the amplitude and phase of orthogonal I and Q carriers in a 2D rectangular constellation.',
     whyItMatters: 'Drives high spectral efficiency (4–10 bps/Hz) in 5G NR, Wi-Fi, cable modems, and coherent optical fiber links.',
     formulaLatex: 's_m(t) = A_{I,m}\\cos(2\\pi f_c t) - A_{Q,m}\\sin(2\\pi f_c t)',
     relatedTermIds: ['gl-iq', 'gl-psk', 'gl-spectral-eff', 'gl-symbol-rate'],
-    lessonTarget: { chapterId: 'dc-ch5', sectionId: 'planned-syllabus', label: 'Ch 5 · M-QAM Constellations' },
+    lessonTarget: { chapterId: 'dc-ch5', topicId: 'ch5-topic-9', sectionId: 'eq-mqam-signal', label: 'Ch 5 · M-QAM Constellations' },
     labTarget: {
       mode: 'experiment',
       experimentId: 'massive-mimo',
@@ -1403,13 +1298,13 @@ export const glossaryTerms: GlossaryTerm[] = [
     symbol: 'M\\text{-PSK}',
     category: 'digital-systems',
     chapterId: 'dc-ch5',
-    topicId: undefined,
-    sectionId: 'planned-syllabus',
+    topicId: 'ch5-topic-8',
+    sectionId: 'eq-bpsk-qpsk',
     definition: 'Constant-envelope digital modulation mapping symbols onto M equally spaced phase angles around a circle (e.g., BPSK at 0°/180°, QPSK at 45°/135°/225°/315°).',
     whyItMatters: 'Resists nonlinear power-amplifier distortion while providing robust BER performance in satellite and optical communications.',
     formulaLatex: 's_m(t) = A_c\\cos\\!\\left(2\\pi f_c t + \\frac{2\\pi (m-1)}{M}\\right)',
     relatedTermIds: ['gl-qam', 'gl-pm', 'gl-fsk', 'gl-bit-rate'],
-    lessonTarget: { chapterId: 'dc-ch5', sectionId: 'planned-syllabus', label: 'Ch 5 · BPSK & QPSK' },
+    lessonTarget: { chapterId: 'dc-ch5', topicId: 'ch5-topic-8', sectionId: 'eq-bpsk-qpsk', label: 'Ch 5 · BPSK & QPSK' },
     labTarget: {
       mode: 'experiment',
       experimentId: 'satellite-telemetry',
@@ -1426,13 +1321,13 @@ export const glossaryTerms: GlossaryTerm[] = [
     symbol: 'M\\text{-FSK}',
     category: 'digital-systems',
     chapterId: 'dc-ch5',
-    topicId: undefined,
-    sectionId: 'planned-syllabus',
+    topicId: 'ch5-topic-7',
+    sectionId: 'eq-bfsk-signal',
     definition: 'Constant-envelope digital modulation assigning distinct discrete carrier frequencies f1, f2, …, fM to digital symbols.',
     whyItMatters: 'Supports simple non-coherent reception without carrier phase tracking, ideal for low-power IoT, telemetry, and paging links.',
     formulaLatex: 's_m(t) = A_c\\cos\\big(2\\pi (f_c + \\Delta f_m) t\\big)',
     relatedTermIds: ['gl-fm', 'gl-psk', 'gl-coherent-det'],
-    lessonTarget: { chapterId: 'dc-ch5', sectionId: 'planned-syllabus', label: 'Ch 5 · Binary Passband (FSK)' },
+    lessonTarget: { chapterId: 'dc-ch5', topicId: 'ch5-topic-7', sectionId: 'eq-bfsk-signal', label: 'Ch 5 · Frequency Shift Keying' },
     labTarget: {
       mode: 'general-lab',
       presetKey: 'fsk-angle-preview',
@@ -1597,13 +1492,13 @@ export const glossaryTerms: GlossaryTerm[] = [
     symbol: '\\eta_s',
     category: 'digital-systems',
     chapterId: 'dc-ch5',
-    topicId: undefined,
-    sectionId: 'planned-syllabus',
+    topicId: 'ch5-topic-10',
+    sectionId: 'eq-mod-spectral-eff',
     definition: 'Information bit rate transmitted per unit of occupied RF bandwidth, measured in bits per second per Hertz (bps/Hz).',
     whyItMatters: 'Measures how tightly a modulation scheme (e.g., 64-QAM, OFDM, Massive MIMO) packs bits into expensive licensed spectrum.',
     formulaLatex: '\\eta_s = \\frac{R_b}{B} \\;\\left[\\frac{\\text{bps}}{\\text{Hz}}\\right]',
     relatedTermIds: ['gl-bit-rate', 'gl-bandwidth', 'gl-qam', 'gl-nyquist'],
-    lessonTarget: { chapterId: 'dc-ch5', sectionId: 'planned-syllabus', label: 'Ch 5 · Spectral Efficiency & QAM' },
+    lessonTarget: { chapterId: 'dc-ch5', topicId: 'ch5-topic-10', sectionId: 'eq-mod-spectral-eff', label: 'Ch 5 · Spectral Efficiency & QAM' },
     labTarget: {
       mode: 'experiment',
       experimentId: 'massive-mimo',
@@ -1620,13 +1515,13 @@ export const glossaryTerms: GlossaryTerm[] = [
     symbol: 'R_s',
     category: 'digital-systems',
     chapterId: 'dc-ch5',
-    topicId: undefined,
-    sectionId: 'planned-syllabus',
+    topicId: 'ch5-topic-8',
+    sectionId: 'eq-symbol-bit-rate',
     definition: 'Number of modulation symbol intervals (constellation transitions) transmitted per second: Rs = 1 / Ts (in Baud or symbols/s).',
     whyItMatters: 'Occupied passband bandwidth scales directly with symbol rate Rs rather than bit rate Rb, enabling higher throughput via M-ary symbols.',
     formulaLatex: 'R_s = \\frac{1}{T_s} = \\frac{R_b}{\\log_2 M} \\;\\text{[Baud]}',
     relatedTermIds: ['gl-bit-rate', 'gl-nyquist', 'gl-qam', 'gl-isi'],
-    lessonTarget: { chapterId: 'dc-ch5', sectionId: 'planned-syllabus', label: 'Ch 5 · Symbols & Constellations' },
+    lessonTarget: { chapterId: 'dc-ch5', topicId: 'ch5-topic-8', sectionId: 'eq-symbol-bit-rate', label: 'Ch 5 · Symbols & Constellations' },
     labTarget: {
       mode: 'experiment',
       experimentId: 'optical-fiber',
@@ -1643,13 +1538,13 @@ export const glossaryTerms: GlossaryTerm[] = [
     symbol: 'R_b',
     category: 'digital-systems',
     chapterId: 'dc-ch5',
-    topicId: undefined,
-    sectionId: 'planned-syllabus',
+    topicId: 'ch5-topic-3',
+    sectionId: 'eq-pcm-rate-bw',
     definition: 'Number of binary information bits conveyed per second: Rb = Rs · log2(M) for uncoded M-ary modulation.',
     whyItMatters: 'Quantifies raw user payload speed and governs required energy-per-bit to noise density (Eb/N0).',
     formulaLatex: 'R_b = R_s \\log_2(M) \\;\\text{[bps]}',
     relatedTermIds: ['gl-symbol-rate', 'gl-spectral-eff', 'gl-qam'],
-    lessonTarget: { chapterId: 'dc-ch5', sectionId: 'planned-syllabus', label: 'Ch 5 · Digital Bitstream Rate' },
+    lessonTarget: { chapterId: 'dc-ch5', topicId: 'ch5-topic-3', sectionId: 'eq-pcm-rate-bw', label: 'Ch 5 · Digital Bitstream Rate' },
     labTarget: {
       mode: 'experiment',
       experimentId: 'optical-fiber',

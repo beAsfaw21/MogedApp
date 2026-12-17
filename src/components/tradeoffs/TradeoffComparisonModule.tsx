@@ -2,10 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Compass,
   Info,
   Scale,
   SlidersHorizontal,
@@ -75,7 +73,6 @@ export function TradeoffComparisonModule({
   );
   const [spectrumCompareMode, setSpectrumCompareMode] = useState<'single' | 'side-by-side'>('single');
   const [hoverSweepPoint, setHoverSweepPoint] = useState<SnrSweepPoint | null>(null);
-  const [scenarioSelections, setScenarioSelections] = useState<Record<string, string>>({});
   const [simResetStatus, setSimResetStatus] = useState(false);
   const [mobileIntroOpen, setMobileIntroOpen] = useState(false);
   const [mobileMethodsOpen, setMobileMethodsOpen] = useState(false);
@@ -98,14 +95,16 @@ export function TradeoffComparisonModule({
     return filtered.length > 0 ? filtered : simulatableMethods.slice(0, 1);
   }, [simulatableMethods, selectedMethodIds]);
 
+  const showCrossSchemeSnr = comparison.chapterId === 'dc-ch4';
+
   const syncReport = useMemo(() => {
     if (!ic.enabled || ic.comparisonType === 'fourier-convergence' || ic.comparisonType === 'analytical-only') {
       return null;
     }
     return runSynchronizedComparison(activeSimMethods, conditions, {
-      includeSnrSweep: Boolean(ic.showSnrSweep),
+      includeSnrSweep: Boolean(ic.showSnrSweep) && showCrossSchemeSnr,
     });
-  }, [ic.enabled, ic.comparisonType, ic.showSnrSweep, activeSimMethods, conditions]);
+  }, [ic.enabled, ic.comparisonType, ic.showSnrSweep, showCrossSchemeSnr, activeSimMethods, conditions]);
 
   const fourierAnalysis = useMemo(() => {
     if (!ic.enabled || ic.comparisonType !== 'fourier-convergence') return null;
@@ -695,7 +694,13 @@ export function TradeoffComparisonModule({
               >
                 <span className="inline-flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{mobileControlsOpen ? 'Hide Parameter Sliders' : 'Adjust Operating Parameters & SNR'}</span>
+                  <span>
+                    {mobileControlsOpen
+                      ? 'Hide Parameter Sliders'
+                      : showCrossSchemeSnr
+                        ? 'Adjust Operating Parameters & SNR'
+                        : 'Adjust Operating Parameters'}
+                  </span>
                 </span>
                 {mobileControlsOpen ? (
                   <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -892,7 +897,7 @@ export function TradeoffComparisonModule({
 
             {/* Synchronized Numerical Performance Table */}
             <div className="overflow-x-auto rounded-xl border border-[var(--ml-border)]">
-              <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+              <table className={`w-full ${showCrossSchemeSnr ? 'min-w-[820px]' : 'min-w-[560px]'} border-collapse text-left text-sm`}>
                 <thead>
                   <tr className="border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)] whitespace-nowrap">
                     <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Method</th>
@@ -900,10 +905,14 @@ export function TradeoffComparisonModule({
                     <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Simulated BW</th>
                     <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Power Eff. (η)</th>
                     <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Tx Power</th>
-                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Pre-Det SNR</th>
-                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Post-Det SNR</th>
-                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Output SINAD</th>
-                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">Theory FoM</th>
+                    {showCrossSchemeSnr && (
+                      <>
+                        <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Pre-Det SNR</th>
+                        <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider">Post-Det SNR</th>
+                        <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Output SNR</th>
+                        <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-accent-text)]">Theory FoM</th>
+                      </>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)]">
@@ -935,20 +944,24 @@ export function TradeoffComparisonModule({
                         <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-text-body)]">
                           {m.txPowerW.toFixed(3)} W
                         </td>
-                        <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-text-muted)]">
-                          {conditions.awgnEnabled ? `${m.preDetectionSnrDb.toFixed(1)} dB` : '∞'}
-                        </td>
-                        <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-text-body)]">
-                          {conditions.awgnEnabled ? `${m.postDetectionSnrDb.toFixed(1)} dB` : '∞'}
-                        </td>
-                        <td className="px-4 py-3.5 font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
-                          {m.outputSinadDb.toFixed(1)} dB
-                        </td>
-                        <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-accent-text)]">
-                          {entry.theoreticalFomLinear !== null
-                            ? entry.theoreticalFomLinear.toFixed(2)
-                            : 'Below / Nonlinear'}
-                        </td>
+                        {showCrossSchemeSnr && (
+                          <>
+                            <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-text-muted)]">
+                              {conditions.awgnEnabled ? `${m.preDetectionSnrDb.toFixed(1)} dB` : '∞'}
+                            </td>
+                            <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-text-body)]">
+                              {conditions.awgnEnabled ? `${m.postDetectionSnrDb.toFixed(1)} dB` : '∞'}
+                            </td>
+                            <td className="px-4 py-3.5 font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                              {m.outputSnrDb.toFixed(1)} dB
+                            </td>
+                            <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ml-accent-text)]">
+                              {entry.theoreticalFomLinear !== null
+                                ? entry.theoreticalFomLinear.toFixed(2)
+                                : 'Below / Nonlinear'}
+                            </td>
+                          </>
+                        )}
                       </tr>
                     );
                   })}
@@ -962,19 +975,23 @@ export function TradeoffComparisonModule({
               ))}
             </div>
 
-            {/* Visual Charts: Bandwidth vs Output SINAD + Optional Channel SNR Sweep Curve */}
+            {/* Visual Charts: Bandwidth (plus Output SNR in Chapter 4) + Optional Channel SNR Sweep Curve */}
             <div
               className={`grid gap-5 ${
-                syncReport.snrSweep.length > 0 ? 'lg:grid-cols-2' : 'grid-cols-1'
+                showCrossSchemeSnr && syncReport.snrSweep.length > 0 ? 'lg:grid-cols-2' : 'grid-cols-1'
               }`}
             >
-              {/* Bar comparison: Bandwidth vs Output SINAD */}
+              {/* Bar comparison */}
               <div className="ml-panel rounded-lg border p-4 sm:p-5 min-w-0">
                 <div className="text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">
-                  Bandwidth vs. Output SINAD Trade-off (Live Operating Point)
+                  {showCrossSchemeSnr
+                    ? 'Bandwidth vs. Output SNR Trade-off (Live Operating Point)'
+                    : 'Occupied Bandwidth Comparison (Live Operating Point)'}
                 </div>
                 <p className="mt-1 text-xs sm:text-sm text-[var(--ml-text-muted)]">
-                  Compare spectral occupancy (Hz) against demodulated fidelity (SINAD dB) under identical channel power.
+                  {showCrossSchemeSnr
+                    ? 'Compare spectral occupancy (Hz) against demodulated fidelity (Output SNR dB) under identical channel power.'
+                    : 'Compare spectral occupancy (Hz) across the competing schemes under identical operating parameters.'}
                 </p>
 
                 <div className="mt-4 space-y-3.5">
@@ -983,20 +1000,22 @@ export function TradeoffComparisonModule({
                       1,
                       ...syncReport.entries.map((e) => e.result.measurements.carsonBandwidthHz)
                     );
-                    const sinad = entry.result.measurements.outputSinadDb;
+                    const outSnr = entry.result.measurements.outputSnrDb;
                     const bw = entry.result.measurements.carsonBandwidthHz;
                     const bwPct = Math.max(6, (bw / maxBw) * 100);
-                    const sinadPct = Math.max(4, Math.min(100, ((sinad + 5) / 45) * 100));
+                    const outSnrPct = Math.max(4, Math.min(100, ((outSnr + 5) / 45) * 100));
 
                     return (
                       <div key={entry.method.id} className="space-y-1.5 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2 font-medium text-[var(--ml-text-secondary)]">
                           <span>{entry.method.shortLabel}</span>
                           <span className="font-mono text-xs sm:text-sm text-[var(--ml-text-muted)] tabular-nums">
-                            BW {bw.toFixed(0)} Hz · SINAD {sinad.toFixed(1)} dB
+                            {showCrossSchemeSnr
+                              ? `BW ${bw.toFixed(0)} Hz · Output SNR ${outSnr.toFixed(1)} dB`
+                              : `BW ${bw.toFixed(0)} Hz`}
                           </span>
                         </div>
-                        <div className="grid grid-cols-2 gap-2.5">
+                        <div className={`grid ${showCrossSchemeSnr ? 'grid-cols-2 gap-2.5' : 'grid-cols-1'}`}>
                           <div className="h-2.5 overflow-hidden rounded bg-[var(--ml-bg-inset)] dark:bg-[#141920]" title={`Bandwidth: ${bw.toFixed(0)} Hz`}>
                             <div
                               className="h-full rounded transition-all"
@@ -1007,20 +1026,24 @@ export function TradeoffComparisonModule({
                               }}
                             />
                           </div>
-                          <div className="h-2.5 overflow-hidden rounded bg-[var(--ml-bg-inset)] dark:bg-[#141920]" title={`SINAD: ${sinad.toFixed(1)} dB`}>
-                            <div
-                              className="h-full rounded bg-emerald-600 dark:bg-emerald-400 transition-all"
-                              style={{ width: `${sinadPct}%` }}
-                            />
-                          </div>
+                          {showCrossSchemeSnr && (
+                            <div className="h-2.5 overflow-hidden rounded bg-[var(--ml-bg-inset)] dark:bg-[#141920]" title={`Output SNR: ${outSnr.toFixed(1)} dB`}>
+                              <div
+                                className="h-full rounded bg-emerald-600 dark:bg-emerald-400 transition-all"
+                                style={{ width: `${outSnrPct}%` }}
+                              />
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
                   })}
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-4 text-xs sm:text-sm text-[var(--ml-text-muted)]">
-                  <span>Left bar (Scheme hue): Occupied Bandwidth (Hz)</span>
-                  <span className="text-emerald-700 dark:text-emerald-400">Right bar (Green): Output SINAD (dB)</span>
+                  <span>{showCrossSchemeSnr ? 'Left bar (Scheme hue): Occupied Bandwidth (Hz)' : 'Bar length: Occupied Bandwidth (Hz)'}</span>
+                  {showCrossSchemeSnr && (
+                    <span className="text-emerald-700 dark:text-emerald-400">Right bar (Green): Output SNR (dB)</span>
+                  )}
                 </div>
               </div>
 
@@ -1030,7 +1053,7 @@ export function TradeoffComparisonModule({
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <div className="text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">
-                        Channel SNR (2–26 dB) vs. Output SINAD Curve
+                        Channel SNR (2–26 dB) vs. Output SNR Curve
                       </div>
                       <p className="mt-1 text-xs sm:text-sm text-[var(--ml-text-muted)]">
                         Hover across SNR points to observe FM threshold effect vs. linear AM/DSB-SC/SSB slopes.
@@ -1080,7 +1103,7 @@ export function TradeoffComparisonModule({
                           }}
                           onMouseLeave={() => setHoverSweepPoint(null)}
                           role="img"
-                          aria-label="Channel SNR versus Output SINAD comparison curve"
+                          aria-label="Channel SNR versus Output SNR comparison curve"
                         >
                           {[0, 10, 20, 30, 40].map((yVal) => (
                             <g key={yVal}>
@@ -1131,7 +1154,7 @@ export function TradeoffComparisonModule({
                             const d = syncReport.snrSweep
                               .map((pt, idx) => {
                                 const val =
-                                  pt.metricsByMethodId[method.id]?.outputSinadDb ?? 0;
+                                  pt.metricsByMethodId[method.id]?.outputSnrDb ?? 0;
                                 return `${idx === 0 ? 'M' : 'L'} ${toX(pt.channelSnrDb).toFixed(1)} ${toY(val).toFixed(1)}`;
                               })
                               .join(' ');
@@ -1145,7 +1168,7 @@ export function TradeoffComparisonModule({
                                 />
                                 {syncReport.snrSweep.map((pt) => {
                                   const val =
-                                    pt.metricsByMethodId[method.id]?.outputSinadDb ?? 0;
+                                    pt.metricsByMethodId[method.id]?.outputSnrDb ?? 0;
                                   return (
                                     <circle
                                       key={pt.channelSnrDb}
@@ -1189,7 +1212,7 @@ export function TradeoffComparisonModule({
                                 </span>
                                 <span className="tabular-nums">
                                   {(
-                                    hoverSweepPoint.metricsByMethodId[m.id]?.outputSinadDb ?? 0
+                                    hoverSweepPoint.metricsByMethodId[m.id]?.outputSnrDb ?? 0
                                   ).toFixed(1)}{' '}
                                   dB
                                 </span>
@@ -1323,138 +1346,13 @@ export function TradeoffComparisonModule({
         ) : null}
       </section>
 
-      {/* Engineering Decision Scenarios */}
-      <section className="ml-card rounded-2xl border p-4 sm:p-6 lg:p-8">
-        <div className="ml-kicker flex items-center gap-2">
-          <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Engineering Decision Scenarios</span>
-        </div>
-        <h3 className="ml-h2 mt-1.5">
-          Evaluate Real Constraints &amp; Justify Your Design Choice
-        </h3>
-        <p className="ml-body-sm mt-1.5">
-          Select the architecture that best satisfies the stated constraints, then examine how changing constraints reverses the optimal choice.
-        </p>
-
-        <div className="mt-4 sm:mt-5 space-y-4 sm:space-y-5">
-          {comparison.decisionScenarios.map((scenario) => {
-            const chosenId = scenarioSelections[scenario.id];
-            const isAnswered = Boolean(chosenId);
-            const isRecommended = chosenId === scenario.recommendedMethodId;
-
-            return (
-              <div
-                key={scenario.id}
-                className="ml-panel rounded-xl border p-4 sm:p-6"
-              >
-                <h4 className="ml-h3">
-                  {scenario.title}
-                </h4>
-                <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--ml-text-body)]">
-                  {scenario.scenarioPrompt}
-                </p>
-
-                <div className="mt-3.5 sm:mt-4">
-                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ml-text-muted)]">
-                    System Constraints
-                  </div>
-                  <ul className="mt-2 grid gap-2 text-xs sm:text-sm text-[var(--ml-text-body)] sm:grid-cols-2">
-                    {scenario.constraints.map((c) => (
-                      <li key={c} className="ml-card rounded-lg border px-3 py-2 sm:px-3.5 sm:py-2.5">
-                        • {c}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-4 sm:mt-5 grid gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {scenario.options.map((opt, optIdx) => {
-                    const isPicked = chosenId === opt.methodId;
-                    const isTarget = opt.methodId === scenario.recommendedMethodId;
-                    let cardStyle =
-                      'ml-card ml-card-interactive text-[var(--ml-text-secondary)]';
-                    if (isAnswered) {
-                      if (isTarget) {
-                        cardStyle = 'border-emerald-600/60 bg-emerald-50 text-emerald-950 dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-100';
-                      } else if (isPicked) {
-                        cardStyle = 'border-amber-600/60 bg-amber-50 text-amber-950 dark:border-amber-500/60 dark:bg-amber-500/10 dark:text-amber-100';
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={opt.methodId}
-                        type="button"
-                        aria-pressed={isPicked}
-                        onClick={() =>
-                          setScenarioSelections((prev) => ({
-                            ...prev,
-                            [scenario.id]: opt.methodId,
-                          }))
-                        }
-                        className={`min-h-[48px] min-w-0 rounded-xl border p-3.5 sm:p-4 text-left cursor-pointer ${cardStyle}`}
-                      >
-                        <div className="flex items-center justify-between gap-2 text-sm sm:text-[15px] font-semibold">
-                          <span className="inline-flex items-center gap-2">
-                            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--ml-bg-subtle)] font-mono text-[11px] font-bold text-[var(--ml-accent-text)]">
-                              {String.fromCharCode(65 + optIdx)}
-                            </span>
-                            <span>{opt.label}</span>
-                          </span>
-                          {isAnswered && isTarget && (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-                          )}
-                          {isAnswered && isPicked && !isTarget && (
-                            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300 shrink-0" aria-hidden="true" />
-                          )}
-                        </div>
-                        <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[var(--ml-text-muted)]">
-                          {opt.quickSummary}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {isAnswered && chosenId && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="mt-5 space-y-3 border-t border-[var(--ml-border-subtle)] pt-4 text-sm"
-                  >
-                    <div
-                      className={`font-medium leading-relaxed ${
-                        isRecommended ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
-                      }`}
-                    >
-                      {isRecommended ? 'Recommended Choice: ' : 'Trade-off Feedback: '}
-                      {scenario.optionFeedback[chosenId]}
-                    </div>
-                    <p className="leading-relaxed text-[var(--ml-text-body)]">
-                      <span className="font-semibold text-[var(--ml-text-primary)]">Engineering Justification: </span>
-                      {scenario.detailedAnalysis}
-                    </p>
-                    <p className="ml-callout-accent leading-relaxed text-[var(--ml-text-body)]">
-                      <span className="font-semibold text-[var(--ml-accent-text)]">
-                        When Another Solution Wins:{' '}
-                      </span>
-                      {scenario.whenAnotherWins}
-                    </p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* References */}
-        <div className="mt-6 border-t border-[var(--ml-border)] pt-4 text-sm text-[var(--ml-text-muted)]">
-          References:{' '}
-          {comparison.references
-            .map((r) => `${r.title} (${r.authorOrSource})`)
-            .join(' · ')}
-        </div>
-      </section>
+      {/* References */}
+      <div className="ml-card rounded-2xl border px-4 py-3.5 sm:px-6 text-sm text-[var(--ml-text-muted)]">
+        References:{' '}
+        {comparison.references
+          .map((r) => `${r.title} (${r.authorOrSource})`)
+          .join(' · ')}
+      </div>
     </div>
   );
 }

@@ -134,7 +134,7 @@ test('Playback speed never alters simulation or Media Lab mathematical DSP resul
   const s3b = runAudioPipelineStage(3, s2b.context, pcm, 8000, mediaCfg);
 
   assert.equal(
-    s3.finalResult?.metrics.outputSinadDb,
-    s3b.finalResult?.metrics.outputSinadDb
+    s3.finalResult?.metrics.outputSnrDb,
+    s3b.finalResult?.metrics.outputSnrDb
   );
 });
