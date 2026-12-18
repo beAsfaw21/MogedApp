@@ -49,7 +49,7 @@ Instead of simply reading what a system does, learners can experiment with how a
   </a>
 </p>
 
-### 🧭 Structured Learning Chapters
+### 🧭 Well Structured Learning Chapters
 
 Build a strong foundation in communication systems through organized lessons, mathematical explanations, equations, and visual demonstrations.
 
@@ -83,6 +83,7 @@ Each learning experience connects the mathematical operation to its practical me
 - How does it work?
 - What changes in the signal?
 - Where is it used in real engineering systems?
+- Compare results
 
 ### 📊 Signal Visualization
 
