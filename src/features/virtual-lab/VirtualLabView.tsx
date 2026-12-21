@@ -38,6 +38,7 @@ import type {
   VirtualParameterValue,
 } from '../../types/virtualLab';
 import type { ComponentImpedanceConfig } from '../../types/virtualLabImpedance';
+import type { ComponentNoiseConfig } from '../../types/virtualLabNoise';
 import type { VirtualLabSimulationResult } from '../../types/virtualLabSimulation';
 import type {
   ExperimentProgressRecord,
@@ -326,6 +327,13 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
     []
   );
 
+  const handleUpdateNoise = useCallback(
+    (componentId: string, noise: ComponentNoiseConfig) => {
+      dispatch({ type: 'UPDATE_COMPONENT_NOISE', componentId, noise });
+    },
+    []
+  );
+
   const handleRenameComponent = useCallback(
     (componentId: string, displayName: string) => {
       dispatch({ type: 'RENAME_COMPONENT', componentId, displayName });
@@ -602,6 +610,7 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
                   totalComponentCount={state.components.length}
                   onUpdateParam={handleUpdateParam}
                   onUpdateImpedance={handleUpdateImpedance}
+                  onUpdateNoise={handleUpdateNoise}
                   onRenameComponent={handleRenameComponent}
                   onResetParams={handleResetParams}
                   onDuplicateComponent={handleDuplicateComponent}

@@ -1,5 +1,6 @@
 import type { TerminalSignalDomain } from './virtualLab';
 import type { MeasurementQuality } from './virtualLabMeasurements';
+import type { FriisCascadeResult } from './virtualLabNoise';
 
 export type LinkDiagnosticSeverity = 'info' | 'warning' | 'error';
 
@@ -181,6 +182,7 @@ export interface LinkPerformanceSummary {
   budget: CumulativeLinkBudget | null;
   bottlenecks: LinkBottleneckFinding[];
   diagnostics: LinkAnalysisDiagnostic[];
+  friisNoise?: FriisCascadeResult | null;
   hasValidMultiStageLink: boolean;
   assumptions: string[];
 }

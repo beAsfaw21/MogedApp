@@ -1,4 +1,5 @@
 import type { ComponentImpedanceConfig } from './virtualLabImpedance';
+import type { ComponentNoiseConfig } from './virtualLabNoise';
 import type { VirtualLabSimulationResult } from './virtualLabSimulation';
 
 /**
@@ -129,6 +130,8 @@ export interface VirtualComponentInstance {
   params: Record<string, VirtualParameterValue>;
   /** Optional physical real-resistance port/measurement impedance settings (Ω). */
   impedance?: ComponentImpedanceConfig;
+  /** Optional physical noise-figure / noise-temperature settings for Friis analysis. */
+  noise?: ComponentNoiseConfig;
   createdAt: number;
 }
 

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
-import { AlertTriangle, ArrowRight, GitBranch, Layers } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, GitBranch, Layers } from 'lucide-react';
 import type {
   CommunicationLinkStage,
   LinkBottleneckFinding,
@@ -396,6 +396,234 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
                 <li key={idx}>{w}</li>
               ))}
             </ul>
+          )}
+        </div>
+      )}
+
+      {/* Cascaded Noise Figure (Friis) Analysis */}
+      {summary.friisNoise && (
+        <div
+          className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-2.5 space-y-2"
+          data-testid="friis-noise-section"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+              <Activity className="h-3.5 w-3.5 text-[var(--ml-accent-text)]" aria-hidden="true" />
+              <span>Cascaded Noise Figure (Friis)</span>
+            </div>
+            <span className="text-[10px] font-mono text-[var(--ml-text-muted)]">
+              T₀ = {summary.friisNoise.referenceTempK} K
+              {summary.friisNoise.noiseBandwidthHz !== null
+                ? ` · B = ${summary.friisNoise.noiseBandwidthHz >= 1e3 ? `${(summary.friisNoise.noiseBandwidthHz / 1e3).toFixed(2)} kHz` : `${summary.friisNoise.noiseBandwidthHz.toFixed(0)} Hz`}`
+                : ' · B unset'}
+            </span>
+          </div>
+
+          <p className="text-[10px] text-[var(--ml-text-muted)] leading-snug">
+            Analytical matched linear-cascade noise model (separate from time-domain AWGN injection and measured waveform SNR).
+          </p>
+
+          {summary.friisNoise.valid && summary.friisNoise.totalNoiseFigureDb !== null ? (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1.5">
+                  <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                    Total NF
+                  </div>
+                  <div className="text-[12px] font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
+                    {summary.friisNoise.totalNoiseFigureDb.toFixed(2)} dB
+                  </div>
+                </div>
+                <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1.5">
+                  <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                    Noise Factor F
+                  </div>
+                  <div className="text-[12px] font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
+                    {summary.friisNoise.totalNoiseFactor?.toFixed(4) ?? '—'}
+                  </div>
+                </div>
+                <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1.5">
+                  <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                    Equiv. Temp Tₑ
+                  </div>
+                  <div className="text-[12px] font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
+                    {summary.friisNoise.totalNoiseTemperatureK?.toFixed(1) ?? '—'} K
+                  </div>
+                </div>
+                <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1.5">
+                  <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                    Input Noise Pₙ
+                  </div>
+                  <div className="text-[11px] font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
+                    {summary.friisNoise.totalInputReferredNoisePowerW !== null
+                      ? `${summary.friisNoise.totalInputReferredNoisePowerW.toExponential(2)} W`
+                      : 'Set B (Hz)'}
+                  </div>
+                </div>
+              </div>
+
+              {summary.friisNoise.referencePlane && (
+                <div className="text-[10px] text-[var(--ml-text-secondary)]">
+                  <span className="font-semibold">Reference plane:</span> {summary.friisNoise.referencePlane}
+                  {summary.friisNoise.dominantStageName && (
+                    <>
+                      {' · '}
+                      <span className="font-semibold text-[var(--ml-accent-text)]">
+                        Dominant stage: {summary.friisNoise.dominantStageName}
+                      </span>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {/* Stage-by-stage Friis Table */}
+              <div className="overflow-x-auto rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)]">
+                <table className="w-full text-[10px] font-mono tabular-nums border-collapse">
+                  <thead>
+                    <tr className="bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)] text-left">
+                      <th className="px-2 py-1 font-semibold">#</th>
+                      <th className="px-2 py-1 font-semibold font-sans">Stage</th>
+                      <th className="px-2 py-1 font-semibold text-right">G (dB)</th>
+                      <th className="px-2 py-1 font-semibold text-right">Gₗᵢₙ</th>
+                      <th className="px-2 py-1 font-semibold text-right">NF (dB)</th>
+                      <th className="px-2 py-1 font-semibold text-right">F</th>
+                      <th className="px-2 py-1 font-semibold text-right">Prev G</th>
+                      <th className="px-2 py-1 font-semibold text-right">Term</th>
+                      <th className="px-2 py-1 font-semibold text-right">Share</th>
+                      <th className="px-2 py-1 font-semibold text-right" title="Total NF change when stage NF improves by 1 dB">
+                        ΔNF (−1 dB)
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {summary.friisNoise.stages.map((st) => {
+                      const isDominant = summary.friisNoise?.dominantStageId === st.componentId;
+                      return (
+                        <tr
+                          key={st.componentId}
+                          className={`border-t border-[var(--ml-border-subtle)] ${
+                            isDominant ? 'bg-[var(--ml-accent-soft)]' : ''
+                          }`}
+                        >
+                          <td className="px-2 py-1 text-[var(--ml-text-muted)]">{st.index + 1}</td>
+                          <td className="px-2 py-1 font-sans font-medium text-[var(--ml-text-primary)] whitespace-nowrap">
+                            {st.componentName}
+                            {isDominant && (
+                              <span className="ml-1 text-[9px] font-semibold uppercase text-[var(--ml-accent-text)]">
+                                dom
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-2 py-1 text-right">
+                            {st.powerGainDb >= 0 ? '+' : ''}
+                            {st.powerGainDb.toFixed(2)}
+                          </td>
+                          <td className="px-2 py-1 text-right">
+                            {st.linearPowerGain >= 100
+                              ? st.linearPowerGain.toFixed(0)
+                              : st.linearPowerGain.toFixed(3)}
+                          </td>
+                          <td className="px-2 py-1 text-right">{st.noiseFigureDb.toFixed(2)}</td>
+                          <td className="px-2 py-1 text-right">{st.noiseFactor.toFixed(3)}</td>
+                          <td className="px-2 py-1 text-right">
+                            {st.precedingGainProduct >= 100
+                              ? st.precedingGainProduct.toFixed(0)
+                              : st.precedingGainProduct.toFixed(3)}
+                          </td>
+                          <td className="px-2 py-1 text-right">{st.friisTerm.toFixed(4)}</td>
+                          <td className="px-2 py-1 text-right font-semibold">
+                            {st.contributionSharePct.toFixed(1)}%
+                          </td>
+                          <td className="px-2 py-1 text-right text-[var(--ml-text-secondary)]">
+                            {st.sensitivityDbPer1DbStageNf.toFixed(3)} dB
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Horizontal Excess Noise Contribution Bar Chart */}
+              <div className="space-y-1">
+                <div className="text-[10px] font-semibold text-[var(--ml-text-secondary)]">
+                  Excess Noise Contribution Share (Fₜₒₜₐₗ − 1)
+                </div>
+                <div className="space-y-1">
+                  {summary.friisNoise.stages.map((st) => {
+                    const isDominant = summary.friisNoise?.dominantStageId === st.componentId;
+                    const clampedPct = Math.max(0, Math.min(100, st.contributionSharePct));
+                    return (
+                      <div key={st.componentId} className="flex items-center gap-2 text-[10px]">
+                        <span className="w-28 truncate text-[var(--ml-text-secondary)]">
+                          {st.index + 1}. {st.componentName}
+                        </span>
+                        <div className="flex-1 h-3 rounded overflow-hidden border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)]">
+                          <svg
+                            viewBox="0 0 100 10"
+                            preserveAspectRatio="none"
+                            className="w-full h-full block"
+                            aria-hidden="true"
+                          >
+                            <rect
+                              x={0}
+                              y={0}
+                              width={clampedPct}
+                              height={10}
+                              className={
+                                isDominant
+                                  ? 'fill-[var(--ml-accent)]'
+                                  : 'fill-slate-400 dark:fill-slate-500'
+                              }
+                            />
+                          </svg>
+                        </div>
+                        <span className="w-11 text-right font-mono tabular-nums text-[var(--ml-text-primary)]">
+                          {st.contributionSharePct.toFixed(1)}%
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <p className="text-[10px] text-[var(--ml-text-secondary)] leading-relaxed">
+                <strong>Why early stages dominate:</strong> Friis divides each stage&apos;s excess noise factor (Fᵢ − 1) by the cumulative linear power gain of all preceding stages (G₁·G₂·…·Gᵢ₋₁). High low-noise gain in stage 1 suppresses noise added by downstream amplifiers and attenuators, while early loss directly raises total NF.
+              </p>
+
+              {summary.friisNoise.warnings.length > 0 && (
+                <ul className="space-y-0.5 text-[10px] text-amber-800 dark:text-amber-200 list-disc list-inside">
+                  {summary.friisNoise.warnings.map((w, idx) => (
+                    <li key={idx}>{w}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <div className="rounded border border-amber-500/35 bg-amber-500/10 px-2.5 py-2 space-y-1">
+              <div className="text-[10.5px] font-semibold text-amber-800 dark:text-amber-200">
+                Friis total noise figure unavailable for this path
+              </div>
+              {summary.friisNoise.unsupportedStages.length > 0 && (
+                <div className="text-[10px] text-amber-900 dark:text-amber-100">
+                  <span className="font-semibold">Unsupported stages:</span>{' '}
+                  {summary.friisNoise.unsupportedStages.join(' · ')}
+                </div>
+              )}
+              {summary.friisNoise.missingSpecifications.length > 0 && (
+                <div className="text-[10px] text-amber-900 dark:text-amber-100">
+                  <span className="font-semibold">Missing specifications:</span>{' '}
+                  {summary.friisNoise.missingSpecifications.join(' · ')}
+                </div>
+              )}
+              {summary.friisNoise.warnings.length > 0 && (
+                <ul className="space-y-0.5 text-[10px] text-amber-900 dark:text-amber-100 list-disc list-inside">
+                  {summary.friisNoise.warnings.map((w, idx) => (
+                    <li key={idx}>{w}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
         </div>
       )}

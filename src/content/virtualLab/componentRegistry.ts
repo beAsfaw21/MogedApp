@@ -1069,6 +1069,14 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         validation: { required: true, min: 50, max: 20000 },
       },
       {
+        id: 'bandwidthLimited',
+        label: 'Bandwidth-Limited Noise',
+        type: 'boolean',
+        defaultValue: false,
+        description:
+          'When enabled, filters generated white Gaussian noise with a 4th-order Butterworth LPF at Noise Bandwidth and rescales in-band variance to Target SNR.',
+      },
+      {
         id: 'noiseSeed',
         label: 'RNG Seed',
         type: 'text',

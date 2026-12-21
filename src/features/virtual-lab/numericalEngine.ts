@@ -1269,6 +1269,7 @@ const PROCESSORS: Record<string, ComponentProcessor> = {
 
     const targetSnrDb = Number(params.snrDb);
     const noiseBw = Number(params.noiseBandwidthHz);
+    const bandwidthLimited = Boolean(params.bandwidthLimited);
     const seed = Number.parseInt(String(params.noiseSeed), 10) || 42;
 
     const signalPower = input.metadata.power;
@@ -1279,23 +1280,66 @@ const PROCESSORS: Record<string, ComponentProcessor> = {
     // Target noise variance calibrated to input signal power so measured SNR matches targetSnrDb
     const targetNoisePower =
       signalPower > 1e-12 ? signalPower / Math.pow(10, targetSnrDb / 10) : 0;
-    const stdDev = Math.sqrt(targetNoisePower);
     const rng = createSeededRng(seed);
 
-    const out = new Float64Array(config.sampleCount);
-    let actualNoiseSumSq = 0;
+    const rawNoise = new Float64Array(config.sampleCount);
     for (let i = 0; i < config.sampleCount; i += 2) {
       const u1 = Math.max(1e-12, rng());
       const u2 = rng();
-      const mag = stdDev * Math.sqrt(-2 * Math.log(u1));
-      const z0 = mag * Math.cos(2 * Math.PI * u2);
-      const z1 = mag * Math.sin(2 * Math.PI * u2);
-      out[i] = input.samples[i] + z0;
-      actualNoiseSumSq += z0 * z0;
+      const mag = Math.sqrt(-2 * Math.log(u1));
+      rawNoise[i] = mag * Math.cos(2 * Math.PI * u2);
       if (i + 1 < config.sampleCount) {
-        out[i + 1] = input.samples[i + 1] + z1;
-        actualNoiseSumSq += z1 * z1;
+        rawNoise[i + 1] = mag * Math.sin(2 * Math.PI * u2);
       }
+    }
+
+    let noiseSeq: Float64Array;
+    let effectiveBwHz = config.nyquistHz;
+    if (bandwidthLimited && signalPower > 1e-12) {
+      const maxCutoff = config.sampleRateHz * 0.45;
+      const clampedBw = Math.min(Math.max(10, noiseBw), maxCutoff);
+      if (noiseBw > maxCutoff) {
+        warnings.push(
+          `Requested noise bandwidth (${noiseBw} Hz) exceeds 90% of Nyquist (${config.nyquistHz} Hz); clamped to ${clampedBw.toFixed(0)} Hz.`
+        );
+      }
+      effectiveBwHz = clampedBw;
+      const filtered = applyCausalLowpassFilter(
+        rawNoise,
+        config.sampleRateHz,
+        clampedBw,
+        4,
+        'butterworth'
+      );
+      let filtSumSq = 0;
+      for (let i = 0; i < config.sampleCount; i++) filtSumSq += filtered[i] * filtered[i];
+      const filtVar = filtSumSq / config.sampleCount;
+      const scale = filtVar > 1e-15 ? Math.sqrt(targetNoisePower / filtVar) : 0;
+      noiseSeq = new Float64Array(config.sampleCount);
+      for (let i = 0; i < config.sampleCount; i++) {
+        noiseSeq[i] = filtered[i] * scale;
+      }
+      warnings.push(
+        `Band-limited mode active: 4th-order Butterworth LPF at ${clampedBw.toFixed(0)} Hz (effective PSD ≈ ${(targetNoisePower / clampedBw).toExponential(2)} V²/Hz; not an ideal brick-wall filter).`
+      );
+    } else {
+      const stdDev = Math.sqrt(targetNoisePower);
+      noiseSeq = new Float64Array(config.sampleCount);
+      for (let i = 0; i < config.sampleCount; i++) {
+        noiseSeq[i] = rawNoise[i] * stdDev;
+      }
+      if (noiseBw < config.nyquistHz * 0.9) {
+        warnings.push(
+          `Full-band Gaussian noise variance was scaled for SNR = ${targetSnrDb} dB (reference BW parameter ${noiseBw} Hz < Nyquist ${config.nyquistHz} Hz). Enable Bandwidth-Limited Noise to filter the noise sequence.`
+        );
+      }
+    }
+
+    const out = new Float64Array(config.sampleCount);
+    let actualNoiseSumSq = 0;
+    for (let i = 0; i < config.sampleCount; i++) {
+      out[i] = input.samples[i] + noiseSeq[i];
+      actualNoiseSumSq += noiseSeq[i] * noiseSeq[i];
     }
 
     const injectedNoisePower = actualNoiseSumSq / config.sampleCount;
@@ -1304,15 +1348,9 @@ const PROCESSORS: Record<string, ComponentProcessor> = {
         ? 10 * Math.log10(signalPower / injectedNoisePower)
         : undefined;
 
-    if (noiseBw < config.nyquistHz * 0.9) {
-      warnings.push(
-        `Full-band Gaussian noise variance was scaled for SNR = ${targetSnrDb} dB (reference BW parameter ${noiseBw} Hz < Nyquist ${config.nyquistHz} Hz).`
-      );
-    }
-
     return {
       primaryTerminalId: 'out',
-      modelNote: `Zero-mean AWGN (Box-Muller, seed ${seed}): target ${targetSnrDb} dB, measured ${snrDbActual !== undefined ? `${snrDbActual.toFixed(2)} dB` : 'N/A'}.`,
+      modelNote: `${bandwidthLimited ? `Band-limited AWGN (Butterworth-4 LPF @ ${effectiveBwHz.toFixed(0)} Hz` : 'Zero-mean AWGN (full-band Box-Muller'}, seed ${seed}): target ${targetSnrDb} dB, measured ${snrDbActual !== undefined ? `${snrDbActual.toFixed(2)} dB` : 'N/A'}.`,
       terminals: {
         out: createNumericalSignal({
           id: makeId(component.id, 'out'),

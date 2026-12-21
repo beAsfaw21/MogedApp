@@ -2063,6 +2063,13 @@ export function buildEngineeringReport(params: {
         imp.loadImpedanceOhm != null ||
         imp.referenceImpedanceOhm != null ||
         imp.portImpedanceOhm != null);
+    const noise = c.noise;
+    const hasAnyNoise =
+      noise &&
+      (noise.noiseFigureDb != null ||
+        noise.noiseTemperatureK != null ||
+        noise.referenceTempK != null ||
+        noise.noiseBandwidthHz != null);
     return {
       displayName: c.displayName,
       definitionType: c.definitionType,
@@ -2073,6 +2080,7 @@ export function buildEngineeringReport(params: {
         unit: p.unit ?? '',
       })),
       ...(hasAnyImp ? { impedance: { ...imp } } : {}),
+      ...(hasAnyNoise ? { noise: { ...noise } } : {}),
     };
   });
 
@@ -2123,6 +2131,11 @@ export function buildEngineeringReport(params: {
 
   if (params.linkSummary?.assumptions) {
     for (const a of params.linkSummary.assumptions) {
+      if (!assumptions.includes(a)) assumptions.push(a);
+    }
+  }
+  if (params.linkSummary?.friisNoise?.assumptions) {
+    for (const a of params.linkSummary.friisNoise.assumptions) {
       if (!assumptions.includes(a)) assumptions.push(a);
     }
   }
@@ -2178,6 +2191,10 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
     if (c.impedance?.loadImpedanceOhm != null) impParts.push(`RL=${c.impedance.loadImpedanceOhm} Ω`);
     if (c.impedance?.referenceImpedanceOhm != null) impParts.push(`R0=${c.impedance.referenceImpedanceOhm} Ω`);
     if (c.impedance?.portImpedanceOhm != null) impParts.push(`Rport=${c.impedance.portImpedanceOhm} Ω`);
+    if (c.noise?.noiseFigureDb != null) impParts.push(`NF=${c.noise.noiseFigureDb} dB`);
+    if (c.noise?.noiseTemperatureK != null) impParts.push(`Te=${c.noise.noiseTemperatureK} K`);
+    if (c.noise?.referenceTempK != null) impParts.push(`T0/T=${c.noise.referenceTempK} K`);
+    if (c.noise?.noiseBandwidthHz != null) impParts.push(`B_noise=${c.noise.noiseBandwidthHz} Hz`);
     const details = impParts.length > 0 ? `${paramSummary}${paramSummary ? '; ' : ''}${impParts.join('; ')}` : paramSummary;
     lines.push(['Component', c.displayName, c.definitionType, '', '', details].map(csvCell).join(','));
   }
@@ -2268,6 +2285,61 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
             .join(',')
         );
       }
+      if (ls.friisNoise) {
+        const fn = ls.friisNoise;
+        lines.push(
+          [
+            'Noise Figure Summary',
+            'Friis Cascade Valid',
+            fn.valid ? 'true' : 'false',
+            '',
+            fn.valid ? 'valid' : 'unavailable',
+            `T0=${fn.referenceTempK} K; B=${fn.noiseBandwidthHz ?? 'unset'} Hz; Plane=${fn.referencePlane ?? '—'}`,
+          ]
+            .map(csvCell)
+            .join(',')
+        );
+        if (fn.valid) {
+          if (fn.totalNoiseFactor !== null) {
+            lines.push(['Noise Figure Summary', 'Total Noise Factor (F)', fn.totalNoiseFactor.toFixed(6), '—', 'exact', 'Friis linear power-gain cascade'].map(csvCell).join(','));
+          }
+          if (fn.totalNoiseFigureDb !== null) {
+            lines.push(['Noise Figure Summary', 'Total Noise Figure (NF)', fn.totalNoiseFigureDb.toFixed(3), 'dB', 'exact', '10 log₁₀(F_total)'].map(csvCell).join(','));
+          }
+          if (fn.totalNoiseTemperatureK !== null) {
+            lines.push(['Noise Figure Summary', 'Equivalent Noise Temperature (Te)', fn.totalNoiseTemperatureK.toFixed(2), 'K', 'exact', 'T0 · (F_total − 1)'].map(csvCell).join(','));
+          }
+          if (fn.totalInputReferredNoisePowerW !== null) {
+            lines.push(['Noise Figure Summary', 'Input-Referred Noise Power', fn.totalInputReferredNoisePowerW.toExponential(4), 'W', 'exact', `k·(T0+Te)·B at B=${fn.noiseBandwidthHz} Hz`].map(csvCell).join(','));
+          }
+          if (fn.dominantStageName) {
+            lines.push(['Noise Figure Summary', 'Dominant Noise Stage', fn.dominantStageName, '', '', 'Highest excess noise contribution'].map(csvCell).join(','));
+          }
+          for (const st of fn.stages) {
+            lines.push(
+              [
+                'Friis Stage',
+                `${st.index + 1}. ${st.componentName}`,
+                st.noiseFigureDb.toFixed(3),
+                'dB (NF)',
+                st.source,
+                `G_lin=${st.linearPowerGain.toFixed(4)}; G_dB=${st.powerGainDb.toFixed(2)}; F=${st.noiseFactor.toFixed(4)}; PrevG=${st.precedingGainProduct.toFixed(4)}; Term=${st.friisTerm.toFixed(5)}; Share=${st.contributionSharePct.toFixed(2)}%; Sens(-1dB)=${st.sensitivityDbPer1DbStageNf.toFixed(4)} dB`,
+              ]
+                .map(csvCell)
+                .join(',')
+            );
+          }
+        }
+        for (const ms of fn.missingSpecifications) {
+          lines.push(['Noise Figure Missing', 'Missing Specification', ms, '', 'unavailable', ''].map(csvCell).join(','));
+        }
+        for (const us of fn.unsupportedStages) {
+          lines.push(['Noise Figure Unsupported', 'Unsupported Stage', us, '', 'unavailable', ''].map(csvCell).join(','));
+        }
+        for (const nw of fn.warnings) {
+          lines.push(['Noise Figure Warning', '', nw, '', 'warning', ''].map(csvCell).join(','));
+        }
+      }
     }
   }
 
@@ -2304,6 +2376,10 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
       if (c.impedance?.loadImpedanceOhm != null) impParts.push(`R<sub>L</sub>: ${escapeHtml(String(c.impedance.loadImpedanceOhm))} Ω`);
       if (c.impedance?.referenceImpedanceOhm != null) impParts.push(`R<sub>0</sub>: ${escapeHtml(String(c.impedance.referenceImpedanceOhm))} Ω`);
       if (c.impedance?.portImpedanceOhm != null) impParts.push(`R<sub>port</sub>: ${escapeHtml(String(c.impedance.portImpedanceOhm))} Ω`);
+      if (c.noise?.noiseFigureDb != null) impParts.push(`NF: ${escapeHtml(String(c.noise.noiseFigureDb))} dB`);
+      if (c.noise?.noiseTemperatureK != null) impParts.push(`T<sub>e</sub>: ${escapeHtml(String(c.noise.noiseTemperatureK))} K`);
+      if (c.noise?.referenceTempK != null) impParts.push(`T<sub>0</sub>/T: ${escapeHtml(String(c.noise.referenceTempK))} K`);
+      if (c.noise?.noiseBandwidthHz != null) impParts.push(`B<sub>noise</sub>: ${escapeHtml(String(c.noise.noiseBandwidthHz))} Hz`);
       const combined = impParts.length > 0 ? `${paramsText}${paramsText ? ' · ' : ''}${impParts.join(' · ')}` : paramsText;
       return `<tr><td><strong>${escapeHtml(c.displayName)}</strong></td><td>${escapeHtml(c.definitionType)}</td><td>${combined || '—'}</td></tr>`;
     })
@@ -2383,6 +2459,49 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
               )
               .join('')}</ul>`
           : '';
+      let friisHtml = '';
+      if (ls.friisNoise) {
+        const fn = ls.friisNoise;
+        if (fn.valid && fn.totalNoiseFigureDb !== null) {
+          const friisStageRows = fn.stages
+            .map(
+              (st) =>
+                `<tr><td>${st.index + 1}</td><td>${escapeHtml(st.componentName)}</td><td class="num">${st.powerGainDb >= 0 ? '+' : ''}${st.powerGainDb.toFixed(2)}</td><td class="num">${st.linearPowerGain.toFixed(3)}</td><td class="num">${st.noiseFigureDb.toFixed(2)}</td><td class="num">${st.noiseFactor.toFixed(4)}</td><td class="num">${st.precedingGainProduct.toFixed(3)}</td><td class="num">${st.friisTerm.toFixed(4)}</td><td class="num">${st.contributionSharePct.toFixed(1)}%</td><td class="num">${st.sensitivityDbPer1DbStageNf.toFixed(3)} dB</td></tr>`
+            )
+            .join('');
+          const summaryRows = [
+            `<tr><td>Reference Temperature (T<sub>0</sub>)</td><td class="num">${fn.referenceTempK}</td><td>K</td></tr>`,
+            `<tr><td>Noise Bandwidth (B)</td><td class="num">${fn.noiseBandwidthHz !== null ? fn.noiseBandwidthHz.toFixed(1) : 'unset'}</td><td>${fn.noiseBandwidthHz !== null ? 'Hz' : '—'}</td></tr>`,
+            `<tr><td>Total Noise Factor (F<sub>total</sub>)</td><td class="num">${fn.totalNoiseFactor !== null ? fn.totalNoiseFactor.toFixed(5) : '—'}</td><td>—</td></tr>`,
+            `<tr><td>Total Noise Figure (NF<sub>total</sub>)</td><td class="num">${fn.totalNoiseFigureDb.toFixed(3)}</td><td>dB</td></tr>`,
+            `<tr><td>Equivalent Input Noise Temperature (T<sub>e</sub>)</td><td class="num">${fn.totalNoiseTemperatureK !== null ? fn.totalNoiseTemperatureK.toFixed(2) : '—'}</td><td>K</td></tr>`,
+            ...(fn.totalInputReferredNoisePowerW !== null
+              ? [`<tr><td>Input-Referred Noise Power (k(T<sub>0</sub>+T<sub>e</sub>)B)</td><td class="num">${fn.totalInputReferredNoisePowerW.toExponential(3)}</td><td>W</td></tr>`]
+              : []),
+            ...(fn.dominantStageName
+              ? [`<tr><td>Dominant Noise Stage</td><td>${escapeHtml(fn.dominantStageName)}</td><td>—</td></tr>`]
+              : []),
+          ].join('');
+          const warnHtml =
+            fn.warnings.length > 0
+              ? `<ul>${fn.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>`
+              : '';
+          friisHtml = `<h3>Cascaded Noise Figure (Friis Analytical Model)</h3>
+  <p class="meta">Reference plane: ${escapeHtml(fn.referencePlane ?? '—')} · Separate from time-domain AWGN injection / measured SNR.</p>
+  <table><thead><tr><th>Quantity</th><th>Value</th><th>Unit</th></tr></thead><tbody>${summaryRows}</tbody></table>
+  <table><thead><tr><th>#</th><th>Stage</th><th>G (dB)</th><th>G<sub>lin</sub></th><th>NF (dB)</th><th>F</th><th>Prev G</th><th>Term</th><th>Share</th><th>ΔNF (−1 dB)</th></tr></thead><tbody>${friisStageRows}</tbody></table>
+  ${warnHtml}`;
+        } else {
+          const items = [
+            ...fn.unsupportedStages.map((s) => `<li><strong>Unsupported stage:</strong> ${escapeHtml(s)}</li>`),
+            ...fn.missingSpecifications.map((s) => `<li><strong>Missing specification:</strong> ${escapeHtml(s)}</li>`),
+            ...fn.warnings.map((w) => `<li>${escapeHtml(w)}</li>`),
+          ].join('');
+          friisHtml = `<h3>Cascaded Noise Figure (Friis Analytical Model)</h3>
+  <p class="meta">Unavailable for this path (T<sub>0</sub> = ${fn.referenceTempK} K; B = ${fn.noiseBandwidthHz !== null ? `${fn.noiseBandwidthHz} Hz` : 'unset'}). Total NF is never fabricated from incomplete data.</p>
+  ${items ? `<ul>${items}</ul>` : ''}`;
+        }
+      }
       linkSummaryHtml = `<h2>Multi-Stage Link Analysis</h2>
   <p class="meta"><strong>Selected Path:</strong> ${escapeHtml(p.label)} (${p.stageCount} stages${p.isComplete ? ', complete' : ', partial'})</p>
   <table>
@@ -2394,6 +2513,7 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
       ? `<h3>Cumulative Link Budget</h3><table><thead><tr><th>Quantity</th><th>Value</th><th>Unit</th></tr></thead><tbody>${budgetRows.join('')}</tbody></table>`
       : ''
   }
+  ${friisHtml}
   ${bnHtml}`;
     }
   }

@@ -306,6 +306,12 @@ export interface EngineeringReportComponentEntry {
     referenceImpedanceOhm?: number | null;
     portImpedanceOhm?: number | null;
   };
+  noise?: {
+    noiseFigureDb?: number | null;
+    noiseTemperatureK?: number | null;
+    referenceTempK?: number | null;
+    noiseBandwidthHz?: number | null;
+  };
 }
 
 export interface EngineeringReportImpedanceSummary {

@@ -22,6 +22,7 @@ import type {
   VirtualParameterValue,
 } from '../../types/virtualLab';
 import type { ComponentImpedanceConfig } from '../../types/virtualLabImpedance';
+import type { ComponentNoiseConfig } from '../../types/virtualLabNoise';
 import type { VirtualLabSimulationResult } from '../../types/virtualLabSimulation';
 
 export const WORKBENCH_GRID_SIZE = 24;
@@ -343,6 +344,11 @@ export type VirtualLabAction =
       type: 'UPDATE_COMPONENT_IMPEDANCE';
       componentId: string;
       impedance: ComponentImpedanceConfig;
+    }
+  | {
+      type: 'UPDATE_COMPONENT_NOISE';
+      componentId: string;
+      noise: ComponentNoiseConfig;
     }
   | {
       type: 'RESET_COMPONENT_PARAMS';
@@ -715,6 +721,29 @@ export function virtualLabReducer(
       };
     }
 
+    case 'UPDATE_COMPONENT_NOISE': {
+      const idx = state.components.findIndex((c) => c.id === action.componentId);
+      if (idx === -1) return state;
+
+      const current = state.components[idx];
+      const nextNoise: ComponentNoiseConfig = {
+        ...current.noise,
+        ...action.noise,
+      };
+      const nextComponents = state.components.slice();
+      nextComponents[idx] = {
+        ...current,
+        noise: nextNoise,
+      };
+
+      // Physical noise-figure / temperature settings are analytical overlays for
+      // Friis & thermal analysis and do not invalidate current solver samples.
+      return {
+        ...state,
+        components: nextComponents,
+      };
+    }
+
     case 'RESET_COMPONENT_PARAMS': {
       const idx = state.components.findIndex((c) => c.id === action.componentId);
       if (idx === -1) return state;
@@ -729,6 +758,7 @@ export function virtualLabReducer(
         ...current,
         params: buildDefaultParams(def),
         impedance: undefined,
+        noise: undefined,
       };
 
       return {
@@ -784,6 +814,7 @@ export function virtualLabReducer(
         dimensions: { ...source.dimensions },
         params: { ...source.params },
         impedance: source.impedance ? { ...source.impedance } : undefined,
+        noise: source.noise ? { ...source.noise } : undefined,
         createdAt: Date.now(),
       };
 
@@ -1020,7 +1051,7 @@ export function virtualLabReducer(
       const resetComponents = state.components.map((comp) => {
         const def = getComponentDefinition(comp.definitionType);
         return def
-          ? { ...comp, params: buildDefaultParams(def), impedance: undefined }
+          ? { ...comp, params: buildDefaultParams(def), impedance: undefined, noise: undefined }
           : comp;
       });
       return {

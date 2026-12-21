@@ -30,9 +30,17 @@ import type {
   VirtualParameterValue,
 } from '../../types/virtualLab';
 import {
+  componentSupportsAnyNoise,
+  getComponentNoiseSupport,
+  validateNoiseBandwidthHz,
+  validateNoiseFigureDb,
+  validateTemperatureK,
+} from '../../features/virtual-lab/noiseModel';
+import {
   IMPEDANCE_PRESETS_OHM,
   type ComponentImpedanceConfig,
 } from '../../types/virtualLabImpedance';
+import type { ComponentNoiseConfig } from '../../types/virtualLabNoise';
 import { CATEGORY_ACCENT_STYLES, ComponentSymbol } from './ComponentSymbol';
 
 interface ImpedanceFieldControlProps {
@@ -177,6 +185,7 @@ interface PropertiesPanelProps {
   totalComponentCount: number;
   onUpdateParam: (componentId: string, paramId: string, value: VirtualParameterValue) => void;
   onUpdateImpedance?: (componentId: string, impedance: ComponentImpedanceConfig) => void;
+  onUpdateNoise?: (componentId: string, noise: ComponentNoiseConfig) => void;
   onRenameComponent: (componentId: string, displayName: string) => void;
   onResetParams: (componentId: string) => void;
   onDuplicateComponent: (componentId: string) => void;
@@ -194,6 +203,7 @@ export function PropertiesPanel({
   totalComponentCount,
   onUpdateParam,
   onUpdateImpedance,
+  onUpdateNoise,
   onRenameComponent,
   onResetParams,
   onDuplicateComponent,
@@ -676,6 +686,175 @@ export function PropertiesPanel({
                   </div>
                   <p className="text-[10.5px] leading-relaxed text-[var(--ml-text-muted)]">
                     {impSupport.note}
+                  </p>
+                </div>
+              );
+            })()}
+
+            {/* Physical Noise Model (only for stages with defensible noise-figure/thermal specs) */}
+            {onUpdateNoise && componentSupportsAnyNoise(definition.type) && (() => {
+              const noiseSupport = getComponentNoiseSupport(definition.type);
+              const currentNoise = selectedComponent.noise ?? {};
+              const updateNoiseField = (
+                field: keyof ComponentNoiseConfig,
+                raw: string,
+                validator: (val: unknown) => { valid: boolean; value: number | null }
+              ) => {
+                if (raw.trim() === '') {
+                  onUpdateNoise(selectedComponent.id, { ...currentNoise, [field]: null });
+                  return;
+                }
+                const res = validator(raw);
+                if (res.valid) {
+                  onUpdateNoise(selectedComponent.id, { ...currentNoise, [field]: res.value });
+                }
+              };
+              const hasAnyNoise =
+                currentNoise.noiseFigureDb != null ||
+                currentNoise.noiseTemperatureK != null ||
+                currentNoise.referenceTempK != null ||
+                currentNoise.noiseBandwidthHz != null;
+
+              const nfInvalid =
+                currentNoise.noiseFigureDb != null &&
+                !validateNoiseFigureDb(currentNoise.noiseFigureDb).valid;
+              const teInvalid =
+                currentNoise.noiseTemperatureK != null &&
+                !validateTemperatureK(currentNoise.noiseTemperatureK, true).valid;
+              const t0Invalid =
+                currentNoise.referenceTempK != null &&
+                !validateTemperatureK(currentNoise.referenceTempK, false).valid;
+              const bwInvalid =
+                currentNoise.noiseBandwidthHz != null &&
+                !validateNoiseBandwidthHz(currentNoise.noiseBandwidthHz).valid;
+
+              return (
+                <div className="space-y-1.5 pt-2 border-t border-[var(--ml-border-subtle)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
+                      Noise Model (Friis / Thermal)
+                    </h3>
+                    {hasAnyNoise && (
+                      <button
+                        type="button"
+                        onClick={() => onUpdateNoise(selectedComponent.id, {})}
+                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+
+                  {noiseSupport.supportsNoiseFigure && (
+                    <label className="block space-y-1">
+                      <span className="flex items-center justify-between text-xs text-[var(--ml-text-secondary)]">
+                        <span>Noise Figure (NF)</span>
+                        <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">dB</span>
+                      </span>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        step="any"
+                        min="0"
+                        placeholder="e.g. 3.0"
+                        aria-invalid={nfInvalid}
+                        value={currentNoise.noiseFigureDb ?? ''}
+                        onChange={(e) =>
+                          updateNoiseField('noiseFigureDb', e.target.value, validateNoiseFigureDb)
+                        }
+                        className={`ml-input !min-h-[34px] w-full !rounded-lg !px-2 !py-1 font-mono !text-xs tabular-nums ${
+                          nfInvalid ? '!border-rose-500' : ''
+                        }`}
+                      />
+                    </label>
+                  )}
+
+                  {noiseSupport.supportsNoiseTemp && (
+                    <label className="block space-y-1">
+                      <span className="flex items-center justify-between text-xs text-[var(--ml-text-secondary)]">
+                        <span>Noise Temp (Tₑ, optional)</span>
+                        <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">K</span>
+                      </span>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        step="any"
+                        min="0"
+                        placeholder="e.g. 290"
+                        aria-invalid={teInvalid}
+                        value={currentNoise.noiseTemperatureK ?? ''}
+                        onChange={(e) =>
+                          updateNoiseField('noiseTemperatureK', e.target.value, (v) =>
+                            validateTemperatureK(v, true)
+                          )
+                        }
+                        className={`ml-input !min-h-[34px] w-full !rounded-lg !px-2 !py-1 font-mono !text-xs tabular-nums ${
+                          teInvalid ? '!border-rose-500' : ''
+                        }`}
+                      />
+                    </label>
+                  )}
+
+                  {noiseSupport.supportsReferenceTemp && (
+                    <label className="block space-y-1">
+                      <span className="flex items-center justify-between text-xs text-[var(--ml-text-secondary)]">
+                        <span>
+                          {noiseSupport.supportsPassiveThermal
+                            ? 'Physical Temp (T)'
+                            : 'Reference Temp (T₀)'}
+                        </span>
+                        <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">K</span>
+                      </span>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        step="any"
+                        min="0.1"
+                        placeholder="290"
+                        aria-invalid={t0Invalid}
+                        value={currentNoise.referenceTempK ?? ''}
+                        onChange={(e) =>
+                          updateNoiseField('referenceTempK', e.target.value, (v) =>
+                            validateTemperatureK(v, false)
+                          )
+                        }
+                        className={`ml-input !min-h-[34px] w-full !rounded-lg !px-2 !py-1 font-mono !text-xs tabular-nums ${
+                          t0Invalid ? '!border-rose-500' : ''
+                        }`}
+                      />
+                    </label>
+                  )}
+
+                  {noiseSupport.supportsNoiseFigure && (
+                    <label className="block space-y-1">
+                      <span className="flex items-center justify-between text-xs text-[var(--ml-text-secondary)]">
+                        <span>Noise BW (B, optional)</span>
+                        <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">Hz</span>
+                      </span>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        step="any"
+                        min="1"
+                        placeholder="e.g. 1000"
+                        aria-invalid={bwInvalid}
+                        value={currentNoise.noiseBandwidthHz ?? ''}
+                        onChange={(e) =>
+                          updateNoiseField(
+                            'noiseBandwidthHz',
+                            e.target.value,
+                            validateNoiseBandwidthHz
+                          )
+                        }
+                        className={`ml-input !min-h-[34px] w-full !rounded-lg !px-2 !py-1 font-mono !text-xs tabular-nums ${
+                          bwInvalid ? '!border-rose-500' : ''
+                        }`}
+                      />
+                    </label>
+                  )}
+
+                  <p className="text-[10.5px] leading-relaxed text-[var(--ml-text-muted)]">
+                    {noiseSupport.note}
                   </p>
                 </div>
               );

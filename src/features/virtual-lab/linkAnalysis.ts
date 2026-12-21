@@ -37,6 +37,7 @@ import {
   powerRatioToDb,
   voltageRatioToDb,
 } from './measurementEngine';
+import { analyzeLinkNoiseFigure } from './noiseModel';
 
 // ── Stage Classification Sets ────────────────────────────────────────
 
@@ -1017,12 +1018,19 @@ export function analyzeMultiStageLink(params: {
         }
       : null;
 
+  const friisNoise = analyzeLinkNoiseFigure({
+    path: selectedPath,
+    stages,
+    components,
+  });
+
   return {
     selectedPath,
     availablePaths: paths,
     requiresPathSelection: paths.length > 1,
     stages,
     budget,
+    friisNoise,
     bottlenecks,
     diagnostics,
     hasValidMultiStageLink: stages.length >= 2 && !selectedPath.hasUnsupportedFeedback,
