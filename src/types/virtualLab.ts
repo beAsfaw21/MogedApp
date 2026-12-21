@@ -1,3 +1,5 @@
+import type { VirtualLabSimulationResult } from './virtualLabSimulation';
+
 /**
  * Virtual Lab workspace data model and extensible component architecture.
  *
@@ -193,6 +195,8 @@ export interface VirtualLabState {
   gridSnapEnabled: boolean;
   nextSequence: number;
   nextConnectionSequence: number;
+  simulationResult: VirtualLabSimulationResult | null;
+  selectedProbeNodeId: string | null;
 }
 
 export type ConnectionValidationCode =

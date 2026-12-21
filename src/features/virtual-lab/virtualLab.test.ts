@@ -278,17 +278,28 @@ describe('Virtual Lab workspace reducer and repeated placement integrity', () =>
     assert.equal(state.components[0].params.frequencyHz, defaultFreq);
   });
 
-  it('keeps Run honest by logging a warning message instead of pretending to simulate', () => {
+  it('executes genuine numerical simulation on Run and invalidates results on parameter changes', () => {
     let state = createInitialVirtualLabState();
     state = virtualLabReducer(state, { type: 'ADD_COMPONENT', definitionType: 'sine-source' });
-    const prevCount = state.messages.length;
+    const srcId = state.components[0].id;
 
     state = virtualLabReducer(state, { type: 'REQUEST_RUN_SIMULATION' });
     assert.equal(state.runState, 'idle');
-    assert.equal(state.activeOutputTab, 'messages');
-    assert.equal(state.messages.length, prevCount + 1);
-    assert.equal(state.messages[0].severity, 'warning');
-    assert.match(state.messages[0].title, /not yet connected/i);
+    assert.equal(state.simulationResult?.status, 'ok');
+    assert.equal(state.activeOutputTab, 'time-domain');
+    const out = state.simulationResult!.nodeOutputs[srcId];
+    assert.ok(out, 'Expected node output for sine-source');
+    assert.ok(Math.abs(out.measurements.rmsV - Math.SQRT1_2) < 0.02);
+    assert.ok(Math.abs(out.measurements.dominantFreqHz - 50) <= out.spectrum.dfHz);
+
+    // Changing a parameter immediately invalidates stale simulation output
+    state = virtualLabReducer(state, {
+      type: 'UPDATE_COMPONENT_PARAM',
+      componentId: srcId,
+      paramId: 'frequencyHz',
+      value: 100,
+    });
+    assert.equal(state.simulationResult, null);
   });
 
   it('resets viewport and parameters on RESET_WORKSPACE and validates future connections', () => {

@@ -7,6 +7,7 @@ import {
   validateConnection,
   type CandidateConnection,
 } from './circuitGraph';
+import { runCircuitSimulation } from './numericalEngine';
 import type {
   ConnectionValidationResult,
   PendingConnectionDraft,
@@ -60,13 +61,15 @@ export function createInitialVirtualLabState(): VirtualLabState {
       createLabMessage(
         'msg-init',
         'info',
-        'Circuit workbench ready',
-        'Place analog components and click an output terminal to wire compatible inputs. Signal propagation and waveform computation are scheduled for the simulation-engine phase.'
+        'Virtual Lab simulation engine ready',
+        'Place and wire analog components, then press Run to execute numerical signal propagation, FFT spectrum analysis, and measurements.'
       ),
     ],
     gridSnapEnabled: true,
     nextSequence: 1,
     nextConnectionSequence: 1,
+    simulationResult: null,
+    selectedProbeNodeId: null,
   };
 }
 
@@ -366,6 +369,10 @@ export type VirtualLabAction =
       tab: VirtualLabOutputTab;
     }
   | {
+      type: 'SET_PROBE_NODE';
+      nodeId: string | null;
+    }
+  | {
       type: 'REQUEST_RUN_SIMULATION';
     }
   | {
@@ -416,6 +423,8 @@ export function virtualLabReducer(
         selectedComponentId: instance.id,
         selectedConnectionId: null,
         pendingConnection: null,
+        simulationResult: null,
+        selectedProbeNodeId: null,
         nextSequence: seq + 1,
         messages: appendMessage(
           state.messages,
@@ -566,6 +575,8 @@ export function virtualLabReducer(
         selectedComponentId: null,
         selectedConnectionId: newConn.id,
         pendingConnection: null,
+        simulationResult: null,
+        selectedProbeNodeId: null,
         nextSequence: createdCycle ? seq + 2 : seq + 1,
         nextConnectionSequence: connSeq + 1,
         messages: nextMessages,
@@ -608,6 +619,8 @@ export function virtualLabReducer(
           state.selectedConnectionId === action.connectionId
             ? null
             : state.selectedConnectionId,
+        simulationResult: null,
+        selectedProbeNodeId: null,
         nextSequence: seq + 1,
         messages: appendMessage(
           state.messages,
@@ -660,6 +673,7 @@ export function virtualLabReducer(
       return {
         ...state,
         components: nextComponents,
+        simulationResult: null,
       };
     }
 
@@ -681,6 +695,7 @@ export function virtualLabReducer(
       return {
         ...state,
         components: nextComponents,
+        simulationResult: null,
         nextSequence: seq + 1,
         messages: appendMessage(
           state.messages,
@@ -736,6 +751,7 @@ export function virtualLabReducer(
         ...state,
         components: [...state.components, copy],
         selectedComponentId: copy.id,
+        simulationResult: null,
         nextSequence: seq + 1,
         messages: appendMessage(
           state.messages,
@@ -778,6 +794,11 @@ export function virtualLabReducer(
           ? state.selectedConnectionId
           : null,
         pendingConnection: pendingStillValid ? state.pendingConnection : null,
+        simulationResult: null,
+        selectedProbeNodeId:
+          state.selectedProbeNodeId === action.componentId
+            ? null
+            : state.selectedProbeNodeId,
         nextSequence: seq + 1,
         messages: appendMessage(
           state.messages,
@@ -833,38 +854,77 @@ export function virtualLabReducer(
       };
     }
 
+    case 'SET_PROBE_NODE': {
+      return {
+        ...state,
+        selectedProbeNodeId: action.nodeId,
+      };
+    }
+
     case 'REQUEST_RUN_SIMULATION': {
       const seq = state.nextSequence;
-      const count = state.components.length;
-      const wireCount = state.connections.length;
-      const analysis = analyzeCircuitGraph(state.components, state.connections);
+      const result = runCircuitSimulation(state.components, state.connections);
 
-      let severity: VirtualLabMessageSeverity = 'warning';
-      let title = 'Simulation execution is not yet connected';
-      let detail = '';
+      // Append concise diagnostics into workspace message log
+      let nextMessages = state.messages;
+      let msgSeq = seq;
+      const diagEntries = result.diagnostics.slice(0, 6).reverse();
+      for (const d of diagEntries) {
+        const title =
+          d.stage === 'solver'
+            ? result.status === 'ok'
+              ? 'Simulation completed'
+              : 'Simulation failed'
+            : d.stage === 'topology' && /feedback loop/i.test(d.message)
+            ? 'Unsupported feedback loop'
+            : d.stage === 'topology'
+            ? d.componentName ?? 'Circuit topology'
+            : d.componentName ?? d.stage;
+        nextMessages = appendMessage(
+          nextMessages,
+          d.severity,
+          title,
+          d.message,
+          msgSeq
+        );
+        msgSeq += 1;
+      }
 
-      if (count === 0) {
-        detail =
-          'No components are placed yet. Add and wire analog components to validate circuit topology. Numerical waveform solving is scheduled for the next phase.';
-      } else if (analysis.cycles.length > 0) {
-        severity = 'error';
-        title = 'Circuit validation failed: unsupported feedback loop';
-        detail = `${analysis.cycles[0].reason} Also note that numerical simulation execution is not yet connected.`;
-      } else if (analysis.incompleteRequiredInputs.length > 0) {
-        const missing = analysis.incompleteRequiredInputs.length;
-        detail = `${count} component${count === 1 ? '' : 's'}, ${wireCount} wire${wireCount === 1 ? '' : 's'} — ${missing} required input${missing === 1 ? '' : 's'} still unconnected. Numerical simulation execution is not yet connected, so no waveforms were generated.`;
-      } else if (wireCount === 0) {
-        detail = `${count} component${count === 1 ? '' : 's'} placed with no wires connected. Wire output terminals to compatible inputs first; numerical simulation execution is not yet connected.`;
+      // Auto-select most useful probe node: oscilloscope > spectrum analyzer > last executed node
+      let nextProbeId: string | null = null;
+      let nextTab: VirtualLabOutputTab = state.activeOutputTab;
+
+      if (result.status === 'ok' && result.nodeOrder.length > 0) {
+        const scopeNode = result.nodeOrder.find(
+          (id) => result.nodeOutputs[id]?.definitionType === 'oscilloscope'
+        );
+        const specNode = result.nodeOrder.find(
+          (id) => result.nodeOutputs[id]?.definitionType === 'spectrum-analyzer'
+        );
+        if (state.selectedProbeNodeId && result.nodeOutputs[state.selectedProbeNodeId]) {
+          nextProbeId = state.selectedProbeNodeId;
+        } else if (scopeNode) {
+          nextProbeId = scopeNode;
+          nextTab = 'time-domain';
+        } else if (specNode) {
+          nextProbeId = specNode;
+          nextTab = 'frequency-domain';
+        } else {
+          nextProbeId = result.nodeOrder[result.nodeOrder.length - 1];
+          if (nextTab === 'messages') nextTab = 'time-domain';
+        }
       } else {
-        detail = `Topology valid (${count} components, ${wireCount} wire${wireCount === 1 ? '' : 's'}, acyclic order ready). Numerical signal propagation is not yet connected, so no waveforms or measurements were generated.`;
+        nextTab = 'messages';
       }
 
       return {
         ...state,
         runState: 'idle',
-        activeOutputTab: 'messages',
-        nextSequence: seq + 1,
-        messages: appendMessage(state.messages, severity, title, detail, seq),
+        activeOutputTab: nextTab,
+        simulationResult: result,
+        selectedProbeNodeId: nextProbeId,
+        nextSequence: msgSeq,
+        messages: nextMessages,
       };
     }
 
@@ -878,6 +938,8 @@ export function virtualLabReducer(
         ...state,
         components: resetComponents,
         pendingConnection: null,
+        simulationResult: null,
+        selectedProbeNodeId: null,
         viewport: { ...DEFAULT_VIEWPORT },
         runState: 'idle',
         nextSequence: seq + 1,
@@ -886,7 +948,7 @@ export function virtualLabReducer(
           'info',
           'Workspace view and parameters reset',
           resetComponents.length > 0
-            ? 'Viewport recentered to 100% and placed component parameters restored to defaults. Existing wiring was preserved.'
+            ? 'Viewport recentered to 100%, component parameters restored to defaults, and stale simulation outputs cleared.'
             : 'Viewport recentered to 100%.',
           seq
         ),
@@ -904,6 +966,8 @@ export function virtualLabReducer(
         selectedComponentId: null,
         selectedConnectionId: null,
         pendingConnection: null,
+        simulationResult: null,
+        selectedProbeNodeId: null,
         viewport: { ...DEFAULT_VIEWPORT },
         runState: 'idle',
         nextSequence: seq + 1,
@@ -912,7 +976,7 @@ export function virtualLabReducer(
           'info',
           'Workbench cleared',
           removed > 0
-            ? `Removed ${removed} component${removed === 1 ? '' : 's'} and ${removedWires} wire${removedWires === 1 ? '' : 's'}, and reset viewport.`
+            ? `Removed ${removed} component${removed === 1 ? '' : 's'} and ${removedWires} wire${removedWires === 1 ? '' : 's'}, cleared simulation results, and reset viewport.`
             : 'Workbench was already empty.',
           seq
         ),

@@ -62,7 +62,7 @@ export function ExperimentToolbar({
               Virtual Lab
             </h1>
             <span className="hidden sm:inline text-xs text-[var(--ml-text-muted)] whitespace-nowrap">
-              Circuit wiring &amp; validation · Simulation pending
+              Analog DSP simulation workbench
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--ml-text-muted)] tabular-nums">
@@ -101,8 +101,8 @@ export function ExperimentToolbar({
           <button
             type="button"
             onClick={onRun}
-            title="Simulation solver is not connected in this foundation phase"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+            title="Validate topology and execute numerical signal simulation"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/18 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
           >
             <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Run</span>

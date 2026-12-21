@@ -151,6 +151,10 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
     dispatch({ type: 'SET_OUTPUT_TAB', tab });
   }, []);
 
+  const handleSelectProbeNode = useCallback((nodeId: string) => {
+    dispatch({ type: 'SET_PROBE_NODE', nodeId });
+  }, []);
+
   const handleRun = useCallback(() => {
     dispatch({ type: 'REQUEST_RUN_SIMULATION' });
     setIsOutputExpanded(true);
@@ -324,6 +328,9 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           activeTab={state.activeOutputTab}
           isExpanded={isOutputExpanded}
           messages={state.messages}
+          simulationResult={state.simulationResult}
+          selectedProbeNodeId={state.selectedProbeNodeId}
+          onSelectProbeNode={handleSelectProbeNode}
           onSelectTab={handleSelectOutputTab}
           onToggleExpand={() => setIsOutputExpanded((prev) => !prev)}
           onClearMessages={handleClearMessages}
