@@ -16,11 +16,52 @@ import type {
   VirtualLabOutputTab,
 } from '../../types/virtualLab';
 import type {
+  LiveSpectrumFrame,
+  OscilloscopeControlState,
+  OscilloscopeWindowFrame,
+  SpectrumControlState,
+  SpectrumRefreshIntervalMs,
+  TriggerSweepMode,
+} from '../../types/virtualLabRealtime';
+import { SPECTRUM_REFRESH_INTERVALS_MS } from '../../types/virtualLabRealtime';
+import type {
+  SignalWindowFunction,
   SpectrumDisplayScale,
   VirtualLabSimulationResult,
 } from '../../types/virtualLabSimulation';
 import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { FrequencyDomainPlot, TimeDomainPlot } from './SimulationCharts';
+
+const TIMEBASE_OPTIONS_MS_PER_DIV = [0.5, 1, 2, 4, 5, 10, 20, 50] as const;
+const VERTICAL_SCALE_OPTIONS_V_PER_DIV = [0.2, 0.5, 1, 2, 5] as const;
+const WINDOW_OPTIONS: Array<{ value: SignalWindowFunction; label: string }> = [
+  { value: 'hann', label: 'Hann' },
+  { value: 'hamming', label: 'Hamming' },
+  { value: 'rectangular', label: 'Rect' },
+];
+
+const TRIGGER_BADGE_MAP = {
+  triggered: {
+    label: "TRIG'D",
+    className:
+      'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+  },
+  waiting: {
+    label: 'WAIT',
+    className:
+      'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  },
+  'free-run': {
+    label: 'FREE',
+    className:
+      'border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)]',
+  },
+  captured: {
+    label: 'CAPTURED',
+    className:
+      'border-[var(--ml-accent)]/40 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]',
+  },
+} as const;
 
 interface OutputPanelProps {
   activeTab: VirtualLabOutputTab;
@@ -28,6 +69,17 @@ interface OutputPanelProps {
   messages: VirtualLabMessage[];
   simulationResult: VirtualLabSimulationResult | null;
   selectedProbeNodeId: string | null;
+  scopeFrame?: OscilloscopeWindowFrame | null;
+  oscControls?: OscilloscopeControlState;
+  onUpdateOscControls?: (patch: Partial<OscilloscopeControlState>) => void;
+  onSetSweepMode?: (mode: TriggerSweepMode) => void;
+  onArmSingleTrigger?: () => void;
+  liveSpectrumFrame?: LiveSpectrumFrame | null;
+  specControls?: SpectrumControlState;
+  onUpdateSpecControls?: (patch: Partial<SpectrumControlState>) => void;
+  isStale?: boolean;
+  isUpdating?: boolean;
+  errorMessage?: string | null;
   onSelectProbeNode: (nodeId: string) => void;
   onSelectTab: (tab: VirtualLabOutputTab) => void;
   onToggleExpand: () => void;
@@ -51,6 +103,17 @@ export function OutputPanel({
   messages,
   simulationResult,
   selectedProbeNodeId,
+  scopeFrame = null,
+  oscControls,
+  onUpdateOscControls,
+  onSetSweepMode,
+  onArmSingleTrigger,
+  liveSpectrumFrame = null,
+  specControls,
+  onUpdateSpecControls,
+  isStale = false,
+  isUpdating = false,
+  errorMessage = null,
   onSelectProbeNode,
   onSelectTab,
   onToggleExpand,
@@ -66,6 +129,7 @@ export function OutputPanel({
     simulationResult !== null &&
     simulationResult.status === 'ok' &&
     simulationResult.nodeOrder.length > 0;
+  const showStaleOverlay = isStale || isUpdating;
 
   const activeNode = useMemo(() => {
     if (!hasValidResult || !simulationResult) return null;
@@ -77,7 +141,7 @@ export function OutputPanel({
   }, [hasValidResult, selectedProbeNodeId, simulationResult]);
 
   const effectiveScale: SpectrumDisplayScale =
-    spectrumScaleOverride ?? activeNode?.analyzerScale ?? 'db';
+    specControls?.scale ?? spectrumScaleOverride ?? activeNode?.analyzerScale ?? 'db';
 
   const defaultSpanHz = useMemo(() => {
     if (!simulationResult || !activeNode) return 2000;
@@ -94,9 +158,40 @@ export function OutputPanel({
     return Math.min(nyquist, 2500);
   }, [activeNode, simulationResult]);
 
-  const effectiveSpanHz = spanOverrideHz
-    ? Math.min(spanOverrideHz, simulationResult?.config.nyquistHz ?? 8192)
+  const requestedSpanHz = specControls?.spanHz ?? spanOverrideHz;
+  const effectiveSpanHz = requestedSpanHz
+    ? Math.min(requestedSpanHz, simulationResult?.config.nyquistHz ?? 8192)
     : defaultSpanHz;
+
+  const activeSpectrum = useMemo(() => {
+    if (!activeNode) return null;
+    if (liveSpectrumFrame && liveSpectrumFrame.sourceNodeId === activeNode.componentId) {
+      return liveSpectrumFrame.spectrum;
+    }
+    return activeNode.spectrum;
+  }, [activeNode, liveSpectrumFrame]);
+
+  const activeNoiseFloorDb =
+    liveSpectrumFrame && activeNode && liveSpectrumFrame.sourceNodeId === activeNode.componentId
+      ? liveSpectrumFrame.noiseFloorDb
+      : null;
+
+  const handleChangeSpan = (nextHz: number) => {
+    if (onUpdateSpecControls) {
+      onUpdateSpecControls({ spanHz: nextHz });
+    } else {
+      setSpanOverrideHz(nextHz);
+    }
+  };
+
+  const handleToggleScale = () => {
+    const next: SpectrumDisplayScale = effectiveScale === 'db' ? 'linear' : 'db';
+    if (onUpdateSpecControls) {
+      onUpdateSpecControls({ scale: next });
+    } else {
+      setSpectrumScaleOverride(next);
+    }
+  };
 
   const measurementRows = useMemo(() => {
     if (!activeNode) return [];
@@ -291,7 +386,7 @@ export function OutputPanel({
                   <select
                     aria-label="Frequency span"
                     value={effectiveSpanHz}
-                    onChange={(e) => setSpanOverrideHz(Number(e.target.value))}
+                    onChange={(e) => handleChangeSpan(Number(e.target.value))}
                     className="ml-select !min-h-[30px] !py-0.5 !pl-2 !pr-6 !text-[11px] !rounded-md"
                   >
                     {spanOptions.map((hz) => (
@@ -302,9 +397,7 @@ export function OutputPanel({
                   </select>
                   <button
                     type="button"
-                    onClick={() =>
-                      setSpectrumScaleOverride(effectiveScale === 'db' ? 'linear' : 'db')
-                    }
+                    onClick={handleToggleScale}
                     className="inline-flex min-h-[28px] items-center rounded-md border border-[var(--ml-border)] px-2 font-mono text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
                   >
                     {effectiveScale === 'db' ? 'dBV' : 'Lin V'}
@@ -345,13 +438,153 @@ export function OutputPanel({
         <div
           className={`${
             hasValidResult && activeTab !== 'messages'
-              ? 'h-[236px] sm:h-[248px]'
+              ? (oscControls && activeTab === 'time-domain') ||
+                (specControls && activeTab === 'frequency-domain')
+                ? 'h-[276px] sm:h-[292px]'
+                : 'h-[236px] sm:h-[248px]'
               : 'h-[196px] sm:h-[208px]'
           } overflow-y-auto px-3.5 py-2.5 sm:px-4`}
         >
+          {/* Honest error notice when circuit or parameter validation fails */}
+          {errorMessage && activeTab !== 'messages' && (
+            <div
+              role="alert"
+              className="mb-2 flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1.5 text-[11px] text-rose-800 dark:text-rose-200"
+            >
+              <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1 leading-snug">{errorMessage}</span>
+            </div>
+          )}
+
           {activeTab === 'time-domain' &&
             (activeNode && activeNode.primarySignal ? (
-              <div className="flex h-full flex-col gap-1">
+              <div className="flex h-full flex-col gap-1.5">
+                {/* Compact Oscilloscope Control Strip */}
+                {oscControls && onUpdateOscControls && (
+                  <div
+                    role="group"
+                    aria-label="Oscilloscope controls"
+                    className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/70 px-2 py-1 text-[10.5px]"
+                  >
+                    <label className="inline-flex items-center gap-1 text-[var(--ml-text-muted)]">
+                      <span className="font-medium">Time</span>
+                      <select
+                        aria-label="Oscilloscope timebase"
+                        value={oscControls.timebaseMsPerDiv}
+                        onChange={(e) =>
+                          onUpdateOscControls({ timebaseMsPerDiv: Number(e.target.value) })
+                        }
+                        className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10.5px] !rounded font-mono"
+                      >
+                        {TIMEBASE_OPTIONS_MS_PER_DIV.map((ms) => (
+                          <option key={ms} value={ms}>
+                            {ms} ms/div
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="inline-flex items-center gap-1 text-[var(--ml-text-muted)]">
+                      <span className="font-medium">Scale</span>
+                      <select
+                        aria-label="Oscilloscope vertical scale"
+                        value={oscControls.autoScaleY ? 'auto' : String(oscControls.verticalVPerDiv)}
+                        onChange={(e) => {
+                          if (e.target.value === 'auto') {
+                            onUpdateOscControls({ autoScaleY: true });
+                          } else {
+                            onUpdateOscControls({
+                              autoScaleY: false,
+                              verticalVPerDiv: Number(e.target.value),
+                            });
+                          }
+                        }}
+                        className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10.5px] !rounded font-mono"
+                      >
+                        <option value="auto">Auto</option>
+                        {VERTICAL_SCALE_OPTIONS_V_PER_DIV.map((v) => (
+                          <option key={v} value={String(v)}>
+                            {v} V/div
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="inline-flex items-center gap-1 text-[var(--ml-text-muted)]">
+                      <span className="font-medium">Trig</span>
+                      <input
+                        type="number"
+                        step={0.1}
+                        aria-label="Trigger level in volts"
+                        value={oscControls.triggerLevelV}
+                        onChange={(e) => {
+                          const parsed = Number.parseFloat(e.target.value);
+                          if (Number.isFinite(parsed)) {
+                            onUpdateOscControls({ triggerLevelV: parsed });
+                          }
+                        }}
+                        className="ml-input !min-h-[24px] !w-[58px] !py-0 !px-1.5 !text-[10.5px] !rounded font-mono tabular-nums"
+                      />
+                      <span className="font-mono text-[10px]">V</span>
+                    </label>
+
+                    <button
+                      type="button"
+                      aria-label={`Trigger edge: ${oscControls.triggerEdge}`}
+                      title="Toggle trigger edge"
+                      onClick={() =>
+                        onUpdateOscControls({
+                          triggerEdge: oscControls.triggerEdge === 'rising' ? 'falling' : 'rising',
+                        })
+                      }
+                      className="inline-flex min-h-[24px] items-center rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 font-mono text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                    >
+                      {oscControls.triggerEdge === 'rising' ? '↑ Rise' : '↓ Fall'}
+                    </button>
+
+                    {onSetSweepMode && (
+                      <label className="inline-flex items-center gap-1 text-[var(--ml-text-muted)]">
+                        <span className="font-medium">Mode</span>
+                        <select
+                          aria-label="Trigger sweep mode"
+                          value={oscControls.sweepMode}
+                          onChange={(e) => onSetSweepMode(e.target.value as TriggerSweepMode)}
+                          className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10.5px] !rounded font-mono"
+                        >
+                          <option value="auto">Auto</option>
+                          <option value="normal">Normal</option>
+                          <option value="single">Single</option>
+                        </select>
+                      </label>
+                    )}
+
+                    {oscControls.sweepMode === 'single' && onArmSingleTrigger && (
+                      <button
+                        type="button"
+                        onClick={onArmSingleTrigger}
+                        className={`inline-flex min-h-[24px] items-center rounded border px-2 font-mono text-[10.5px] font-semibold cursor-pointer transition-colors ${
+                          oscControls.singleArmed
+                            ? 'border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                            : 'border-[var(--ml-accent)]/50 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] hover:brightness-95'
+                        }`}
+                      >
+                        {oscControls.singleArmed ? 'Armed…' : 'Arm'}
+                      </button>
+                    )}
+
+                    {scopeFrame && (
+                      <span
+                        aria-live="polite"
+                        className={`ml-auto inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
+                          TRIGGER_BADGE_MAP[scopeFrame.triggerStatus].className
+                        }`}
+                      >
+                        {TRIGGER_BADGE_MAP[scopeFrame.triggerStatus].label}
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 <div className="flex-1 min-h-0">
                   <TimeDomainPlot
                     primary={activeNode.scopeCapture?.ch1 ?? activeNode.primarySignal}
@@ -366,10 +599,26 @@ export function OutputPanel({
                     }
                     startIndex={activeNode.scopeCapture?.triggerSampleIndex ?? 0}
                     windowSampleCount={activeNode.scopeCapture?.windowSampleCount}
+                    overridePrimarySamples={scopeFrame?.primarySamples}
+                    overrideSecondarySamples={
+                      scopeFrame
+                        ? activeNode.scopeCapture?.ch2 || compareInput
+                          ? scopeFrame.secondarySamples
+                          : null
+                        : undefined
+                    }
+                    overrideWindowStartMs={scopeFrame?.windowStartMs}
+                    overrideWindowDurationMs={scopeFrame?.windowDurationMs}
+                    verticalVPerDiv={oscControls?.verticalVPerDiv}
+                    autoScaleY={oscControls?.autoScaleY ?? true}
+                    triggerLevelV={oscControls ? oscControls.triggerLevelV : null}
+                    triggerEdge={oscControls?.triggerEdge ?? 'rising'}
+                    isStale={showStaleOverlay}
                   />
                 </div>
                 <p className="truncate text-[10.5px] text-[var(--ml-text-muted)]">
                   {activeNode.modelNote}
+                  {scopeFrame ? ` · Window ${scopeFrame.windowDurationMs.toFixed(1)} ms (${scopeFrame.windowSampleCount} pts)` : ''}
                 </p>
               </div>
             ) : (
@@ -379,26 +628,86 @@ export function OutputPanel({
                   No current waveform results
                 </div>
                 <p className="mt-1 max-w-md text-xs leading-relaxed text-[var(--ml-text-muted)]">
-                  Wire an analog circuit and press <strong>Run</strong> to compute and plot real time-domain samples. Editing parameters or wiring clears outdated outputs automatically.
+                  Wire an analog circuit and press <strong>Run</strong> to compute and plot real time-domain samples. Editing parameters recalculates live once a simulation is active.
                 </p>
               </div>
             ))}
 
           {activeTab === 'frequency-domain' &&
-            (activeNode ? (
-              <div className="flex h-full flex-col gap-1">
+            (activeNode && activeSpectrum ? (
+              <div className="flex h-full flex-col gap-1.5">
+                {/* Compact Spectrum Analyzer Control Strip */}
+                {specControls && onUpdateSpecControls && (
+                  <div
+                    role="group"
+                    aria-label="Spectrum analyzer controls"
+                    className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/70 px-2 py-1 text-[10.5px]"
+                  >
+                    <label className="inline-flex items-center gap-1 text-[var(--ml-text-muted)]">
+                      <span className="font-medium">Window</span>
+                      <select
+                        aria-label="FFT window function"
+                        value={specControls.windowFunction}
+                        onChange={(e) =>
+                          onUpdateSpecControls({
+                            windowFunction: e.target.value as SignalWindowFunction,
+                          })
+                        }
+                        className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10.5px] !rounded font-mono"
+                      >
+                        {WINDOW_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="inline-flex items-center gap-1 text-[var(--ml-text-muted)]">
+                      <span className="font-medium">Refresh</span>
+                      <select
+                        aria-label="Spectrum refresh interval"
+                        value={specControls.refreshIntervalMs}
+                        onChange={(e) =>
+                          onUpdateSpecControls({
+                            refreshIntervalMs: Number(e.target.value) as SpectrumRefreshIntervalMs,
+                          })
+                        }
+                        className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10.5px] !rounded font-mono"
+                      >
+                        {SPECTRUM_REFRESH_INTERVALS_MS.map((ms) => (
+                          <option key={ms} value={ms}>
+                            {ms >= 1000 ? `${ms / 1000} s` : `${ms} ms`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    {activeNoiseFloorDb !== null && (
+                      <span className="ml-auto font-mono text-[10.5px] tabular-nums text-[var(--ml-text-muted)]">
+                        Noise floor:{' '}
+                        <strong className="text-[var(--ml-text-primary)]">
+                          {activeNoiseFloorDb.toFixed(1)} dBV
+                        </strong>
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 <div className="flex-1 min-h-0">
                   <FrequencyDomainPlot
-                    spectrum={activeNode.spectrum}
+                    spectrum={activeSpectrum}
                     scale={effectiveScale}
                     spanHz={effectiveSpanHz}
                     label={activeNode.componentName}
+                    noiseFloorDb={activeNoiseFloorDb}
+                    isStale={showStaleOverlay}
                   />
                 </div>
                 <p className="truncate text-[10.5px] text-[var(--ml-text-muted)]">
-                  FFT size N = {activeNode.spectrum.fftSize} · Δf ={' '}
-                  {activeNode.spectrum.dfHz.toFixed(2)} Hz · Nyquist ={' '}
-                  {activeNode.spectrum.nyquistHz} Hz
+                  FFT size N = {activeSpectrum.fftSize} · Δf ={' '}
+                  {activeSpectrum.dfHz.toFixed(2)} Hz · Nyquist ={' '}
+                  {activeSpectrum.nyquistHz} Hz · Window: {activeSpectrum.windowFunction}
                 </p>
               </div>
             ) : (

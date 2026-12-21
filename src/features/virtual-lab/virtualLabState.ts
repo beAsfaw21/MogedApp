@@ -21,6 +21,7 @@ import type {
   VirtualLabViewport,
   VirtualParameterValue,
 } from '../../types/virtualLab';
+import type { VirtualLabSimulationResult } from '../../types/virtualLabSimulation';
 
 export const WORKBENCH_GRID_SIZE = 24;
 export const WORKBENCH_MIN_ZOOM = 0.4;
@@ -374,6 +375,14 @@ export type VirtualLabAction =
     }
   | {
       type: 'REQUEST_RUN_SIMULATION';
+    }
+  | {
+      type: 'COMMIT_SIMULATION_RESULT';
+      result: VirtualLabSimulationResult;
+      switchToMessagesOnError?: boolean;
+    }
+  | {
+      type: 'RESET_SIMULATION_RUNTIME';
     }
   | {
       type: 'RESET_WORKSPACE';
@@ -925,6 +934,53 @@ export function virtualLabReducer(
         selectedProbeNodeId: nextProbeId,
         nextSequence: msgSeq,
         messages: nextMessages,
+      };
+    }
+
+    case 'COMMIT_SIMULATION_RESULT': {
+      const { result, switchToMessagesOnError = false } = action;
+      let nextProbeId: string | null = null;
+      let nextTab: VirtualLabOutputTab = state.activeOutputTab;
+
+      if (result.status === 'ok' && result.nodeOrder.length > 0) {
+        if (state.selectedProbeNodeId && result.nodeOutputs[state.selectedProbeNodeId]) {
+          nextProbeId = state.selectedProbeNodeId;
+        } else {
+          const scopeNode = result.nodeOrder.find(
+            (id) => result.nodeOutputs[id]?.definitionType === 'oscilloscope'
+          );
+          const specNode = result.nodeOrder.find(
+            (id) => result.nodeOutputs[id]?.definitionType === 'spectrum-analyzer'
+          );
+          nextProbeId = scopeNode ?? specNode ?? result.nodeOrder[result.nodeOrder.length - 1];
+        }
+      } else if (switchToMessagesOnError) {
+        nextTab = 'messages';
+      }
+
+      return {
+        ...state,
+        simulationResult: result,
+        selectedProbeNodeId: nextProbeId,
+        activeOutputTab: nextTab,
+      };
+    }
+
+    case 'RESET_SIMULATION_RUNTIME': {
+      const seq = state.nextSequence;
+      return {
+        ...state,
+        runState: 'idle',
+        simulationResult: null,
+        selectedProbeNodeId: null,
+        nextSequence: seq + 1,
+        messages: appendMessage(
+          state.messages,
+          'info',
+          'Simulation reset',
+          'Cleared simulation clock and output buffers while preserving circuit wiring and experiment progress.',
+          seq
+        ),
       };
     }
 

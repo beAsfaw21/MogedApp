@@ -29,6 +29,7 @@ import {
   createInitialVirtualLabState,
   virtualLabReducer,
 } from './virtualLabState';
+import { useRealtimeVirtualLab } from './useRealtimeVirtualLab';
 import type {
   PendingConnectionDraft,
   VirtualComponentPosition,
@@ -36,6 +37,7 @@ import type {
   VirtualLabViewport,
   VirtualParameterValue,
 } from '../../types/virtualLab';
+import type { VirtualLabSimulationResult } from '../../types/virtualLabSimulation';
 import type {
   ExperimentProgressRecord,
   ExperimentQuestionAttempt,
@@ -76,6 +78,23 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
   useEffect(() => {
     saveExperimentsProgress(progressStore);
   }, [progressStore]);
+
+  const handleCommitResult = useCallback((result: VirtualLabSimulationResult) => {
+    dispatch({ type: 'COMMIT_SIMULATION_RESULT', result });
+  }, []);
+
+  const handleResetSimRuntime = useCallback(() => {
+    dispatch({ type: 'RESET_SIMULATION_RUNTIME' });
+  }, []);
+
+  const realtime = useRealtimeVirtualLab({
+    components: state.components,
+    connections: state.connections,
+    simulationResult: state.simulationResult,
+    selectedProbeNodeId: state.selectedProbeNodeId,
+    onCommitResult: handleCommitResult,
+    onResetRuntime: handleResetSimRuntime,
+  });
 
   const activeExperiment = useMemo(
     () => (activeExperimentId ? getExperimentById(activeExperimentId) ?? null : null),
@@ -351,17 +370,23 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
   );
 
   const handleRun = useCallback(() => {
-    dispatch({ type: 'REQUEST_RUN_SIMULATION' });
+    realtime.runAndStartLive();
     setIsOutputExpanded(true);
-  }, []);
+  }, [realtime]);
+
+  const handleResetSimulation = useCallback(() => {
+    realtime.resetSimulation();
+  }, [realtime]);
 
   const handleResetWorkspace = useCallback(() => {
+    realtime.resetSimulation();
     dispatch({ type: 'RESET_WORKSPACE' });
-  }, []);
+  }, [realtime]);
 
   const handleClearWorkspace = useCallback(() => {
+    realtime.resetSimulation();
     dispatch({ type: 'CLEAR_WORKSPACE' });
-  }, []);
+  }, [realtime]);
 
   const handleClearMessages = useCallback(() => {
     dispatch({ type: 'CLEAR_MESSAGES' });
@@ -409,6 +434,10 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           cycleCount={graphAnalysis.cycles.length}
           openRequiredCount={graphAnalysis.incompleteRequiredInputs.length}
           runState={state.runState}
+          realtimeStatus={realtime.snapshot.status}
+          realtimeIsUpdating={realtime.snapshot.isUpdating}
+          realtimeSpeed={realtime.snapshot.speed}
+          simTimeSec={realtime.snapshot.simTimeSec}
           showLibrary={showDesktopLibrary}
           showProperties={showDesktopProperties}
           activeExperimentLabel={activeExperiment?.shortTitle ?? null}
@@ -419,6 +448,9 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           onToggleLibrary={() => setShowDesktopLibrary((prev) => !prev)}
           onToggleProperties={() => setShowDesktopProperties((prev) => !prev)}
           onRun={handleRun}
+          onTogglePlayPause={realtime.togglePlay}
+          onResetSimulation={handleResetSimulation}
+          onChangeSpeed={realtime.setSpeed}
           onReset={handleResetWorkspace}
           onClear={handleClearWorkspace}
         />
@@ -576,8 +608,19 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
               activeTab={state.activeOutputTab}
               isExpanded={isOutputExpanded}
               messages={state.messages}
-              simulationResult={state.simulationResult}
+              simulationResult={realtime.displayResult}
               selectedProbeNodeId={state.selectedProbeNodeId}
+              scopeFrame={realtime.scopeFrame}
+              oscControls={realtime.oscControls}
+              onUpdateOscControls={realtime.updateOscControls}
+              onSetSweepMode={realtime.setSweepMode}
+              onArmSingleTrigger={realtime.armSingleTrigger}
+              liveSpectrumFrame={realtime.liveSpectrumFrame}
+              specControls={realtime.specControls}
+              onUpdateSpecControls={realtime.updateSpecControls}
+              isStale={realtime.snapshot.isStale}
+              isUpdating={realtime.snapshot.isUpdating}
+              errorMessage={realtime.snapshot.errorMessage}
               onSelectProbeNode={handleSelectProbeNode}
               onSelectTab={handleSelectOutputTab}
               onToggleExpand={() => setIsOutputExpanded((prev) => !prev)}

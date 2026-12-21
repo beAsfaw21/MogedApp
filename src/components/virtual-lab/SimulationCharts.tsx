@@ -128,6 +128,19 @@ interface TimeDomainPlotProps {
   secondaryLabel?: string;
   startIndex?: number;
   windowSampleCount?: number;
+  /** Optional bounded frame extracted by RealtimeExecutionController. */
+  overridePrimarySamples?: Float64Array;
+  overrideSecondarySamples?: Float64Array | null;
+  overrideWindowStartMs?: number;
+  overrideWindowDurationMs?: number;
+  /** Fixed vertical scale (±4 * verticalVPerDiv) when autoScaleY is false. */
+  verticalVPerDiv?: number;
+  autoScaleY?: boolean;
+  /** Trigger marker line overlay. */
+  triggerLevelV?: number | null;
+  triggerEdge?: 'rising' | 'falling';
+  /** Visually marks trace as recalculating (never presents stale trace as current). */
+  isStale?: boolean;
 }
 
 export function TimeDomainPlot({
@@ -136,6 +149,15 @@ export function TimeDomainPlot({
   secondaryLabel = 'Input',
   startIndex = 0,
   windowSampleCount,
+  overridePrimarySamples,
+  overrideSecondarySamples,
+  overrideWindowStartMs,
+  overrideWindowDurationMs,
+  verticalVPerDiv = 1.0,
+  autoScaleY = true,
+  triggerLevelV = null,
+  triggerEdge = 'rising',
+  isStale = false,
 }: TimeDomainPlotProps) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
@@ -148,42 +170,69 @@ export function TimeDomainPlot({
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
-  const safeStart = Math.max(0, Math.min(primary.sampleCount - 2, startIndex));
-  const safeCount = windowSampleCount
-    ? Math.max(16, Math.min(primary.sampleCount - safeStart, windowSampleCount))
-    : primary.sampleCount - safeStart;
+  const activePrimarySamples = overridePrimarySamples ?? primary.samples;
+  const activeSecondarySamples =
+    overridePrimarySamples !== undefined
+      ? overrideSecondarySamples ?? null
+      : secondary?.samples ?? null;
+
+  const safeStart =
+    overridePrimarySamples !== undefined
+      ? 0
+      : Math.max(0, Math.min(activePrimarySamples.length - 2, startIndex));
+  const safeCount =
+    overridePrimarySamples !== undefined
+      ? Math.max(2, activePrimarySamples.length)
+      : windowSampleCount
+      ? Math.max(16, Math.min(activePrimarySamples.length - safeStart, windowSampleCount))
+      : activePrimarySamples.length - safeStart;
   const safeEnd = safeStart + safeCount;
 
   const { yMin, yMax, primaryPath, secondaryPath } = useMemo(() => {
-    let minV = primary.samples[safeStart];
-    let maxV = minV;
-    for (let i = safeStart; i < safeEnd; i++) {
-      const v = primary.samples[i];
-      if (v < minV) minV = v;
-      if (v > maxV) maxV = v;
-    }
-    if (secondary) {
-      const secEnd = Math.min(secondary.sampleCount, safeEnd);
-      for (let i = Math.min(secondary.sampleCount - 1, safeStart); i < secEnd; i++) {
-        const v = secondary.samples[i];
+    let lo: number;
+    let hi: number;
+
+    if (!autoScaleY && Number.isFinite(verticalVPerDiv) && verticalVPerDiv > 0) {
+      // Standard 8-division oscilloscope vertical span (±4 V/div)
+      const halfSpan = verticalVPerDiv * 4;
+      lo = -halfSpan;
+      hi = halfSpan;
+    } else {
+      let minV = activePrimarySamples[safeStart];
+      let maxV = minV;
+      for (let i = safeStart; i < safeEnd; i++) {
+        const v = activePrimarySamples[i];
         if (v < minV) minV = v;
         if (v > maxV) maxV = v;
       }
+      if (activeSecondarySamples) {
+        const secStart = overridePrimarySamples !== undefined ? 0 : Math.min(activeSecondarySamples.length - 1, safeStart);
+        const secEnd = Math.min(activeSecondarySamples.length, overridePrimarySamples !== undefined ? safeCount : safeEnd);
+        for (let i = secStart; i < secEnd; i++) {
+          const v = activeSecondarySamples[i];
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
+        }
+      }
+      if (triggerLevelV !== null && Number.isFinite(triggerLevelV)) {
+        minV = Math.min(minV, triggerLevelV);
+        maxV = Math.max(maxV, triggerLevelV);
+      }
+      const span = Math.max(0.2, maxV - minV);
+      const margin = span * 0.14;
+      lo = minV - margin;
+      hi = maxV + margin;
     }
-    const span = Math.max(0.2, maxV - minV);
-    const margin = span * 0.14;
-    const lo = minV - margin;
-    const hi = maxV + margin;
 
     return {
       yMin: lo,
       yMax: hi,
-      primaryPath: buildTimePath(primary.samples, safeStart, safeEnd, plotW, plotH, lo, hi),
-      secondaryPath: secondary
+      primaryPath: buildTimePath(activePrimarySamples, safeStart, safeEnd, plotW, plotH, lo, hi),
+      secondaryPath: activeSecondarySamples
         ? buildTimePath(
-            secondary.samples,
-            Math.min(secondary.sampleCount - 2, safeStart),
-            Math.min(secondary.sampleCount, safeEnd),
+            activeSecondarySamples,
+            overridePrimarySamples !== undefined ? 0 : Math.min(activeSecondarySamples.length - 2, safeStart),
+            Math.min(activeSecondarySamples.length, overridePrimarySamples !== undefined ? safeCount : safeEnd),
             plotW,
             plotH,
             lo,
@@ -191,15 +240,36 @@ export function TimeDomainPlot({
           )
         : null,
     };
-  }, [plotH, plotW, primary, safeEnd, safeStart, secondary]);
+  }, [
+    activePrimarySamples,
+    activeSecondarySamples,
+    autoScaleY,
+    overridePrimarySamples,
+    plotH,
+    plotW,
+    safeCount,
+    safeEnd,
+    safeStart,
+    triggerLevelV,
+    verticalVPerDiv,
+  ]);
 
-  const zeroY =
-    yMin < 0 && yMax > 0
-      ? plotH - ((0 - yMin) / Math.max(1e-9, yMax - yMin)) * plotH
+  const toY = (v: number) => plotH - ((v - yMin) / Math.max(1e-9, yMax - yMin)) * plotH;
+
+  const zeroY = yMin < 0 && yMax > 0 ? toY(0) : null;
+  const triggerY =
+    triggerLevelV !== null && triggerLevelV >= yMin && triggerLevelV <= yMax
+      ? toY(triggerLevelV)
       : null;
 
-  const startMs = (safeStart / primary.sampleRateHz) * 1000;
-  const endMs = (safeEnd / primary.sampleRateHz) * 1000;
+  const startMs =
+    overrideWindowStartMs !== undefined
+      ? overrideWindowStartMs
+      : (safeStart / primary.sampleRateHz) * 1000;
+  const durationMs =
+    overrideWindowDurationMs !== undefined
+      ? overrideWindowDurationMs
+      : (safeCount / primary.sampleRateHz) * 1000;
   const xTicks = [0, 0.25, 0.5, 0.75, 1];
   const yTicks = [yMax, (yMax + yMin) / 2, yMin];
 
@@ -217,11 +287,15 @@ export function TimeDomainPlot({
 
   const hoverX =
     hoverIdx !== null ? ((hoverIdx - safeStart) / Math.max(1, safeCount - 1)) * plotW : null;
-  const hoverTMs = hoverIdx !== null ? (hoverIdx / primary.sampleRateHz) * 1000 : 0;
-  const hoverV1 = hoverIdx !== null ? primary.samples[hoverIdx] : 0;
+  const hoverTMs =
+    hoverIdx !== null
+      ? startMs + ((hoverIdx - safeStart) / Math.max(1, safeCount - 1)) * durationMs
+      : 0;
+  const hoverV1 = hoverIdx !== null ? activePrimarySamples[hoverIdx] : 0;
+  const hoverSecIdx = hoverIdx !== null ? (overridePrimarySamples !== undefined ? hoverIdx : hoverIdx) : 0;
   const hoverV2 =
-    hoverIdx !== null && secondary && hoverIdx < secondary.sampleCount
-      ? secondary.samples[hoverIdx]
+    hoverIdx !== null && activeSecondarySamples && hoverSecIdx < activeSecondarySamples.length
+      ? activeSecondarySamples[hoverSecIdx]
       : null;
 
   return (
@@ -232,7 +306,7 @@ export function TimeDomainPlot({
             <span className="h-0.5 w-3 bg-[var(--ml-accent)] inline-block" />
             <span className="truncate max-w-[180px]">{primary.metadata.label}</span>
           </span>
-          {secondary && (
+          {activeSecondarySamples && (
             <span className="inline-flex items-center gap-1.5">
               <span className="h-0.5 w-3 bg-[var(--ml-indigo)] inline-block opacity-80" />
               <span className="truncate max-w-[160px]">{secondaryLabel}</span>
@@ -247,13 +321,22 @@ export function TimeDomainPlot({
             </span>
           ) : (
             <span>
-              fs = {primary.sampleRateHz} Hz · {safeCount} pts · {(endMs - startMs).toFixed(1)} ms
+              fs = {primary.sampleRateHz} Hz · {safeCount} pts · {durationMs.toFixed(1)} ms
             </span>
           )}
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] overflow-hidden">
+      <div
+        className={`relative flex-1 min-h-0 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] overflow-hidden transition-opacity ${
+          isStale ? 'opacity-55' : 'opacity-100'
+        }`}
+      >
+        {isStale && (
+          <div className="pointer-events-none absolute top-1.5 right-2 z-10 rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-200">
+            Updating…
+          </div>
+        )}
         <svg
           viewBox={`0 0 ${width} ${height}`}
           preserveAspectRatio="none"
@@ -316,6 +399,32 @@ export function TimeDomainPlot({
               />
             )}
 
+            {/* Trigger level indicator line */}
+            {triggerY !== null && triggerLevelV !== null && (
+              <g>
+                <line
+                  x1={0}
+                  y1={triggerY}
+                  x2={plotW}
+                  y2={triggerY}
+                  stroke="#f59e0b"
+                  strokeWidth="0.9"
+                  strokeOpacity="0.75"
+                  strokeDasharray="4 4"
+                />
+                <text
+                  x={plotW - 4}
+                  y={Math.max(10, triggerY - 3)}
+                  textAnchor="end"
+                  fontSize="8.5"
+                  fill="#d97706"
+                  fontFamily="ui-monospace, monospace"
+                >
+                  T {triggerEdge === 'rising' ? '↑' : '↓'} {triggerLevelV.toFixed(2)}V
+                </text>
+              </g>
+            )}
+
             {/* Secondary comparison / CH2 trace */}
             {secondaryPath && (
               <path
@@ -348,7 +457,7 @@ export function TimeDomainPlot({
               />
             )}
 
-            {/* X-axis ticks */}
+            {/* X-axis ticks (stable window axis relative to trigger) */}
             {xTicks.map((t) => (
               <text
                 key={`xl-${t}`}
@@ -359,7 +468,7 @@ export function TimeDomainPlot({
                 fill="var(--ml-text-muted)"
                 fontFamily="ui-monospace, monospace"
               >
-                {(startMs + t * (endMs - startMs)).toFixed(1)} ms
+                {(startMs + t * durationMs).toFixed(1)} ms
               </text>
             ))}
           </g>
@@ -376,6 +485,8 @@ interface FrequencyDomainPlotProps {
   scale: SpectrumDisplayScale;
   spanHz: number;
   label: string;
+  noiseFloorDb?: number | null;
+  isStale?: boolean;
 }
 
 export function FrequencyDomainPlot({
@@ -383,6 +494,8 @@ export function FrequencyDomainPlot({
   scale,
   spanHz,
   label,
+  noiseFloorDb = null,
+  isStale = false,
 }: FrequencyDomainPlotProps) {
   const [hoverFreq, setHoverFreq] = useState<{ freq: number; val: number } | null>(null);
 
@@ -398,7 +511,7 @@ export function FrequencyDomainPlot({
   const clampedSpan = Math.max(100, Math.min(spectrum.nyquistHz, spanHz));
   const values = scale === 'db' ? spectrum.magDb : spectrum.magLinear;
 
-  const { yMin, yMax, path, peakX, peakY } = useMemo(() => {
+  const { yMin, yMax, path, peakX, peakY, floorY } = useMemo(() => {
     let lo = scale === 'db' ? -80 : 0;
     let hi = scale === 'db' ? 10 : Math.max(0.5, spectrum.peakLinear * 1.15);
 
@@ -428,8 +541,13 @@ export function FrequencyDomainPlot({
         ? plotH - ((Math.max(lo, Math.min(hi, pVal)) - lo) / Math.max(1e-9, hi - lo)) * plotH
         : null;
 
-    return { yMin: lo, yMax: hi, path: p, peakX: px, peakY: py };
-  }, [clampedSpan, plotH, plotW, scale, spectrum, values]);
+    const fy =
+      scale === 'db' && noiseFloorDb !== null && noiseFloorDb >= lo && noiseFloorDb <= hi
+        ? plotH - ((noiseFloorDb - lo) / Math.max(1e-9, hi - lo)) * plotH
+        : null;
+
+    return { yMin: lo, yMax: hi, path: p, peakX: px, peakY: py, floorY: fy };
+  }, [clampedSpan, noiseFloorDb, plotH, plotW, scale, spectrum, values]);
 
   const xTicks = [0, 0.25, 0.5, 0.75, 1];
   const yTicks = [yMax, (yMax + yMin) / 2, yMin];
@@ -461,6 +579,12 @@ export function FrequencyDomainPlot({
           <span>{spectrum.windowFunction}</span>
           <span aria-hidden="true">·</span>
           <span>RBW {spectrum.rbwHz.toFixed(1)} Hz</span>
+          {scale === 'db' && noiseFloorDb !== null && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Floor ~{noiseFloorDb.toFixed(0)} dBV</span>
+            </>
+          )}
         </div>
         <div className="tabular-nums">
           {hoverFreq ? (
@@ -482,7 +606,16 @@ export function FrequencyDomainPlot({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] overflow-hidden">
+      <div
+        className={`relative flex-1 min-h-0 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] overflow-hidden transition-opacity ${
+          isStale ? 'opacity-55' : 'opacity-100'
+        }`}
+      >
+        {isStale && (
+          <div className="pointer-events-none absolute top-1.5 right-2 z-10 rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-200">
+            Updating…
+          </div>
+        )}
         <svg
           viewBox={`0 0 ${width} ${height}`}
           preserveAspectRatio="none"
@@ -531,6 +664,31 @@ export function FrequencyDomainPlot({
                 </g>
               );
             })}
+
+            {floorY !== null && noiseFloorDb !== null && (
+              <g>
+                <line
+                  x1={0}
+                  y1={floorY}
+                  x2={plotW}
+                  y2={floorY}
+                  stroke="var(--ml-accent)"
+                  strokeWidth="0.85"
+                  strokeOpacity="0.55"
+                  strokeDasharray="3 4"
+                />
+                <text
+                  x={plotW - 4}
+                  y={Math.max(10, floorY - 3)}
+                  textAnchor="end"
+                  fontSize="8.5"
+                  fill="var(--ml-accent-text)"
+                  fontFamily="ui-monospace, monospace"
+                >
+                  floor {noiseFloorDb.toFixed(0)} dBV
+                </text>
+              </g>
+            )}
 
             {path && (
               <path

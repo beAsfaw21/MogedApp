@@ -7,10 +7,16 @@ import {
   Pause,
   Play,
   RotateCcw,
+  TimerReset,
   Trash2,
   X,
 } from 'lucide-react';
 import type { VirtualLabRunState } from '../../types/virtualLab';
+import {
+  REALTIME_SPEEDS,
+  type RealtimeExecutionStatus,
+  type RealtimeSpeed,
+} from '../../types/virtualLabRealtime';
 
 interface ExperimentToolbarProps {
   componentCount: number;
@@ -18,6 +24,10 @@ interface ExperimentToolbarProps {
   cycleCount?: number;
   openRequiredCount?: number;
   runState: VirtualLabRunState;
+  realtimeStatus?: RealtimeExecutionStatus;
+  realtimeIsUpdating?: boolean;
+  realtimeSpeed?: RealtimeSpeed;
+  simTimeSec?: number;
   showLibrary: boolean;
   showProperties: boolean;
   activeExperimentLabel?: string | null;
@@ -28,6 +38,9 @@ interface ExperimentToolbarProps {
   onToggleLibrary: () => void;
   onToggleProperties: () => void;
   onRun: () => void;
+  onTogglePlayPause?: () => void;
+  onResetSimulation?: () => void;
+  onChangeSpeed?: (speed: RealtimeSpeed) => void;
   onReset: () => void;
   onClear: () => void;
 }
@@ -38,6 +51,10 @@ export function ExperimentToolbar({
   cycleCount = 0,
   openRequiredCount = 0,
   runState,
+  realtimeStatus = 'idle',
+  realtimeIsUpdating = false,
+  realtimeSpeed = 1,
+  simTimeSec = 0,
   showLibrary,
   showProperties,
   activeExperimentLabel = null,
@@ -48,10 +65,37 @@ export function ExperimentToolbar({
   onToggleLibrary,
   onToggleProperties,
   onRun,
+  onTogglePlayPause,
+  onResetSimulation,
+  onChangeSpeed,
   onReset,
   onClear,
 }: ExperimentToolbarProps) {
   const [confirmClear, setConfirmClear] = useState(false);
+
+  const isRunning = realtimeStatus === 'running';
+  const isPaused = realtimeStatus === 'paused' || runState === 'paused';
+  const isError = realtimeStatus === 'error';
+
+  const statusLabel = realtimeIsUpdating
+    ? 'Updating…'
+    : isError
+    ? 'Error'
+    : isRunning
+    ? 'Live'
+    : isPaused
+    ? 'Paused'
+    : 'Standby';
+
+  const statusColorClass = realtimeIsUpdating
+    ? 'text-amber-700 dark:text-amber-300 font-semibold'
+    : isError
+    ? 'text-rose-700 dark:text-rose-300 font-semibold'
+    : isRunning
+    ? 'text-emerald-700 dark:text-emerald-300 font-semibold'
+    : isPaused
+    ? 'text-[var(--ml-accent-text)] font-semibold'
+    : 'text-[var(--ml-text-muted)]';
 
   const handleClearClick = () => {
     if (componentCount === 0) return;
@@ -65,7 +109,7 @@ export function ExperimentToolbar({
 
   return (
     <div className="ml-card flex flex-wrap items-center justify-between gap-2.5 border-b px-3 py-2 sm:px-4">
-      {/* Left: Workspace title + honest topology/phase status */}
+      {/* Left: Workspace title + honest topology/playback status */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="min-w-0">
           <div className="flex items-baseline gap-2.5">
@@ -76,10 +120,15 @@ export function ExperimentToolbar({
               Analog DSP simulation workbench
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--ml-text-muted)] tabular-nums">
+          <div
+            className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--ml-text-muted)] tabular-nums"
+            aria-live="polite"
+          >
             <span>{componentCount} placed</span>
             <span aria-hidden="true">·</span>
-            <span>{connectionCount} wire{connectionCount === 1 ? '' : 's'}</span>
+            <span>
+              {connectionCount} wire{connectionCount === 1 ? '' : 's'}
+            </span>
             {cycleCount > 0 && (
               <>
                 <span aria-hidden="true">·</span>
@@ -97,12 +146,14 @@ export function ExperimentToolbar({
               </>
             )}
             <span aria-hidden="true">·</span>
-            <span>{runState === 'paused' ? 'Paused' : 'Standby'}</span>
+            <span className={statusColorClass}>{statusLabel}</span>
+            <span aria-hidden="true">·</span>
+            <span>t={simTimeSec.toFixed(3)}s</span>
           </div>
         </div>
       </div>
 
-      {/* Center/Right: Experiment controls + panel visibility toggles */}
+      {/* Center/Right: Experiment controls + playback + panel visibility toggles */}
       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
         {onOpenExperiments && (
           <div className="flex items-center gap-1 pr-1 sm:pr-2 border-r border-[var(--ml-border)]">
@@ -126,7 +177,7 @@ export function ExperimentToolbar({
                 onClick={onToggleExperimentGuide}
                 aria-pressed={showExperimentGuide}
                 title={showExperimentGuide ? 'Hide experiment guide' : 'Show experiment guide'}
-                className={`hidden sm:inline-flex min-h-[38px] items-center rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[160px] truncate ${
+                className={`hidden sm:inline-flex min-h-[38px] items-center rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[150px] truncate ${
                   showExperimentGuide
                     ? 'border-[var(--ml-accent)]/50 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
                     : 'border-[var(--ml-border)] text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)]'
@@ -139,39 +190,100 @@ export function ExperimentToolbar({
         )}
 
         <div
-          className="flex items-center gap-1 pr-1 sm:pr-2 border-r border-[var(--ml-border)]"
+          className="flex flex-wrap items-center gap-1 pr-1 sm:pr-2 border-r border-[var(--ml-border)]"
           role="group"
-          aria-label="Experiment execution controls"
+          aria-label="Simulation execution controls"
         >
-          <button
-            type="button"
-            onClick={onRun}
-            title="Validate topology and execute numerical signal simulation"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/18 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
-          >
-            <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Run</span>
-          </button>
+          {onTogglePlayPause ? (
+            <button
+              type="button"
+              onClick={onTogglePlayPause}
+              title={
+                isRunning
+                  ? 'Pause live oscilloscope and spectrum playback'
+                  : isPaused
+                  ? 'Resume live playback'
+                  : 'Run numerical simulation and start live playback'
+              }
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+                isRunning
+                  ? 'border-amber-500/60 bg-amber-500/15 text-amber-800 dark:text-amber-200 hover:bg-amber-500/25'
+                  : 'border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/20'
+              }`}
+            >
+              {isRunning ? (
+                <>
+                  <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Pause</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{isPaused ? 'Resume' : 'Run / Play'}</span>
+                </>
+              )}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onRun}
+              title="Validate topology and execute numerical signal simulation"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/18 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+            >
+              <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Run</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            title="Pause will become active once live simulation execution is implemented"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--ml-border)] bg-transparent px-2.5 py-1.5 text-xs font-medium text-[var(--ml-text-muted)] opacity-55 cursor-not-allowed whitespace-nowrap shrink-0"
-          >
-            <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Pause</span>
-          </button>
+          {onChangeSpeed && (
+            <div
+              className="inline-flex items-center rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5"
+              role="group"
+              aria-label="Playback speed (does not alter sample rate)"
+              title="Playback cursor speed (solver sample rate fs stays constant)"
+            >
+              {REALTIME_SPEEDS.map((spd) => {
+                const active = realtimeSpeed === spd;
+                return (
+                  <button
+                    key={spd}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onChangeSpeed(spd)}
+                    className={`min-h-[30px] rounded-md px-1.5 font-mono text-[10.5px] font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
+                        : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
+                    }`}
+                  >
+                    {spd}×
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {onResetSimulation && (
+            <button
+              type="button"
+              onClick={onResetSimulation}
+              title="Reset simulation clock and clear output buffers (keeps circuit and experiment progress)"
+              aria-label="Reset simulation clock"
+              className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-transparent px-2 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <TimerReset className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden xl:inline">Reset Sim</span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={onReset}
             title="Reset viewport and restore component parameters to defaults"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-transparent px-2 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
           >
             <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Reset</span>
+            <span className="hidden xl:inline">Reset Params</span>
           </button>
 
           {confirmClear ? (
@@ -206,10 +318,10 @@ export function ExperimentToolbar({
                   ? 'Workbench is already empty'
                   : 'Remove all placed components from the workbench'
               }
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-transparent px-2 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
             >
               <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">Clear</span>
+              <span className="hidden xl:inline">Clear</span>
             </button>
           )}
         </div>
