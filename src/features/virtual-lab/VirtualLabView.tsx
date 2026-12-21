@@ -621,6 +621,11 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
               isStale={realtime.snapshot.isStale}
               isUpdating={realtime.snapshot.isUpdating}
               errorMessage={realtime.snapshot.errorMessage}
+              components={state.components}
+              connections={state.connections}
+              experimentId={activeExperiment?.id ?? null}
+              experimentName={activeExperiment?.title ?? null}
+              studentConclusion={activeProgressRecord?.conclusionText ?? ''}
               onSelectProbeNode={handleSelectProbeNode}
               onSelectTab={handleSelectOutputTab}
               onToggleExpand={() => setIsOutputExpanded((prev) => !prev)}

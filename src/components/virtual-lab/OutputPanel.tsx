@@ -12,6 +12,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import type {
+  VirtualComponentInstance,
+  VirtualConnection,
   VirtualLabMessage,
   VirtualLabOutputTab,
 } from '../../types/virtualLab';
@@ -30,6 +32,7 @@ import type {
   VirtualLabSimulationResult,
 } from '../../types/virtualLabSimulation';
 import { handleRovingTabKeyDown } from '../../utils/a11y';
+import { MeasurementsAnalysisView } from './MeasurementsAnalysisView';
 import { FrequencyDomainPlot, TimeDomainPlot } from './SimulationCharts';
 
 const TIMEBASE_OPTIONS_MS_PER_DIV = [0.5, 1, 2, 4, 5, 10, 20, 50] as const;
@@ -80,6 +83,11 @@ interface OutputPanelProps {
   isStale?: boolean;
   isUpdating?: boolean;
   errorMessage?: string | null;
+  components?: readonly VirtualComponentInstance[];
+  connections?: readonly VirtualConnection[];
+  experimentId?: string | null;
+  experimentName?: string | null;
+  studentConclusion?: string;
   onSelectProbeNode: (nodeId: string) => void;
   onSelectTab: (tab: VirtualLabOutputTab) => void;
   onToggleExpand: () => void;
@@ -114,6 +122,11 @@ export function OutputPanel({
   isStale = false,
   isUpdating = false,
   errorMessage = null,
+  components,
+  connections,
+  experimentId = null,
+  experimentName = null,
+  studentConclusion = '',
   onSelectProbeNode,
   onSelectTab,
   onToggleExpand,
@@ -723,40 +736,52 @@ export function OutputPanel({
             ))}
 
           {activeTab === 'measurements' &&
-            (activeNode ? (
-              <div className="space-y-1.5">
-                <p className="text-[11px] text-[var(--ml-text-muted)]">
-                  Derived numerically from <strong className="text-[var(--ml-text-primary)]">{activeNode.componentName}</strong> ({activeNode.primarySignal?.sampleCount ?? 0} samples at fs = {simulationResult?.config.sampleRateHz} Hz).
-                </p>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[460px] border-collapse text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-[var(--ml-border)] text-[var(--ml-text-muted)]">
-                        <th className="py-1 pr-3 font-medium">Metric</th>
-                        <th className="py-1 pr-3 font-medium">Value</th>
-                        <th className="py-1 pr-3 font-medium">Unit</th>
-                        <th className="py-1 font-medium">Basis</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--ml-border-subtle)]">
-                      {measurementRows.map((row) => (
-                        <tr key={row.metric}>
-                          <td className="py-1 pr-3 font-medium text-[var(--ml-text-secondary)]">
-                            {row.metric}
-                          </td>
-                          <td className="py-1 pr-3 font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
-                            {row.value}
-                          </td>
-                          <td className="py-1 pr-3 font-mono text-[var(--ml-text-muted)]">
-                            {row.unit}
-                          </td>
-                          <td className="py-1 text-[var(--ml-text-muted)]">{row.note}</td>
+            (activeNode && simulationResult ? (
+              components && connections ? (
+                <MeasurementsAnalysisView
+                  simulationResult={simulationResult}
+                  activeNodeId={activeNode.componentId}
+                  components={components}
+                  connections={connections}
+                  experimentId={experimentId}
+                  experimentName={experimentName}
+                  studentConclusion={studentConclusion}
+                />
+              ) : (
+                <div className="space-y-1.5">
+                  <p className="text-[11px] text-[var(--ml-text-muted)]">
+                    Derived numerically from <strong className="text-[var(--ml-text-primary)]">{activeNode.componentName}</strong> ({activeNode.primarySignal?.sampleCount ?? 0} samples at fs = {simulationResult.config.sampleRateHz} Hz). Normalized power (V², no impedance assumed).
+                  </p>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[460px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[var(--ml-border)] text-[var(--ml-text-muted)]">
+                          <th className="py-1 pr-3 font-medium">Metric</th>
+                          <th className="py-1 pr-3 font-medium">Value</th>
+                          <th className="py-1 pr-3 font-medium">Unit</th>
+                          <th className="py-1 font-medium">Basis</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--ml-border-subtle)]">
+                        {measurementRows.map((row) => (
+                          <tr key={row.metric}>
+                            <td className="py-1 pr-3 font-medium text-[var(--ml-text-secondary)]">
+                              {row.metric}
+                            </td>
+                            <td className="py-1 pr-3 font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
+                              {row.value}
+                            </td>
+                            <td className="py-1 pr-3 font-mono text-[var(--ml-text-muted)]">
+                              {row.unit}
+                            </td>
+                            <td className="py-1 text-[var(--ml-text-muted)]">{row.note}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              </div>
+              )
             ) : (
               <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 text-center">
                 <Gauge className="h-5 w-5 text-[var(--ml-text-muted)]" aria-hidden="true" />

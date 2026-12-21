@@ -8,9 +8,11 @@ import {
   Check,
   CheckCircle2,
   Circle,
+  Download,
   Gauge,
   Info,
   Play,
+  Printer,
   RotateCcw,
   SlidersHorizontal,
   X,
@@ -22,6 +24,15 @@ import {
   evaluateExperimentQuestion,
   validateExperimentCircuit,
 } from '../../../features/virtual-lab/experimentEngine';
+import {
+  analyzeSimulationNode,
+  buildEngineeringReport,
+} from '../../../features/virtual-lab/measurementEngine';
+import {
+  downloadEngineeringReportCsv,
+  printEngineeringReport,
+} from '../../../features/virtual-lab/reportExport';
+import type { TheoreticalComparison } from '../../../types/virtualLabMeasurements';
 import {
   EXPERIMENT_STEPS,
   type ExperimentProgressRecord,
@@ -674,13 +685,109 @@ export function GuidedExperimentPanel({
             )}
 
             {hasValidSim && (
-              <div className="flex items-center justify-between rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2.5 py-2 text-[11.5px]">
-                <span className="font-medium text-[var(--ml-text-primary)]">
-                  Theory vs Numerical Check
-                </span>
-                <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
-                  {matchedCount}/{evaluatedCount} within tolerance
-                </span>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2.5 py-2 text-[11.5px]">
+                  <span className="font-medium text-[var(--ml-text-primary)]">
+                    Theory vs Numerical Check
+                  </span>
+                  <span className="font-mono font-semibold text-[var(--ml-accent-text)] tabular-nums">
+                    {matchedCount}/{evaluatedCount} within tolerance
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onInspectOutput('measurements')}
+                    className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
+                  >
+                    <Gauge className="h-3 w-3" aria-hidden="true" />
+                    <span>Full Metrics</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!simulationResult) return;
+                      const nodeId =
+                        simulationResult.nodeOrder[simulationResult.nodeOrder.length - 1];
+                      const analysis = nodeId
+                        ? analyzeSimulationNode(simulationResult, components, connections, nodeId)
+                        : null;
+                      if (!analysis) return;
+                      const extraComparisons: TheoreticalComparison[] = comparisons.map((row) => ({
+                        id: row.objective.id,
+                        label: row.objective.label,
+                        category: 'signal',
+                        unit: row.objective.unit,
+                        formula: row.objective.theoreticalFormula,
+                        theoreticalValue: row.theoreticalValue,
+                        measuredValue: row.measuredValue,
+                        absoluteDiff: row.delta,
+                        relativeErrorPct: row.percentError,
+                        toleranceAbs: row.objective.toleranceAbs,
+                        toleranceRel: row.objective.toleranceRel ?? 0,
+                        status: row.status,
+                        explanation: row.objective.discrepancyNote,
+                      }));
+                      downloadEngineeringReportCsv(
+                        buildEngineeringReport({
+                          simulation: simulationResult,
+                          components,
+                          analysis,
+                          experimentId: experiment.id,
+                          experimentName: experiment.title,
+                          extraComparisons,
+                          studentConclusion: progress.conclusionText,
+                        })
+                      );
+                    }}
+                    className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
+                  >
+                    <Download className="h-3 w-3" aria-hidden="true" />
+                    <span>CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!simulationResult) return;
+                      const nodeId =
+                        simulationResult.nodeOrder[simulationResult.nodeOrder.length - 1];
+                      const analysis = nodeId
+                        ? analyzeSimulationNode(simulationResult, components, connections, nodeId)
+                        : null;
+                      if (!analysis) return;
+                      const extraComparisons: TheoreticalComparison[] = comparisons.map((row) => ({
+                        id: row.objective.id,
+                        label: row.objective.label,
+                        category: 'signal',
+                        unit: row.objective.unit,
+                        formula: row.objective.theoreticalFormula,
+                        theoreticalValue: row.theoreticalValue,
+                        measuredValue: row.measuredValue,
+                        absoluteDiff: row.delta,
+                        relativeErrorPct: row.percentError,
+                        toleranceAbs: row.objective.toleranceAbs,
+                        toleranceRel: row.objective.toleranceRel ?? 0,
+                        status: row.status,
+                        explanation: row.objective.discrepancyNote,
+                      }));
+                      printEngineeringReport(
+                        buildEngineeringReport({
+                          simulation: simulationResult,
+                          components,
+                          analysis,
+                          experimentId: experiment.id,
+                          experimentName: experiment.title,
+                          extraComparisons,
+                          studentConclusion: progress.conclusionText,
+                        })
+                      );
+                    }}
+                    className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
+                  >
+                    <Printer className="h-3 w-3" aria-hidden="true" />
+                    <span>Report</span>
+                  </button>
+                </div>
               </div>
             )}
 

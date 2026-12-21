@@ -17,6 +17,7 @@ import type {
 } from '../../types/virtualLabExperiments';
 import type { VirtualLabSimulationResult } from '../../types/virtualLabSimulation';
 import { analyzeCircuitGraph } from './circuitGraph';
+import { evaluateComparison } from './measurementEngine';
 
 export const EXPERIMENTS_STORAGE_KEY = 'mogedlab_virtual_lab_experiments_v1';
 
@@ -170,12 +171,25 @@ export function evaluateExperimentMeasurements(
     const theoreticalValue =
       rawTheory !== null && Number.isFinite(rawTheory) ? rawTheory : null;
 
-    if (measuredValue === null || theoreticalValue === null) {
+    const compared = evaluateComparison({
+      id: objective.id,
+      label: objective.label,
+      category: 'signal',
+      unit: objective.unit,
+      formula: objective.theoreticalFormula,
+      theoreticalValue,
+      measuredValue,
+      toleranceAbs: objective.toleranceAbs,
+      toleranceRel: objective.toleranceRel,
+      explanation: objective.discrepancyNote,
+    });
+
+    if (compared.status === 'unavailable') {
       return {
         objective,
         componentName: comp?.displayName ?? null,
-        theoreticalValue,
-        measuredValue,
+        theoreticalValue: compared.theoreticalValue,
+        measuredValue: compared.measuredValue,
         delta: null,
         percentError: null,
         withinTolerance: null,
@@ -183,25 +197,15 @@ export function evaluateExperimentMeasurements(
       };
     }
 
-    const delta = measuredValue - theoreticalValue;
-    const absDelta = Math.abs(delta);
-    const percentError =
-      Math.abs(theoreticalValue) > 1e-6
-        ? (absDelta / Math.abs(theoreticalValue)) * 100
-        : null;
-    const relAllowance = (objective.toleranceRel ?? 0) * Math.abs(theoreticalValue);
-    const allowed = Math.max(objective.toleranceAbs, relAllowance);
-    const withinTolerance = absDelta <= allowed;
-
     return {
       objective,
       componentName: comp?.displayName ?? null,
-      theoreticalValue,
-      measuredValue,
-      delta,
-      percentError,
-      withinTolerance,
-      status: withinTolerance ? 'match' : 'deviation',
+      theoreticalValue: compared.theoreticalValue,
+      measuredValue: compared.measuredValue,
+      delta: compared.absoluteDiff,
+      percentError: compared.relativeErrorPct,
+      withinTolerance: compared.status === 'match',
+      status: compared.status,
     };
   });
 }

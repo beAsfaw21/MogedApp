@@ -1,0 +1,1969 @@
+import { getComponentDefinition } from '../../content/virtualLab/componentRegistry';
+import {
+  butterworthGainDb,
+  readBooleanParam,
+  readNumericParam,
+  readStringParam,
+  sampleSpectrumPeakAt,
+} from '../../content/virtualLab/experiments/measurementHelpers';
+import type { VirtualComponentInstance, VirtualConnection } from '../../types/virtualLab';
+import type {
+  AmModulationAnalysis,
+  ComparisonStatus,
+  DsbScModulationAnalysis,
+  EngineeringReportComponentEntry,
+  EngineeringReportData,
+  EvaluatedMeasurement,
+  ExtendedSignalMetrics,
+  FilterPerformanceAnalysis,
+  FilterToneMeasurement,
+  FmModulationAnalysis,
+  FrequencyDomainAnalysis,
+  HarmonicDistortionResult,
+  LinkPerformanceAnalysis,
+  MeasurementDefinition,
+  MeasurementQuality,
+  ModulationAnalysisResult,
+  NodePerformanceAnalysis,
+  SpectralTonePeak,
+  SsbModulationAnalysis,
+  TheoreticalComparison,
+} from '../../types/virtualLabMeasurements';
+import type {
+  ComponentNodeOutput,
+  NumericalSignal,
+  SignalSpectrum,
+  VirtualLabSimulationResult,
+} from '../../types/virtualLabSimulation';
+import {
+  computeHilbertSamples,
+  computeSampleStats,
+  computeSingleSidedSpectrum,
+} from './numericalEngine';
+import { estimateNoiseFloorDb } from './realtimeController';
+
+// ── Reusable Unit, Ratio & dB Helpers ────────────────────────────────
+
+/** Voltage amplitude / RMS ratio to decibels: 20 log10(V_out / V_in). */
+export function voltageRatioToDb(ratio: number, floorRatio = 1e-9): number {
+  return 20 * Math.log10(Math.max(Math.abs(ratio), floorRatio));
+}
+
+/** Power ratio to decibels: 10 log10(P_out / P_in). */
+export function powerRatioToDb(ratio: number, floorRatio = 1e-12): number {
+  return 10 * Math.log10(Math.max(Math.abs(ratio), floorRatio));
+}
+
+/**
+ * Computes signal power from RMS voltage.
+ * Never assumes an implicit impedance (e.g. 50 Ω or 1 Ω):
+ * - When `referenceImpedanceOhm` is omitted/null, returns normalized mean-square power in V².
+ * - When explicitly provided (> 0), returns physical power in W = V_rms² / R.
+ */
+export function computeSignalPower(
+  rmsV: number,
+  referenceImpedanceOhm: number | null = null
+): { value: number; unit: 'V²' | 'W'; isNormalized: boolean } {
+  const meanSquare = rmsV * rmsV;
+  if (
+    referenceImpedanceOhm !== null &&
+    Number.isFinite(referenceImpedanceOhm) &&
+    referenceImpedanceOhm > 0
+  ) {
+    return {
+      value: meanSquare / referenceImpedanceOhm,
+      unit: 'W',
+      isNormalized: false,
+    };
+  }
+  return {
+    value: meanSquare,
+    unit: 'V²',
+    isNormalized: true,
+  };
+}
+
+/**
+ * Computes SNR in dB from signal power and noise power (10 log10(Ps / Pn)).
+ * Returns null if noise power is non-positive or signal power is invalid.
+ */
+export function computeSnrDb(signalPowerV2: number, noisePowerV2: number): number | null {
+  if (!Number.isFinite(signalPowerV2) || !Number.isFinite(noisePowerV2)) return null;
+  if (signalPowerV2 < 0 || noisePowerV2 <= 1e-15) return null;
+  if (signalPowerV2 <= 1e-15) return -120;
+  return 10 * Math.log10(signalPowerV2 / noisePowerV2);
+}
+
+// ── Measurement Definition Catalog (UI-Independent Metadata) ─────────
+
+export const MEASUREMENT_DEFINITIONS: Record<string, MeasurementDefinition> = {
+  'peak-amplitude': {
+    id: 'peak-amplitude',
+    displayName: 'Peak Amplitude',
+    category: 'signal',
+    formula: 'V_pk = max |x[n]|',
+    unit: 'V',
+    requiredInputs: ['Time-domain voltage samples x[n]'],
+    applicableTechniques: ['All analog signals'],
+    validityConditions: 'Non-empty finite sample buffer.',
+    limitations: 'Sensitive to single-sample noise spikes and turn-on transients.',
+  },
+  'peak-to-peak': {
+    id: 'peak-to-peak',
+    displayName: 'Peak-to-Peak Amplitude',
+    category: 'signal',
+    formula: 'V_pp = max(x[n]) − min(x[n])',
+    unit: 'Vpp',
+    requiredInputs: ['Time-domain voltage samples x[n]'],
+    applicableTechniques: ['All analog signals'],
+    validityConditions: 'Non-empty finite sample buffer.',
+    limitations: 'Includes any DC offset and transient overshoot.',
+  },
+  'rms-voltage': {
+    id: 'rms-voltage',
+    displayName: 'RMS Voltage',
+    category: 'signal',
+    formula: 'V_rms = √((1/N) Σ x[n]²)',
+    unit: 'Vrms',
+    requiredInputs: ['Time-domain voltage samples x[n]'],
+    applicableTechniques: ['All analog signals'],
+    validityConditions: 'Representative when buffer spans multiple signal periods.',
+    limitations: 'Non-integer cycles cause slight window-edge bias.',
+  },
+  'average-value': {
+    id: 'average-value',
+    displayName: 'Average Value (DC Mean)',
+    category: 'signal',
+    formula: 'μ_x = (1/N) Σ x[n]',
+    unit: 'V',
+    requiredInputs: ['Time-domain voltage samples x[n]'],
+    applicableTechniques: ['All analog signals'],
+    validityConditions: 'Representative over integer cycles of periodic signals.',
+    limitations: 'Non-integer cycles leave residual fractional-period bias.',
+  },
+  'dc-offset': {
+    id: 'dc-offset',
+    displayName: 'DC Offset',
+    category: 'signal',
+    formula: 'V_dc = mean(x[n])',
+    unit: 'V',
+    requiredInputs: ['Time-domain voltage samples x[n]'],
+    applicableTechniques: ['Baseband', 'Envelope detection', 'AM'],
+    validityConditions: 'Finite buffer spanning multiple cycles.',
+    limitations: 'Equals arithmetic mean; residual AC cycles introduce small error.',
+  },
+  'signal-power': {
+    id: 'signal-power',
+    displayName: 'Normalized Signal Power',
+    category: 'signal',
+    formula: 'P_norm = (1/N) Σ x[n]² (no load impedance assumed)',
+    unit: 'V²',
+    requiredInputs: ['Time-domain voltage samples x[n]'],
+    applicableTechniques: ['All analog signals'],
+    validityConditions: 'Impedance is not configured; divide by R (Ω) for Watts.',
+    limitations: 'Normalized mean-square power only—cannot be read directly as Watts or dBm.',
+  },
+  'level-dbv': {
+    id: 'level-dbv',
+    displayName: 'Voltage Level (dBV)',
+    category: 'signal',
+    formula: 'L = 20 log₁₀(V_rms / 1 Vrms)',
+    unit: 'dBV',
+    requiredInputs: ['RMS voltage'],
+    applicableTechniques: ['All analog signals'],
+    validityConditions: 'V_rms > 0.',
+    limitations: 'Voltage ratio referenced to 1 Vrms; not dBm unless R is specified.',
+  },
+  'noise-power': {
+    id: 'noise-power',
+    displayName: 'Noise Power',
+    category: 'signal',
+    formula: 'P_n = (1/N) Σ n[n]² (normalized)',
+    unit: 'V²',
+    requiredInputs: ['Channel injected noise metadata or reference subtraction'],
+    applicableTechniques: ['AWGN Channel', 'SNR Analysis'],
+    validityConditions: 'Known injected noise variance or aligned clean reference.',
+    limitations: 'Stochastic finite-sample estimate fluctuates with seed and N.',
+  },
+  'snr-db': {
+    id: 'snr-db',
+    displayName: 'Signal-to-Noise Ratio (SNR)',
+    category: 'signal',
+    formula: 'SNR = 10 log₁₀(P_s / P_n)',
+    unit: 'dB',
+    requiredInputs: ['Signal power P_s', 'Noise power P_n'],
+    applicableTechniques: ['AWGN Channel', 'Receiver link analysis'],
+    validityConditions: 'P_n > 0 and broadband power ratio definition.',
+    limitations: 'Uses power ratio (10 log₁₀), distinct from voltage ratio (20 log₁₀).',
+  },
+  'dominant-freq': {
+    id: 'dominant-freq',
+    displayName: 'Dominant AC Frequency',
+    category: 'spectrum',
+    formula: 'argmax_{k>0} |X[k]|',
+    unit: 'Hz',
+    requiredInputs: ['Single-sided FFT spectrum'],
+    applicableTechniques: ['All analog signals'],
+    validityConditions: 'Resolution limited to ±Δf/2 = ±fs/(2N).',
+    limitations: 'Spectral leakage and window main-lobe width limit close-tone precision.',
+  },
+  'occupied-bw': {
+    id: 'occupied-bw',
+    displayName: 'Occupied Bandwidth (99%)',
+    category: 'spectrum',
+    formula: 'f_{99.5%} − f_{0.5%} of cumulative AC bin power',
+    unit: 'Hz',
+    requiredInputs: ['Single-sided FFT spectrum'],
+    applicableTechniques: ['AM', 'DSB-SC', 'SSB', 'FM', 'PM'],
+    validityConditions: 'Signal occupies frequencies well below Nyquist (fs/2).',
+    limitations: 'Broadband noise inflates 99% power integration span.',
+  },
+  'noise-floor': {
+    id: 'noise-floor',
+    displayName: 'Estimated Noise Floor',
+    category: 'spectrum',
+    formula: 'median_{k>0} (20 log₁₀ |X[k]|)',
+    unit: 'dBV',
+    requiredInputs: ['Single-sided FFT spectrum'],
+    applicableTechniques: ['AWGN Channel', 'Spectral analysis'],
+    validityConditions: 'Sparse discrete tones over flat broadband floor.',
+    limitations: 'Per-bin FFT noise floor depends on FFT size N and window ENBW.',
+  },
+  thd: {
+    id: 'thd',
+    displayName: 'Total Harmonic Distortion (THD)',
+    category: 'spectrum',
+    formula: 'THD = (√(Σ_{h=2..5} V_h²) / V_1) × 100%',
+    unit: '%',
+    requiredInputs: ['Single-sided FFT spectrum with clean fundamental'],
+    applicableTechniques: ['Baseband tones', 'Nonlinear/envelope stages'],
+    validityConditions: 'At least 2nd harmonic lies below Nyquist (fs/2).',
+    limitations: 'Not meaningful for multi-tone, broadband, or modulated RF spectra.',
+  },
+  'am-mod-index': {
+    id: 'am-mod-index',
+    displayName: 'AM Modulation Index (μ)',
+    category: 'modulation',
+    formula: 'μ = (V_USB + V_LSB) / V_c (single-tone) or (E_max − E_min)/(E_max + E_min)',
+    unit: '—',
+    requiredInputs: ['AM passband waveform', 'FFT spectrum', 'Carrier frequency'],
+    applicableTechniques: ['Conventional AM (DSB-LC)'],
+    validityConditions: 'Carrier present; μ ≤ 1 avoids envelope polarity reversal.',
+    limitations: 'Sideband formula assumes single-tone sinusoidal message.',
+  },
+  'am-carrier-power': {
+    id: 'am-carrier-power',
+    displayName: 'AM Carrier Power',
+    category: 'modulation',
+    formula: 'P_c = V_c² / 2 (normalized)',
+    unit: 'V²',
+    requiredInputs: ['FFT carrier peak V_c'],
+    applicableTechniques: ['Conventional AM (DSB-LC)'],
+    validityConditions: 'Resolved carrier bin in single-sided FFT.',
+    limitations: 'Window leakage slightly spreads peak energy across adjacent bins.',
+  },
+  'am-sideband-power': {
+    id: 'am-sideband-power',
+    displayName: 'AM Total Sideband Power',
+    category: 'modulation',
+    formula: 'P_sb = P_USB + P_LSB = (V_USB² + V_LSB²) / 2',
+    unit: 'V²',
+    requiredInputs: ['FFT sideband peaks V_USB, V_LSB'],
+    applicableTechniques: ['Conventional AM (DSB-LC)'],
+    validityConditions: 'Sidebands resolved cleanly from carrier (f_m > 2·RBW).',
+    limitations: 'Normalized power (V²); does not assume 50 Ω load.',
+  },
+  'am-total-power': {
+    id: 'am-total-power',
+    displayName: 'AM Total Transmitted Power',
+    category: 'modulation',
+    formula: 'P_t = P_c + P_USB + P_LSB = P_c (1 + μ²/2)',
+    unit: 'V²',
+    requiredInputs: ['Carrier and sideband powers'],
+    applicableTechniques: ['Conventional AM (DSB-LC)'],
+    validityConditions: 'Single-tone AM with resolved carrier and sidebands.',
+    limitations: 'Normalized power (V²).',
+  },
+  'dsb-carrier-suppression': {
+    id: 'dsb-carrier-suppression',
+    displayName: 'DSB-SC Carrier Suppression',
+    category: 'modulation',
+    formula: 'CS = 10 log₁₀(P_sb / P_c,res)',
+    unit: 'dB',
+    requiredInputs: ['DSB-SC FFT spectrum', 'Nominal carrier frequency'],
+    applicableTechniques: ['DSB-SC'],
+    validityConditions: 'Carrier bin resolved from sidebands.',
+    limitations: 'Spectral leakage sets a numerical floor even for an ideal multiplier.',
+  },
+  'ssb-rejection': {
+    id: 'ssb-rejection',
+    displayName: 'SSB Unwanted-Sideband Rejection',
+    category: 'modulation',
+    formula: 'ISR = 10 log₁₀(P_desired / P_unwanted)',
+    unit: 'dB',
+    requiredInputs: ['SSB FFT spectrum', 'Carrier frequency', 'Target sideband'],
+    applicableTechniques: ['SSB (USB / LSB)'],
+    validityConditions: 'Balanced sideband offset resolved from carrier.',
+    limitations: 'Hilbert edge ripple or finite FFT leakage bounds measured rejection.',
+  },
+  'fm-deviation': {
+    id: 'fm-deviation',
+    displayName: 'FM Peak Frequency Deviation (Δf)',
+    category: 'modulation',
+    formula: 'Δf = max |f_inst(t) − f_c| via analytic Hilbert phase derivative',
+    unit: 'Hz',
+    requiredInputs: ['FM passband samples', 'Carrier frequency'],
+    applicableTechniques: ['Frequency Modulation (FM)'],
+    validityConditions: 'Narrow-to-moderate deviation within Nyquist; interior samples used.',
+    limitations: 'Edge transients skipped (5% each end); noise amplifies phase derivative.',
+  },
+  'fm-carson-bw': {
+    id: 'fm-carson-bw',
+    displayName: "Carson's Rule Bandwidth",
+    category: 'modulation',
+    formula: 'BW_C = 2 (Δf + f_m)',
+    unit: 'Hz',
+    requiredInputs: ['Peak frequency deviation Δf', 'Message frequency f_m'],
+    applicableTechniques: ['Frequency Modulation (FM)'],
+    validityConditions: 'Approximates bandwidth containing ~98% of FM signal power.',
+    limitations: 'Rule of thumb; actual Bessel sideband cutoff depends on modulation index β.',
+  },
+  'fm-envelope-ripple': {
+    id: 'fm-envelope-ripple',
+    displayName: 'FM Envelope Ripple (CV)',
+    category: 'modulation',
+    formula: 'CV = (std(|z[n]|) / mean(|z[n]|)) × 100%',
+    unit: '%',
+    requiredInputs: ['Analytic FM signal via Hilbert transform'],
+    applicableTechniques: ['Frequency Modulation (FM)', 'Phase Modulation (PM)'],
+    validityConditions: 'Evaluated on interior 90% of samples to avoid FFT boundary ripple.',
+    limitations: 'Ideal noiseless FM has ~0% ripple; AWGN or band-limiting increases ripple.',
+  },
+  'link-gain-db': {
+    id: 'link-gain-db',
+    displayName: 'Stage Voltage Gain',
+    category: 'link',
+    formula: 'G_v = 20 log₁₀(V_out,rms / V_in,rms)',
+    unit: 'dB',
+    requiredInputs: ['Aligned input and output RMS voltages'],
+    applicableTechniques: ['Amplifier', 'Attenuator', 'Filter', 'Channel'],
+    validityConditions: 'Identical sampling rates; propagation delay aligned.',
+    limitations: 'Voltage ratio (20 log₁₀). Equal to power dB only for equal impedances.',
+  },
+  'link-attenuation-db': {
+    id: 'link-attenuation-db',
+    displayName: 'Signal Attenuation',
+    category: 'link',
+    formula: 'A = −20 log₁₀(V_out,rms / V_in,rms)',
+    unit: 'dB',
+    requiredInputs: ['Aligned input and output RMS voltages'],
+    applicableTechniques: ['Attenuator', 'Filter', 'Channel'],
+    validityConditions: 'Identical sampling rates; positive value denotes loss.',
+    limitations: 'For noisy outputs, total RMS includes added noise power.',
+  },
+  'link-power-ratio-db': {
+    id: 'link-power-ratio-db',
+    displayName: 'Normalized Power Ratio',
+    category: 'link',
+    formula: 'G_p = 10 log₁₀(P_out / P_in)',
+    unit: 'dB',
+    requiredInputs: ['Aligned input and output normalized powers (V²)'],
+    applicableTechniques: ['All two-port stages'],
+    validityConditions: 'Assumes identical reference impedance at input and output.',
+    limitations: 'Without explicit impedance, absolute Watts cannot be determined.',
+  },
+  'link-snr-delta': {
+    id: 'link-snr-delta',
+    displayName: 'SNR Change Across Stage',
+    category: 'link',
+    formula: 'ΔSNR = SNR_out − SNR_in',
+    unit: 'dB',
+    requiredInputs: ['Input SNR', 'Output SNR'],
+    applicableTechniques: ['AWGN Channel', 'Filter noise rejection'],
+    validityConditions: 'Both input and output SNR must be estimable.',
+    limitations: 'Reference input without injected noise reports unavailable input SNR.',
+  },
+  'filter-passband-atten': {
+    id: 'filter-passband-atten',
+    displayName: 'Filter Passband Attenuation',
+    category: 'filter',
+    formula: 'A_pass = −20 log₁₀(|Y(f_p)| / |X(f_p)|)',
+    unit: 'dB',
+    requiredInputs: ['Filter input and output FFT spectra'],
+    applicableTechniques: ['Low-pass filter', 'Band-pass filter'],
+    validityConditions: 'Input contains measurable tone inside filter passband.',
+    limitations: 'FFT windowing and causal filter start-up slightly affect tone ratio.',
+  },
+  'filter-stopband-atten': {
+    id: 'filter-stopband-atten',
+    displayName: 'Filter Stopband Attenuation',
+    category: 'filter',
+    formula: 'A_stop = −20 log₁₀(|Y(f_s)| / |X(f_s)|)',
+    unit: 'dB',
+    requiredInputs: ['Filter input and output FFT spectra'],
+    applicableTechniques: ['Low-pass filter', 'Band-pass filter'],
+    validityConditions: 'Input contains measurable tone inside filter stopband.',
+    limitations: 'Dynamic range bounded by FFT leakage floor and floating-point precision.',
+  },
+};
+
+// ── Reusable Signal Core Statistics ──────────────────────────────────
+
+export function computeExtendedSignalMetrics(
+  signal: NumericalSignal,
+  referenceImpedanceOhm: number | null = null
+): ExtendedSignalMetrics {
+  const stats = computeSampleStats(signal.samples);
+  const power = computeSignalPower(stats.rms, referenceImpedanceOhm);
+  const levelDbv = voltageRatioToDb(stats.rms, 1e-6);
+  const crestFactor = stats.rms > 1e-9 ? stats.peakAmplitude / stats.rms : null;
+  const noisePowerV2 =
+    signal.metadata.injectedNoisePower !== undefined &&
+    Number.isFinite(signal.metadata.injectedNoisePower)
+      ? signal.metadata.injectedNoisePower
+      : null;
+  const snrDb =
+    signal.metadata.snrDbActual !== undefined &&
+    Number.isFinite(signal.metadata.snrDbActual)
+      ? signal.metadata.snrDbActual
+      : null;
+
+  return {
+    sampleCount: signal.sampleCount,
+    sampleRateHz: signal.sampleRateHz,
+    durationSec: signal.durationSec,
+    peakAmplitudeV: stats.peakAmplitude,
+    minV: stats.minSample,
+    maxV: stats.maxSample,
+    peakToPeakV: stats.maxSample - stats.minSample,
+    averageValueV: stats.dcOffset,
+    dcOffsetV: stats.dcOffset,
+    rmsV: stats.rms,
+    normalizedPowerV2: stats.power,
+    physicalPowerW: power.isNormalized ? null : power.value,
+    referenceImpedanceOhm: power.isNormalized ? null : referenceImpedanceOhm,
+    levelDbv,
+    crestFactor,
+    noisePowerV2,
+    snrDb,
+  };
+}
+
+// ── Reusable Theoretical Comparison Evaluator ────────────────────────
+
+export function evaluateComparison(params: {
+  id: string;
+  label: string;
+  category: TheoreticalComparison['category'];
+  unit: string;
+  formula: string;
+  theoreticalValue: number | null;
+  measuredValue: number | null;
+  toleranceAbs: number;
+  toleranceRel?: number;
+  explanation: string;
+}): TheoreticalComparison {
+  const theory =
+    params.theoreticalValue !== null && Number.isFinite(params.theoreticalValue)
+      ? params.theoreticalValue
+      : null;
+  const measured =
+    params.measuredValue !== null && Number.isFinite(params.measuredValue)
+      ? params.measuredValue
+      : null;
+  const toleranceRel = params.toleranceRel ?? 0;
+
+  if (theory === null || measured === null) {
+    return {
+      id: params.id,
+      label: params.label,
+      category: params.category,
+      unit: params.unit,
+      formula: params.formula,
+      theoreticalValue: theory,
+      measuredValue: measured,
+      absoluteDiff: null,
+      relativeErrorPct: null,
+      toleranceAbs: params.toleranceAbs,
+      toleranceRel,
+      status: 'unavailable',
+      explanation: params.explanation,
+    };
+  }
+
+  const absoluteDiff = measured - theory;
+  const absDelta = Math.abs(absoluteDiff);
+  const relativeErrorPct =
+    Math.abs(theory) > 1e-6 ? (absDelta / Math.abs(theory)) * 100 : null;
+  const allowed = Math.max(params.toleranceAbs, toleranceRel * Math.abs(theory));
+  const status: ComparisonStatus = absDelta <= allowed ? 'match' : 'deviation';
+
+  return {
+    id: params.id,
+    label: params.label,
+    category: params.category,
+    unit: params.unit,
+    formula: params.formula,
+    theoreticalValue: theory,
+    measuredValue: measured,
+    absoluteDiff,
+    relativeErrorPct,
+    toleranceAbs: params.toleranceAbs,
+    toleranceRel,
+    status,
+    explanation: params.explanation,
+  };
+}
+
+// ── Frequency-Domain Helper Utilities ────────────────────────────────
+
+function findPeakInRange(
+  spectrum: SignalSpectrum,
+  minHz: number,
+  maxHz: number
+): { freqHz: number; ampV: number; magDbv: number } {
+  let bestAmp = 0;
+  let bestFreq = 0;
+  let bestDb = -120;
+  for (let i = 1; i < spectrum.freqs.length; i++) {
+    const f = spectrum.freqs[i];
+    if (f < minHz || f > maxHz) continue;
+    if (spectrum.magLinear[i] > bestAmp) {
+      bestAmp = spectrum.magLinear[i];
+      bestFreq = f;
+      bestDb = spectrum.magDb[i];
+    }
+  }
+  return { freqHz: bestFreq, ampV: bestAmp, magDbv: bestDb };
+}
+
+function estimateHarmonicDistortion(
+  spectrum: SignalSpectrum,
+  isModulated: boolean
+): HarmonicDistortionResult {
+  const f1 = spectrum.peakFreqHz;
+  const v1 = spectrum.peakLinear;
+  if (isModulated) {
+    return {
+      fundamentalFreqHz: f1,
+      fundamentalAmpV: v1,
+      harmonicsFound: [],
+      thdPercent: 0,
+      thdDb: null,
+      isMeaningful: false,
+      reason: 'THD is defined for single-tone baseband/carrier paths, not modulated passband spectra.',
+    };
+  }
+  if (f1 < spectrum.dfHz * 3 || v1 < 1e-4) {
+    return {
+      fundamentalFreqHz: f1,
+      fundamentalAmpV: v1,
+      harmonicsFound: [],
+      thdPercent: 0,
+      thdDb: null,
+      isMeaningful: false,
+      reason: 'No sufficiently strong AC fundamental tone above DC bin.',
+    };
+  }
+  if (f1 * 2 >= spectrum.nyquistHz) {
+    return {
+      fundamentalFreqHz: f1,
+      fundamentalAmpV: v1,
+      harmonicsFound: [],
+      thdPercent: 0,
+      thdDb: null,
+      isMeaningful: false,
+      reason: `2nd harmonic (${(f1 * 2).toFixed(0)} Hz) exceeds Nyquist (${spectrum.nyquistHz} Hz).`,
+    };
+  }
+
+  const tolHz = Math.max(spectrum.rbwHz * 1.2, spectrum.dfHz * 1.5);
+  const harmonicsFound: HarmonicDistortionResult['harmonicsFound'] = [];
+  let sumSq = 0;
+
+  for (let order = 2; order <= 5; order++) {
+    const targetHz = f1 * order;
+    if (targetHz >= spectrum.nyquistHz - tolHz) break;
+    const peak = findPeakInRange(spectrum, targetHz - tolHz, targetHz + tolHz);
+    harmonicsFound.push({ order, freqHz: peak.freqHz || targetHz, amplitudePeakV: peak.ampV });
+    sumSq += peak.ampV * peak.ampV;
+  }
+
+  const ratio = Math.sqrt(sumSq) / v1;
+  return {
+    fundamentalFreqHz: f1,
+    fundamentalAmpV: v1,
+    harmonicsFound,
+    thdPercent: ratio * 100,
+    thdDb: ratio > 1e-9 ? voltageRatioToDb(ratio) : -180,
+    isMeaningful: harmonicsFound.length > 0,
+  };
+}
+
+export function analyzeFrequencyDomain(
+  signal: NumericalSignal,
+  spectrum: SignalSpectrum,
+  options?: { nominalCarrierHz?: number; isModulated?: boolean }
+): FrequencyDomainAnalysis {
+  const warnings: string[] = [];
+  const noiseFloorDbv = estimateNoiseFloorDb(spectrum);
+  const dfHz = spectrum.dfHz;
+  const rbwHz = spectrum.rbwHz;
+
+  let resolutionQuality: MeasurementQuality = 'precise';
+  if (dfHz > 16) {
+    resolutionQuality = 'approximate';
+    warnings.push(
+      `Coarse FFT bin spacing (Δf = ${dfHz.toFixed(2)} Hz); tone frequencies carry ±${(dfHz / 2).toFixed(1)} Hz uncertainty.`
+    );
+  } else if (dfHz > 6) {
+    warnings.push(
+      `Finite FFT resolution: Δf = ${dfHz.toFixed(2)} Hz, window RBW = ${rbwHz.toFixed(2)} Hz (${spectrum.windowFunction}).`
+    );
+  }
+
+  // Check spectral leakage heuristic: non-integer cycles of dominant tone inside buffer
+  if (spectrum.peakFreqHz > 0) {
+    const cycles = spectrum.peakFreqHz * signal.durationSec;
+    const frac = Math.abs(cycles - Math.round(cycles));
+    if (frac > 0.08) {
+      warnings.push(
+        `Dominant tone (${spectrum.peakFreqHz.toFixed(1)} Hz) spans ~${cycles.toFixed(2)} cycles in the capture buffer; mild spectral leakage expected.`
+      );
+      if (spectrum.windowFunction === 'rectangular') {
+        resolutionQuality = 'approximate';
+      }
+    }
+  }
+
+  const nominalCarrier = options?.nominalCarrierHz ?? signal.metadata.nominalCarrierHz;
+  let detectedCarrierHz: number | null = null;
+  let detectedCarrierAmpV: number | null = null;
+  const sidebands: SpectralTonePeak[] = [];
+
+  if (nominalCarrier && nominalCarrier > 0 && nominalCarrier < spectrum.nyquistHz) {
+    const searchTol = Math.max(dfHz * 2, rbwHz * 1.5);
+    const carrierPeak = findPeakInRange(
+      spectrum,
+      Math.max(dfHz, nominalCarrier - searchTol),
+      Math.min(spectrum.nyquistHz - dfHz, nominalCarrier + searchTol)
+    );
+    detectedCarrierHz = carrierPeak.freqHz || nominalCarrier;
+    detectedCarrierAmpV = carrierPeak.ampV;
+
+    // Identify strongest LSB and USB peaks outside the carrier main lobe
+    const guardHz = Math.max(dfHz * 2.5, rbwHz * 2);
+    const spanSearchHz = Math.min(nominalCarrier * 0.8, 1200);
+    const lsbPeak = findPeakInRange(
+      spectrum,
+      Math.max(dfHz, nominalCarrier - spanSearchHz),
+      Math.max(dfHz, nominalCarrier - guardHz)
+    );
+    const usbPeak = findPeakInRange(
+      spectrum,
+      Math.min(spectrum.nyquistHz - dfHz, nominalCarrier + guardHz),
+      Math.min(spectrum.nyquistHz - dfHz, nominalCarrier + spanSearchHz)
+    );
+
+    const floorLin = Math.pow(10, Math.min(noiseFloorDbv + 12, -10) / 20);
+    if (lsbPeak.ampV > floorLin) {
+      sidebands.push({
+        role: 'lsb',
+        freqHz: lsbPeak.freqHz,
+        amplitudePeakV: lsbPeak.ampV,
+        magnitudeDbv: lsbPeak.magDbv,
+        powerV2: (lsbPeak.ampV * lsbPeak.ampV) / 2,
+        resolutionUncertaintyHz: dfHz / 2,
+      });
+    }
+    if (usbPeak.ampV > floorLin) {
+      sidebands.push({
+        role: 'usb',
+        freqHz: usbPeak.freqHz,
+        amplitudePeakV: usbPeak.ampV,
+        magnitudeDbv: usbPeak.magDbv,
+        powerV2: (usbPeak.ampV * usbPeak.ampV) / 2,
+        resolutionUncertaintyHz: dfHz / 2,
+      });
+    }
+  } else if (spectrum.peakFreqHz > 0) {
+    detectedCarrierHz = spectrum.peakFreqHz;
+    detectedCarrierAmpV = spectrum.peakLinear;
+  }
+
+  const harmonicDistortion = estimateHarmonicDistortion(
+    spectrum,
+    Boolean(options?.isModulated || (nominalCarrier && nominalCarrier > 0))
+  );
+
+  return {
+    dfHz,
+    rbwHz,
+    nyquistHz: spectrum.nyquistHz,
+    fftSize: spectrum.fftSize,
+    windowFunction: spectrum.windowFunction,
+    detectedCarrierHz,
+    detectedCarrierAmpV,
+    sidebands,
+    occupiedBandwidthHz: spectrum.occupiedBandwidthHz,
+    noiseFloorDbv,
+    resolutionQuality,
+    harmonicDistortion,
+    warnings,
+  };
+}
+
+// ── Modulation Analyzers ─────────────────────────────────────────────
+
+export function analyzeAmModulation(
+  signal: NumericalSignal,
+  spectrum: SignalSpectrum,
+  component: VirtualComponentInstance
+): AmModulationAnalysis {
+  const warnings: string[] = [];
+  const fc =
+    signal.metadata.nominalCarrierHz ?? readNumericParam(component.params, 'carrierFreqHz', 1000);
+  const muConfigured = readNumericParam(component.params, 'modulationIndex', 0.5);
+  const injectCarrier = readBooleanParam(component.params, 'injectCarrier', true);
+
+  const tolHz = Math.max(spectrum.dfHz * 2, spectrum.rbwHz * 1.5);
+  const carrierAmp = sampleSpectrumPeakAt(spectrum.freqs, spectrum.magLinear, fc, tolHz);
+  const guardHz = Math.max(spectrum.dfHz * 2.5, spectrum.rbwHz * 2);
+  const spanHz = Math.min(fc * 0.75, 1000);
+  const lsb = findPeakInRange(spectrum, Math.max(spectrum.dfHz, fc - spanHz), Math.max(spectrum.dfHz, fc - guardHz));
+  const usb = findPeakInRange(spectrum, Math.min(spectrum.nyquistHz - spectrum.dfHz, fc + guardHz), Math.min(spectrum.nyquistHz - spectrum.dfHz, fc + spanHz));
+
+  const carrierPowerV2 = (carrierAmp * carrierAmp) / 2;
+  const usbPowerV2 = (usb.ampV * usb.ampV) / 2;
+  const lsbPowerV2 = (lsb.ampV * lsb.ampV) / 2;
+  const totalSidebandPowerV2 = usbPowerV2 + lsbPowerV2;
+  const totalTransmittedPowerV2 = carrierPowerV2 + totalSidebandPowerV2;
+
+  let muMeasured: number | null = null;
+  if (injectCarrier && carrierAmp > 1e-4) {
+    muMeasured = (usb.ampV + lsb.ampV) / carrierAmp;
+  } else if (!injectCarrier) {
+    warnings.push('Carrier injection is disabled (suppressed carrier behaves like DSB-SC).');
+  }
+
+  const isOvermodulated =
+    injectCarrier && ((muMeasured !== null && muMeasured > 1.02) || muConfigured > 1.0);
+  if (isOvermodulated) {
+    warnings.push(
+      'Overmodulation detected (μ > 1.0): envelope reverses phase and distorts envelope detection.'
+    );
+  }
+
+  const theoreticalEfficiencyPct =
+    injectCarrier ? ((muConfigured * muConfigured) / 2 / (1 + (muConfigured * muConfigured) / 2)) * 100 : 100;
+  const measuredEfficiencyPct =
+    totalTransmittedPowerV2 > 1e-12
+      ? (totalSidebandPowerV2 / totalTransmittedPowerV2) * 100
+      : null;
+
+  return {
+    scheme: 'conventional-am',
+    carrierFreqHz: fc,
+    modulationIndexMeasured: muMeasured,
+    modulationIndexConfigured: muConfigured,
+    isOvermodulated,
+    carrierPowerV2,
+    usbPowerV2,
+    lsbPowerV2,
+    totalSidebandPowerV2,
+    totalTransmittedPowerV2,
+    carrierAmplitudePeakV: carrierAmp,
+    usbAmplitudePeakV: usb.ampV,
+    lsbAmplitudePeakV: lsb.ampV,
+    theoreticalEfficiencyPct,
+    measuredEfficiencyPct,
+    assumptions:
+      'Power values are normalized (V², no impedance assumed). Sideband-sum μ = (V_USB + V_LSB)/V_c and efficiency η assume single-tone sinusoidal modulation.',
+    warnings,
+  };
+}
+
+function maxLagNormalizedCorrelation(
+  ref: Float64Array,
+  recovered: Float64Array,
+  startIdx: number,
+  maxLagSamples: number
+): number | null {
+  const baseLen = Math.min(ref.length, recovered.length) - startIdx - maxLagSamples;
+  if (baseLen < 32) return null;
+
+  let refSum = 0;
+  for (let i = 0; i < baseLen; i++) refSum += ref[startIdx + i];
+  const refMean = refSum / baseLen;
+  let refEnergy = 0;
+  for (let i = 0; i < baseLen; i++) {
+    const d = ref[startIdx + i] - refMean;
+    refEnergy += d * d;
+  }
+  if (refEnergy < 1e-12) return null;
+
+  let bestAbs = -1;
+  let bestSigned = 0;
+  const step = maxLagSamples > 64 ? 2 : 1;
+  for (let lag = 0; lag <= maxLagSamples; lag += step) {
+    let recSum = 0;
+    for (let i = 0; i < baseLen; i++) recSum += recovered[startIdx + i + lag];
+    const recMean = recSum / baseLen;
+    let num = 0;
+    let recEnergy = 0;
+    for (let i = 0; i < baseLen; i++) {
+      const da = ref[startIdx + i] - refMean;
+      const db = recovered[startIdx + i + lag] - recMean;
+      num += da * db;
+      recEnergy += db * db;
+    }
+    if (recEnergy < 1e-12) continue;
+    const r = num / Math.sqrt(refEnergy * recEnergy);
+    if (Math.abs(r) > bestAbs) {
+      bestAbs = Math.abs(r);
+      bestSigned = r;
+    }
+  }
+  return bestAbs >= 0 ? bestSigned : null;
+}
+
+export function analyzeDsbScModulation(
+  signal: NumericalSignal,
+  spectrum: SignalSpectrum,
+  component: VirtualComponentInstance,
+  recoveredOutput?: NumericalSignal | null,
+  originalMessage?: NumericalSignal | null
+): DsbScModulationAnalysis {
+  const warnings: string[] = [];
+  const fc =
+    signal.metadata.nominalCarrierHz ?? readNumericParam(component.params, 'carrierFreqHz', 1000);
+  const tolHz = Math.max(spectrum.dfHz * 1.5, spectrum.rbwHz);
+  const residualCarrierAmp = sampleSpectrumPeakAt(spectrum.freqs, spectrum.magLinear, fc, tolHz);
+  const guardHz = Math.max(spectrum.dfHz * 2.5, spectrum.rbwHz * 2);
+  const spanHz = Math.min(fc * 0.75, 1000);
+  const lsb = findPeakInRange(spectrum, Math.max(spectrum.dfHz, fc - spanHz), Math.max(spectrum.dfHz, fc - guardHz));
+  const usb = findPeakInRange(spectrum, Math.min(spectrum.nyquistHz - spectrum.dfHz, fc + guardHz), Math.min(spectrum.nyquistHz - spectrum.dfHz, fc + spanHz));
+
+  const residualCarrierPowerV2 = (residualCarrierAmp * residualCarrierAmp) / 2;
+  const usbPowerV2 = (usb.ampV * usb.ampV) / 2;
+  const lsbPowerV2 = (lsb.ampV * lsb.ampV) / 2;
+  const totalSidebandPowerV2 = usbPowerV2 + lsbPowerV2;
+  const carrierSuppressionDb =
+    totalSidebandPowerV2 > 1e-12
+      ? powerRatioToDb(totalSidebandPowerV2 / Math.max(residualCarrierPowerV2, 1e-12))
+      : null;
+
+  let coherentRecoveryCorrelation: number | null = null;
+  let coherentGainRatio: number | null = null;
+  if (recoveredOutput && originalMessage && recoveredOutput.sampleRateHz === originalMessage.sampleRateHz) {
+    const skip = Math.floor(Math.min(recoveredOutput.sampleCount, originalMessage.sampleCount) * 0.12);
+    // Search up to 25 ms causal delay to compensate for coherent-demodulator LPF group delay
+    const maxLag = Math.min(
+      Math.floor(Math.min(recoveredOutput.sampleCount, originalMessage.sampleCount) * 0.25),
+      Math.round(0.025 * recoveredOutput.sampleRateHz)
+    );
+    coherentRecoveryCorrelation = maxLagNormalizedCorrelation(
+      originalMessage.samples,
+      recoveredOutput.samples,
+      skip,
+      maxLag
+    );
+    const inStats = computeSampleStats(originalMessage.samples.subarray(skip));
+    const outStats = computeSampleStats(recoveredOutput.samples.subarray(skip));
+    if (inStats.rms > 1e-6) {
+      coherentGainRatio = outStats.rms / inStats.rms;
+    }
+  } else {
+    warnings.push(
+      'Connect a coherent demodulator to measure message-recovery correlation and phase-loss quality.'
+    );
+  }
+
+  if (residualCarrierAmp < 1e-3) {
+    warnings.push(
+      'Residual carrier lies near the numerical FFT leakage floor; actual suppression may be higher.'
+    );
+  }
+
+  return {
+    scheme: 'dsb-sc',
+    carrierFreqHz: fc,
+    residualCarrierAmplitudeV: residualCarrierAmp,
+    residualCarrierPowerV2,
+    usbPowerV2,
+    lsbPowerV2,
+    totalSidebandPowerV2,
+    carrierSuppressionDb,
+    coherentRecoveryCorrelation,
+    coherentGainRatio,
+    assumptions:
+      'Power values are normalized (V²). Suppression = 10 log₁₀(P_sb / P_carrier,residual). Recovery correlation skips initial 12% transient and compensates up to 25 ms LPF group delay.',
+    warnings,
+  };
+}
+
+export function analyzeSsbModulation(
+  signal: NumericalSignal,
+  spectrum: SignalSpectrum,
+  component: VirtualComponentInstance
+): SsbModulationAnalysis {
+  const warnings: string[] = [];
+  const fc =
+    signal.metadata.nominalCarrierHz ?? readNumericParam(component.params, 'carrierFreqHz', 1000);
+  const targetSideband: 'usb' | 'lsb' =
+    readStringParam(component.params, 'sideband', 'usb') === 'lsb' ? 'lsb' : 'usb';
+
+  const guardHz = Math.max(spectrum.dfHz * 2.5, spectrum.rbwHz * 2);
+  const spanHz = Math.min(fc * 0.75, 1000);
+  const lsb = findPeakInRange(spectrum, Math.max(spectrum.dfHz, fc - spanHz), Math.max(spectrum.dfHz, fc - guardHz));
+  const usb = findPeakInRange(spectrum, Math.min(spectrum.nyquistHz - spectrum.dfHz, fc + guardHz), Math.min(spectrum.nyquistHz - spectrum.dfHz, fc + spanHz));
+
+  const desired = targetSideband === 'usb' ? usb : lsb;
+  const unwanted = targetSideband === 'usb' ? lsb : usb;
+  const desiredPowerV2 = (desired.ampV * desired.ampV) / 2;
+  const unwantedPowerV2 = (unwanted.ampV * unwanted.ampV) / 2;
+  const rejectionDb =
+    desiredPowerV2 > 1e-12
+      ? powerRatioToDb(desiredPowerV2 / Math.max(unwantedPowerV2, 1e-12))
+      : null;
+
+  const method = readStringParam(component.params, 'implementation', 'phasing');
+  if (method === 'phasing') {
+    warnings.push(
+      'Hilbert phasing assumes periodic boundaries; non-integer cycles introduce edge ripple that limits rejection.'
+    );
+  }
+  if (unwanted.ampV < 1e-4) {
+    warnings.push(
+      'Unwanted sideband is near the numerical noise/leakage floor; rejection reported is a lower bound.'
+    );
+  }
+
+  return {
+    scheme: 'ssb',
+    carrierFreqHz: fc,
+    targetSideband,
+    desiredSidebandPeakV: desired.ampV,
+    unwantedSidebandPeakV: unwanted.ampV,
+    desiredSidebandPowerV2: desiredPowerV2,
+    unwantedSidebandPowerV2: unwantedPowerV2,
+    unwantedSidebandRejectionDb: rejectionDb,
+    occupiedBandwidthHz: spectrum.occupiedBandwidthHz,
+    assumptions:
+      'Assumes single- or multi-tone baseband message separated cleanly from carrier by > 2·RBW.',
+    warnings,
+  };
+}
+
+export function analyzeFmModulation(
+  signal: NumericalSignal,
+  spectrum: SignalSpectrum,
+  component: VirtualComponentInstance,
+  messageSignal?: NumericalSignal | null
+): FmModulationAnalysis {
+  const warnings: string[] = [];
+  const fc =
+    signal.metadata.nominalCarrierHz ?? readNumericParam(component.params, 'carrierFreqHz', 1200);
+  const kf = readNumericParam(component.params, 'freqSensitivityHzPerV', 120);
+
+  // Instantaneous envelope and frequency via analytic Hilbert signal
+  const hilbert = computeHilbertSamples(signal.samples);
+  const n = signal.sampleCount;
+  const start = Math.floor(n * 0.05);
+  const end = Math.ceil(n * 0.95);
+  const fs = signal.sampleRateHz;
+
+  let envSum = 0;
+  let envSqSum = 0;
+  let envCount = 0;
+  const deviations: number[] = [];
+
+  for (let i = start; i < end; i++) {
+    const re = signal.samples[i];
+    const im = hilbert[i];
+    const env = Math.hypot(re, im);
+    envSum += env;
+    envSqSum += env * env;
+    envCount++;
+
+    if (i > start) {
+      const prevRe = signal.samples[i - 1];
+      const prevIm = hilbert[i - 1];
+      const dPhi = Math.atan2(im * prevRe - re * prevIm, re * prevRe + im * prevIm);
+      const fInst = (dPhi * fs) / (2 * Math.PI);
+      if (Number.isFinite(fInst)) {
+        deviations.push(Math.abs(fInst - fc));
+      }
+    }
+  }
+
+  let envelopeRipplePct: number | null = null;
+  let isConstantEnvelope = false;
+  if (envCount > 0 && envSum > 1e-9) {
+    const meanEnv = envSum / envCount;
+    const variance = Math.max(0, envSqSum / envCount - meanEnv * meanEnv);
+    envelopeRipplePct = (Math.sqrt(variance) / meanEnv) * 100;
+    isConstantEnvelope = envelopeRipplePct < 3.0;
+  }
+
+  let measuredPeakDeviationHz: number | null = null;
+  if (deviations.length > 0) {
+    deviations.sort((a, b) => a - b);
+    // 98th percentile resists isolated phase-noise spikes while tracking peak Δf accurately
+    measuredPeakDeviationHz = deviations[Math.floor(deviations.length * 0.98)];
+  }
+
+  const msgPeakV = messageSignal ? messageSignal.metadata.peakAmplitude : null;
+  const msgFreqHz = messageSignal?.metadata.dominantFreqHz ?? null;
+  const theoreticalPeakDeviationHz = msgPeakV !== null ? kf * msgPeakV : null;
+
+  const refDev = measuredPeakDeviationHz ?? theoreticalPeakDeviationHz;
+  const modulationIndexBeta =
+    refDev !== null && msgFreqHz && msgFreqHz > 0 ? refDev / msgFreqHz : null;
+  const carsonBandwidthHz =
+    refDev !== null && msgFreqHz && msgFreqHz > 0 ? 2 * (refDev + msgFreqHz) : null;
+
+  if (carsonBandwidthHz !== null && (fc + carsonBandwidthHz / 2 >= fs / 2 || fc - carsonBandwidthHz / 2 <= 0)) {
+    warnings.push(
+      `Carson bandwidth (~${Math.round(carsonBandwidthHz)} Hz around ${fc} Hz) approaches DC/Nyquist limits.`
+    );
+  }
+  if (!isConstantEnvelope && envelopeRipplePct !== null) {
+    warnings.push(
+      `FM envelope ripple is ${envelopeRipplePct.toFixed(1)}% (> 3%); may indicate noise, filtering, or edge artifacts.`
+    );
+  }
+
+  return {
+    scheme: 'fm',
+    carrierFreqHz: fc,
+    measuredPeakDeviationHz,
+    theoreticalPeakDeviationHz,
+    modulationIndexBeta,
+    carsonBandwidthHz,
+    occupiedBandwidthHz: spectrum.occupiedBandwidthHz,
+    envelopeRipplePct,
+    isConstantEnvelope,
+    assumptions:
+      'Instantaneous frequency estimated via analytic Hilbert phase difference across interior 90% of samples (5% margin skipped per edge).',
+    warnings,
+  };
+}
+
+// ── Filter Response Analysis ─────────────────────────────────────────
+
+export function analyzeFilterResponse(
+  inputSignal: NumericalSignal,
+  outputSignal: NumericalSignal,
+  filterComp: VirtualComponentInstance
+): FilterPerformanceAnalysis {
+  const warnings: string[] = [];
+  const filterType: 'lowpass' | 'bandpass' =
+    filterComp.definitionType === 'bandpass-filter' ? 'bandpass' : 'lowpass';
+  const order = Math.max(1, Math.round(readNumericParam(filterComp.params, 'order', 4)));
+  const cutoffOrCenterHz =
+    filterType === 'lowpass'
+      ? readNumericParam(filterComp.params, 'cutoffHz', 600)
+      : readNumericParam(filterComp.params, 'centerFreqHz', 1000);
+  const bandwidthHz =
+    filterType === 'bandpass'
+      ? readNumericParam(filterComp.params, 'bandwidthHz', 300)
+      : undefined;
+
+  if (inputSignal.sampleRateHz !== outputSignal.sampleRateHz) {
+    warnings.push('Incompatible sampling rates between filter input and output.');
+    return {
+      filterType,
+      order,
+      cutoffOrCenterHz,
+      bandwidthHz,
+      passbandAttenuationDb: null,
+      stopbandAttenuationDb: null,
+      toneMeasurements: [],
+      warnings,
+    };
+  }
+
+  const inSpec = computeSingleSidedSpectrum(inputSignal.samples, inputSignal.sampleRateHz, 'hann');
+  const outSpec = computeSingleSidedSpectrum(outputSignal.samples, outputSignal.sampleRateHz, 'hann');
+  const noiseFloorDb = estimateNoiseFloorDb(inSpec);
+  const thresholdAmp = Math.max(0.05, Math.pow(10, (noiseFloorDb + 20) / 20));
+
+  // Identify local spectral peaks in input signal
+  const toneMeasurements: FilterToneMeasurement[] = [];
+  const half = inSpec.freqs.length;
+  for (let k = 2; k < half - 2; k++) {
+    const a = inSpec.magLinear[k];
+    if (
+      a >= thresholdAmp &&
+      a > inSpec.magLinear[k - 1] &&
+      a >= inSpec.magLinear[k + 1] &&
+      a > inSpec.magLinear[k - 2] &&
+      a >= inSpec.magLinear[k + 2]
+    ) {
+      const f = inSpec.freqs[k];
+      const outAmp = sampleSpectrumPeakAt(outSpec.freqs, outSpec.magLinear, f, Math.max(inSpec.dfHz * 1.5, 10));
+      const measuredGainDb = voltageRatioToDb(outAmp / Math.max(a, 1e-9), 1e-6);
+
+      let region: FilterToneMeasurement['region'] = 'transition';
+      let theoreticalGainDb: number | null = null;
+      if (filterType === 'lowpass') {
+        theoreticalGainDb = butterworthGainDb(f, cutoffOrCenterHz, order);
+        if (f <= cutoffOrCenterHz * 0.75) region = 'passband';
+        else if (f >= cutoffOrCenterHz * 1.35) region = 'stopband';
+      } else {
+        const halfBw = (bandwidthHz ?? 300) / 2;
+        if (Math.abs(f - cutoffOrCenterHz) <= halfBw * 0.7) region = 'passband';
+        else if (Math.abs(f - cutoffOrCenterHz) >= halfBw * 1.6) region = 'stopband';
+      }
+
+      toneMeasurements.push({
+        freqHz: f,
+        inputAmpV: a,
+        outputAmpV: outAmp,
+        measuredGainDb,
+        theoreticalGainDb,
+        region,
+      });
+      if (toneMeasurements.length >= 6) break;
+    }
+  }
+
+  const passTones = toneMeasurements.filter((t) => t.region === 'passband');
+  const stopTones = toneMeasurements.filter((t) => t.region === 'stopband');
+  const passbandAttenuationDb =
+    passTones.length > 0 ? -Math.min(...passTones.map((t) => t.measuredGainDb)) : null;
+  const stopbandAttenuationDb =
+    stopTones.length > 0 ? -Math.min(...stopTones.map((t) => t.measuredGainDb)) : null;
+
+  if (toneMeasurements.length === 0) {
+    warnings.push('No discrete probe tones detected above the FFT noise threshold.');
+  }
+
+  return {
+    filterType,
+    order,
+    cutoffOrCenterHz,
+    bandwidthHz,
+    passbandAttenuationDb,
+    stopbandAttenuationDb,
+    toneMeasurements,
+    warnings,
+  };
+}
+
+// ── Link / Stage Comparison Performance ──────────────────────────────
+
+function estimateSpectralSnrDb(signal: NumericalSignal): number | null {
+  if (signal.metadata.snrDbActual !== undefined && Number.isFinite(signal.metadata.snrDbActual)) {
+    return signal.metadata.snrDbActual;
+  }
+  const spec = computeSingleSidedSpectrum(signal.samples, signal.sampleRateHz, 'hann');
+  const floorDb = estimateNoiseFloorDb(spec);
+  if (spec.peakLinear < 1e-5) return null;
+  // Approximate broadband noise power across all non-DC bins relative to dominant tone power
+  const binNoisePower = Math.pow(10, floorDb / 10) * 0.5;
+  const totalNoisePower = binNoisePower * (spec.freqs.length - 1);
+  const sigPower = (spec.peakLinear * spec.peakLinear) / 2;
+  return computeSnrDb(sigPower, totalNoisePower);
+}
+
+export function analyzeLinkPerformance(
+  referenceNode: ComponentNodeOutput | null,
+  targetNode: ComponentNodeOutput
+): LinkPerformanceAnalysis {
+  const targetSig = targetNode.primarySignal;
+  if (!referenceNode || !referenceNode.primarySignal) {
+    return {
+      available: false,
+      unavailableReason: 'Select a valid upstream reference stage (with active samples) to compare.',
+      referenceNodeId: referenceNode?.componentId ?? null,
+      referenceNodeName: referenceNode?.componentName ?? null,
+      targetNodeId: targetNode.componentId,
+      targetNodeName: targetNode.componentName,
+      sampleRateCompatible: false,
+      appliedDelayMs: 0,
+      alignedSampleOffset: 0,
+      transientSkippedSamples: 0,
+      inputRmsV: null,
+      outputRmsV: null,
+      voltageGainRatio: null,
+      voltageGainDb: null,
+      attenuationDb: null,
+      powerRatio: null,
+      powerRatioDb: null,
+      inputSnrDb: null,
+      outputSnrDb: null,
+      snrChangeDb: null,
+      noiseContributionV2: null,
+      filterNoiseRejectionDb: null,
+      qualitySummary: 'Unavailable — missing reference signal',
+      warnings: ['No reference signal provided for stage comparison.'],
+    };
+  }
+  if (!targetSig) {
+    return {
+      available: false,
+      unavailableReason: 'Target node has no active output waveform.',
+      referenceNodeId: referenceNode.componentId,
+      referenceNodeName: referenceNode.componentName,
+      targetNodeId: targetNode.componentId,
+      targetNodeName: targetNode.componentName,
+      sampleRateCompatible: false,
+      appliedDelayMs: 0,
+      alignedSampleOffset: 0,
+      transientSkippedSamples: 0,
+      inputRmsV: null,
+      outputRmsV: null,
+      voltageGainRatio: null,
+      voltageGainDb: null,
+      attenuationDb: null,
+      powerRatio: null,
+      powerRatioDb: null,
+      inputSnrDb: null,
+      outputSnrDb: null,
+      snrChangeDb: null,
+      noiseContributionV2: null,
+      filterNoiseRejectionDb: null,
+      qualitySummary: 'Unavailable — missing target signal',
+      warnings: ['Target node produced no samples.'],
+    };
+  }
+
+  const refSig = referenceNode.primarySignal;
+  const warnings: string[] = [];
+
+  if (Math.abs(refSig.sampleRateHz - targetSig.sampleRateHz) > 1e-6) {
+    return {
+      available: false,
+      unavailableReason: `Sampling rate mismatch (${refSig.sampleRateHz} Hz vs ${targetSig.sampleRateHz} Hz).`,
+      referenceNodeId: referenceNode.componentId,
+      referenceNodeName: referenceNode.componentName,
+      targetNodeId: targetNode.componentId,
+      targetNodeName: targetNode.componentName,
+      sampleRateCompatible: false,
+      appliedDelayMs: 0,
+      alignedSampleOffset: 0,
+      transientSkippedSamples: 0,
+      inputRmsV: null,
+      outputRmsV: null,
+      voltageGainRatio: null,
+      voltageGainDb: null,
+      attenuationDb: null,
+      powerRatio: null,
+      powerRatioDb: null,
+      inputSnrDb: null,
+      outputSnrDb: null,
+      snrChangeDb: null,
+      noiseContributionV2: null,
+      filterNoiseRejectionDb: null,
+      qualitySummary: 'Unavailable — incompatible sample rates',
+      warnings: ['Signals must share identical sample rates before time-aligned comparison.'],
+    };
+  }
+
+  const appliedDelayMs = targetSig.metadata.appliedDelayMs ?? 0;
+  const alignedSampleOffset = Math.max(
+    0,
+    Math.round(appliedDelayMs * 1e-3 * targetSig.sampleRateHz)
+  );
+  const minLen = Math.min(refSig.sampleCount, targetSig.sampleCount);
+  const isFilterStage =
+    targetNode.definitionType === 'lowpass-filter' ||
+    targetNode.definitionType === 'bandpass-filter';
+  const transientSkippedSamples = isFilterStage ? Math.floor(minLen * 0.08) : 0;
+  const startOut = Math.min(minLen - 16, alignedSampleOffset + transientSkippedSamples);
+  const compareLen = minLen - startOut;
+
+  if (compareLen < 16) {
+    warnings.push('Overlap after delay alignment is too short for reliable RMS comparison.');
+  }
+
+  const refSlice = refSig.samples.subarray(
+    transientSkippedSamples,
+    Math.min(refSig.sampleCount, transientSkippedSamples + Math.max(16, compareLen))
+  );
+  const outSlice = targetSig.samples.subarray(
+    Math.max(0, startOut),
+    Math.min(targetSig.sampleCount, Math.max(0, startOut) + Math.max(16, compareLen))
+  );
+
+  const inStats = computeSampleStats(refSlice);
+  const outStats = computeSampleStats(outSlice);
+
+  const voltageGainRatio = inStats.rms > 1e-9 ? outStats.rms / inStats.rms : null;
+  const voltageGainDb = voltageGainRatio !== null ? voltageRatioToDb(voltageGainRatio) : null;
+  const attenuationDb = voltageGainDb !== null ? -voltageGainDb : null;
+  const powerRatio = voltageGainRatio !== null ? voltageGainRatio * voltageGainRatio : null;
+  const powerRatioDb = powerRatio !== null ? powerRatioToDb(powerRatio) : null;
+
+  const inputSnrDb = refSig.metadata.snrDbActual ?? estimateSpectralSnrDb(refSig);
+  const outputSnrDb = targetSig.metadata.snrDbActual ?? estimateSpectralSnrDb(targetSig);
+  const snrChangeDb =
+    inputSnrDb !== null && outputSnrDb !== null ? outputSnrDb - inputSnrDb : null;
+
+  let noiseContributionV2: number | null = null;
+  let filterNoiseRejectionDb: number | null = null;
+  if (targetSig.metadata.injectedNoisePower !== undefined) {
+    noiseContributionV2 = targetSig.metadata.injectedNoisePower;
+  } else if (
+    refSig.metadata.injectedNoisePower !== undefined &&
+    isFilterStage &&
+    outStats.power > 0
+  ) {
+    // Estimate remaining noise power after filtering relative to input noise floor
+    const refFloor = estimateNoiseFloorDb(referenceNode.spectrum);
+    const outFloor = estimateNoiseFloorDb(targetNode.spectrum);
+    filterNoiseRejectionDb = refFloor - outFloor;
+    noiseContributionV2 = Math.max(0, outStats.power - inStats.power);
+  }
+
+  let qualitySummary = 'Neutral pass-through';
+  if (snrChangeDb !== null && Math.abs(snrChangeDb) >= 1) {
+    qualitySummary =
+      snrChangeDb > 0
+        ? `SNR improved by +${snrChangeDb.toFixed(1)} dB`
+        : `SNR degraded by ${snrChangeDb.toFixed(1)} dB`;
+  } else if (attenuationDb !== null && Math.abs(attenuationDb) >= 0.5) {
+    qualitySummary =
+      attenuationDb > 0
+        ? `Attenuated by ${attenuationDb.toFixed(2)} dB`
+        : `Amplified by ${(-attenuationDb).toFixed(2)} dB`;
+  }
+
+  if (alignedSampleOffset > 0) {
+    warnings.push(`Time-aligned for ${appliedDelayMs.toFixed(2)} ms propagation delay (${alignedSampleOffset} samples).`);
+  }
+  if (transientSkippedSamples > 0) {
+    warnings.push(`Skipped first ${transientSkippedSamples} samples to reduce filter start-up transient bias.`);
+  }
+
+  return {
+    available: true,
+    referenceNodeId: referenceNode.componentId,
+    referenceNodeName: referenceNode.componentName,
+    targetNodeId: targetNode.componentId,
+    targetNodeName: targetNode.componentName,
+    sampleRateCompatible: true,
+    appliedDelayMs,
+    alignedSampleOffset,
+    transientSkippedSamples,
+    inputRmsV: inStats.rms,
+    outputRmsV: outStats.rms,
+    voltageGainRatio,
+    voltageGainDb,
+    attenuationDb,
+    powerRatio,
+    powerRatioDb,
+    inputSnrDb,
+    outputSnrDb,
+    snrChangeDb,
+    noiseContributionV2,
+    filterNoiseRejectionDb,
+    qualitySummary,
+    warnings,
+  };
+}
+
+// ── Unified Node Orchestrator ────────────────────────────────────────
+
+function formatVal(value: number | null, decimals = 3): string {
+  if (value === null || !Number.isFinite(value)) return '—';
+  return value.toFixed(decimals);
+}
+
+function makeEval(
+  defId: string,
+  value: number | null,
+  basis: string,
+  options?: {
+    decimals?: number;
+    quality?: MeasurementQuality;
+    warning?: string;
+    unitOverride?: string;
+  }
+): EvaluatedMeasurement {
+  const def = MEASUREMENT_DEFINITIONS[defId];
+  const unit = options?.unitOverride ?? def.unit;
+  const quality: MeasurementQuality =
+    value === null ? 'unavailable' : options?.quality ?? 'precise';
+  return {
+    id: defId,
+    definition: def,
+    value,
+    formattedValue: formatVal(value, options?.decimals ?? 3),
+    unit,
+    quality,
+    basis,
+    warning: options?.warning,
+  };
+}
+
+function findUpstreamNode(
+  simulation: VirtualLabSimulationResult,
+  connections: readonly VirtualConnection[],
+  targetNodeId: string,
+  terminalFilter?: string
+): ComponentNodeOutput | null {
+  const conn = connections.find(
+    (c) =>
+      c.targetComponentId === targetNodeId &&
+      (!terminalFilter || c.targetTerminalId === terminalFilter)
+  );
+  if (!conn) return null;
+  return simulation.nodeOutputs[conn.sourceComponentId] ?? null;
+}
+
+export function analyzeSimulationNode(
+  simulation: VirtualLabSimulationResult,
+  components: readonly VirtualComponentInstance[],
+  connections: readonly VirtualConnection[],
+  nodeId: string,
+  referenceNodeId?: string | null
+): NodePerformanceAnalysis | null {
+  if (simulation.status !== 'ok') return null;
+  const node = simulation.nodeOutputs[nodeId];
+  if (!node) return null;
+  const comp = components.find((c) => c.id === nodeId);
+  const warnings: string[] = [...node.warnings];
+  const comparisons: TheoreticalComparison[] = [];
+
+  const signal = node.primarySignal;
+  const signalMetrics = signal ? computeExtendedSignalMetrics(signal) : null;
+  const isModulated =
+    node.definitionType === 'am-modulator' ||
+    node.definitionType === 'dsb-sc-modulator' ||
+    node.definitionType === 'ssb-modulator' ||
+    node.definitionType === 'fm-modulator' ||
+    node.definitionType === 'pm-modulator';
+
+  const spectrumAnalysis = signal
+    ? analyzeFrequencyDomain(signal, node.spectrum, { isModulated })
+    : null;
+  if (spectrumAnalysis) warnings.push(...spectrumAnalysis.warnings);
+
+  const measurements: EvaluatedMeasurement[] = [];
+
+  if (signalMetrics) {
+    measurements.push(
+      makeEval('peak-amplitude', signalMetrics.peakAmplitudeV, 'max |x[n]| across active buffer', {
+        quality: 'exact',
+      }),
+      makeEval(
+        'peak-to-peak',
+        signalMetrics.peakToPeakV,
+        `${signalMetrics.minV.toFixed(2)} to ${signalMetrics.maxV.toFixed(2)} V`,
+        { quality: 'exact' }
+      ),
+      makeEval('rms-voltage', signalMetrics.rmsV, `fs = ${signalMetrics.sampleRateHz} Hz, N = ${signalMetrics.sampleCount}`, {
+        quality: 'precise',
+      }),
+      makeEval('average-value', signalMetrics.averageValueV, 'Arithmetic sample mean', {
+        quality: 'precise',
+      }),
+      makeEval('dc-offset', signalMetrics.dcOffsetV, 'Arithmetic sample mean', {
+        quality: 'precise',
+      }),
+      makeEval(
+        'signal-power',
+        signalMetrics.normalizedPowerV2,
+        'Normalized mean-square power (no load impedance configured)',
+        { decimals: 4, quality: 'precise' }
+      ),
+      makeEval('level-dbv', signalMetrics.levelDbv, '20 log₁₀(Vrms / 1 Vrms)', {
+        decimals: 2,
+        quality: 'precise',
+      })
+    );
+    if (signalMetrics.noisePowerV2 !== null) {
+      measurements.push(
+        makeEval('noise-power', signalMetrics.noisePowerV2, 'Injected AWGN variance (normalized V²)', {
+          decimals: 5,
+          quality: 'precise',
+        })
+      );
+    }
+    if (signalMetrics.snrDb !== null) {
+      measurements.push(
+        makeEval('snr-db', signalMetrics.snrDb, '10 log₁₀(Ps / Pn) injected', {
+          decimals: 2,
+          quality: 'precise',
+        })
+      );
+    }
+  }
+
+  if (spectrumAnalysis) {
+    measurements.push(
+      makeEval(
+        'dominant-freq',
+        spectrumAnalysis.detectedCarrierHz ?? node.spectrum.peakFreqHz,
+        `${node.spectrum.windowFunction} FFT, Δf = ${spectrumAnalysis.dfHz.toFixed(2)} Hz (±${(spectrumAnalysis.dfHz / 2).toFixed(1)} Hz)`,
+        {
+          decimals: 1,
+          quality: spectrumAnalysis.resolutionQuality,
+          warning: spectrumAnalysis.resolutionQuality === 'approximate' ? 'Limited FFT bin resolution.' : undefined,
+        }
+      ),
+      makeEval(
+        'occupied-bw',
+        spectrumAnalysis.occupiedBandwidthHz,
+        '99% cumulative AC FFT bin power',
+        { decimals: 1, quality: spectrumAnalysis.resolutionQuality }
+      ),
+      makeEval(
+        'noise-floor',
+        spectrumAnalysis.noiseFloorDbv,
+        'Median of non-DC single-sided FFT bins',
+        { decimals: 1, quality: 'approximate' }
+      ),
+      makeEval(
+        'thd',
+        spectrumAnalysis.harmonicDistortion.isMeaningful
+          ? spectrumAnalysis.harmonicDistortion.thdPercent
+          : null,
+        spectrumAnalysis.harmonicDistortion.isMeaningful
+          ? `Harmonics 2..5 relative to ${spectrumAnalysis.harmonicDistortion.fundamentalFreqHz.toFixed(1)} Hz`
+          : spectrumAnalysis.harmonicDistortion.reason ?? 'Not applicable',
+        {
+          decimals: 2,
+          quality: spectrumAnalysis.harmonicDistortion.isMeaningful ? 'approximate' : 'unavailable',
+          warning: spectrumAnalysis.harmonicDistortion.reason,
+        }
+      )
+    );
+  }
+
+  // Modulation-specific analysis
+  let modulation: ModulationAnalysisResult | null = null;
+  if (signal && comp) {
+    if (node.definitionType === 'am-modulator') {
+      const am = analyzeAmModulation(signal, node.spectrum, comp);
+      modulation = am;
+      warnings.push(...am.warnings);
+      measurements.push(
+        makeEval('am-mod-index', am.modulationIndexMeasured, 'Sideband ratio (V_USB+V_LSB)/Vc', {
+          decimals: 3,
+          quality: am.modulationIndexMeasured !== null ? 'precise' : 'unavailable',
+          warning: am.isOvermodulated ? 'Overmodulation (> 1.0): envelope reverses polarity.' : undefined,
+        }),
+        makeEval('am-carrier-power', am.carrierPowerV2, 'Vc² / 2 (normalized V²)', { decimals: 4 }),
+        makeEval('am-sideband-power', am.totalSidebandPowerV2, 'P_USB + P_LSB (normalized V²)', { decimals: 4 }),
+        makeEval('am-total-power', am.totalTransmittedPowerV2, 'Pc + P_USB + P_LSB (normalized V²)', { decimals: 4 })
+      );
+      if (am.modulationIndexConfigured !== null) {
+        const ac = readNumericParam(comp.params, 'carrierAmplitudeV', 1);
+        const theoryPc = readBooleanParam(comp.params, 'injectCarrier', true) ? (ac * ac) / 2 : 0;
+        const theoryPsb = (ac * ac * am.modulationIndexConfigured * am.modulationIndexConfigured) / 4;
+        comparisons.push(
+          evaluateComparison({
+            id: 'am-mu',
+            label: 'AM Modulation Index (μ)',
+            category: 'modulation',
+            unit: '—',
+            formula: 'μ = (V_USB + V_LSB) / V_c',
+            theoreticalValue: am.modulationIndexConfigured,
+            measuredValue: am.modulationIndexMeasured,
+            toleranceAbs: 0.08,
+            explanation: 'Single-tone sideband ratio matches configured μ within window-leakage margin.',
+          }),
+          evaluateComparison({
+            id: 'am-pt',
+            label: 'AM Total Power (normalized)',
+            category: 'modulation',
+            unit: 'V²',
+            formula: 'P_t = P_c (1 + μ²/2)',
+            theoreticalValue: theoryPc + theoryPsb,
+            measuredValue: am.totalTransmittedPowerV2,
+            toleranceAbs: 0.08,
+            toleranceRel: 0.08,
+            explanation: 'Normalized power sum of resolved carrier + sideband bins.',
+          })
+        );
+      }
+    } else if (node.definitionType === 'dsb-sc-modulator') {
+      // Find optional downstream coherent demodulator for recovery quality
+      const demodConn = connections.find(
+        (c) =>
+          c.sourceComponentId === node.componentId &&
+          components.find((k) => k.id === c.targetComponentId)?.definitionType === 'coherent-demodulator'
+      );
+      const demodOut = demodConn
+        ? simulation.nodeOutputs[demodConn.targetComponentId]?.primarySignal ?? null
+        : null;
+      const msgIn = findUpstreamNode(simulation, connections, node.componentId, 'message-in')?.primarySignal ?? null;
+
+      const dsb = analyzeDsbScModulation(signal, node.spectrum, comp, demodOut, msgIn);
+      modulation = dsb;
+      warnings.push(...dsb.warnings);
+      measurements.push(
+        makeEval('dsb-carrier-suppression', dsb.carrierSuppressionDb, '10 log₁₀(P_sb / P_carrier,residual)', {
+          decimals: 1,
+          quality: dsb.residualCarrierAmplitudeV < 1e-3 ? 'approximate' : 'precise',
+        })
+      );
+    } else if (node.definitionType === 'ssb-modulator') {
+      const ssb = analyzeSsbModulation(signal, node.spectrum, comp);
+      modulation = ssb;
+      warnings.push(...ssb.warnings);
+      measurements.push(
+        makeEval('ssb-rejection', ssb.unwantedSidebandRejectionDb, '10 log₁₀(P_desired / P_unwanted)', {
+          decimals: 1,
+          quality: ssb.unwantedSidebandPeakV < 1e-4 ? 'approximate' : 'precise',
+        })
+      );
+    } else if (node.definitionType === 'fm-modulator') {
+      const msgIn = findUpstreamNode(simulation, connections, node.componentId, 'message-in')?.primarySignal ?? null;
+      const fm = analyzeFmModulation(signal, node.spectrum, comp, msgIn);
+      modulation = fm;
+      warnings.push(...fm.warnings);
+      measurements.push(
+        makeEval('fm-deviation', fm.measuredPeakDeviationHz, '98th-pct analytic Hilbert |f_inst − fc|', {
+          decimals: 1,
+          quality: 'approximate',
+        }),
+        makeEval('fm-carson-bw', fm.carsonBandwidthHz, '2 (Δf + f_m)', {
+          decimals: 1,
+          quality: 'approximate',
+        }),
+        makeEval('fm-envelope-ripple', fm.envelopeRipplePct, 'CV of analytic envelope |z[n]| (interior 90%)', {
+          decimals: 2,
+          quality: 'precise',
+        })
+      );
+      if (fm.theoreticalPeakDeviationHz !== null) {
+        comparisons.push(
+          evaluateComparison({
+            id: 'fm-dev',
+            label: 'FM Peak Deviation (Δf)',
+            category: 'modulation',
+            unit: 'Hz',
+            formula: 'Δf = k_f · V_m,peak',
+            theoreticalValue: fm.theoreticalPeakDeviationHz,
+            measuredValue: fm.measuredPeakDeviationHz,
+            toleranceAbs: 15,
+            toleranceRel: 0.12,
+            explanation: 'Discrete Hilbert phase derivative tracks theoretical Δf closely on interior samples.',
+          })
+        );
+      }
+    }
+  }
+
+  // Filter performance analysis
+  let filter: FilterPerformanceAnalysis | null = null;
+  if (
+    comp &&
+    signal &&
+    (node.definitionType === 'lowpass-filter' || node.definitionType === 'bandpass-filter')
+  ) {
+    const inputSig = node.primaryInputSignal;
+    if (inputSig) {
+      filter = analyzeFilterResponse(inputSig, signal, comp);
+      warnings.push(...filter.warnings);
+      measurements.push(
+        makeEval('filter-passband-atten', filter.passbandAttenuationDb, '−20 log₁₀(|Y(f_p)|/|X(f_p)|)', {
+          decimals: 2,
+          quality: filter.passbandAttenuationDb !== null ? 'approximate' : 'unavailable',
+        }),
+        makeEval('filter-stopband-atten', filter.stopbandAttenuationDb, '−20 log₁₀(|Y(f_s)|/|X(f_s)|)', {
+          decimals: 2,
+          quality: filter.stopbandAttenuationDb !== null ? 'approximate' : 'unavailable',
+        })
+      );
+    }
+  }
+
+  // Link / stage comparison
+  let refNode: ComponentNodeOutput | null = null;
+  if (referenceNodeId && simulation.nodeOutputs[referenceNodeId]) {
+    refNode = simulation.nodeOutputs[referenceNodeId];
+  } else {
+    refNode = findUpstreamNode(simulation, connections, nodeId);
+  }
+  const link = analyzeLinkPerformance(refNode, node);
+  if (link.available) {
+    warnings.push(...link.warnings);
+    measurements.push(
+      makeEval('link-gain-db', link.voltageGainDb, `20 log₁₀(Vout/Vin) vs ${link.referenceNodeName}`, {
+        decimals: 2,
+        quality: link.transientSkippedSamples > 0 ? 'approximate' : 'precise',
+      }),
+      makeEval('link-attenuation-db', link.attenuationDb, `−20 log₁₀(Vout/Vin) vs ${link.referenceNodeName}`, {
+        decimals: 2,
+        quality: link.transientSkippedSamples > 0 ? 'approximate' : 'precise',
+      }),
+      makeEval('link-power-ratio-db', link.powerRatioDb, `10 log₁₀(Pout/Pin) vs ${link.referenceNodeName}`, {
+        decimals: 2,
+        quality: 'precise',
+      }),
+      makeEval('link-snr-delta', link.snrChangeDb, 'SNR_out − SNR_in', {
+        decimals: 2,
+        quality: link.snrChangeDb !== null ? 'approximate' : 'unavailable',
+      })
+    );
+  }
+
+  // AWGN target comparison
+  if (comp && node.definitionType === 'awgn-channel' && signalMetrics) {
+    const targetSnr = readNumericParam(comp.params, 'snrDb', 10);
+    comparisons.push(
+      evaluateComparison({
+        id: 'awgn-snr',
+        label: 'AWGN Channel SNR',
+        category: 'signal',
+        unit: 'dB',
+        formula: 'SNR = 10 log₁₀(P_s / P_n)',
+        theoreticalValue: targetSnr,
+        measuredValue: signalMetrics.snrDb,
+        toleranceAbs: 1.0,
+        explanation: 'Finite-length seeded Box-Muller Gaussian noise introduces small variance around target SNR.',
+      })
+    );
+  }
+
+  // Deduplicate warnings
+  const uniqueWarnings = Array.from(new Set(warnings));
+
+  return {
+    nodeId,
+    nodeName: node.componentName,
+    definitionType: node.definitionType,
+    signalMetrics,
+    measurements,
+    modulation,
+    spectrum: spectrumAnalysis,
+    filter,
+    link,
+    comparisons,
+    warnings: uniqueWarnings,
+  };
+}
+
+// ── Engineering Report Generation & Export ───────────────────────────
+
+export function buildEngineeringReport(params: {
+  simulation: VirtualLabSimulationResult;
+  components: readonly VirtualComponentInstance[];
+  analysis: NodePerformanceAnalysis;
+  experimentId?: string | null;
+  experimentName?: string | null;
+  extraComparisons?: TheoreticalComparison[];
+  studentConclusion?: string;
+}): EngineeringReportData {
+  const { simulation, components, analysis } = params;
+  const compEntries: EngineeringReportComponentEntry[] = components.map((c) => {
+    const def = getComponentDefinition(c.definitionType);
+    return {
+      displayName: c.displayName,
+      definitionType: c.definitionType,
+      parameters: (def?.parameters ?? []).map((p) => ({
+        id: p.id,
+        label: p.label,
+        value: String(c.params[p.id] ?? p.defaultValue),
+        unit: p.unit ?? '',
+      })),
+    };
+  });
+
+  const mergedComparisons = [...analysis.comparisons, ...(params.extraComparisons ?? [])];
+  const assumptions = [
+    'Power values are reported in normalized mean-square units (V²); no load impedance (e.g., 50 Ω) is assumed.',
+    'Voltage ratios and dBV levels use 20 log₁₀(·); power ratios and SNR use 10 log₁₀(·).',
+    `FFT resolution: Δf = ${simulation.config.dfHz.toFixed(2)} Hz with sample rate fs = ${simulation.config.sampleRateHz} Hz and N = ${simulation.config.sampleCount} samples.`,
+  ];
+  if (analysis.modulation?.assumptions) {
+    assumptions.push(analysis.modulation.assumptions);
+  }
+
+  return {
+    generatedAtIso: new Date().toISOString(),
+    title: params.experimentName
+      ? `${params.experimentName} — Measurement Report`
+      : `Virtual Lab Report — ${analysis.nodeName}`,
+    experimentId: params.experimentId ?? null,
+    experimentName: params.experimentName ?? 'Freeform Virtual Lab Circuit',
+    probedNodeName: analysis.nodeName,
+    referenceNodeName: analysis.link?.available ? analysis.link.referenceNodeName : null,
+    simulationConfig: {
+      sampleRateHz: simulation.config.sampleRateHz,
+      sampleCount: simulation.config.sampleCount,
+      durationSec: simulation.config.durationSec,
+      nyquistHz: simulation.config.nyquistHz,
+      dfHz: simulation.config.dfHz,
+    },
+    components: compEntries,
+    measurements: analysis.measurements,
+    comparisons: mergedComparisons,
+    warnings: analysis.warnings,
+    assumptions,
+    studentConclusion: params.studentConclusion?.trim() ?? '',
+  };
+}
+
+function csvCell(raw: string | number | null | undefined): string {
+  const str = raw === null || raw === undefined ? '' : String(raw);
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+export function formatEngineeringReportCsv(report: EngineeringReportData): string {
+  const lines: string[] = [];
+  lines.push(['Section', 'Field', 'Value', 'Unit', 'Quality/Status', 'Details'].map(csvCell).join(','));
+  lines.push(['Metadata', 'Title', report.title, '', '', report.generatedAtIso].map(csvCell).join(','));
+  lines.push(['Metadata', 'Experiment', report.experimentName, '', '', report.experimentId ?? 'sandbox'].map(csvCell).join(','));
+  lines.push(['Metadata', 'Probed Node', report.probedNodeName, '', '', report.referenceNodeName ? `Ref: ${report.referenceNodeName}` : 'No ref'].map(csvCell).join(','));
+  lines.push(['Simulation', 'Sample Rate', report.simulationConfig.sampleRateHz, 'Hz', '', `N = ${report.simulationConfig.sampleCount}`].map(csvCell).join(','));
+  lines.push(['Simulation', 'Duration', report.simulationConfig.durationSec.toFixed(6), 's', '', `Δf = ${report.simulationConfig.dfHz.toFixed(2)} Hz`].map(csvCell).join(','));
+
+  for (const c of report.components) {
+    const paramSummary = c.parameters.map((p) => `${p.id}=${p.value}${p.unit ? ` ${p.unit}` : ''}`).join('; ');
+    lines.push(['Component', c.displayName, c.definitionType, '', '', paramSummary].map(csvCell).join(','));
+  }
+
+  for (const m of report.measurements) {
+    lines.push(
+      [
+        `Measurement (${m.definition.category})`,
+        m.definition.displayName,
+        m.formattedValue,
+        m.unit,
+        m.quality,
+        `${m.definition.formula} | ${m.basis}${m.warning ? ` | Warning: ${m.warning}` : ''}`,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+
+  for (const cmp of report.comparisons) {
+    lines.push(
+      [
+        'Theoretical Comparison',
+        cmp.label,
+        cmp.measuredValue !== null ? cmp.measuredValue.toFixed(4) : '—',
+        cmp.unit,
+        cmp.status,
+        `Theory=${cmp.theoreticalValue !== null ? cmp.theoreticalValue.toFixed(4) : '—'}; Diff=${cmp.absoluteDiff !== null ? cmp.absoluteDiff.toFixed(4) : '—'}; RelErr%=${cmp.relativeErrorPct !== null ? cmp.relativeErrorPct.toFixed(2) : '—'}; TolAbs=${cmp.toleranceAbs}`,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+
+  for (const w of report.warnings) {
+    lines.push(['Warning', '', w, '', '', ''].map(csvCell).join(','));
+  }
+  for (const a of report.assumptions) {
+    lines.push(['Assumption', '', a, '', '', ''].map(csvCell).join(','));
+  }
+  if (report.studentConclusion) {
+    lines.push(['Conclusion', 'Student Conclusion', report.studentConclusion, '', '', ''].map(csvCell).join(','));
+  }
+
+  return lines.join('\n');
+}
+
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function formatEngineeringReportHtml(report: EngineeringReportData): string {
+  const componentRows = report.components
+    .map((c) => {
+      const paramsText = c.parameters
+        .map((p) => `${escapeHtml(p.label)}: ${escapeHtml(p.value)}${p.unit ? ` ${escapeHtml(p.unit)}` : ''}`)
+        .join(' · ');
+      return `<tr><td><strong>${escapeHtml(c.displayName)}</strong></td><td>${escapeHtml(c.definitionType)}</td><td>${paramsText || '—'}</td></tr>`;
+    })
+    .join('');
+
+  const measurementRows = report.measurements
+    .map(
+      (m) =>
+        `<tr><td>${escapeHtml(m.definition.displayName)}</td><td class="num">${escapeHtml(m.formattedValue)}</td><td>${escapeHtml(m.unit)}</td><td>${escapeHtml(m.quality)}</td><td><code>${escapeHtml(m.definition.formula)}</code><br><small>${escapeHtml(m.basis)}${m.warning ? ` — <em>${escapeHtml(m.warning)}</em>` : ''}</small></td></tr>`
+    )
+    .join('');
+
+  const comparisonRows = report.comparisons
+    .map(
+      (c) =>
+        `<tr><td>${escapeHtml(c.label)}</td><td class="num">${c.theoreticalValue !== null ? c.theoreticalValue.toFixed(3) : '—'}</td><td class="num">${c.measuredValue !== null ? c.measuredValue.toFixed(3) : '—'}</td><td class="num">${c.absoluteDiff !== null ? `${c.absoluteDiff >= 0 ? '+' : ''}${c.absoluteDiff.toFixed(3)}` : '—'}</td><td class="num">${c.relativeErrorPct !== null ? `${c.relativeErrorPct.toFixed(1)}%` : '—'}</td><td>${escapeHtml(c.status)}</td></tr>`
+    )
+    .join('');
+
+  const warningsHtml =
+    report.warnings.length > 0
+      ? `<h2>Warnings &amp; Diagnostics</h2><ul>${report.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>`
+      : '';
+
+  const conclusionHtml = report.studentConclusion
+    ? `<h2>Student Conclusion</h2><p class="conclusion">${escapeHtml(report.studentConclusion)}</p>`
+    : '';
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>${escapeHtml(report.title)}</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; margin: 28px; line-height: 1.45; font-size: 12px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 14px; margin: 20px 0 8px; border-bottom: 1px solid #d1d5db; padding-bottom: 3px; }
+  .meta { color: #4b5563; font-size: 11px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  th, td { border: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; font-weight: 600; font-size: 11px; }
+  td.num { font-family: ui-monospace, monospace; text-align: right; white-space: nowrap; }
+  code { font-family: ui-monospace, monospace; font-size: 10.5px; color: #1f2937; }
+  small { color: #4b5563; }
+  .conclusion { background: #f9fafb; border: 1px solid #e5e7eb; padding: 10px; border-radius: 6px; white-space: pre-wrap; }
+  @media print { body { margin: 12mm; } }
+</style>
+</head>
+<body>
+  <h1>${escapeHtml(report.title)}</h1>
+  <div class="meta">
+    Experiment: ${escapeHtml(report.experimentName)} · Probed Node: ${escapeHtml(report.probedNodeName)}
+    ${report.referenceNodeName ? ` · Reference Stage: ${escapeHtml(report.referenceNodeName)}` : ''}<br/>
+    Generated: ${escapeHtml(report.generatedAtIso)} · fs = ${report.simulationConfig.sampleRateHz} Hz · N = ${report.simulationConfig.sampleCount} · Duration = ${report.simulationConfig.durationSec.toFixed(4)} s · Δf = ${report.simulationConfig.dfHz.toFixed(2)} Hz
+  </div>
+
+  <h2>Circuit Components &amp; Parameters</h2>
+  <table>
+    <thead><tr><th>Component</th><th>Type</th><th>Parameters</th></tr></thead>
+    <tbody>${componentRows || '<tr><td colspan="3">No components placed.</td></tr>'}</tbody>
+  </table>
+
+  <h2>Measurement Results</h2>
+  <table>
+    <thead><tr><th>Metric</th><th>Value</th><th>Unit</th><th>Quality</th><th>Formula &amp; Notes</th></tr></thead>
+    <tbody>${measurementRows}</tbody>
+  </table>
+
+  ${
+    report.comparisons.length > 0
+      ? `<h2>Theoretical Comparisons</h2>
+  <table>
+    <thead><tr><th>Parameter</th><th>Theory</th><th>Measured</th><th>Abs. Diff</th><th>Rel. Err.</th><th>Status</th></tr></thead>
+    <tbody>${comparisonRows}</tbody>
+  </table>`
+      : ''
+  }
+
+  ${warningsHtml}
+
+  <h2>Assumptions &amp; Methodology</h2>
+  <ul>${report.assumptions.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
+
+  ${conclusionHtml}
+</body>
+</html>`;
+}
