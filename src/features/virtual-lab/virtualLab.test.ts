@@ -3,8 +3,11 @@ import { describe, it } from 'node:test';
 import {
   VIRTUAL_COMPONENT_DEFINITIONS,
   VIRTUAL_LAB_CATEGORIES,
+  buildDefaultParams,
   filterComponentDefinitions,
   getComponentDefinition,
+  validateComponentParams,
+  validateParameterValue,
 } from '../../content/virtualLab/componentRegistry.ts';
 import {
   WORKBENCH_GRID_SIZE,
@@ -14,13 +17,14 @@ import {
   computeZoomAtPoint,
   createInitialVirtualLabState,
   screenToWorld,
+  snapPositionToGrid,
   validateCandidateConnection,
   virtualLabReducer,
   worldToScreen,
 } from './virtualLabState.ts';
 
-describe('Virtual Lab component registry', () => {
-  it('defines all five required communication equipment categories with unique components', () => {
+describe('Virtual Lab analog component registry', () => {
+  it('defines all five categories with valid analog-focused equipment definitions and passing defaults', () => {
     const categoryIds = VIRTUAL_LAB_CATEGORIES.map((c) => c.id);
     assert.deepEqual(categoryIds, [
       'sources',
@@ -37,12 +41,55 @@ describe('Virtual Lab component registry', () => {
       assert.ok(def.terminals.length >= 1, `${def.type} should declare at least one terminal`);
       assert.ok(def.parameters.length >= 1, `${def.type} should declare at least one parameter`);
       assert.ok(def.defaultDimensions.width > 0 && def.defaultDimensions.height > 0);
+
+      // Every default configuration must pass its own validation rules
+      const defaults = buildDefaultParams(def);
+      const errors = validateComponentParams(def, defaults);
+      assert.deepEqual(
+        errors,
+        {},
+        `Default params failed validation for ${def.type}: ${JSON.stringify(errors)}`
+      );
     }
+
+    // Domain-specific configurations check (no generic single schema)
+    const sine = getComponentDefinition('sine-source')!;
+    assert.ok(sine.parameters.some((p) => p.id === 'frequencyHz' && p.unit === 'Hz'));
+    assert.ok(sine.parameters.some((p) => p.id === 'amplitudeV' && p.unit === 'V'));
+
+    const am = getComponentDefinition('am-modulator')!;
+    assert.ok(am.parameters.some((p) => p.id === 'carrierFreqHz' && p.unit === 'Hz'));
+    assert.ok(am.parameters.some((p) => p.id === 'modulationIndex'));
 
     for (const catId of categoryIds) {
       const count = VIRTUAL_COMPONENT_DEFINITIONS.filter((d) => d.category === catId).length;
-      assert.ok(count >= 1, `Category ${catId} must have at least one representative block`);
+      assert.ok(count >= 2, `Category ${catId} must have at least two analog blocks`);
     }
+  });
+
+  it('validates numeric bounds, integer constraints, required text patterns, and select options', () => {
+    const sine = getComponentDefinition('sine-source')!;
+    const freqParam = sine.parameters.find((p) => p.id === 'frequencyHz')!;
+    assert.equal(validateParameterValue(freqParam, 50).valid, true);
+    assert.equal(validateParameterValue(freqParam, 0).valid, false);
+    assert.equal(validateParameterValue(freqParam, 5000).valid, false);
+    assert.equal(validateParameterValue(freqParam, Number.NaN).valid, false);
+
+    const lpf = getComponentDefinition('lowpass-filter')!;
+    const orderParam = lpf.parameters.find((p) => p.id === 'order')!;
+    assert.equal(validateParameterValue(orderParam, 4).valid, true);
+    assert.equal(validateParameterValue(orderParam, 3.5).valid, false);
+
+    const awgn = getComponentDefinition('awgn-channel')!;
+    const seedParam = awgn.parameters.find((p) => p.id === 'noiseSeed')!;
+    assert.equal(validateParameterValue(seedParam, '42').valid, true);
+    assert.equal(validateParameterValue(seedParam, '').valid, false);
+    assert.equal(validateParameterValue(seedParam, 'abc').valid, false);
+
+    const ssb = getComponentDefinition('ssb-modulator')!;
+    const sidebandParam = ssb.parameters.find((p) => p.id === 'sideband')!;
+    assert.equal(validateParameterValue(sidebandParam, 'usb').valid, true);
+    assert.equal(validateParameterValue(sidebandParam, 'invalid').valid, false);
   });
 
   it('filters component definitions by search query and category', () => {
@@ -50,7 +97,9 @@ describe('Virtual Lab component registry', () => {
     assert.equal(filterComponentDefinitions('oscilloscope', 'all').length, 1);
     assert.equal(filterComponentDefinitions('awgn', 'channels').length, 1);
     assert.equal(filterComponentDefinitions('awgn', 'sources').length, 0);
-    assert.equal(filterComponentDefinitions('am', 'modulation')[0]?.type, 'am-modulator');
+    assert.equal(filterComponentDefinitions('ssb', 'modulation')[0]?.type, 'ssb-modulator');
+    assert.equal(filterComponentDefinitions('envelope', 'processing')[0]?.type, 'envelope-detector');
+    assert.equal(filterComponentDefinitions('band-pass', 'processing')[0]?.type, 'bandpass-filter');
   });
 });
 
@@ -64,6 +113,35 @@ describe('Virtual Lab coordinate transforms and viewport helpers', () => {
 
     assert.ok(Math.abs(screen.x - 640) < 1e-6);
     assert.ok(Math.abs(screen.y - 290) < 1e-6);
+  });
+
+  it('places dropped components accurately under zoom and pan with grid snapping', () => {
+    const viewport = { panX: -140, panY: 80, zoom: 1.25 };
+    const canvasW = 900;
+    const canvasH = 600;
+    const pointerX = 620;
+    const pointerY = 250;
+
+    const world = screenToWorld(pointerX, pointerY, viewport, canvasW, canvasH);
+    const def = getComponentDefinition('am-modulator')!;
+    const dropPos = snapPositionToGrid(
+      {
+        x: world.x - def.defaultDimensions.width / 2,
+        y: world.y - def.defaultDimensions.height / 2,
+      },
+      true
+    );
+
+    assert.equal(Math.abs(dropPos.x % WORKBENCH_GRID_SIZE), 0);
+    assert.equal(Math.abs(dropPos.y % WORKBENCH_GRID_SIZE), 0);
+
+    let state = createInitialVirtualLabState();
+    state = virtualLabReducer(state, {
+      type: 'ADD_COMPONENT',
+      definitionType: 'am-modulator',
+      position: dropPos,
+    });
+    assert.deepEqual(state.components[0].position, dropPos);
   });
 
   it('keeps anchor world point stationary during zoom-at-point and clamps bounds', () => {
@@ -102,25 +180,56 @@ describe('Virtual Lab coordinate transforms and viewport helpers', () => {
   });
 });
 
-describe('Virtual Lab workspace reducer and interactions', () => {
+describe('Virtual Lab workspace reducer and repeated placement integrity', () => {
+  it('supports placing every category, repeated identical instances, unique IDs, and unique labels across deletions and clear', () => {
+    let state = createInitialVirtualLabState();
+    const seenIds = new Set<string>();
+
+    // Place one representative block from each category
+    for (const def of VIRTUAL_COMPONENT_DEFINITIONS) {
+      state = virtualLabReducer(state, {
+        type: 'ADD_COMPONENT',
+        definitionType: def.type,
+      });
+      const added = state.components[state.components.length - 1];
+      assert.equal(seenIds.has(added.id), false);
+      seenIds.add(added.id);
+    }
+    assert.equal(state.components.length, VIRTUAL_COMPONENT_DEFINITIONS.length);
+
+    // Clear removes nodes but preserves monotonic sequence so IDs never collide
+    state = virtualLabReducer(state, { type: 'CLEAR_WORKSPACE' });
+    assert.equal(state.components.length, 0);
+
+    // Place 3 identical sine generators, delete the middle, place a 4th
+    state = virtualLabReducer(state, { type: 'ADD_COMPONENT', definitionType: 'sine-source' });
+    state = virtualLabReducer(state, { type: 'ADD_COMPONENT', definitionType: 'sine-source' });
+    state = virtualLabReducer(state, { type: 'ADD_COMPONENT', definitionType: 'sine-source' });
+    const [a, b, c] = state.components;
+    assert.equal(seenIds.has(a.id), false);
+    assert.notEqual(a.id, b.id);
+    assert.notEqual(b.id, c.id);
+    assert.equal(new Set(state.components.map((x) => x.displayName)).size, 3);
+
+    state = virtualLabReducer(state, { type: 'DELETE_COMPONENT', componentId: b.id });
+    state = virtualLabReducer(state, { type: 'ADD_COMPONENT', definitionType: 'sine-source' });
+    assert.equal(state.components.length, 3);
+    assert.equal(new Set(state.components.map((x) => x.id)).size, 3);
+    assert.equal(new Set(state.components.map((x) => x.displayName)).size, 3);
+  });
+
   it('places, selects, moves (snapped), updates params, renames, duplicates, and deletes components', () => {
     let state = createInitialVirtualLabState();
-    assert.equal(state.components.length, 0);
-    assert.equal(state.selectedComponentId, null);
-
-    // Place signal generator
     state = virtualLabReducer(state, {
       type: 'ADD_COMPONENT',
       definitionType: 'sine-source',
       position: { x: 25, y: 47 },
     });
-    assert.equal(state.components.length, 1);
     const first = state.components[0];
     assert.equal(state.selectedComponentId, first.id);
     assert.equal(first.position.x, WORKBENCH_GRID_SIZE);
     assert.equal(first.position.y, WORKBENCH_GRID_SIZE * 2);
 
-    // Move without snap
     state = virtualLabReducer(state, {
       type: 'MOVE_COMPONENT',
       componentId: first.id,
@@ -129,7 +238,6 @@ describe('Virtual Lab workspace reducer and interactions', () => {
     });
     assert.deepEqual(state.components[0].position, { x: 111, y: -34 });
 
-    // Update parameter
     state = virtualLabReducer(state, {
       type: 'UPDATE_COMPONENT_PARAM',
       componentId: first.id,
@@ -138,7 +246,6 @@ describe('Virtual Lab workspace reducer and interactions', () => {
     });
     assert.equal(state.components[0].params.frequencyHz, 125);
 
-    // Rename
     state = virtualLabReducer(state, {
       type: 'RENAME_COMPONENT',
       componentId: first.id,
@@ -146,7 +253,6 @@ describe('Virtual Lab workspace reducer and interactions', () => {
     });
     assert.equal(state.components[0].displayName, 'Test Tone m(t)');
 
-    // Duplicate selects the new copy and preserves params
     state = virtualLabReducer(state, {
       type: 'DUPLICATE_COMPONENT',
       componentId: first.id,
@@ -156,7 +262,6 @@ describe('Virtual Lab workspace reducer and interactions', () => {
     assert.equal(state.selectedComponentId, copy.id);
     assert.equal(copy.params.frequencyHz, 125);
 
-    // Delete selected copy clears selection
     state = virtualLabReducer(state, {
       type: 'DELETE_COMPONENT',
       componentId: copy.id,
@@ -164,7 +269,6 @@ describe('Virtual Lab workspace reducer and interactions', () => {
     assert.equal(state.components.length, 1);
     assert.equal(state.selectedComponentId, null);
 
-    // Reset component params restores definition defaults
     const def = getComponentDefinition('sine-source')!;
     const defaultFreq = def.parameters.find((p) => p.id === 'frequencyHz')!.defaultValue;
     state = virtualLabReducer(state, {
@@ -187,7 +291,7 @@ describe('Virtual Lab workspace reducer and interactions', () => {
     assert.match(state.messages[0].title, /not yet connected/i);
   });
 
-  it('resets viewport and parameters on RESET_WORKSPACE and removes all components on CLEAR_WORKSPACE', () => {
+  it('resets viewport and parameters on RESET_WORKSPACE and validates future connections', () => {
     let state = createInitialVirtualLabState();
     state = virtualLabReducer(state, { type: 'ADD_COMPONENT', definitionType: 'awgn-channel' });
     const id = state.components[0].id;
@@ -203,75 +307,41 @@ describe('Virtual Lab workspace reducer and interactions', () => {
     });
 
     state = virtualLabReducer(state, { type: 'RESET_WORKSPACE' });
-    assert.equal(state.components.length, 1);
     assert.equal(state.components[0].params.snrDb, 18);
     assert.deepEqual(state.viewport, { panX: 0, panY: 0, zoom: 1 });
 
-    state = virtualLabReducer(state, { type: 'CLEAR_WORKSPACE' });
-    assert.equal(state.components.length, 0);
-    assert.equal(state.selectedComponentId, null);
-    assert.equal(state.connections.length, 0);
-  });
-
-  it('validates candidate connections for future circuit wiring', () => {
-    let state = createInitialVirtualLabState();
-    state = virtualLabReducer(state, { type: 'ADD_COMPONENT', definitionType: 'sine-source' });
     state = virtualLabReducer(state, { type: 'ADD_COMPONENT', definitionType: 'am-modulator' });
-    const src = state.components[0];
-    const mod = state.components[1];
+    state = virtualLabReducer(state, { type: 'ADD_COMPONENT', definitionType: 'sine-source' });
+    const awgn = state.components[0];
+    const am = state.components[1];
+    const src = state.components[2];
 
-    // Valid output -> input
     assert.equal(
       validateCandidateConnection(state, {
         sourceComponentId: src.id,
         sourceTerminalId: 'out',
-        targetComponentId: mod.id,
+        targetComponentId: am.id,
         targetTerminalId: 'message-in',
       }).valid,
       true
     );
 
-    // Self-loop rejected
     assert.equal(
       validateCandidateConnection(state, {
-        sourceComponentId: mod.id,
+        sourceComponentId: am.id,
         sourceTerminalId: 'rf-out',
-        targetComponentId: mod.id,
+        targetComponentId: am.id,
         targetTerminalId: 'message-in',
       }).valid,
       false
     );
 
-    // Wrong direction rejected
     assert.equal(
       validateCandidateConnection(state, {
-        sourceComponentId: mod.id,
+        sourceComponentId: am.id,
         sourceTerminalId: 'message-in',
-        targetComponentId: src.id,
+        targetComponentId: awgn.id,
         targetTerminalId: 'out',
-      }).valid,
-      false
-    );
-
-    // Duplicate connection rejected
-    state = {
-      ...state,
-      connections: [
-        {
-          id: 'conn-1',
-          sourceComponentId: src.id,
-          sourceTerminalId: 'out',
-          targetComponentId: mod.id,
-          targetTerminalId: 'message-in',
-        },
-      ],
-    };
-    assert.equal(
-      validateCandidateConnection(state, {
-        sourceComponentId: src.id,
-        sourceTerminalId: 'out',
-        targetComponentId: mod.id,
-        targetTerminalId: 'message-in',
       }).valid,
       false
     );

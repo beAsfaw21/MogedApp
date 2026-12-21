@@ -37,6 +37,21 @@ export interface VirtualParameterOption {
   label: string;
 }
 
+export interface VirtualParameterValidation {
+  required?: boolean;
+  min?: number;
+  max?: number;
+  integer?: boolean;
+  pattern?: string;
+  patternMessage?: string;
+  customMessage?: string;
+}
+
+export interface ParameterValidationResult {
+  valid: boolean;
+  message?: string;
+}
+
 export interface VirtualParameterDef {
   id: string;
   label: string;
@@ -50,6 +65,7 @@ export interface VirtualParameterDef {
   options?: VirtualParameterOption[];
   description?: string;
   placeholder?: string;
+  validation?: VirtualParameterValidation;
 }
 
 export type VirtualComponentImplementationStatus = 'foundation' | 'planned';

@@ -15,11 +15,15 @@ export const VIRTUAL_LAB_DRAG_MIME = 'application/x-mogedlab-component';
 
 interface ComponentLibraryPanelProps {
   onAddComponent: (definitionType: string) => void;
+  activeDragType?: string | null;
+  onDragTypeChange?: (definitionType: string | null) => void;
   className?: string;
 }
 
 export function ComponentLibraryPanel({
   onAddComponent,
+  activeDragType = null,
+  onDragTypeChange,
   className = '',
 }: ComponentLibraryPanelProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -53,6 +57,11 @@ export function ComponentLibraryPanel({
     e.dataTransfer.setData(VIRTUAL_LAB_DRAG_MIME, def.type);
     e.dataTransfer.setData('text/plain', def.type);
     e.dataTransfer.effectAllowed = 'copy';
+    onDragTypeChange?.(def.type);
+  };
+
+  const handleDragEnd = () => {
+    onDragTypeChange?.(null);
   };
 
   return (
@@ -168,6 +177,7 @@ export function ComponentLibraryPanel({
                   const accent = CATEGORY_ACCENT_STYLES[def.category];
                   const inCount = def.terminals.filter((t) => t.direction === 'input').length;
                   const outCount = def.terminals.filter((t) => t.direction === 'output').length;
+                  const isBeingDragged = activeDragType === def.type;
 
                   return (
                     <button
@@ -175,13 +185,16 @@ export function ComponentLibraryPanel({
                       type="button"
                       draggable
                       onDragStart={(e) => handleDragStart(e, def)}
+                      onDragEnd={handleDragEnd}
                       onClick={() => onAddComponent(def.type)}
-                      title={`${def.description} Click or drag onto workbench.`}
-                      className={`group flex w-full items-center gap-2.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 p-2 text-left transition-colors cursor-grab active:cursor-grabbing ${accent.borderHover} hover:bg-[var(--ml-bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]`}
+                      title={`${def.description} Drag onto workbench or click to place.`}
+                      className={`group flex min-h-[52px] w-full items-center gap-2.5 rounded-lg border p-2 text-left transition-all cursor-grab active:cursor-grabbing ${
+                        isBeingDragged
+                          ? 'border-[var(--ml-accent)] border-dashed bg-[var(--ml-accent-soft)]/60 opacity-65'
+                          : `border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 ${accent.borderHover} hover:bg-[var(--ml-bg-surface)]`
+                      } focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]`}
                     >
-                      <div
-                        className={`flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)]`}
-                      >
+                      <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)]">
                         <ComponentSymbol
                           symbolCode={def.symbolCode}
                           category={def.category}
@@ -214,7 +227,8 @@ export function ComponentLibraryPanel({
       </div>
 
       <div className="border-t border-[var(--ml-border-subtle)] px-3.5 py-2 text-[11px] text-[var(--ml-text-muted)] shrink-0">
-        Click or drag a block onto the workbench.
+        <span className="hidden lg:inline">Drag onto workbench or click to place.</span>
+        <span className="lg:hidden">Tap any component to place on workbench.</span>
       </div>
     </aside>
   );

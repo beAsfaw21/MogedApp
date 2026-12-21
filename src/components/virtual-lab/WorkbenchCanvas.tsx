@@ -23,6 +23,7 @@ import {
   computeFitViewport,
   computeZoomAtPoint,
   screenToWorld,
+  snapPositionToGrid,
 } from '../../features/virtual-lab/virtualLabState';
 import type {
   VirtualComponentInstance,
@@ -37,6 +38,8 @@ interface WorkbenchCanvasProps {
   selectedComponentId: string | null;
   viewport: VirtualLabViewport;
   gridSnapEnabled: boolean;
+  activeDragType?: string | null;
+  onDragTypeChange?: (definitionType: string | null) => void;
   onSelectComponent: (id: string | null) => void;
   onAddComponentAt: (definitionType: string, position: VirtualComponentPosition) => void;
   onMoveComponent: (id: string, position: VirtualComponentPosition, snap?: boolean) => void;
@@ -72,6 +75,8 @@ export function WorkbenchCanvas({
   selectedComponentId,
   viewport,
   gridSnapEnabled,
+  activeDragType = null,
+  onDragTypeChange,
   onSelectComponent,
   onAddComponentAt,
   onMoveComponent,
@@ -92,7 +97,18 @@ export function WorkbenchCanvas({
   const [isPanning, setIsPanning] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [isDropActive, setIsDropActive] = useState(false);
+  const [dropPreview, setDropPreview] = useState<{
+    definitionType: string;
+    position: VirtualComponentPosition;
+  } | null>(null);
   const [cursorWorld, setCursorWorld] = useState<VirtualComponentPosition | null>(null);
+
+  useEffect(() => {
+    if (!activeDragType) {
+      setIsDropActive(false);
+      setDropPreview(null);
+    }
+  }, [activeDragType]);
 
   const selectedComponent =
     components.find((c) => c.id === selectedComponentId) ?? null;
@@ -303,43 +319,81 @@ export function WorkbenchCanvas({
     setDraggingId(null);
   };
 
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    if (
-      e.dataTransfer.types.includes(VIRTUAL_LAB_DRAG_MIME) ||
-      e.dataTransfer.types.includes('text/plain')
-    ) {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'copy';
-      if (!isDropActive) setIsDropActive(true);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDropActive(false);
-
-    const defType =
-      e.dataTransfer.getData(VIRTUAL_LAB_DRAG_MIME) ||
-      e.dataTransfer.getData('text/plain');
-    if (!defType) return;
-
-    const def = getComponentDefinition(defType);
+  const computeSnappedDropPosition = (
+    clientX: number,
+    clientY: number,
+    definitionType: string
+  ): VirtualComponentPosition | null => {
+    const def = getComponentDefinition(definitionType);
     const el = containerRef.current;
-    if (!def || !el) return;
+    if (!def || !el) return null;
 
     const rect = el.getBoundingClientRect();
     const world = screenToWorld(
-      e.clientX - rect.left,
-      e.clientY - rect.top,
+      clientX - rect.left,
+      clientY - rect.top,
       viewport,
       rect.width,
       rect.height
     );
+    setCursorWorld({ x: Math.round(world.x), y: Math.round(world.y) });
+    return snapPositionToGrid(
+      {
+        x: world.x - def.defaultDimensions.width / 2,
+        y: world.y - def.defaultDimensions.height / 2,
+      },
+      gridSnapEnabled
+    );
+  };
 
-    onAddComponentAt(defType, {
-      x: world.x - def.defaultDimensions.width / 2,
-      y: world.y - def.defaultDimensions.height / 2,
-    });
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    const hasComponentMime =
+      e.dataTransfer.types.includes(VIRTUAL_LAB_DRAG_MIME) ||
+      e.dataTransfer.types.includes('text/plain') ||
+      Boolean(activeDragType);
+    if (!hasComponentMime) return;
+
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    if (!isDropActive) setIsDropActive(true);
+
+    if (activeDragType) {
+      const snapped = computeSnappedDropPosition(e.clientX, e.clientY, activeDragType);
+      if (snapped) {
+        setDropPreview({ definitionType: activeDragType, position: snapped });
+      }
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    setIsDropActive(false);
+    setDropPreview(null);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const defType =
+      e.dataTransfer.getData(VIRTUAL_LAB_DRAG_MIME) ||
+      e.dataTransfer.getData('text/plain') ||
+      activeDragType;
+
+    setIsDropActive(false);
+    const cachedPreview = dropPreview;
+    setDropPreview(null);
+    onDragTypeChange?.(null);
+
+    if (!defType) return;
+    const def = getComponentDefinition(defType);
+    if (!def) return;
+
+    const dropPos =
+      cachedPreview && cachedPreview.definitionType === defType
+        ? cachedPreview.position
+        : computeSnappedDropPosition(e.clientX, e.clientY, defType);
+    if (!dropPos) return;
+
+    onAddComponentAt(defType, dropPos);
   };
 
   const handleZoomBy = (delta: number) => {
@@ -397,7 +451,7 @@ export function WorkbenchCanvas({
           if (!dragRef.current) setCursorWorld(null);
         }}
         onDragOver={handleDragOver}
-        onDragLeave={() => setIsDropActive(false)}
+        onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={`relative flex-1 overflow-hidden touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ml-accent)] ${canvasCursorClass} ${
           isDropActive ? 'ring-2 ring-inset ring-[var(--ml-accent)]/70' : ''
@@ -573,10 +627,65 @@ export function WorkbenchCanvas({
               </div>
             );
           })}
+
+          {/* Live ghost placement preview while dragging from library */}
+          {dropPreview && (() => {
+            const def = getComponentDefinition(dropPreview.definitionType);
+            if (!def) return null;
+            const accent = CATEGORY_ACCENT_STYLES[def.category];
+            const inputs = def.terminals.filter((t) => t.direction === 'input');
+            const outputs = def.terminals.filter((t) => t.direction === 'output');
+
+            return (
+              <div
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${dropPreview.position.x}px, ${dropPreview.position.y}px, 0)`,
+                  width: `${def.defaultDimensions.width}px`,
+                  height: `${def.defaultDimensions.height}px`,
+                }}
+                className="pointer-events-none absolute left-0 top-0 z-30 flex flex-col justify-between rounded-xl border-2 border-dashed border-[var(--ml-accent)] bg-[var(--ml-accent-soft)]/80 px-3 py-2.5 shadow-md backdrop-blur-[1px]"
+              >
+                {inputs.map((term, idx) => (
+                  <span
+                    key={term.id}
+                    style={{ top: `${((idx + 1) / (inputs.length + 1)) * 100}%` }}
+                    className="absolute -left-[6px] h-3 w-3 -translate-y-1/2 rounded-full border-2 border-[var(--ml-accent)] bg-[var(--ml-bg-surface)]"
+                  />
+                ))}
+                {outputs.map((term, idx) => (
+                  <span
+                    key={term.id}
+                    style={{ top: `${((idx + 1) / (outputs.length + 1)) * 100}%` }}
+                    className="absolute -right-[6px] h-3 w-3 -translate-y-1/2 rounded-full border-2 border-[var(--ml-accent)] bg-[var(--ml-bg-surface)]"
+                  />
+                ))}
+
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <span className={`font-mono text-[9.5px] font-semibold uppercase tracking-wider ${accent.labelClass}`}>
+                    Drop
+                  </span>
+                  <span className="font-mono text-[9.5px] tabular-nums text-[var(--ml-accent-text)]">
+                    {dropPreview.position.x}, {dropPreview.position.y}
+                  </span>
+                </div>
+                <div className="flex items-center justify-center opacity-85">
+                  <ComponentSymbol
+                    symbolCode={def.symbolCode}
+                    category={def.category}
+                    className="h-6.5 w-11"
+                  />
+                </div>
+                <div className="truncate text-center text-[11.5px] font-semibold text-[var(--ml-accent-text)] leading-tight">
+                  {def.displayName}
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Empty state overlay */}
-        {components.length === 0 && (
+        {components.length === 0 && !isDropActive && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
             <div className="pointer-events-auto max-w-sm rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 p-5 text-center shadow-sm backdrop-blur-sm">
               <div className="font-display text-base font-semibold text-[var(--ml-text-primary)]">

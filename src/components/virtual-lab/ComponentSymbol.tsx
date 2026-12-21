@@ -77,6 +77,27 @@ export function ComponentSymbol({
             />
           </>
         );
+      case 'SRC_DUAL':
+        return (
+          <>
+            <line x1="2" y1="14" x2="38" y2="14" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
+            <path
+              d="M 4 14 C 7 6, 11 6, 14 14 C 17 22, 21 22, 24 14 C 27 6, 31 6, 36 14"
+              fill="none"
+              stroke={accent}
+              strokeWidth="1.65"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 4 14 Q 8 22, 12 14 T 20 14 T 28 14 T 36 14"
+              fill="none"
+              stroke={accent}
+              strokeOpacity="0.45"
+              strokeWidth="1.15"
+              strokeLinecap="round"
+            />
+          </>
+        );
       case 'SRC_CARR':
         return (
           <>
@@ -100,6 +121,25 @@ export function ComponentSymbol({
             <line x1="29.5" y1="14" x2="37" y2="14" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.25" />
           </>
         );
+      case 'MOD_DSBSC':
+        return (
+          <>
+            <circle cx="20" cy="14" r="9.5" fill="none" stroke={accent} strokeWidth="1.6" strokeDasharray="3 2" />
+            <line x1="13.5" y1="7.5" x2="26.5" y2="20.5" stroke={accent} strokeWidth="1.5" strokeLinecap="round" />
+            <line x1="26.5" y1="7.5" x2="13.5" y2="20.5" stroke={accent} strokeWidth="1.5" strokeLinecap="round" />
+            <line x1="3" y1="14" x2="10.5" y2="14" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.25" />
+            <line x1="29.5" y1="14" x2="37" y2="14" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.25" />
+          </>
+        );
+      case 'MOD_SSB':
+        return (
+          <>
+            <rect x="6" y="4.5" width="28" height="19" rx="3" fill="none" stroke={accent} strokeWidth="1.45" />
+            <line x1="12" y1="19" x2="28" y2="19" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1" />
+            <line x1="20" y1="8" x2="20" y2="19" stroke="currentColor" strokeOpacity="0.3" strokeDasharray="2 2" strokeWidth="1" />
+            <path d="M 21.5 19 L 21.5 11 L 29 19" fill={accent} fillOpacity="0.2" stroke={accent} strokeWidth="1.5" strokeLinejoin="round" />
+          </>
+        );
       case 'MOD_FM':
         return (
           <>
@@ -111,6 +151,15 @@ export function ComponentSymbol({
               strokeWidth="1.45"
               strokeLinecap="round"
             />
+          </>
+        );
+      case 'MOD_PM':
+        return (
+          <>
+            <rect x="6" y="4.5" width="28" height="19" rx="3" fill="none" stroke={accent} strokeWidth="1.5" />
+            <path d="M 9 14 Q 13 6, 17 14" fill="none" stroke={accent} strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M 19 14 Q 23 22, 27 14 Q 29 9, 31 14" fill="none" stroke={accent} strokeWidth="1.5" strokeLinecap="round" />
+            <line x1="18" y1="7.5" x2="18" y2="20.5" stroke={accent} strokeOpacity="0.45" strokeDasharray="1.5 2" strokeWidth="1" />
           </>
         );
       case 'PROC_LPF':
@@ -127,6 +176,20 @@ export function ComponentSymbol({
             <line x1="20" y1="6" x2="20" y2="22" stroke={accent} strokeOpacity="0.4" strokeDasharray="2 2" strokeWidth="1" />
           </>
         );
+      case 'PROC_BPF':
+        return (
+          <>
+            <line x1="4" y1="22" x2="36" y2="22" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
+            <path
+              d="M 6 21 C 11 19, 13 9, 17 9 L 23 9 C 27 9, 29 19, 34 21"
+              fill="none"
+              stroke={accent}
+              strokeWidth="1.75"
+              strokeLinecap="round"
+            />
+            <line x1="20" y1="6" x2="20" y2="22" stroke={accent} strokeOpacity="0.35" strokeDasharray="2 2" strokeWidth="1" />
+          </>
+        );
       case 'PROC_AMP':
         return (
           <>
@@ -139,6 +202,30 @@ export function ComponentSymbol({
             />
             <line x1="2" y1="14" x2="9" y2="14" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.25" />
             <line x1="31" y1="14" x2="38" y2="14" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.25" />
+          </>
+        );
+      case 'PROC_ENV':
+        return (
+          <>
+            <line x1="3" y1="12" x2="11" y2="12" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.25" />
+            <path d="M 11 7 L 19 12 L 11 17 Z" fill="none" stroke={accent} strokeWidth="1.5" strokeLinejoin="round" />
+            <line x1="19" y1="7" x2="19" y2="17" stroke={accent} strokeWidth="1.6" strokeLinecap="round" />
+            <line x1="19" y1="12" x2="37" y2="12" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.25" />
+            <line x1="26" y1="12" x2="26" y2="17.5" stroke={accent} strokeWidth="1.35" />
+            <line x1="22.5" y1="17.5" x2="29.5" y2="17.5" stroke={accent} strokeWidth="1.5" />
+            <line x1="22.5" y1="21" x2="29.5" y2="21" stroke={accent} strokeWidth="1.5" />
+            <line x1="26" y1="21" x2="26" y2="24" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.25" />
+          </>
+        );
+      case 'PROC_COH':
+        return (
+          <>
+            <circle cx="15" cy="14" r="7.5" fill="none" stroke={accent} strokeWidth="1.5" />
+            <line x1="10.5" y1="9.5" x2="19.5" y2="18.5" stroke={accent} strokeWidth="1.4" strokeLinecap="round" />
+            <line x1="19.5" y1="9.5" x2="10.5" y2="18.5" stroke={accent} strokeWidth="1.4" strokeLinecap="round" />
+            <line x1="22.5" y1="14" x2="26" y2="14" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.25" />
+            <rect x="26" y="8" width="10" height="12" rx="2" fill="none" stroke={accent} strokeWidth="1.4" />
+            <path d="M 28.5 11.5 L 31 11.5 L 33.5 16.5" fill="none" stroke={accent} strokeWidth="1.3" strokeLinecap="round" />
           </>
         );
       case 'CH_AWGN':

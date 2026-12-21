@@ -67,7 +67,8 @@ export function clampZoom(zoom: number): number {
 }
 
 export function snapToGrid(value: number, gridSize: number = WORKBENCH_GRID_SIZE): number {
-  return Math.round(value / gridSize) * gridSize;
+  const snapped = Math.round(value / gridSize) * gridSize;
+  return snapped === 0 ? 0 : snapped;
 }
 
 export function snapPositionToGrid(
@@ -76,7 +77,9 @@ export function snapPositionToGrid(
   gridSize: number = WORKBENCH_GRID_SIZE
 ): VirtualComponentPosition {
   if (!enabled) {
-    return { x: Math.round(position.x), y: Math.round(position.y) };
+    const x = Math.round(position.x);
+    const y = Math.round(position.y);
+    return { x: x === 0 ? 0 : x, y: y === 0 ? 0 : y };
   }
   return {
     x: snapToGrid(position.x, gridSize),
@@ -194,32 +197,33 @@ export function computeFitViewport(
 
 /**
  * Picks a predictable, non-overlapping world position when a component is
- * placed via library click rather than dropped at explicit coordinates.
+ * placed via library click/tap rather than dropped at explicit coordinates.
+ * Defaults near the provided anchorCenter (e.g. current viewport center).
  */
 export function findNextPlacementPosition(
   existing: readonly VirtualComponentInstance[],
   width: number,
   height: number,
-  gridSnapEnabled: boolean
+  gridSnapEnabled: boolean,
+  anchorCenter: VirtualComponentPosition = { x: 0, y: 0 }
 ): VirtualComponentPosition {
-  const baseX = -width / 2;
-  const baseY = -height / 2;
+  const baseX = anchorCenter.x - width / 2;
+  const baseY = anchorCenter.y - height / 2;
 
   if (existing.length === 0) {
     return snapPositionToGrid({ x: baseX, y: baseY }, gridSnapEnabled);
   }
 
-  // Cascade slightly diagonally until no component shares nearly the exact origin
   const stepX = WORKBENCH_GRID_SIZE * 2;
   const stepY = WORKBENCH_GRID_SIZE * 2;
 
   for (let i = 0; i < 16; i++) {
-    const row = Math.floor(i / 4);
-    const col = i % 4;
+    const ringX = (i % 4) - 1;
+    const ringY = Math.floor(i / 4) - 1;
     const candidate = snapPositionToGrid(
       {
-        x: -240 + col * 216 + row * stepX,
-        y: -120 + row * 120 + (col % 2) * stepY,
+        x: baseX + ringX * (width + 32) + (ringY % 2) * stepX,
+        y: baseY + ringY * (height + 28),
       },
       gridSnapEnabled
     );
@@ -238,6 +242,23 @@ export function findNextPlacementPosition(
     },
     gridSnapEnabled
   );
+}
+
+/**
+ * Generates a unique human-readable label for a new instance without
+ * duplicating existing labels after deletions.
+ */
+export function nextUniqueDisplayName(
+  existing: readonly VirtualComponentInstance[],
+  baseName: string
+): string {
+  const used = new Set(existing.map((c) => c.displayName));
+  if (!used.has(baseName)) return baseName;
+  let index = 2;
+  while (used.has(`${baseName} ${index}`)) {
+    index += 1;
+  }
+  return `${baseName} ${index}`;
 }
 
 /**
@@ -307,6 +328,7 @@ export type VirtualLabAction =
       type: 'ADD_COMPONENT';
       definitionType: string;
       position?: VirtualComponentPosition;
+      anchorCenter?: VirtualComponentPosition;
     }
   | {
       type: 'SELECT_COMPONENT';
@@ -378,13 +400,7 @@ export function virtualLabReducer(
       if (!def) return state;
 
       const seq = state.nextSequence;
-      const sameTypeCount = state.components.filter(
-        (c) => c.definitionType === def.type
-      ).length;
-      const label =
-        sameTypeCount === 0
-          ? def.displayName
-          : `${def.displayName} ${sameTypeCount + 1}`;
+      const label = nextUniqueDisplayName(state.components, def.displayName);
 
       const position = action.position
         ? snapPositionToGrid(action.position, state.gridSnapEnabled)
@@ -392,7 +408,8 @@ export function virtualLabReducer(
             state.components,
             def.defaultDimensions.width,
             def.defaultDimensions.height,
-            state.gridSnapEnabled
+            state.gridSnapEnabled,
+            action.anchorCenter
           );
 
       const instance: VirtualComponentInstance = {
@@ -535,7 +552,10 @@ export function virtualLabReducer(
       const copy: VirtualComponentInstance = {
         ...source,
         id: `${source.definitionType}-${seq}`,
-        displayName: `${source.displayName} Copy`,
+        displayName: nextUniqueDisplayName(
+          state.components,
+          `${source.displayName} Copy`
+        ),
         position: nextPos,
         dimensions: { ...source.dimensions },
         params: { ...source.params },

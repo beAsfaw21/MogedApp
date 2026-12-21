@@ -1,7 +1,8 @@
-import { Copy, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { AlertCircle, Copy, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
 import {
   getCategoryMeta,
   getComponentDefinition,
+  validateComponentParams,
 } from '../../content/virtualLab/componentRegistry';
 import { ParameterSlider } from '../ui/ParameterSlider';
 import type {
@@ -35,12 +36,18 @@ export function PropertiesPanel({
   const definition = selectedComponent
     ? getComponentDefinition(selectedComponent.definitionType)
     : undefined;
+  const validationErrors =
+    selectedComponent && definition
+      ? validateComponentParams(definition, selectedComponent.params)
+      : {};
+  const validationErrorCount = Object.keys(validationErrors).length;
 
   const renderParamControl = (
     comp: VirtualComponentInstance,
     param: VirtualParameterDef
   ) => {
     const rawValue = comp.params[param.id] ?? param.defaultValue;
+    const errorMsg = validationErrors[param.id];
 
     if (param.type === 'number') {
       const numericValue =
@@ -48,21 +55,28 @@ export function PropertiesPanel({
           ? rawValue
           : Number(param.defaultValue);
       return (
-        <ParameterSlider
-          key={`${comp.id}-${param.id}`}
-          label={param.label}
-          value={numericValue}
-          min={param.min ?? 0}
-          max={param.max ?? 100}
-          step={param.step ?? 1}
-          defaultValue={Number(param.defaultValue)}
-          unit={param.unit}
-          precision={param.precision ?? 1}
-          hint={param.description}
-          showNumericInput
-          variant="compact"
-          onChange={(nextVal) => onUpdateParam(comp.id, param.id, nextVal)}
-        />
+        <div key={`${comp.id}-${param.id}`} className="py-3 first:pt-0 last:pb-0">
+          <ParameterSlider
+            label={param.label}
+            value={numericValue}
+            min={param.min ?? 0}
+            max={param.max ?? 100}
+            step={param.step ?? 1}
+            defaultValue={Number(param.defaultValue)}
+            unit={param.unit}
+            precision={param.precision ?? 1}
+            hint={param.description}
+            showNumericInput
+            variant="compact"
+            onChange={(nextVal) => onUpdateParam(comp.id, param.id, nextVal)}
+          />
+          {errorMsg && (
+            <p role="alert" className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-300">
+              <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>{errorMsg}</span>
+            </p>
+          )}
+        </div>
       );
     }
 
@@ -82,8 +96,11 @@ export function PropertiesPanel({
           <select
             id={selectId}
             value={String(rawValue)}
+            aria-invalid={Boolean(errorMsg)}
             onChange={(e) => onUpdateParam(comp.id, param.id, e.target.value)}
-            className="ml-select !min-h-[38px] w-full !rounded-lg !py-1.5 !text-xs"
+            className={`ml-select !min-h-[38px] w-full !rounded-lg !py-1.5 !text-xs ${
+              errorMsg ? '!border-rose-500/70' : ''
+            }`}
           >
             {(param.options ?? []).map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -91,10 +108,17 @@ export function PropertiesPanel({
               </option>
             ))}
           </select>
-          {param.description && (
-            <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
-              {param.description}
+          {errorMsg ? (
+            <p role="alert" className="flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-300">
+              <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>{errorMsg}</span>
             </p>
+          ) : (
+            param.description && (
+              <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
+                {param.description}
+              </p>
+            )
           )}
         </div>
       );
@@ -159,14 +183,24 @@ export function PropertiesPanel({
           id={textId}
           type="text"
           value={String(rawValue)}
+          aria-invalid={Boolean(errorMsg)}
           placeholder={param.placeholder}
           onChange={(e) => onUpdateParam(comp.id, param.id, e.target.value)}
-          className="ml-input !min-h-[38px] w-full !rounded-lg !py-1.5 !text-xs font-mono"
+          className={`ml-input !min-h-[38px] w-full !rounded-lg !py-1.5 !text-xs font-mono ${
+            errorMsg ? '!border-rose-500/70' : ''
+          }`}
         />
-        {param.description && (
-          <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
-            {param.description}
+        {errorMsg ? (
+          <p role="alert" className="flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-300">
+            <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>{errorMsg}</span>
           </p>
+        ) : (
+          param.description && (
+            <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
+              {param.description}
+            </p>
+          )
         )}
       </div>
     );
@@ -271,6 +305,11 @@ export function PropertiesPanel({
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
                   Parameters
+                  {validationErrorCount > 0 && (
+                    <span className="ml-1.5 text-rose-700 dark:text-rose-300">
+                      · {validationErrorCount} invalid
+                    </span>
+                  )}
                 </h3>
                 <button
                   type="button"

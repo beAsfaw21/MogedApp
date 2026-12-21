@@ -36,17 +36,25 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
 
   // Tablet / mobile single-focus panel switcher (< lg)
   const [mobilePanel, setMobilePanel] = useState<ResponsivePanelTab>('workbench');
+  const [activeDragType, setActiveDragType] = useState<string | null>(null);
 
   const selectedComponent =
     state.components.find((c) => c.id === state.selectedComponentId) ?? null;
 
-  const handleAddComponent = useCallback((definitionType: string) => {
-    dispatch({ type: 'ADD_COMPONENT', definitionType });
-    // On small screens, jump straight to workbench so user sees placed component
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-      setMobilePanel('workbench');
-    }
-  }, []);
+  const handleAddComponent = useCallback(
+    (definitionType: string) => {
+      const anchorCenter = {
+        x: Math.round(-state.viewport.panX / state.viewport.zoom),
+        y: Math.round(-state.viewport.panY / state.viewport.zoom),
+      };
+      dispatch({ type: 'ADD_COMPONENT', definitionType, anchorCenter });
+      // On small screens, jump straight to workbench so user sees placed component
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setMobilePanel('workbench');
+      }
+    },
+    [state.viewport.panX, state.viewport.panY, state.viewport.zoom]
+  );
 
   const handleAddComponentAt = useCallback(
     (definitionType: string, position: VirtualComponentPosition) => {
@@ -208,6 +216,8 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           >
             <ComponentLibraryPanel
               onAddComponent={handleAddComponent}
+              activeDragType={activeDragType}
+              onDragTypeChange={setActiveDragType}
               className="w-full"
             />
           </div>
@@ -223,6 +233,8 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
               selectedComponentId={state.selectedComponentId}
               viewport={state.viewport}
               gridSnapEnabled={state.gridSnapEnabled}
+              activeDragType={activeDragType}
+              onDragTypeChange={setActiveDragType}
               onSelectComponent={handleSelectComponent}
               onAddComponentAt={handleAddComponentAt}
               onMoveComponent={handleMoveComponent}
