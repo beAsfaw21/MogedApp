@@ -1,4 +1,4 @@
-import { useCallback, useReducer, useState } from 'react';
+import { useCallback, useMemo, useReducer, useState } from 'react';
 import { Layers, Package, SlidersHorizontal } from 'lucide-react';
 import { ComponentLibraryPanel } from '../../components/virtual-lab/ComponentLibraryPanel';
 import { ExperimentToolbar } from '../../components/virtual-lab/ExperimentToolbar';
@@ -6,10 +6,15 @@ import { OutputPanel } from '../../components/virtual-lab/OutputPanel';
 import { PropertiesPanel } from '../../components/virtual-lab/PropertiesPanel';
 import { WorkbenchCanvas } from '../../components/virtual-lab/WorkbenchCanvas';
 import {
+  analyzeCircuitGraph,
+  type CandidateConnection,
+} from './circuitGraph';
+import {
   createInitialVirtualLabState,
   virtualLabReducer,
 } from './virtualLabState';
 import type {
+  PendingConnectionDraft,
   VirtualComponentPosition,
   VirtualLabOutputTab,
   VirtualLabViewport,
@@ -40,6 +45,13 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
 
   const selectedComponent =
     state.components.find((c) => c.id === state.selectedComponentId) ?? null;
+  const selectedConnection =
+    state.connections.find((c) => c.id === state.selectedConnectionId) ?? null;
+
+  const graphAnalysis = useMemo(
+    () => analyzeCircuitGraph(state.components, state.connections),
+    [state.components, state.connections]
+  );
 
   const handleAddComponent = useCallback(
     (definitionType: string) => {
@@ -65,6 +77,26 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
 
   const handleSelectComponent = useCallback((componentId: string | null) => {
     dispatch({ type: 'SELECT_COMPONENT', componentId });
+  }, []);
+
+  const handleSelectConnection = useCallback((connectionId: string | null) => {
+    dispatch({ type: 'SELECT_CONNECTION', connectionId });
+  }, []);
+
+  const handleStartConnection = useCallback((draft: PendingConnectionDraft) => {
+    dispatch({ type: 'START_CONNECTION', draft });
+  }, []);
+
+  const handleCancelConnection = useCallback(() => {
+    dispatch({ type: 'CANCEL_CONNECTION' });
+  }, []);
+
+  const handleCreateConnection = useCallback((connection: CandidateConnection) => {
+    dispatch({ type: 'ADD_CONNECTION', connection });
+  }, []);
+
+  const handleDeleteConnection = useCallback((connectionId: string) => {
+    dispatch({ type: 'DELETE_CONNECTION', connectionId });
   }, []);
 
   const handleMoveComponent = useCallback(
@@ -155,6 +187,8 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
         <ExperimentToolbar
           componentCount={state.components.length}
           connectionCount={state.connections.length}
+          cycleCount={graphAnalysis.cycles.length}
+          openRequiredCount={graphAnalysis.incompleteRequiredInputs.length}
           runState={state.runState}
           showLibrary={showDesktopLibrary}
           showProperties={showDesktopProperties}
@@ -177,7 +211,10 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
               { id: 'workbench', label: 'Workbench', icon: Layers },
               {
                 id: 'properties',
-                label: selectedComponent ? 'Properties •' : 'Properties',
+                label:
+                  selectedComponent || selectedConnection
+                    ? 'Properties •'
+                    : 'Properties',
                 icon: SlidersHorizontal,
               },
             ] as const
@@ -230,12 +267,21 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           >
             <WorkbenchCanvas
               components={state.components}
+              connections={state.connections}
               selectedComponentId={state.selectedComponentId}
+              selectedConnectionId={state.selectedConnectionId}
+              pendingConnection={state.pendingConnection}
+              graphAnalysis={graphAnalysis}
               viewport={state.viewport}
               gridSnapEnabled={state.gridSnapEnabled}
               activeDragType={activeDragType}
               onDragTypeChange={setActiveDragType}
               onSelectComponent={handleSelectComponent}
+              onSelectConnection={handleSelectConnection}
+              onStartConnection={handleStartConnection}
+              onCancelConnection={handleCancelConnection}
+              onCreateConnection={handleCreateConnection}
+              onDeleteConnection={handleDeleteConnection}
               onAddComponentAt={handleAddComponentAt}
               onMoveComponent={handleMoveComponent}
               onDuplicateComponent={handleDuplicateComponent}
@@ -256,13 +302,18 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
             } shrink-0 lg:border-l border-[var(--ml-border)]`}
           >
             <PropertiesPanel
+              components={state.components}
+              connections={state.connections}
               selectedComponent={selectedComponent}
+              selectedConnection={selectedConnection}
+              graphAnalysis={graphAnalysis}
               totalComponentCount={state.components.length}
               onUpdateParam={handleUpdateParam}
               onRenameComponent={handleRenameComponent}
               onResetParams={handleResetParams}
               onDuplicateComponent={handleDuplicateComponent}
               onDeleteComponent={handleDeleteComponent}
+              onDeleteConnection={handleDeleteConnection}
               className="w-full"
             />
           </div>

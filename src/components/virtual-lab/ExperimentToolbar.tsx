@@ -14,6 +14,8 @@ import type { VirtualLabRunState } from '../../types/virtualLab';
 interface ExperimentToolbarProps {
   componentCount: number;
   connectionCount: number;
+  cycleCount?: number;
+  openRequiredCount?: number;
   runState: VirtualLabRunState;
   showLibrary: boolean;
   showProperties: boolean;
@@ -27,6 +29,8 @@ interface ExperimentToolbarProps {
 export function ExperimentToolbar({
   componentCount,
   connectionCount,
+  cycleCount = 0,
+  openRequiredCount = 0,
   runState,
   showLibrary,
   showProperties,
@@ -50,7 +54,7 @@ export function ExperimentToolbar({
 
   return (
     <div className="ml-card flex flex-wrap items-center justify-between gap-2.5 border-b px-3 py-2 sm:px-4">
-      {/* Left: Workspace title + honest foundation scope metadata */}
+      {/* Left: Workspace title + honest topology/phase status */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="min-w-0">
           <div className="flex items-baseline gap-2.5">
@@ -58,13 +62,29 @@ export function ExperimentToolbar({
               Virtual Lab
             </h1>
             <span className="hidden sm:inline text-xs text-[var(--ml-text-muted)] whitespace-nowrap">
-              Workspace foundation · Simulation pending
+              Circuit wiring &amp; validation · Simulation pending
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] font-mono text-[var(--ml-text-muted)] tabular-nums">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--ml-text-muted)] tabular-nums">
             <span>{componentCount} placed</span>
             <span aria-hidden="true">·</span>
-            <span>{connectionCount} wires</span>
+            <span>{connectionCount} wire{connectionCount === 1 ? '' : 's'}</span>
+            {cycleCount > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="text-rose-700 dark:text-rose-300 font-semibold">
+                  {cycleCount} cycle{cycleCount === 1 ? '' : 's'}
+                </span>
+              </>
+            )}
+            {cycleCount === 0 && openRequiredCount > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="text-amber-700 dark:text-amber-300">
+                  {openRequiredCount} open req
+                </span>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span>{runState === 'paused' ? 'Paused' : 'Standby'}</span>
           </div>

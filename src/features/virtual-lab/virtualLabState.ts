@@ -2,8 +2,14 @@ import {
   buildDefaultParams,
   getComponentDefinition,
 } from '../../content/virtualLab/componentRegistry';
+import {
+  analyzeCircuitGraph,
+  validateConnection,
+  type CandidateConnection,
+} from './circuitGraph';
 import type {
   ConnectionValidationResult,
+  PendingConnectionDraft,
   VirtualComponentInstance,
   VirtualComponentPosition,
   VirtualConnection,
@@ -45,6 +51,8 @@ export function createInitialVirtualLabState(): VirtualLabState {
     components: [],
     connections: [],
     selectedComponentId: null,
+    selectedConnectionId: null,
+    pendingConnection: null,
     viewport: { ...DEFAULT_VIEWPORT },
     runState: 'idle',
     activeOutputTab: 'time-domain',
@@ -52,12 +60,13 @@ export function createInitialVirtualLabState(): VirtualLabState {
       createLabMessage(
         'msg-init',
         'info',
-        'Workspace foundation ready',
-        'Place components from the equipment library to arrange a circuit layout. Circuit wiring and simulation execution will be added in upcoming phases.'
+        'Circuit workbench ready',
+        'Place analog components and click an output terminal to wire compatible inputs. Signal propagation and waveform computation are scheduled for the simulation-engine phase.'
       ),
     ],
     gridSnapEnabled: true,
     nextSequence: 1,
+    nextConnectionSequence: 1,
   };
 }
 
@@ -262,53 +271,13 @@ export function nextUniqueDisplayName(
 }
 
 /**
- * Structural validator prepared for the future connection engine.
- * Ensures source/target components exist, terminals match directions,
- * self-loops are disallowed, and duplicate links are prevented.
+ * Structural validator delegating to the reusable circuit connection engine.
  */
 export function validateCandidateConnection(
   state: Pick<VirtualLabState, 'components' | 'connections'>,
-  candidate: Omit<VirtualConnection, 'id'>
+  candidate: CandidateConnection
 ): ConnectionValidationResult {
-  if (candidate.sourceComponentId === candidate.targetComponentId) {
-    return { valid: false, reason: 'Cannot connect a component terminal to itself.' };
-  }
-
-  const sourceComp = state.components.find((c) => c.id === candidate.sourceComponentId);
-  const targetComp = state.components.find((c) => c.id === candidate.targetComponentId);
-
-  if (!sourceComp || !targetComp) {
-    return { valid: false, reason: 'Source or destination component does not exist.' };
-  }
-
-  const sourceDef = getComponentDefinition(sourceComp.definitionType);
-  const targetDef = getComponentDefinition(targetComp.definitionType);
-  if (!sourceDef || !targetDef) {
-    return { valid: false, reason: 'Component definition not found in registry.' };
-  }
-
-  const sourceTerm = sourceDef.terminals.find((t) => t.id === candidate.sourceTerminalId);
-  const targetTerm = targetDef.terminals.find((t) => t.id === candidate.targetTerminalId);
-
-  if (!sourceTerm || sourceTerm.direction !== 'output') {
-    return { valid: false, reason: 'Source terminal must be a valid output terminal.' };
-  }
-  if (!targetTerm || targetTerm.direction !== 'input') {
-    return { valid: false, reason: 'Destination terminal must be a valid input terminal.' };
-  }
-
-  const duplicate = state.connections.some(
-    (conn) =>
-      conn.sourceComponentId === candidate.sourceComponentId &&
-      conn.sourceTerminalId === candidate.sourceTerminalId &&
-      conn.targetComponentId === candidate.targetComponentId &&
-      conn.targetTerminalId === candidate.targetTerminalId
-  );
-  if (duplicate) {
-    return { valid: false, reason: 'This connection already exists.' };
-  }
-
-  return { valid: true };
+  return validateConnection(state, candidate);
 }
 
 function appendMessage(
@@ -333,6 +302,25 @@ export type VirtualLabAction =
   | {
       type: 'SELECT_COMPONENT';
       componentId: string | null;
+    }
+  | {
+      type: 'START_CONNECTION';
+      draft: PendingConnectionDraft;
+    }
+  | {
+      type: 'CANCEL_CONNECTION';
+    }
+  | {
+      type: 'ADD_CONNECTION';
+      connection: CandidateConnection;
+    }
+  | {
+      type: 'SELECT_CONNECTION';
+      connectionId: string | null;
+    }
+  | {
+      type: 'DELETE_CONNECTION';
+      connectionId: string;
     }
   | {
       type: 'MOVE_COMPONENT';
@@ -426,6 +414,8 @@ export function virtualLabReducer(
         ...state,
         components: [...state.components, instance],
         selectedComponentId: instance.id,
+        selectedConnectionId: null,
+        pendingConnection: null,
         nextSequence: seq + 1,
         messages: appendMessage(
           state.messages,
@@ -438,7 +428,12 @@ export function virtualLabReducer(
     }
 
     case 'SELECT_COMPONENT': {
-      if (state.selectedComponentId === action.componentId) return state;
+      if (
+        state.selectedComponentId === action.componentId &&
+        state.selectedConnectionId === null
+      ) {
+        return state;
+      }
       if (
         action.componentId !== null &&
         !state.components.some((c) => c.id === action.componentId)
@@ -448,6 +443,181 @@ export function virtualLabReducer(
       return {
         ...state,
         selectedComponentId: action.componentId,
+        selectedConnectionId: null,
+      };
+    }
+
+    case 'START_CONNECTION': {
+      const comp = state.components.find(
+        (c) => c.id === action.draft.sourceComponentId
+      );
+      if (!comp) return state;
+      const def = getComponentDefinition(comp.definitionType);
+      const term = def?.terminals.find((t) => t.id === action.draft.sourceTerminalId);
+      if (!term) return state;
+
+      if (term.direction !== 'output') {
+        const seq = state.nextSequence;
+        return {
+          ...state,
+          pendingConnection: null,
+          nextSequence: seq + 1,
+          messages: appendMessage(
+            state.messages,
+            'warning',
+            'Start from an output terminal',
+            `${comp.displayName} (${term.name}) is an input terminal. Select an output terminal first to begin wiring.`,
+            seq
+          ),
+        };
+      }
+
+      return {
+        ...state,
+        pendingConnection: { ...action.draft },
+        selectedConnectionId: null,
+      };
+    }
+
+    case 'CANCEL_CONNECTION': {
+      if (!state.pendingConnection) return state;
+      return {
+        ...state,
+        pendingConnection: null,
+      };
+    }
+
+    case 'ADD_CONNECTION': {
+      const seq = state.nextSequence;
+      const validation = validateConnection(state, action.connection);
+      if (!validation.valid || !validation.resolvedDomain) {
+        return {
+          ...state,
+          pendingConnection: null,
+          nextSequence: seq + 1,
+          messages: appendMessage(
+            state.messages,
+            'warning',
+            'Connection rejected',
+            validation.reason ?? 'The selected terminals cannot be connected.',
+            seq
+          ),
+        };
+      }
+
+      const sourceComp = state.components.find(
+        (c) => c.id === action.connection.sourceComponentId
+      )!;
+      const targetComp = state.components.find(
+        (c) => c.id === action.connection.targetComponentId
+      )!;
+      const sourceDef = getComponentDefinition(sourceComp.definitionType)!;
+      const targetDef = getComponentDefinition(targetComp.definitionType)!;
+      const sourceTerm = sourceDef.terminals.find(
+        (t) => t.id === action.connection.sourceTerminalId
+      )!;
+      const targetTerm = targetDef.terminals.find(
+        (t) => t.id === action.connection.targetTerminalId
+      )!;
+
+      const connSeq = state.nextConnectionSequence;
+      const createdAt = Date.now();
+      const newConn: VirtualConnection = {
+        id: `conn-${connSeq}`,
+        sourceComponentId: sourceComp.id,
+        sourceTerminalId: sourceTerm.id,
+        targetComponentId: targetComp.id,
+        targetTerminalId: targetTerm.id,
+        signalDomain: validation.resolvedDomain,
+        signalMetadata: {
+          domain: validation.resolvedDomain,
+          sourceDomain: sourceTerm.domain,
+          targetDomain: targetTerm.domain,
+          createdAt,
+        },
+      };
+
+      const nextConnections = [...state.connections, newConn];
+      const analysis = analyzeCircuitGraph(state.components, nextConnections);
+      const createdCycle = analysis.cycles.find((cycle) =>
+        cycle.connectionIds.includes(newConn.id)
+      );
+
+      let nextMessages = appendMessage(
+        state.messages,
+        'info',
+        'Wire connected',
+        `${sourceComp.displayName} (${sourceTerm.name}) → ${targetComp.displayName} (${targetTerm.name}) [${validation.resolvedDomain}].`,
+        seq
+      );
+      if (createdCycle) {
+        nextMessages = appendMessage(
+          nextMessages,
+          'error',
+          'Unsupported feedback loop detected',
+          createdCycle.reason,
+          seq + 1
+        );
+      }
+
+      return {
+        ...state,
+        connections: nextConnections,
+        selectedComponentId: null,
+        selectedConnectionId: newConn.id,
+        pendingConnection: null,
+        nextSequence: createdCycle ? seq + 2 : seq + 1,
+        nextConnectionSequence: connSeq + 1,
+        messages: nextMessages,
+      };
+    }
+
+    case 'SELECT_CONNECTION': {
+      if (
+        state.selectedConnectionId === action.connectionId &&
+        state.selectedComponentId === null
+      ) {
+        return state;
+      }
+      if (
+        action.connectionId !== null &&
+        !state.connections.some((c) => c.id === action.connectionId)
+      ) {
+        return state;
+      }
+      return {
+        ...state,
+        selectedConnectionId: action.connectionId,
+        selectedComponentId: null,
+        pendingConnection: null,
+      };
+    }
+
+    case 'DELETE_CONNECTION': {
+      const target = state.connections.find((c) => c.id === action.connectionId);
+      if (!target) return state;
+
+      const seq = state.nextSequence;
+      const sourceComp = state.components.find((c) => c.id === target.sourceComponentId);
+      const targetComp = state.components.find((c) => c.id === target.targetComponentId);
+
+      return {
+        ...state,
+        connections: state.connections.filter((c) => c.id !== action.connectionId),
+        selectedConnectionId:
+          state.selectedConnectionId === action.connectionId
+            ? null
+            : state.selectedConnectionId,
+        nextSequence: seq + 1,
+        messages: appendMessage(
+          state.messages,
+          'info',
+          'Wire removed',
+          sourceComp && targetComp
+            ? `Disconnected ${sourceComp.displayName} from ${targetComp.displayName}.`
+            : `Removed connection ${target.id}.`,
+          seq
+        ),
       };
     }
 
@@ -588,6 +758,13 @@ export function virtualLabReducer(
           conn.sourceComponentId !== action.componentId &&
           conn.targetComponentId !== action.componentId
       );
+      const removedWireCount = state.connections.length - remainingConnections.length;
+      const selectedConnStillExists =
+        state.selectedConnectionId !== null &&
+        remainingConnections.some((conn) => conn.id === state.selectedConnectionId);
+      const pendingStillValid =
+        state.pendingConnection !== null &&
+        state.pendingConnection.sourceComponentId !== action.componentId;
 
       return {
         ...state,
@@ -597,12 +774,18 @@ export function virtualLabReducer(
           state.selectedComponentId === action.componentId
             ? null
             : state.selectedComponentId,
+        selectedConnectionId: selectedConnStillExists
+          ? state.selectedConnectionId
+          : null,
+        pendingConnection: pendingStillValid ? state.pendingConnection : null,
         nextSequence: seq + 1,
         messages: appendMessage(
           state.messages,
           'info',
           `Removed ${target.displayName}`,
-          'Component deleted from workbench.',
+          removedWireCount > 0
+            ? `Component deleted along with ${removedWireCount} attached wire${removedWireCount === 1 ? '' : 's'}.`
+            : 'Component deleted from workbench.',
           seq
         ),
       };
@@ -653,23 +836,35 @@ export function virtualLabReducer(
     case 'REQUEST_RUN_SIMULATION': {
       const seq = state.nextSequence;
       const count = state.components.length;
-      const detail =
-        count === 0
-          ? 'No components are placed yet. Even once a circuit is built, signal propagation and waveform computation are scheduled for the upcoming simulation-engine phase.'
-          : `${count} component${count === 1 ? '' : 's'} placed. Circuit wiring and numerical signal propagation are not implemented in this workspace foundation phase, so no waveforms or measurements were generated.`;
+      const wireCount = state.connections.length;
+      const analysis = analyzeCircuitGraph(state.components, state.connections);
+
+      let severity: VirtualLabMessageSeverity = 'warning';
+      let title = 'Simulation execution is not yet connected';
+      let detail = '';
+
+      if (count === 0) {
+        detail =
+          'No components are placed yet. Add and wire analog components to validate circuit topology. Numerical waveform solving is scheduled for the next phase.';
+      } else if (analysis.cycles.length > 0) {
+        severity = 'error';
+        title = 'Circuit validation failed: unsupported feedback loop';
+        detail = `${analysis.cycles[0].reason} Also note that numerical simulation execution is not yet connected.`;
+      } else if (analysis.incompleteRequiredInputs.length > 0) {
+        const missing = analysis.incompleteRequiredInputs.length;
+        detail = `${count} component${count === 1 ? '' : 's'}, ${wireCount} wire${wireCount === 1 ? '' : 's'} — ${missing} required input${missing === 1 ? '' : 's'} still unconnected. Numerical simulation execution is not yet connected, so no waveforms were generated.`;
+      } else if (wireCount === 0) {
+        detail = `${count} component${count === 1 ? '' : 's'} placed with no wires connected. Wire output terminals to compatible inputs first; numerical simulation execution is not yet connected.`;
+      } else {
+        detail = `Topology valid (${count} components, ${wireCount} wire${wireCount === 1 ? '' : 's'}, acyclic order ready). Numerical signal propagation is not yet connected, so no waveforms or measurements were generated.`;
+      }
 
       return {
         ...state,
         runState: 'idle',
         activeOutputTab: 'messages',
         nextSequence: seq + 1,
-        messages: appendMessage(
-          state.messages,
-          'warning',
-          'Simulation execution is not yet connected',
-          detail,
-          seq
-        ),
+        messages: appendMessage(state.messages, severity, title, detail, seq),
       };
     }
 
@@ -682,6 +877,7 @@ export function virtualLabReducer(
       return {
         ...state,
         components: resetComponents,
+        pendingConnection: null,
         viewport: { ...DEFAULT_VIEWPORT },
         runState: 'idle',
         nextSequence: seq + 1,
@@ -690,7 +886,7 @@ export function virtualLabReducer(
           'info',
           'Workspace view and parameters reset',
           resetComponents.length > 0
-            ? 'Viewport recentered to 100% and placed component parameters restored to defaults.'
+            ? 'Viewport recentered to 100% and placed component parameters restored to defaults. Existing wiring was preserved.'
             : 'Viewport recentered to 100%.',
           seq
         ),
@@ -700,11 +896,14 @@ export function virtualLabReducer(
     case 'CLEAR_WORKSPACE': {
       const seq = state.nextSequence;
       const removed = state.components.length;
+      const removedWires = state.connections.length;
       return {
         ...state,
         components: [],
         connections: [],
         selectedComponentId: null,
+        selectedConnectionId: null,
+        pendingConnection: null,
         viewport: { ...DEFAULT_VIEWPORT },
         runState: 'idle',
         nextSequence: seq + 1,
@@ -713,7 +912,7 @@ export function virtualLabReducer(
           'info',
           'Workbench cleared',
           removed > 0
-            ? `Removed ${removed} component${removed === 1 ? '' : 's'} and reset viewport.`
+            ? `Removed ${removed} component${removed === 1 ? '' : 's'} and ${removedWires} wire${removedWires === 1 ? '' : 's'}, and reset viewport.`
             : 'Workbench was already empty.',
           seq
         ),

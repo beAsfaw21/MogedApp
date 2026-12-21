@@ -1,36 +1,59 @@
-import { AlertCircle, Copy, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  Copy,
+  RotateCcw,
+  SlidersHorizontal,
+  Trash2,
+  Unlink,
+} from 'lucide-react';
 import {
   getCategoryMeta,
   getComponentDefinition,
+  getTerminalMaxConnections,
   validateComponentParams,
 } from '../../content/virtualLab/componentRegistry';
+import { formatSignalDomainLabel } from '../../features/virtual-lab/circuitGraph';
 import { ParameterSlider } from '../ui/ParameterSlider';
 import type {
+  CircuitGraphAnalysis,
   VirtualComponentInstance,
+  VirtualConnection,
   VirtualParameterDef,
   VirtualParameterValue,
 } from '../../types/virtualLab';
 import { CATEGORY_ACCENT_STYLES, ComponentSymbol } from './ComponentSymbol';
 
 interface PropertiesPanelProps {
+  components: VirtualComponentInstance[];
+  connections: VirtualConnection[];
   selectedComponent: VirtualComponentInstance | null;
+  selectedConnection: VirtualConnection | null;
+  graphAnalysis: CircuitGraphAnalysis;
   totalComponentCount: number;
   onUpdateParam: (componentId: string, paramId: string, value: VirtualParameterValue) => void;
   onRenameComponent: (componentId: string, displayName: string) => void;
   onResetParams: (componentId: string) => void;
   onDuplicateComponent: (componentId: string) => void;
   onDeleteComponent: (componentId: string) => void;
+  onDeleteConnection: (connectionId: string) => void;
   className?: string;
 }
 
 export function PropertiesPanel({
+  components,
+  connections,
   selectedComponent,
+  selectedConnection,
+  graphAnalysis,
   totalComponentCount,
   onUpdateParam,
   onRenameComponent,
   onResetParams,
   onDuplicateComponent,
   onDeleteComponent,
+  onDeleteConnection,
   className = '',
 }: PropertiesPanelProps) {
   const definition = selectedComponent
@@ -41,6 +64,28 @@ export function PropertiesPanel({
       ? validateComponentParams(definition, selectedComponent.params)
       : {};
   const validationErrorCount = Object.keys(validationErrors).length;
+
+  const selectedConnectionSource = selectedConnection
+    ? components.find((c) => c.id === selectedConnection.sourceComponentId)
+    : undefined;
+  const selectedConnectionTarget = selectedConnection
+    ? components.find((c) => c.id === selectedConnection.targetComponentId)
+    : undefined;
+  const selectedConnectionSourceTerm =
+    selectedConnection && selectedConnectionSource
+      ? getComponentDefinition(selectedConnectionSource.definitionType)?.terminals.find(
+          (t) => t.id === selectedConnection.sourceTerminalId
+        )
+      : undefined;
+  const selectedConnectionTargetTerm =
+    selectedConnection && selectedConnectionTarget
+      ? getComponentDefinition(selectedConnectionTarget.definitionType)?.terminals.find(
+          (t) => t.id === selectedConnection.targetTerminalId
+        )
+      : undefined;
+  const selectedConnectionCycle = selectedConnection
+    ? graphAnalysis.cycles.find((c) => c.connectionIds.includes(selectedConnection.id))
+    : undefined;
 
   const renderParamControl = (
     comp: VirtualComponentInstance,
@@ -213,27 +258,111 @@ export function PropertiesPanel({
     >
       <div className="border-b border-[var(--ml-border-subtle)] px-3.5 py-3 flex items-center justify-between gap-2 shrink-0">
         <h2 className="font-display text-sm font-semibold text-[var(--ml-text-primary)]">
-          Properties
+          {selectedConnection ? 'Wire Properties' : 'Properties'}
         </h2>
-        {selectedComponent && (
+        {(selectedComponent || selectedConnection) && (
           <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)] truncate max-w-[140px]">
-            {selectedComponent.id}
+            {selectedConnection ? selectedConnection.id : selectedComponent?.id}
           </span>
         )}
       </div>
 
-      {!selectedComponent || !definition ? (
+      {selectedConnection ? (
+        <>
+          <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-4">
+            <div className="space-y-2">
+              <div className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
+                Signal Path
+              </div>
+              <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] p-3 space-y-2.5 text-xs">
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                    Source (OUT)
+                  </div>
+                  <div className="mt-0.5 font-semibold text-[var(--ml-text-primary)]">
+                    {selectedConnectionSource?.displayName ?? selectedConnection.sourceComponentId}
+                  </div>
+                  <div className="font-mono text-[11px] text-[var(--ml-text-muted)]">
+                    {selectedConnectionSourceTerm?.name ?? selectedConnection.sourceTerminalId}
+                    {selectedConnectionSourceTerm
+                      ? ` · ${selectedConnectionSourceTerm.domain}`
+                      : ''}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-center border-y border-[var(--ml-border-subtle)] py-1.5 text-[var(--ml-accent-text)]">
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </div>
+
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                    Destination (IN)
+                  </div>
+                  <div className="mt-0.5 font-semibold text-[var(--ml-text-primary)]">
+                    {selectedConnectionTarget?.displayName ?? selectedConnection.targetComponentId}
+                  </div>
+                  <div className="font-mono text-[11px] text-[var(--ml-text-muted)]">
+                    {selectedConnectionTargetTerm?.name ?? selectedConnection.targetTerminalId}
+                    {selectedConnectionTargetTerm
+                      ? ` · ${selectedConnectionTargetTerm.domain}`
+                      : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1 border-t border-[var(--ml-border-subtle)] pt-3 text-xs">
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[var(--ml-text-muted)]">Resolved Domain</span>
+                <span className="font-mono font-medium text-[var(--ml-text-primary)]">
+                  {formatSignalDomainLabel(selectedConnection.signalDomain)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[var(--ml-text-muted)]">Connection ID</span>
+                <span className="font-mono text-[11px] text-[var(--ml-text-body)]">
+                  {selectedConnection.id}
+                </span>
+              </div>
+            </div>
+
+            {selectedConnectionCycle && (
+              <div
+                role="alert"
+                className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300 space-y-1"
+              >
+                <div className="flex items-center gap-1.5 font-semibold">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Unsupported feedback loop</span>
+                </div>
+                <p className="leading-relaxed">{selectedConnectionCycle.reason}</p>
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-[var(--ml-border-subtle)] px-3.5 py-2.5 flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onDeleteConnection(selectedConnection.id)}
+              className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/8 px-2.5 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/16 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+            >
+              <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Delete Wire</span>
+            </button>
+          </div>
+        </>
+      ) : !selectedComponent || !definition ? (
         <div className="flex flex-1 flex-col items-center justify-center px-5 py-8 text-center">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)]">
             <SlidersHorizontal className="h-4.5 w-4.5" aria-hidden="true" />
           </div>
           <div className="mt-3 text-sm font-semibold text-[var(--ml-text-primary)]">
-            No component selected
+            Nothing selected
           </div>
-          <p className="mt-1 max-w-[22ch] text-xs leading-relaxed text-[var(--ml-text-muted)]">
+          <p className="mt-1 max-w-[23ch] text-xs leading-relaxed text-[var(--ml-text-muted)]">
             {totalComponentCount === 0
-              ? 'Place a component from the Equipment Library to inspect and configure its parameters.'
-              : 'Select any block on the workbench to inspect its terminals, coordinates, and parameters.'}
+              ? 'Place a component from the Equipment Library to inspect and wire its terminals.'
+              : 'Select any block or wire on the workbench to inspect its parameters, terminals, or signal path.'}
           </p>
         </div>
       ) : (
@@ -327,33 +456,102 @@ export function PropertiesPanel({
               </div>
             </div>
 
-            {/* Terminals manifest (prepared for future wiring) */}
+            {/* Terminals manifest with live connection state & disconnect actions */}
             <div className="space-y-1.5 pt-1 border-t border-[var(--ml-border-subtle)]">
               <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
                 Terminals
               </h3>
               <ul className="divide-y divide-[var(--ml-border-subtle)] text-xs">
-                {definition.terminals.map((term) => (
-                  <li
-                    key={term.id}
-                    className="flex items-center justify-between gap-2 py-1.5"
-                  >
-                    <div className="min-w-0">
-                      <span className="font-medium text-[var(--ml-text-primary)]">
-                        {term.name}
-                      </span>
-                      <span className="ml-1.5 text-[11px] text-[var(--ml-text-muted)]">
-                        · {term.domain}
-                      </span>
-                    </div>
-                    <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)] shrink-0">
-                      {term.direction === 'input' ? 'IN' : 'OUT'}
-                    </span>
-                  </li>
-                ))}
+                {definition.terminals.map((term) => {
+                  const attached = connections.filter((conn) =>
+                    term.direction === 'output'
+                      ? conn.sourceComponentId === selectedComponent.id &&
+                        conn.sourceTerminalId === term.id
+                      : conn.targetComponentId === selectedComponent.id &&
+                        conn.targetTerminalId === term.id
+                  );
+                  const maxConn = getTerminalMaxConnections(term);
+                  const statusLabel =
+                    attached.length === 0
+                      ? term.required
+                        ? 'Required'
+                        : 'Open'
+                      : Number.isFinite(maxConn)
+                      ? `${attached.length}/${maxConn}`
+                      : `${attached.length} wire${attached.length === 1 ? '' : 's'}`;
+
+                  return (
+                    <li key={term.id} className="py-2 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="font-medium text-[var(--ml-text-primary)]">
+                            {term.name}
+                          </span>
+                          <span className="ml-1.5 text-[11px] text-[var(--ml-text-muted)]">
+                            · {term.domain}
+                          </span>
+                        </div>
+                        <span
+                          className={`font-mono text-[10.5px] shrink-0 ${
+                            attached.length === 0 && term.required
+                              ? 'text-amber-700 dark:text-amber-300'
+                              : attached.length > 0
+                              ? 'text-[var(--ml-accent-text)]'
+                              : 'text-[var(--ml-text-muted)]'
+                          }`}
+                        >
+                          {term.direction === 'input' ? 'IN' : 'OUT'} · {statusLabel}
+                        </span>
+                      </div>
+
+                      {attached.length > 0 && (
+                        <ul className="space-y-1 pl-2 border-l border-[var(--ml-border)]">
+                          {attached.map((conn) => {
+                            const peerId =
+                              term.direction === 'output'
+                                ? conn.targetComponentId
+                                : conn.sourceComponentId;
+                            const peerTermId =
+                              term.direction === 'output'
+                                ? conn.targetTerminalId
+                                : conn.sourceTerminalId;
+                            const peerComp = components.find((c) => c.id === peerId);
+                            const peerTerm = peerComp
+                              ? getComponentDefinition(
+                                  peerComp.definitionType
+                                )?.terminals.find((t) => t.id === peerTermId)
+                              : undefined;
+
+                            return (
+                              <li
+                                key={conn.id}
+                                className="flex items-center justify-between gap-2 text-[11px] text-[var(--ml-text-muted)]"
+                              >
+                                <span className="truncate">
+                                  {term.direction === 'output' ? '→ ' : '← '}
+                                  {peerComp?.displayName ?? peerId} (
+                                  {peerTerm?.name ?? peerTermId})
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => onDeleteConnection(conn.id)}
+                                  title="Disconnect wire"
+                                  aria-label={`Disconnect ${conn.id}`}
+                                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[var(--ml-text-muted)] hover:bg-rose-500/12 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                                >
+                                  <Unlink className="h-3 w-3" aria-hidden="true" />
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
               <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
-                Terminal wiring will be enabled in the circuit connection phase.
+                Click any output terminal on the workbench, then select a highlighted input to wire.
               </p>
             </div>
           </div>

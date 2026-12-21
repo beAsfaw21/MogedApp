@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Copy,
   Grid,
@@ -8,6 +8,7 @@ import {
   MousePointer2,
   Plus,
   Trash2,
+  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -15,6 +16,12 @@ import {
   getCategoryMeta,
   getComponentDefinition,
 } from '../../content/virtualLab/componentRegistry';
+import {
+  getTerminalConnectionCount,
+  getTerminalWorldPosition,
+  validateConnection,
+  type CandidateConnection,
+} from '../../features/virtual-lab/circuitGraph';
 import {
   WORKBENCH_GRID_SIZE,
   WORKBENCH_MAX_ZOOM,
@@ -26,21 +33,34 @@ import {
   snapPositionToGrid,
 } from '../../features/virtual-lab/virtualLabState';
 import type {
+  CircuitGraphAnalysis,
+  PendingConnectionDraft,
   VirtualComponentInstance,
   VirtualComponentPosition,
+  VirtualConnection,
   VirtualLabViewport,
 } from '../../types/virtualLab';
 import { CATEGORY_ACCENT_STYLES, ComponentSymbol } from './ComponentSymbol';
 import { VIRTUAL_LAB_DRAG_MIME } from './ComponentLibraryPanel';
+import { WireLayer } from './WireLayer';
 
 interface WorkbenchCanvasProps {
   components: VirtualComponentInstance[];
+  connections: VirtualConnection[];
   selectedComponentId: string | null;
+  selectedConnectionId: string | null;
+  pendingConnection: PendingConnectionDraft | null;
+  graphAnalysis: CircuitGraphAnalysis;
   viewport: VirtualLabViewport;
   gridSnapEnabled: boolean;
   activeDragType?: string | null;
   onDragTypeChange?: (definitionType: string | null) => void;
   onSelectComponent: (id: string | null) => void;
+  onSelectConnection: (id: string | null) => void;
+  onStartConnection: (draft: PendingConnectionDraft) => void;
+  onCancelConnection: () => void;
+  onCreateConnection: (candidate: CandidateConnection) => void;
+  onDeleteConnection: (id: string) => void;
   onAddComponentAt: (definitionType: string, position: VirtualComponentPosition) => void;
   onMoveComponent: (id: string, position: VirtualComponentPosition, snap?: boolean) => void;
   onDuplicateComponent: (id: string) => void;
@@ -72,12 +92,21 @@ type PointerDragState =
 
 export function WorkbenchCanvas({
   components,
+  connections,
   selectedComponentId,
+  selectedConnectionId,
+  pendingConnection,
+  graphAnalysis,
   viewport,
   gridSnapEnabled,
   activeDragType = null,
   onDragTypeChange,
   onSelectComponent,
+  onSelectConnection,
+  onStartConnection,
+  onCancelConnection,
+  onCreateConnection,
+  onDeleteConnection,
   onAddComponentAt,
   onMoveComponent,
   onDuplicateComponent,
@@ -102,6 +131,10 @@ export function WorkbenchCanvas({
     position: VirtualComponentPosition;
   } | null>(null);
   const [cursorWorld, setCursorWorld] = useState<VirtualComponentPosition | null>(null);
+  const [hoveredTerminal, setHoveredTerminal] = useState<{
+    componentId: string;
+    terminalId: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!activeDragType) {
@@ -112,6 +145,105 @@ export function WorkbenchCanvas({
 
   const selectedComponent =
     components.find((c) => c.id === selectedComponentId) ?? null;
+
+  const cycleComponentIds = useMemo(
+    () => new Set(graphAnalysis.cycles.flatMap((c) => c.componentIds)),
+    [graphAnalysis.cycles]
+  );
+  const cycleConnectionIds = useMemo(
+    () => new Set(graphAnalysis.cycles.flatMap((c) => c.connectionIds)),
+    [graphAnalysis.cycles]
+  );
+  const missingRequiredSet = useMemo(
+    () =>
+      new Set(
+        graphAnalysis.incompleteRequiredInputs.map(
+          (item) => `${item.componentId}:${item.terminalId}`
+        )
+      ),
+    [graphAnalysis.incompleteRequiredInputs]
+  );
+
+  // Pending wire hover validation & snapped preview target
+  const wirePreview = useMemo(() => {
+    if (!pendingConnection) {
+      return {
+        endWorld: null as VirtualComponentPosition | null,
+        status: 'neutral' as 'neutral' | 'valid' | 'invalid',
+        feedbackText: null as string | null,
+      };
+    }
+
+    const sourceComp = components.find((c) => c.id === pendingConnection.sourceComponentId);
+    const sourceDef = sourceComp
+      ? getComponentDefinition(sourceComp.definitionType)
+      : undefined;
+    const sourceTerm = sourceDef?.terminals.find(
+      (t) => t.id === pendingConnection.sourceTerminalId
+    );
+    const baseText =
+      sourceComp && sourceTerm
+        ? `Wiring from ${sourceComp.displayName} (${sourceTerm.name} · ${sourceTerm.domain}) — select a highlighted input`
+        : 'Select a compatible input terminal to finish wiring';
+
+    if (hoveredTerminal) {
+      const targetComp = components.find((c) => c.id === hoveredTerminal.componentId);
+      const targetDef = targetComp
+        ? getComponentDefinition(targetComp.definitionType)
+        : undefined;
+      const targetPos =
+        targetComp && targetDef
+          ? getTerminalWorldPosition(targetComp, targetDef, hoveredTerminal.terminalId)
+          : null;
+
+      if (
+        hoveredTerminal.componentId === pendingConnection.sourceComponentId &&
+        hoveredTerminal.terminalId === pendingConnection.sourceTerminalId
+      ) {
+        return {
+          endWorld: cursorWorld,
+          status: 'neutral' as const,
+          feedbackText: baseText,
+        };
+      }
+
+      const check = validateConnection(
+        { components, connections },
+        {
+          sourceComponentId: pendingConnection.sourceComponentId,
+          sourceTerminalId: pendingConnection.sourceTerminalId,
+          targetComponentId: hoveredTerminal.componentId,
+          targetTerminalId: hoveredTerminal.terminalId,
+        }
+      );
+
+      if (check.valid) {
+        const targetTerm = targetDef?.terminals.find(
+          (t) => t.id === hoveredTerminal.terminalId
+        );
+        return {
+          endWorld: targetPos ?? cursorWorld,
+          status: 'valid' as const,
+          feedbackText:
+            sourceComp && sourceTerm && targetComp && targetTerm
+              ? `Connect ${sourceComp.displayName} (${sourceTerm.name}) → ${targetComp.displayName} (${targetTerm.name})`
+              : 'Click to connect',
+        };
+      }
+
+      return {
+        endWorld: targetPos ?? cursorWorld,
+        status: 'invalid' as const,
+        feedbackText: check.reason ?? 'Terminals are not compatible.',
+      };
+    }
+
+    return {
+      endWorld: cursorWorld,
+      status: 'neutral' as const,
+      feedbackText: baseText,
+    };
+  }, [components, connections, cursorWorld, hoveredTerminal, pendingConnection]);
 
   // Non-passive wheel listener for smooth zoom centered at pointer
   useEffect(() => {
@@ -160,11 +292,22 @@ export function WorkbenchCanvas({
       if (e.code === 'Space' && !spacePressed) {
         setSpacePressed(true);
       }
-      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedComponentId) {
-        e.preventDefault();
-        onDeleteComponent(selectedComponentId);
-      } else if (e.key === 'Escape' && selectedComponentId) {
-        onSelectComponent(null);
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selectedConnectionId) {
+          e.preventDefault();
+          onDeleteConnection(selectedConnectionId);
+        } else if (selectedComponentId) {
+          e.preventDefault();
+          onDeleteComponent(selectedComponentId);
+        }
+      } else if (e.key === 'Escape') {
+        if (pendingConnection) {
+          onCancelConnection();
+        } else if (selectedConnectionId) {
+          onSelectConnection(null);
+        } else if (selectedComponentId) {
+          onSelectComponent(null);
+        }
       } else if (
         selectedComponent &&
         (e.key === 'ArrowLeft' ||
@@ -207,11 +350,16 @@ export function WorkbenchCanvas({
     };
   }, [
     gridSnapEnabled,
+    onCancelConnection,
     onDeleteComponent,
+    onDeleteConnection,
     onMoveComponent,
     onSelectComponent,
+    onSelectConnection,
+    pendingConnection,
     selectedComponent,
     selectedComponentId,
+    selectedConnectionId,
     spacePressed,
   ]);
 
@@ -220,9 +368,17 @@ export function WorkbenchCanvas({
     const isLeftButton = e.button === 0;
     if (!isMiddleButton && !isLeftButton) return;
 
-    // Clicking empty background deselects active component in select mode
+    // Clicking empty background cancels active wiring or clears selection
     if (isLeftButton && toolMode === 'select' && !spacePressed) {
-      onSelectComponent(null);
+      if (pendingConnection) {
+        onCancelConnection();
+        return;
+      }
+      if (selectedConnectionId) {
+        onSelectConnection(null);
+      } else {
+        onSelectComponent(null);
+      }
     }
 
     const el = containerRef.current;
@@ -250,8 +406,18 @@ export function WorkbenchCanvas({
     }
     if (e.button !== 0) return;
 
-    // Ignore clicks on node action buttons
-    if ((e.target as HTMLElement).closest('button[data-node-action="true"]')) {
+    // Prevent component dragging while clicking terminals or node action buttons
+    if (
+      (e.target as HTMLElement).closest(
+        'button[data-node-action="true"], button[data-terminal-button="true"]'
+      )
+    ) {
+      return;
+    }
+
+    // Do not accidentally drag nodes while actively drawing a wire
+    if (pendingConnection) {
+      e.stopPropagation();
       return;
     }
 
@@ -272,6 +438,44 @@ export function WorkbenchCanvas({
       startWorldY: comp.position.y,
     };
     setDraggingId(comp.id);
+  };
+
+  const handleTerminalClick = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    componentId: string,
+    terminalId: string,
+    direction: 'input' | 'output'
+  ) => {
+    e.stopPropagation();
+    if (spacePressed || toolMode === 'pan') return;
+
+    if (!pendingConnection) {
+      onStartConnection({ sourceComponentId: componentId, sourceTerminalId: terminalId });
+      return;
+    }
+
+    // Clicking the active source terminal again cancels wiring
+    if (
+      pendingConnection.sourceComponentId === componentId &&
+      pendingConnection.sourceTerminalId === terminalId
+    ) {
+      onCancelConnection();
+      return;
+    }
+
+    // Clicking a different output terminal switches wiring source seamlessly
+    if (direction === 'output') {
+      onStartConnection({ sourceComponentId: componentId, sourceTerminalId: terminalId });
+      return;
+    }
+
+    // Completing connection on an input terminal (validation enforced in reducer)
+    onCreateConnection({
+      sourceComponentId: pendingConnection.sourceComponentId,
+      sourceTerminalId: pendingConnection.sourceTerminalId,
+      targetComponentId: componentId,
+      targetTerminalId: terminalId,
+    });
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -431,6 +635,8 @@ export function WorkbenchCanvas({
 
   const canvasCursorClass = isPanning
     ? 'cursor-grabbing'
+    : pendingConnection
+    ? 'cursor-crosshair'
     : toolMode === 'pan' || spacePressed
     ? 'cursor-grab'
     : 'cursor-default';
@@ -484,12 +690,17 @@ export function WorkbenchCanvas({
             transform: `translate3d(${viewport.panX}px, ${viewport.panY}px, 0) scale(${viewport.zoom})`,
           }}
         >
-          {/* SVG layer reserved for future circuit connection wires */}
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 overflow-visible"
-            width="1"
-            height="1"
+          {/* Circuit connection wires + live preview */}
+          <WireLayer
+            components={components}
+            connections={connections}
+            selectedConnectionId={selectedConnectionId}
+            cycleConnectionIds={cycleConnectionIds}
+            pendingConnection={pendingConnection}
+            previewEndWorld={wirePreview.endWorld}
+            previewStatus={wirePreview.status}
+            onSelectConnection={onSelectConnection}
+            onDeleteConnection={onDeleteConnection}
           />
 
           {/* Placed component nodes */}
@@ -499,6 +710,7 @@ export function WorkbenchCanvas({
 
             const isSelected = comp.id === selectedComponentId;
             const isDragging = comp.id === draggingId;
+            const inCycle = cycleComponentIds.has(comp.id);
             const accent = CATEGORY_ACCENT_STYLES[def.category];
             const inputs = def.terminals.filter((t) => t.direction === 'input');
             const outputs = def.terminals.filter((t) => t.direction === 'output');
@@ -513,6 +725,7 @@ export function WorkbenchCanvas({
                 onPointerDown={(e) => handleComponentPointerDown(e, comp)}
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (pendingConnection) return;
                   if (!spacePressed && toolMode === 'select') {
                     onSelectComponent(comp.id);
                   }
@@ -532,8 +745,18 @@ export function WorkbenchCanvas({
                 className={`pointer-events-auto absolute left-0 top-0 flex flex-col justify-between rounded-xl border bg-[var(--ml-bg-surface)] px-3 py-2.5 transition-shadow duration-150 ${
                   isSelected
                     ? 'border-[var(--ml-accent)] ring-2 ring-[var(--ml-accent)]/30 shadow-lg z-20'
+                    : inCycle
+                    ? 'border-rose-500/75 ring-1 ring-rose-500/30 shadow-sm z-10'
                     : 'border-[var(--ml-border-strong)] shadow-sm hover:border-[var(--ml-accent)]/60 z-10'
-                } ${isDragging ? 'cursor-grabbing' : toolMode === 'pan' || spacePressed ? 'cursor-grab' : 'cursor-move'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]`}
+                } ${
+                  isDragging
+                    ? 'cursor-grabbing'
+                    : pendingConnection
+                    ? 'cursor-default'
+                    : toolMode === 'pan' || spacePressed
+                    ? 'cursor-grab'
+                    : 'cursor-move'
+                } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]`}
               >
                 {/* Floating quick actions for selected component */}
                 {isSelected && (
@@ -570,36 +793,147 @@ export function WorkbenchCanvas({
                 {/* Input terminals (left side) */}
                 {inputs.map((term, idx) => {
                   const pct = ((idx + 1) / (inputs.length + 1)) * 100;
+                  const connCount = getTerminalConnectionCount(
+                    connections,
+                    comp.id,
+                    term.id,
+                    'input'
+                  );
+                  const isConnected = connCount > 0;
+                  const isMissingReq = missingRequiredSet.has(`${comp.id}:${term.id}`);
+
+                  let compatState: 'idle' | 'valid' | 'invalid' = 'idle';
+                  let title = `${term.name} (input · ${term.domain}${term.required ? ', required' : ', optional'})`;
+                  if (pendingConnection) {
+                    const check = validateConnection(
+                      { components, connections },
+                      {
+                        sourceComponentId: pendingConnection.sourceComponentId,
+                        sourceTerminalId: pendingConnection.sourceTerminalId,
+                        targetComponentId: comp.id,
+                        targetTerminalId: term.id,
+                      }
+                    );
+                    compatState = check.valid ? 'valid' : 'invalid';
+                    title = check.valid
+                      ? `Connect to ${comp.displayName} (${term.name})`
+                      : check.reason ?? title;
+                  } else if (isConnected) {
+                    title += ' — connected';
+                  }
+
+                  const dotClass =
+                    compatState === 'valid'
+                      ? 'border-emerald-600 bg-emerald-500 ring-4 ring-emerald-500/25 scale-115'
+                      : compatState === 'invalid'
+                      ? 'border-rose-500/50 bg-[var(--ml-bg-plot)] opacity-55'
+                      : isConnected
+                      ? term.domain === 'passband'
+                        ? 'border-[var(--ml-indigo)] bg-[var(--ml-indigo)]'
+                        : 'border-[var(--ml-accent)] bg-[var(--ml-accent)]'
+                      : isMissingReq
+                      ? 'border-amber-600/80 bg-[var(--ml-bg-plot)]'
+                      : 'border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] group-hover/term:border-[var(--ml-accent)]';
+
                   return (
-                    <div
+                    <button
                       key={term.id}
+                      type="button"
+                      data-terminal-button="true"
                       style={{ top: `${pct}%` }}
-                      title={`${term.name} (input · ${term.domain}) — wiring coming soon`}
-                      className="group/term absolute -left-[6px] -translate-y-1/2 flex items-center"
+                      title={title}
+                      aria-label={`${comp.displayName} ${term.name} input (${term.domain})`}
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                      }}
+                      onPointerEnter={() =>
+                        setHoveredTerminal({ componentId: comp.id, terminalId: term.id })
+                      }
+                      onPointerLeave={() =>
+                        setHoveredTerminal((prev) =>
+                          prev &&
+                          prev.componentId === comp.id &&
+                          prev.terminalId === term.id
+                            ? null
+                            : prev
+                        )
+                      }
+                      onClick={(e) => handleTerminalClick(e, comp.id, term.id, 'input')}
+                      className="group/term absolute -left-[12px] -translate-y-1/2 flex h-6 items-center pl-[5px] cursor-crosshair focus-visible:outline-none"
                     >
-                      <span className="h-3 w-3 rounded-full border-2 border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] group-hover/term:border-[var(--ml-accent)] transition-colors" />
+                      <span
+                        className={`h-3.5 w-3.5 rounded-full border-2 transition-all duration-120 group-focus-visible/term:ring-2 group-focus-visible/term:ring-[var(--ml-accent)] ${dotClass}`}
+                      />
                       <span className="ml-1.5 font-mono text-[9.5px] leading-none text-[var(--ml-text-muted)] pointer-events-none">
                         {term.name}
+                        {term.required && !isConnected ? '*' : ''}
                       </span>
-                    </div>
+                    </button>
                   );
                 })}
 
                 {/* Output terminals (right side) */}
                 {outputs.map((term, idx) => {
                   const pct = ((idx + 1) / (outputs.length + 1)) * 100;
+                  const connCount = getTerminalConnectionCount(
+                    connections,
+                    comp.id,
+                    term.id,
+                    'output'
+                  );
+                  const isConnected = connCount > 0;
+                  const isActiveSource =
+                    pendingConnection?.sourceComponentId === comp.id &&
+                    pendingConnection?.sourceTerminalId === term.id;
+
+                  const title = isActiveSource
+                    ? `Wiring from ${term.name} — click again or press Esc to cancel`
+                    : `${term.name} (output · ${term.domain}${isConnected ? `, ${connCount} connected` : ''}) — click to wire`;
+
+                  const dotClass = isActiveSource
+                    ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)] ring-4 ring-[var(--ml-accent)]/25 scale-115'
+                    : isConnected
+                    ? term.domain === 'passband'
+                      ? 'border-[var(--ml-indigo)] bg-[var(--ml-indigo)]'
+                      : 'border-[var(--ml-accent)] bg-[var(--ml-accent)]'
+                    : term.domain === 'passband'
+                    ? 'border-[var(--ml-indigo)]/80 bg-[var(--ml-bg-surface)] group-hover/term:bg-[var(--ml-indigo-soft)]'
+                    : 'border-[var(--ml-accent)]/85 bg-[var(--ml-bg-surface)] group-hover/term:bg-[var(--ml-accent-soft)]';
+
                   return (
-                    <div
+                    <button
                       key={term.id}
+                      type="button"
+                      data-terminal-button="true"
                       style={{ top: `${pct}%` }}
-                      title={`${term.name} (output · ${term.domain}) — wiring coming soon`}
-                      className="group/term absolute -right-[6px] -translate-y-1/2 flex items-center"
+                      title={title}
+                      aria-label={`${comp.displayName} ${term.name} output (${term.domain})`}
+                      aria-pressed={isActiveSource}
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                      }}
+                      onPointerEnter={() =>
+                        setHoveredTerminal({ componentId: comp.id, terminalId: term.id })
+                      }
+                      onPointerLeave={() =>
+                        setHoveredTerminal((prev) =>
+                          prev &&
+                          prev.componentId === comp.id &&
+                          prev.terminalId === term.id
+                            ? null
+                            : prev
+                        )
+                      }
+                      onClick={(e) => handleTerminalClick(e, comp.id, term.id, 'output')}
+                      className="group/term absolute -right-[12px] -translate-y-1/2 flex h-6 items-center pr-[5px] cursor-crosshair focus-visible:outline-none"
                     >
                       <span className="mr-1.5 font-mono text-[9.5px] leading-none text-[var(--ml-text-muted)] pointer-events-none">
                         {term.name}
                       </span>
-                      <span className="h-3 w-3 rounded-full border-2 border-[var(--ml-accent)]/75 bg-[var(--ml-bg-surface)] group-hover/term:bg-[var(--ml-accent-soft)] transition-colors" />
-                    </div>
+                      <span
+                        className={`h-3.5 w-3.5 rounded-full border-2 transition-all duration-120 group-focus-visible/term:ring-2 group-focus-visible/term:ring-[var(--ml-accent)] ${dotClass}`}
+                      />
+                    </button>
                   );
                 })}
 
@@ -713,6 +1047,35 @@ export function WorkbenchCanvas({
                 </button>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Active wiring feedback bar (desktop & mobile cancel control) */}
+        {pendingConnection && wirePreview.feedbackText && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`absolute left-1/2 top-3 z-30 flex max-w-[calc(100%-7.5rem)] -translate-x-1/2 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-md backdrop-blur-sm ${
+              wirePreview.status === 'valid'
+                ? 'border-emerald-500/50 bg-[var(--ml-bg-surface)]/95 text-emerald-700 dark:text-emerald-300'
+                : wirePreview.status === 'invalid'
+                ? 'border-rose-500/50 bg-[var(--ml-bg-surface)]/95 text-rose-700 dark:text-rose-300'
+                : 'border-[var(--ml-accent)]/50 bg-[var(--ml-bg-surface)]/95 text-[var(--ml-text-primary)]'
+            }`}
+          >
+            <span className="truncate">{wirePreview.feedbackText}</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onCancelConnection();
+              }}
+              aria-label="Cancel wiring"
+              className="inline-flex h-6 items-center gap-1 rounded px-1.5 text-[11px] font-semibold text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] shrink-0 cursor-pointer"
+            >
+              <X className="h-3 w-3" aria-hidden="true" />
+              <span className="hidden sm:inline">Cancel</span>
+            </button>
           </div>
         )}
 

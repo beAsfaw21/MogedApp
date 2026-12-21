@@ -1,10 +1,12 @@
 import type {
   ParameterValidationResult,
+  TerminalSignalDomain,
   VirtualCategoryMeta,
   VirtualComponentDefinition,
   VirtualLabCategory,
   VirtualParameterDef,
   VirtualParameterValue,
+  VirtualTerminalDef,
 } from '../../types/virtualLab';
 
 /**
@@ -282,6 +284,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         side: 'left',
         domain: 'baseband',
         description: 'Baseband message input m(t).',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'carrier-in',
@@ -289,7 +293,9 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'passband',
-        description: 'Optional external carrier oscillator input.',
+        description: 'Optional external carrier oscillator input (uses internal fc when unconnected).',
+        required: false,
+        maxConnections: 1,
       },
       {
         id: 'rf-out',
@@ -368,6 +374,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         side: 'left',
         domain: 'baseband',
         description: 'Baseband message input m(t).',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'carrier-in',
@@ -375,7 +383,9 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'passband',
-        description: 'Reference carrier input c(t).',
+        description: 'Optional reference carrier input c(t) (uses internal fc when unconnected).',
+        required: false,
+        maxConnections: 1,
       },
       {
         id: 'rf-out',
@@ -446,6 +456,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         side: 'left',
         domain: 'baseband',
         description: 'Baseband message signal input m(t).',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'rf-out',
@@ -525,6 +537,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         side: 'left',
         domain: 'baseband',
         description: 'Baseband modulating signal m(t).',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'rf-out',
@@ -607,6 +621,9 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'baseband',
+        description: 'Baseband phase-modulating signal m(t).',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'rf-out',
@@ -677,6 +694,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'any',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'out',
@@ -743,6 +762,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'passband',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'out',
@@ -810,6 +831,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'any',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'out',
@@ -860,6 +883,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'passband',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'out',
@@ -923,6 +948,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'passband',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'lo-in',
@@ -930,6 +957,9 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'passband',
+        description: 'Optional external local oscillator input (uses internal LO when unconnected).',
+        required: false,
+        maxConnections: 1,
       },
       {
         id: 'out',
@@ -1001,6 +1031,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'any',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'out',
@@ -1071,6 +1103,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'any',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'out',
@@ -1130,6 +1164,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         side: 'left',
         domain: 'any',
         description: 'Primary voltage probe channel.',
+        required: true,
+        maxConnections: 1,
       },
       {
         id: 'ch2',
@@ -1137,7 +1173,9 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         direction: 'input',
         side: 'left',
         domain: 'any',
-        description: 'Secondary reference probe channel.',
+        description: 'Optional secondary reference probe channel.',
+        required: false,
+        maxConnections: 1,
       },
     ],
     parameters: [
@@ -1199,6 +1237,8 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
         side: 'left',
         domain: 'any',
         description: 'Signal input to analyze in frequency domain.',
+        required: true,
+        maxConnections: 1,
       },
     ],
     parameters: [
@@ -1389,4 +1429,43 @@ export function filterComponentDefinitions(
       def.metadata.tags.some((tag) => tag.toLowerCase().includes(q))
     );
   });
+}
+
+/**
+ * Single source of truth for analog signal-domain compatibility between
+ * a source output terminal and a destination input terminal.
+ */
+export function areSignalDomainsCompatible(
+  sourceDomain: TerminalSignalDomain,
+  targetDomain: TerminalSignalDomain
+): boolean {
+  if (sourceDomain === 'control' || targetDomain === 'control') {
+    return sourceDomain === 'control' && targetDomain === 'control';
+  }
+  if (sourceDomain === 'any' || targetDomain === 'any') {
+    return true;
+  }
+  return sourceDomain === targetDomain;
+}
+
+/**
+ * Resolves the effective signal domain carried along a valid connection.
+ */
+export function resolveConnectionDomain(
+  sourceDomain: TerminalSignalDomain,
+  targetDomain: TerminalSignalDomain
+): TerminalSignalDomain {
+  if (sourceDomain === 'any' && targetDomain !== 'any') return targetDomain;
+  return sourceDomain;
+}
+
+/**
+ * Effective connection capacity for a terminal.
+ * Inputs default to single-driver (1); outputs allow unlimited fan-out (Infinity).
+ */
+export function getTerminalMaxConnections(terminal: VirtualTerminalDef): number {
+  if (typeof terminal.maxConnections === 'number') {
+    return terminal.maxConnections;
+  }
+  return terminal.direction === 'input' ? 1 : Number.POSITIVE_INFINITY;
 }

@@ -149,7 +149,7 @@ export function OutputPanel({
                 Time-Domain Waveform Area
               </div>
               <p className="mt-1 max-w-md text-xs leading-relaxed text-[var(--ml-text-muted)]">
-                No waveform data is displayed yet. Oscilloscope traces will render here once circuit connections and the numerical simulation engine are implemented.
+                No waveform data is displayed yet. Oscilloscope traces will render here once the numerical simulation engine is connected to your wired circuit.
               </p>
             </div>
           )}
@@ -161,7 +161,7 @@ export function OutputPanel({
                 Frequency-Domain Spectrum Area
               </div>
               <p className="mt-1 max-w-md text-xs leading-relaxed text-[var(--ml-text-muted)]">
-                No spectral data is displayed yet. Single-sided FFT magnitude plots will appear here when a connected circuit executes through the solver.
+                No spectral data is displayed yet. Single-sided FFT magnitude plots will appear here when a validated circuit executes through the solver.
               </p>
             </div>
           )}

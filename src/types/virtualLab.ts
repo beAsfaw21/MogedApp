@@ -26,6 +26,10 @@ export interface VirtualTerminalDef {
   side: TerminalSide;
   domain: TerminalSignalDomain;
   description?: string;
+  /** Whether a circuit graph flags this terminal as incomplete when unconnected. */
+  required?: boolean;
+  /** Maximum simultaneous connections permitted on this terminal (default: 1 for input, unlimited for output). */
+  maxConnections?: number;
 }
 
 export type VirtualParameterType = 'number' | 'select' | 'boolean' | 'text';
@@ -123,10 +127,17 @@ export interface VirtualComponentInstance {
   createdAt: number;
 }
 
+export interface ConnectionSignalMetadata {
+  domain: TerminalSignalDomain;
+  sourceDomain: TerminalSignalDomain;
+  targetDomain: TerminalSignalDomain;
+  createdAt: number;
+}
+
 /**
- * Prepared topology model for the future connection engine.
- * Each connection identifies its source component/output terminal
- * and destination component/input terminal.
+ * Strongly typed topology edge independent of SVG wire rendering.
+ * Each connection identifies its source component/output terminal,
+ * destination component/input terminal, and resolved signal domain.
  */
 export interface VirtualConnection {
   id: string;
@@ -134,8 +145,15 @@ export interface VirtualConnection {
   sourceTerminalId: string;
   targetComponentId: string;
   targetTerminalId: string;
+  signalDomain: TerminalSignalDomain;
+  signalMetadata?: ConnectionSignalMetadata;
   label?: string;
   metadata?: Record<string, string | number | boolean>;
+}
+
+export interface PendingConnectionDraft {
+  sourceComponentId: string;
+  sourceTerminalId: string;
 }
 
 export interface VirtualLabViewport {
@@ -166,15 +184,86 @@ export interface VirtualLabState {
   components: VirtualComponentInstance[];
   connections: VirtualConnection[];
   selectedComponentId: string | null;
+  selectedConnectionId: string | null;
+  pendingConnection: PendingConnectionDraft | null;
   viewport: VirtualLabViewport;
   runState: VirtualLabRunState;
   activeOutputTab: VirtualLabOutputTab;
   messages: VirtualLabMessage[];
   gridSnapEnabled: boolean;
   nextSequence: number;
+  nextConnectionSequence: number;
 }
+
+export type ConnectionValidationCode =
+  | 'self-connection'
+  | 'missing-component'
+  | 'missing-definition'
+  | 'missing-terminal'
+  | 'invalid-direction'
+  | 'incompatible-domain'
+  | 'duplicate-connection'
+  | 'source-capacity-exceeded'
+  | 'target-capacity-exceeded';
 
 export interface ConnectionValidationResult {
   valid: boolean;
+  code?: ConnectionValidationCode;
   reason?: string;
+  resolvedDomain?: TerminalSignalDomain;
+}
+
+export type CircuitCycleClassification =
+  | 'supported-feedback'
+  | 'unsupported-feedback';
+
+export interface CircuitCycleInfo {
+  id: string;
+  classification: CircuitCycleClassification;
+  componentIds: string[];
+  connectionIds: string[];
+  reason: string;
+}
+
+export interface IncompleteRequiredInput {
+  componentId: string;
+  componentName: string;
+  terminalId: string;
+  terminalName: string;
+  domain: TerminalSignalDomain;
+}
+
+export interface BranchingOutputInfo {
+  componentId: string;
+  componentName: string;
+  terminalId: string;
+  terminalName: string;
+  connectionIds: string[];
+  targetCount: number;
+}
+
+export interface CircuitValidationIssue {
+  id: string;
+  severity: VirtualLabMessageSeverity;
+  code:
+    | 'unsupported-feedback'
+    | 'incomplete-required-input'
+    | 'disconnected-component'
+    | 'multiple-subcircuits';
+  title: string;
+  detail: string;
+  componentIds: string[];
+  connectionIds: string[];
+}
+
+export interface CircuitGraphAnalysis {
+  connectedComponents: string[][];
+  disconnectedComponentIds: string[];
+  incompleteRequiredInputs: IncompleteRequiredInput[];
+  branchingOutputs: BranchingOutputInfo[];
+  executionOrder: string[];
+  hasCycles: boolean;
+  cycles: CircuitCycleInfo[];
+  issues: CircuitValidationIssue[];
+  isReadyForSimulation: boolean;
 }
