@@ -56,6 +56,19 @@ import {
   type MobileSimulationParamsState,
   type SimulationPresetMode,
 } from './mobileSimulationGuides';
+import { QuizModal } from '../components/quiz/QuizModal';
+import { QuizTriggerCard } from '../components/quiz/QuizTriggerCard';
+import {
+  getQuizByTopicId,
+  getSectionQuiz,
+  loadQuizProgress,
+} from '../content/quizzes/quizRegistry';
+import type {
+  QuizBestResult,
+  QuizModule,
+  QuizProgressMap,
+  QuizStudyLink,
+} from '../types/quiz';
 import {
   handleRovingMenuKeyDown,
   handleRovingTabKeyDown,
@@ -638,6 +651,7 @@ function MobileChapterReader({
             chapterNumber={chapter.number}
             topic={activeTopic}
             lessonTab={lessonTab}
+            onSelectLessonTab={handleChangeSection}
             onNavigate={onNavigate}
           />
 
@@ -724,6 +738,7 @@ interface MobileTopicWorkspaceProps {
   chapterNumber: number;
   topic: TopicModule;
   lessonTab: LessonTab;
+  onSelectLessonTab: (tab: LessonTab) => void;
   onNavigate: NavigateFn;
 }
 
@@ -731,6 +746,7 @@ function MobileTopicWorkspace({
   chapterNumber,
   topic,
   lessonTab,
+  onSelectLessonTab,
   onNavigate,
 }: MobileTopicWorkspaceProps) {
   const [expandedConceptId, setExpandedConceptId] = useState<string | null>(
@@ -740,6 +756,31 @@ function MobileTopicWorkspace({
   const [showDerivations, setShowDerivations] = useState(false);
   const [angleMode, setAngleMode] = useState<AngleMode>('fm');
   const [showMisconceptions, setShowMisconceptions] = useState(false);
+  const [activeQuiz, setActiveQuiz] = useState<QuizModule | null>(null);
+  const [quizProgress, setQuizProgress] = useState<QuizProgressMap>(() => loadQuizProgress());
+
+  const topicQuiz = useMemo(() => getQuizByTopicId(topic.id), [topic.id]);
+  const conceptsQuiz = useMemo(() => getSectionQuiz(topic.id, 'section-concepts'), [topic.id]);
+  const equationsQuiz = useMemo(() => getSectionQuiz(topic.id, 'section-equations'), [topic.id]);
+  const simulationQuiz = useMemo(() => getSectionQuiz(topic.id, 'section-simulation'), [topic.id]);
+
+  const handleQuizResultSaved = (quizId: string, result: QuizBestResult) => {
+    setQuizProgress((prev) => ({ ...prev, [quizId]: result }));
+  };
+
+  const handleNavigateFromQuiz = (link: QuizStudyLink) => {
+    if (link.topicId && link.topicId !== topic.id) {
+      onNavigate('chapter-detail', {
+        chapterId: link.chapterId,
+        topicId: link.topicId,
+        sectionId: link.sectionId,
+      });
+      return;
+    }
+    const targetTab = mapSectionToLessonTab(link.sectionId, topicHasSimulation(topic));
+    onSelectLessonTab(targetTab);
+    scrollToTopRespectingMotion();
+  };
 
   // Simulation controls state (kept alive across Read/Maths/Check switches!)
   const simMeta = useMemo(() => resolveTopicSimulationMeta(topic), [topic]);
@@ -1791,6 +1832,14 @@ function MobileTopicWorkspace({
             )}
           </div>
         )}
+        {simulationQuiz && (
+          <QuizTriggerCard
+            quiz={simulationQuiz}
+            variant="section"
+            bestResult={quizProgress[simulationQuiz.id]}
+            onOpen={setActiveQuiz}
+          />
+        )}
       </div>
       )}
 
@@ -2003,6 +2052,23 @@ function MobileTopicWorkspace({
             </div>
           )}
 
+          {conceptsQuiz && (
+            <QuizTriggerCard
+              quiz={conceptsQuiz}
+              variant="section"
+              bestResult={quizProgress[conceptsQuiz.id]}
+              onOpen={setActiveQuiz}
+            />
+          )}
+
+          {topicQuiz && (
+            <QuizTriggerCard
+              quiz={topicQuiz}
+              variant="topic"
+              bestResult={quizProgress[topicQuiz.id]}
+              onOpen={setActiveQuiz}
+            />
+          )}
         </div>
       )}
 
@@ -2106,8 +2172,23 @@ function MobileTopicWorkspace({
             </div>
           )}
 
+          {equationsQuiz && (
+            <QuizTriggerCard
+              quiz={equationsQuiz}
+              variant="section"
+              bestResult={quizProgress[equationsQuiz.id]}
+              onOpen={setActiveQuiz}
+            />
+          )}
         </div>
       )}
+
+      <QuizModal
+        quiz={activeQuiz}
+        onClose={() => setActiveQuiz(null)}
+        onResultSaved={handleQuizResultSaved}
+        onNavigateToStudyLink={handleNavigateFromQuiz}
+      />
     </div>
   );
 }

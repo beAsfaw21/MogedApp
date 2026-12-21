@@ -42,8 +42,16 @@ import {
   ensureAdequateSampling,
   runSimulation,
 } from '../../simulation-engine/engine';
+import { QuizModal } from '../../components/quiz/QuizModal';
+import { QuizTriggerCard } from '../../components/quiz/QuizTriggerCard';
+import {
+  getQuizByTopicId,
+  getSectionQuiz,
+  loadQuizProgress,
+} from '../../content/quizzes/quizRegistry';
 import { scrollIntoViewRespectingMotion } from '../../utils/motion';
 import type { TopicModule } from '../../types/curriculum';
+import type { QuizBestResult, QuizModule, QuizProgressMap, QuizStudyLink } from '../../types/quiz';
 import type { SimulationConfig, WaveformType } from '../../types/simulation';
 
 interface ChapterWorkspaceProps {
@@ -513,6 +521,38 @@ function TopicRenderer({
 }: TopicRendererProps) {
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [mobileOpenSections, setMobileOpenSections] = useState<Record<string, boolean>>({});
+  const [activeQuiz, setActiveQuiz] = useState<QuizModule | null>(null);
+  const [quizProgress, setQuizProgress] = useState<QuizProgressMap>(() => loadQuizProgress());
+
+  const topicQuiz = useMemo(() => getQuizByTopicId(topic.id), [topic.id]);
+  const conceptsQuiz = useMemo(() => getSectionQuiz(topic.id, 'section-concepts'), [topic.id]);
+  const equationsQuiz = useMemo(() => getSectionQuiz(topic.id, 'section-equations'), [topic.id]);
+  const simulationQuiz = useMemo(() => getSectionQuiz(topic.id, 'section-simulation'), [topic.id]);
+
+  const handleQuizResultSaved = (quizId: string, result: QuizBestResult) => {
+    setQuizProgress((prev) => ({ ...prev, [quizId]: result }));
+  };
+
+  const handleNavigateFromQuiz = (link: QuizStudyLink) => {
+    if (!link.sectionId) return;
+    if (link.sectionId === 'section-concepts' || link.sectionId === 'section-derivations') {
+      setMobileOpenSections((prev) => ({
+        ...prev,
+        ...(link.sectionId === 'section-concepts' ? { concepts: true } : { derivations: true }),
+      }));
+    }
+    window.setTimeout(() => {
+      const target = document.getElementById(link.sectionId!);
+      if (target) {
+        scrollIntoViewRespectingMotion(target, 'center');
+        setHighlightedId(link.sectionId!);
+        window.setTimeout(() => {
+          setHighlightedId((curr) => (curr === link.sectionId ? null : curr));
+        }, 2800);
+      }
+    }, 60);
+  };
+
   const toggleMobileSection = (key: string) => {
     setMobileOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
@@ -1003,6 +1043,14 @@ function TopicRenderer({
             </div>
           </MobileCollapsibleBlock>
         </div>
+        {conceptsQuiz && (
+          <QuizTriggerCard
+            quiz={conceptsQuiz}
+            variant="section"
+            bestResult={quizProgress[conceptsQuiz.id]}
+            onOpen={setActiveQuiz}
+          />
+        )}
       </section>
 
       {/* 6 & 7. Mathematical Equations & Derivations */}
@@ -1111,6 +1159,14 @@ function TopicRenderer({
               </div>
             </MobileCollapsibleBlock>
           </div>
+        )}
+        {equationsQuiz && (
+          <QuizTriggerCard
+            quiz={equationsQuiz}
+            variant="section"
+            bestResult={quizProgress[equationsQuiz.id]}
+            onOpen={setActiveQuiz}
+          />
         )}
       </section>
 
@@ -1681,6 +1737,14 @@ function TopicRenderer({
               </div>
             </>
           )}
+          {simulationQuiz && (
+            <QuizTriggerCard
+              quiz={simulationQuiz}
+              variant="section"
+              bestResult={quizProgress[simulationQuiz.id]}
+              onOpen={setActiveQuiz}
+            />
+          )}
         </section>
       )}
 
@@ -1782,6 +1846,23 @@ function TopicRenderer({
         </MobileCollapsibleBlock>
       </section>
       )}
+
+      {/* Optional Topic Knowledge Check */}
+      {topicQuiz && (
+        <QuizTriggerCard
+          quiz={topicQuiz}
+          variant="topic"
+          bestResult={quizProgress[topicQuiz.id]}
+          onOpen={setActiveQuiz}
+        />
+      )}
+
+      <QuizModal
+        quiz={activeQuiz}
+        onClose={() => setActiveQuiz(null)}
+        onResultSaved={handleQuizResultSaved}
+        onNavigateToStudyLink={handleNavigateFromQuiz}
+      />
     </div>
   );
 }

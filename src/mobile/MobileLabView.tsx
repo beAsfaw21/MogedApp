@@ -60,6 +60,18 @@ import type {
   SimulationConfig,
   WaveformType,
 } from '../types/simulation';
+import { QuizModal } from '../components/quiz/QuizModal';
+import { QuizTriggerCard } from '../components/quiz/QuizTriggerCard';
+import {
+  getQuizByExperimentId,
+  loadQuizProgress,
+} from '../content/quizzes/quizRegistry';
+import type {
+  QuizBestResult,
+  QuizModule,
+  QuizProgressMap,
+  QuizStudyLink,
+} from '../types/quiz';
 import {
   handleRovingTabKeyDown,
   trapDialogFocusKeyDown,
@@ -92,9 +104,24 @@ export function MobileLabView({
   onExitExperiment,
   onBackToApplications,
   onDismissUnknownExperiment,
+  onNavigate,
 }: MobileLabViewProps) {
   const palette = useChartTheme();
   const traceCatalog = useMemo(() => getTraceCatalog(palette), [palette]);
+  const [activeQuiz, setActiveQuiz] = useState<QuizModule | null>(null);
+  const [quizProgress, setQuizProgress] = useState<QuizProgressMap>(() => loadQuizProgress());
+
+  const handleQuizResultSaved = (quizId: string, result: QuizBestResult) => {
+    setQuizProgress((prev) => ({ ...prev, [quizId]: result }));
+  };
+
+  const handleNavigateFromQuiz = (link: QuizStudyLink) => {
+    onNavigate?.('chapter-detail', {
+      chapterId: link.chapterId,
+      topicId: link.topicId,
+      sectionId: link.sectionId,
+    });
+  };
   const [experimentParamsById, setExperimentParamsById] = useState<ExperimentParamsById>(
     () => {
       const base = createInitialExperimentParams();
@@ -482,6 +509,25 @@ export function MobileLabView({
             isAdvancedMode={isAdvancedMode}
           />
         )}
+
+        {(() => {
+          const experimentQuiz = getQuizByExperimentId(activeExperimentId);
+          return experimentQuiz ? (
+            <QuizTriggerCard
+              quiz={experimentQuiz}
+              variant="experiment"
+              bestResult={quizProgress[experimentQuiz.id]}
+              onOpen={setActiveQuiz}
+            />
+          ) : null;
+        })()}
+
+        <QuizModal
+          quiz={activeQuiz}
+          onClose={() => setActiveQuiz(null)}
+          onResultSaved={handleQuizResultSaved}
+          onNavigateToStudyLink={handleNavigateFromQuiz}
+        />
       </div>
     );
   }

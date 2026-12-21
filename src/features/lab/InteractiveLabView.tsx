@@ -43,7 +43,19 @@ import {
   ensureAdequateSampling,
   runSimulation,
 } from '../../simulation-engine/engine';
+import { QuizModal } from '../../components/quiz/QuizModal';
+import { QuizTriggerCard } from '../../components/quiz/QuizTriggerCard';
+import {
+  getQuizByExperimentId,
+  loadQuizProgress,
+} from '../../content/quizzes/quizRegistry';
 import type { EngineeringApplication } from '../../types/curriculum';
+import type {
+  QuizBestResult,
+  QuizModule,
+  QuizProgressMap,
+  QuizStudyLink,
+} from '../../types/quiz';
 import type {
   ApplicationExperimentId,
   ExperimentParamsById,
@@ -75,7 +87,10 @@ interface InteractiveLabViewProps {
   onExitExperiment?: () => void;
   onBackToApplications?: () => void;
   onDismissUnknownExperiment?: () => void;
-  onNavigate?: (route: AppRoute, options?: { chapterId?: string }) => void;
+  onNavigate?: (
+    route: AppRoute,
+    options?: { chapterId?: string; topicId?: string; sectionId?: string }
+  ) => void;
 }
 
 type LabPresetId =
@@ -252,6 +267,20 @@ export function InteractiveLabView({
 }: InteractiveLabViewProps) {
   const chartTheme = useChartTheme();
   const traceCatalog = useMemo(() => getTraceCatalog(chartTheme), [chartTheme]);
+  const [activeQuiz, setActiveQuiz] = useState<QuizModule | null>(null);
+  const [quizProgress, setQuizProgress] = useState<QuizProgressMap>(() => loadQuizProgress());
+
+  const handleQuizResultSaved = (quizId: string, result: QuizBestResult) => {
+    setQuizProgress((prev) => ({ ...prev, [quizId]: result }));
+  };
+
+  const handleNavigateFromQuiz = (link: QuizStudyLink) => {
+    onNavigate?.('chapter-detail', {
+      chapterId: link.chapterId,
+      topicId: link.topicId,
+      sectionId: link.sectionId,
+    });
+  };
 
   const [experimentParamsById, setExperimentParamsById] = useState<ExperimentParamsById>(
     () => {
@@ -536,6 +565,7 @@ export function InteractiveLabView({
 
   if (activeExperimentId) {
     const activeExperiment = APPLICATION_EXPERIMENT_REGISTRY[activeExperimentId];
+    const experimentQuiz = getQuizByExperimentId(activeExperimentId);
     return (
       <div className="moged-container py-4 sm:py-10 space-y-4 sm:space-y-6">
         <ExperimentContextHeader
@@ -591,6 +621,22 @@ export function InteractiveLabView({
             isAdvancedMode={isAdvancedMode}
           />
         )}
+
+        {experimentQuiz && (
+          <QuizTriggerCard
+            quiz={experimentQuiz}
+            variant="experiment"
+            bestResult={quizProgress[experimentQuiz.id]}
+            onOpen={setActiveQuiz}
+          />
+        )}
+
+        <QuizModal
+          quiz={activeQuiz}
+          onClose={() => setActiveQuiz(null)}
+          onResultSaved={handleQuizResultSaved}
+          onNavigateToStudyLink={handleNavigateFromQuiz}
+        />
       </div>
     );
   }
