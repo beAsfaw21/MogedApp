@@ -18,6 +18,7 @@ import { ChapterWorkspace } from './features/learning/ChapterWorkspace';
 import { MediaLabView, type SharedUploadedMediaState } from './features/media-lab/MediaLabView';
 import { ResourcesView } from './features/resources/ResourcesView';
 import { TradeoffLabView } from './features/tradeoffs/TradeoffLabView';
+import { VirtualLabView } from './features/virtual-lab/VirtualLabView';
 import { resolveLabConfigFromUrl, type NavigateOptions } from './content/resourceNavigation';
 import { useIsMobile } from './hooks/useIsMobile';
 import { MobileAppShell } from './mobile/MobileAppShell';
@@ -39,6 +40,7 @@ const PATH_TO_ROUTE: Record<string, AppRoute> = {
   '/chapters': 'chapters',
   '/chapter-detail': 'chapter-detail',
   '/laboratory': 'laboratory',
+  '/virtual-lab': 'virtual-lab',
   '/media-lab': 'media-lab',
   '/tradeoffs': 'tradeoffs',
   '/applications': 'applications',
@@ -402,6 +404,8 @@ export default function App() {
             onDismissUnknownExperiment={() => setUnknownExperimentId(null)}
             onNavigate={handleNavigate}
           />
+        ) : activeRoute === 'virtual-lab' ? (
+          <VirtualLabView compactMobile />
         ) : activeRoute === 'architecture' ? (
           <ArchitectureDocsView onNavigate={handleNavigate} />
         ) : (
@@ -472,6 +476,7 @@ export default function App() {
             onNavigate={handleNavigate}
           />
         )}
+        {activeRoute === 'virtual-lab' && <VirtualLabView />}
         {activeRoute === 'media-lab' && (
           <MediaLabView
             sharedMedia={sharedMedia}

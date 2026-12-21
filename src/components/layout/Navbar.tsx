@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
+  CircuitBoard,
   Compass,
   FileCode2,
   Home,
@@ -26,6 +27,7 @@ export type AppRoute =
   | 'chapters'
   | 'chapter-detail'
   | 'laboratory'
+  | 'virtual-lab'
   | 'media-lab'
   | 'tradeoffs'
   | 'applications'
@@ -43,8 +45,9 @@ interface NavbarProps {
 const NAV_ITEMS: Array<{ route: AppRoute; label: string }> = [
   { route: 'chapters', label: 'Chapters' },
   { route: 'laboratory', label: 'Laboratory' },
+  { route: 'virtual-lab', label: 'Virtual Lab' },
   { route: 'media-lab', label: 'Media Lab' },
-  { route: 'tradeoffs', label: 'Trade-off Lab' },
+  { route: 'tradeoffs', label: 'Trade-offs' },
   { route: 'applications', label: 'Applications' },
   { route: 'resources', label: 'Resources' },
 ];
@@ -55,6 +58,12 @@ const MORE_SHEET_ROUTES: Array<{
   subtitle: string;
   icon: typeof Scale;
 }> = [
+  {
+    route: 'virtual-lab',
+    label: 'Virtual Lab',
+    subtitle: 'Modular circuit workbench & component library',
+    icon: CircuitBoard,
+  },
   {
     route: 'tradeoffs',
     label: 'Trade-off Lab',
@@ -342,7 +351,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
         </div>
 
         {/* Zone 2: Clean single-line text nav links (Desktop lg+) */}
-        <nav className="relative z-10 hidden lg:flex items-center gap-1.5 xl:gap-3.5 2xl:gap-6 dark:xl:gap-4 dark:2xl:gap-6" aria-label="Primary navigation">
+        <nav className="relative z-10 hidden lg:flex items-center gap-1.5 xl:gap-3 2xl:gap-5 dark:xl:gap-3.5 dark:2xl:gap-5" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => {
             const active = isNavActive(item.route);
             return (
@@ -351,7 +360,7 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
                 type="button"
                 onClick={() => onNavigate(item.route)}
                 aria-current={active ? 'page' : undefined}
-                className={`group/nav relative py-1.5 text-sm lg:text-[12.5px] xl:text-[14px] 2xl:text-[15px] tracking-[0.008em] dark:tracking-[0.01em] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8] ${
+                className={`group/nav relative py-1.5 text-sm lg:text-[12px] xl:text-[13.5px] 2xl:text-[14.5px] tracking-[0.008em] dark:tracking-[0.01em] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8] ${
                   active
                     ? 'font-semibold text-[#a9d9cf] dark:text-[#5ce0e2]'
                     : 'font-medium text-[#d5e3e1] hover:text-[#f7f8f5] dark:text-[#ece3eb]/82 dark:hover:text-white'
@@ -437,6 +446,7 @@ export function MobileBottomNav({ activeRoute, onNavigate }: NavbarProps) {
   }, [moreOpen]);
 
   const isSecondaryRoute =
+    activeRoute === 'virtual-lab' ||
     activeRoute === 'tradeoffs' ||
     activeRoute === 'applications' ||
     activeRoute === 'resources' ||

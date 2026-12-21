@@ -12,6 +12,7 @@ describe('MobileAppShell 4-tab routing', () => {
     assert.equal(resolveMobileTab('resources'), 'explore');
     assert.equal(resolveMobileTab('tradeoffs'), 'explore');
     assert.equal(resolveMobileTab('laboratory'), 'explore');
+    assert.equal(resolveMobileTab('virtual-lab'), 'explore');
     assert.equal(resolveMobileTab('architecture'), 'explore');
   });
 

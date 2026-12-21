@@ -1,0 +1,725 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  Copy,
+  Grid,
+  Hand,
+  LocateFixed,
+  Maximize2,
+  MousePointer2,
+  Plus,
+  Trash2,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import {
+  getCategoryMeta,
+  getComponentDefinition,
+} from '../../content/virtualLab/componentRegistry';
+import {
+  WORKBENCH_GRID_SIZE,
+  WORKBENCH_MAX_ZOOM,
+  WORKBENCH_MIN_ZOOM,
+  WORKBENCH_ZOOM_STEP,
+  computeFitViewport,
+  computeZoomAtPoint,
+  screenToWorld,
+} from '../../features/virtual-lab/virtualLabState';
+import type {
+  VirtualComponentInstance,
+  VirtualComponentPosition,
+  VirtualLabViewport,
+} from '../../types/virtualLab';
+import { CATEGORY_ACCENT_STYLES, ComponentSymbol } from './ComponentSymbol';
+import { VIRTUAL_LAB_DRAG_MIME } from './ComponentLibraryPanel';
+
+interface WorkbenchCanvasProps {
+  components: VirtualComponentInstance[];
+  selectedComponentId: string | null;
+  viewport: VirtualLabViewport;
+  gridSnapEnabled: boolean;
+  onSelectComponent: (id: string | null) => void;
+  onAddComponentAt: (definitionType: string, position: VirtualComponentPosition) => void;
+  onMoveComponent: (id: string, position: VirtualComponentPosition, snap?: boolean) => void;
+  onDuplicateComponent: (id: string) => void;
+  onDeleteComponent: (id: string) => void;
+  onChangeViewport: (viewport: Partial<VirtualLabViewport>) => void;
+  onResetViewport: () => void;
+  onToggleGridSnap: () => void;
+  onQuickAddStarter: (definitionType: string) => void;
+}
+
+type PointerDragState =
+  | {
+      kind: 'component';
+      componentId: string;
+      pointerId: number;
+      startScreenX: number;
+      startScreenY: number;
+      startWorldX: number;
+      startWorldY: number;
+    }
+  | {
+      kind: 'pan';
+      pointerId: number;
+      startScreenX: number;
+      startScreenY: number;
+      startPanX: number;
+      startPanY: number;
+    };
+
+export function WorkbenchCanvas({
+  components,
+  selectedComponentId,
+  viewport,
+  gridSnapEnabled,
+  onSelectComponent,
+  onAddComponentAt,
+  onMoveComponent,
+  onDuplicateComponent,
+  onDeleteComponent,
+  onChangeViewport,
+  onResetViewport,
+  onToggleGridSnap,
+  onQuickAddStarter,
+}: WorkbenchCanvasProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<PointerDragState | null>(null);
+  const viewportRef = useRef(viewport);
+  viewportRef.current = viewport;
+
+  const [toolMode, setToolMode] = useState<'select' | 'pan'>('select');
+  const [spacePressed, setSpacePressed] = useState(false);
+  const [isPanning, setIsPanning] = useState(false);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [isDropActive, setIsDropActive] = useState(false);
+  const [cursorWorld, setCursorWorld] = useState<VirtualComponentPosition | null>(null);
+
+  const selectedComponent =
+    components.find((c) => c.id === selectedComponentId) ?? null;
+
+  // Non-passive wheel listener for smooth zoom centered at pointer
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const anchorX = e.clientX - rect.left;
+      const anchorY = e.clientY - rect.top;
+
+      // Trackpad pinch (ctrlKey) or mouse wheel zoom
+      const deltaFactor = e.ctrlKey ? -e.deltaY * 0.01 : -Math.sign(e.deltaY) * 0.1;
+      const current = viewportRef.current;
+      const next = computeZoomAtPoint(
+        current,
+        current.zoom + deltaFactor,
+        anchorX,
+        anchorY,
+        rect.width,
+        rect.height
+      );
+      onChangeViewport(next);
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [onChangeViewport]);
+
+  // Keyboard shortcuts when canvas or a node is focused
+  useEffect(() => {
+    const isEditableElement = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName.toLowerCase();
+      return (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        target.isContentEditable
+      );
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isEditableElement(e.target)) return;
+      if (e.code === 'Space' && !spacePressed) {
+        setSpacePressed(true);
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedComponentId) {
+        e.preventDefault();
+        onDeleteComponent(selectedComponentId);
+      } else if (e.key === 'Escape' && selectedComponentId) {
+        onSelectComponent(null);
+      } else if (
+        selectedComponent &&
+        (e.key === 'ArrowLeft' ||
+          e.key === 'ArrowRight' ||
+          e.key === 'ArrowUp' ||
+          e.key === 'ArrowDown')
+      ) {
+        e.preventDefault();
+        const step = e.shiftKey ? WORKBENCH_GRID_SIZE * 2 : gridSnapEnabled ? WORKBENCH_GRID_SIZE : 4;
+        const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+        const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+        onMoveComponent(
+          selectedComponent.id,
+          {
+            x: selectedComponent.position.x + dx,
+            y: selectedComponent.position.y + dy,
+          },
+          gridSnapEnabled
+        );
+      }
+    };
+
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space') {
+        setSpacePressed(false);
+      }
+    };
+
+    const handleBlur = () => {
+      setSpacePressed(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleBlur);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleBlur);
+    };
+  }, [
+    gridSnapEnabled,
+    onDeleteComponent,
+    onMoveComponent,
+    onSelectComponent,
+    selectedComponent,
+    selectedComponentId,
+    spacePressed,
+  ]);
+
+  const handleBackgroundPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const isMiddleButton = e.button === 1;
+    const isLeftButton = e.button === 0;
+    if (!isMiddleButton && !isLeftButton) return;
+
+    // Clicking empty background deselects active component in select mode
+    if (isLeftButton && toolMode === 'select' && !spacePressed) {
+      onSelectComponent(null);
+    }
+
+    const el = containerRef.current;
+    if (!el) return;
+    el.setPointerCapture(e.pointerId);
+
+    dragRef.current = {
+      kind: 'pan',
+      pointerId: e.pointerId,
+      startScreenX: e.clientX,
+      startScreenY: e.clientY,
+      startPanX: viewport.panX,
+      startPanY: viewport.panY,
+    };
+    setIsPanning(true);
+  };
+
+  const handleComponentPointerDown = (
+    e: React.PointerEvent<HTMLDivElement>,
+    comp: VirtualComponentInstance
+  ) => {
+    if (toolMode === 'pan' || spacePressed || e.button === 1) {
+      // Let event bubble to start canvas panning instead of moving component
+      return;
+    }
+    if (e.button !== 0) return;
+
+    // Ignore clicks on node action buttons
+    if ((e.target as HTMLElement).closest('button[data-node-action="true"]')) {
+      return;
+    }
+
+    e.stopPropagation();
+    onSelectComponent(comp.id);
+
+    const el = containerRef.current;
+    if (!el) return;
+    el.setPointerCapture(e.pointerId);
+
+    dragRef.current = {
+      kind: 'component',
+      componentId: comp.id,
+      pointerId: e.pointerId,
+      startScreenX: e.clientX,
+      startScreenY: e.clientY,
+      startWorldX: comp.position.x,
+      startWorldY: comp.position.y,
+    };
+    setDraggingId(comp.id);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = containerRef.current;
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      const world = screenToWorld(
+        e.clientX - rect.left,
+        e.clientY - rect.top,
+        viewport,
+        rect.width,
+        rect.height
+      );
+      setCursorWorld({ x: Math.round(world.x), y: Math.round(world.y) });
+    }
+
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - drag.startScreenX;
+    const dy = e.clientY - drag.startScreenY;
+
+    if (drag.kind === 'pan') {
+      onChangeViewport({
+        panX: drag.startPanX + dx,
+        panY: drag.startPanY + dy,
+      });
+    } else if (drag.kind === 'component') {
+      const nextX = drag.startWorldX + dx / viewport.zoom;
+      const nextY = drag.startWorldY + dy / viewport.zoom;
+      onMoveComponent(drag.componentId, { x: nextX, y: nextY }, gridSnapEnabled);
+    }
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    const el = containerRef.current;
+    if (el && el.hasPointerCapture(e.pointerId)) {
+      el.releasePointerCapture(e.pointerId);
+    }
+    dragRef.current = null;
+    setIsPanning(false);
+    setDraggingId(null);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    if (
+      e.dataTransfer.types.includes(VIRTUAL_LAB_DRAG_MIME) ||
+      e.dataTransfer.types.includes('text/plain')
+    ) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      if (!isDropActive) setIsDropActive(true);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDropActive(false);
+
+    const defType =
+      e.dataTransfer.getData(VIRTUAL_LAB_DRAG_MIME) ||
+      e.dataTransfer.getData('text/plain');
+    if (!defType) return;
+
+    const def = getComponentDefinition(defType);
+    const el = containerRef.current;
+    if (!def || !el) return;
+
+    const rect = el.getBoundingClientRect();
+    const world = screenToWorld(
+      e.clientX - rect.left,
+      e.clientY - rect.top,
+      viewport,
+      rect.width,
+      rect.height
+    );
+
+    onAddComponentAt(defType, {
+      x: world.x - def.defaultDimensions.width / 2,
+      y: world.y - def.defaultDimensions.height / 2,
+    });
+  };
+
+  const handleZoomBy = (delta: number) => {
+    const el = containerRef.current;
+    if (!el) {
+      onChangeViewport({ zoom: viewport.zoom + delta });
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    const next = computeZoomAtPoint(
+      viewport,
+      viewport.zoom + delta,
+      rect.width / 2,
+      rect.height / 2,
+      rect.width,
+      rect.height
+    );
+    onChangeViewport(next);
+  };
+
+  const handleFitView = () => {
+    const el = containerRef.current;
+    if (!el) {
+      onResetViewport();
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    onChangeViewport(computeFitViewport(components, rect.width, rect.height));
+  };
+
+  // Scaled dot grid pattern synced with viewport pan/zoom
+  const gridStep = WORKBENCH_GRID_SIZE * viewport.zoom;
+  const gridOffsetX = `calc(50% + ${viewport.panX}px)`;
+  const gridOffsetY = `calc(50% + ${viewport.panY}px)`;
+
+  const canvasCursorClass = isPanning
+    ? 'cursor-grabbing'
+    : toolMode === 'pan' || spacePressed
+    ? 'cursor-grab'
+    : 'cursor-default';
+
+  return (
+    <div className="relative flex flex-1 min-w-0 min-h-[380px] sm:min-h-[440px] lg:min-h-0 flex-col overflow-hidden bg-[var(--ml-bg-plot)]">
+      {/* Main interactive viewport */}
+      <div
+        ref={containerRef}
+        role="region"
+        aria-label="Virtual Lab interactive workbench canvas"
+        tabIndex={0}
+        onPointerDown={handleBackgroundPointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onPointerLeave={() => {
+          if (!dragRef.current) setCursorWorld(null);
+        }}
+        onDragOver={handleDragOver}
+        onDragLeave={() => setIsDropActive(false)}
+        onDrop={handleDrop}
+        className={`relative flex-1 overflow-hidden touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ml-accent)] ${canvasCursorClass} ${
+          isDropActive ? 'ring-2 ring-inset ring-[var(--ml-accent)]/70' : ''
+        }`}
+        style={{
+          backgroundImage:
+            'radial-gradient(circle, color-mix(in srgb, var(--ml-border-strong) 82%, transparent) 1px, transparent 1px)',
+          backgroundSize: `${gridStep}px ${gridStep}px`,
+          backgroundPosition: `${gridOffsetX} ${gridOffsetY}`,
+        }}
+      >
+        {/* Subtle world origin crosshair */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute"
+          style={{
+            left: `calc(50% + ${viewport.panX}px)`,
+            top: `calc(50% + ${viewport.panY}px)`,
+            transform: 'translate(-50%, -50%)',
+          }}
+        >
+          <div className="h-5 w-px bg-[var(--ml-accent)]/35 mx-auto" />
+          <div className="h-px w-5 bg-[var(--ml-accent)]/35 -mt-[10.5px]" />
+        </div>
+
+        {/* Transformed world layer */}
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 origin-top-left"
+          style={{
+            transform: `translate3d(${viewport.panX}px, ${viewport.panY}px, 0) scale(${viewport.zoom})`,
+          }}
+        >
+          {/* SVG layer reserved for future circuit connection wires */}
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 overflow-visible"
+            width="1"
+            height="1"
+          />
+
+          {/* Placed component nodes */}
+          {components.map((comp) => {
+            const def = getComponentDefinition(comp.definitionType);
+            if (!def) return null;
+
+            const isSelected = comp.id === selectedComponentId;
+            const isDragging = comp.id === draggingId;
+            const accent = CATEGORY_ACCENT_STYLES[def.category];
+            const inputs = def.terminals.filter((t) => t.direction === 'input');
+            const outputs = def.terminals.filter((t) => t.direction === 'output');
+
+            return (
+              <div
+                key={comp.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`${comp.displayName}, ${getCategoryMeta(def.category).label}, at coordinates ${comp.position.x}, ${comp.position.y}`}
+                aria-pressed={isSelected}
+                onPointerDown={(e) => handleComponentPointerDown(e, comp)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (!spacePressed && toolMode === 'select') {
+                    onSelectComponent(comp.id);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                  }
+                }}
+                style={{
+                  transform: `translate3d(${comp.position.x}px, ${comp.position.y}px, 0)`,
+                  width: `${comp.dimensions.width}px`,
+                  height: `${comp.dimensions.height}px`,
+                }}
+                className={`pointer-events-auto absolute left-0 top-0 flex flex-col justify-between rounded-xl border bg-[var(--ml-bg-surface)] px-3 py-2.5 transition-shadow duration-150 ${
+                  isSelected
+                    ? 'border-[var(--ml-accent)] ring-2 ring-[var(--ml-accent)]/30 shadow-lg z-20'
+                    : 'border-[var(--ml-border-strong)] shadow-sm hover:border-[var(--ml-accent)]/60 z-10'
+                } ${isDragging ? 'cursor-grabbing' : toolMode === 'pan' || spacePressed ? 'cursor-grab' : 'cursor-move'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]`}
+              >
+                {/* Floating quick actions for selected component */}
+                {isSelected && (
+                  <div className="absolute -top-9 right-0 flex items-center gap-0.5 rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] p-0.5 shadow-md">
+                    <button
+                      type="button"
+                      data-node-action="true"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDuplicateComponent(comp.id);
+                      }}
+                      title="Duplicate component"
+                      aria-label={`Duplicate ${comp.displayName}`}
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] cursor-pointer"
+                    >
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      data-node-action="true"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteComponent(comp.id);
+                      }}
+                      title="Delete component (Delete)"
+                      aria-label={`Delete ${comp.displayName}`}
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-500/12 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+
+                {/* Input terminals (left side) */}
+                {inputs.map((term, idx) => {
+                  const pct = ((idx + 1) / (inputs.length + 1)) * 100;
+                  return (
+                    <div
+                      key={term.id}
+                      style={{ top: `${pct}%` }}
+                      title={`${term.name} (input · ${term.domain}) — wiring coming soon`}
+                      className="group/term absolute -left-[6px] -translate-y-1/2 flex items-center"
+                    >
+                      <span className="h-3 w-3 rounded-full border-2 border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] group-hover/term:border-[var(--ml-accent)] transition-colors" />
+                      <span className="ml-1.5 font-mono text-[9.5px] leading-none text-[var(--ml-text-muted)] pointer-events-none">
+                        {term.name}
+                      </span>
+                    </div>
+                  );
+                })}
+
+                {/* Output terminals (right side) */}
+                {outputs.map((term, idx) => {
+                  const pct = ((idx + 1) / (outputs.length + 1)) * 100;
+                  return (
+                    <div
+                      key={term.id}
+                      style={{ top: `${pct}%` }}
+                      title={`${term.name} (output · ${term.domain}) — wiring coming soon`}
+                      className="group/term absolute -right-[6px] -translate-y-1/2 flex items-center"
+                    >
+                      <span className="mr-1.5 font-mono text-[9.5px] leading-none text-[var(--ml-text-muted)] pointer-events-none">
+                        {term.name}
+                      </span>
+                      <span className="h-3 w-3 rounded-full border-2 border-[var(--ml-accent)]/75 bg-[var(--ml-bg-surface)] group-hover/term:bg-[var(--ml-accent-soft)] transition-colors" />
+                    </div>
+                  );
+                })}
+
+                {/* Component body */}
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <span className={`font-mono text-[9.5px] font-semibold uppercase tracking-wider ${accent.labelClass}`}>
+                    {def.category === 'measurement' ? 'INST' : def.category.slice(0, 4)}
+                  </span>
+                  <span className="font-mono text-[9.5px] tabular-nums text-[var(--ml-text-muted)]">
+                    {def.shortName}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-center">
+                  <ComponentSymbol
+                    symbolCode={def.symbolCode}
+                    category={def.category}
+                    className="h-6.5 w-11"
+                  />
+                </div>
+
+                <div className="truncate text-center text-[11.5px] font-semibold text-[var(--ml-text-primary)] leading-tight">
+                  {comp.displayName}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Empty state overlay */}
+        {components.length === 0 && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+            <div className="pointer-events-auto max-w-sm rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 p-5 text-center shadow-sm backdrop-blur-sm">
+              <div className="font-display text-base font-semibold text-[var(--ml-text-primary)]">
+                Empty Workbench
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--ml-text-muted)]">
+                Select or drag equipment from the library to arrange your communication chain. You can reposition, inspect, zoom, and pan freely.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onQuickAddStarter('sine-source')}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] transition-colors cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add Signal Generator</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onQuickAddStarter('oscilloscope')}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] hover:text-[var(--ml-text-primary)] transition-colors cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add Oscilloscope</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Top-left tool switcher (Select / Pan / Grid Snap) */}
+        <div
+          className="absolute left-3 top-3 z-30 flex items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/95 p-1 shadow-sm backdrop-blur-sm"
+          role="toolbar"
+          aria-label="Workbench interaction tools"
+        >
+          <button
+            type="button"
+            onClick={() => setToolMode('select')}
+            aria-pressed={toolMode === 'select'}
+            title="Select and move components"
+            aria-label="Select tool"
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors cursor-pointer ${
+              toolMode === 'select'
+                ? 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
+                : 'text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)]'
+            }`}
+          >
+            <MousePointer2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setToolMode('pan')}
+            aria-pressed={toolMode === 'pan'}
+            title="Pan canvas (or hold Space and drag)"
+            aria-label="Pan tool"
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors cursor-pointer ${
+              toolMode === 'pan'
+                ? 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
+                : 'text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)]'
+            }`}
+          >
+            <Hand className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <span className="mx-0.5 h-5 w-px bg-[var(--ml-border)]" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={onToggleGridSnap}
+            aria-pressed={gridSnapEnabled}
+            title={gridSnapEnabled ? 'Snap to 24px grid: On' : 'Snap to grid: Off'}
+            aria-label="Toggle snap to grid"
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors cursor-pointer ${
+              gridSnapEnabled
+                ? 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
+                : 'text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)]'
+            }`}
+          >
+            <Grid className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Bottom-right zoom & viewport controls */}
+        <div
+          className="absolute right-3 bottom-3 z-30 flex items-center gap-0.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/95 p-1 shadow-sm backdrop-blur-sm"
+          role="toolbar"
+          aria-label="Zoom controls"
+        >
+          <button
+            type="button"
+            onClick={() => handleZoomBy(-WORKBENCH_ZOOM_STEP)}
+            disabled={viewport.zoom <= WORKBENCH_MIN_ZOOM}
+            title="Zoom out"
+            aria-label="Zoom out"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] disabled:opacity-40 cursor-pointer"
+          >
+            <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          <span className="min-w-[44px] text-center font-mono text-[11px] font-medium tabular-nums text-[var(--ml-text-primary)]">
+            {Math.round(viewport.zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() => handleZoomBy(WORKBENCH_ZOOM_STEP)}
+            disabled={viewport.zoom >= WORKBENCH_MAX_ZOOM}
+            title="Zoom in"
+            aria-label="Zoom in"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] disabled:opacity-40 cursor-pointer"
+          >
+            <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          <span className="mx-0.5 h-5 w-px bg-[var(--ml-border)]" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={handleFitView}
+            disabled={components.length === 0}
+            title="Fit components to view"
+            aria-label="Fit components to view"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] disabled:opacity-40 cursor-pointer"
+          >
+            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={onResetViewport}
+            title="Reset viewport to origin (100%)"
+            aria-label="Reset view"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+          >
+            <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Bottom-left coordinate HUD */}
+        <div className="pointer-events-none absolute left-3 bottom-3 z-20 hidden sm:flex items-center gap-2 rounded-md border border-[var(--ml-border)]/80 bg-[var(--ml-bg-surface)]/88 px-2.5 py-1 font-mono text-[10.5px] tabular-nums text-[var(--ml-text-muted)] backdrop-blur-sm">
+          <span>
+            {cursorWorld
+              ? `x: ${cursorWorld.x}, y: ${cursorWorld.y}`
+              : `pan: ${viewport.panX}, ${viewport.panY}`}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{gridSnapEnabled ? `grid ${WORKBENCH_GRID_SIZE}` : 'free move'}</span>
+        </div>
+      </div>
+    </div>
+  );
+}

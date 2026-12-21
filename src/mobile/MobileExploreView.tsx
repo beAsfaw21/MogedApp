@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  CircuitBoard,
   Compass,
   Cpu,
   ExternalLink,
@@ -204,6 +205,20 @@ export function MobileExploreView({
                 </button>
               );
             })}
+            <div className="my-1 border-t border-[var(--ml-border-subtle)]" />
+            <button
+              type="button"
+              role="menuitem"
+              onKeyDown={(e) => handleRovingMenuKeyDown(e, 'vertical')}
+              onClick={() => {
+                setMenuOpen(false);
+                onNavigate('virtual-lab');
+              }}
+              className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#243652] hover:bg-[#edf3fa] hover:text-[#17243a] dark:text-slate-200 dark:hover:bg-[#232b35] dark:hover:text-white transition-colors cursor-pointer"
+            >
+              <CircuitBoard className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
+              <span className="truncate">Virtual Lab</span>
+            </button>
           </div>
         )}
       </div>

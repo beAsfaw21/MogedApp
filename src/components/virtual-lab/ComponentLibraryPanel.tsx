@@ -1,0 +1,221 @@
+import { useMemo, useState } from 'react';
+import { Plus, Search, X } from 'lucide-react';
+import {
+  VIRTUAL_LAB_CATEGORIES,
+  filterComponentDefinitions,
+  getCategoryMeta,
+} from '../../content/virtualLab/componentRegistry';
+import type {
+  VirtualComponentDefinition,
+  VirtualLabCategory,
+} from '../../types/virtualLab';
+import { CATEGORY_ACCENT_STYLES, ComponentSymbol } from './ComponentSymbol';
+
+export const VIRTUAL_LAB_DRAG_MIME = 'application/x-mogedlab-component';
+
+interface ComponentLibraryPanelProps {
+  onAddComponent: (definitionType: string) => void;
+  className?: string;
+}
+
+export function ComponentLibraryPanel({
+  onAddComponent,
+  className = '',
+}: ComponentLibraryPanelProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<VirtualLabCategory | 'all'>('all');
+
+  const filteredComponents = useMemo(
+    () => filterComponentDefinitions(searchQuery, selectedCategory),
+    [searchQuery, selectedCategory]
+  );
+
+  // Group by category order when showing "All"
+  const groupedSections = useMemo(() => {
+    if (selectedCategory !== 'all') {
+      return [
+        {
+          meta: getCategoryMeta(selectedCategory),
+          items: filteredComponents,
+        },
+      ];
+    }
+    return VIRTUAL_LAB_CATEGORIES.map((meta) => ({
+      meta,
+      items: filteredComponents.filter((item) => item.category === meta.id),
+    })).filter((group) => group.items.length > 0);
+  }, [filteredComponents, selectedCategory]);
+
+  const handleDragStart = (
+    e: React.DragEvent<HTMLButtonElement>,
+    def: VirtualComponentDefinition
+  ) => {
+    e.dataTransfer.setData(VIRTUAL_LAB_DRAG_MIME, def.type);
+    e.dataTransfer.setData('text/plain', def.type);
+    e.dataTransfer.effectAllowed = 'copy';
+  };
+
+  return (
+    <aside
+      aria-label="Component library"
+      className={`ml-card flex h-full flex-col overflow-hidden ${className}`}
+    >
+      <div className="border-b border-[var(--ml-border-subtle)] px-3.5 pt-3 pb-2.5 space-y-2.5 shrink-0">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="font-display text-sm font-semibold text-[var(--ml-text-primary)]">
+            Equipment Library
+          </h2>
+          <span className="font-mono text-[11px] tabular-nums text-[var(--ml-text-muted)]">
+            {filteredComponents.length} items
+          </span>
+        </div>
+
+        {/* Search input */}
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ml-text-muted)]"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Filter components..."
+            aria-label="Search equipment library"
+            className="ml-input !min-h-[36px] w-full !rounded-lg !py-1.5 !pr-8 !pl-8 !text-xs"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear library search"
+              className="absolute top-1/2 right-1 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {/* Category filter tabs */}
+        <div
+          className="flex flex-wrap gap-1"
+          role="group"
+          aria-label="Filter equipment by category"
+        >
+          <button
+            type="button"
+            aria-pressed={selectedCategory === 'all'}
+            onClick={() => setSelectedCategory('all')}
+            className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
+              selectedCategory === 'all'
+                ? 'bg-[var(--ml-accent)] text-[var(--ml-on-accent)] font-semibold'
+                : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)]'
+            }`}
+          >
+            All
+          </button>
+          {VIRTUAL_LAB_CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
+                  active
+                    ? 'bg-[var(--ml-accent)] text-[var(--ml-on-accent)] font-semibold'
+                    : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)]'
+                }`}
+              >
+                {cat.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Component list */}
+      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+        {groupedSections.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-[var(--ml-border)] px-3 py-5 text-center text-xs text-[var(--ml-text-muted)]">
+            No components match &ldquo;{searchQuery}&rdquo;.
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('all');
+              }}
+              className="mt-2 block w-full font-semibold text-[var(--ml-accent-text)] hover:underline cursor-pointer"
+            >
+              Reset filters
+            </button>
+          </div>
+        ) : (
+          groupedSections.map(({ meta, items }) => (
+            <div key={meta.id} className="space-y-1.5">
+              <div className="flex items-baseline justify-between gap-2 px-0.5">
+                <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
+                  {meta.label}
+                </h3>
+                <span className="font-mono text-[10px] tabular-nums text-[var(--ml-text-muted)]">
+                  {items.length}
+                </span>
+              </div>
+
+              <div className="space-y-1.5">
+                {items.map((def) => {
+                  const accent = CATEGORY_ACCENT_STYLES[def.category];
+                  const inCount = def.terminals.filter((t) => t.direction === 'input').length;
+                  const outCount = def.terminals.filter((t) => t.direction === 'output').length;
+
+                  return (
+                    <button
+                      key={def.type}
+                      type="button"
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, def)}
+                      onClick={() => onAddComponent(def.type)}
+                      title={`${def.description} Click or drag onto workbench.`}
+                      className={`group flex w-full items-center gap-2.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 p-2 text-left transition-colors cursor-grab active:cursor-grabbing ${accent.borderHover} hover:bg-[var(--ml-bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]`}
+                    >
+                      <div
+                        className={`flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)]`}
+                      >
+                        <ComponentSymbol
+                          symbolCode={def.symbolCode}
+                          category={def.category}
+                          className="h-6 w-9"
+                        />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-xs font-semibold text-[var(--ml-text-primary)]">
+                          {def.displayName}
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10.5px] text-[var(--ml-text-muted)] tabular-nums">
+                          <span>{inCount} in</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{outCount} out</span>
+                        </div>
+                      </div>
+
+                      <Plus
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--ml-text-muted)] transition-colors group-hover:text-[var(--ml-accent-text)]"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="border-t border-[var(--ml-border-subtle)] px-3.5 py-2 text-[11px] text-[var(--ml-text-muted)] shrink-0">
+        Click or drag a block onto the workbench.
+      </div>
+    </aside>
+  );
+}

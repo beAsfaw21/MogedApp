@@ -1,0 +1,271 @@
+import { useCallback, useReducer, useState } from 'react';
+import { Layers, Package, SlidersHorizontal } from 'lucide-react';
+import { ComponentLibraryPanel } from '../../components/virtual-lab/ComponentLibraryPanel';
+import { ExperimentToolbar } from '../../components/virtual-lab/ExperimentToolbar';
+import { OutputPanel } from '../../components/virtual-lab/OutputPanel';
+import { PropertiesPanel } from '../../components/virtual-lab/PropertiesPanel';
+import { WorkbenchCanvas } from '../../components/virtual-lab/WorkbenchCanvas';
+import {
+  createInitialVirtualLabState,
+  virtualLabReducer,
+} from './virtualLabState';
+import type {
+  VirtualComponentPosition,
+  VirtualLabOutputTab,
+  VirtualLabViewport,
+  VirtualParameterValue,
+} from '../../types/virtualLab';
+
+type ResponsivePanelTab = 'library' | 'workbench' | 'properties';
+
+interface VirtualLabViewProps {
+  compactMobile?: boolean;
+}
+
+export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
+  const [state, dispatch] = useReducer(
+    virtualLabReducer,
+    undefined,
+    createInitialVirtualLabState
+  );
+
+  // Desktop panel collapse states
+  const [showDesktopLibrary, setShowDesktopLibrary] = useState(true);
+  const [showDesktopProperties, setShowDesktopProperties] = useState(true);
+  const [isOutputExpanded, setIsOutputExpanded] = useState(true);
+
+  // Tablet / mobile single-focus panel switcher (< lg)
+  const [mobilePanel, setMobilePanel] = useState<ResponsivePanelTab>('workbench');
+
+  const selectedComponent =
+    state.components.find((c) => c.id === state.selectedComponentId) ?? null;
+
+  const handleAddComponent = useCallback((definitionType: string) => {
+    dispatch({ type: 'ADD_COMPONENT', definitionType });
+    // On small screens, jump straight to workbench so user sees placed component
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setMobilePanel('workbench');
+    }
+  }, []);
+
+  const handleAddComponentAt = useCallback(
+    (definitionType: string, position: VirtualComponentPosition) => {
+      dispatch({ type: 'ADD_COMPONENT', definitionType, position });
+    },
+    []
+  );
+
+  const handleSelectComponent = useCallback((componentId: string | null) => {
+    dispatch({ type: 'SELECT_COMPONENT', componentId });
+  }, []);
+
+  const handleMoveComponent = useCallback(
+    (componentId: string, position: VirtualComponentPosition, snap?: boolean) => {
+      dispatch({ type: 'MOVE_COMPONENT', componentId, position, snap });
+    },
+    []
+  );
+
+  const handleUpdateParam = useCallback(
+    (componentId: string, paramId: string, value: VirtualParameterValue) => {
+      dispatch({ type: 'UPDATE_COMPONENT_PARAM', componentId, paramId, value });
+    },
+    []
+  );
+
+  const handleRenameComponent = useCallback(
+    (componentId: string, displayName: string) => {
+      dispatch({ type: 'RENAME_COMPONENT', componentId, displayName });
+    },
+    []
+  );
+
+  const handleResetParams = useCallback((componentId: string) => {
+    dispatch({ type: 'RESET_COMPONENT_PARAMS', componentId });
+  }, []);
+
+  const handleDuplicateComponent = useCallback((componentId: string) => {
+    dispatch({ type: 'DUPLICATE_COMPONENT', componentId });
+  }, []);
+
+  const handleDeleteComponent = useCallback((componentId: string) => {
+    dispatch({ type: 'DELETE_COMPONENT', componentId });
+  }, []);
+
+  const handleChangeViewport = useCallback(
+    (viewport: Partial<VirtualLabViewport>) => {
+      dispatch({ type: 'SET_VIEWPORT', viewport });
+    },
+    []
+  );
+
+  const handleResetViewport = useCallback(() => {
+    dispatch({ type: 'RESET_VIEWPORT' });
+  }, []);
+
+  const handleToggleGridSnap = useCallback(() => {
+    dispatch({ type: 'TOGGLE_GRID_SNAP' });
+  }, []);
+
+  const handleSelectOutputTab = useCallback((tab: VirtualLabOutputTab) => {
+    dispatch({ type: 'SET_OUTPUT_TAB', tab });
+  }, []);
+
+  const handleRun = useCallback(() => {
+    dispatch({ type: 'REQUEST_RUN_SIMULATION' });
+    setIsOutputExpanded(true);
+  }, []);
+
+  const handleResetWorkspace = useCallback(() => {
+    dispatch({ type: 'RESET_WORKSPACE' });
+  }, []);
+
+  const handleClearWorkspace = useCallback(() => {
+    dispatch({ type: 'CLEAR_WORKSPACE' });
+  }, []);
+
+  const handleClearMessages = useCallback(() => {
+    dispatch({ type: 'CLEAR_MESSAGES' });
+  }, []);
+
+  return (
+    <div
+      className={
+        compactMobile
+          ? 'flex flex-col overflow-hidden rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] shadow-sm'
+          : 'mx-auto flex w-full max-w-[1680px] flex-col lg:h-[calc(100vh-5rem)] lg:min-h-[660px] px-0 sm:px-3 lg:px-4 pt-2 sm:pt-3 pb-3'
+      }
+    >
+      <div
+        className={
+          compactMobile
+            ? 'flex flex-col overflow-hidden'
+            : 'flex flex-1 min-h-0 flex-col overflow-hidden sm:rounded-2xl border-y sm:border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] shadow-sm'
+        }
+      >
+        {/* Top Experiment Control Bar */}
+        <ExperimentToolbar
+          componentCount={state.components.length}
+          connectionCount={state.connections.length}
+          runState={state.runState}
+          showLibrary={showDesktopLibrary}
+          showProperties={showDesktopProperties}
+          onToggleLibrary={() => setShowDesktopLibrary((prev) => !prev)}
+          onToggleProperties={() => setShowDesktopProperties((prev) => !prev)}
+          onRun={handleRun}
+          onReset={handleResetWorkspace}
+          onClear={handleClearWorkspace}
+        />
+
+        {/* Responsive Panel Switcher (Tablet & Mobile < lg) */}
+        <div
+          className="grid grid-cols-3 border-b border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-1 lg:hidden"
+          role="tablist"
+          aria-label="Virtual Lab workspace panes"
+        >
+          {(
+            [
+              { id: 'library', label: 'Library', icon: Package },
+              { id: 'workbench', label: 'Workbench', icon: Layers },
+              {
+                id: 'properties',
+                label: selectedComponent ? 'Properties •' : 'Properties',
+                icon: SlidersHorizontal,
+              },
+            ] as const
+          ).map((pane) => {
+            const Icon = pane.icon;
+            const active = mobilePanel === pane.id;
+            return (
+              <button
+                key={pane.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMobilePanel(pane.id)}
+                className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  active
+                    ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
+                    : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{pane.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Main 3-Pane Laboratory Layout */}
+        <div className="flex flex-1 min-h-0 overflow-hidden">
+          {/* Left: Equipment Library */}
+          <div
+            className={`${
+              mobilePanel === 'library' ? 'flex w-full h-[460px]' : 'hidden'
+            } ${
+              showDesktopLibrary ? 'lg:flex lg:w-[256px] xl:w-[280px] lg:h-auto' : 'lg:hidden'
+            } shrink-0 lg:border-r border-[var(--ml-border)]`}
+          >
+            <ComponentLibraryPanel
+              onAddComponent={handleAddComponent}
+              className="w-full"
+            />
+          </div>
+
+          {/* Center: Interactive Workbench */}
+          <div
+            className={`${
+              mobilePanel === 'workbench' ? 'flex' : 'hidden'
+            } lg:flex flex-1 min-w-0 min-h-0 flex-col`}
+          >
+            <WorkbenchCanvas
+              components={state.components}
+              selectedComponentId={state.selectedComponentId}
+              viewport={state.viewport}
+              gridSnapEnabled={state.gridSnapEnabled}
+              onSelectComponent={handleSelectComponent}
+              onAddComponentAt={handleAddComponentAt}
+              onMoveComponent={handleMoveComponent}
+              onDuplicateComponent={handleDuplicateComponent}
+              onDeleteComponent={handleDeleteComponent}
+              onChangeViewport={handleChangeViewport}
+              onResetViewport={handleResetViewport}
+              onToggleGridSnap={handleToggleGridSnap}
+              onQuickAddStarter={handleAddComponent}
+            />
+          </div>
+
+          {/* Right: Properties Panel */}
+          <div
+            className={`${
+              mobilePanel === 'properties' ? 'flex w-full h-[460px]' : 'hidden'
+            } ${
+              showDesktopProperties ? 'lg:flex lg:w-[276px] xl:w-[304px] lg:h-auto' : 'lg:hidden'
+            } shrink-0 lg:border-l border-[var(--ml-border)]`}
+          >
+            <PropertiesPanel
+              selectedComponent={selectedComponent}
+              totalComponentCount={state.components.length}
+              onUpdateParam={handleUpdateParam}
+              onRenameComponent={handleRenameComponent}
+              onResetParams={handleResetParams}
+              onDuplicateComponent={handleDuplicateComponent}
+              onDeleteComponent={handleDeleteComponent}
+              className="w-full"
+            />
+          </div>
+        </div>
+
+        {/* Bottom: Collapsible Output & Measurement Area */}
+        <OutputPanel
+          activeTab={state.activeOutputTab}
+          isExpanded={isOutputExpanded}
+          messages={state.messages}
+          onSelectTab={handleSelectOutputTab}
+          onToggleExpand={() => setIsOutputExpanded((prev) => !prev)}
+          onClearMessages={handleClearMessages}
+        />
+      </div>
+    </div>
+  );
+}

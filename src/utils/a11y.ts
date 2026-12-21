@@ -196,6 +196,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   chapters: 'Curriculum Chapters',
   'chapter-detail': 'Chapter Workspace',
   laboratory: 'Interactive Laboratory',
+  'virtual-lab': 'Virtual Lab',
   'media-lab': 'Real Media Lab',
   tradeoffs: 'Engineering Trade-offs',
   applications: 'System Applications',
