@@ -7,6 +7,7 @@ import {
   sampleSpectrumPeakAt,
 } from '../../content/virtualLab/experiments/measurementHelpers';
 import type { VirtualComponentInstance, VirtualConnection } from '../../types/virtualLab';
+import type { LinkPerformanceSummary } from '../../types/virtualLabLinkAnalysis';
 import type {
   AmModulationAnalysis,
   ComparisonStatus,
@@ -2049,6 +2050,7 @@ export function buildEngineeringReport(params: {
   experimentId?: string | null;
   experimentName?: string | null;
   extraComparisons?: TheoreticalComparison[];
+  linkSummary?: LinkPerformanceSummary | null;
   studentConclusion?: string;
 }): EngineeringReportData {
   const { simulation, components, analysis } = params;
@@ -2119,6 +2121,12 @@ export function buildEngineeringReport(params: {
     assumptions.push(analysis.modulation.assumptions);
   }
 
+  if (params.linkSummary?.assumptions) {
+    for (const a of params.linkSummary.assumptions) {
+      if (!assumptions.includes(a)) assumptions.push(a);
+    }
+  }
+
   return {
     generatedAtIso: new Date().toISOString(),
     title: params.experimentName
@@ -2139,6 +2147,7 @@ export function buildEngineeringReport(params: {
     measurements: analysis.measurements,
     comparisons: mergedComparisons,
     impedanceSummary,
+    linkSummary: params.linkSummary ?? null,
     warnings: analysis.warnings,
     assumptions,
     studentConclusion: params.studentConclusion?.trim() ?? '',
@@ -2216,6 +2225,50 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
         .map(csvCell)
         .join(',')
     );
+  }
+
+  if (report.linkSummary?.selectedPath) {
+    const ls = report.linkSummary;
+    const p = ls.selectedPath;
+    if (p) {
+      lines.push(
+        ['Link Path', 'Selected Path', p.label, '', p.isComplete ? 'complete' : 'partial', `${p.stageCount} stages; IDs=${p.componentIds.join('>')}`]
+          .map(csvCell)
+          .join(',')
+      );
+      for (const st of ls.stages) {
+        const m = st.metrics;
+        lines.push(
+          [
+            'Link Stage',
+            `${st.index + 1}. ${st.sourceComponentName} → ${st.targetComponentName}`,
+            m.voltageGainDb !== null ? m.voltageGainDb.toFixed(2) : '—',
+            'dB (Gv)',
+            st.quality,
+            `Vin=${m.inputRmsV !== null ? m.inputRmsV.toFixed(4) : '—'} Vrms; Vout=${m.outputRmsV !== null ? m.outputRmsV.toFixed(4) : '—'} Vrms; ΔSNR=${m.snrDeltaDb !== null ? m.snrDeltaDb.toFixed(2) : '—'} dB${m.modulationSummary ? `; ${m.modulationSummary}` : ''}; ${m.linearCascadeNote}`,
+          ]
+            .map(csvCell)
+            .join(',')
+        );
+      }
+      if (ls.budget) {
+        const b = ls.budget;
+        lines.push(['Link Budget', 'Initial → Final RMS', b.initialRmsV !== null && b.finalRmsV !== null ? `${b.initialRmsV.toFixed(4)} → ${b.finalRmsV.toFixed(4)}` : '—', 'Vrms', b.isEndToEndGainValid ? 'valid' : 'unavailable', 'Measured end-to-end'].map(csvCell).join(','));
+        if (b.endToEndVoltageGainDb !== null) lines.push(['Link Budget', 'End-to-End Voltage Gain', b.endToEndVoltageGainDb.toFixed(2), 'dB', b.hasNonLinearStages ? 'non-linear path' : 'linear', '20 log₁₀(V_out / V_in)'].map(csvCell).join(','));
+        if (b.additiveLinearGainDb !== null) lines.push(['Link Budget', 'Additive Linear Gain (linear stages only)', b.additiveLinearGainDb.toFixed(2), 'dB', 'linear-only', 'Excludes modulators, detectors, probes'].map(csvCell).join(','));
+        if (b.channelAttenuationDb !== null) lines.push(['Link Budget', 'Channel Attenuation', b.channelAttenuationDb.toFixed(2), 'dB', 'exact', 'Sum of attenuator-channel stages'].map(csvCell).join(','));
+        if (b.totalInjectedNoisePowerV2 !== null) lines.push(['Link Budget', 'Deduplicated Injected Noise', b.totalInjectedNoisePowerV2.toExponential(3), 'V²', `${b.awgnStageCount} AWGN`, 'Summed per unique AWGN node'].map(csvCell).join(','));
+        if (b.overallBandwidthHz !== null) lines.push(['Link Budget', 'Overall Bandwidth', b.overallBandwidthHz.toFixed(1), 'Hz', '', b.bandwidthBasis ?? ''].map(csvCell).join(','));
+        if (b.totalDelayMs > 0) lines.push(['Link Budget', 'Total Propagation Delay', b.totalDelayMs.toFixed(2), 'ms', '', ''].map(csvCell).join(','));
+      }
+      for (const bn of ls.bottlenecks) {
+        lines.push(
+          ['Link Bottleneck', bn.title, bn.measuredValueLabel, '', `${bn.severity}/${bn.confidence}`, `${bn.componentName}: ${bn.whyItMatters} (${bn.calculationNote})`]
+            .map(csvCell)
+            .join(',')
+        );
+      }
+    }
   }
 
   for (const w of report.warnings) {
@@ -2299,6 +2352,52 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
       ? `<h2>Warnings &amp; Diagnostics</h2><ul>${report.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>`
       : '';
 
+  let linkSummaryHtml = '';
+  if (report.linkSummary?.selectedPath) {
+    const ls = report.linkSummary;
+    const p = ls.selectedPath;
+    if (p) {
+      const stageRows = ls.stages
+        .map((st) => {
+          const m = st.metrics;
+          return `<tr><td>${st.index + 1}</td><td>${escapeHtml(st.sourceComponentName)} → <strong>${escapeHtml(st.targetComponentName)}</strong></td><td class="num">${m.inputRmsV !== null ? m.inputRmsV.toFixed(4) : '—'}</td><td class="num">${m.outputRmsV !== null ? m.outputRmsV.toFixed(4) : '—'}</td><td class="num">${m.voltageGainDb !== null ? `${m.voltageGainDb >= 0 ? '+' : ''}${m.voltageGainDb.toFixed(2)}` : '—'}</td><td class="num">${m.snrDeltaDb !== null ? `${m.snrDeltaDb >= 0 ? '+' : ''}${m.snrDeltaDb.toFixed(1)}` : '—'}</td><td><small>${escapeHtml(m.modulationSummary ?? m.linearCascadeNote)}</small></td></tr>`;
+        })
+        .join('');
+      const b = ls.budget;
+      const budgetRows: string[] = [];
+      if (b) {
+        budgetRows.push(`<tr><td>Initial → Final RMS Voltage</td><td class="num">${b.initialRmsV !== null && b.finalRmsV !== null ? `${b.initialRmsV.toFixed(4)} → ${b.finalRmsV.toFixed(4)}` : '—'}</td><td>Vrms</td></tr>`);
+        if (b.endToEndVoltageGainDb !== null) budgetRows.push(`<tr><td>End-to-End RMS Ratio (20 log<sub>10</sub>)</td><td class="num">${b.endToEndVoltageGainDb >= 0 ? '+' : ''}${b.endToEndVoltageGainDb.toFixed(2)}</td><td>dB</td></tr>`);
+        if (b.additiveLinearGainDb !== null) budgetRows.push(`<tr><td>Additive Linear Gain (linear stages only)</td><td class="num">${b.additiveLinearGainDb >= 0 ? '+' : ''}${b.additiveLinearGainDb.toFixed(2)}</td><td>dB</td></tr>`);
+        if (b.initialPhysicalPowerW !== null || b.finalPhysicalPowerW !== null) budgetRows.push(`<tr><td>Initial → Final Physical Power</td><td class="num">${b.initialPhysicalPowerW !== null ? b.initialPhysicalPowerW.toFixed(6) : '—'} → ${b.finalPhysicalPowerW !== null ? b.finalPhysicalPowerW.toFixed(6) : '—'}</td><td>W</td></tr>`);
+        if (b.channelAttenuationDb !== null) budgetRows.push(`<tr><td>Channel Attenuation</td><td class="num">${b.channelAttenuationDb.toFixed(2)}</td><td>dB</td></tr>`);
+        if (b.totalInjectedNoisePowerV2 !== null) budgetRows.push(`<tr><td>Injected AWGN Noise (${b.awgnStageCount} node${b.awgnStageCount === 1 ? '' : 's'})</td><td class="num">${b.totalInjectedNoisePowerV2.toExponential(3)}</td><td>V²</td></tr>`);
+        if (b.overallBandwidthHz !== null) budgetRows.push(`<tr><td>Overall Bandwidth (${escapeHtml(b.bandwidthBasis ?? 'estimate')})</td><td class="num">${b.overallBandwidthHz.toFixed(1)}</td><td>Hz</td></tr>`);
+      }
+      const bnHtml =
+        ls.bottlenecks.length > 0
+          ? `<h3>Bottleneck Findings</h3><ul>${ls.bottlenecks
+              .map(
+                (bn) =>
+                  `<li><strong>${escapeHtml(bn.title)}</strong> (${escapeHtml(bn.severity)} · ${escapeHtml(bn.confidence)}) — ${escapeHtml(bn.whyItMatters)} <small>[${escapeHtml(bn.calculationNote)}]</small></li>`
+              )
+              .join('')}</ul>`
+          : '';
+      linkSummaryHtml = `<h2>Multi-Stage Link Analysis</h2>
+  <p class="meta"><strong>Selected Path:</strong> ${escapeHtml(p.label)} (${p.stageCount} stages${p.isComplete ? ', complete' : ', partial'})</p>
+  <table>
+    <thead><tr><th>#</th><th>Stage</th><th>V<sub>in</sub> (Vrms)</th><th>V<sub>out</sub> (Vrms)</th><th>G<sub>v</sub> (dB)</th><th>ΔSNR (dB)</th><th>Notes</th></tr></thead>
+    <tbody>${stageRows}</tbody>
+  </table>
+  ${
+    budgetRows.length > 0
+      ? `<h3>Cumulative Link Budget</h3><table><thead><tr><th>Quantity</th><th>Value</th><th>Unit</th></tr></thead><tbody>${budgetRows.join('')}</tbody></table>`
+      : ''
+  }
+  ${bnHtml}`;
+    }
+  }
+
   const conclusionHtml = report.studentConclusion
     ? `<h2>Student Conclusion</h2><p class="conclusion">${escapeHtml(report.studentConclusion)}</p>`
     : '';
@@ -2354,6 +2453,8 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   </table>`
       : ''
   }
+
+  ${linkSummaryHtml}
 
   ${warningsHtml}
 

@@ -4,6 +4,7 @@ import type {
   ResolvedNodeImpedanceContext,
   TheveninTransferResult,
 } from './virtualLabImpedance';
+import type { LinkPerformanceSummary } from './virtualLabLinkAnalysis';
 import type { SignalWindowFunction } from './virtualLabSimulation';
 
 export type MeasurementCategory =
@@ -340,6 +341,7 @@ export interface EngineeringReportData {
   measurements: EvaluatedMeasurement[];
   comparisons: TheoreticalComparison[];
   impedanceSummary?: EngineeringReportImpedanceSummary | null;
+  linkSummary?: LinkPerformanceSummary | null;
   warnings: string[];
   assumptions: string[];
   studentConclusion: string;

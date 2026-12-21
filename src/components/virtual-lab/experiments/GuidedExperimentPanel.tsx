@@ -10,6 +10,7 @@ import {
   Circle,
   Download,
   Gauge,
+  GitBranch,
   Info,
   Play,
   Printer,
@@ -24,6 +25,7 @@ import {
   evaluateExperimentQuestion,
   validateExperimentCircuit,
 } from '../../../features/virtual-lab/experimentEngine';
+import { analyzeMultiStageLink } from '../../../features/virtual-lab/linkAnalysis';
 import {
   analyzeSimulationNode,
   buildEngineeringReport,
@@ -102,6 +104,14 @@ export function GuidedExperimentPanel({
   const comparisons = useMemo(
     () => evaluateExperimentMeasurements(experiment, simulationResult, components),
     [experiment, simulationResult, components]
+  );
+
+  const experimentLinkSummary = useMemo(
+    () =>
+      simulationResult && simulationResult.status === 'ok'
+        ? analyzeMultiStageLink({ components, connections, simulationResult })
+        : null,
+    [components, connections, simulationResult]
   );
 
   const currentStepIndex = Math.max(
@@ -736,6 +746,9 @@ export function GuidedExperimentPanel({
                           experimentId: experiment.id,
                           experimentName: experiment.title,
                           extraComparisons,
+                          linkSummary: experimentLinkSummary?.hasValidMultiStageLink
+                            ? experimentLinkSummary
+                            : null,
                           studentConclusion: progress.conclusionText,
                         })
                       );
@@ -778,6 +791,9 @@ export function GuidedExperimentPanel({
                           experimentId: experiment.id,
                           experimentName: experiment.title,
                           extraComparisons,
+                          linkSummary: experimentLinkSummary?.hasValidMultiStageLink
+                            ? experimentLinkSummary
+                            : null,
                           studentConclusion: progress.conclusionText,
                         })
                       );
@@ -788,6 +804,33 @@ export function GuidedExperimentPanel({
                     <span>Report</span>
                   </button>
                 </div>
+
+                {experimentLinkSummary?.hasValidMultiStageLink &&
+                  experimentLinkSummary.selectedPath && (
+                    <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] px-2.5 py-2 space-y-1 text-[10.5px]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[var(--ml-text-primary)]">
+                          <GitBranch className="h-3 w-3 text-[var(--ml-accent-text)]" aria-hidden="true" />
+                          Multi-Stage Link ({experimentLinkSummary.selectedPath.stageCount} stages)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onInspectOutput('measurements')}
+                          className="text-[10px] font-semibold text-[var(--ml-accent-text)] hover:underline cursor-pointer"
+                        >
+                          Open Link Analysis
+                        </button>
+                      </div>
+                      <p className="text-[var(--ml-text-muted)] truncate">
+                        {experimentLinkSummary.selectedPath.label}
+                      </p>
+                      {experimentLinkSummary.bottlenecks.length > 0 && (
+                        <p className="text-amber-700 dark:text-amber-300">
+                          Top bottleneck: {experimentLinkSummary.bottlenecks[0].title}
+                        </p>
+                      )}
+                    </div>
+                  )}
               </div>
             )}
 

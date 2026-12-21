@@ -6,6 +6,7 @@ import {
   Download,
   Printer,
 } from 'lucide-react';
+import { analyzeMultiStageLink } from '../../features/virtual-lab/linkAnalysis';
 import {
   analyzeSimulationNode,
   buildEngineeringReport,
@@ -21,6 +22,7 @@ import type {
   TheoreticalComparison,
 } from '../../types/virtualLabMeasurements';
 import type { VirtualLabSimulationResult } from '../../types/virtualLabSimulation';
+import { LinkAnalysisSection } from './LinkAnalysisSection';
 
 interface MeasurementsAnalysisViewProps {
   simulationResult: VirtualLabSimulationResult;
@@ -79,9 +81,21 @@ export function MeasurementsAnalysisView({
   extraComparisons = [],
   studentConclusion = '',
 }: MeasurementsAnalysisViewProps) {
-  const [categoryFilter, setCategoryFilter] = useState<'all' | MeasurementCategory>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'link-analysis' | MeasurementCategory>('all');
+  const [selectedPathId, setSelectedPathId] = useState<string | null>(null);
   const [referenceNodeOverride, setReferenceNodeOverride] = useState<string>('auto');
   const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
+
+  const linkSummary = useMemo(
+    () =>
+      analyzeMultiStageLink({
+        components,
+        connections,
+        simulationResult,
+        selectedPathId,
+      }),
+    [components, connections, selectedPathId, simulationResult]
+  );
 
   const analysis = useMemo(
     () =>
@@ -133,6 +147,7 @@ export function MeasurementsAnalysisView({
       experimentId,
       experimentName,
       extraComparisons,
+      linkSummary: linkSummary.selectedPath ? linkSummary : null,
       studentConclusion,
     });
     downloadEngineeringReportCsv(report);
@@ -146,6 +161,7 @@ export function MeasurementsAnalysisView({
       experimentId,
       experimentName,
       extraComparisons,
+      linkSummary: linkSummary.selectedPath ? linkSummary : null,
       studentConclusion,
     });
     printEngineeringReport(report);
@@ -178,6 +194,18 @@ export function MeasurementsAnalysisView({
               </button>
             );
           })}
+          <button
+            type="button"
+            aria-pressed={categoryFilter === 'link-analysis'}
+            onClick={() => setCategoryFilter('link-analysis')}
+            className={`inline-flex min-h-[24px] items-center rounded border px-2 text-[10.5px] font-medium transition-colors cursor-pointer ${
+              categoryFilter === 'link-analysis'
+                ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] font-semibold'
+                : 'border-transparent text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-surface)] hover:text-[var(--ml-text-primary)]'
+            }`}
+          >
+            Link Analysis
+          </button>
         </div>
 
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -222,6 +250,14 @@ export function MeasurementsAnalysisView({
         </div>
       </div>
 
+      {/* Dedicated Multi-Stage Link Analysis View */}
+      {categoryFilter === 'link-analysis' ? (
+        <LinkAnalysisSection
+          summary={linkSummary}
+          onSelectPath={setSelectedPathId}
+        />
+      ) : (
+        <>
       {/* Basis header */}
       <p className="text-[10.5px] text-[var(--ml-text-muted)]">
         <strong className="text-[var(--ml-text-primary)]">{analysis.nodeName}</strong> · fs ={' '}
@@ -722,6 +758,8 @@ export function MeasurementsAnalysisView({
             ))}
           </ul>
         </div>
+      )}
+        </>
       )}
     </div>
   );
