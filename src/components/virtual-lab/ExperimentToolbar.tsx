@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Check,
+  FlaskConical,
   PanelLeft,
   PanelRight,
   Pause,
@@ -19,6 +20,11 @@ interface ExperimentToolbarProps {
   runState: VirtualLabRunState;
   showLibrary: boolean;
   showProperties: boolean;
+  activeExperimentLabel?: string | null;
+  showExperimentGuide?: boolean;
+  isLibraryOpen?: boolean;
+  onOpenExperiments?: () => void;
+  onToggleExperimentGuide?: () => void;
   onToggleLibrary: () => void;
   onToggleProperties: () => void;
   onRun: () => void;
@@ -34,6 +40,11 @@ export function ExperimentToolbar({
   runState,
   showLibrary,
   showProperties,
+  activeExperimentLabel = null,
+  showExperimentGuide = false,
+  isLibraryOpen = false,
+  onOpenExperiments,
+  onToggleExperimentGuide,
   onToggleLibrary,
   onToggleProperties,
   onRun,
@@ -93,6 +104,40 @@ export function ExperimentToolbar({
 
       {/* Center/Right: Experiment controls + panel visibility toggles */}
       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        {onOpenExperiments && (
+          <div className="flex items-center gap-1 pr-1 sm:pr-2 border-r border-[var(--ml-border)]">
+            <button
+              type="button"
+              onClick={onOpenExperiments}
+              aria-pressed={isLibraryOpen}
+              title="Browse guided analog communication experiments"
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+                isLibraryOpen
+                  ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)] text-[var(--ml-on-accent)]'
+                  : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)]'
+              }`}
+            >
+              <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Experiments</span>
+            </button>
+            {activeExperimentLabel && onToggleExperimentGuide && !isLibraryOpen && (
+              <button
+                type="button"
+                onClick={onToggleExperimentGuide}
+                aria-pressed={showExperimentGuide}
+                title={showExperimentGuide ? 'Hide experiment guide' : 'Show experiment guide'}
+                className={`hidden sm:inline-flex min-h-[38px] items-center rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[160px] truncate ${
+                  showExperimentGuide
+                    ? 'border-[var(--ml-accent)]/50 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
+                    : 'border-[var(--ml-border)] text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)]'
+                }`}
+              >
+                <span className="truncate">{activeExperimentLabel}</span>
+              </button>
+            )}
+          </div>
+        )}
+
         <div
           className="flex items-center gap-1 pr-1 sm:pr-2 border-r border-[var(--ml-border)]"
           role="group"
