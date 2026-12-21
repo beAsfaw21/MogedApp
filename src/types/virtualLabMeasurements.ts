@@ -1,7 +1,17 @@
+import type {
+  ImpedanceMatchingResult,
+  PhysicalPowerResult,
+  ResolvedNodeImpedanceContext,
+  TheveninTransferResult,
+} from './virtualLabImpedance';
 import type { SignalWindowFunction } from './virtualLabSimulation';
 
 export type MeasurementCategory =
   | 'signal'
+  | 'physical-power'
+  | 'voltage-current'
+  | 'impedance'
+  | 'matching'
   | 'modulation'
   | 'spectrum'
   | 'link'
@@ -275,6 +285,10 @@ export interface NodePerformanceAnalysis {
   spectrum: FrequencyDomainAnalysis | null;
   filter: FilterPerformanceAnalysis | null;
   link: LinkPerformanceAnalysis | null;
+  impedanceContext?: ResolvedNodeImpedanceContext | null;
+  physicalPower?: PhysicalPowerResult | null;
+  theveninTransfer?: TheveninTransferResult | null;
+  matching?: ImpedanceMatchingResult | null;
   comparisons: TheoreticalComparison[];
   warnings: string[];
 }
@@ -285,6 +299,27 @@ export interface EngineeringReportComponentEntry {
   displayName: string;
   definitionType: string;
   parameters: Array<{ id: string; label: string; value: string; unit: string }>;
+  impedance?: {
+    sourceImpedanceOhm?: number | null;
+    loadImpedanceOhm?: number | null;
+    referenceImpedanceOhm?: number | null;
+    portImpedanceOhm?: number | null;
+  };
+}
+
+export interface EngineeringReportImpedanceSummary {
+  sourceImpedanceOhm: number | null;
+  loadImpedanceOhm: number | null;
+  referenceImpedanceOhm: number | null;
+  portImpedanceOhm: number | null;
+  powerW: number | null;
+  powerDbm: number | null;
+  powerDbw: number | null;
+  rmsCurrentA: number | null;
+  reflectionCoefficient: number | null;
+  returnLossDb: number | null;
+  mismatchLossDb: number | null;
+  isMatched: boolean | null;
 }
 
 export interface EngineeringReportData {
@@ -304,6 +339,7 @@ export interface EngineeringReportData {
   components: EngineeringReportComponentEntry[];
   measurements: EvaluatedMeasurement[];
   comparisons: TheoreticalComparison[];
+  impedanceSummary?: EngineeringReportImpedanceSummary | null;
   warnings: string[];
   assumptions: string[];
   studentConclusion: string;

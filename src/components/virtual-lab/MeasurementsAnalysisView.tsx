@@ -36,6 +36,10 @@ interface MeasurementsAnalysisViewProps {
 const CATEGORY_OPTIONS: Array<{ id: 'all' | MeasurementCategory; label: string }> = [
   { id: 'all', label: 'All' },
   { id: 'signal', label: 'Signal' },
+  { id: 'physical-power', label: 'Physical Power' },
+  { id: 'voltage-current', label: 'V & I' },
+  { id: 'impedance', label: 'Impedance' },
+  { id: 'matching', label: 'Matching' },
   { id: 'modulation', label: 'Modulation' },
   { id: 'spectrum', label: 'Spectrum' },
   { id: 'filter', label: 'Filter' },
@@ -222,8 +226,107 @@ export function MeasurementsAnalysisView({
       <p className="text-[10.5px] text-[var(--ml-text-muted)]">
         <strong className="text-[var(--ml-text-primary)]">{analysis.nodeName}</strong> · fs ={' '}
         {simulationResult.config.sampleRateHz} Hz · N = {simulationResult.config.sampleCount} · Δf ={' '}
-        {simulationResult.config.dfHz.toFixed(2)} Hz · Normalized power (V², no load impedance assumed).
+        {simulationResult.config.dfHz.toFixed(2)} Hz ·{' '}
+        {analysis.physicalPower
+          ? `Normalized power in V²; physical power at R = ${analysis.physicalPower.impedanceOhm} Ω (${analysis.physicalPower.impedanceRole}).`
+          : 'Normalized power (V², no load impedance assumed).'}
       </p>
+
+      {/* Physical Power, Thevenin & Matching summary card when impedance is configured */}
+      {(analysis.physicalPower || analysis.theveninTransfer || analysis.matching) &&
+        (categoryFilter === 'all' ||
+          categoryFilter === 'physical-power' ||
+          categoryFilter === 'voltage-current' ||
+          categoryFilter === 'impedance' ||
+          categoryFilter === 'matching') && (
+          <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] px-2.5 py-2 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+              <span>Physical Impedance, Power &amp; Matching</span>
+              <span className="font-mono text-[10.5px] font-normal text-[var(--ml-text-muted)]">
+                Real resistance only (X = 0)
+              </span>
+            </div>
+
+            {analysis.physicalPower && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10.5px] tabular-nums">
+                <div>
+                  <span className="text-[var(--ml-text-muted)]">P ({analysis.physicalPower.impedanceOhm} Ω): </span>
+                  <strong>{analysis.physicalPower.powerW.toFixed(6)} W</strong>
+                </div>
+                <div>
+                  <span className="text-[var(--ml-text-muted)]">dBm: </span>
+                  <strong>
+                    {analysis.physicalPower.powerDbm !== null
+                      ? `${analysis.physicalPower.powerDbm.toFixed(2)} dBm`
+                      : '−∞'}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-[var(--ml-text-muted)]">dBW: </span>
+                  <strong>
+                    {analysis.physicalPower.powerDbw !== null
+                      ? `${analysis.physicalPower.powerDbw.toFixed(2)} dBW`
+                      : '−∞'}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-[var(--ml-text-muted)]">I_rms: </span>
+                  <strong>{analysis.physicalPower.rmsCurrentA.toFixed(5)} A</strong>
+                </div>
+              </div>
+            )}
+
+            {analysis.theveninTransfer && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 border-t border-[var(--ml-border-subtle)] pt-1.5 font-mono text-[10.5px] tabular-nums">
+                <div>
+                  <span className="text-[var(--ml-text-muted)]">Thevenin V_L: </span>
+                  <strong>{analysis.theveninTransfer.loadVoltageVrms.toFixed(4)} Vrms</strong>
+                </div>
+                <div>
+                  <span className="text-[var(--ml-text-muted)]">P_L: </span>
+                  <strong>{analysis.theveninTransfer.loadPowerW.toFixed(6)} W</strong>
+                </div>
+                <div>
+                  <span className="text-[var(--ml-text-muted)]">Transfer: </span>
+                  <strong>
+                    {analysis.theveninTransfer.isMaximumPowerTransfer
+                      ? 'Max power (RL = Rs)'
+                      : `${(analysis.theveninTransfer.powerTransferEfficiency * 100).toFixed(1)}% of Pmax`}
+                  </strong>
+                </div>
+              </div>
+            )}
+
+            {analysis.matching && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border-t border-[var(--ml-border-subtle)] pt-1.5 font-mono text-[10.5px] tabular-nums">
+                <div>
+                  <span className="text-[var(--ml-text-muted)]">Γ: </span>
+                  <strong>{analysis.matching.reflectionCoefficient.toFixed(4)}</strong>
+                </div>
+                <div>
+                  <span className="text-[var(--ml-text-muted)]">RL: </span>
+                  <strong>
+                    {analysis.matching.isMatched
+                      ? '∞ (matched)'
+                      : `${analysis.matching.returnLossDb.toFixed(2)} dB`}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-[var(--ml-text-muted)]">ML: </span>
+                  <strong>{analysis.matching.mismatchLossDb.toFixed(3)} dB</strong>
+                </div>
+                <div>
+                  <span className="text-[var(--ml-text-muted)]">VSWR: </span>
+                  <strong>
+                    {Number.isFinite(analysis.matching.vswr)
+                      ? analysis.matching.vswr.toFixed(3)
+                      : '∞'}
+                  </strong>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
       {/* Modulation breakdown strip when applicable */}
       {analysis.modulation && (categoryFilter === 'all' || categoryFilter === 'modulation') && (
@@ -461,6 +564,21 @@ export function MeasurementsAnalysisView({
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--ml-border-subtle)]">
+            {filteredMeasurements.length === 0 && (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="py-4 text-center text-[11px] text-[var(--ml-text-muted)]"
+                >
+                  {categoryFilter === 'physical-power' ||
+                  categoryFilter === 'voltage-current' ||
+                  categoryFilter === 'impedance' ||
+                  categoryFilter === 'matching'
+                    ? 'No physical impedance configured on this node. Select a supported source, channel, or instrument and set R (Ω) in the Properties Panel to enable physical power, current, and matching metrics (no default 50 Ω is assumed).'
+                    : 'No measurements available in this category for the selected node.'}
+                </td>
+              </tr>
+            )}
             {filteredMeasurements.map((m) => {
               const isOpen = expandedRowId === m.id;
               const badge = QUALITY_BADGE_MAP[m.quality];

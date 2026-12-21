@@ -1,3 +1,4 @@
+import type { ComponentImpedanceConfig } from './virtualLabImpedance';
 import type { VirtualLabSimulationResult } from './virtualLabSimulation';
 
 /**
@@ -126,6 +127,8 @@ export interface VirtualComponentInstance {
   position: VirtualComponentPosition;
   dimensions: VirtualComponentDimensions;
   params: Record<string, VirtualParameterValue>;
+  /** Optional physical real-resistance port/measurement impedance settings (Ω). */
+  impedance?: ComponentImpedanceConfig;
   createdAt: number;
 }
 

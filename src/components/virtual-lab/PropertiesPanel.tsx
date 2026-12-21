@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -15,6 +16,11 @@ import {
   validateComponentParams,
 } from '../../content/virtualLab/componentRegistry';
 import { formatSignalDomainLabel } from '../../features/virtual-lab/circuitGraph';
+import {
+  componentSupportsAnyImpedance,
+  getComponentImpedanceSupport,
+  validateImpedanceOhm,
+} from '../../features/virtual-lab/impedanceModel';
 import { ParameterSlider } from '../ui/ParameterSlider';
 import type {
   CircuitGraphAnalysis,
@@ -23,7 +29,144 @@ import type {
   VirtualParameterDef,
   VirtualParameterValue,
 } from '../../types/virtualLab';
+import {
+  IMPEDANCE_PRESETS_OHM,
+  type ComponentImpedanceConfig,
+} from '../../types/virtualLabImpedance';
 import { CATEGORY_ACCENT_STYLES, ComponentSymbol } from './ComponentSymbol';
+
+interface ImpedanceFieldControlProps {
+  id: string;
+  label: string;
+  shortLabel: string;
+  value: number | null | undefined;
+  onCommit: (nextValue: number | null) => void;
+}
+
+function ImpedanceFieldControl({
+  id,
+  label,
+  shortLabel,
+  value,
+  onCommit,
+}: ImpedanceFieldControlProps) {
+  const isPreset =
+    value !== null &&
+    value !== undefined &&
+    (IMPEDANCE_PRESETS_OHM as readonly number[]).includes(value);
+  const initialMode = value == null ? 'none' : isPreset ? String(value) : 'custom';
+
+  const [mode, setMode] = useState<string>(initialMode);
+  const [customDraft, setCustomDraft] = useState<string>(
+    value != null ? String(value) : ''
+  );
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const nextIsPreset =
+      value !== null &&
+      value !== undefined &&
+      (IMPEDANCE_PRESETS_OHM as readonly number[]).includes(value);
+    setMode(value == null ? 'none' : nextIsPreset ? String(value) : 'custom');
+    setCustomDraft(value != null ? String(value) : '');
+    setError(null);
+  }, [value, id]);
+
+  const handleModeChange = (nextMode: string) => {
+    setMode(nextMode);
+    setError(null);
+    if (nextMode === 'none') {
+      setCustomDraft('');
+      onCommit(null);
+      return;
+    }
+    if (nextMode === 'custom') {
+      if (value != null) {
+        setCustomDraft(String(value));
+      }
+      return;
+    }
+    const presetOhm = Number(nextMode);
+    setCustomDraft(String(presetOhm));
+    onCommit(presetOhm);
+  };
+
+  const handleCustomChange = (raw: string) => {
+    setCustomDraft(raw);
+    if (raw.trim() === '') {
+      setError(null);
+      onCommit(null);
+      return;
+    }
+    const res = validateImpedanceOhm(raw);
+    if (!res.valid) {
+      setError(res.error ?? 'Invalid resistance value.');
+      return;
+    }
+    setError(null);
+    onCommit(res.value);
+  };
+
+  return (
+    <div className="py-2 space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <label
+          htmlFor={`${id}-preset`}
+          className="text-xs font-medium text-[var(--ml-text-secondary)]"
+        >
+          {label} <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">({shortLabel})</span>
+        </label>
+        <span className="font-mono text-[11px] text-[var(--ml-text-muted)] tabular-nums">
+          {value != null ? `${value} Ω` : 'Unset'}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        <select
+          id={`${id}-preset`}
+          value={mode}
+          onChange={(e) => handleModeChange(e.target.value)}
+          className="ml-select !min-h-[34px] !py-1 !pl-2 !pr-6 !text-xs !rounded-lg flex-1 min-w-0"
+        >
+          <option value="none">None (unset)</option>
+          {IMPEDANCE_PRESETS_OHM.map((ohm) => (
+            <option key={ohm} value={String(ohm)}>
+              {ohm} Ω
+            </option>
+          ))}
+          <option value="custom">Custom…</option>
+        </select>
+
+        {mode === 'custom' && (
+          <div className="flex items-center gap-1 shrink-0 w-[108px]">
+            <input
+              id={`${id}-custom`}
+              type="number"
+              inputMode="decimal"
+              step="any"
+              min="0"
+              placeholder="e.g. 100"
+              aria-label={`${label} in ohms`}
+              aria-invalid={error !== null}
+              value={customDraft}
+              onChange={(e) => handleCustomChange(e.target.value)}
+              className={`ml-input !min-h-[34px] w-full !rounded-lg !px-2 !py-1 font-mono !text-xs tabular-nums ${
+                error ? '!border-rose-500' : ''
+              }`}
+            />
+            <span className="font-mono text-xs text-[var(--ml-text-muted)] shrink-0">Ω</span>
+          </div>
+        )}
+      </div>
+
+      {error && (
+        <p role="alert" className="text-[10.5px] font-medium text-rose-700 dark:text-rose-300">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 interface PropertiesPanelProps {
   components: VirtualComponentInstance[];
@@ -33,6 +176,7 @@ interface PropertiesPanelProps {
   graphAnalysis: CircuitGraphAnalysis;
   totalComponentCount: number;
   onUpdateParam: (componentId: string, paramId: string, value: VirtualParameterValue) => void;
+  onUpdateImpedance?: (componentId: string, impedance: ComponentImpedanceConfig) => void;
   onRenameComponent: (componentId: string, displayName: string) => void;
   onResetParams: (componentId: string) => void;
   onDuplicateComponent: (componentId: string) => void;
@@ -49,6 +193,7 @@ export function PropertiesPanel({
   graphAnalysis,
   totalComponentCount,
   onUpdateParam,
+  onUpdateImpedance,
   onRenameComponent,
   onResetParams,
   onDuplicateComponent,
@@ -455,6 +600,86 @@ export function PropertiesPanel({
                 )}
               </div>
             </div>
+
+            {/* Physical Resistive Impedance (only for components with valid physical port models) */}
+            {onUpdateImpedance && componentSupportsAnyImpedance(definition.type) && (() => {
+              const impSupport = getComponentImpedanceSupport(definition.type);
+              const currentImp = selectedComponent.impedance ?? {};
+              const updateField = (
+                field: keyof ComponentImpedanceConfig,
+                nextVal: number | null
+              ) => {
+                onUpdateImpedance(selectedComponent.id, {
+                  ...currentImp,
+                  [field]: nextVal,
+                });
+              };
+              const hasAnySet =
+                currentImp.sourceImpedanceOhm != null ||
+                currentImp.loadImpedanceOhm != null ||
+                currentImp.referenceImpedanceOhm != null ||
+                currentImp.portImpedanceOhm != null;
+
+              return (
+                <div className="space-y-1 pt-2 border-t border-[var(--ml-border-subtle)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
+                      Impedance (Ω)
+                    </h3>
+                    {hasAnySet && (
+                      <button
+                        type="button"
+                        onClick={() => onUpdateImpedance(selectedComponent.id, {})}
+                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  <div className="divide-y divide-[var(--ml-border-subtle)]">
+                    {impSupport.supportsSource && (
+                      <ImpedanceFieldControl
+                        id={`vlab-imp-rs-${selectedComponent.id}`}
+                        label="Output / Source"
+                        shortLabel="Rs"
+                        value={currentImp.sourceImpedanceOhm}
+                        onCommit={(v) => updateField('sourceImpedanceOhm', v)}
+                      />
+                    )}
+                    {impSupport.supportsLoad && (
+                      <ImpedanceFieldControl
+                        id={`vlab-imp-rl-${selectedComponent.id}`}
+                        label="Input / Load"
+                        shortLabel="RL"
+                        value={currentImp.loadImpedanceOhm}
+                        onCommit={(v) => updateField('loadImpedanceOhm', v)}
+                      />
+                    )}
+                    {impSupport.supportsReference && (
+                      <ImpedanceFieldControl
+                        id={`vlab-imp-r0-${selectedComponent.id}`}
+                        label="Reference"
+                        shortLabel="R0"
+                        value={currentImp.referenceImpedanceOhm}
+                        onCommit={(v) => updateField('referenceImpedanceOhm', v)}
+                      />
+                    )}
+                    {impSupport.supportsPort && (
+                      <ImpedanceFieldControl
+                        id={`vlab-imp-rp-${selectedComponent.id}`}
+                        label="Port Resistance"
+                        shortLabel="Rport"
+                        value={currentImp.portImpedanceOhm}
+                        onCommit={(v) => updateField('portImpedanceOhm', v)}
+                      />
+                    )}
+                  </div>
+                  <p className="text-[10.5px] leading-relaxed text-[var(--ml-text-muted)]">
+                    {impSupport.note}
+                  </p>
+                </div>
+              );
+            })()}
 
             {/* Terminals manifest with live connection state & disconnect actions */}
             <div className="space-y-1.5 pt-1 border-t border-[var(--ml-border-subtle)]">

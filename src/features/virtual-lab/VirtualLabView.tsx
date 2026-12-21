@@ -37,6 +37,7 @@ import type {
   VirtualLabViewport,
   VirtualParameterValue,
 } from '../../types/virtualLab';
+import type { ComponentImpedanceConfig } from '../../types/virtualLabImpedance';
 import type { VirtualLabSimulationResult } from '../../types/virtualLabSimulation';
 import type {
   ExperimentProgressRecord,
@@ -318,6 +319,13 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
     []
   );
 
+  const handleUpdateImpedance = useCallback(
+    (componentId: string, impedance: ComponentImpedanceConfig) => {
+      dispatch({ type: 'UPDATE_COMPONENT_IMPEDANCE', componentId, impedance });
+    },
+    []
+  );
+
   const handleRenameComponent = useCallback(
     (componentId: string, displayName: string) => {
       dispatch({ type: 'RENAME_COMPONENT', componentId, displayName });
@@ -593,6 +601,7 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
                   graphAnalysis={graphAnalysis}
                   totalComponentCount={state.components.length}
                   onUpdateParam={handleUpdateParam}
+                  onUpdateImpedance={handleUpdateImpedance}
                   onRenameComponent={handleRenameComponent}
                   onResetParams={handleResetParams}
                   onDuplicateComponent={handleDuplicateComponent}

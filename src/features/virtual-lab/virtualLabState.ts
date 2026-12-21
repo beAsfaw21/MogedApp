@@ -21,6 +21,7 @@ import type {
   VirtualLabViewport,
   VirtualParameterValue,
 } from '../../types/virtualLab';
+import type { ComponentImpedanceConfig } from '../../types/virtualLabImpedance';
 import type { VirtualLabSimulationResult } from '../../types/virtualLabSimulation';
 
 export const WORKBENCH_GRID_SIZE = 24;
@@ -337,6 +338,11 @@ export type VirtualLabAction =
       componentId: string;
       paramId: string;
       value: VirtualParameterValue;
+    }
+  | {
+      type: 'UPDATE_COMPONENT_IMPEDANCE';
+      componentId: string;
+      impedance: ComponentImpedanceConfig;
     }
   | {
       type: 'RESET_COMPONENT_PARAMS';
@@ -686,6 +692,29 @@ export function virtualLabReducer(
       };
     }
 
+    case 'UPDATE_COMPONENT_IMPEDANCE': {
+      const idx = state.components.findIndex((c) => c.id === action.componentId);
+      if (idx === -1) return state;
+
+      const current = state.components[idx];
+      const nextImpedance: ComponentImpedanceConfig = {
+        ...current.impedance,
+        ...action.impedance,
+      };
+      const nextComponents = state.components.slice();
+      nextComponents[idx] = {
+        ...current,
+        impedance: nextImpedance,
+      };
+
+      // Impedance modeling is an analytical layer on top of open-circuit solver outputs,
+      // so updating R_S / R_L / R_0 does not invalidate current simulation samples.
+      return {
+        ...state,
+        components: nextComponents,
+      };
+    }
+
     case 'RESET_COMPONENT_PARAMS': {
       const idx = state.components.findIndex((c) => c.id === action.componentId);
       if (idx === -1) return state;
@@ -699,6 +728,7 @@ export function virtualLabReducer(
       nextComponents[idx] = {
         ...current,
         params: buildDefaultParams(def),
+        impedance: undefined,
       };
 
       return {
@@ -753,6 +783,7 @@ export function virtualLabReducer(
         position: nextPos,
         dimensions: { ...source.dimensions },
         params: { ...source.params },
+        impedance: source.impedance ? { ...source.impedance } : undefined,
         createdAt: Date.now(),
       };
 
@@ -988,7 +1019,9 @@ export function virtualLabReducer(
       const seq = state.nextSequence;
       const resetComponents = state.components.map((comp) => {
         const def = getComponentDefinition(comp.definitionType);
-        return def ? { ...comp, params: buildDefaultParams(def) } : comp;
+        return def
+          ? { ...comp, params: buildDefaultParams(def), impedance: undefined }
+          : comp;
       });
       return {
         ...state,

@@ -13,6 +13,7 @@ import type {
   DsbScModulationAnalysis,
   EngineeringReportComponentEntry,
   EngineeringReportData,
+  EngineeringReportImpedanceSummary,
   EvaluatedMeasurement,
   ExtendedSignalMetrics,
   FilterPerformanceAnalysis,
@@ -35,6 +36,12 @@ import type {
   SignalSpectrum,
   VirtualLabSimulationResult,
 } from '../../types/virtualLabSimulation';
+import {
+  computeImpedanceMatching,
+  computePhysicalPower,
+  computeTheveninTransfer,
+  resolveNodeImpedanceContext,
+} from './impedanceModel';
 import {
   computeHilbertSamples,
   computeSampleStats,
@@ -404,6 +411,138 @@ export const MEASUREMENT_DEFINITIONS: Record<string, MeasurementDefinition> = {
     applicableTechniques: ['Low-pass filter', 'Band-pass filter'],
     validityConditions: 'Input contains measurable tone inside filter stopband.',
     limitations: 'Dynamic range bounded by FFT leakage floor and floating-point precision.',
+  },
+  'physical-power-w': {
+    id: 'physical-power-w',
+    displayName: 'Physical Power (W)',
+    category: 'physical-power',
+    formula: 'P = V_rms² / R = I_rms² · R',
+    unit: 'W',
+    requiredInputs: ['RMS voltage V_rms', 'Configured positive resistance R (Ω)'],
+    applicableTechniques: ['Resistive load', 'Reference impedance measurement'],
+    validityConditions: 'Requires explicit positive real resistance R > 0 Ω; never assumes 50 Ω.',
+    limitations: 'Assumes purely resistive, frequency-independent impedance (X = 0).',
+  },
+  'power-dbm': {
+    id: 'power-dbm',
+    displayName: 'Physical Power Level (dBm)',
+    category: 'physical-power',
+    formula: 'P_dBm = 10 log₁₀(P / 1 mW)',
+    unit: 'dBm',
+    requiredInputs: ['Physical power P > 0 W'],
+    applicableTechniques: ['RF / audio resistive power level'],
+    validityConditions: 'Requires explicit positive resistance R > 0 Ω and nonzero signal power.',
+    limitations: 'Zero signal power corresponds to −∞ dBm and is reported as unavailable.',
+  },
+  'power-dbw': {
+    id: 'power-dbw',
+    displayName: 'Physical Power Level (dBW)',
+    category: 'physical-power',
+    formula: 'P_dBW = 10 log₁₀(P / 1 W)',
+    unit: 'dBW',
+    requiredInputs: ['Physical power P > 0 W'],
+    applicableTechniques: ['Link budget / transmitter power level'],
+    validityConditions: 'Requires explicit positive resistance R > 0 Ω and nonzero signal power.',
+    limitations: 'Zero signal power corresponds to −∞ dBW and is reported as unavailable.',
+  },
+  'rms-current': {
+    id: 'rms-current',
+    displayName: 'RMS Load Current',
+    category: 'voltage-current',
+    formula: 'I_rms = V_rms / R',
+    unit: 'A',
+    requiredInputs: ['RMS voltage V_rms', 'Configured positive resistance R (Ω)'],
+    applicableTechniques: ['Ohmic resistive load'],
+    validityConditions: 'Requires explicit positive real resistance R > 0 Ω.',
+    limitations: 'Assumes purely resistive, linear load without reactive phase shift.',
+  },
+  'source-impedance': {
+    id: 'source-impedance',
+    displayName: 'Source Resistance (R_S)',
+    category: 'impedance',
+    formula: 'Configured Thevenin output resistance',
+    unit: 'Ω',
+    requiredInputs: ['Source/port resistance parameter'],
+    applicableTechniques: ['Signal sources', 'Amplifier/channel outputs'],
+    validityConditions: 'Strictly positive real resistance (R_S > 0 Ω).',
+    limitations: 'Real, frequency-independent resistance only (reactance X = 0).',
+  },
+  'load-impedance': {
+    id: 'load-impedance',
+    displayName: 'Load Resistance (R_L)',
+    category: 'impedance',
+    formula: 'Configured termination resistance',
+    unit: 'Ω',
+    requiredInputs: ['Input/load resistance parameter'],
+    applicableTechniques: ['Channels', 'Instruments', 'Resistive terminations'],
+    validityConditions: 'Strictly positive real resistance (R_L > 0 Ω).',
+    limitations: 'Real, frequency-independent resistance only (reactance X = 0).',
+  },
+  'reference-impedance': {
+    id: 'reference-impedance',
+    displayName: 'Reference Impedance (R_0)',
+    category: 'impedance',
+    formula: 'Configured measurement reference resistance',
+    unit: 'Ω',
+    requiredInputs: ['Reference resistance parameter'],
+    applicableTechniques: ['Instruments', 'dBm/dBW power and matching reference'],
+    validityConditions: 'Strictly positive real resistance (R_0 > 0 Ω).',
+    limitations: 'Real, frequency-independent resistance only (reactance X = 0).',
+  },
+  'thevenin-load-voltage': {
+    id: 'thevenin-load-voltage',
+    displayName: 'Thevenin Load Voltage (V_L)',
+    category: 'voltage-current',
+    formula: 'V_L = V_S · R_L / (R_S + R_L)',
+    unit: 'Vrms',
+    requiredInputs: ['Open-circuit V_S (RMS)', 'Source R_S (Ω)', 'Load R_L (Ω)'],
+    applicableTechniques: ['Resistive source-load divider'],
+    validityConditions: 'Analytical overlay; solver waveforms remain ideal open-circuit.',
+    limitations: 'Applies to single resistive source-to-load stage with no reactance.',
+  },
+  'thevenin-load-power': {
+    id: 'thevenin-load-power',
+    displayName: 'Thevenin Load Power (P_L)',
+    category: 'physical-power',
+    formula: 'P_L = V_L² / R_L (max V_S² / 4R_S at R_L = R_S)',
+    unit: 'W',
+    requiredInputs: ['Open-circuit V_S (RMS)', 'Source R_S (Ω)', 'Load R_L (Ω)'],
+    applicableTechniques: ['Maximum power transfer analysis'],
+    validityConditions: 'Both R_S > 0 Ω and R_L > 0 Ω must be configured.',
+    limitations: 'Assumes real resistive source and load; no complex conjugate matching.',
+  },
+  'reflection-coefficient': {
+    id: 'reflection-coefficient',
+    displayName: 'Reflection Coefficient (Γ)',
+    category: 'matching',
+    formula: 'Γ = (R_L − R_0) / (R_L + R_0)',
+    unit: '—',
+    requiredInputs: ['Reference R_0 (Ω)', 'Load R_L (Ω)'],
+    applicableTechniques: ['Simplified real-resistance matching'],
+    validityConditions: 'Both R_0 > 0 Ω and R_L > 0 Ω configured; X = 0 assumed.',
+    limitations: 'Scalar real Γ only; does not represent complex phase or SWR across frequency.',
+  },
+  'return-loss': {
+    id: 'return-loss',
+    displayName: 'Return Loss (RL)',
+    category: 'matching',
+    formula: 'RL = −20 log₁₀|Γ|',
+    unit: 'dB',
+    requiredInputs: ['Reflection coefficient magnitude |Γ|'],
+    applicableTechniques: ['Simplified real-resistance matching'],
+    validityConditions: 'Perfect match (|Γ| = 0) yields ∞ dB.',
+    limitations: 'Valid only for ideal frequency-independent real resistances.',
+  },
+  'mismatch-loss': {
+    id: 'mismatch-loss',
+    displayName: 'Mismatch Loss (ML)',
+    category: 'matching',
+    formula: 'ML = −10 log₁₀(1 − |Γ|²)',
+    unit: 'dB',
+    requiredInputs: ['Reflection coefficient magnitude |Γ|'],
+    applicableTechniques: ['Simplified real-resistance matching'],
+    validityConditions: 'Perfect match (|Γ| = 0) yields 0 dB mismatch loss.',
+    limitations: 'Valid only for ideal frequency-independent real resistances.',
   },
 };
 
@@ -1722,6 +1861,163 @@ export function analyzeSimulationNode(
     );
   }
 
+  // Physical resistive impedance, power (W/dBm/dBW), current, Thevenin & matching overlay
+  const impedanceContext = resolveNodeImpedanceContext(nodeId, components, connections);
+  warnings.push(...impedanceContext.warnings);
+
+  if (impedanceContext.sourceImpedanceOhm !== null) {
+    measurements.push(
+      makeEval(
+        'source-impedance',
+        impedanceContext.sourceImpedanceOhm,
+        impedanceContext.sourceOwnerName
+          ? `Configured on ${impedanceContext.sourceOwnerName}`
+          : 'Configured source resistance',
+        { decimals: 2, quality: 'exact' }
+      )
+    );
+  }
+  if (impedanceContext.loadImpedanceOhm !== null) {
+    measurements.push(
+      makeEval('load-impedance', impedanceContext.loadImpedanceOhm, 'Configured load termination', {
+        decimals: 2,
+        quality: 'exact',
+      })
+    );
+  }
+  if (impedanceContext.referenceImpedanceOhm !== null) {
+    measurements.push(
+      makeEval(
+        'reference-impedance',
+        impedanceContext.referenceImpedanceOhm,
+        'Configured measurement reference',
+        { decimals: 2, quality: 'exact' }
+      )
+    );
+  }
+
+  const physicalPower =
+    signalMetrics && impedanceContext.activePowerImpedanceOhm !== null
+      ? computePhysicalPower(
+          signalMetrics.rmsV,
+          impedanceContext.activePowerImpedanceOhm,
+          impedanceContext.activePowerImpedanceRole ?? 'reference'
+        )
+      : null;
+
+  if (physicalPower) {
+    const impBasis = `R = ${physicalPower.impedanceOhm} Ω (${physicalPower.impedanceRole})`;
+    measurements.push(
+      makeEval('rms-current', physicalPower.rmsCurrentA, `I_rms = V_rms / R (${impBasis})`, {
+        decimals: 5,
+        quality: 'exact',
+      }),
+      makeEval('physical-power-w', physicalPower.powerW, `P = V_rms² / R (${impBasis})`, {
+        decimals: 6,
+        quality: 'exact',
+      })
+    );
+    const dbmEval = makeEval(
+      'power-dbm',
+      physicalPower.powerDbm,
+      `10 log₁₀(P / 1 mW), ${impBasis}`,
+      {
+        decimals: 2,
+        quality: physicalPower.isZeroPower ? 'unavailable' : 'exact',
+        warning: physicalPower.isZeroPower
+          ? 'Zero signal power corresponds to −∞ dBm.'
+          : undefined,
+      }
+    );
+    if (physicalPower.isZeroPower) dbmEval.formattedValue = '−∞';
+    measurements.push(dbmEval);
+
+    const dbwEval = makeEval(
+      'power-dbw',
+      physicalPower.powerDbw,
+      `10 log₁₀(P / 1 W), ${impBasis}`,
+      {
+        decimals: 2,
+        quality: physicalPower.isZeroPower ? 'unavailable' : 'exact',
+        warning: physicalPower.isZeroPower
+          ? 'Zero signal power corresponds to −∞ dBW.'
+          : undefined,
+      }
+    );
+    if (physicalPower.isZeroPower) dbwEval.formattedValue = '−∞';
+    measurements.push(dbwEval);
+  }
+
+  const theveninTransfer =
+    signalMetrics &&
+    impedanceContext.sourceImpedanceOhm !== null &&
+    impedanceContext.loadImpedanceOhm !== null
+      ? computeTheveninTransfer(
+          signalMetrics.rmsV,
+          impedanceContext.sourceImpedanceOhm,
+          impedanceContext.loadImpedanceOhm
+        )
+      : null;
+
+  if (theveninTransfer) {
+    const thBasis = `Rs = ${theveninTransfer.sourceImpedanceOhm} Ω, RL = ${theveninTransfer.loadImpedanceOhm} Ω`;
+    measurements.push(
+      makeEval(
+        'thevenin-load-voltage',
+        theveninTransfer.loadVoltageVrms,
+        `Divider ${(theveninTransfer.voltageDividerRatio * 100).toFixed(1)}% (${thBasis})`,
+        { decimals: 4, quality: 'exact' }
+      ),
+      makeEval(
+        'thevenin-load-power',
+        theveninTransfer.loadPowerW,
+        theveninTransfer.isMaximumPowerTransfer
+          ? `Max power transfer (${thBasis})`
+          : `η = ${(theveninTransfer.powerTransferEfficiency * 100).toFixed(1)}% of Pmax (${thBasis})`,
+        { decimals: 6, quality: 'exact' }
+      )
+    );
+  }
+
+  const matching =
+    impedanceContext.referenceImpedanceOhm !== null &&
+    impedanceContext.loadImpedanceOhm !== null
+      ? computeImpedanceMatching(
+          impedanceContext.referenceImpedanceOhm,
+          impedanceContext.loadImpedanceOhm
+        )
+      : null;
+
+  if (matching) {
+    const matchBasis = `R0 = ${matching.referenceImpedanceOhm} Ω, RL = ${matching.loadImpedanceOhm} Ω (X = 0)`;
+    measurements.push(
+      makeEval('reflection-coefficient', matching.reflectionCoefficient, matchBasis, {
+        decimals: 4,
+        quality: 'exact',
+      })
+    );
+    const rlEval = makeEval(
+      'return-loss',
+      Number.isFinite(matching.returnLossDb) ? matching.returnLossDb : null,
+      matching.isMatched ? `Perfect match (${matchBasis})` : matchBasis,
+      {
+        decimals: 2,
+        quality: 'exact',
+      }
+    );
+    if (matching.isMatched) {
+      rlEval.formattedValue = '∞ (matched)';
+    }
+    measurements.push(rlEval);
+
+    measurements.push(
+      makeEval('mismatch-loss', matching.mismatchLossDb, matchBasis, {
+        decimals: 3,
+        quality: 'exact',
+      })
+    );
+  }
+
   // Deduplicate warnings
   const uniqueWarnings = Array.from(new Set(warnings));
 
@@ -1735,6 +2031,10 @@ export function analyzeSimulationNode(
     spectrum: spectrumAnalysis,
     filter,
     link,
+    impedanceContext,
+    physicalPower,
+    theveninTransfer,
+    matching,
     comparisons,
     warnings: uniqueWarnings,
   };
@@ -1754,6 +2054,13 @@ export function buildEngineeringReport(params: {
   const { simulation, components, analysis } = params;
   const compEntries: EngineeringReportComponentEntry[] = components.map((c) => {
     const def = getComponentDefinition(c.definitionType);
+    const imp = c.impedance;
+    const hasAnyImp =
+      imp &&
+      (imp.sourceImpedanceOhm != null ||
+        imp.loadImpedanceOhm != null ||
+        imp.referenceImpedanceOhm != null ||
+        imp.portImpedanceOhm != null);
     return {
       displayName: c.displayName,
       definitionType: c.definitionType,
@@ -1763,15 +2070,51 @@ export function buildEngineeringReport(params: {
         value: String(c.params[p.id] ?? p.defaultValue),
         unit: p.unit ?? '',
       })),
+      ...(hasAnyImp ? { impedance: { ...imp } } : {}),
     };
   });
 
+  const impCtx = analysis.impedanceContext ?? null;
+  const hasImpSummary = Boolean(
+    impCtx &&
+      (impCtx.sourceImpedanceOhm !== null ||
+        impCtx.loadImpedanceOhm !== null ||
+        impCtx.referenceImpedanceOhm !== null ||
+        impCtx.portImpedanceOhm !== null)
+  );
+  const impedanceSummary: EngineeringReportImpedanceSummary | null =
+    hasImpSummary && impCtx
+      ? {
+          sourceImpedanceOhm: impCtx.sourceImpedanceOhm,
+          loadImpedanceOhm: impCtx.loadImpedanceOhm,
+          referenceImpedanceOhm: impCtx.referenceImpedanceOhm,
+          portImpedanceOhm: impCtx.portImpedanceOhm,
+          powerW: analysis.physicalPower?.powerW ?? null,
+          powerDbm: analysis.physicalPower?.powerDbm ?? null,
+          powerDbw: analysis.physicalPower?.powerDbw ?? null,
+          rmsCurrentA: analysis.physicalPower?.rmsCurrentA ?? null,
+          reflectionCoefficient: analysis.matching?.reflectionCoefficient ?? null,
+          returnLossDb: analysis.matching?.returnLossDb ?? null,
+          mismatchLossDb: analysis.matching?.mismatchLossDb ?? null,
+          isMatched: analysis.matching?.isMatched ?? null,
+        }
+      : null;
+
   const mergedComparisons = [...analysis.comparisons, ...(params.extraComparisons ?? [])];
   const assumptions = [
-    'Power values are reported in normalized mean-square units (V²); no load impedance (e.g., 50 Ω) is assumed.',
-    'Voltage ratios and dBV levels use 20 log₁₀(·); power ratios and SNR use 10 log₁₀(·).',
+    'Normalized power values are reported in mean-square units (V²); physical power (W, dBm, dBW) is only reported when an explicit positive resistance R (Ω) is configured.',
+    'Voltage ratios and dBV levels use 20 log₁₀(·); power ratios, dBm, dBW, and SNR use 10 log₁₀(·).',
     `FFT resolution: Δf = ${simulation.config.dfHz.toFixed(2)} Hz with sample rate fs = ${simulation.config.sampleRateHz} Hz and N = ${simulation.config.sampleCount} samples.`,
   ];
+  if (analysis.physicalPower) {
+    assumptions.push(analysis.physicalPower.assumptionNote);
+  }
+  if (analysis.theveninTransfer) {
+    assumptions.push(analysis.theveninTransfer.assumptionNote);
+  }
+  if (analysis.matching) {
+    assumptions.push(analysis.matching.assumptionNote);
+  }
   if (analysis.modulation?.assumptions) {
     assumptions.push(analysis.modulation.assumptions);
   }
@@ -1795,6 +2138,7 @@ export function buildEngineeringReport(params: {
     components: compEntries,
     measurements: analysis.measurements,
     comparisons: mergedComparisons,
+    impedanceSummary,
     warnings: analysis.warnings,
     assumptions,
     studentConclusion: params.studentConclusion?.trim() ?? '',
@@ -1820,7 +2164,28 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
 
   for (const c of report.components) {
     const paramSummary = c.parameters.map((p) => `${p.id}=${p.value}${p.unit ? ` ${p.unit}` : ''}`).join('; ');
-    lines.push(['Component', c.displayName, c.definitionType, '', '', paramSummary].map(csvCell).join(','));
+    const impParts: string[] = [];
+    if (c.impedance?.sourceImpedanceOhm != null) impParts.push(`Rs=${c.impedance.sourceImpedanceOhm} Ω`);
+    if (c.impedance?.loadImpedanceOhm != null) impParts.push(`RL=${c.impedance.loadImpedanceOhm} Ω`);
+    if (c.impedance?.referenceImpedanceOhm != null) impParts.push(`R0=${c.impedance.referenceImpedanceOhm} Ω`);
+    if (c.impedance?.portImpedanceOhm != null) impParts.push(`Rport=${c.impedance.portImpedanceOhm} Ω`);
+    const details = impParts.length > 0 ? `${paramSummary}${paramSummary ? '; ' : ''}${impParts.join('; ')}` : paramSummary;
+    lines.push(['Component', c.displayName, c.definitionType, '', '', details].map(csvCell).join(','));
+  }
+
+  if (report.impedanceSummary) {
+    const s = report.impedanceSummary;
+    if (s.sourceImpedanceOhm !== null) lines.push(['Impedance Summary', 'Source Resistance (Rs)', s.sourceImpedanceOhm, 'Ω', '', ''].map(csvCell).join(','));
+    if (s.loadImpedanceOhm !== null) lines.push(['Impedance Summary', 'Load Resistance (RL)', s.loadImpedanceOhm, 'Ω', '', ''].map(csvCell).join(','));
+    if (s.referenceImpedanceOhm !== null) lines.push(['Impedance Summary', 'Reference Impedance (R0)', s.referenceImpedanceOhm, 'Ω', '', ''].map(csvCell).join(','));
+    if (s.portImpedanceOhm !== null) lines.push(['Impedance Summary', 'Port Impedance (Rport)', s.portImpedanceOhm, 'Ω', '', ''].map(csvCell).join(','));
+    if (s.rmsCurrentA !== null) lines.push(['Impedance Summary', 'RMS Current', s.rmsCurrentA.toFixed(6), 'A', '', 'I_rms = V_rms / R'].map(csvCell).join(','));
+    if (s.powerW !== null) lines.push(['Impedance Summary', 'Physical Power', s.powerW.toFixed(6), 'W', '', 'P = V_rms² / R'].map(csvCell).join(','));
+    if (s.powerW !== null) lines.push(['Impedance Summary', 'Physical Power (dBm)', s.powerDbm !== null ? s.powerDbm.toFixed(2) : '−∞', 'dBm', '', '10 log₁₀(P / 1 mW)'].map(csvCell).join(','));
+    if (s.powerW !== null) lines.push(['Impedance Summary', 'Physical Power (dBW)', s.powerDbw !== null ? s.powerDbw.toFixed(2) : '−∞', 'dBW', '', '10 log₁₀(P / 1 W)'].map(csvCell).join(','));
+    if (s.reflectionCoefficient !== null) lines.push(['Impedance Summary', 'Reflection Coefficient (Γ)', s.reflectionCoefficient.toFixed(4), '—', s.isMatched ? 'matched' : 'mismatch', 'Γ = (RL − R0) / (RL + R0)'].map(csvCell).join(','));
+    if (s.returnLossDb !== null) lines.push(['Impedance Summary', 'Return Loss (RL)', Number.isFinite(s.returnLossDb) ? s.returnLossDb.toFixed(2) : '∞ (matched)', 'dB', s.isMatched ? 'matched' : 'mismatch', 'RL = −20 log₁₀|Γ|'].map(csvCell).join(','));
+    if (s.mismatchLossDb !== null) lines.push(['Impedance Summary', 'Mismatch Loss (ML)', s.mismatchLossDb.toFixed(3), 'dB', s.isMatched ? 'matched' : 'mismatch', 'ML = −10 log₁₀(1 − |Γ|²)'].map(csvCell).join(','));
   }
 
   for (const m of report.measurements) {
@@ -1881,9 +2246,39 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
       const paramsText = c.parameters
         .map((p) => `${escapeHtml(p.label)}: ${escapeHtml(p.value)}${p.unit ? ` ${escapeHtml(p.unit)}` : ''}`)
         .join(' · ');
-      return `<tr><td><strong>${escapeHtml(c.displayName)}</strong></td><td>${escapeHtml(c.definitionType)}</td><td>${paramsText || '—'}</td></tr>`;
+      const impParts: string[] = [];
+      if (c.impedance?.sourceImpedanceOhm != null) impParts.push(`R<sub>S</sub>: ${escapeHtml(String(c.impedance.sourceImpedanceOhm))} Ω`);
+      if (c.impedance?.loadImpedanceOhm != null) impParts.push(`R<sub>L</sub>: ${escapeHtml(String(c.impedance.loadImpedanceOhm))} Ω`);
+      if (c.impedance?.referenceImpedanceOhm != null) impParts.push(`R<sub>0</sub>: ${escapeHtml(String(c.impedance.referenceImpedanceOhm))} Ω`);
+      if (c.impedance?.portImpedanceOhm != null) impParts.push(`R<sub>port</sub>: ${escapeHtml(String(c.impedance.portImpedanceOhm))} Ω`);
+      const combined = impParts.length > 0 ? `${paramsText}${paramsText ? ' · ' : ''}${impParts.join(' · ')}` : paramsText;
+      return `<tr><td><strong>${escapeHtml(c.displayName)}</strong></td><td>${escapeHtml(c.definitionType)}</td><td>${combined || '—'}</td></tr>`;
     })
     .join('');
+
+  const impedanceRows: string[] = [];
+  if (report.impedanceSummary) {
+    const s = report.impedanceSummary;
+    if (s.sourceImpedanceOhm !== null) impedanceRows.push(`<tr><td>Source Resistance (R<sub>S</sub>)</td><td class="num">${s.sourceImpedanceOhm.toFixed(2)}</td><td>Ω</td></tr>`);
+    if (s.loadImpedanceOhm !== null) impedanceRows.push(`<tr><td>Load Resistance (R<sub>L</sub>)</td><td class="num">${s.loadImpedanceOhm.toFixed(2)}</td><td>Ω</td></tr>`);
+    if (s.referenceImpedanceOhm !== null) impedanceRows.push(`<tr><td>Reference Impedance (R<sub>0</sub>)</td><td class="num">${s.referenceImpedanceOhm.toFixed(2)}</td><td>Ω</td></tr>`);
+    if (s.portImpedanceOhm !== null) impedanceRows.push(`<tr><td>Port Impedance (R<sub>port</sub>)</td><td class="num">${s.portImpedanceOhm.toFixed(2)}</td><td>Ω</td></tr>`);
+    if (s.rmsCurrentA !== null) impedanceRows.push(`<tr><td>RMS Load Current (I<sub>rms</sub>)</td><td class="num">${s.rmsCurrentA.toFixed(6)}</td><td>A</td></tr>`);
+    if (s.powerW !== null) impedanceRows.push(`<tr><td>Physical Power (P)</td><td class="num">${s.powerW.toFixed(6)}</td><td>W</td></tr>`);
+    if (s.powerW !== null) impedanceRows.push(`<tr><td>Physical Power Level (dBm)</td><td class="num">${s.powerDbm !== null ? s.powerDbm.toFixed(2) : '−∞'}</td><td>dBm</td></tr>`);
+    if (s.powerW !== null) impedanceRows.push(`<tr><td>Physical Power Level (dBW)</td><td class="num">${s.powerDbw !== null ? s.powerDbw.toFixed(2) : '−∞'}</td><td>dBW</td></tr>`);
+    if (s.reflectionCoefficient !== null) impedanceRows.push(`<tr><td>Reflection Coefficient (Γ)</td><td class="num">${s.reflectionCoefficient.toFixed(4)}</td><td>—</td></tr>`);
+    if (s.returnLossDb !== null) impedanceRows.push(`<tr><td>Return Loss (RL)</td><td class="num">${Number.isFinite(s.returnLossDb) ? s.returnLossDb.toFixed(2) : '∞ (matched)'}</td><td>dB</td></tr>`);
+    if (s.mismatchLossDb !== null) impedanceRows.push(`<tr><td>Mismatch Loss (ML)</td><td class="num">${s.mismatchLossDb.toFixed(3)}</td><td>dB</td></tr>`);
+  }
+  const impedanceSummaryHtml =
+    impedanceRows.length > 0
+      ? `<h2>Impedance, Physical Power &amp; Matching Summary</h2>
+  <table>
+    <thead><tr><th>Quantity</th><th>Value</th><th>Unit</th></tr></thead>
+    <tbody>${impedanceRows.join('')}</tbody>
+  </table>`
+      : '';
 
   const measurementRows = report.measurements
     .map(
@@ -1941,6 +2336,8 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
     <thead><tr><th>Component</th><th>Type</th><th>Parameters</th></tr></thead>
     <tbody>${componentRows || '<tr><td colspan="3">No components placed.</td></tr>'}</tbody>
   </table>
+
+  ${impedanceSummaryHtml}
 
   <h2>Measurement Results</h2>
   <table>
