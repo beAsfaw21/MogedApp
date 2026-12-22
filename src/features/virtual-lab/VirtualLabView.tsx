@@ -1,10 +1,19 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
-import { FlaskConical, Layers, Package, SlidersHorizontal } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { AlertCircle, CheckCircle2, FlaskConical, Layers, Package, SlidersHorizontal, X } from 'lucide-react';
 import { ComponentLibraryPanel } from '../../components/virtual-lab/ComponentLibraryPanel';
 import { ExperimentToolbar } from '../../components/virtual-lab/ExperimentToolbar';
 import { OutputPanel } from '../../components/virtual-lab/OutputPanel';
 import { PropertiesPanel } from '../../components/virtual-lab/PropertiesPanel';
 import { WorkbenchCanvas } from '../../components/virtual-lab/WorkbenchCanvas';
+import { CircuitDesignsLibraryView } from '../../components/virtual-lab/designs/CircuitDesignsLibraryView';
+import {
+  SaveDesignModal,
+  type SaveDesignModalMode,
+} from '../../components/virtual-lab/designs/SaveDesignModal';
+import {
+  UnsavedChangesDialog,
+  ValidationDiagnosticsDialog,
+} from '../../components/virtual-lab/designs/UnsavedChangesDialog';
 import { ExperimentLibraryView } from '../../components/virtual-lab/experiments/ExperimentLibraryView';
 import { GuidedExperimentPanel } from '../../components/virtual-lab/experiments/GuidedExperimentPanel';
 import { getExperimentById } from '../../content/virtualLab/experiments';
@@ -26,6 +35,25 @@ import {
   visitExperimentStep,
 } from './experimentEngine';
 import {
+  buildSafeExportFilename,
+  computeDesignSignature,
+  createCircuitDesign,
+  createEmptyDesignsStore,
+  deleteCircuitDesign,
+  duplicateCircuitDesign,
+  ensureUniqueImportedTitle,
+  instantiateTemplateAsCopy,
+  loadDesignsStore,
+  prepareRestoredWorkspace,
+  saveDesignsStore,
+  serializeDesignForExport,
+  serializeWorkspaceToSnapshot,
+  updateCircuitDesign,
+  validateCircuitDesign,
+  validateCircuitDesignImport,
+  validateCircuitDesignSnapshot,
+} from './designEngine';
+import {
   createInitialVirtualLabState,
   virtualLabReducer,
 } from './virtualLabState';
@@ -37,6 +65,15 @@ import type {
   VirtualLabViewport,
   VirtualParameterValue,
 } from '../../types/virtualLab';
+import {
+  MAX_DESIGN_IMPORT_BYTES,
+  type ActiveDesignContext,
+  type CircuitDesignCategory,
+  type CircuitDesignValidationIssue,
+  type CircuitDesignsStore,
+  type CircuitTemplateDefinition,
+  type VirtualLabCircuitDesign,
+} from '../../types/virtualLabDesigns';
 import type { ComponentImpedanceConfig } from '../../types/virtualLabImpedance';
 import type { ComponentNoiseConfig } from '../../types/virtualLabNoise';
 import type { VirtualLabSimulationResult } from '../../types/virtualLabSimulation';
@@ -80,6 +117,95 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
   useEffect(() => {
     saveExperimentsProgress(progressStore);
   }, [progressStore]);
+
+  // ── Saveable Circuit Designs & Built-in Templates (independent storage) ──
+  const [initialDesignsLoad] = useState(() => loadDesignsStore());
+  const [designsStore, setDesignsStore] = useState<CircuitDesignsStore>(
+    () => initialDesignsLoad.value ?? createEmptyDesignsStore()
+  );
+  const [designsStorageWarning, setDesignsStorageWarning] = useState<string | null>(
+    () => initialDesignsLoad.warning ?? (initialDesignsLoad.ok ? null : initialDesignsLoad.error ?? null)
+  );
+  const [showDesignsLibrary, setShowDesignsLibrary] = useState(false);
+  const [activeDesign, setActiveDesign] = useState<ActiveDesignContext | null>(null);
+  const [saveModalState, setSaveModalState] = useState<{
+    mode: SaveDesignModalMode;
+    targetDesign: VirtualLabCircuitDesign | null;
+    errorMessage: string | null;
+  } | null>(null);
+  const [pendingDeleteDesign, setPendingDeleteDesign] = useState<VirtualLabCircuitDesign | null>(
+    null
+  );
+  const [pendingReplaceAction, setPendingReplaceAction] = useState<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+    run: () => void;
+  } | null>(null);
+  const [diagnosticsDialog, setDiagnosticsDialog] = useState<{
+    title: string;
+    summary: string;
+    issues: CircuitDesignValidationIssue[];
+  } | null>(null);
+  const [designFeedback, setDesignFeedback] = useState<{
+    severity: 'success' | 'error';
+    message: string;
+  } | null>(null);
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showFeedback = useCallback((severity: 'success' | 'error', message: string) => {
+    setDesignFeedback({ severity, message });
+    if (feedbackTimerRef.current !== null) {
+      clearTimeout(feedbackTimerRef.current);
+    }
+    feedbackTimerRef.current = setTimeout(() => {
+      feedbackTimerRef.current = null;
+      setDesignFeedback(null);
+    }, 4500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current !== null) {
+        clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const currentSnapshot = useMemo(
+    () => serializeWorkspaceToSnapshot(state),
+    [state.components, state.connections, state.gridSnapEnabled, state.viewport]
+  );
+
+  const currentSignature = useMemo(
+    () => computeDesignSignature(currentSnapshot),
+    [currentSnapshot]
+  );
+
+  const hasUnsavedChanges = useMemo(() => {
+    if (activeDesign) {
+      return currentSignature !== activeDesign.savedSignature;
+    }
+    return state.components.length > 0 || state.connections.length > 0;
+  }, [activeDesign, currentSignature, state.components.length, state.connections.length]);
+
+  const persistDesignsUpdate = useCallback(
+    (nextDesigns: VirtualLabCircuitDesign[]): { ok: boolean; error?: string } => {
+      const nextStore: CircuitDesignsStore = {
+        version: designsStore.version,
+        designs: nextDesigns,
+      };
+      const saveRes = saveDesignsStore(nextStore);
+      if (!saveRes.ok) {
+        setDesignsStorageWarning(saveRes.error ?? 'Failed to save designs locally.');
+        return { ok: false, error: saveRes.error };
+      }
+      setDesignsStore(nextStore);
+      setDesignsStorageWarning(null);
+      return { ok: true };
+    },
+    [designsStore.version]
+  );
 
   const handleCommitResult = useCallback((result: VirtualLabSimulationResult) => {
     dispatch({ type: 'COMMIT_SIMULATION_RESULT', result });
@@ -230,8 +356,430 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
   }, [activeExperimentId, updateActiveRecord]);
 
   const handleToggleExperimentsLibrary = useCallback(() => {
+    setShowDesignsLibrary(false);
     setShowExperimentLibrary((prev) => !prev);
   }, []);
+
+  const handleToggleDesignsLibrary = useCallback(() => {
+    setShowExperimentLibrary(false);
+    setShowDesignsLibrary((prev) => !prev);
+  }, []);
+
+  const handleOpenSaveDesignModal = useCallback(() => {
+    if (state.components.length === 0) return;
+    if (activeDesign?.id) {
+      const existing = designsStore.designs.find((d) => d.metadata.id === activeDesign.id) ?? null;
+      if (existing) {
+        setSaveModalState({
+          mode: 'update-existing',
+          targetDesign: existing,
+          errorMessage: null,
+        });
+        return;
+      }
+    }
+    setSaveModalState({
+      mode: 'save-new',
+      targetDesign: null,
+      errorMessage: null,
+    });
+  }, [activeDesign, designsStore.designs, state.components.length]);
+
+  const handleOpenSaveAsModal = useCallback(() => {
+    if (state.components.length === 0) return;
+    setSaveModalState({
+      mode: 'save-as',
+      targetDesign: null,
+      errorMessage: null,
+    });
+  }, [state.components.length]);
+
+  const handleSubmitSaveModal = useCallback(
+    (payload: { title: string; description: string; category: CircuitDesignCategory }) => {
+      if (!saveModalState) return;
+      const { mode, targetDesign } = saveModalState;
+
+      if (mode === 'edit-metadata' && targetDesign) {
+        const updated = updateCircuitDesign(targetDesign, {
+          title: payload.title,
+          description: payload.description,
+          category: payload.category,
+        });
+        if (!updated.ok || !updated.value) {
+          setSaveModalState({
+            ...saveModalState,
+            errorMessage: updated.error ?? 'Could not update design metadata.',
+          });
+          return;
+        }
+        const nextList = designsStore.designs.map((d) =>
+          d.metadata.id === targetDesign.metadata.id ? updated.value! : d
+        );
+        const persisted = persistDesignsUpdate(nextList);
+        if (!persisted.ok) {
+          setSaveModalState({
+            ...saveModalState,
+            errorMessage: persisted.error ?? 'Unable to persist changes.',
+          });
+          return;
+        }
+        if (activeDesign?.id === targetDesign.metadata.id) {
+          setActiveDesign({
+            ...activeDesign,
+            title: updated.value.metadata.title,
+            description: updated.value.metadata.description,
+            category: updated.value.metadata.category,
+          });
+        }
+        setSaveModalState(null);
+        showFeedback('success', `Updated "${updated.value.metadata.title}".`);
+        return;
+      }
+
+      if (mode === 'update-existing' && targetDesign) {
+        const updated = updateCircuitDesign(targetDesign, {
+          title: payload.title,
+          description: payload.description,
+          category: payload.category,
+          snapshot: currentSnapshot,
+        });
+        if (!updated.ok || !updated.value) {
+          setSaveModalState({
+            ...saveModalState,
+            errorMessage: updated.error ?? 'Current circuit failed validation.',
+          });
+          return;
+        }
+        const nextList = designsStore.designs.map((d) =>
+          d.metadata.id === targetDesign.metadata.id ? updated.value! : d
+        );
+        const persisted = persistDesignsUpdate(nextList);
+        if (!persisted.ok) {
+          setSaveModalState({
+            ...saveModalState,
+            errorMessage: persisted.error ?? 'Unable to overwrite saved design.',
+          });
+          return;
+        }
+        setActiveDesign({
+          id: updated.value.metadata.id,
+          title: updated.value.metadata.title,
+          description: updated.value.metadata.description,
+          category: updated.value.metadata.category,
+          sourceTemplateId: updated.value.metadata.sourceTemplateId,
+          savedSignature: computeDesignSignature(updated.value.snapshot),
+        });
+        setSaveModalState(null);
+        showFeedback('success', `Saved changes to "${updated.value.metadata.title}".`);
+        return;
+      }
+
+      // save-new or save-as
+      const created = createCircuitDesign({
+        title: payload.title,
+        description: payload.description,
+        category: payload.category,
+        snapshot: currentSnapshot,
+        sourceTemplateId: activeDesign?.sourceTemplateId,
+      });
+      if (!created.ok || !created.value) {
+        setSaveModalState({
+          ...saveModalState,
+          errorMessage: created.error ?? 'Current circuit failed validation.',
+        });
+        return;
+      }
+      const nextList = [created.value, ...designsStore.designs];
+      const persisted = persistDesignsUpdate(nextList);
+      if (!persisted.ok) {
+        setSaveModalState({
+          ...saveModalState,
+          errorMessage: persisted.error ?? 'Unable to save circuit design.',
+        });
+        return;
+      }
+      setActiveDesign({
+        id: created.value.metadata.id,
+        title: created.value.metadata.title,
+        description: created.value.metadata.description,
+        category: created.value.metadata.category,
+        sourceTemplateId: created.value.metadata.sourceTemplateId,
+        savedSignature: computeDesignSignature(created.value.snapshot),
+      });
+      setSaveModalState(null);
+      showFeedback('success', `Saved "${created.value.metadata.title}" to your library.`);
+    },
+    [
+      activeDesign,
+      currentSnapshot,
+      designsStore.designs,
+      persistDesignsUpdate,
+      saveModalState,
+      showFeedback,
+    ]
+  );
+
+  const performRestoreDesign = useCallback(
+    (design: VirtualLabCircuitDesign) => {
+      const validation = validateCircuitDesign(design);
+      if (!validation.valid || !validation.sanitizedDesign) {
+        setDiagnosticsDialog({
+          title: 'Cannot Open Circuit Design',
+          summary: `"${design.metadata.title}" failed validation. Your current workbench was left untouched.`,
+          issues: validation.issues,
+        });
+        return;
+      }
+
+      const safeDesign = validation.sanitizedDesign;
+      const prepared = prepareRestoredWorkspace(safeDesign.snapshot);
+
+      realtime.resetSimulation();
+      dispatch({
+        type: 'RESTORE_CIRCUIT_DESIGN',
+        title: safeDesign.metadata.title,
+        sourceLabel: 'saved design',
+        components: prepared.components,
+        connections: prepared.connections,
+        gridSnapEnabled: prepared.gridSnapEnabled,
+        viewport: prepared.viewport,
+        nextSequence: prepared.nextSequence,
+        nextConnectionSequence: prepared.nextConnectionSequence,
+      });
+      setActiveDesign({
+        id: safeDesign.metadata.id,
+        title: safeDesign.metadata.title,
+        description: safeDesign.metadata.description,
+        category: safeDesign.metadata.category,
+        sourceTemplateId: safeDesign.metadata.sourceTemplateId,
+        savedSignature: computeDesignSignature(safeDesign.snapshot),
+      });
+      setShowDesignsLibrary(false);
+      setShowExperimentLibrary(false);
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setMobilePanel('workbench');
+      }
+
+      if (validation.issues.length > 0) {
+        setDiagnosticsDialog({
+          title: 'Design Opened With Warnings',
+          summary: `"${safeDesign.metadata.title}" was restored with advisory warnings.`,
+          issues: validation.issues,
+        });
+      } else {
+        showFeedback('success', `Opened "${safeDesign.metadata.title}". Press Run / Play to simulate.`);
+      }
+    },
+    [realtime, showFeedback]
+  );
+
+  const handleRequestOpenDesign = useCallback(
+    (design: VirtualLabCircuitDesign) => {
+      if (hasUnsavedChanges) {
+        setPendingReplaceAction({
+          title: 'Replace unsaved circuit?',
+          message: `You have unsaved changes on the workbench. Opening "${design.metadata.title}" will replace the current circuit.`,
+          confirmLabel: 'Discard & Open',
+          run: () => performRestoreDesign(design),
+        });
+        return;
+      }
+      performRestoreDesign(design);
+    },
+    [hasUnsavedChanges, performRestoreDesign]
+  );
+
+  const performRestoreTemplate = useCallback(
+    (template: CircuitTemplateDefinition) => {
+      const validation = validateCircuitDesignSnapshot(template.snapshot);
+      if (!validation.valid || !validation.sanitizedSnapshot) {
+        setDiagnosticsDialog({
+          title: 'Template Validation Failed',
+          summary: `Built-in template "${template.title}" could not be validated.`,
+          issues: validation.issues,
+        });
+        return;
+      }
+
+      const copySnapshot = instantiateTemplateAsCopy({
+        ...template,
+        snapshot: validation.sanitizedSnapshot,
+      });
+      const prepared = prepareRestoredWorkspace(copySnapshot);
+
+      realtime.resetSimulation();
+      dispatch({
+        type: 'RESTORE_CIRCUIT_DESIGN',
+        title: template.shortTitle,
+        sourceLabel: 'editable template copy',
+        components: prepared.components,
+        connections: prepared.connections,
+        gridSnapEnabled: prepared.gridSnapEnabled,
+        viewport: prepared.viewport,
+        nextSequence: prepared.nextSequence,
+        nextConnectionSequence: prepared.nextConnectionSequence,
+      });
+      // Template opens as an unsaved editable copy (id: null) so saving creates a new design
+      setActiveDesign({
+        id: null,
+        title: template.shortTitle,
+        description: template.description,
+        category: template.category,
+        sourceTemplateId: template.id,
+        savedSignature: computeDesignSignature(copySnapshot),
+      });
+      setShowDesignsLibrary(false);
+      setShowExperimentLibrary(false);
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setMobilePanel('workbench');
+      }
+      showFeedback(
+        'success',
+        `Loaded editable copy of "${template.shortTitle}". Click Save to keep your version.`
+      );
+    },
+    [realtime, showFeedback]
+  );
+
+  const handleRequestOpenTemplate = useCallback(
+    (template: CircuitTemplateDefinition) => {
+      if (hasUnsavedChanges) {
+        setPendingReplaceAction({
+          title: 'Replace unsaved circuit?',
+          message: `You have unsaved changes on the workbench. Opening an editable copy of "${template.title}" will replace the current circuit.`,
+          confirmLabel: 'Discard & Open Template',
+          run: () => performRestoreTemplate(template),
+        });
+        return;
+      }
+      performRestoreTemplate(template);
+    },
+    [hasUnsavedChanges, performRestoreTemplate]
+  );
+
+  const handleDuplicateSavedDesign = useCallback(
+    (design: VirtualLabCircuitDesign) => {
+      const copy = duplicateCircuitDesign(design, designsStore.designs);
+      const persisted = persistDesignsUpdate([copy, ...designsStore.designs]);
+      if (!persisted.ok) {
+        showFeedback('error', persisted.error ?? 'Could not duplicate design.');
+        return;
+      }
+      showFeedback('success', `Duplicated as "${copy.metadata.title}".`);
+    },
+    [designsStore.designs, persistDesignsUpdate, showFeedback]
+  );
+
+  const handleEditSavedDesign = useCallback((design: VirtualLabCircuitDesign) => {
+    setSaveModalState({
+      mode: 'edit-metadata',
+      targetDesign: design,
+      errorMessage: null,
+    });
+  }, []);
+
+  const handleConfirmDeleteDesign = useCallback(() => {
+    if (!pendingDeleteDesign) return;
+    const target = pendingDeleteDesign;
+    const nextList = deleteCircuitDesign(designsStore.designs, target.metadata.id);
+    const persisted = persistDesignsUpdate(nextList);
+    setPendingDeleteDesign(null);
+    if (!persisted.ok) {
+      showFeedback('error', persisted.error ?? 'Could not delete saved design.');
+      return;
+    }
+    if (activeDesign?.id === target.metadata.id) {
+      setActiveDesign((prev) => (prev ? { ...prev, id: null } : null));
+    }
+    showFeedback('success', `Deleted "${target.metadata.title}".`);
+  }, [activeDesign?.id, designsStore.designs, pendingDeleteDesign, persistDesignsUpdate, showFeedback]);
+
+  const handleExportSavedDesign = useCallback(
+    (design: VirtualLabCircuitDesign) => {
+      try {
+        const json = serializeDesignForExport(design);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = buildSafeExportFilename(design.metadata.title);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showFeedback('success', `Exported "${design.metadata.title}" as JSON.`);
+      } catch {
+        showFeedback('error', 'Failed to export circuit design file.');
+      }
+    },
+    [showFeedback]
+  );
+
+  const handleImportDesignFile = useCallback(
+    async (file: File) => {
+      if (file.size > MAX_DESIGN_IMPORT_BYTES) {
+        setDiagnosticsDialog({
+          title: 'Import Rejected',
+          summary: `"${file.name}" exceeds the ${Math.round(MAX_DESIGN_IMPORT_BYTES / 1024)} KB safety limit.`,
+          issues: [
+            {
+              severity: 'error',
+              code: 'file-too-large',
+              message: `File size is ${(file.size / 1024).toFixed(1)} KB; maximum allowed is ${Math.round(MAX_DESIGN_IMPORT_BYTES / 1024)} KB.`,
+            },
+          ],
+        });
+        return;
+      }
+
+      let text = '';
+      try {
+        text = await file.text();
+      } catch {
+        showFeedback('error', 'Could not read the selected file.');
+        return;
+      }
+
+      const result = validateCircuitDesignImport(text, file.size);
+      if (!result.valid || !result.sanitizedDesign) {
+        setDiagnosticsDialog({
+          title: 'Invalid Circuit Design File',
+          summary: `"${file.name}" could not be imported. No existing designs or workbench circuits were modified.`,
+          issues: result.issues,
+        });
+        return;
+      }
+
+      const safeTitle = ensureUniqueImportedTitle(
+        result.sanitizedDesign.metadata.title,
+        designsStore.designs
+      );
+      const imported: VirtualLabCircuitDesign = {
+        ...result.sanitizedDesign,
+        metadata: {
+          ...result.sanitizedDesign.metadata,
+          title: safeTitle,
+        },
+      };
+
+      const persisted = persistDesignsUpdate([imported, ...designsStore.designs]);
+      if (!persisted.ok) {
+        showFeedback('error', persisted.error ?? 'Imported file validated, but could not be stored locally.');
+        return;
+      }
+
+      if (result.issues.length > 0) {
+        setDiagnosticsDialog({
+          title: 'Design Imported With Warnings',
+          summary: `Imported "${imported.metadata.title}" into your library as a new design.`,
+          issues: result.issues,
+        });
+      } else {
+        showFeedback('success', `Imported "${imported.metadata.title}" into Saved Designs.`);
+      }
+    },
+    [designsStore.designs, persistDesignsUpdate, showFeedback]
+  );
 
   const handleToggleExperimentGuide = useCallback(() => {
     setShowExperimentGuide((prev) => {
@@ -401,6 +949,7 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
 
   const handleClearWorkspace = useCallback(() => {
     realtime.resetSimulation();
+    setActiveDesign(null);
     dispatch({ type: 'CLEAR_WORKSPACE' });
   }, [realtime]);
 
@@ -459,7 +1008,13 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           activeExperimentLabel={activeExperiment?.shortTitle ?? null}
           showExperimentGuide={showExperimentGuide}
           isLibraryOpen={showExperimentLibrary}
+          isDesignsOpen={showDesignsLibrary}
+          activeDesignTitle={activeDesign?.id ? activeDesign.title : null}
+          hasUnsavedChanges={hasUnsavedChanges}
           onOpenExperiments={handleToggleExperimentsLibrary}
+          onOpenDesigns={handleToggleDesignsLibrary}
+          onSaveDesign={handleOpenSaveDesignModal}
+          onSaveDesignAs={handleOpenSaveAsModal}
           onToggleExperimentGuide={handleToggleExperimentGuide}
           onToggleLibrary={() => setShowDesktopLibrary((prev) => !prev)}
           onToggleProperties={() => setShowDesktopProperties((prev) => !prev)}
@@ -471,7 +1026,49 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           onClear={handleClearWorkspace}
         />
 
-        {showExperimentLibrary ? (
+        {designFeedback && (
+          <div
+            role={designFeedback.severity === 'error' ? 'alert' : 'status'}
+            className={`flex items-center justify-between gap-2 border-b px-4 py-1.5 text-xs ${
+              designFeedback.severity === 'error'
+                ? 'border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-200'
+                : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              {designFeedback.severity === 'error' ? (
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span className="truncate font-medium">{designFeedback.message}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDesignFeedback(null)}
+              aria-label="Dismiss notification"
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {showDesignsLibrary ? (
+          <CircuitDesignsLibraryView
+            designs={designsStore.designs}
+            activeDesignId={activeDesign?.id ?? null}
+            storageWarning={designsStorageWarning}
+            onBackToWorkbench={() => setShowDesignsLibrary(false)}
+            onOpenDesign={handleRequestOpenDesign}
+            onDuplicateDesign={handleDuplicateSavedDesign}
+            onEditDesign={handleEditSavedDesign}
+            onDeleteDesign={setPendingDeleteDesign}
+            onExportDesign={handleExportSavedDesign}
+            onImportFile={handleImportDesignFile}
+            onOpenTemplate={handleRequestOpenTemplate}
+          />
+        ) : showExperimentLibrary ? (
           <ExperimentLibraryView
             progressStore={progressStore}
             onStartExperiment={handleStartExperiment}
@@ -652,6 +1249,75 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           </>
         )}
       </div>
+
+      {/* Save / Update / Save As / Edit Metadata Modal */}
+      {saveModalState && (
+        <SaveDesignModal
+          mode={saveModalState.mode}
+          initialTitle={
+            saveModalState.mode === 'save-as'
+              ? `${activeDesign?.title ?? 'Circuit Design'} (Copy)`
+              : saveModalState.targetDesign?.metadata.title ?? activeDesign?.title ?? ''
+          }
+          initialDescription={
+            saveModalState.targetDesign?.metadata.description ?? activeDesign?.description ?? ''
+          }
+          initialCategory={
+            saveModalState.targetDesign?.metadata.category ?? activeDesign?.category ?? 'general'
+          }
+          componentCount={
+            saveModalState.mode === 'edit-metadata' && saveModalState.targetDesign
+              ? saveModalState.targetDesign.metadata.componentCount
+              : state.components.length
+          }
+          connectionCount={
+            saveModalState.mode === 'edit-metadata' && saveModalState.targetDesign
+              ? saveModalState.targetDesign.metadata.connectionCount
+              : state.connections.length
+          }
+          existingTitle={saveModalState.targetDesign?.metadata.title ?? null}
+          errorMessage={saveModalState.errorMessage}
+          onSubmit={handleSubmitSaveModal}
+          onCancel={() => setSaveModalState(null)}
+        />
+      )}
+
+      {/* Delete Saved Design Confirmation */}
+      {pendingDeleteDesign && (
+        <UnsavedChangesDialog
+          title="Delete saved design?"
+          message={`Permanently delete "${pendingDeleteDesign.metadata.title}" from your browser library? This cannot be undone.`}
+          confirmLabel="Delete Design"
+          tone="danger"
+          onConfirm={handleConfirmDeleteDesign}
+          onCancel={() => setPendingDeleteDesign(null)}
+        />
+      )}
+
+      {/* Replace Unsaved Circuit Confirmation */}
+      {pendingReplaceAction && (
+        <UnsavedChangesDialog
+          title={pendingReplaceAction.title}
+          message={pendingReplaceAction.message}
+          confirmLabel={pendingReplaceAction.confirmLabel}
+          onConfirm={() => {
+            const action = pendingReplaceAction.run;
+            setPendingReplaceAction(null);
+            action();
+          }}
+          onCancel={() => setPendingReplaceAction(null)}
+        />
+      )}
+
+      {/* Validation Diagnostics Dialog */}
+      {diagnosticsDialog && (
+        <ValidationDiagnosticsDialog
+          title={diagnosticsDialog.title}
+          summary={diagnosticsDialog.summary}
+          issues={diagnosticsDialog.issues}
+          onClose={() => setDiagnosticsDialog(null)}
+        />
+      )}
     </div>
   );
 }

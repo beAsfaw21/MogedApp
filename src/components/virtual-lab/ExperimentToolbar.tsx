@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import {
   Check,
+  CopyPlus,
   FlaskConical,
+  FolderOpen,
   PanelLeft,
   PanelRight,
   Pause,
   Play,
   RotateCcw,
+  Save,
   TimerReset,
   Trash2,
   X,
@@ -33,7 +36,13 @@ interface ExperimentToolbarProps {
   activeExperimentLabel?: string | null;
   showExperimentGuide?: boolean;
   isLibraryOpen?: boolean;
+  isDesignsOpen?: boolean;
+  activeDesignTitle?: string | null;
+  hasUnsavedChanges?: boolean;
   onOpenExperiments?: () => void;
+  onOpenDesigns?: () => void;
+  onSaveDesign?: () => void;
+  onSaveDesignAs?: () => void;
   onToggleExperimentGuide?: () => void;
   onToggleLibrary: () => void;
   onToggleProperties: () => void;
@@ -60,7 +69,13 @@ export function ExperimentToolbar({
   activeExperimentLabel = null,
   showExperimentGuide = false,
   isLibraryOpen = false,
+  isDesignsOpen = false,
+  activeDesignTitle = null,
+  hasUnsavedChanges = false,
   onOpenExperiments,
+  onOpenDesigns,
+  onSaveDesign,
+  onSaveDesignAs,
   onToggleExperimentGuide,
   onToggleLibrary,
   onToggleProperties,
@@ -155,23 +170,87 @@ export function ExperimentToolbar({
 
       {/* Center/Right: Experiment controls + playback + panel visibility toggles */}
       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        {onOpenExperiments && (
-          <div className="flex items-center gap-1 pr-1 sm:pr-2 border-r border-[var(--ml-border)]">
-            <button
-              type="button"
-              onClick={onOpenExperiments}
-              aria-pressed={isLibraryOpen}
-              title="Browse guided analog communication experiments"
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
-                isLibraryOpen
-                  ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)] text-[var(--ml-on-accent)]'
-                  : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)]'
-              }`}
-            >
-              <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Experiments</span>
-            </button>
-            {activeExperimentLabel && onToggleExperimentGuide && !isLibraryOpen && (
+        {(onOpenExperiments || onOpenDesigns || onSaveDesign) && (
+          <div className="flex flex-wrap items-center gap-1 pr-1 sm:pr-2 border-r border-[var(--ml-border)]">
+            {onOpenDesigns && (
+              <button
+                type="button"
+                onClick={onOpenDesigns}
+                aria-pressed={isDesignsOpen}
+                title="Open saved circuit designs and built-in analog templates"
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+                  isDesignsOpen
+                    ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)] text-[var(--ml-on-accent)]'
+                    : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)]'
+                }`}
+              >
+                <FolderOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Designs</span>
+                {activeDesignTitle && hasUnsavedChanges && !isDesignsOpen && (
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-amber-500"
+                    aria-label="Unsaved changes"
+                  />
+                )}
+              </button>
+            )}
+
+            {onSaveDesign && !isDesignsOpen && (
+              <button
+                type="button"
+                onClick={onSaveDesign}
+                disabled={componentCount === 0}
+                title={
+                  componentCount === 0
+                    ? 'Place at least one component to save a design'
+                    : activeDesignTitle
+                    ? `Update saved design "${activeDesignTitle}"`
+                    : 'Save current circuit design locally'
+                }
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              >
+                <Save className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">Save</span>
+                {hasUnsavedChanges && componentCount > 0 && (
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-amber-500"
+                    aria-label="Unsaved changes"
+                  />
+                )}
+              </button>
+            )}
+
+            {onSaveDesignAs && activeDesignTitle && !isDesignsOpen && (
+              <button
+                type="button"
+                onClick={onSaveDesignAs}
+                disabled={componentCount === 0}
+                title="Save a separate copy of the current circuit design"
+                aria-label="Save design as a new copy"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-transparent px-2 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              >
+                <CopyPlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden xl:inline">Save As</span>
+              </button>
+            )}
+
+            {onOpenExperiments && (
+              <button
+                type="button"
+                onClick={onOpenExperiments}
+                aria-pressed={isLibraryOpen}
+                title="Browse guided analog communication experiments"
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+                  isLibraryOpen
+                    ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)] text-[var(--ml-on-accent)]'
+                    : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)]'
+                }`}
+              >
+                <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Experiments</span>
+              </button>
+            )}
+            {activeExperimentLabel && onToggleExperimentGuide && !isLibraryOpen && !isDesignsOpen && (
               <button
                 type="button"
                 onClick={onToggleExperimentGuide}

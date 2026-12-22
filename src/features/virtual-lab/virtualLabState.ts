@@ -404,6 +404,17 @@ export type VirtualLabAction =
     }
   | {
       type: 'CLEAR_MESSAGES';
+    }
+  | {
+      type: 'RESTORE_CIRCUIT_DESIGN';
+      title: string;
+      sourceLabel?: string;
+      components: VirtualComponentInstance[];
+      connections: VirtualConnection[];
+      gridSnapEnabled: boolean;
+      viewport?: VirtualLabViewport;
+      nextSequence: number;
+      nextConnectionSequence: number;
     };
 
 export function virtualLabReducer(
@@ -1107,6 +1118,72 @@ export function virtualLabReducer(
       return {
         ...state,
         messages: [],
+      };
+    }
+
+    case 'RESTORE_CIRCUIT_DESIGN': {
+      const nextComponents = action.components.map((c) => ({
+        ...c,
+        position: { x: c.position.x, y: c.position.y },
+        dimensions: { width: c.dimensions.width, height: c.dimensions.height },
+        params: { ...c.params },
+        ...(c.impedance ? { impedance: { ...c.impedance } } : {}),
+        ...(c.noise ? { noise: { ...c.noise } } : {}),
+      }));
+      const nextConnections = action.connections.map((conn) => ({
+        ...conn,
+        ...(conn.signalMetadata ? { signalMetadata: { ...conn.signalMetadata } } : {}),
+        ...(conn.metadata ? { metadata: { ...conn.metadata } } : {}),
+      }));
+
+      const analysis = analyzeCircuitGraph(nextComponents, nextConnections);
+      const hasUnsupportedCycle = analysis.cycles.some(
+        (c) => c.classification === 'unsupported-feedback'
+      );
+      const safeSeq = Math.max(action.nextSequence, 1);
+      const safeConnSeq = Math.max(action.nextConnectionSequence, 1);
+      const originLabel = action.sourceLabel ? ` (${action.sourceLabel})` : '';
+      const viewport: VirtualLabViewport = action.viewport
+        ? {
+            panX: Math.round(action.viewport.panX),
+            panY: Math.round(action.viewport.panY),
+            zoom: clampZoom(action.viewport.zoom),
+          }
+        : { ...DEFAULT_VIEWPORT };
+
+      let nextMessages = appendMessage(
+        state.messages,
+        'info',
+        `Loaded "${action.title}"${originLabel}`,
+        `Restored ${nextComponents.length} component${nextComponents.length === 1 ? '' : 's'} and ${nextConnections.length} wire${nextConnections.length === 1 ? '' : 's'}. Stale simulation results cleared — press Run / Play to simulate.`,
+        safeSeq
+      );
+
+      if (hasUnsupportedCycle) {
+        nextMessages = appendMessage(
+          nextMessages,
+          'error',
+          'Unsupported feedback loop detected',
+          analysis.cycles[0].reason,
+          safeSeq + 1
+        );
+      }
+
+      return {
+        ...state,
+        components: nextComponents,
+        connections: nextConnections,
+        selectedComponentId: null,
+        selectedConnectionId: null,
+        pendingConnection: null,
+        viewport,
+        runState: 'idle',
+        gridSnapEnabled: action.gridSnapEnabled,
+        simulationResult: null,
+        selectedProbeNodeId: null,
+        nextSequence: hasUnsupportedCycle ? safeSeq + 2 : safeSeq + 1,
+        nextConnectionSequence: safeConnSeq,
+        messages: nextMessages,
       };
     }
 
