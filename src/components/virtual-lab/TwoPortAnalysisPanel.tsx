@@ -50,9 +50,14 @@ import {
 import {
   downloadTouchstoneS2P,
   exportTouchstoneS2P,
-  parseTouchstoneS2P,
-  type TouchstoneParseResult,
 } from '../../features/virtual-lab/touchstone';
+import {
+  TOUCHSTONE_V2_SUPPORTED_SUBSET_NOTE,
+  downloadTouchstoneV2,
+  exportTouchstoneV2,
+  parseTouchstoneAuto,
+  type UnifiedTouchstoneImportPreview,
+} from '../../features/virtual-lab/touchstoneV2';
 import type { GainCircleKind } from '../../types/virtualLabGain';
 import {
   STABILITY_EDUCATIONAL_NOTES,
@@ -163,7 +168,7 @@ function sourceBadgeMeta(sourceKind: TwoPortDataset['sourceKind'] | TwoPortModel
 interface PendingTouchstoneImport {
   filename: string;
   fileSizeBytes: number;
-  parseResult: TouchstoneParseResult;
+  preview: UnifiedTouchstoneImportPreview;
 }
 
 const DEFAULT_CUSTOM_CSV = `# fHz, S11re, S11im, S12re, S12im, S21re, S21im, S22re, S22im
@@ -194,10 +199,12 @@ export function TwoPortAnalysisPanel({
   const [showSmithPreview, setShowSmithPreview] = useState(false);
   const [customCsvText, setCustomCsvText] = useState<Record<string, string>>({});
 
-  // Touchstone v1 .s2p session-only import/export state
+  // Touchstone v1 (.s2p) & v2.0 (.s2p / .ts) session-only import/export state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [pendingImport, setPendingImport] = useState<PendingTouchstoneImport | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [exportVersion, setExportVersion] = useState<'1.0' | '2.0'>('2.0');
+  const [exportIncludeNoise, setExportIncludeNoise] = useState(true);
   const [exportTarget, setExportTarget] = useState<'active' | string>('active');
   const [exportFormat, setExportFormat] = useState<TouchstoneDataFormat>('RI');
   const [exportUnit, setExportUnit] = useState<TouchstoneFrequencyUnit>('MHz');
@@ -337,14 +344,14 @@ export function TwoPortAnalysisPanel({
     setExportStatus(null);
     try {
       const content = await file.text();
-      const parseResult = parseTouchstoneS2P(content, {
+      const preview = parseTouchstoneAuto(content, {
         filename: file.name,
         fileSizeBytes: file.size,
       });
       setPendingImport({
         filename: file.name,
         fileSizeBytes: file.size,
-        parseResult,
+        preview,
       });
     } catch (err) {
       setPendingImport(null);
@@ -352,11 +359,11 @@ export function TwoPortAnalysisPanel({
     }
   };
 
-  const confirmTouchstoneImport = (action: 'replace-single' | 'add-cascade') => {
-    if (!pendingImport || !pendingImport.parseResult.ok || !pendingImport.parseResult.metadata) {
-      return;
-    }
-    const { metadata, points } = pendingImport.parseResult;
+  const applyImportedNetwork = (
+    metadata: NonNullable<TwoPortStageConfig['importedMetadata']>,
+    points: NonNullable<TwoPortStageConfig['customPoints']>,
+    action: 'replace-single' | 'add-cascade'
+  ) => {
     const newStage: TwoPortStageConfig = {
       id: `ts-${Date.now()}`,
       name: metadata.displayName,
@@ -379,6 +386,46 @@ export function TwoPortAnalysisPanel({
       setMode('cascade');
       setInspectTarget('combined');
     }
+  };
+
+  const confirmTouchstoneImport = (
+    action: 'replace-single' | 'add-cascade' | 'noise-only' | 'both-replace' | 'both-cascade'
+  ) => {
+    if (!pendingImport || !pendingImport.preview.ok) return;
+    const { preview } = pendingImport;
+
+    if (preview.detectedVersion === '1.0') {
+      const v1 = preview.v1Result;
+      if (!v1 || !v1.ok || !v1.metadata) return;
+      if (action === 'replace-single' || action === 'add-cascade') {
+        applyImportedNetwork(v1.metadata, v1.points, action);
+      }
+      setPendingImport(null);
+      setImportError(null);
+      return;
+    }
+
+    const v2 = preview.v2Result;
+    if (!v2 || !v2.ok || !v2.networkMetadata) return;
+
+    if (action === 'replace-single' || action === 'add-cascade') {
+      applyImportedNetwork(v2.networkMetadata, v2.networkPoints, action);
+    } else if (action === 'noise-only') {
+      if (v2.noiseDataset) {
+        setNoiseDataset(v2.noiseDataset);
+        setNoiseSelectedIdx(0);
+      }
+    } else if (action === 'both-replace' || action === 'both-cascade') {
+      applyImportedNetwork(
+        v2.networkMetadata,
+        v2.networkPoints,
+        action === 'both-replace' ? 'replace-single' : 'add-cascade'
+      );
+      if (v2.noiseDataset) {
+        setNoiseDataset(v2.noiseDataset);
+        setNoiseSelectedIdx(0);
+      }
+    }
 
     setPendingImport(null);
     setImportError(null);
@@ -393,6 +440,33 @@ export function TwoPortAnalysisPanel({
 
     if (!targetDataset) {
       setExportStatus({ kind: 'error', message: 'No valid network dataset is available to export.' });
+      return;
+    }
+
+    if (exportVersion === '2.0') {
+      const attachNoise = exportIncludeNoise ? noiseDataset : null;
+      const res = exportTouchstoneV2(targetDataset, {
+        format: exportFormat,
+        frequencyUnit: exportUnit,
+        noiseDataset: attachNoise,
+      });
+      if (!res.ok) {
+        setExportStatus({ kind: 'error', message: res.error ?? 'Touchstone v2 export failed.' });
+        return;
+      }
+      downloadTouchstoneV2(res.filename, res.content);
+      const noiseNote = res.includesNoiseData ? ` + ${res.noisePointCount} noise pts (Rn in Ω)` : ' (network-only)';
+      if (res.warnings.length > 0) {
+        setExportStatus({
+          kind: 'warn',
+          message: `Exported v2 ${res.filename}${noiseNote}. ${res.warnings.join(' ')}`,
+        });
+      } else {
+        setExportStatus({
+          kind: 'ok',
+          message: `Exported v2 ${res.filename} (${exportUnit}, S ${exportFormat}, R ${targetDataset.referenceImpedanceOhm} Ω)${noiseNote}.`,
+        });
+      }
       return;
     }
 
@@ -1081,14 +1155,14 @@ export function TwoPortAnalysisPanel({
             </div>
           </div>
 
-          {/* Import / Export Touchstone (.s2p) */}
+          {/* Import / Export Touchstone (v1 .s2p / v2.0 .ts) */}
           <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ml-text-primary)]">
                 <FileCode2 className="h-3.5 w-3.5 text-[var(--ml-accent-text)]" aria-hidden="true" />
                 <span>Import / Export Touchstone</span>
               </span>
-              <span className="font-mono text-[9.5px] text-[var(--ml-text-muted)]">v1 .s2p</span>
+              <span className="font-mono text-[9.5px] text-[var(--ml-text-muted)]">v1 .s2p · v2 .ts</span>
             </div>
 
             {/* Import */}
@@ -1096,8 +1170,8 @@ export function TwoPortAnalysisPanel({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".s2p,text/plain"
-                aria-label="Select Touchstone .s2p file"
+                accept=".s2p,.ts,text/plain"
+                aria-label="Select Touchstone .s2p or .ts file"
                 onChange={handleTouchstoneFileChange}
                 className="hidden"
               />
@@ -1107,10 +1181,10 @@ export function TwoPortAnalysisPanel({
                 className="inline-flex w-full min-h-[30px] items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)]/50 px-2 py-1 text-[10.5px] font-medium text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Select .s2p File to Validate &amp; Import</span>
+                <span>Select .s2p / .ts File to Validate &amp; Import</span>
               </button>
-              <p className="text-[9.5px] leading-snug text-[var(--ml-text-muted)]">
-                Session-only import (does not modify saved designs). Requires explicit <code className="font-mono">R &lt;Ω&gt;</code>; rejects v2 syntax.
+              <p className="text-[9.5px] leading-snug text-[var(--ml-text-muted)]" title={TOUCHSTONE_V2_SUPPORTED_SUBSET_NOTE}>
+                Session-only import. Auto-detects v1.0 &amp; v2.0 (2-port S-params + optional <code className="font-mono">[Noise Data]</code>, R<sub>n</sub> in Ω).
               </p>
 
               {importError && (
@@ -1123,105 +1197,202 @@ export function TwoPortAnalysisPanel({
               )}
 
               {/* Validate-before-confirm preview */}
-              {pendingImport && (
-                <div className="space-y-1.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/60 p-2 text-[10px]">
-                  <div className="flex items-start justify-between gap-1.5">
-                    <div className="min-w-0">
-                      <div className="font-mono font-semibold text-[var(--ml-text-primary)] truncate">
-                        {pendingImport.filename}
-                      </div>
-                      <div className="text-[9.5px] text-[var(--ml-text-muted)]">
-                        {formatByteSize(pendingImport.fileSizeBytes)}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="Cancel Touchstone import"
-                      onClick={() => setPendingImport(null)}
-                      className="rounded p-0.5 text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-surface)] hover:text-[var(--ml-text-primary)] cursor-pointer"
-                    >
-                      <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
+              {pendingImport && (() => {
+                const { preview } = pendingImport;
+                const v1 = preview.v1Result;
+                const v2 = preview.v2Result;
+                const isV2 = preview.detectedVersion === '2.0' && !!v2;
+                const diagnostics = isV2 ? v2.diagnostics : v1?.diagnostics ?? [];
 
-                  {pendingImport.parseResult.ok && pendingImport.parseResult.metadata ? (
-                    <div className="flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-800 dark:text-emerald-200">
-                      <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span>Valid Touchstone v1 .s2p — Ready to import</span>
+                return (
+                  <div className="space-y-1.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/60 p-2 text-[10px]">
+                    <div className="flex items-start justify-between gap-1.5">
+                      <div className="min-w-0">
+                        <div className="font-mono font-semibold text-[var(--ml-text-primary)] truncate">
+                          {pendingImport.filename}
+                        </div>
+                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">
+                          {formatByteSize(pendingImport.fileSizeBytes)} · Detected v{preview.detectedVersion}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Cancel Touchstone import"
+                        onClick={() => setPendingImport(null)}
+                        className="rounded p-0.5 text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-surface)] hover:text-[var(--ml-text-primary)] cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
                     </div>
-                  ) : (
-                    <div className="flex items-center gap-1 rounded bg-rose-500/15 px-1.5 py-0.5 font-semibold text-rose-800 dark:text-rose-200">
-                      <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span>Validation failed — Current network unchanged</span>
-                    </div>
-                  )}
 
-                  {pendingImport.parseResult.option && (
-                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[9.5px] text-[var(--ml-text-body)]">
-                      <span>Unit: {pendingImport.parseResult.option.frequencyUnit}</span>
-                      <span>Format: {pendingImport.parseResult.option.format}</span>
-                      <span>R (Z₀): {pendingImport.parseResult.option.referenceImpedanceOhm} Ω</span>
-                      <span>
-                        Points: {pendingImport.parseResult.metadata?.pointCount ?? pendingImport.parseResult.points.length}
-                      </span>
-                      {pendingImport.parseResult.metadata && (
-                        <span className="col-span-2 text-[var(--ml-text-muted)]">
-                          {formatFrequencyHz(pendingImport.parseResult.metadata.startHz)} →{' '}
-                          {formatFrequencyHz(pendingImport.parseResult.metadata.stopHz)}
+                    {preview.ok ? (
+                      <div className="flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-800 dark:text-emerald-200">
+                        <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span>
+                          Valid Touchstone v{preview.detectedVersion}
+                          {isV2 && v2.hasNoiseData ? ' (Network + Noise)' : ' (Network)'} — Ready
                         </span>
-                      )}
-                    </div>
-                  )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1 rounded bg-rose-500/15 px-1.5 py-0.5 font-semibold text-rose-800 dark:text-rose-200">
+                        <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span>Validation failed — Current datasets unchanged</span>
+                      </div>
+                    )}
 
-                  {pendingImport.parseResult.diagnostics.length > 0 && (
-                    <ul className="max-h-32 space-y-1 overflow-y-auto rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5 text-[9.5px]">
-                      {pendingImport.parseResult.diagnostics.map((d, i) => (
-                        <li
-                          key={i}
-                          className={
-                            d.severity === 'error'
-                              ? 'text-rose-700 dark:text-rose-300'
-                              : 'text-amber-800 dark:text-amber-300'
-                          }
-                        >
-                          <span className="font-semibold uppercase">{d.severity}</span>
-                          {d.line ? ` (line ${d.line})` : ''} · {d.field}: {d.message}
-                          {d.suggestion && (
-                            <span className="block text-[9px] text-[var(--ml-text-muted)]">
-                              Hint: {d.suggestion}
+                    {/* Summary grid */}
+                    {isV2 ? (
+                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[9.5px] text-[var(--ml-text-body)]">
+                        <span>Version: {v2.version ?? '—'}</span>
+                        <span>Ports: {v2.portCount ?? '—'}</span>
+                        <span>Unit: {v2.frequencyUnit ?? '—'}</span>
+                        <span>Format: {v2.format ?? '—'}</span>
+                        <span>Z₀: {v2.referenceImpedanceOhm !== null ? `${v2.referenceImpedanceOhm} Ω` : '—'}</span>
+                        <span>Matrix: {v2.matrixFormat}</span>
+                        <span>Order: {v2.twoPortDataOrder}</span>
+                        <span>Net pts: {v2.networkMetadata?.pointCount ?? v2.networkPoints.length}</span>
+                        <span className="col-span-2">
+                          Noise: {v2.hasNoiseData ? `${v2.noiseRecords.length} pts (Rn in Ω)` : 'None'}
+                        </span>
+                        {v2.networkMetadata && (
+                          <span className="col-span-2 text-[var(--ml-text-muted)]">
+                            Net: {formatFrequencyHz(v2.networkMetadata.startHz)} →{' '}
+                            {formatFrequencyHz(v2.networkMetadata.stopHz)}
+                          </span>
+                        )}
+                        {v2.noiseMetadata && (
+                          <span className="col-span-2 text-[var(--ml-text-muted)]">
+                            Noise: {formatFrequencyHz(v2.noiseMetadata.startHz)} →{' '}
+                            {formatFrequencyHz(v2.noiseMetadata.stopHz)}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      v1?.option && (
+                        <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[9.5px] text-[var(--ml-text-body)]">
+                          <span>Unit: {v1.option.frequencyUnit}</span>
+                          <span>Format: {v1.option.format}</span>
+                          <span>R (Z₀): {v1.option.referenceImpedanceOhm} Ω</span>
+                          <span>
+                            Points: {v1.metadata?.pointCount ?? v1.points.length}
+                          </span>
+                          {v1.metadata && (
+                            <span className="col-span-2 text-[var(--ml-text-muted)]">
+                              {formatFrequencyHz(v1.metadata.startHz)} →{' '}
+                              {formatFrequencyHz(v1.metadata.stopHz)}
                             </span>
                           )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                        </div>
+                      )
+                    )}
 
-                  {pendingImport.parseResult.ok && (
-                    <div className="grid grid-cols-2 gap-1 pt-0.5">
-                      <button
-                        type="button"
-                        onClick={() => confirmTouchstoneImport('replace-single')}
-                        className="rounded-md bg-[var(--ml-accent)] px-2 py-1 text-[10px] font-semibold text-white hover:opacity-90 cursor-pointer"
-                      >
-                        Use as Network
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => confirmTouchstoneImport('add-cascade')}
-                        className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
-                      >
-                        Add to Cascade
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
+                    {diagnostics.length > 0 && (
+                      <ul className="max-h-32 space-y-1 overflow-y-auto rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5 text-[9.5px]">
+                        {diagnostics.map((d, i) => (
+                          <li
+                            key={i}
+                            className={
+                              d.severity === 'error'
+                                ? 'text-rose-700 dark:text-rose-300'
+                                : 'text-amber-800 dark:text-amber-300'
+                            }
+                          >
+                            <span className="font-semibold uppercase">{d.severity}</span>
+                            {d.line ? ` (line ${d.line})` : ''} · {d.field}: {d.message}
+                            {d.suggestion && (
+                              <span className="block text-[9px] text-[var(--ml-text-muted)]">
+                                Hint: {d.suggestion}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {preview.ok && (
+                      <div className="space-y-1 pt-0.5">
+                        {isV2 && v2.noiseDataset ? (
+                          <>
+                            <div className="grid grid-cols-2 gap-1">
+                              <button
+                                type="button"
+                                onClick={() => confirmTouchstoneImport('both-replace')}
+                                className="rounded-md bg-[var(--ml-accent)] px-2 py-1 text-[10px] font-semibold text-white hover:opacity-90 cursor-pointer"
+                              >
+                                Import Both
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => confirmTouchstoneImport('both-cascade')}
+                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                              >
+                                Cascade + Noise
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-3 gap-1">
+                              <button
+                                type="button"
+                                onClick={() => confirmTouchstoneImport('replace-single')}
+                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-1 text-[9.5px] font-medium text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                              >
+                                Net Only
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => confirmTouchstoneImport('add-cascade')}
+                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-1 text-[9.5px] font-medium text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                              >
+                                + Cascade
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => confirmTouchstoneImport('noise-only')}
+                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-1 text-[9.5px] font-medium text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                              >
+                                Noise Only
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="grid grid-cols-2 gap-1">
+                            <button
+                              type="button"
+                              onClick={() => confirmTouchstoneImport('replace-single')}
+                              className="rounded-md bg-[var(--ml-accent)] px-2 py-1 text-[10px] font-semibold text-white hover:opacity-90 cursor-pointer"
+                            >
+                              Import Network
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => confirmTouchstoneImport('add-cascade')}
+                              className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                            >
+                              Add to Cascade
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Export */}
             <div className="border-t border-[var(--ml-border-subtle)] pt-2 space-y-1.5">
-              <div className="text-[10px] font-semibold text-[var(--ml-text-secondary)]">
-                Export Current Dataset (.s2p)
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-semibold text-[var(--ml-text-secondary)]">
+                  Export Current Dataset
+                </span>
+                <select
+                  aria-label="Touchstone export version"
+                  value={exportVersion}
+                  onChange={(e) => setExportVersion(e.target.value as '1.0' | '2.0')}
+                  className="ml-select !min-h-[20px] !py-0 !pl-1.5 !pr-4 !text-[9.5px] font-mono"
+                >
+                  <option value="2.0">v2.0 (.ts)</option>
+                  <option value="1.0">v1.0 (.s2p)</option>
+                </select>
               </div>
               <div className="grid grid-cols-3 gap-1">
                 <select
@@ -1270,9 +1441,22 @@ export function TwoPortAnalysisPanel({
                   className="inline-flex min-h-[24px] items-center justify-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-1.5 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] disabled:opacity-40 cursor-pointer"
                 >
                   <Download className="h-3 w-3" aria-hidden="true" />
-                  <span>.s2p</span>
+                  <span>{exportVersion === '2.0' ? '.ts' : '.s2p'}</span>
                 </button>
               </div>
+              {exportVersion === '2.0' && noiseDataset && (
+                <label className="flex items-center gap-1.5 text-[9.5px] text-[var(--ml-text-secondary)] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={exportIncludeNoise}
+                    onChange={(e) => setExportIncludeNoise(e.target.checked)}
+                    className="h-3 w-3 rounded border-[var(--ml-border-strong)]"
+                  />
+                  <span>
+                    Include [Noise Data] ({noiseDataset.records.length} pts, Z₀={noiseDataset.referenceImpedanceOhm} Ω, R<sub>n</sub> in Ω)
+                  </span>
+                </label>
+              )}
               {exportStatus && (
                 <p
                   role={exportStatus.kind === 'error' ? 'alert' : 'status'}

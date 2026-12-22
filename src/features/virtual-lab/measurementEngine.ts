@@ -2885,6 +2885,23 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
     for (const entry of importedEntries) {
       const m = entry.meta;
       const warnSummary = m.validationWarnings.length > 0 ? m.validationWarnings.join(' | ') : 'None';
+      const v2Extras: string[] = [];
+      if (m.version) v2Extras.push(`Version=v${m.version}`);
+      if (m.portCount) v2Extras.push(`Ports=${m.portCount}`);
+      if (m.matrixFormat) v2Extras.push(`Matrix=${m.matrixFormat}`);
+      if (m.twoPortDataOrder) v2Extras.push(`Order=${m.twoPortDataOrder}`);
+      if (m.hasNoiseData !== undefined) {
+        v2Extras.push(
+          m.hasNoiseData
+            ? `NoiseData=${m.noisePointCount ?? 0} pts${m.noiseResistanceUnit ? ` (Rn in ${m.noiseResistanceUnit})` : ''}`
+            : 'NoiseData=None'
+        );
+      }
+      const notes = [
+        ...v2Extras,
+        `Range=${formatFrequencyHz(m.startHz)} → ${formatFrequencyHz(m.stopHz)}`,
+        `Warnings=${warnSummary}`,
+      ].join('; ');
       lines.push(
         [
           'Touchstone Import Metadata',
@@ -2892,7 +2909,7 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
           m.filename,
           `${m.originalFrequencyUnit} S ${m.originalFormat}`,
           `Z0=${m.referenceImpedanceOhm} Ω; ${m.pointCount} pts`,
-          `Range=${formatFrequencyHz(m.startHz)} → ${formatFrequencyHz(m.stopHz)}; Warnings=${warnSummary}`,
+          notes,
         ]
           .map(csvCell)
           .join(',')
@@ -3311,10 +3328,21 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
     const importedMetaHtml =
       importedEntries.length > 0
         ? `<h3>Imported Touchstone (.s2p) Source Metadata</h3><table><thead><tr><th>Scope</th><th>File</th><th>Format / Unit</th><th>Z<sub>0</sub></th><th>Range &amp; Points</th><th>Warnings</th></tr></thead><tbody>${importedEntries
-            .map(
-              ({ scope, meta }) =>
-                `<tr><td>${escapeHtml(scope)}</td><td><code>${escapeHtml(meta.filename)}</code></td><td>${escapeHtml(meta.originalFrequencyUnit)} S ${escapeHtml(meta.originalFormat)}</td><td class="num">${meta.referenceImpedanceOhm} Ω</td><td>${escapeHtml(formatFrequencyHz(meta.startHz))} → ${escapeHtml(formatFrequencyHz(meta.stopHz))} (${meta.pointCount} pts)</td><td>${meta.validationWarnings.length > 0 ? escapeHtml(meta.validationWarnings.join('; ')) : 'None'}</td></tr>`
-            )
+            .map(({ scope, meta }) => {
+              const details: string[] = [];
+              if (meta.version) details.push(`v${meta.version}`);
+              if (meta.portCount) details.push(`${meta.portCount}-port`);
+              if (meta.matrixFormat) details.push(meta.matrixFormat);
+              if (meta.twoPortDataOrder) details.push(`order ${meta.twoPortDataOrder}`);
+              const versionSuffix = details.length > 0 ? ` (${escapeHtml(details.join(', '))})` : '';
+              const noiseInfo =
+                meta.hasNoiseData !== undefined
+                  ? meta.hasNoiseData
+                    ? `<br/>Noise: ${meta.noisePointCount ?? 0} pts${meta.noiseResistanceUnit ? ` (R<sub>n</sub> in ${escapeHtml(meta.noiseResistanceUnit)})` : ''}`
+                    : `<br/>Noise: None`
+                  : '';
+              return `<tr><td>${escapeHtml(scope)}</td><td><code>${escapeHtml(meta.filename)}</code>${versionSuffix}</td><td>${escapeHtml(meta.originalFrequencyUnit)} S ${escapeHtml(meta.originalFormat)}</td><td class="num">${meta.referenceImpedanceOhm} Ω</td><td>${escapeHtml(formatFrequencyHz(meta.startHz))} → ${escapeHtml(formatFrequencyHz(meta.stopHz))} (${meta.pointCount} pts)${noiseInfo}</td><td>${meta.validationWarnings.length > 0 ? escapeHtml(meta.validationWarnings.join('; ')) : 'None'}</td></tr>`;
+            })
             .join('')}</tbody></table>`
         : '';
     const stabilityStatusLabel = tp.stability

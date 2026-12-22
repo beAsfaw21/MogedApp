@@ -17,7 +17,7 @@ import type { StabilityClassification } from './virtualLabStability';
  * - NEVER store a dB value in a linear noise factor field.
  */
 
-export type NoiseDatasetSourceKind = 'manual' | 'imported-csv';
+export type NoiseDatasetSourceKind = 'manual' | 'imported-csv' | 'imported-touchstone-v2';
 
 export type NoiseValidationSeverity = 'error' | 'warning' | 'info';
 
@@ -74,6 +74,11 @@ export interface NoiseCsvImportMetadata {
   readonly referenceImpedanceOhm: number;
   readonly fileSizeBytes?: number;
   readonly validationWarnings: readonly string[];
+  /** Optional Touchstone provenance metadata when imported from a v2 .s2p/.ts file. */
+  readonly sourceVersion?: '2.0';
+  readonly sourceFrequencyUnit?: 'Hz' | 'kHz' | 'MHz' | 'GHz';
+  readonly sourceNetworkFormat?: 'RI' | 'MA' | 'DB';
+  readonly noiseResistanceUnit?: 'ohm';
 }
 
 /** Validated frequency-dependent RF noise parameter dataset. */

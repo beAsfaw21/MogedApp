@@ -170,6 +170,17 @@ export interface TouchstoneImportMetadata {
   readonly stopHz: number;
   readonly fileSizeBytes?: number;
   readonly validationWarnings: readonly string[];
+  /** Optional Touchstone version ('1.0' or '2.0'). Defaults to '1.0' for legacy payloads. */
+  readonly version?: '1.0' | '2.0';
+  readonly portCount?: number;
+  readonly matrixFormat?: 'Full' | 'Lower' | 'Upper';
+  readonly twoPortDataOrder?: '12_21' | '21_12';
+  readonly hasNoiseData?: boolean;
+  readonly noisePointCount?: number;
+  readonly noiseStartHz?: number;
+  readonly noiseStopHz?: number;
+  readonly informationLines?: readonly string[];
+  readonly noiseResistanceUnit?: 'ohm';
 }
 
 export interface TwoPortDataset {
