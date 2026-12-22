@@ -2534,6 +2534,28 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
     const ds = tp.activeDataset;
     lines.push(['Two-Port S-Parameters', 'Network', tp.label, '', tp.mode, `Active=${ds.name}; Z0=${tp.referenceImpedanceOhm} Ω; Source=${ds.sourceKind}`].map(csvCell).join(','));
     lines.push(['Two-Port S-Parameters', 'Sweep', `${formatFrequencyHz(tp.sweepConfig.startHz)} → ${formatFrequencyHz(tp.sweepConfig.stopHz)}`, tp.sweepConfig.spacing, `${ds.points.length} pts`, ds.equationsNote].map(csvCell).join(','));
+    const importedEntries = [
+      ...(ds.importedMetadata ? [{ scope: 'Active Dataset', meta: ds.importedMetadata }] : []),
+      ...tp.cascadeStages
+        .filter((s) => s.importedMetadata && s.id !== ds.id)
+        .map((s) => ({ scope: `Stage: ${s.name}`, meta: s.importedMetadata! })),
+    ];
+    for (const entry of importedEntries) {
+      const m = entry.meta;
+      const warnSummary = m.validationWarnings.length > 0 ? m.validationWarnings.join(' | ') : 'None';
+      lines.push(
+        [
+          'Touchstone Import Metadata',
+          entry.scope,
+          m.filename,
+          `${m.originalFrequencyUnit} S ${m.originalFormat}`,
+          `Z0=${m.referenceImpedanceOhm} Ω; ${m.pointCount} pts`,
+          `Range=${formatFrequencyHz(m.startHz)} → ${formatFrequencyHz(m.stopHz)}; Warnings=${warnSummary}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
     if (tp.cascadeStages.length >= 2) {
       lines.push(['Two-Port Cascade', 'Stage Order', tp.cascadeStages.map((s) => s.name).join(' → '), '', `${tp.cascadeStages.length} stages`, 'Exact ABCD matrix product T_total = T1·T2·…·Tn'].map(csvCell).join(','));
       for (let sIdx = 0; sIdx < tp.cascadeStages.length; sIdx += 1) {
@@ -2821,10 +2843,26 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
       tp.cascadeStages.length >= 2
         ? `<p class="meta"><strong>Cascade Order (${tp.cascadeStages.length} stages):</strong> ${tp.cascadeStages.map((s, i) => `T<sub>${i + 1}</sub>: ${escapeHtml(s.name)}`).join(' → ')}</p>`
         : '';
+    const importedEntries = [
+      ...(ds.importedMetadata ? [{ scope: 'Active Dataset', meta: ds.importedMetadata }] : []),
+      ...tp.cascadeStages
+        .filter((s) => s.importedMetadata && s.id !== ds.id)
+        .map((s) => ({ scope: `Stage: ${s.name}`, meta: s.importedMetadata! })),
+    ];
+    const importedMetaHtml =
+      importedEntries.length > 0
+        ? `<h3>Imported Touchstone (.s2p) Source Metadata</h3><table><thead><tr><th>Scope</th><th>File</th><th>Format / Unit</th><th>Z<sub>0</sub></th><th>Range &amp; Points</th><th>Warnings</th></tr></thead><tbody>${importedEntries
+            .map(
+              ({ scope, meta }) =>
+                `<tr><td>${escapeHtml(scope)}</td><td><code>${escapeHtml(meta.filename)}</code></td><td>${escapeHtml(meta.originalFrequencyUnit)} S ${escapeHtml(meta.originalFormat)}</td><td class="num">${meta.referenceImpedanceOhm} Ω</td><td>${escapeHtml(formatFrequencyHz(meta.startHz))} → ${escapeHtml(formatFrequencyHz(meta.stopHz))} (${meta.pointCount} pts)</td><td>${meta.validationWarnings.length > 0 ? escapeHtml(meta.validationWarnings.join('; ')) : 'None'}</td></tr>`
+            )
+            .join('')}</tbody></table>`
+        : '';
     twoPortHtml = `<h2>Two-Port S-Parameter &amp; Cascaded Network Analysis</h2>
   <p class="meta"><strong>${escapeHtml(tp.label)}</strong> (${escapeHtml(tp.mode)}) · Z<sub>0</sub> = ${tp.referenceImpedanceOhm} Ω · Source: ${escapeHtml(ds.sourceKind)}<br/>
   Reciprocal: ${ds.diagnostics.allReciprocal ? 'Yes' : 'No'} · Passive (I − S†S ⪰ 0): ${ds.diagnostics.allPassive ? 'Yes' : 'No'} · Lossless (S†S = I): ${ds.diagnostics.allLossless ? 'Yes' : 'No'} · Stability: Not evaluated<br/>
   <em>${escapeHtml(ds.equationsNote)}</em></p>
+  ${importedMetaHtml}
   ${stagesHtml}
   ${tpRows ? `<table><thead><tr><th>Frequency</th><th>S11</th><th>S21</th><th>S12</th><th>S22</th><th>RL<sub>in</sub></th><th>IL</th></tr></thead><tbody>${tpRows}</tbody></table>` : ''}
   ${ds.points.length > sampled.length ? `<p class="meta">Showing ${sampled.length} of ${ds.points.length} frequency points (full table + ABCD matrix included in CSV export).</p>` : ''}`;

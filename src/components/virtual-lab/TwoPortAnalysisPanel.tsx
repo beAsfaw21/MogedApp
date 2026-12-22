@@ -1,13 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
+  CheckCircle2,
   Download,
+  FileCode2,
   Info,
   Plus,
   Printer,
   Trash2,
+  Upload,
+  X,
 } from 'lucide-react';
 import {
   MAX_RF_SWEEP_POINTS,
@@ -16,6 +20,9 @@ import {
   type FrequencySweepPoint,
 } from '../../types/virtualLabComplexImpedance';
 import type {
+  TouchstoneDataFormat,
+  TouchstoneFrequencyUnit,
+  TwoPortDataset,
   TwoPortModelKind,
   TwoPortReportData,
   TwoPortStageConfig,
@@ -35,6 +42,12 @@ import {
   cascadeTwoPortDatasets,
   parseCustomSParameterCsv,
 } from '../../features/virtual-lab/sParameters';
+import {
+  downloadTouchstoneS2P,
+  exportTouchstoneS2P,
+  parseTouchstoneS2P,
+  type TouchstoneParseResult,
+} from '../../features/virtual-lab/touchstone';
 import { SParameterCharts } from './SParameterCharts';
 import { SmithChart } from './SmithChart';
 
@@ -77,6 +90,44 @@ const MODEL_OPTIONS: Array<{ value: TwoPortModelKind; label: string }> = [
   { value: 'custom-dataset', label: 'Custom CSV Table' },
 ];
 
+const TOUCHSTONE_FORMATS: TouchstoneDataFormat[] = ['RI', 'MA', 'DB'];
+const TOUCHSTONE_UNITS: TouchstoneFrequencyUnit[] = ['Hz', 'kHz', 'MHz', 'GHz'];
+
+function formatByteSize(bytes: number | undefined): string {
+  if (bytes === undefined || !Number.isFinite(bytes)) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function sourceBadgeMeta(sourceKind: TwoPortDataset['sourceKind'] | TwoPortModelKind): {
+  label: string;
+  className: string;
+} {
+  if (sourceKind === 'imported-touchstone') {
+    return {
+      label: 'Imported .s2p',
+      className: 'bg-sky-500/15 text-sky-800 dark:text-sky-200 border border-sky-500/30',
+    };
+  }
+  if (sourceKind === 'custom-table' || sourceKind === 'custom-dataset') {
+    return {
+      label: 'Manual Table',
+      className: 'bg-violet-500/15 text-violet-800 dark:text-violet-200 border border-violet-500/30',
+    };
+  }
+  return {
+    label: 'Idealized Model',
+    className: 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)] border border-[var(--ml-border)]',
+  };
+}
+
+interface PendingTouchstoneImport {
+  filename: string;
+  fileSizeBytes: number;
+  parseResult: TouchstoneParseResult;
+}
+
 const DEFAULT_CUSTOM_CSV = `# fHz, S11re, S11im, S12re, S12im, S21re, S21im, S22re, S22im
 10000000, 0.2, 0.0, 0.7, -0.1, 0.7, -0.1, 0.2, 0.0
 50000000, 0.25, -0.1, 0.65, -0.2, 0.65, -0.2, 0.25, -0.1
@@ -104,6 +155,18 @@ export function TwoPortAnalysisPanel({
   const [inspectTarget, setInspectTarget] = useState<'combined' | string>('combined');
   const [showSmithPreview, setShowSmithPreview] = useState(false);
   const [customCsvText, setCustomCsvText] = useState<Record<string, string>>({});
+
+  // Touchstone v1 .s2p session-only import/export state
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [pendingImport, setPendingImport] = useState<PendingTouchstoneImport | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [exportTarget, setExportTarget] = useState<'active' | string>('active');
+  const [exportFormat, setExportFormat] = useState<TouchstoneDataFormat>('RI');
+  const [exportUnit, setExportUnit] = useState<TouchstoneFrequencyUnit>('MHz');
+  const [exportStatus, setExportStatus] = useState<{
+    kind: 'ok' | 'error' | 'warn';
+    message: string;
+  } | null>(null);
 
   const applyPreset = (id: string) => {
     const preset = TWO_PORT_PRESETS.find((p) => p.id === id);
@@ -160,10 +223,15 @@ export function TwoPortAnalysisPanel({
     });
   };
 
-  // Build individual stage datasets using shared Z0 and frequency sweep
+  // Build individual stage datasets.
+  // CRITICAL: preserve each imported Touchstone stage's explicit R (Z0) instead of overwriting it
+  // with the panel's shared Z0 so cascade compatibility checks catch real mismatches honestly.
   const stageBuild = useMemo(() => {
     const built = stages.map((st) => {
-      const effectiveStage: TwoPortStageConfig = { ...st, referenceImpedanceOhm: z0Ohm };
+      const effectiveStage: TwoPortStageConfig =
+        st.modelKind === 'imported-touchstone'
+          ? st
+          : { ...st, referenceImpedanceOhm: z0Ohm };
       const res = buildTwoPortDatasetFromStage(effectiveStage, sweep);
       return { stage: effectiveStage, res };
     });
@@ -190,6 +258,8 @@ export function TwoPortAnalysisPanel({
     return stageBuild.datasets[0] ?? null;
   }, [cascadeResult, inspectTarget, mode, stageBuild]);
 
+  const activeZ0Ohm = activeDataset?.referenceImpedanceOhm ?? z0Ohm;
+
   const isInspectingCombined =
     mode === 'cascade' && Boolean(cascadeResult?.ok && cascadeResult.combined && inspectTarget === 'combined');
 
@@ -199,13 +269,105 @@ export function TwoPortAnalysisPanel({
       : 0;
   const selectedPt = activeDataset?.points[safeIdx] ?? null;
 
+  const handleTouchstoneFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    // Reset input so selecting the same file again still triggers onChange
+    e.target.value = '';
+    if (!file) return;
+
+    setImportError(null);
+    setExportStatus(null);
+    try {
+      const content = await file.text();
+      const parseResult = parseTouchstoneS2P(content, {
+        filename: file.name,
+        fileSizeBytes: file.size,
+      });
+      setPendingImport({
+        filename: file.name,
+        fileSizeBytes: file.size,
+        parseResult,
+      });
+    } catch (err) {
+      setPendingImport(null);
+      setImportError(err instanceof Error ? err.message : 'Unable to read selected file.');
+    }
+  };
+
+  const confirmTouchstoneImport = (action: 'replace-single' | 'add-cascade') => {
+    if (!pendingImport || !pendingImport.parseResult.ok || !pendingImport.parseResult.metadata) {
+      return;
+    }
+    const { metadata, points } = pendingImport.parseResult;
+    const newStage: TwoPortStageConfig = {
+      id: `ts-${Date.now()}`,
+      name: metadata.displayName,
+      modelKind: 'imported-touchstone',
+      referenceImpedanceOhm: metadata.referenceImpedanceOhm,
+      customPoints: [...points],
+      importedMetadata: metadata,
+    };
+
+    setActivePresetId('custom');
+    if (action === 'replace-single') {
+      setLabel(`Imported: ${metadata.displayName}`);
+      setMode('single');
+      setZ0Ohm(metadata.referenceImpedanceOhm);
+      setStages([newStage]);
+      setInspectTarget('combined');
+      setSelectedIndex(Math.floor(points.length / 2));
+    } else {
+      setStages((prev) => [...prev, newStage]);
+      setMode('cascade');
+      setInspectTarget('combined');
+    }
+
+    setPendingImport(null);
+    setImportError(null);
+  };
+
+  const handleTouchstoneExport = () => {
+    setExportStatus(null);
+    const targetDataset =
+      exportTarget === 'active'
+        ? activeDataset
+        : stageBuild.datasets.find((d) => d.id === exportTarget) ?? activeDataset;
+
+    if (!targetDataset) {
+      setExportStatus({ kind: 'error', message: 'No valid network dataset is available to export.' });
+      return;
+    }
+
+    const res = exportTouchstoneS2P(targetDataset, {
+      format: exportFormat,
+      frequencyUnit: exportUnit,
+    });
+    if (!res.ok) {
+      setExportStatus({ kind: 'error', message: res.error ?? 'Touchstone export failed.' });
+      return;
+    }
+
+    downloadTouchstoneS2P(res.filename, res.content);
+    if (res.warnings.length > 0) {
+      setExportStatus({
+        kind: 'warn',
+        message: `Exported ${res.filename}. ${res.warnings.join(' ')}`,
+      });
+    } else {
+      setExportStatus({
+        kind: 'ok',
+        message: `Exported ${res.filename} (${exportUnit}, S ${exportFormat}, R ${targetDataset.referenceImpedanceOhm} Ω).`,
+      });
+    }
+  };
+
   // Adapt S11 to SmithChart points for optional visual preview
   const smithPoints: FrequencySweepPoint[] = useMemo(() => {
     if (!activeDataset) return [];
     return activeDataset.points.map((pt) => {
       const gamma = pt.sParams.s11;
       const zNorm = smithCoordToNormalizedImpedance(gamma.re, gamma.im) ?? complex(1e6, 0);
-      const zLoad = complex(zNorm.re * z0Ohm, zNorm.im * z0Ohm);
+      const zLoad = complex(zNorm.re * activeZ0Ohm, zNorm.im * activeZ0Ohm);
       const mag = pt.metrics.s11.magnitude;
       return {
         frequencyHz: pt.frequencyHz,
@@ -224,14 +386,14 @@ export function TwoPortAnalysisPanel({
         warnings: pt.warnings,
       };
     });
-  }, [activeDataset, z0Ohm]);
+  }, [activeDataset, activeZ0Ohm]);
 
   const reportData = useMemo(() => {
     if (!activeDataset) return null;
     return buildTwoPortReportData({
       label,
       mode: isInspectingCombined ? 'cascade' : mode,
-      referenceImpedanceOhm: z0Ohm,
+      referenceImpedanceOhm: activeZ0Ohm,
       sweepConfig: sweep,
       selectedIndex: safeIdx,
       activeDataset,
@@ -241,7 +403,7 @@ export function TwoPortAnalysisPanel({
       warnings: cascadeResult?.ok ? cascadeResult.warnings : activeDataset.diagnostics.warnings,
       assumptions: cascadeResult?.ok ? cascadeResult.assumptions : undefined,
     });
-  }, [activeDataset, cascadeResult, isInspectingCombined, label, mode, safeIdx, stageBuild.datasets, sweep, z0Ohm]);
+  }, [activeDataset, activeZ0Ohm, cascadeResult, isInspectingCombined, label, mode, safeIdx, stageBuild.datasets, sweep]);
 
   const startUnit = pickFreqUnit(sweep.startHz);
   const stopUnit = pickFreqUnit(sweep.stopHz);
@@ -359,10 +521,17 @@ export function TwoPortAnalysisPanel({
                   className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 p-2 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10.5px] font-semibold text-[var(--ml-text-primary)] truncate">
-                      {mode === 'cascade' ? `T${idx + 1}: ` : ''}
-                      {st.name}
-                    </span>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-[10.5px] font-semibold text-[var(--ml-text-primary)] truncate">
+                        {mode === 'cascade' ? `T${idx + 1}: ` : ''}
+                        {st.name}
+                      </span>
+                      <span
+                        className={`shrink-0 rounded px-1 py-px text-[8.5px] font-semibold ${sourceBadgeMeta(st.modelKind).className}`}
+                      >
+                        {sourceBadgeMeta(st.modelKind).label}
+                      </span>
+                    </div>
                     <div className="flex items-center gap-0.5 shrink-0">
                       {mode === 'cascade' && (
                         <>
@@ -399,44 +568,67 @@ export function TwoPortAnalysisPanel({
                     </div>
                   </div>
 
-                  <select
-                    aria-label={`Model type for ${st.name}`}
-                    value={st.modelKind}
-                    onChange={(e) => {
-                      const nextKind = e.target.value as TwoPortModelKind;
-                      const labelMatch = MODEL_OPTIONS.find((o) => o.value === nextKind)?.label ?? st.name;
-                      patchStage(st.id, {
-                        modelKind: nextKind,
-                        name: labelMatch,
-                        attenuationDb: st.attenuationDb ?? 6,
-                        resistanceOhm: st.resistanceOhm ?? 50,
-                        capacitanceF: st.capacitanceF ?? 31.83e-12,
-                        inductanceH: st.inductanceH ?? 100e-9,
-                        lineImpedanceOhm: st.lineImpedanceOhm ?? 75,
-                        lineLengthM: st.lineLengthM ?? 0.5,
-                        velocityFactor: st.velocityFactor ?? 0.66,
-                        constantS: st.constantS ?? {
-                          s11: complex(0.2, 0),
-                          s12: complex(0.7, 0),
-                          s21: complex(0.7, 0),
-                          s22: complex(0.2, 0),
-                        },
-                        customPoints:
-                          nextKind === 'custom-dataset'
-                            ? parseCustomSParameterCsv(customCsvText[st.id] ?? DEFAULT_CUSTOM_CSV).ok
-                              ? (parseCustomSParameterCsv(customCsvText[st.id] ?? DEFAULT_CUSTOM_CSV) as { ok: true; points: NonNullable<TwoPortStageConfig['customPoints']> }).points
-                              : []
-                            : st.customPoints,
-                      });
-                    }}
-                    className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-5 !text-[10.5px]"
-                  >
-                    {MODEL_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  {st.modelKind === 'imported-touchstone' && st.importedMetadata ? (
+                    <div className="space-y-1 rounded border border-sky-500/25 bg-sky-500/5 px-1.5 py-1 text-[9.5px] text-[var(--ml-text-body)]">
+                      <div className="flex items-center justify-between gap-1 font-mono text-[var(--ml-text-primary)]">
+                        <span className="truncate font-semibold" title={st.importedMetadata.filename}>
+                          {st.importedMetadata.filename}
+                        </span>
+                        <span className="shrink-0">R={st.importedMetadata.referenceImpedanceOhm} Ω</span>
+                      </div>
+                      <div className="flex flex-wrap gap-x-2 gap-y-0.5 font-mono text-[9px] text-[var(--ml-text-muted)]">
+                        <span>{st.importedMetadata.originalFrequencyUnit} S {st.importedMetadata.originalFormat}</span>
+                        <span>{st.importedMetadata.pointCount} pts</span>
+                        <span>
+                          {formatFrequencyHz(st.importedMetadata.startHz)}–{formatFrequencyHz(st.importedMetadata.stopHz)}
+                        </span>
+                      </div>
+                      {st.importedMetadata.validationWarnings.length > 0 && (
+                        <div className="text-[9px] text-amber-800 dark:text-amber-300">
+                          {st.importedMetadata.validationWarnings.length} validation warning(s)
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <select
+                      aria-label={`Model type for ${st.name}`}
+                      value={st.modelKind}
+                      onChange={(e) => {
+                        const nextKind = e.target.value as TwoPortModelKind;
+                        const labelMatch = MODEL_OPTIONS.find((o) => o.value === nextKind)?.label ?? st.name;
+                        patchStage(st.id, {
+                          modelKind: nextKind,
+                          name: labelMatch,
+                          attenuationDb: st.attenuationDb ?? 6,
+                          resistanceOhm: st.resistanceOhm ?? 50,
+                          capacitanceF: st.capacitanceF ?? 31.83e-12,
+                          inductanceH: st.inductanceH ?? 100e-9,
+                          lineImpedanceOhm: st.lineImpedanceOhm ?? 75,
+                          lineLengthM: st.lineLengthM ?? 0.5,
+                          velocityFactor: st.velocityFactor ?? 0.66,
+                          constantS: st.constantS ?? {
+                            s11: complex(0.2, 0),
+                            s12: complex(0.7, 0),
+                            s21: complex(0.7, 0),
+                            s22: complex(0.2, 0),
+                          },
+                          customPoints:
+                            nextKind === 'custom-dataset'
+                              ? parseCustomSParameterCsv(customCsvText[st.id] ?? DEFAULT_CUSTOM_CSV).ok
+                                ? (parseCustomSParameterCsv(customCsvText[st.id] ?? DEFAULT_CUSTOM_CSV) as { ok: true; points: NonNullable<TwoPortStageConfig['customPoints']> }).points
+                                : []
+                              : st.customPoints,
+                        });
+                      }}
+                      className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-5 !text-[10.5px]"
+                    >
+                      {MODEL_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
 
                   {st.modelKind === 'ideal-attenuator' && (
                     <label className="flex items-center justify-between gap-2 text-[10px] text-[var(--ml-text-muted)]">
@@ -694,6 +886,215 @@ export function TwoPortAnalysisPanel({
               <span>{sweep.points} pts</span>
             </div>
           </div>
+
+          {/* Import / Export Touchstone (.s2p) */}
+          <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+                <FileCode2 className="h-3.5 w-3.5 text-[var(--ml-accent-text)]" aria-hidden="true" />
+                <span>Import / Export Touchstone</span>
+              </span>
+              <span className="font-mono text-[9.5px] text-[var(--ml-text-muted)]">v1 .s2p</span>
+            </div>
+
+            {/* Import */}
+            <div className="space-y-1.5">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".s2p,text/plain"
+                aria-label="Select Touchstone .s2p file"
+                onChange={handleTouchstoneFileChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex w-full min-h-[30px] items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)]/50 px-2 py-1 text-[10.5px] font-medium text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Select .s2p File to Validate &amp; Import</span>
+              </button>
+              <p className="text-[9.5px] leading-snug text-[var(--ml-text-muted)]">
+                Session-only import (does not modify saved designs). Requires explicit <code className="font-mono">R &lt;Ω&gt;</code>; rejects v2 syntax.
+              </p>
+
+              {importError && (
+                <div
+                  role="alert"
+                  className="rounded-md border border-rose-500/35 bg-rose-500/10 px-2 py-1 text-[10px] text-rose-800 dark:text-rose-200"
+                >
+                  {importError}
+                </div>
+              )}
+
+              {/* Validate-before-confirm preview */}
+              {pendingImport && (
+                <div className="space-y-1.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/60 p-2 text-[10px]">
+                  <div className="flex items-start justify-between gap-1.5">
+                    <div className="min-w-0">
+                      <div className="font-mono font-semibold text-[var(--ml-text-primary)] truncate">
+                        {pendingImport.filename}
+                      </div>
+                      <div className="text-[9.5px] text-[var(--ml-text-muted)]">
+                        {formatByteSize(pendingImport.fileSizeBytes)}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Cancel Touchstone import"
+                      onClick={() => setPendingImport(null)}
+                      className="rounded p-0.5 text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-surface)] hover:text-[var(--ml-text-primary)] cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {pendingImport.parseResult.ok && pendingImport.parseResult.metadata ? (
+                    <div className="flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-800 dark:text-emerald-200">
+                      <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>Valid Touchstone v1 .s2p — Ready to import</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1 rounded bg-rose-500/15 px-1.5 py-0.5 font-semibold text-rose-800 dark:text-rose-200">
+                      <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>Validation failed — Current network unchanged</span>
+                    </div>
+                  )}
+
+                  {pendingImport.parseResult.option && (
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[9.5px] text-[var(--ml-text-body)]">
+                      <span>Unit: {pendingImport.parseResult.option.frequencyUnit}</span>
+                      <span>Format: {pendingImport.parseResult.option.format}</span>
+                      <span>R (Z₀): {pendingImport.parseResult.option.referenceImpedanceOhm} Ω</span>
+                      <span>
+                        Points: {pendingImport.parseResult.metadata?.pointCount ?? pendingImport.parseResult.points.length}
+                      </span>
+                      {pendingImport.parseResult.metadata && (
+                        <span className="col-span-2 text-[var(--ml-text-muted)]">
+                          {formatFrequencyHz(pendingImport.parseResult.metadata.startHz)} →{' '}
+                          {formatFrequencyHz(pendingImport.parseResult.metadata.stopHz)}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {pendingImport.parseResult.diagnostics.length > 0 && (
+                    <ul className="max-h-32 space-y-1 overflow-y-auto rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5 text-[9.5px]">
+                      {pendingImport.parseResult.diagnostics.map((d, i) => (
+                        <li
+                          key={i}
+                          className={
+                            d.severity === 'error'
+                              ? 'text-rose-700 dark:text-rose-300'
+                              : 'text-amber-800 dark:text-amber-300'
+                          }
+                        >
+                          <span className="font-semibold uppercase">{d.severity}</span>
+                          {d.line ? ` (line ${d.line})` : ''} · {d.field}: {d.message}
+                          {d.suggestion && (
+                            <span className="block text-[9px] text-[var(--ml-text-muted)]">
+                              Hint: {d.suggestion}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {pendingImport.parseResult.ok && (
+                    <div className="grid grid-cols-2 gap-1 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => confirmTouchstoneImport('replace-single')}
+                        className="rounded-md bg-[var(--ml-accent)] px-2 py-1 text-[10px] font-semibold text-white hover:opacity-90 cursor-pointer"
+                      >
+                        Use as Network
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => confirmTouchstoneImport('add-cascade')}
+                        className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                      >
+                        Add to Cascade
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Export */}
+            <div className="border-t border-[var(--ml-border-subtle)] pt-2 space-y-1.5">
+              <div className="text-[10px] font-semibold text-[var(--ml-text-secondary)]">
+                Export Current Dataset (.s2p)
+              </div>
+              <div className="grid grid-cols-3 gap-1">
+                <select
+                  aria-label="Touchstone export target dataset"
+                  value={exportTarget}
+                  onChange={(e) => setExportTarget(e.target.value)}
+                  className="col-span-3 ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-5 !text-[10px]"
+                >
+                  <option value="active">
+                    Active View ({activeDataset ? activeDataset.name : '—'})
+                  </option>
+                  {stageBuild.datasets.map((ds, i) => (
+                    <option key={ds.id} value={ds.id}>
+                      T{i + 1}: {ds.name} ({ds.referenceImpedanceOhm} Ω)
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Touchstone export data format"
+                  value={exportFormat}
+                  onChange={(e) => setExportFormat(e.target.value as TouchstoneDataFormat)}
+                  className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-4 !text-[10px] font-mono"
+                >
+                  {TOUCHSTONE_FORMATS.map((fmt) => (
+                    <option key={fmt} value={fmt}>
+                      {fmt}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Touchstone export frequency unit"
+                  value={exportUnit}
+                  onChange={(e) => setExportUnit(e.target.value as TouchstoneFrequencyUnit)}
+                  className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-4 !text-[10px] font-mono"
+                >
+                  {TOUCHSTONE_UNITS.map((u) => (
+                    <option key={u} value={u}>
+                      {u}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={!activeDataset}
+                  onClick={handleTouchstoneExport}
+                  className="inline-flex min-h-[24px] items-center justify-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-1.5 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] disabled:opacity-40 cursor-pointer"
+                >
+                  <Download className="h-3 w-3" aria-hidden="true" />
+                  <span>.s2p</span>
+                </button>
+              </div>
+              {exportStatus && (
+                <p
+                  role={exportStatus.kind === 'error' ? 'alert' : 'status'}
+                  className={`text-[9.5px] leading-snug ${
+                    exportStatus.kind === 'error'
+                      ? 'text-rose-700 dark:text-rose-300'
+                      : exportStatus.kind === 'warn'
+                      ? 'text-amber-800 dark:text-amber-300'
+                      : 'text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
+                  {exportStatus.message}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Center + Right: Charts, Inspection, ABCD, Cascade Comparison & Diagnostics */}
@@ -788,11 +1189,18 @@ export function TwoPortAnalysisPanel({
                   {/* S-parameters table */}
                   <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
-                        S-Parameters @ {formatFrequencyHz(selectedPt.frequencyHz)}
-                      </span>
-                      <span className="font-mono text-[10px] text-[var(--ml-text-muted)]">
-                        Z₀ = {z0Ohm} Ω
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-[11px] font-semibold text-[var(--ml-text-primary)] truncate">
+                          S-Parameters @ {formatFrequencyHz(selectedPt.frequencyHz)}
+                        </span>
+                        <span
+                          className={`shrink-0 rounded px-1 py-px text-[8.5px] font-semibold ${sourceBadgeMeta(activeDataset.sourceKind).className}`}
+                        >
+                          {sourceBadgeMeta(activeDataset.sourceKind).label}
+                        </span>
+                      </div>
+                      <span className="shrink-0 font-mono text-[10px] text-[var(--ml-text-muted)]">
+                        Z₀ = {activeZ0Ohm} Ω
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-[10px] tabular-nums">
@@ -923,6 +1331,31 @@ export function TwoPortAnalysisPanel({
                       {item.definition}
                     </p>
                   ))}
+                </div>
+              </details>
+
+              {/* Collapsible Touchstone v1 .s2p educational guide */}
+              <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-[10px] text-[var(--ml-text-secondary)]">
+                <summary className="cursor-pointer font-semibold text-[var(--ml-text-primary)]">
+                  Guide: Touchstone (.s2p) Format, Units &amp; Cascading Compatibility
+                </summary>
+                <div className="mt-1.5 space-y-1 leading-snug">
+                  <p>
+                    <strong className="text-[var(--ml-text-primary)]">What .s2p stores:</strong>{' '}
+                    Standard Touchstone v1 text files record measured or simulated two-port S-parameters across frequency, prefixed by an option line <code className="font-mono"># &lt;Hz|kHz|MHz|GHz&gt; S &lt;RI|MA|DB&gt; R &lt;Ω&gt;</code> and optional <code className="font-mono">!</code> comments.
+                  </p>
+                  <p>
+                    <strong className="text-[var(--ml-text-primary)]">Port ordering:</strong>{' '}
+                    Every two-port frequency record MUST follow the exact Touchstone v1 sequence <code className="font-mono">frequency S11 S21 S12 S22</code> (note that <strong>S21 comes before S12</strong>).
+                  </p>
+                  <p>
+                    <strong className="text-[var(--ml-text-primary)]">Data formats:</strong>{' '}
+                    <strong>RI</strong> = Real + Imaginary; <strong>MA</strong> = linear Magnitude + Angle (°); <strong>DB</strong> = 20·log₁₀(|S|) in dB + Angle (°). All are converted internally to complex Cartesian form.
+                  </p>
+                  <p>
+                    <strong className="text-[var(--ml-text-primary)]">Reference impedance (R) &amp; cascading:</strong>{' '}
+                    S-parameters depend directly on port reference impedance Z₀ = R. MogedLab never assumes 50 Ω silently and never interpolates mismatched frequency grids when cascading via ABCD multiplication—both stages must share equal positive real Z₀ and identical frequencies.
+                  </p>
                 </div>
               </details>
             </>

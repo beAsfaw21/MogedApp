@@ -143,16 +143,43 @@ export interface TwoPortDatasetDiagnostics {
   readonly warnings: string[];
 }
 
+export type TouchstoneFrequencyUnit = 'Hz' | 'kHz' | 'MHz' | 'GHz';
+export type TouchstoneDataFormat = 'RI' | 'MA' | 'DB';
+
+export interface TouchstoneDiagnostic {
+  readonly severity: 'error' | 'warning';
+  readonly line?: number;
+  readonly field?: string;
+  readonly message: string;
+  readonly suggestion?: string;
+}
+
+export interface TouchstoneImportMetadata {
+  readonly filename: string;
+  readonly displayName: string;
+  readonly importedAtIso: string;
+  readonly originalFormat: TouchstoneDataFormat;
+  readonly originalFrequencyUnit: TouchstoneFrequencyUnit;
+  readonly referenceImpedanceOhm: number;
+  readonly pointCount: number;
+  readonly startHz: number;
+  readonly stopHz: number;
+  readonly fileSizeBytes?: number;
+  readonly validationWarnings: readonly string[];
+}
+
 export interface TwoPortDataset {
   readonly id: string;
   readonly name: string;
   readonly description: string;
   /** Strictly positive real reference impedance Z0 (Ω) shared by Port 1 and Port 2. */
   readonly referenceImpedanceOhm: number;
-  /** Whether this dataset represents an idealized analytical model vs. user-supplied data. */
-  readonly sourceKind: 'ideal-model' | 'custom-table';
+  /** Whether this dataset represents an idealized model, manual table, or imported Touchstone file. */
+  readonly sourceKind: 'ideal-model' | 'custom-table' | 'imported-touchstone';
   /** Explicit model equation and assumption notes. */
   readonly equationsNote: string;
+  /** Optional Touchstone provenance metadata when imported from a .s2p file. */
+  readonly importedMetadata?: TouchstoneImportMetadata;
   readonly points: readonly TwoPortFrequencyPoint[];
   readonly diagnostics: TwoPortDatasetDiagnostics;
 }
@@ -165,7 +192,8 @@ export type TwoPortModelKind =
   | 'series-inductor'
   | 'transmission-line'
   | 'constant-s'
-  | 'custom-dataset';
+  | 'custom-dataset'
+  | 'imported-touchstone';
 
 export interface TwoPortStageConfig {
   readonly id: string;
@@ -188,11 +216,13 @@ export interface TwoPortStageConfig {
   readonly velocityFactor?: number;
   /** For 'constant-s': user-specified complex S-parameters across the sweep. */
   readonly constantS?: TwoPortSParameters;
-  /** For 'custom-dataset': raw user-supplied frequency points. */
+  /** For 'custom-dataset' or 'imported-touchstone': discrete frequency points. */
   readonly customPoints?: ReadonlyArray<{
     readonly frequencyHz: number;
     readonly sParams: TwoPortSParameters;
   }>;
+  /** Optional Touchstone provenance metadata when imported from a .s2p file. */
+  readonly importedMetadata?: TouchstoneImportMetadata;
 }
 
 export interface TwoPortCascadeResult {

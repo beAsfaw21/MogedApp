@@ -5,6 +5,7 @@ import type {
 import { SPEED_OF_LIGHT_M_PER_S } from '../../types/virtualLabTransmissionLine';
 import type {
   SParameterScalarMetrics,
+  TouchstoneImportMetadata,
   TwoPortAbcdParameters,
   TwoPortCascadeResult,
   TwoPortConversionResult,
@@ -437,11 +438,21 @@ export function buildTwoPortDataset(params: {
   name: string;
   description: string;
   referenceImpedanceOhm: number;
-  sourceKind: 'ideal-model' | 'custom-table';
+  sourceKind: 'ideal-model' | 'custom-table' | 'imported-touchstone';
   equationsNote: string;
+  importedMetadata?: TouchstoneImportMetadata;
   rawPoints: ReadonlyArray<{ frequencyHz: number; sParams: TwoPortSParameters }>;
 }): TwoPortDataset {
-  const { id, name, description, referenceImpedanceOhm, sourceKind, equationsNote, rawPoints } = params;
+  const {
+    id,
+    name,
+    description,
+    referenceImpedanceOhm,
+    sourceKind,
+    equationsNote,
+    importedMetadata,
+    rawPoints,
+  } = params;
   const errors: string[] = [];
   const warnings: string[] = [];
 
@@ -598,6 +609,7 @@ export function buildTwoPortDataset(params: {
     referenceImpedanceOhm,
     sourceKind,
     equationsNote,
+    ...(importedMetadata ? { importedMetadata } : {}),
     points,
     diagnostics: {
       isValid: errors.length === 0,
@@ -795,10 +807,11 @@ export function evaluateStageSParameters(
     }
 
     case 'custom-dataset':
+    case 'imported-touchstone':
       return {
         ok: false,
         singular: false,
-        error: 'Custom S-parameter datasets must be evaluated via buildTwoPortDatasetFromStage.',
+        error: 'Discrete S-parameter datasets must be evaluated via buildTwoPortDatasetFromStage.',
         warnings: [],
       };
   }
@@ -822,6 +835,10 @@ function getStageEquationsNote(stage: TwoPortStageConfig): string {
       return 'User-configured constant complex S-matrix across the sweep.';
     case 'custom-dataset':
       return 'User-supplied discrete frequency-dependent S-parameter dataset (not measured commercial data).';
+    case 'imported-touchstone':
+      return stage.importedMetadata
+        ? `Imported Touchstone v1 (.s2p) dataset "${stage.importedMetadata.filename}" (${stage.importedMetadata.originalFormat}, ${stage.importedMetadata.originalFrequencyUnit}, R=${stage.importedMetadata.referenceImpedanceOhm} Ω).`
+        : 'Imported Touchstone v1 (.s2p) two-port S-parameter dataset.';
   }
 }
 
@@ -829,19 +846,23 @@ export function buildTwoPortDatasetFromStage(
   stage: TwoPortStageConfig,
   sweepConfig: FrequencySweepConfig
 ): { ok: true; dataset: TwoPortDataset } | { ok: false; error: string } {
-  if (stage.modelKind === 'custom-dataset') {
+  if (stage.modelKind === 'custom-dataset' || stage.modelKind === 'imported-touchstone') {
     const rawPoints = stage.customPoints ?? [];
     const dataset = buildTwoPortDataset({
       id: stage.id,
       name: stage.name,
-      description: 'User-supplied discrete S-parameter table.',
+      description:
+        stage.modelKind === 'imported-touchstone' && stage.importedMetadata
+          ? `Imported from ${stage.importedMetadata.filename} (${stage.importedMetadata.originalFormat}, ${stage.importedMetadata.originalFrequencyUnit}, Z0=${stage.importedMetadata.referenceImpedanceOhm} Ω).`
+          : 'User-supplied discrete S-parameter table.',
       referenceImpedanceOhm: stage.referenceImpedanceOhm,
-      sourceKind: 'custom-table',
+      sourceKind: stage.modelKind === 'imported-touchstone' ? 'imported-touchstone' : 'custom-table',
       equationsNote: getStageEquationsNote(stage),
+      importedMetadata: stage.importedMetadata,
       rawPoints,
     });
     if (!dataset.diagnostics.isValid) {
-      return { ok: false, error: dataset.diagnostics.errors[0] ?? 'Invalid custom dataset.' };
+      return { ok: false, error: dataset.diagnostics.errors[0] ?? 'Invalid discrete dataset.' };
     }
     return { ok: true, dataset };
   }
