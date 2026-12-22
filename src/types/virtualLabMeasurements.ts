@@ -8,6 +8,7 @@ import type { RfAnalysisReportData } from './virtualLabComplexImpedance';
 import type { LinkPerformanceSummary } from './virtualLabLinkAnalysis';
 import type { TransmissionLineReportData } from './virtualLabTransmissionLine';
 import type { TwoPortReportData } from './virtualLabSParameters';
+import type { NoiseParameterReportData } from './virtualLabNoiseParameters';
 import type { SignalWindowFunction } from './virtualLabSimulation';
 
 export type MeasurementCategory =
@@ -354,6 +355,7 @@ export interface EngineeringReportData {
   rfAnalysis?: RfAnalysisReportData | null;
   transmissionLine?: TransmissionLineReportData | null;
   twoPortSParameters?: TwoPortReportData | null;
+  noiseParameters?: NoiseParameterReportData | null;
   warnings: string[];
   assumptions: string[];
   studentConclusion: string;

@@ -71,6 +71,14 @@ import { SParameterCharts } from './SParameterCharts';
 import { SmithChart } from './SmithChart';
 import { StabilityCircleChart } from './StabilityCircleChart';
 import { GainCircleChart } from './GainCircleChart';
+import { NoiseAnalysisSection } from './NoiseAnalysisSection';
+import type { NoiseParameterDataset } from '../../types/virtualLabNoiseParameters';
+import {
+  buildNoiseParameterReportData,
+  compareNoiseAndGainMatching,
+  findAlignedSParameterPoint,
+} from '../../features/virtual-lab/noiseParameters';
+import { analyzeTwoPortStabilityPoint } from '../../features/virtual-lab/stabilityAnalysis';
 
 const FREQ_UNITS = [
   { label: 'Hz', scale: 1 },
@@ -198,6 +206,11 @@ export function TwoPortAnalysisPanel({
   // RF gain circles & simultaneous conjugate matching interactive state
   const [gainCircleKind, setGainCircleKind] = useState<GainCircleKind>('operating');
   const [gainTargetsDb, setGainTargetsDb] = useState<number[]>([0, -3, -6]);
+
+  // RF two-port noise parameters & constant-noise-figure circles state
+  const [noiseDataset, setNoiseDataset] = useState<NoiseParameterDataset | null>(null);
+  const [noiseSelectedIdx, setNoiseSelectedIdx] = useState(0);
+  const [noiseTargetsDb, setNoiseTargetsDb] = useState<number[]>([1.0, 1.5, 2.0, 3.0]);
   const [newGainTargetInput, setNewGainTargetInput] = useState('3');
 
   const applyPreset = (id: string) => {
@@ -478,6 +491,36 @@ export function TwoPortAnalysisPanel({
     });
   }, [activeGainCircles, gainDataset, safeIdx]);
 
+  const noiseReportData = useMemo(() => {
+    if (!noiseDataset || noiseDataset.records.length === 0) return null;
+    const clampedIdx = Math.max(0, Math.min(noiseSelectedIdx, noiseDataset.records.length - 1));
+    const rec = noiseDataset.records[clampedIdx];
+    const align = findAlignedSParameterPoint(
+      activeDataset,
+      rec.frequencyHz,
+      noiseDataset.referenceImpedanceOhm
+    );
+    const stabPt = align.sParams
+      ? analyzeTwoPortStabilityPoint(rec.frequencyHz, align.sParams)
+      : null;
+    const cmp = compareNoiseAndGainMatching({
+      record: rec,
+      sParams: align.sParams,
+      alignmentNote: align.note,
+      selectedGammaS: sourceGamma,
+      selectedGammaL: loadGamma,
+    });
+    return buildNoiseParameterReportData({
+      dataset: noiseDataset,
+      selectedIndex: clampedIdx,
+      selectedGammaS: sourceGamma,
+      targetNfValuesDb: noiseTargetsDb,
+      comparison: cmp,
+      networkStabilityClassification: stabPt?.classification ?? null,
+      matchedSParamsAtSelectedFreq: align.sParams,
+    });
+  }, [activeDataset, loadGamma, noiseDataset, noiseSelectedIdx, noiseTargetsDb, sourceGamma]);
+
   const reportData = useMemo(() => {
     if (!activeDataset) return null;
     return buildTwoPortReportData({
@@ -494,8 +537,9 @@ export function TwoPortAnalysisPanel({
       assumptions: cascadeResult?.ok ? cascadeResult.assumptions : undefined,
       stability: stabilityReportData,
       gain: gainReportData,
+      noiseParameters: noiseReportData,
     });
-  }, [activeDataset, activeZ0Ohm, cascadeResult, gainReportData, isInspectingCombined, label, mode, safeIdx, stabilityReportData, stageBuild.datasets, sweep]);
+  }, [activeDataset, activeZ0Ohm, cascadeResult, gainReportData, isInspectingCombined, label, mode, noiseReportData, safeIdx, stabilityReportData, stageBuild.datasets, sweep]);
 
   const startUnit = pickFreqUnit(sweep.startHz);
   const stopUnit = pickFreqUnit(sweep.stopHz);
@@ -1960,6 +2004,24 @@ export function TwoPortAnalysisPanel({
                   </section>
                 );
               })()}
+
+              {/* Dedicated RF Noise Analysis & Constant-NF Circles Section */}
+              <NoiseAnalysisSection
+                activeDataset={activeDataset}
+                referenceImpedanceOhm={activeZ0Ohm}
+                selectedFrequencyHz={activeDataset.points[safeIdx]?.frequencyHz ?? null}
+                spacing={sweep.spacing}
+                sourceGamma={sourceGamma}
+                loadGamma={loadGamma}
+                onChangeSourceGamma={setSourceGamma}
+                noiseDataset={noiseDataset}
+                onChangeNoiseDataset={setNoiseDataset}
+                noiseSelectedIdx={noiseSelectedIdx}
+                onChangeNoiseSelectedIdx={setNoiseSelectedIdx}
+                targetNfValuesDb={noiseTargetsDb}
+                onChangeTargetNfValuesDb={setNoiseTargetsDb}
+                noiseReportData={noiseReportData}
+              />
 
               {/* Warnings */}
               {((cascadeResult?.ok && cascadeResult.warnings.length > 0) ||

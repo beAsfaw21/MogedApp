@@ -11,6 +11,7 @@ import type { RfAnalysisReportData } from '../../types/virtualLabComplexImpedanc
 import type { LinkPerformanceSummary } from '../../types/virtualLabLinkAnalysis';
 import type { TransmissionLineReportData } from '../../types/virtualLabTransmissionLine';
 import type { TwoPortReportData } from '../../types/virtualLabSParameters';
+import type { NoiseParameterReportData } from '../../types/virtualLabNoiseParameters';
 import { formatComplex, formatFrequencyHz } from './complexImpedance';
 import {
   formatStabilityCircleSummary,
@@ -2284,9 +2285,196 @@ export function buildTwoPortStandaloneReport(
     transmissionLine: null,
     twoPortSParameters: twoPort,
     warnings: [...twoPort.warnings],
-    assumptions: [...twoPort.assumptions],
+    assumptions: [
+      ...twoPort.assumptions,
+      ...(twoPort.noiseParameters?.assumptions ?? []),
+    ],
     studentConclusion: '',
   };
+}
+
+/**
+ * Builds a standalone EngineeringReportData package for RF noise parameter
+ * analysis when no time-domain simulation is active.
+ */
+export function buildNoiseParametersStandaloneReport(
+  noise: NoiseParameterReportData,
+  networkLabel?: string
+): EngineeringReportData {
+  return {
+    generatedAtIso: new Date().toISOString(),
+    title: `RF Noise Parameter Analysis — ${networkLabel ?? noise.datasetName}`,
+    experimentId: null,
+    experimentName: 'Analytical RF Two-Port Noise Parameter Analysis',
+    probedNodeName: noise.datasetName,
+    referenceNodeName: null,
+    simulationConfig: {
+      sampleRateHz: 0,
+      sampleCount: noise.pointCount,
+      durationSec: 0,
+      nyquistHz: 0,
+      dfHz: 0,
+    },
+    components: [],
+    measurements: [],
+    comparisons: [],
+    impedanceSummary: null,
+    linkSummary: null,
+    rfAnalysis: null,
+    transmissionLine: null,
+    twoPortSParameters: null,
+    noiseParameters: noise,
+    warnings: noise.diagnostics
+      .filter((d) => d.severity === 'warning' || d.severity === 'error')
+      .map((d) => d.message),
+    assumptions: [...noise.assumptions],
+    studentConclusion: '',
+  };
+}
+
+function appendNoiseParameterCsvRows(
+  lines: string[],
+  np: NoiseParameterReportData
+): void {
+  const rec = np.selectedRecord;
+  const ev = np.selectedEvaluation;
+  lines.push(
+    [
+      'RF Noise Summary',
+      np.datasetName,
+      np.sourceKind,
+      `Z0=${np.referenceImpedanceOhm} Ω`,
+      `${formatFrequencyHz(np.startHz)} → ${formatFrequencyHz(np.stopHz)}`,
+      `${np.pointCount} pts${np.importedMetadata ? `; file=${np.importedMetadata.filename}` : ''}`,
+    ]
+      .map(csvCell)
+      .join(',')
+  );
+  lines.push(
+    [
+      'RF Noise @ Selected Freq',
+      formatFrequencyHz(np.selectedFrequencyHz),
+      `NFmin=${rec.nfMinDb.toFixed(3)} dB (Fmin=${rec.fMin.toFixed(5)})`,
+      `Rn=${rec.rnOhm.toFixed(3)} Ω (rn=${rec.rnNormalized.toFixed(4)})`,
+      `Γopt=${rec.gammaOptMag.toFixed(4)} ∠${rec.gammaOptPhaseDeg.toFixed(1)}°`,
+      np.networkStabilityClassification
+        ? `Network Stability=${getStabilityClassificationLabel(np.networkStabilityClassification)}`
+        : 'Stability=not-evaluated',
+    ]
+      .map(csvCell)
+      .join(',')
+  );
+  lines.push(
+    [
+      'RF Noise Evaluation',
+      `ΓS=${formatComplex(ev.gammaS, 4)} (${ev.isGammaSPassive ? 'passive' : 'active'})`,
+      ev.noiseFigureDb !== null ? `${ev.noiseFigureDb.toFixed(3)} dB` : '—',
+      ev.noiseFactor !== null ? `F=${ev.noiseFactor.toFixed(5)}` : ev.status,
+      ev.excessNoiseDb !== null ? `ΔNF=+${ev.excessNoiseDb.toFixed(3)} dB` : '—',
+      ev.note,
+    ]
+      .map(csvCell)
+      .join(',')
+  );
+  for (const c of np.activeCircles) {
+    lines.push(
+      [
+        'Constant-NF Circle',
+        `Target ${c.targetNfDb.toFixed(2)} dB (F=${c.targetNoiseFactor.toFixed(4)})`,
+        c.status,
+        c.noiseParamN !== null ? `N=${c.noiseParamN.toFixed(4)}` : '—',
+        c.center && c.radius !== null ? `C=${formatComplex(c.center, 4)}; r=${c.radius.toFixed(4)}` : '—',
+        c.note,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+  if (np.comparison) {
+    const cmp = np.comparison;
+    const pts = [cmp.noiseOptimal, cmp.gainOptimal, cmp.selected];
+    for (const op of pts) {
+      lines.push(
+        [
+          'Noise/Gain Comparison',
+          op.label,
+          op.noiseFigureDb !== null ? `NF=${op.noiseFigureDb.toFixed(3)} dB` : op.available ? '—' : 'unavailable',
+          op.availableGain?.db != null ? `GA=${op.availableGain.db.toFixed(2)} dB` : 'GA=—',
+          op.terminationStability ? getStabilityClassificationLabel(op.terminationStability) : getStabilityClassificationLabel(op.networkStability),
+          op.available
+            ? `ΓS=${op.gammaSMag?.toFixed(4)} ∠${op.gammaSPhaseDeg?.toFixed(1)}°; GT=${op.transducerGain?.db != null ? `${op.transducerGain.db.toFixed(2)} dB` : '—'}`
+            : op.unavailableReason ?? '',
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+  }
+  for (const r of np.records) {
+    lines.push(
+      [
+        'Noise Record',
+        r.frequencyHz.toPrecision(6),
+        r.nfMinDb.toFixed(4),
+        `Fmin=${r.fMin.toFixed(5)}`,
+        `Rn=${r.rnOhm.toFixed(3)} Ω`,
+        `Γopt=${formatComplex(r.gammaOpt, 4)}`,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+  for (const d of np.diagnostics) {
+    lines.push(
+      ['Noise Diagnostic', d.code, d.message, '', d.severity, d.suggestion ?? '']
+        .map(csvCell)
+        .join(',')
+    );
+  }
+}
+
+function renderNoiseParameterHtml(np: NoiseParameterReportData): string {
+  const rec = np.selectedRecord;
+  const ev = np.selectedEvaluation;
+  const circleRows = np.activeCircles
+    .map(
+      (c) =>
+        `<tr><td class="num">${c.targetNfDb.toFixed(2)} dB</td><td class="num">${c.targetNoiseFactor.toFixed(4)}</td><td>${escapeHtml(c.status)}</td><td class="num">${c.noiseParamN !== null ? c.noiseParamN.toFixed(3) : '—'}</td><td class="num">${c.center ? escapeHtml(formatComplex(c.center, 4)) : '—'}</td><td class="num">${c.radius !== null ? c.radius.toFixed(4) : '—'}</td><td><small>${escapeHtml(c.note)}</small></td></tr>`
+    )
+    .join('');
+  const cmpHtml = np.comparison
+    ? `<h4>Noise-Optimal vs. Gain-Optimal Source Matching</h4>
+  <p class="meta">${escapeHtml(np.comparison.summary)}</p>
+  <table>
+    <thead><tr><th>Operating Point</th><th>Γ<sub>S</sub></th><th>NF (dB)</th><th>G<sub>A</sub> (dB)</th><th>G<sub>T</sub> (dB)</th><th>Stability</th></tr></thead>
+    <tbody>${[np.comparison.noiseOptimal, np.comparison.gainOptimal, np.comparison.selected]
+      .map(
+        (op) =>
+          `<tr><td><strong>${escapeHtml(op.label)}</strong></td><td class="num">${op.gammaSMag !== null && op.gammaSPhaseDeg !== null ? `${op.gammaSMag.toFixed(3)} ∠${op.gammaSPhaseDeg.toFixed(1)}°` : '—'}</td><td class="num">${op.noiseFigureDb !== null ? op.noiseFigureDb.toFixed(3) : '—'}</td><td class="num">${op.availableGain?.db != null ? op.availableGain.db.toFixed(2) : '—'}</td><td class="num">${op.transducerGain?.db != null ? op.transducerGain.db.toFixed(2) : '—'}</td><td>${escapeHtml(getStabilityClassificationLabel(op.terminationStability ?? op.networkStability))}</td></tr>`
+      )
+      .join('')}</tbody>
+  </table>`
+    : '';
+  const diagHtml =
+    np.diagnostics.length > 0
+      ? `<ul>${np.diagnostics.map((d) => `<li><strong>${escapeHtml(d.severity)}:</strong> ${escapeHtml(d.message)}</li>`).join('')}</ul>`
+      : '';
+  return `<h3>RF Two-Port Noise Parameters &amp; Constant-NF Circles</h3>
+  <p class="meta"><strong>${escapeHtml(np.datasetName)}</strong> (provenance: ${escapeHtml(np.sourceKind)}${np.importedMetadata ? ` · file: <code>${escapeHtml(np.importedMetadata.filename)}</code>` : ''}) · Z<sub>0</sub> = ${np.referenceImpedanceOhm} Ω · ${escapeHtml(formatFrequencyHz(np.startHz))} → ${escapeHtml(formatFrequencyHz(np.stopHz))} (${np.pointCount} pts)<br/>
+  Selected frequency: <strong>${escapeHtml(formatFrequencyHz(np.selectedFrequencyHz))}</strong> · Stability: ${escapeHtml(np.networkStabilityClassification ? getStabilityClassificationLabel(np.networkStabilityClassification) : 'Not evaluated')}</p>
+  <table>
+    <thead><tr><th>Parameter @ ${escapeHtml(formatFrequencyHz(np.selectedFrequencyHz))}</th><th>Value</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Minimum Noise Figure (NF<sub>min</sub>) / Factor (F<sub>min</sub>)</td><td class="num">${rec.nfMinDb.toFixed(3)} dB (F = ${rec.fMin.toFixed(5)})</td><td>Optimum achievable noise floor</td></tr>
+      <tr><td>Optimum Source Reflection (Γ<sub>opt</sub>)</td><td class="num">${rec.gammaOptMag.toFixed(4)} ∠${rec.gammaOptPhaseDeg.toFixed(1)}° (${escapeHtml(formatComplex(rec.gammaOpt, 4))})</td><td>Complex Γ<sub>S</sub> minimizing NF</td></tr>
+      <tr><td>Equivalent Noise Resistance (R<sub>n</sub> / r<sub>n</sub>)</td><td class="num">${rec.rnOhm.toFixed(3)} Ω (r<sub>n</sub> = ${rec.rnNormalized.toFixed(4)})</td><td>Mismatch sensitivity weighting</td></tr>
+      <tr><td>Selected Source (Γ<sub>S</sub>)</td><td class="num">${ev.gammaSMag.toFixed(4)} ∠${ev.gammaSPhaseDeg.toFixed(1)}°</td><td>${ev.isGammaSPassive ? 'Passive (|ΓS| ≤ 1)' : 'Active (|ΓS| > 1)'}</td></tr>
+      <tr><td>Calculated Noise Figure (NF) / Factor (F)</td><td class="num">${ev.noiseFigureDb !== null ? `${ev.noiseFigureDb.toFixed(3)} dB (F = ${ev.noiseFactor?.toFixed(5)})` : '—'}</td><td>${escapeHtml(ev.note)}</td></tr>
+    </tbody>
+  </table>
+  ${circleRows ? `<h4>Constant-Noise-Figure Circles</h4><table><thead><tr><th>Target NF</th><th>F</th><th>Status</th><th>N</th><th>C<sub>F</sub></th><th>r<sub>F</sub></th><th>Notes</th></tr></thead><tbody>${circleRows}</tbody></table>` : ''}
+  ${cmpHtml}
+  ${diagHtml}`;
 }
 
 function csvCell(raw: string | number | null | undefined): string {
@@ -2675,6 +2863,9 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
           .join(',')
       );
     }
+    if (tp.noiseParameters) {
+      appendNoiseParameterCsvRows(lines, tp.noiseParameters);
+    }
     lines.push(['Two-Port Header', 'Frequency (Hz)', 'S11 (mag ∠deg)', 'S12 (mag ∠deg)', 'S21 (mag ∠deg); S22 (mag ∠deg)', 'RL_in (dB); IL (dB); τg21 (s); A; B(Ω); C(S); D'].map(csvCell).join(','));
     for (let i = 0; i < ds.points.length; i += 1) {
       const pt = ds.points[i];
@@ -2697,6 +2888,10 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
           .join(',')
       );
     }
+  }
+
+  if (report.noiseParameters && !report.twoPortSParameters?.noiseParameters) {
+    appendNoiseParameterCsvRows(lines, report.noiseParameters);
   }
 
   for (const w of report.warnings) {
@@ -3020,6 +3215,9 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
     </tbody>
   </table>`;
     }
+    const noiseParamHtml = tp.noiseParameters
+      ? renderNoiseParameterHtml(tp.noiseParameters)
+      : '';
     twoPortHtml = `<h2>Two-Port S-Parameter &amp; Cascaded Network Analysis</h2>
   <p class="meta"><strong>${escapeHtml(tp.label)}</strong> (${escapeHtml(tp.mode)}) · Z<sub>0</sub> = ${tp.referenceImpedanceOhm} Ω · Source: ${escapeHtml(ds.sourceKind)}<br/>
   Reciprocal: ${ds.diagnostics.allReciprocal ? 'Yes' : 'No'} · Passive (I − S†S ⪰ 0): ${ds.diagnostics.allPassive ? 'Yes' : 'No'} · Lossless (S†S = I): ${ds.diagnostics.allLossless ? 'Yes' : 'No'} · Stability: ${escapeHtml(stabilityStatusLabel)}<br/>
@@ -3029,8 +3227,14 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   ${tpRows ? `<table><thead><tr><th>Frequency</th><th>S11</th><th>S21</th><th>S12</th><th>S22</th><th>RL<sub>in</sub></th><th>IL</th></tr></thead><tbody>${tpRows}</tbody></table>` : ''}
   ${ds.points.length > sampled.length ? `<p class="meta">Showing ${sampled.length} of ${ds.points.length} frequency points (full table + ABCD matrix included in CSV export).</p>` : ''}
   ${stabilityHtml}
-  ${gainHtml}`;
+  ${gainHtml}
+  ${noiseParamHtml}`;
   }
+
+  const standaloneNoiseHtml =
+    report.noiseParameters && !report.twoPortSParameters?.noiseParameters
+      ? `<h2>RF Noise Parameter Analysis</h2>${renderNoiseParameterHtml(report.noiseParameters)}`
+      : '';
 
   const conclusionHtml = report.studentConclusion
     ? `<h2>Student Conclusion</h2><p class="conclusion">${escapeHtml(report.studentConclusion)}</p>`
@@ -3103,6 +3307,8 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   ${transmissionLineHtml}
 
   ${twoPortHtml}
+
+  ${standaloneNoiseHtml}
 
   ${warningsHtml}
 
