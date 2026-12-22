@@ -9,6 +9,7 @@ import {
 import type { VirtualComponentInstance, VirtualConnection } from '../../types/virtualLab';
 import type { RfAnalysisReportData } from '../../types/virtualLabComplexImpedance';
 import type { LinkPerformanceSummary } from '../../types/virtualLabLinkAnalysis';
+import type { TransmissionLineReportData } from '../../types/virtualLabTransmissionLine';
 import { formatComplex, formatFrequencyHz } from './complexImpedance';
 import type {
   AmModulationAnalysis,
@@ -2054,6 +2055,7 @@ export function buildEngineeringReport(params: {
   extraComparisons?: TheoreticalComparison[];
   linkSummary?: LinkPerformanceSummary | null;
   rfAnalysis?: RfAnalysisReportData | null;
+  transmissionLine?: TransmissionLineReportData | null;
   studentConclusion?: string;
 }): EngineeringReportData {
   const { simulation, components, analysis } = params;
@@ -2165,6 +2167,7 @@ export function buildEngineeringReport(params: {
     impedanceSummary,
     linkSummary: params.linkSummary ?? null,
     rfAnalysis: params.rfAnalysis ?? null,
+    transmissionLine: params.transmissionLine ?? null,
     warnings: analysis.warnings,
     assumptions: params.rfAnalysis
       ? [...assumptions, ...params.rfAnalysis.assumptions.filter((a) => !assumptions.includes(a))]
@@ -2200,8 +2203,43 @@ export function buildRfStandaloneEngineeringReport(
     impedanceSummary: null,
     linkSummary: null,
     rfAnalysis,
+    transmissionLine: null,
     warnings: rfAnalysis.warnings,
     assumptions: rfAnalysis.assumptions,
+    studentConclusion: '',
+  };
+}
+
+/**
+ * Builds a standalone EngineeringReportData package for transmission-line
+ * wave-propagation exports when no time-domain simulation is active.
+ */
+export function buildTransmissionLineStandaloneReport(
+  tl: TransmissionLineReportData
+): EngineeringReportData {
+  return {
+    generatedAtIso: new Date().toISOString(),
+    title: `Transmission-Line Analysis — ${tl.label}`,
+    experimentId: null,
+    experimentName: 'Analytical Transmission-Line Model',
+    probedNodeName: tl.label,
+    referenceNodeName: null,
+    simulationConfig: {
+      sampleRateHz: 0,
+      sampleCount: tl.sweepPoints.length,
+      durationSec: 0,
+      nyquistHz: 0,
+      dfHz: 0,
+    },
+    components: [],
+    measurements: [],
+    comparisons: [],
+    impedanceSummary: null,
+    linkSummary: null,
+    rfAnalysis: null,
+    transmissionLine: tl,
+    warnings: tl.analysis.warnings,
+    assumptions: tl.analysis.assumptions,
     studentConclusion: '',
   };
 }
@@ -2421,6 +2459,35 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
     }
   }
 
+  if (report.transmissionLine) {
+    const tl = report.transmissionLine;
+    const a = tl.analysis;
+    lines.push(['Transmission Line', 'Label', tl.label, '', a.mode, `l=${a.lengthM} m; f=${formatFrequencyHz(a.frequencyHz)}; vf=${a.velocityFactor.toFixed(4)}`].map(csvCell).join(','));
+    lines.push(['Transmission Line', 'Characteristic Impedance (Z0)', formatComplex(a.characteristicImpedance, 4), 'Ω', a.isRealZ0 ? 'real' : 'complex', `γ=${formatComplex(a.gamma, 4)} m⁻¹`].map(csvCell).join(','));
+    lines.push(['Transmission Line', 'Electrical Length', a.electricalLengthWavelengths.toFixed(5), 'λ', `${a.electricalLengthDeg.toFixed(2)}°`, `λ=${a.wavelengthM.toFixed(5)} m; β=${a.betaRadPerM.toFixed(4)} rad/m`].map(csvCell).join(','));
+    lines.push(['Transmission Line', 'Attenuation (αl)', a.attenuationTotalDb.toFixed(4), 'dB', `${a.attenuationTotalNp.toFixed(4)} Np`, `α=${a.alphaDbPerM.toFixed(4)} dB/m`].map(csvCell).join(','));
+    lines.push(['Transmission Line', 'Load Impedance (ZL)', a.loadIsOpenCircuit ? '∞ (Open)' : a.loadImpedance ? formatComplex(a.loadImpedance, 3) : '—', 'Ω', '', `ΓL=${formatComplex(a.gammaLoad, 4)}`].map(csvCell).join(','));
+    lines.push(['Transmission Line', 'Input Impedance (Zin)', a.inputIsOpenCircuit ? '∞ (Open)' : a.inputImpedance ? formatComplex(a.inputImpedance, 3) : '—', 'Ω', '', `Γin=${formatComplex(a.gammaInput, 4)}`].map(csvCell).join(','));
+    lines.push(['Transmission Line', 'VSWR (Load / Input)', `${a.vswrLoad !== null ? (Number.isFinite(a.vswrLoad) ? a.vswrLoad.toFixed(3) : '∞') : '—'} / ${a.vswrInput !== null ? (Number.isFinite(a.vswrInput) ? a.vswrInput.toFixed(3) : '∞') : '—'}`, '—', '', `RL_in=${a.returnLossInputDb !== null ? (Number.isFinite(a.returnLossInputDb) ? a.returnLossInputDb.toFixed(2) : '∞') : '—'} dB`].map(csvCell).join(','));
+    if (a.power) {
+      lines.push(['Transmission Line Power', 'Input Net → Load Delivered', `${(a.power.netPowerAtInputW * 1e3).toFixed(4)} → ${(a.power.deliveredPowerAtLoadW * 1e3).toFixed(4)}`, 'mW', '', `Loss=${(a.power.dissipatedLinePowerW * 1e3).toFixed(4)} mW; ${a.power.note}`].map(csvCell).join(','));
+    }
+    for (const pt of tl.sweepPoints) {
+      lines.push(
+        [
+          'TL Sweep Point',
+          pt.frequencyHz.toPrecision(6),
+          pt.inputIsOpenCircuit ? '∞' : pt.inputImpedance ? formatComplex(pt.inputImpedance, 2) : '—',
+          'Ω',
+          `${pt.electricalLengthWavelengths.toFixed(4)} λ`,
+          `Γin=${pt.reflectionMagnitudeInput.toFixed(4)} ∠${pt.reflectionPhaseInputDeg.toFixed(1)}°; αl=${pt.attenuationDb.toFixed(3)} dB`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+  }
+
   for (const w of report.warnings) {
     lines.push(['Warning', '', w, '', '', ''].map(csvCell).join(','));
   }
@@ -2631,6 +2698,29 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   ${rf.points.length > sampledPoints.length ? `<p class="meta">Showing ${sampledPoints.length} of ${rf.points.length} sweep points (full table included in CSV export).</p>` : ''}`;
   }
 
+  let transmissionLineHtml = '';
+  if (report.transmissionLine) {
+    const tl = report.transmissionLine;
+    const a = tl.analysis;
+    const sampled =
+      tl.sweepPoints.length <= 20
+        ? tl.sweepPoints
+        : tl.sweepPoints.filter((_, idx) => idx === 0 || idx === tl.sweepPoints.length - 1 || idx % Math.ceil(tl.sweepPoints.length / 18) === 0);
+    const tlRows = sampled
+      .map(
+        (pt) =>
+          `<tr><td class="num">${escapeHtml(formatFrequencyHz(pt.frequencyHz))}</td><td class="num">${pt.electricalLengthWavelengths.toFixed(3)} λ</td><td class="num">${pt.inputIsOpenCircuit ? '∞' : pt.inputImpedance ? escapeHtml(formatComplex(pt.inputImpedance, 2)) : '—'}</td><td class="num">${pt.reflectionMagnitudeInput.toFixed(4)} ∠${pt.reflectionPhaseInputDeg.toFixed(1)}°</td><td class="num">${pt.attenuationDb.toFixed(3)} dB</td></tr>`
+      )
+      .join('');
+    transmissionLineHtml = `<h2>Transmission-Line &amp; Wave-Propagation Analysis</h2>
+  <p class="meta"><strong>${escapeHtml(tl.label)}</strong> (${escapeHtml(a.mode)}) · Z<sub>0</sub> = ${escapeHtml(formatComplex(a.characteristicImpedance, 3))} Ω · l = ${a.lengthM} m · f = ${escapeHtml(formatFrequencyHz(a.frequencyHz))} · v<sub>f</sub> = ${a.velocityFactor.toFixed(3)} · λ = ${a.wavelengthM.toFixed(4)} m<br/>
+  γ = ${escapeHtml(formatComplex(a.gamma, 4))} m⁻¹ · Electrical length = ${a.electricalLengthWavelengths.toFixed(4)} λ (${a.electricalLengthDeg.toFixed(1)}°) · αl = ${a.attenuationTotalDb.toFixed(3)} dB (${a.attenuationTotalNp.toFixed(4)} Np)<br/>
+  Z<sub>L</sub> = ${a.loadIsOpenCircuit ? '∞ (Open)' : a.loadImpedance ? escapeHtml(formatComplex(a.loadImpedance, 2)) : '—'} Ω → Z<sub>in</sub> = ${a.inputIsOpenCircuit ? '∞ (Open)' : a.inputImpedance ? escapeHtml(formatComplex(a.inputImpedance, 2)) : '—'} Ω · |Γ<sub>L</sub>| = ${a.reflectionMagnitudeLoad.toFixed(4)} → |Γ<sub>in</sub>| = ${a.reflectionMagnitudeInput.toFixed(4)}<br/>
+  <em>Scope note: Analytical steady-state frequency-domain model; does not modify the time-domain numerical waveform solver.</em></p>
+  ${a.power ? `<p class="meta"><strong>Power Accounting:</strong> P<sub>net,in</sub> = ${(a.power.netPowerAtInputW * 1e3).toFixed(3)} mW → P<sub>load</sub> = ${(a.power.deliveredPowerAtLoadW * 1e3).toFixed(3)} mW (Line loss: ${(a.power.dissipatedLinePowerW * 1e3).toFixed(3)} mW).</p>` : ''}
+  ${tlRows ? `<table><thead><tr><th>Frequency</th><th>l/λ</th><th>Z<sub>in</sub> (Ω)</th><th>Γ<sub>in</sub></th><th>Atten (dB)</th></tr></thead><tbody>${tlRows}</tbody></table>` : ''}`;
+  }
+
   const conclusionHtml = report.studentConclusion
     ? `<h2>Student Conclusion</h2><p class="conclusion">${escapeHtml(report.studentConclusion)}</p>`
     : '';
@@ -2698,6 +2788,8 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   ${linkSummaryHtml}
 
   ${rfAnalysisHtml}
+
+  ${transmissionLineHtml}
 
   ${warningsHtml}
 

@@ -20,6 +20,7 @@ import {
   type RfNetworkConfig,
   type RfNetworkTopology,
 } from '../../types/virtualLabComplexImpedance';
+import type { TransmissionLineReportData } from '../../types/virtualLabTransmissionLine';
 import {
   RF_ANALYSIS_PRESETS,
   buildRfAnalysisReportData,
@@ -31,6 +32,7 @@ import {
   runFrequencySweep,
 } from '../../features/virtual-lab/complexImpedance';
 import { SmithChart } from './SmithChart';
+import { TransmissionLinePanel } from './TransmissionLinePanel';
 
 const INDUCTANCE_UNITS = [
   { label: 'nH', scale: 1e-9 },
@@ -69,6 +71,8 @@ interface RfAnalysisPanelProps {
   onRfReportChange?: (data: RfAnalysisReportData | null) => void;
   onExportCsv?: (data: RfAnalysisReportData) => void;
   onPrintReport?: (data: RfAnalysisReportData) => void;
+  onExportTransmissionLineCsv?: (data: TransmissionLineReportData) => void;
+  onPrintTransmissionLineReport?: (data: TransmissionLineReportData) => void;
 }
 
 /** Mini SVG magnitude/return-loss response plot across swept frequency points. */
@@ -292,7 +296,10 @@ export function RfAnalysisPanel({
   onRfReportChange,
   onExportCsv,
   onPrintReport,
+  onExportTransmissionLineCsv,
+  onPrintTransmissionLineReport,
 }: RfAnalysisPanelProps) {
+  const [subView, setSubView] = useState<'impedance' | 'transmission-line'>('impedance');
   const defaultPreset = RF_ANALYSIS_PRESETS[0];
   const [activePresetId, setActivePresetId] = useState<string>(defaultPreset.id);
   const [networkLabel, setNetworkLabel] = useState<string>(defaultPreset.label);
@@ -445,7 +452,48 @@ export function RfAnalysisPanel({
 
   return (
     <div className="space-y-2.5 text-xs">
-      {/* Honest scientific scope banner */}
+      {/* Sub-view switcher: Complex Impedance & Smith vs. Transmission Line */}
+      <div
+        role="tablist"
+        aria-label="RF analysis views"
+        className="inline-flex items-center rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[11px]"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subView === 'impedance'}
+          onClick={() => setSubView('impedance')}
+          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors ${
+            subView === 'impedance'
+              ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
+              : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
+          }`}
+        >
+          Impedance &amp; Smith
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subView === 'transmission-line'}
+          onClick={() => setSubView('transmission-line')}
+          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors ${
+            subView === 'transmission-line'
+              ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
+              : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
+          }`}
+        >
+          Transmission Line
+        </button>
+      </div>
+
+      {subView === 'transmission-line' ? (
+        <TransmissionLinePanel
+          onExportCsv={onExportTransmissionLineCsv}
+          onPrintReport={onPrintTransmissionLineReport}
+        />
+      ) : (
+        <>
+          {/* Honest scientific scope banner */}
       <div className="flex items-start gap-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-[11px] text-[var(--ml-text-body)]">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
         <p className="leading-snug">
@@ -1126,6 +1174,8 @@ export function RfAnalysisPanel({
           )}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

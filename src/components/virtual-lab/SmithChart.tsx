@@ -29,6 +29,14 @@ interface SmithChartProps {
   selectedIndex: number;
   onSelectIndex: (index: number) => void;
   className?: string;
+  /** Optional transmission-line rotation trajectory tracing Γ_L → Γ_in at operating frequency. */
+  lineRotationPoints?: ReadonlyArray<{ x: number; y: number }>;
+  /** Optional load reflection marker (Γ_L). */
+  loadMarker?: { x: number; y: number; label?: string } | null;
+  /** Optional input reflection marker (Γ_in). */
+  inputMarker?: { x: number; y: number; label?: string } | null;
+  /** Optional custom heading text. */
+  title?: string;
 }
 
 export function SmithChart({
@@ -36,6 +44,10 @@ export function SmithChart({
   selectedIndex,
   onSelectIndex,
   className = '',
+  lineRotationPoints,
+  loadMarker = null,
+  inputMarker = null,
+  title = 'Smith Chart (Normalized Γ-Plane)',
 }: SmithChartProps) {
   const clipId = useId();
   const [zoomIdx, setZoomIdx] = useState(0);
@@ -73,6 +85,14 @@ export function SmithChart({
       .map((pt) => `${toSvgX(pt.smithX).toFixed(2)},${toSvgY(pt.smithY).toFixed(2)}`)
       .join(' ');
   }, [points]);
+
+  const lineArcPoints = useMemo(() => {
+    if (!lineRotationPoints || lineRotationPoints.length < 2) return '';
+    return lineRotationPoints
+      .filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y))
+      .map((pt) => `${toSvgX(pt.x).toFixed(2)},${toSvgY(pt.y).toFixed(2)}`)
+      .join(' ');
+  }, [lineRotationPoints]);
 
   // ViewBox centers on the selected point when zoomed in so students can inspect near-match loops
   const halfExtent = BASE_HALF_EXTENT / zoom;
@@ -113,10 +133,10 @@ export function SmithChart({
       <div className="mb-1 flex items-center justify-between gap-2 px-1">
         <div className="min-w-0">
           <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
-            Smith Chart (Normalized Γ-Plane)
+            {title}
           </span>
           <span className="ml-1.5 font-mono text-[10px] text-[var(--ml-text-muted)]">
-            z = Z<sub>L</sub> / Z<sub>0</sub> · {zoom}×
+            z = Z / Z<sub>0</sub> · {zoom}×
           </span>
         </div>
         <div className="flex items-center gap-0.5 shrink-0">
@@ -340,6 +360,69 @@ export function SmithChart({
             />
           )}
 
+          {/* Optional transmission-line rotation arc Γ_L → Γ_in */}
+          {lineArcPoints && (
+            <polyline
+              points={lineArcPoints}
+              fill="none"
+              stroke="#10b981"
+              strokeWidth={1.7 / Math.sqrt(zoom)}
+              strokeDasharray={`${3.2 / Math.sqrt(zoom)} ${2 / Math.sqrt(zoom)}`}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )}
+
+          {/* Optional load (Γ_L) and input (Γ_in) markers */}
+          {loadMarker && (
+            <g pointerEvents="none">
+              <circle
+                cx={toSvgX(loadMarker.x)}
+                cy={toSvgY(loadMarker.y)}
+                r={3.6 / Math.sqrt(zoom)}
+                fill="#f59e0b"
+                stroke="var(--ml-bg-surface)"
+                strokeWidth={0.9 / Math.sqrt(zoom)}
+              >
+                <title>{loadMarker.label ?? 'Load Γ_L'}</title>
+              </circle>
+              <text
+                x={toSvgX(loadMarker.x) + 4.5 / Math.sqrt(zoom)}
+                y={toSvgY(loadMarker.y) - 3.5 / Math.sqrt(zoom)}
+                fontSize={5.4 / Math.sqrt(zoom)}
+                fontFamily="ui-monospace, monospace"
+                fontWeight="bold"
+                fill="#d97706"
+              >
+                {loadMarker.label ?? 'ΓL'}
+              </text>
+            </g>
+          )}
+          {inputMarker && (
+            <g pointerEvents="none">
+              <circle
+                cx={toSvgX(inputMarker.x)}
+                cy={toSvgY(inputMarker.y)}
+                r={3.6 / Math.sqrt(zoom)}
+                fill="#10b981"
+                stroke="var(--ml-bg-surface)"
+                strokeWidth={0.9 / Math.sqrt(zoom)}
+              >
+                <title>{inputMarker.label ?? 'Input Γ_in'}</title>
+              </circle>
+              <text
+                x={toSvgX(inputMarker.x) + 4.5 / Math.sqrt(zoom)}
+                y={toSvgY(inputMarker.y) + 6 / Math.sqrt(zoom)}
+                fontSize={5.4 / Math.sqrt(zoom)}
+                fontFamily="ui-monospace, monospace"
+                fontWeight="bold"
+                fill="#059669"
+              >
+                {inputMarker.label ?? 'Γin'}
+              </text>
+            </g>
+          )}
+
           {/* Start / Stop sweep markers */}
           {points.length >= 2 && (
             <>
@@ -413,19 +496,38 @@ export function SmithChart({
 
       {/* Compact legend & selected point readout */}
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-[var(--ml-border-subtle)] px-1 pt-1 text-[10px] text-[var(--ml-text-muted)]">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-            f<sub>start</sub>
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
-            f<sub>stop</sub>
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-[var(--ml-accent)]" aria-hidden="true" />
-            Selected
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {lineArcPoints ? (
+            <>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
+                Γ<sub>L</sub>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                Γ<sub>in</sub>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[var(--ml-accent)]" aria-hidden="true" />
+                Sweep
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                f<sub>start</sub>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
+                f<sub>stop</sub>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[var(--ml-accent)]" aria-hidden="true" />
+                Selected
+              </span>
+            </>
+          )}
         </div>
         {hasNonPassivePoints && (
           <span className="font-semibold text-amber-700 dark:text-amber-300">

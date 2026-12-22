@@ -33,10 +33,12 @@ import type {
   VirtualLabSimulationResult,
 } from '../../types/virtualLabSimulation';
 import type { RfAnalysisReportData } from '../../types/virtualLabComplexImpedance';
+import type { TransmissionLineReportData } from '../../types/virtualLabTransmissionLine';
 import {
   analyzeSimulationNode,
   buildEngineeringReport,
   buildRfStandaloneEngineeringReport,
+  buildTransmissionLineStandaloneReport,
 } from '../../features/virtual-lab/measurementEngine';
 import {
   downloadEngineeringReportCsv,
@@ -864,6 +866,56 @@ export function OutputPanel({
                   }
                 }
                 printEngineeringReport(buildRfStandaloneEngineeringReport(rfData));
+              }}
+              onExportTransmissionLineCsv={(tlData: TransmissionLineReportData) => {
+                if (simulationResult && activeNode && components && connections) {
+                  const nodePerf = analyzeSimulationNode(
+                    simulationResult,
+                    components,
+                    connections,
+                    activeNode.componentId
+                  );
+                  if (nodePerf) {
+                    downloadEngineeringReportCsv(
+                      buildEngineeringReport({
+                        simulation: simulationResult,
+                        components,
+                        analysis: nodePerf,
+                        experimentId,
+                        experimentName,
+                        studentConclusion,
+                        transmissionLine: tlData,
+                      })
+                    );
+                    return;
+                  }
+                }
+                downloadEngineeringReportCsv(buildTransmissionLineStandaloneReport(tlData));
+              }}
+              onPrintTransmissionLineReport={(tlData: TransmissionLineReportData) => {
+                if (simulationResult && activeNode && components && connections) {
+                  const nodePerf = analyzeSimulationNode(
+                    simulationResult,
+                    components,
+                    connections,
+                    activeNode.componentId
+                  );
+                  if (nodePerf) {
+                    printEngineeringReport(
+                      buildEngineeringReport({
+                        simulation: simulationResult,
+                        components,
+                        analysis: nodePerf,
+                        experimentId,
+                        experimentName,
+                        studentConclusion,
+                        transmissionLine: tlData,
+                      })
+                    );
+                    return;
+                  }
+                }
+                printEngineeringReport(buildTransmissionLineStandaloneReport(tlData));
               }}
             />
           )}
