@@ -2471,6 +2471,54 @@ function appendMatchingSynthesisCsvRows(
         .join(',')
     );
   }
+  if (ms.componentModelReport) {
+    const cm = ms.componentModelReport;
+    lines.push(
+      [
+        'Component Models Summary',
+        `Mode=${cm.modelMode}`,
+        `T_phys=${cm.physicalTempK} K; T0=${cm.referenceTempK} K`,
+        `NoiseMode=${cm.noiseAccountingMode}`,
+        `${cm.elementModels.length} elements`,
+        cm.warnings.length ? `${cm.warnings.length} validity warnings` : 'No validity warnings',
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+    for (const em of cm.elementModels) {
+      lines.push(
+        [
+          'Component Model',
+          em.label,
+          em.model.kind,
+          em.summary,
+          `ESR@f0=${em.esrAtCenterOhm !== null ? `${em.esrAtCenterOhm.toFixed(4)} Ω` : '—'}; Q@f0=${em.qAtCenter !== null ? em.qAtCenter.toFixed(2) : '—'}; SRF=${em.selfResonantFrequencyHz !== null ? formatFrequencyHz(em.selfResonantFrequencyHz) : '—'}`,
+          `Validity=${em.validityAtCenter}${em.warnings.length ? `; ${em.warnings.join(' | ')}` : ''}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    if (cm.comparison) {
+      const c2 = cm.comparison;
+      const fDb = (v: number | null) => (v === null ? '—' : Number.isFinite(v) ? `${v.toFixed(3)} dB` : v > 0 ? '∞ dB' : '−∞ dB');
+      lines.push(
+        [
+          'Ideal vs Non-Ideal Comparison',
+          `${c2.idealClassification} → ${c2.nonIdealClassification}`,
+          `RL: ${fDb(c2.idealReturnLossDb)} → ${fDb(c2.nonIdealReturnLossDb)}`,
+          `IL: ${fDb(c2.idealInsertionLossDb)} → ${fDb(c2.nonIdealInsertionLossDb)}`,
+          `GT: ${fDb(c2.idealTransducerGainDb)} → ${fDb(c2.nonIdealTransducerGainDb)}; BW: ${c2.idealBandwidthHz !== null ? formatFrequencyHz(c2.idealBandwidthHz) : '—'} → ${c2.nonIdealBandwidthHz !== null ? formatFrequencyHz(c2.nonIdealBandwidthHz) : '—'}`,
+          `PassiveNF: ${fDb(c2.idealNoiseFigureDb)} → ${fDb(c2.nonIdealNoiseFigureDb)}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const w of cm.warnings) {
+      lines.push(['Component Model Warning', '', w, '', '', ''].map(csvCell).join(','));
+    }
+  }
   for (const a of ms.assumptions) {
     lines.push(['Matching Assumption', '', a, '', '', ''].map(csvCell).join(','));
   }
@@ -2519,6 +2567,39 @@ function renderMatchingSynthesisHtml(ms: MatchingReportData): string {
   const limitationsHtml = ms.limitations.length
     ? `<p class="meta"><strong>Limitations:</strong> ${ms.limitations.map(escapeHtml).join(' ')}</p>`
     : '';
+  const cm = ms.componentModelReport;
+  const fmtDbOpt = (v: number | null) =>
+    v === null ? '—' : Number.isFinite(v) ? `${v.toFixed(2)} dB` : v > 0 ? '∞ dB' : '−∞ dB';
+  const modelHtml = cm
+    ? `<h4>Non-Ideal Component Models &amp; Loss-Aware Comparison</h4>
+  <p class="meta">Mode: <strong>${escapeHtml(cm.modelMode)}</strong> · T<sub>phys</sub> = ${cm.physicalTempK} K · T<sub>0</sub> = ${cm.referenceTempK} K · Thermal noise accounting: ${escapeHtml(cm.noiseAccountingMode)}</p>
+  <table>
+    <thead><tr><th>Element</th><th>Kind</th><th>Model</th><th>ESR / Q @ f<sub>0</sub></th><th>SRF</th><th>Validity</th></tr></thead>
+    <tbody>
+      ${cm.elementModels
+        .map(
+          (em) =>
+            `<tr><td>${escapeHtml(em.label)}</td><td>${escapeHtml(em.model.kind)}</td><td>${escapeHtml(em.summary)}</td><td class="num">${em.esrAtCenterOhm !== null ? `${em.esrAtCenterOhm.toFixed(3)} Ω` : '—'} / ${em.qAtCenter !== null ? em.qAtCenter.toFixed(1) : '—'}</td><td class="num">${em.selfResonantFrequencyHz !== null ? escapeHtml(formatFrequencyHz(em.selfResonantFrequencyHz)) : '—'}</td><td>${escapeHtml(em.validityAtCenter)}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>
+  ${
+    cm.comparison
+      ? `<table>
+    <thead><tr><th>Metric @ f<sub>0</sub></th><th>Ideal (${escapeHtml(cm.comparison.idealClassification)})</th><th>Non-Ideal (${escapeHtml(cm.comparison.nonIdealClassification)})</th></tr></thead>
+    <tbody>
+      <tr><td>Return Loss</td><td class="num">${fmtDbOpt(cm.comparison.idealReturnLossDb)}</td><td class="num">${fmtDbOpt(cm.comparison.nonIdealReturnLossDb)}</td></tr>
+      <tr><td>Insertion Loss</td><td class="num">${fmtDbOpt(cm.comparison.idealInsertionLossDb)}</td><td class="num">${fmtDbOpt(cm.comparison.nonIdealInsertionLossDb)}</td></tr>
+      <tr><td>Transducer Gain (G<sub>T</sub>)</td><td class="num">${fmtDbOpt(cm.comparison.idealTransducerGainDb)}</td><td class="num">${fmtDbOpt(cm.comparison.nonIdealTransducerGainDb)}</td></tr>
+      <tr><td>Matching Bandwidth</td><td class="num">${cm.comparison.idealBandwidthHz !== null ? escapeHtml(formatFrequencyHz(cm.comparison.idealBandwidthHz)) : '—'}</td><td class="num">${cm.comparison.nonIdealBandwidthHz !== null ? escapeHtml(formatFrequencyHz(cm.comparison.nonIdealBandwidthHz)) : '—'}</td></tr>
+      <tr><td>Passive Thermal NF</td><td class="num">${fmtDbOpt(cm.comparison.idealNoiseFigureDb)}</td><td class="num">${fmtDbOpt(cm.comparison.nonIdealNoiseFigureDb)}</td></tr>
+    </tbody>
+  </table>`
+      : ''
+  }
+  ${cm.warnings.length ? `<p class="meta"><strong>Component Model Warnings:</strong> ${cm.warnings.map(escapeHtml).join(' ')}</p>` : ''}`
+    : '';
   return `<h3>Automated RF Impedance-Matching Network Synthesis</h3>
   <p class="meta"><strong>${escapeHtml(c.label)}</strong> · Topology: ${escapeHtml(c.topology)} (${escapeHtml(c.responseKind)}) · f<sub>0</sub> = ${escapeHtml(formatFrequencyHz(c.centerFrequencyHz))} · Z<sub>0</sub> = ${c.referenceImpedanceOhm} Ω<br/>
   Z<sub>S</sub> = ${escapeHtml(formatComplex(c.sourceImpedance, 3))} Ω · Z<sub>L</sub> = ${escapeHtml(formatComplex(c.loadImpedance, 3))} Ω · Target Z<sub>in</sub> = Z<sub>S</sub>* = ${escapeHtml(formatComplex(c.targetInputImpedance, 3))} Ω · ${c.isLossless ? 'Ideal lossless network' : 'Includes explicit resistive loss'}</p>
@@ -2534,6 +2615,7 @@ function renderMatchingSynthesisHtml(ms: MatchingReportData): string {
   </table>
   ${elemRows ? `<table><thead><tr><th>Element</th><th>Kind</th><th>Placement</th><th>Value / Electrical Length</th><th>Model</th></tr></thead><tbody>${elemRows}</tbody></table>` : ''}
   ${tradeoffHtml}
+  ${modelHtml}
   ${assumptionsHtml}
   ${limitationsHtml}`;
 }

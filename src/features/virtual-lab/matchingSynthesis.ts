@@ -2073,12 +2073,14 @@ export function buildMatchingReportData(params: {
   sweep?: MatchingSweepResult | null;
   optimization?: MatchingOptimizationResult | null;
   tradeoff?: MatchingTradeoffComparison | null;
+  componentModelReport?: import('../../types/virtualLabComponentModels').MatchingModelReportSummary | null;
 }): MatchingReportData {
   return {
     candidate: params.candidate,
     sweep: params.sweep ?? null,
     optimization: params.optimization ?? null,
     tradeoff: params.tradeoff ?? null,
+    componentModelReport: params.componentModelReport ?? null,
     assumptions: MATCHING_ASSUMPTIONS,
     limitations: MATCHING_LIMITATIONS,
   };

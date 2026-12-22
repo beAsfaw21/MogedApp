@@ -32,11 +32,20 @@ import {
   compareMatchingTradeoffs,
   describeMatchingElement,
   evaluateMatchingSweep,
-  exportMatchingDesignJson,
-  importMatchingDesignJson,
   optimizeMatchingForBand,
   synthesizeMatchingNetworks,
 } from '../../features/virtual-lab/matchingSynthesis';
+import {
+  buildMatchingModelReportSummary,
+  compareIdealVsNonIdeal,
+  exportMatchingDesignV2Json,
+  importMatchingDesignAutoJson,
+} from '../../features/virtual-lab/lossAwareMatching';
+import type {
+  MatchingElementModelMap,
+  MatchingModelReportSummary,
+} from '../../types/virtualLabComponentModels';
+import { ComponentModelEditor } from './ComponentModelEditor';
 import { getStabilityClassificationLabel } from '../../features/virtual-lab/stabilityAnalysis';
 
 const RESISTANCE_GRID = [0, 0.2, 0.5, 1, 2, 5] as const;
@@ -153,6 +162,11 @@ export function MatchingSynthesisSection({
   const [designStatus, setDesignStatus] = useState<{ kind: 'ok' | 'error'; msg: string } | null>(
     null
   );
+  const [modelMap, setModelMap] = useState<MatchingElementModelMap>({});
+  const [physicalTempK, setPhysicalTempK] = useState(290);
+  const [noiseAccountingMode, setNoiseAccountingMode] = useState<
+    'component-thermal' | 'equivalent-noise-parameters' | 'none'
+  >('component-thermal');
 
   const centerHz = freqVal * freqScale;
 
@@ -236,13 +250,30 @@ export function MatchingSynthesisSection({
   // Report sync helper triggered on explicit user selection/actions
   const emitReport = (
     cand: MatchingNetworkCandidate | null,
-    opt: MatchingOptimizationResult | null = null
+    opt: MatchingOptimizationResult | null = null,
+    explicitModelSummary?: MatchingModelReportSummary | null
   ) => {
     if (!onReportChange) return;
     if (!cand) {
       onReportChange(null);
       return;
     }
+    const modelSummary =
+      explicitModelSummary !== undefined
+        ? explicitModelSummary
+        : buildMatchingModelReportSummary({
+            candidate: cand,
+            modelMap,
+            comparison: compareIdealVsNonIdeal({
+              candidate: cand,
+              sweepConfig,
+              modelMap,
+              physicalTempK,
+              noiseAccountingMode,
+            }),
+            physicalTempK,
+            noiseAccountingMode,
+          });
     onReportChange(
       buildMatchingReportData({
         candidate: cand,
@@ -255,6 +286,7 @@ export function MatchingSynthesisSection({
           originalSourceGamma: sourceGamma,
           loadGamma,
         }),
+        componentModelReport: modelSummary,
       })
     );
   };
@@ -294,15 +326,19 @@ export function MatchingSynthesisSection({
 
   const handleExportDesign = () => {
     if (!activeCandidate || typeof document === 'undefined') return;
-    const json = exportMatchingDesignJson(activeCandidate);
+    const json = exportMatchingDesignV2Json({
+      candidate: activeCandidate,
+      componentModels: modelMap,
+      physicalTempK,
+    });
     const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `matching-${activeCandidate.topology}.json`;
+    a.download = `matching-${activeCandidate.topology}-v2.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setDesignStatus({ kind: 'ok', msg: `Exported matching-${activeCandidate.topology}.json (v1 schema).` });
+    setDesignStatus({ kind: 'ok', msg: `Exported matching-${activeCandidate.topology}-v2.json (v2 schema with component models).` });
   };
 
   const handleImportDesign = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -311,15 +347,20 @@ export function MatchingSynthesisSection({
     if (!file) return;
     try {
       const text = await file.text();
-      const res = importMatchingDesignJson(text);
+      const res = importMatchingDesignAutoJson(text);
       if (!res.ok || !res.candidate) {
         setDesignStatus({ kind: 'error', msg: res.error ?? 'Invalid matching design JSON.' });
         return;
       }
       setImportedCandidate(res.candidate);
       setSelectedId(res.candidate.id);
+      setModelMap(res.componentModels ?? {});
+      if (res.physicalTempK) setPhysicalTempK(res.physicalTempK);
       setOptimization(null);
-      setDesignStatus({ kind: 'ok', msg: `Imported ${res.candidate.label} (v1 schema verified).` });
+      setDesignStatus({
+        kind: 'ok',
+        msg: `Imported ${res.candidate.label} (${res.schemaVersion ?? 'v1'} schema verified).`,
+      });
       emitReport(res.candidate, null);
     } catch {
       setDesignStatus({ kind: 'error', msg: 'Unable to read design file.' });
@@ -813,6 +854,27 @@ export function MatchingSynthesisSection({
             </div>
           )}
         </div>
+      )}
+
+      {/* Non-Ideal RF Component Models & Loss-Aware Analysis */}
+      {activeCandidate && (
+        <ComponentModelEditor
+          candidate={activeCandidate}
+          sweepConfig={sweepConfig}
+          constraints={synthesis.request.constraints}
+          modelMap={modelMap}
+          onChangeModelMap={setModelMap}
+          physicalTempK={physicalTempK}
+          onChangePhysicalTempK={setPhysicalTempK}
+          noiseAccountingMode={noiseAccountingMode}
+          onChangeNoiseAccountingMode={setNoiseAccountingMode}
+          onApplyOptimizedCandidate={(optCand, optRes) => {
+            setOptimization(optRes);
+            setSelectedId(optCand.id);
+            emitReport(optCand, optRes);
+          }}
+          onModelReportChange={(summary) => emitReport(activeCandidate, optimization, summary)}
+        />
       )}
 
       {/* Assumptions & Limitations */}

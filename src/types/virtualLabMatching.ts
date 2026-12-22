@@ -290,6 +290,7 @@ export interface MatchingReportData {
   readonly sweep?: MatchingSweepResult | null;
   readonly optimization?: MatchingOptimizationResult | null;
   readonly tradeoff?: MatchingTradeoffComparison | null;
+  readonly componentModelReport?: import('./virtualLabComponentModels').MatchingModelReportSummary | null;
   readonly assumptions: readonly string[];
   readonly limitations: readonly string[];
 }
