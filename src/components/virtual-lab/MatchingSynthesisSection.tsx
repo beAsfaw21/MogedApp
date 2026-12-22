@@ -41,9 +41,15 @@ import {
 } from '../../features/virtual-lab/lossAwareMatching';
 import {
   createDefaultToleranceConfig,
-  exportMatchingDesignV3Json,
-  importMatchingDesignV1V2V3Json,
 } from '../../features/virtual-lab/toleranceAnalysis';
+import {
+  createDefaultEnvironmentalConfig,
+} from '../../features/virtual-lab/environmentalRobustness';
+import {
+  createDefaultRobustOptimizationConfig,
+  exportMatchingDesignV5Json,
+  importMatchingDesignV1V2V3V4V5Json,
+} from '../../features/virtual-lab/robustOptimization';
 import type {
   MatchingElementModelMap,
   MatchingModelReportSummary,
@@ -52,8 +58,18 @@ import type {
   ToleranceAnalysisConfig,
   ToleranceReportSummary,
 } from '../../types/virtualLabTolerance';
+import type {
+  EnvironmentalReportSummary,
+  EnvironmentalRobustnessConfig,
+} from '../../types/virtualLabEnvironmentalRobustness';
+import type {
+  RobustOptReportSummary,
+  RobustOptimizationConfig,
+} from '../../types/virtualLabRobustOptimization';
 import { ComponentModelEditor } from './ComponentModelEditor';
 import { ToleranceAnalysisSection } from './ToleranceAnalysisSection';
+import { FrequencyTemperatureRobustnessSection } from './FrequencyTemperatureRobustnessSection';
+import { RobustOptimizationSection } from './RobustOptimizationSection';
 import { getStabilityClassificationLabel } from '../../features/virtual-lab/stabilityAnalysis';
 
 const RESISTANCE_GRID = [0, 0.2, 0.5, 1, 2, 5] as const;
@@ -180,6 +196,16 @@ export function MatchingSynthesisSection({
     config: ToleranceAnalysisConfig;
   } | null>(null);
   const [toleranceReport, setToleranceReport] = useState<ToleranceReportSummary | null>(null);
+  const [envState, setEnvState] = useState<{
+    candidateId: string;
+    config: EnvironmentalRobustnessConfig;
+  } | null>(null);
+  const [envReport, setEnvReport] = useState<EnvironmentalReportSummary | null>(null);
+  const [robustState, setRobustState] = useState<{
+    candidateId: string;
+    config: RobustOptimizationConfig;
+  } | null>(null);
+  const [robustReport, setRobustReport] = useState<RobustOptReportSummary | null>(null);
 
   const centerHz = freqVal * freqScale;
 
@@ -270,12 +296,30 @@ export function MatchingSynthesisSection({
     });
   }, [activeCandidate, sweepConfig.targetReturnLossDb, toleranceState]);
 
+  const activeEnvConfig = useMemo<EnvironmentalRobustnessConfig | null>(() => {
+    if (!activeCandidate) return null;
+    if (envState && envState.candidateId === activeCandidate.id) {
+      return envState.config;
+    }
+    return createDefaultEnvironmentalConfig(activeCandidate, sweepConfig);
+  }, [activeCandidate, envState, sweepConfig]);
+
+  const activeRobustConfig = useMemo<RobustOptimizationConfig | null>(() => {
+    if (!activeCandidate) return null;
+    if (robustState && robustState.candidateId === activeCandidate.id) {
+      return robustState.config;
+    }
+    return createDefaultRobustOptimizationConfig(activeCandidate, sweepConfig);
+  }, [activeCandidate, robustState, sweepConfig]);
+
   // Report sync helper triggered on explicit user selection/actions
   const emitReport = (
     cand: MatchingNetworkCandidate | null,
     opt: MatchingOptimizationResult | null = null,
     explicitModelSummary?: MatchingModelReportSummary | null,
-    explicitToleranceReport?: ToleranceReportSummary | null
+    explicitToleranceReport?: ToleranceReportSummary | null,
+    explicitEnvReport?: EnvironmentalReportSummary | null,
+    explicitRobustReport?: RobustOptReportSummary | null
   ) => {
     if (!onReportChange) return;
     if (!cand) {
@@ -313,6 +357,10 @@ export function MatchingSynthesisSection({
         componentModelReport: modelSummary,
         toleranceReport:
           explicitToleranceReport !== undefined ? explicitToleranceReport : toleranceReport,
+        environmentalReport:
+          explicitEnvReport !== undefined ? explicitEnvReport : envReport,
+        robustOptimizationReport:
+          explicitRobustReport !== undefined ? explicitRobustReport : robustReport,
       })
     );
   };
@@ -352,22 +400,24 @@ export function MatchingSynthesisSection({
 
   const handleExportDesign = () => {
     if (!activeCandidate || typeof document === 'undefined') return;
-    const json = exportMatchingDesignV3Json({
+    const json = exportMatchingDesignV5Json({
       candidate: activeCandidate,
       componentModels: modelMap,
       physicalTempK,
       toleranceConfig: activeToleranceConfig,
+      environmentalConfig: activeEnvConfig,
+      robustOptimizationConfig: activeRobustConfig,
     });
     const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `matching-${activeCandidate.topology}-v3.json`;
+    a.download = `matching-${activeCandidate.topology}-v5.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setDesignStatus({
       kind: 'ok',
-      msg: `Exported matching-${activeCandidate.topology}-v3.json (v3 schema with component models & tolerance config).`,
+      msg: `Exported matching-${activeCandidate.topology}-v5.json (v5 schema with models, tolerance, environmental & robust optimization config).`,
     });
   };
 
@@ -377,7 +427,7 @@ export function MatchingSynthesisSection({
     if (!file) return;
     try {
       const text = await file.text();
-      const res = importMatchingDesignV1V2V3Json(text);
+      const res = importMatchingDesignV1V2V3V4V5Json(text);
       if (!res.ok || !res.candidate) {
         setDesignStatus({ kind: 'error', msg: res.error ?? 'Invalid matching design JSON.' });
         return;
@@ -391,13 +441,25 @@ export function MatchingSynthesisSection({
       } else {
         setToleranceState(null);
       }
+      if (res.environmentalConfig) {
+        setEnvState({ candidateId: res.candidate.id, config: res.environmentalConfig });
+      } else {
+        setEnvState(null);
+      }
+      if (res.robustOptimizationConfig) {
+        setRobustState({ candidateId: res.candidate.id, config: res.robustOptimizationConfig });
+      } else {
+        setRobustState(null);
+      }
       setToleranceReport(null);
+      setEnvReport(null);
+      setRobustReport(null);
       setOptimization(null);
       setDesignStatus({
         kind: 'ok',
-        msg: `Imported ${res.candidate.label} (${res.schemaVersion ?? 'v1'} schema verified${res.toleranceConfig ? ', tolerance config loaded' : ''}).`,
+        msg: `Imported ${res.candidate.label} (${res.schemaVersion ?? 'v1'} schema verified${res.toleranceConfig ? ', tolerance config' : ''}${res.environmentalConfig ? ', environmental config' : ''}${res.robustOptimizationConfig ? ', robust optimization config' : ''}).`,
       });
-      emitReport(res.candidate, null, undefined, null);
+      emitReport(res.candidate, null, undefined, null, null, null);
     } catch {
       setDesignStatus({ kind: 'error', msg: 'Unable to read design file.' });
     }
@@ -929,6 +991,58 @@ export function MatchingSynthesisSection({
           onToleranceReportChange={(summary) => {
             setToleranceReport(summary);
             emitReport(activeCandidate, optimization, undefined, summary);
+          }}
+        />
+      )}
+
+      {/* Frequency–Temperature Robustness & Correlated Tolerance Analysis */}
+      {activeCandidate && activeEnvConfig && (
+        <FrequencyTemperatureRobustnessSection
+          key={`env-${activeCandidate.id}`}
+          candidate={activeCandidate}
+          sweepConfig={sweepConfig}
+          modelMap={modelMap}
+          noiseAccountingMode={noiseAccountingMode}
+          toleranceConfig={activeToleranceConfig}
+          envConfig={activeEnvConfig}
+          onChangeEnvConfig={(next) =>
+            setEnvState({ candidateId: activeCandidate.id, config: next })
+          }
+          onEnvironmentalReportChange={(summary) => {
+            setEnvReport(summary);
+            emitReport(activeCandidate, optimization, undefined, undefined, summary);
+          }}
+        />
+      )}
+
+      {/* Robust Multi-Condition Optimization */}
+      {activeCandidate && activeRobustConfig && (
+        <RobustOptimizationSection
+          key={`rob-${activeCandidate.id}`}
+          candidate={activeCandidate}
+          sweepConfig={sweepConfig}
+          modelMap={modelMap}
+          physicalTempK={physicalTempK}
+          noiseAccountingMode={noiseAccountingMode}
+          toleranceConfig={activeToleranceConfig}
+          envConfig={activeEnvConfig}
+          robustConfig={activeRobustConfig}
+          onChangeRobustConfig={(next) =>
+            setRobustState({ candidateId: activeCandidate.id, config: next })
+          }
+          onApplyOptimizedCandidate={(optCand) => {
+            const stamped: MatchingNetworkCandidate = {
+              ...optCand,
+              id: `${optCand.id}-robust`,
+              label: `${optCand.label} (Robust Optimized)`,
+            };
+            setImportedCandidate(stamped);
+            setSelectedId(stamped.id);
+            emitReport(stamped, optimization, undefined, undefined, undefined, robustReport);
+          }}
+          onRobustReportChange={(summary) => {
+            setRobustReport(summary);
+            emitReport(activeCandidate, optimization, undefined, undefined, undefined, summary);
           }}
         />
       )}

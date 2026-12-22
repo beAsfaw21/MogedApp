@@ -292,6 +292,8 @@ export interface MatchingReportData {
   readonly tradeoff?: MatchingTradeoffComparison | null;
   readonly componentModelReport?: import('./virtualLabComponentModels').MatchingModelReportSummary | null;
   readonly toleranceReport?: import('./virtualLabTolerance').ToleranceReportSummary | null;
+  readonly environmentalReport?: import('./virtualLabEnvironmentalRobustness').EnvironmentalReportSummary | null;
+  readonly robustOptimizationReport?: import('./virtualLabRobustOptimization').RobustOptReportSummary | null;
   readonly assumptions: readonly string[];
   readonly limitations: readonly string[];
 }

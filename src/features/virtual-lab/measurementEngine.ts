@@ -2643,6 +2643,252 @@ function appendMatchingSynthesisCsvRows(
       lines.push(['Tolerance Limitation', '', l, '', '', ''].map(csvCell).join(','));
     }
   }
+  if (ms.environmentalReport) {
+    const er = ms.environmentalReport;
+    const fmtEnvVal = (v: number | null, unit: 'dB' | 'Hz') => {
+      if (v === null || !Number.isFinite(v)) return '—';
+      return unit === 'Hz' ? formatFrequencyHz(v) : `${v.toFixed(3)} dB`;
+    };
+    lines.push(
+      [
+        'Environmental Robustness Summary',
+        `${formatFrequencyHz(er.grid.freqStartHz)} – ${formatFrequencyHz(er.grid.freqStopHz)} (${er.grid.freqPoints} pts, ${er.grid.freqSpacing})`,
+        `${er.grid.tempStartC} °C – ${er.grid.tempStopC} °C (${er.grid.tempPoints} pts, T_ref=${er.grid.refTempC} °C)`,
+        `valid=${er.compliance.validGridPoints}/${er.compliance.totalGridPoints}; invalid=${er.compliance.invalidGridPoints}`,
+        `noise=${er.noiseAccountingMode}`,
+        er.usingEducationalExampleCoeffs
+          ? 'Generic educational example coefficients (NOT manufacturer specs)'
+          : 'User-configured temperature coefficients',
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+    for (const tm of er.tempModelEntries) {
+      lines.push(
+        [
+          'Environmental Temp Model',
+          tm.elementLabel,
+          tm.kind,
+          tm.summary,
+          `offset=${tm.offsetC} °C`,
+          '',
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const cg of er.correlationGroups) {
+      lines.push(
+        [
+          'Environmental Correlation Group',
+          cg.name,
+          cg.kind,
+          `members=${cg.memberCount}`,
+          cg.description,
+          '',
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const stat of er.statistics) {
+      lines.push(
+        [
+          'Environmental Grid Stat',
+          stat.label,
+          `nom=${stat.nominalIsInfinite ? '∞' : fmtEnvVal(stat.nominalValue, stat.unit)}`,
+          `min=${fmtEnvVal(stat.min, stat.unit)}; max=${fmtEnvVal(stat.max, stat.unit)}`,
+          `mean=${fmtEnvVal(stat.mean, stat.unit)}; p5=${fmtEnvVal(stat.p5, stat.unit)}; p50=${fmtEnvVal(stat.p50, stat.unit)}; p95=${fmtEnvVal(stat.p95, stat.unit)}`,
+          `valid=${stat.validCount}; invalid=${stat.invalidCount}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const wp of er.worstPoints) {
+      lines.push(
+        [
+          'Environmental Worst Point',
+          wp.label,
+          wp.worstDirection,
+          wp.value !== null && Number.isFinite(wp.value) ? `${wp.value.toFixed(3)} ${wp.unit}` : '—',
+          wp.frequencyHz !== null ? formatFrequencyHz(wp.frequencyHz) : '—',
+          wp.temperatureC !== null ? `${wp.temperatureC.toFixed(2)} °C` : '—',
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    lines.push(
+      [
+        'Environmental Operating-Region Compliance',
+        er.compliance.mode,
+        `threshold=${er.compliance.fractionThresholdPct.toFixed(1)}%`,
+        `pass=${er.compliance.passingGridPoints}/${er.compliance.validGridPoints} valid`,
+        `rate=${er.compliance.passingFractionPct !== null ? `${er.compliance.passingFractionPct.toFixed(2)}%` : '—'}`,
+        er.compliance.regionCompliant === null
+          ? 'Indeterminate'
+          : er.compliance.regionCompliant
+            ? 'COMPLIANT'
+            : 'NON-COMPLIANT',
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+    for (const pc of er.compliance.perCriterion) {
+      lines.push(
+        [
+          'Environmental Criterion',
+          pc.label,
+          `${pc.operator === 'gte' ? '>=' : '<='} ${pc.threshold} dB`,
+          `pass=${pc.passCount}; fail=${pc.failCount}; unavail=${pc.unavailableCount}`,
+          `passRate=${pc.passRatePct !== null ? `${pc.passRatePct.toFixed(2)}%` : '—'}`,
+          '',
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    if (er.monteCarloYield?.executed) {
+      const mc = er.monteCarloYield;
+      lines.push(
+        [
+          'Environmental Tolerance-Aware Yield',
+          `seed=${mc.seedUsed}`,
+          `samples=${mc.sampleCountRequested} (valid=${mc.validDesigns}, invalid=${mc.invalidDesigns})`,
+          `yield=${mc.estimatedYieldPct !== null ? `${mc.estimatedYieldPct.toFixed(2)}%` : '—'}`,
+          `pass=${mc.passingDesigns}/${mc.validDesigns}`,
+          mc.correlationSummary,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const diag of er.invalidDiagnosticsSample) {
+      lines.push(
+        [
+          'Environmental Invalid Point',
+          diag.frequencyHz !== null ? formatFrequencyHz(diag.frequencyHz) : '—',
+          diag.temperatureC !== null ? `${diag.temperatureC.toFixed(2)} °C` : '—',
+          diag.elementId ?? '',
+          diag.reason,
+          '',
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const a of er.assumptions) {
+      lines.push(['Environmental Assumption', '', a, '', '', ''].map(csvCell).join(','));
+    }
+    for (const l of er.limitations) {
+      lines.push(['Environmental Limitation', '', l, '', '', ''].map(csvCell).join(','));
+    }
+  }
+  if (ms.robustOptimizationReport) {
+    const ro = ms.robustOptimizationReport;
+    const fmtNum = (v: number | null, suffix = '') =>
+      v === null || !Number.isFinite(v) ? '—' : `${v.toFixed(3)}${suffix}`;
+    lines.push(
+      [
+        'Robust Optimization Summary',
+        `scenario=${ro.scenarioMode}; alg=${ro.algorithm}`,
+        `obj=${ro.objectiveKind} (${ro.objectiveStatistic})`,
+        `seed=${ro.seed}; iter=${ro.iterationsCompleted}; evals=${ro.evaluationsPerformed}; cache=${ro.cacheHits}`,
+        `term=${ro.terminationReason}`,
+        `globalOptimum=NOT guaranteed; noise=${ro.noiseAccountingMode}`,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+    lines.push(
+      [
+        'Robust Optimization Weights',
+        `RL=${ro.weights.reflection}`,
+        `GT=${ro.weights.transducerGain}`,
+        `IL=${ro.weights.insertionLoss}`,
+        `BW=${ro.weights.bandwidth}`,
+        `NF=${ro.weights.noiseFigure}; yield=${ro.weights.yield}`,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+    for (const v of ro.variables) {
+      lines.push(
+        [
+          'Robust Opt Variable',
+          `${v.elementLabel}.${v.field}`,
+          `enabled=${v.enabled ? 'yes' : 'no'}`,
+          `nom=${v.nominalValue.toPrecision(5)} ${v.unit}`,
+          `bounds=[${v.lowerBound.toPrecision(4)}, ${v.upperBound.toPrecision(4)}] ${v.unit}`,
+          `E-series=${v.preferredSeries ?? 'none'}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const cr of ro.constraints) {
+      lines.push(
+        [
+          'Robust Opt Constraint',
+          cr.label,
+          `enabled=${cr.enabled ? 'yes' : 'no'}`,
+          cr.metric,
+          `${cr.operator === 'gte' ? '>=' : '<='} ${cr.threshold} ${cr.unit}`,
+          '',
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    lines.push(
+      [
+        'Robust Opt Original',
+        `feasible=${ro.originalSummary.feasible ? 'yes' : 'no'}`,
+        `score=${fmtNum(ro.originalSummary.objectiveScore)}`,
+        `RL_nom=${fmtNum(ro.originalSummary.nominalRlDb, ' dB')}; RL_worst=${fmtNum(ro.originalSummary.worstRlDb, ' dB')}`,
+        `IL_worst=${fmtNum(ro.originalSummary.worstIlDb, ' dB')}; GT_worst=${fmtNum(ro.originalSummary.worstGainDb, ' dB')}`,
+        `NF_worst=${fmtNum(ro.originalSummary.worstNfDb, ' dB')}; env=${fmtNum(ro.originalSummary.envCompliancePct, '%')}; yield=${fmtNum(ro.originalSummary.yieldPct, '%')}`,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+    if (ro.bestFeasibleSummary) {
+      const bf = ro.bestFeasibleSummary;
+      lines.push(
+        [
+          'Robust Opt Best Feasible',
+          bf.label,
+          `score=${fmtNum(bf.objectiveScore)} (${bf.isPreferredVariant ? 'preferred' : 'continuous'})`,
+          `RL_nom=${fmtNum(bf.nominalRlDb, ' dB')}; RL_worst=${fmtNum(bf.worstRlDb, ' dB')}`,
+          `IL_worst=${fmtNum(bf.worstIlDb, ' dB')}; GT_worst=${fmtNum(bf.worstGainDb, ' dB')}`,
+          `NF_worst=${fmtNum(bf.worstNfDb, ' dB')}; env=${fmtNum(bf.envCompliancePct, '%')}; yield=${fmtNum(bf.yieldPct, '%')}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const d of ro.variableDeltas) {
+      lines.push(
+        [
+          'Robust Opt Variable Delta',
+          `${d.elementLabel}.${d.field}`,
+          `orig=${d.originalNominal.toPrecision(5)} ${d.unit}`,
+          `opt=${d.optimizedValue.toPrecision(5)} ${d.unit}`,
+          `Δ=${d.relativeDeltaPct.toFixed(2)}%`,
+          d.preferredValue !== null ? `pref=${d.preferredValue.toPrecision(5)} ${d.unit} (${d.preferredDeviationPct?.toFixed(2) ?? '—'}%)` : '',
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const a of ro.assumptions) {
+      lines.push(['Robust Opt Assumption', '', a, '', '', ''].map(csvCell).join(','));
+    }
+    for (const l of ro.limitations) {
+      lines.push(['Robust Opt Limitation', '', l, '', '', ''].map(csvCell).join(','));
+    }
+  }
   for (const a of ms.assumptions) {
     lines.push(['Matching Assumption', '', a, '', '', ''].map(csvCell).join(','));
   }
@@ -2788,6 +3034,113 @@ function renderMatchingSynthesisHtml(ms: MatchingReportData): string {
   <p class="meta"><strong>Tolerance Assumptions:</strong> ${trRep.assumptions.map(escapeHtml).join(' ')}</p>
   <p class="meta"><strong>Tolerance Limitations:</strong> ${trRep.limitations.map(escapeHtml).join(' ')}</p>`
     : '';
+  const erRep = ms.environmentalReport;
+  const fmtEnvValHtml = (v: number | null, unit: 'dB' | 'Hz') => {
+    if (v === null || !Number.isFinite(v)) return '—';
+    return unit === 'Hz' ? escapeHtml(formatFrequencyHz(v)) : `${v.toFixed(2)} dB`;
+  };
+  const environmentalHtml = erRep
+    ? `<h4>Frequency–Temperature Robustness Analysis</h4>
+  <p class="meta">Grid: <strong>${escapeHtml(formatFrequencyHz(erRep.grid.freqStartHz))} – ${escapeHtml(formatFrequencyHz(erRep.grid.freqStopHz))}</strong> (${erRep.grid.freqPoints} pts, ${escapeHtml(erRep.grid.freqSpacing)}, f<sub>ref</sub>=${escapeHtml(formatFrequencyHz(erRep.grid.refFrequencyHz))}) × <strong>${erRep.grid.tempStartC} °C – ${erRep.grid.tempStopC} °C</strong> (${erRep.grid.tempPoints} pts, T<sub>ref</sub>=${erRep.grid.refTempC} °C) · Noise accounting: <strong>${escapeHtml(erRep.noiseAccountingMode)}</strong>${erRep.usingEducationalExampleCoeffs ? ' · <em>Generic educational example coefficients (NOT manufacturer specs)</em>' : ''}</p>
+  <p class="meta"><strong>Operating-Region Compliance (Deterministic Grid):</strong> ${erRep.compliance.regionCompliant === null ? 'Indeterminate' : erRep.compliance.regionCompliant ? 'COMPLIANT' : 'NON-COMPLIANT'} · Mode: ${escapeHtml(erRep.compliance.mode)}${erRep.compliance.mode === 'fraction-threshold' ? ` (≥ ${erRep.compliance.fractionThresholdPct.toFixed(1)}%)` : ''} · ${erRep.compliance.passingGridPoints}/${erRep.compliance.validGridPoints} valid grid points passing (${erRep.compliance.passingFractionPct !== null ? `${erRep.compliance.passingFractionPct.toFixed(2)}%` : '—'}); ${erRep.compliance.invalidGridPoints} invalid excluded.${erRep.monteCarloYield?.executed ? `<br/><strong>Tolerance-Aware Manufacturing Yield (Statistical, Separate from Grid Compliance):</strong> ${erRep.monteCarloYield.estimatedYieldPct !== null ? `${erRep.monteCarloYield.estimatedYieldPct.toFixed(2)}%` : '—'} (${erRep.monteCarloYield.passingDesigns}/${erRep.monteCarloYield.validDesigns} valid sampled designs passing; ${erRep.monteCarloYield.invalidDesigns} invalid; seed=${erRep.monteCarloYield.seedUsed}; ${escapeHtml(erRep.monteCarloYield.correlationSummary)})` : ''}</p>
+  <table>
+    <thead><tr><th>Element</th><th>Kind</th><th>Temperature Model</th><th>Local Offset ΔT</th></tr></thead>
+    <tbody>
+      ${erRep.tempModelEntries
+        .map(
+          (tm) =>
+            `<tr><td>${escapeHtml(tm.elementLabel)}</td><td>${escapeHtml(tm.kind)}</td><td>${escapeHtml(tm.summary)}</td><td class="num">${tm.offsetC.toFixed(1)} °C</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>
+  ${
+    erRep.correlationGroups.length
+      ? `<table>
+    <thead><tr><th>Correlation Group</th><th>Kind</th><th>Members</th><th>Specification</th></tr></thead>
+    <tbody>
+      ${erRep.correlationGroups
+        .map(
+          (cg) =>
+            `<tr><td>${escapeHtml(cg.name)}</td><td>${escapeHtml(cg.kind)}</td><td class="num">${cg.memberCount}</td><td>${escapeHtml(cg.description)}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>`
+      : ''
+  }
+  <table>
+    <thead><tr><th>Worst Operating Point</th><th>Direction</th><th>Worst Value</th><th>f @ Worst</th><th>T @ Worst</th><th>Nominal @ Ref</th></tr></thead>
+    <tbody>
+      ${erRep.worstPoints
+        .map(
+          (wp) =>
+            `<tr><td>${escapeHtml(wp.label)}</td><td>${escapeHtml(wp.worstDirection)}</td><td class="num">${wp.value !== null && Number.isFinite(wp.value) ? `${wp.value.toFixed(2)} ${escapeHtml(wp.unit)}` : '—'}</td><td class="num">${wp.frequencyHz !== null ? escapeHtml(formatFrequencyHz(wp.frequencyHz)) : '—'}</td><td class="num">${wp.temperatureC !== null ? `${wp.temperatureC.toFixed(1)} °C` : '—'}</td><td class="num">${wp.nominalAtRefValue !== null && Number.isFinite(wp.nominalAtRefValue) ? `${wp.nominalAtRefValue.toFixed(2)} ${escapeHtml(wp.unit)}` : '—'}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Metric (Across Valid Grid Points)</th><th>Nominal @ Ref</th><th>Min / Max</th><th>Mean</th><th>P5 / P50 / P95</th><th>Valid / Invalid</th></tr></thead>
+    <tbody>
+      ${erRep.statistics
+        .map(
+          (s) =>
+            `<tr><td>${escapeHtml(s.label)}</td><td class="num">${s.nominalIsInfinite ? '∞' : fmtEnvValHtml(s.nominalValue, s.unit)}</td><td class="num">${fmtEnvValHtml(s.min, s.unit)} / ${fmtEnvValHtml(s.max, s.unit)}</td><td class="num">${fmtEnvValHtml(s.mean, s.unit)}</td><td class="num">${fmtEnvValHtml(s.p5, s.unit)} / ${fmtEnvValHtml(s.p50, s.unit)} / ${fmtEnvValHtml(s.p95, s.unit)}</td><td class="num">${s.validCount} / ${s.invalidCount}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>
+  ${
+    erRep.compliance.perCriterion.length
+      ? `<table>
+    <thead><tr><th>Environmental Criterion</th><th>Limit</th><th>Pass / Fail / Unavail</th><th>Pass Rate</th></tr></thead>
+    <tbody>
+      ${erRep.compliance.perCriterion
+        .map(
+          (cr) =>
+            `<tr><td>${escapeHtml(cr.label)}</td><td class="num">${cr.operator === 'gte' ? '≥' : '≤'} ${cr.threshold} dB</td><td class="num">${cr.passCount} / ${cr.failCount} / ${cr.unavailableCount}</td><td class="num">${cr.passRatePct !== null ? `${cr.passRatePct.toFixed(2)}%` : '—'}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>`
+      : ''
+  }
+  <p class="meta"><strong>Environmental Assumptions:</strong> ${erRep.assumptions.map(escapeHtml).join(' ')}</p>
+  <p class="meta"><strong>Environmental Limitations:</strong> ${erRep.limitations.map(escapeHtml).join(' ')}</p>`
+    : '';
+  const roRep = ms.robustOptimizationReport;
+  const fmtRoNum = (v: number | null, suffix = '') =>
+    v === null || !Number.isFinite(v) ? '—' : `${v.toFixed(2)}${suffix}`;
+  const robustOptHtml = roRep
+    ? `<h4>Robust RF Matching Network Optimization</h4>
+  <p class="meta">Scenario: <strong>${escapeHtml(roRep.scenarioMode)}</strong> · Algorithm: <strong>${escapeHtml(roRep.algorithm)}</strong> (global optimum NOT guaranteed) · Objective: <strong>${escapeHtml(roRep.objectiveKind)}</strong> (${escapeHtml(roRep.objectiveStatistic)}, minimized normalized scalar score) · Seed: <strong>${roRep.seed}</strong> · Noise: <strong>${escapeHtml(roRep.noiseAccountingMode)}</strong><br/>
+  Iterations: <strong>${roRep.iterationsCompleted}</strong> · Evaluations: <strong>${roRep.evaluationsPerformed}</strong> (cache hits: ${roRep.cacheHits}) · Termination: <strong>${escapeHtml(roRep.terminationReason)}</strong> — ${escapeHtml(roRep.terminationMessage)}</p>
+  <table>
+    <thead><tr><th>Variable</th><th>Enabled</th><th>Nominal</th><th>Bounds</th><th>E-Series</th></tr></thead>
+    <tbody>
+      ${roRep.variables
+        .map(
+          (v) =>
+            `<tr><td>${escapeHtml(v.elementLabel)}.${escapeHtml(v.field)}</td><td>${v.enabled ? 'Yes' : 'Fixed'}</td><td class="num">${v.nominalValue.toPrecision(5)} ${escapeHtml(v.unit)}</td><td class="num">[${v.lowerBound.toPrecision(4)}, ${v.upperBound.toPrecision(4)}] ${escapeHtml(v.unit)}</td><td>${escapeHtml(v.preferredSeries ?? '—')}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Comparison Role</th><th>Feasible</th><th>Obj Score (↓)</th><th>Nom RL</th><th>Worst RL</th><th>Worst IL</th><th>Worst G<sub>T</sub></th><th>Worst NF</th><th>Env / Yield</th></tr></thead>
+    <tbody>
+      <tr><td>Original Design</td><td>${roRep.originalSummary.feasible ? 'Yes' : 'No'}</td><td class="num">${fmtRoNum(roRep.originalSummary.objectiveScore)}</td><td class="num">${fmtRoNum(roRep.originalSummary.nominalRlDb, ' dB')}</td><td class="num">${fmtRoNum(roRep.originalSummary.worstRlDb, ' dB')}</td><td class="num">${fmtRoNum(roRep.originalSummary.worstIlDb, ' dB')}</td><td class="num">${fmtRoNum(roRep.originalSummary.worstGainDb, ' dB')}</td><td class="num">${fmtRoNum(roRep.originalSummary.worstNfDb, ' dB')}</td><td class="num">${fmtRoNum(roRep.originalSummary.envCompliancePct, '%')} / ${fmtRoNum(roRep.originalSummary.yieldPct, '%')}</td></tr>
+      ${
+        roRep.bestFeasibleSummary
+          ? `<tr><td>Best Feasible (${roRep.bestFeasibleSummary.isPreferredVariant ? 'Preferred E-Series' : 'Continuous'})</td><td>Yes</td><td class="num">${fmtRoNum(roRep.bestFeasibleSummary.objectiveScore)}</td><td class="num">${fmtRoNum(roRep.bestFeasibleSummary.nominalRlDb, ' dB')}</td><td class="num">${fmtRoNum(roRep.bestFeasibleSummary.worstRlDb, ' dB')}</td><td class="num">${fmtRoNum(roRep.bestFeasibleSummary.worstIlDb, ' dB')}</td><td class="num">${fmtRoNum(roRep.bestFeasibleSummary.worstGainDb, ' dB')}</td><td class="num">${fmtRoNum(roRep.bestFeasibleSummary.worstNfDb, ' dB')}</td><td class="num">${fmtRoNum(roRep.bestFeasibleSummary.envCompliancePct, '%')} / ${fmtRoNum(roRep.bestFeasibleSummary.yieldPct, '%')}</td></tr>`
+          : `<tr><td colspan="9">No feasible candidate found within configured budget/constraints.</td></tr>`
+      }
+    </tbody>
+  </table>
+  <p class="meta"><strong>Robust Optimization Assumptions:</strong> ${roRep.assumptions.map(escapeHtml).join(' ')}</p>
+  <p class="meta"><strong>Robust Optimization Limitations:</strong> ${roRep.limitations.map(escapeHtml).join(' ')}</p>`
+    : '';
   return `<h3>Automated RF Impedance-Matching Network Synthesis</h3>
   <p class="meta"><strong>${escapeHtml(c.label)}</strong> · Topology: ${escapeHtml(c.topology)} (${escapeHtml(c.responseKind)}) · f<sub>0</sub> = ${escapeHtml(formatFrequencyHz(c.centerFrequencyHz))} · Z<sub>0</sub> = ${c.referenceImpedanceOhm} Ω<br/>
   Z<sub>S</sub> = ${escapeHtml(formatComplex(c.sourceImpedance, 3))} Ω · Z<sub>L</sub> = ${escapeHtml(formatComplex(c.loadImpedance, 3))} Ω · Target Z<sub>in</sub> = Z<sub>S</sub>* = ${escapeHtml(formatComplex(c.targetInputImpedance, 3))} Ω · ${c.isLossless ? 'Ideal lossless network' : 'Includes explicit resistive loss'}</p>
@@ -2805,6 +3158,8 @@ function renderMatchingSynthesisHtml(ms: MatchingReportData): string {
   ${tradeoffHtml}
   ${modelHtml}
   ${toleranceHtml}
+  ${environmentalHtml}
+  ${robustOptHtml}
   ${assumptionsHtml}
   ${limitationsHtml}`;
 }
