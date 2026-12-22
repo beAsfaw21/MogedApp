@@ -53,6 +53,7 @@ import {
   parseTouchstoneS2P,
   type TouchstoneParseResult,
 } from '../../features/virtual-lab/touchstone';
+import type { GainCircleKind } from '../../types/virtualLabGain';
 import {
   STABILITY_EDUCATIONAL_NOTES,
   analyzeTwoPortStabilityDataset,
@@ -60,9 +61,16 @@ import {
   formatFrequencyIntervalHint,
   getStabilityClassificationLabel,
 } from '../../features/virtual-lab/stabilityAnalysis';
+import {
+  GAIN_EDUCATIONAL_NOTES,
+  analyzeTwoPortGainDataset,
+  buildGainReportData,
+  computeConstantGainCircle,
+} from '../../features/virtual-lab/gainAnalysis';
 import { SParameterCharts } from './SParameterCharts';
 import { SmithChart } from './SmithChart';
 import { StabilityCircleChart } from './StabilityCircleChart';
+import { GainCircleChart } from './GainCircleChart';
 
 const FREQ_UNITS = [
   { label: 'Hz', scale: 1 },
@@ -186,6 +194,11 @@ export function TwoPortAnalysisPanel({
   const [terminationEntryMode, setTerminationEntryMode] = useState<'complex' | 'polar'>('complex');
   const [sourceGamma, setSourceGamma] = useState<ComplexNumber>(() => complex(0, 0));
   const [loadGamma, setLoadGamma] = useState<ComplexNumber>(() => complex(0, 0));
+
+  // RF gain circles & simultaneous conjugate matching interactive state
+  const [gainCircleKind, setGainCircleKind] = useState<GainCircleKind>('operating');
+  const [gainTargetsDb, setGainTargetsDb] = useState<number[]>([0, -3, -6]);
+  const [newGainTargetInput, setNewGainTargetInput] = useState('3');
 
   const applyPreset = (id: string) => {
     const preset = TWO_PORT_PRESETS.find((p) => p.id === id);
@@ -430,6 +443,41 @@ export function TwoPortAnalysisPanel({
     });
   }, [loadGamma, safeIdx, sourceGamma, stabilityDataset]);
 
+  const gainDataset = useMemo(() => {
+    if (!activeDataset) return null;
+    return analyzeTwoPortGainDataset(activeDataset, sourceGamma, loadGamma);
+  }, [activeDataset, loadGamma, sourceGamma]);
+
+  const selectedGainPt =
+    gainDataset && gainDataset.points.length > 0
+      ? gainDataset.points[Math.max(0, Math.min(safeIdx, gainDataset.points.length - 1))]
+      : null;
+
+  const activeGainCircles = useMemo(() => {
+    if (!activeDataset || !selectedGainPt) return [];
+    const sPt = activeDataset.points[Math.max(0, Math.min(safeIdx, activeDataset.points.length - 1))];
+    if (!sPt) return [];
+    const fixedGamma = gainCircleKind === 'transducer-load' ? sourceGamma : loadGamma;
+    return gainTargetsDb.map((targetDb) =>
+      computeConstantGainCircle({
+        kind: gainCircleKind,
+        sParams: sPt.sParams,
+        targetGainDb: targetDb,
+        fixedGamma,
+        frequencyHz: sPt.frequencyHz,
+      })
+    );
+  }, [activeDataset, gainCircleKind, gainTargetsDb, loadGamma, safeIdx, selectedGainPt, sourceGamma]);
+
+  const gainReportData = useMemo(() => {
+    if (!gainDataset) return null;
+    return buildGainReportData({
+      gainDataset,
+      selectedIndex: safeIdx,
+      activeGainCircles,
+    });
+  }, [activeGainCircles, gainDataset, safeIdx]);
+
   const reportData = useMemo(() => {
     if (!activeDataset) return null;
     return buildTwoPortReportData({
@@ -445,8 +493,9 @@ export function TwoPortAnalysisPanel({
       warnings: cascadeResult?.ok ? cascadeResult.warnings : activeDataset.diagnostics.warnings,
       assumptions: cascadeResult?.ok ? cascadeResult.assumptions : undefined,
       stability: stabilityReportData,
+      gain: gainReportData,
     });
-  }, [activeDataset, activeZ0Ohm, cascadeResult, isInspectingCombined, label, mode, safeIdx, stabilityReportData, stageBuild.datasets, sweep]);
+  }, [activeDataset, activeZ0Ohm, cascadeResult, gainReportData, isInspectingCombined, label, mode, safeIdx, stabilityReportData, stageBuild.datasets, sweep]);
 
   const startUnit = pickFreqUnit(sweep.startHz);
   const stopUnit = pickFreqUnit(sweep.stopHz);
@@ -1697,6 +1746,215 @@ export function TwoPortAnalysisPanel({
                             <code className="font-mono text-[9.5px]">({item.formula})</code>: {item.explanation}
                           </p>
                         ))}
+                      </div>
+                    </details>
+                  </section>
+                );
+              })()}
+
+              {/* RF Gain Circles & Simultaneous Conjugate Matching Section */}
+              {gainDataset && selectedGainPt && (() => {
+                const ev = selectedGainPt.evaluation;
+                const scm = selectedGainPt.scm;
+                const fmtDbVal = (db: number | null) =>
+                  db === null || !Number.isFinite(db) ? '—' : `${db.toFixed(2)} dB`;
+                const addTarget = () => {
+                  const val = Number(newGainTargetInput);
+                  if (!Number.isFinite(val)) return;
+                  if (gainTargetsDb.some((g) => Math.abs(g - val) < 1e-6)) return;
+                  setGainTargetsDb((prev) => [...prev, Number(val.toFixed(2))].sort((a, b) => b - a));
+                };
+                const removeTarget = (target: number) => {
+                  setGainTargetsDb((prev) => prev.filter((g) => g !== target));
+                };
+                const recommended = scm.solutions.find((s) => s.id === scm.recommendedSolutionId) ?? null;
+
+                return (
+                  <section
+                    aria-label="RF Gain Circles and Simultaneous Conjugate Matching"
+                    className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                          Gain &amp; Matching (G<sub>P</sub>, G<sub>A</sub>, G<sub>T</sub>, MAG/MSG &amp; SCM)
+                        </h3>
+                        <p className="text-[10px] text-[var(--ml-text-muted)]">
+                          {activeDataset.name} · Z₀ = {activeZ0Ohm} Ω · f = {formatFrequencyHz(selectedGainPt.frequencyHz)} · Reuses Γ<sub>S</sub> / Γ<sub>L</sub> from Stability section
+                        </p>
+                      </div>
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                          scm.status === 'feasible-solution'
+                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/30'
+                            : 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/30'
+                        }`}
+                      >
+                        {scm.status === 'feasible-solution' ? 'SCM Feasible' : 'No Passive SCM'}
+                      </span>
+                    </div>
+
+                    {/* Power gain cards */}
+                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5 font-mono text-[10px] tabular-nums">
+                      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
+                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">G<sub>T</sub> (Transducer)</div>
+                        <div className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                          {fmtDbVal(ev.transducerGain.db)}
+                        </div>
+                        <div className="text-[8.5px] text-[var(--ml-text-muted)]">{ev.transducerGain.status}</div>
+                      </div>
+                      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
+                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">G<sub>A</sub> (Available)</div>
+                        <div className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                          {fmtDbVal(ev.availableGain.db)}
+                        </div>
+                        <div className="text-[8.5px] text-[var(--ml-text-muted)]">{ev.availableGain.status}</div>
+                      </div>
+                      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
+                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">G<sub>P</sub> (Operating)</div>
+                        <div className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                          {fmtDbVal(ev.operatingGain.db)}
+                        </div>
+                        <div className="text-[8.5px] text-[var(--ml-text-muted)]">{ev.operatingGain.status}</div>
+                      </div>
+                      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
+                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">MAG</div>
+                        <div className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                          {fmtDbVal(ev.mag.db)}
+                        </div>
+                        <div className="text-[8.5px] text-[var(--ml-text-muted)]">
+                          {ev.mag.status === 'valid' ? 'Uncond. valid' : 'Uncond. req.'}
+                        </div>
+                      </div>
+                      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5 col-span-2 sm:col-span-1">
+                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">MSG (|S21/S12|)</div>
+                        <div className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                          {fmtDbVal(ev.msg.db)}
+                        </div>
+                        <div className="text-[8.5px] text-[var(--ml-text-muted)]">{ev.msg.status}</div>
+                      </div>
+                    </div>
+
+                    {/* Contour target add/remove chips */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5 text-[10px]">
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="font-medium text-[var(--ml-text-muted)] mr-1">Contours (dB):</span>
+                        {gainTargetsDb.map((dbVal) => (
+                          <span
+                            key={dbVal}
+                            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 font-mono text-[9.5px]"
+                          >
+                            {dbVal.toFixed(1)}
+                            <button
+                              type="button"
+                              aria-label={`Remove ${dbVal} dB gain contour`}
+                              onClick={() => removeTarget(dbVal)}
+                              className="text-[var(--ml-text-muted)] hover:text-rose-600 cursor-pointer"
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number"
+                          step={0.5}
+                          aria-label="New gain contour target in dB"
+                          value={newGainTargetInput}
+                          onChange={(e) => setNewGainTargetInput(e.target.value)}
+                          className="ml-input !min-h-[22px] !w-[58px] !px-1.5 !py-0 !text-[10px] font-mono"
+                        />
+                        <button
+                          type="button"
+                          onClick={addTarget}
+                          className="rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-[9.5px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] cursor-pointer"
+                        >
+                          + Contour
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Interactive Gain Circle + Frequency-Dependent Gain Plot */}
+                    <GainCircleChart
+                      gainDataset={gainDataset}
+                      selectedIndex={safeIdx}
+                      onSelectIndex={setSelectedIndex}
+                      circleKind={gainCircleKind}
+                      onChangeCircleKind={setGainCircleKind}
+                      circles={activeGainCircles}
+                      scm={scm}
+                      sourceGamma={sourceGamma}
+                      loadGamma={loadGamma}
+                      onChangeSourceGamma={setSourceGamma}
+                      onChangeLoadGamma={setLoadGamma}
+                      spacing={sweep.spacing}
+                    />
+
+                    {/* Simultaneous Conjugate Matching (SCM) Results */}
+                    <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 p-2 space-y-1.5 text-[10px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-[var(--ml-text-primary)]">
+                          Simultaneous Conjugate Match (SCM) — Coupled Solution
+                        </span>
+                        {recommended && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSourceGamma(recommended.gammaS);
+                              setLoadGamma(recommended.gammaL);
+                            }}
+                            className="rounded bg-[var(--ml-accent)] px-2 py-0.5 text-[9.5px] font-semibold text-white hover:opacity-90 cursor-pointer"
+                          >
+                            Apply Feasible SCM
+                          </button>
+                        )}
+                      </div>
+                      <p className="text-[9.5px] text-[var(--ml-text-body)] leading-snug">{scm.summary}</p>
+                      {scm.solutions.length > 0 && (
+                        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 font-mono text-[9.5px] tabular-nums">
+                          {scm.solutions.map((sol) => (
+                            <div
+                              key={sol.id}
+                              className={`rounded border px-2 py-1.5 space-y-0.5 ${
+                                sol.isFeasible
+                                  ? 'border-emerald-500/35 bg-emerald-500/5'
+                                  : 'border-amber-500/35 bg-amber-500/5'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between font-sans font-semibold text-[10px]">
+                                <span className="text-[var(--ml-text-primary)]">{sol.label}</span>
+                                <span className={sol.isFeasible ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'}>
+                                  {sol.isFeasible ? 'Passive & Stable' : 'Infeasible'}
+                                </span>
+                              </div>
+                              <div>Γ<sub>MS</sub> = {sol.gammaSMag.toFixed(4)} ∠{sol.gammaSPhaseDeg.toFixed(1)}° ({sol.isGammaSPassive ? 'passive' : 'active'})</div>
+                              <div>Γ<sub>ML</sub> = {sol.gammaLMag.toFixed(4)} ∠{sol.gammaLPhaseDeg.toFixed(1)}° ({sol.isGammaLPassive ? 'passive' : 'active'})</div>
+                              <div>G<sub>T</sub>={fmtDbVal(sol.transducerGain.db)} · G<sub>A</sub>={fmtDbVal(sol.availableGain.db)} · G<sub>P</sub>={fmtDbVal(sol.operatingGain.db)}</div>
+                              <div className="text-[9px] text-[var(--ml-text-muted)]">
+                                Residuals: |Γ<sub>S</sub>−Γ<sub>in</sub>*|={sol.sourceResidual?.toExponential(1) ?? '—'}, |Γ<sub>L</sub>−Γ<sub>out</sub>*|={sol.loadResidual?.toExponential(1) ?? '—'}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Educational Gain & Matching Notes */}
+                    <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-[10px] text-[var(--ml-text-secondary)]">
+                      <summary className="cursor-pointer font-semibold text-[var(--ml-text-primary)]">
+                        Guide: Power Gains, MAG vs. MSG &amp; Simultaneous Conjugate Matching
+                      </summary>
+                      <div className="mt-1.5 space-y-1 leading-snug">
+                        {GAIN_EDUCATIONAL_NOTES.map((item) => (
+                          <p key={item.title}>
+                            <strong className="text-[var(--ml-text-primary)]">{item.title}</strong>{' '}
+                            <code className="font-mono text-[9.5px]">({item.formula})</code>: {item.detail}
+                          </p>
+                        ))}
+                        <p className="text-[9.5px] text-[var(--ml-text-muted)]">
+                          Note: Noise-figure circles require explicit noise parameters (F<sub>min</sub>, Γ<sub>opt</sub>, R<sub>n</sub>) and are not fabricated from plain S-parameters.
+                        </p>
                       </div>
                     </details>
                   </section>

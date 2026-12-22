@@ -3,6 +3,7 @@ import type {
   FrequencySweepConfig,
 } from './virtualLabComplexImpedance';
 import type { StabilityReportData } from './virtualLabStability';
+import type { GainReportData } from './virtualLabGain';
 
 /**
  * Strongly typed two-port S-parameter, ABCD-matrix, and cascaded RF network models.
@@ -267,4 +268,6 @@ export interface TwoPortReportData {
   readonly assumptions: readonly string[];
   /** Optional stability analysis summary & selected-frequency details. */
   readonly stability?: StabilityReportData | null;
+  /** Optional gain, gain-circle, and simultaneous conjugate matching details. */
+  readonly gain?: GainReportData | null;
 }

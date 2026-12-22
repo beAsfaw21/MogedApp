@@ -3,6 +3,7 @@ import type {
   FrequencySweepConfig,
 } from '../../types/virtualLabComplexImpedance';
 import type { StabilityReportData } from '../../types/virtualLabStability';
+import type { GainReportData } from '../../types/virtualLabGain';
 import { SPEED_OF_LIGHT_M_PER_S } from '../../types/virtualLabTransmissionLine';
 import type {
   SParameterScalarMetrics,
@@ -1210,6 +1211,7 @@ export function buildTwoPortReportData(params: {
   warnings?: readonly string[];
   assumptions?: readonly string[];
   stability?: StabilityReportData | null;
+  gain?: GainReportData | null;
 }): TwoPortReportData {
   return {
     label: params.label,
@@ -1230,6 +1232,7 @@ export function buildTwoPortReportData(params: {
         : params.activeDataset.diagnostics.stabilityNote,
     ],
     ...(params.stability ? { stability: params.stability } : {}),
+    ...(params.gain ? { gain: params.gain } : {}),
   };
 }
 

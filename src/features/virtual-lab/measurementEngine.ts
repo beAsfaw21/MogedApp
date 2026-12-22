@@ -2632,6 +2632,49 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
         );
       }
     }
+    if (tp.gain) {
+      const gn = tp.gain;
+      const ev = gn.selectedEvaluation;
+      const scm = gn.selectedScm;
+      const fmtDb = (v: number | null) => (v === null || !Number.isFinite(v) ? '—' : `${v.toFixed(2)} dB`);
+      lines.push(
+        [
+          'Gain Summary',
+          gn.datasetName,
+          `G_T=${fmtDb(ev.transducerGain.db)}; G_A=${fmtDb(ev.availableGain.db)}; G_P=${fmtDb(ev.operatingGain.db)}`,
+          `MAG=${fmtDb(ev.mag.db)}; MSG=${fmtDb(ev.msg.db)}`,
+          `Z0=${gn.referenceImpedanceOhm} Ω; f=${formatFrequencyHz(gn.selectedFrequencyHz)}`,
+          gn.summary.overallNote,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+      lines.push(
+        [
+          'Gain Terminations & Stability',
+          formatFrequencyHz(gn.selectedFrequencyHz),
+          `Γ_S=${formatComplex(ev.gammaS, 3)} (${ev.isGammaSPassive ? 'passive' : 'active'})`,
+          `Γ_L=${formatComplex(ev.gammaL, 3)} (${ev.isGammaLPassive ? 'passive' : 'active'})`,
+          getStabilityClassificationLabel(ev.stabilityClassification),
+          `Source=${gn.sourceKind}; MAG status=${ev.mag.status}; MSG status=${ev.msg.status}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+      const rec = scm.solutions.find((s) => s.id === scm.recommendedSolutionId) ?? null;
+      lines.push(
+        [
+          'Simultaneous Conjugate Match',
+          formatFrequencyHz(gn.selectedFrequencyHz),
+          scm.status,
+          rec ? `Γ_MS=${rec.gammaSMag.toFixed(3)} ∠${rec.gammaSPhaseDeg.toFixed(1)}°` : 'None',
+          rec ? `Γ_ML=${rec.gammaLMag.toFixed(3)} ∠${rec.gammaLPhaseDeg.toFixed(1)}°` : 'None',
+          scm.summary,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
     lines.push(['Two-Port Header', 'Frequency (Hz)', 'S11 (mag ∠deg)', 'S12 (mag ∠deg)', 'S21 (mag ∠deg); S22 (mag ∠deg)', 'RL_in (dB); IL (dB); τg21 (s); A; B(Ω); C(S); D'].map(csvCell).join(','));
     for (let i = 0; i < ds.points.length; i += 1) {
       const pt = ds.points[i];
@@ -2955,6 +2998,28 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   ${termRow}
   ${diagHtml}`;
     }
+    let gainHtml = '';
+    if (tp.gain) {
+      const gn = tp.gain;
+      const ev = gn.selectedEvaluation;
+      const scm = gn.selectedScm;
+      const fmtDb = (v: number | null) => (v === null || !Number.isFinite(v) ? '—' : `${v.toFixed(2)} dB`);
+      const rec = scm.solutions.find((s) => s.id === scm.recommendedSolutionId) ?? null;
+      gainHtml = `<h3>RF Amplifier Gain &amp; Simultaneous Conjugate Matching</h3>
+  <p class="meta"><strong>${escapeHtml(gn.datasetName)}</strong> (${escapeHtml(gn.sourceKind)}) · Z<sub>0</sub> = ${gn.referenceImpedanceOhm} Ω · f = ${escapeHtml(formatFrequencyHz(gn.selectedFrequencyHz))} · ${escapeHtml(gn.summary.overallNote)}<br/>
+  <em>Scope: MAG valid only under unconditional stability (K &gt; 1, |Δ| &lt; 1). MSG is a classical stabilization limit. Noise circles (F<sub>min</sub>, Γ<sub>opt</sub>, R<sub>n</sub>) are not included.</em></p>
+  <table>
+    <thead><tr><th>Gain Metric</th><th>Value</th><th>Status / Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Transducer Power Gain (G<sub>T</sub>)</td><td class="num">${fmtDb(ev.transducerGain.db)}</td><td>${escapeHtml(ev.transducerGain.status)}</td></tr>
+      <tr><td>Available Power Gain (G<sub>A</sub>)</td><td class="num">${fmtDb(ev.availableGain.db)}</td><td>${escapeHtml(ev.availableGain.status)}</td></tr>
+      <tr><td>Operating Power Gain (G<sub>P</sub>)</td><td class="num">${fmtDb(ev.operatingGain.db)}</td><td>${escapeHtml(ev.operatingGain.status)}</td></tr>
+      <tr><td>Maximum Available Gain (MAG)</td><td class="num">${fmtDb(ev.mag.db)}</td><td>${escapeHtml(ev.mag.status)}</td></tr>
+      <tr><td>Maximum Stable Gain (MSG)</td><td class="num">${fmtDb(ev.msg.db)}</td><td>${escapeHtml(ev.msg.status)}</td></tr>
+      <tr><td>SCM Feasibility</td><td class="num">${escapeHtml(scm.status)}</td><td>${rec ? `Γ<sub>MS</sub> = ${rec.gammaSMag.toFixed(3)} ∠${rec.gammaSPhaseDeg.toFixed(1)}°, Γ<sub>ML</sub> = ${rec.gammaLMag.toFixed(3)} ∠${rec.gammaLPhaseDeg.toFixed(1)}°` : escapeHtml(scm.summary)}</td></tr>
+    </tbody>
+  </table>`;
+    }
     twoPortHtml = `<h2>Two-Port S-Parameter &amp; Cascaded Network Analysis</h2>
   <p class="meta"><strong>${escapeHtml(tp.label)}</strong> (${escapeHtml(tp.mode)}) · Z<sub>0</sub> = ${tp.referenceImpedanceOhm} Ω · Source: ${escapeHtml(ds.sourceKind)}<br/>
   Reciprocal: ${ds.diagnostics.allReciprocal ? 'Yes' : 'No'} · Passive (I − S†S ⪰ 0): ${ds.diagnostics.allPassive ? 'Yes' : 'No'} · Lossless (S†S = I): ${ds.diagnostics.allLossless ? 'Yes' : 'No'} · Stability: ${escapeHtml(stabilityStatusLabel)}<br/>
@@ -2963,7 +3028,8 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   ${stagesHtml}
   ${tpRows ? `<table><thead><tr><th>Frequency</th><th>S11</th><th>S21</th><th>S12</th><th>S22</th><th>RL<sub>in</sub></th><th>IL</th></tr></thead><tbody>${tpRows}</tbody></table>` : ''}
   ${ds.points.length > sampled.length ? `<p class="meta">Showing ${sampled.length} of ${ds.points.length} frequency points (full table + ABCD matrix included in CSV export).</p>` : ''}
-  ${stabilityHtml}`;
+  ${stabilityHtml}
+  ${gainHtml}`;
   }
 
   const conclusionHtml = report.studentConclusion
