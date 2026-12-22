@@ -2,6 +2,7 @@ import type {
   ComplexNumber,
   FrequencySweepConfig,
 } from '../../types/virtualLabComplexImpedance';
+import type { StabilityReportData } from '../../types/virtualLabStability';
 import { SPEED_OF_LIGHT_M_PER_S } from '../../types/virtualLabTransmissionLine';
 import type {
   SParameterScalarMetrics,
@@ -1208,6 +1209,7 @@ export function buildTwoPortReportData(params: {
   mismatchInteractionDb?: ReadonlyArray<number | null>;
   warnings?: readonly string[];
   assumptions?: readonly string[];
+  stability?: StabilityReportData | null;
 }): TwoPortReportData {
   return {
     label: params.label,
@@ -1223,8 +1225,11 @@ export function buildTwoPortReportData(params: {
     assumptions: params.assumptions ?? [
       TWO_PORT_CONVENTIONS_NOTE,
       'Idealized analytical models are NOT measured commercial RF component datasets.',
-      params.activeDataset.diagnostics.stabilityNote,
+      params.stability
+        ? 'Linear two-port RF stability (K, |Δ|, μ, μ′, stability circles) evaluated explicitly; distinct from passivity.'
+        : params.activeDataset.diagnostics.stabilityNote,
     ],
+    ...(params.stability ? { stability: params.stability } : {}),
   };
 }
 

@@ -27,8 +27,13 @@ import type {
   TwoPortReportData,
   TwoPortStageConfig,
 } from '../../types/virtualLabSParameters';
+import type { ComplexNumber } from '../../types/virtualLabComplexImpedance';
+import type { StabilityClassification } from '../../types/virtualLabStability';
 import {
   complex,
+  complexFromPolar,
+  complexMag,
+  complexPhaseDeg,
   formatComplex,
   formatFrequencyHz,
   smithCoordToNormalizedImpedance,
@@ -48,8 +53,16 @@ import {
   parseTouchstoneS2P,
   type TouchstoneParseResult,
 } from '../../features/virtual-lab/touchstone';
+import {
+  STABILITY_EDUCATIONAL_NOTES,
+  analyzeTwoPortStabilityDataset,
+  buildStabilityReportData,
+  formatFrequencyIntervalHint,
+  getStabilityClassificationLabel,
+} from '../../features/virtual-lab/stabilityAnalysis';
 import { SParameterCharts } from './SParameterCharts';
 import { SmithChart } from './SmithChart';
+import { StabilityCircleChart } from './StabilityCircleChart';
 
 const FREQ_UNITS = [
   { label: 'Hz', scale: 1 },
@@ -167,6 +180,12 @@ export function TwoPortAnalysisPanel({
     kind: 'ok' | 'error' | 'warn';
     message: string;
   } | null>(null);
+
+  // RF two-port stability analysis interactive state
+  const [stabilityPlane, setStabilityPlane] = useState<'load' | 'source'>('load');
+  const [terminationEntryMode, setTerminationEntryMode] = useState<'complex' | 'polar'>('complex');
+  const [sourceGamma, setSourceGamma] = useState<ComplexNumber>(() => complex(0, 0));
+  const [loadGamma, setLoadGamma] = useState<ComplexNumber>(() => complex(0, 0));
 
   const applyPreset = (id: string) => {
     const preset = TWO_PORT_PRESETS.find((p) => p.id === id);
@@ -388,6 +407,29 @@ export function TwoPortAnalysisPanel({
     });
   }, [activeDataset, activeZ0Ohm]);
 
+  const stabilityDataset = useMemo(() => {
+    if (!activeDataset) return null;
+    return analyzeTwoPortStabilityDataset(activeDataset, {
+      sourceGamma,
+      loadGamma,
+    });
+  }, [activeDataset, loadGamma, sourceGamma]);
+
+  const selectedStabilityPt =
+    stabilityDataset && stabilityDataset.points.length > 0
+      ? stabilityDataset.points[Math.max(0, Math.min(safeIdx, stabilityDataset.points.length - 1))]
+      : null;
+
+  const stabilityReportData = useMemo(() => {
+    if (!stabilityDataset) return null;
+    return buildStabilityReportData({
+      stability: stabilityDataset,
+      selectedIndex: safeIdx,
+      sourceGamma,
+      loadGamma,
+    });
+  }, [loadGamma, safeIdx, sourceGamma, stabilityDataset]);
+
   const reportData = useMemo(() => {
     if (!activeDataset) return null;
     return buildTwoPortReportData({
@@ -402,8 +444,9 @@ export function TwoPortAnalysisPanel({
       mismatchInteractionDb: cascadeResult?.ok ? cascadeResult.mismatchInteractionDb : undefined,
       warnings: cascadeResult?.ok ? cascadeResult.warnings : activeDataset.diagnostics.warnings,
       assumptions: cascadeResult?.ok ? cascadeResult.assumptions : undefined,
+      stability: stabilityReportData,
     });
-  }, [activeDataset, activeZ0Ohm, cascadeResult, isInspectingCombined, label, mode, safeIdx, stageBuild.datasets, sweep]);
+  }, [activeDataset, activeZ0Ohm, cascadeResult, isInspectingCombined, label, mode, safeIdx, stabilityReportData, stageBuild.datasets, sweep]);
 
   const startUnit = pickFreqUnit(sweep.startHz);
   const stopUnit = pickFreqUnit(sweep.stopHz);
@@ -1292,8 +1335,21 @@ export function TwoPortAnalysisPanel({
                       <div className={`rounded px-1.5 py-0.5 font-medium ${selectedPt.diagnostics.isLossless ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)]'}`}>
                         Lossless: {selectedPt.diagnostics.isLossless ? 'Yes' : 'No'}
                       </div>
-                      <div className="rounded bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 font-medium text-[var(--ml-text-muted)]">
-                        Stability: Not evaluated
+                      <div
+                        className={`rounded px-1.5 py-0.5 font-medium ${
+                          selectedStabilityPt?.classification === 'unconditionally-stable'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            : selectedStabilityPt?.classification === 'potentially-unstable'
+                            ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                            : selectedStabilityPt?.classification === 'potentially-conditionally-stable'
+                            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)]'
+                        }`}
+                      >
+                        Stability:{' '}
+                        {selectedStabilityPt
+                          ? getStabilityClassificationLabel(selectedStabilityPt.classification)
+                          : 'Unavailable'}
                       </div>
                     </div>
 
@@ -1303,6 +1359,349 @@ export function TwoPortAnalysisPanel({
                   </div>
                 </div>
               )}
+
+              {/* RF Two-Port Stability Analysis Section */}
+              {stabilityDataset && selectedStabilityPt && (() => {
+                const badgeClass = (cls: StabilityClassification) => {
+                  switch (cls) {
+                    case 'unconditionally-stable':
+                      return 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/30';
+                    case 'potentially-conditionally-stable':
+                      return 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/30';
+                    case 'potentially-unstable':
+                      return 'bg-rose-500/15 text-rose-800 dark:text-rose-200 border border-rose-500/30';
+                    default:
+                      return 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)] border border-[var(--ml-border)]';
+                  }
+                };
+                const term = selectedStabilityPt.terminationAnalysis;
+                const sMag = complexMag(sourceGamma);
+                const sDeg = complexPhaseDeg(sourceGamma);
+                const lMag = complexMag(loadGamma);
+                const lDeg = complexPhaseDeg(loadGamma);
+                const fmtFactor = (v: number | null) =>
+                  v === null || !Number.isFinite(v) ? '—' : v.toFixed(4);
+                return (
+                  <section
+                    aria-label="RF Two-Port Stability Analysis"
+                    className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                          Stability Analysis (K–|Δ|, μ/μ′ &amp; Circles)
+                        </h3>
+                        <p className="text-[10px] text-[var(--ml-text-muted)]">
+                          {activeDataset.name} · Z₀ = {activeZ0Ohm} Ω · f = {formatFrequencyHz(selectedStabilityPt.frequencyHz)} · Linear small-signal criterion
+                        </p>
+                      </div>
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${badgeClass(selectedStabilityPt.classification)}`}
+                      >
+                        {getStabilityClassificationLabel(selectedStabilityPt.classification)}
+                      </span>
+                    </div>
+
+                    {/* Overall sweep summary */}
+                    <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 px-2.5 py-1.5 text-[10px] space-y-0.5">
+                      <div className="font-medium text-[var(--ml-text-primary)]">
+                        {stabilityDataset.summary.overallSummary}
+                      </div>
+                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[9.5px] text-[var(--ml-text-muted)]">
+                        <span>
+                          Unconditional: {formatFrequencyIntervalHint(stabilityDataset.summary.unconditionallyStableFrequenciesHz)}
+                        </span>
+                        <span>
+                          Not unconditional: {formatFrequencyIntervalHint(stabilityDataset.summary.notUnconditionallyStableFrequenciesHz)}
+                        </span>
+                        {stabilityDataset.summary.invalidOrSingularFrequenciesHz.length > 0 && (
+                          <span>
+                            Singular/invalid: {formatFrequencyIntervalHint(stabilityDataset.summary.invalidOrSingularFrequenciesHz)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Key stability factor cards at selected frequency */}
+                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 font-mono text-[10px] tabular-nums">
+                      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
+                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">Rollet K</div>
+                        <div className="text-[12px] font-semibold text-[var(--ml-text-primary)]">
+                          {fmtFactor(selectedStabilityPt.k)}
+                        </div>
+                        <div className="text-[9px] text-[var(--ml-text-muted)]">Req: &gt; 1 (with |Δ|&lt;1)</div>
+                      </div>
+                      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
+                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">Determinant |Δ|</div>
+                        <div className="text-[12px] font-semibold text-[var(--ml-text-primary)]">
+                          {fmtFactor(selectedStabilityPt.deltaMag)}
+                        </div>
+                        <div className="text-[9px] text-[var(--ml-text-muted)] truncate">
+                          {selectedStabilityPt.delta ? formatComplex(selectedStabilityPt.delta, 2) : '—'}
+                        </div>
+                      </div>
+                      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
+                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">μ (Load plane)</div>
+                        <div className="text-[12px] font-semibold text-[var(--ml-text-primary)]">
+                          {fmtFactor(selectedStabilityPt.mu)}
+                        </div>
+                        <div className="text-[9px] text-[var(--ml-text-muted)]">Req: &gt; 1</div>
+                      </div>
+                      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
+                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">μ′ (Source plane)</div>
+                        <div className="text-[12px] font-semibold text-[var(--ml-text-primary)]">
+                          {fmtFactor(selectedStabilityPt.muPrime)}
+                        </div>
+                        <div className="text-[9px] text-[var(--ml-text-muted)]">Req: &gt; 1</div>
+                      </div>
+                    </div>
+
+                    {/* Interactive Γ_S / Γ_L stability circle + K/|Δ|/μ/μ′ sweep plot */}
+                    <StabilityCircleChart
+                      stability={stabilityDataset}
+                      selectedIndex={safeIdx}
+                      onSelectIndex={setSelectedIndex}
+                      activePlane={stabilityPlane}
+                      onChangePlane={setStabilityPlane}
+                      sourceGamma={sourceGamma}
+                      loadGamma={loadGamma}
+                      onChangeSourceGamma={setSourceGamma}
+                      onChangeLoadGamma={setLoadGamma}
+                      spacing={sweep.spacing}
+                    />
+
+                    {/* Source & Load Termination Controls */}
+                    <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 p-2 space-y-2 text-[10px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-[var(--ml-text-primary)]">
+                          Source &amp; Load Terminations (Γ<sub>S</sub>, Γ<sub>L</sub>)
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-[9.5px]">
+                            {(['complex', 'polar'] as const).map((m) => (
+                              <button
+                                key={m}
+                                type="button"
+                                aria-pressed={terminationEntryMode === m}
+                                onClick={() => setTerminationEntryMode(m)}
+                                className={`rounded px-1.5 py-0.5 font-semibold cursor-pointer ${
+                                  terminationEntryMode === m
+                                    ? 'bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
+                                    : 'text-[var(--ml-text-muted)]'
+                                }`}
+                              >
+                                {m === 'complex' ? 'Re + jIm' : '|Γ| ∠°'}
+                              </button>
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSourceGamma(complex(0, 0));
+                              setLoadGamma(complex(0, 0));
+                            }}
+                            className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-[9.5px] font-medium text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                          >
+                            Reset 50 Ω
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 font-mono tabular-nums">
+                        {/* Γ_S input */}
+                        <div className="space-y-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5">
+                          <div className="flex justify-between text-[9.5px]">
+                            <span className="font-semibold text-[var(--ml-text-primary)]">Source Γ<sub>S</sub></span>
+                            <span className={sMag <= 1 + 1e-9 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}>
+                              {sMag <= 1 + 1e-9 ? 'Passive' : 'Active (|Γ|>1)'}
+                            </span>
+                          </div>
+                          {terminationEntryMode === 'complex' ? (
+                            <div className="flex items-center gap-1">
+                              <input
+                                type="number"
+                                step={0.05}
+                                aria-label="Source reflection coefficient real part"
+                                value={sourceGamma.re}
+                                onChange={(e) => {
+                                  const v = Number(e.target.value);
+                                  if (Number.isFinite(v)) setSourceGamma(complex(v, sourceGamma.im));
+                                }}
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                              />
+                              <span>+j</span>
+                              <input
+                                type="number"
+                                step={0.05}
+                                aria-label="Source reflection coefficient imaginary part"
+                                value={sourceGamma.im}
+                                onChange={(e) => {
+                                  const v = Number(e.target.value);
+                                  if (Number.isFinite(v)) setSourceGamma(complex(sourceGamma.re, v));
+                                }}
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                              />
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1">
+                              <input
+                                type="number"
+                                min={0}
+                                step={0.05}
+                                aria-label="Source reflection coefficient magnitude"
+                                value={Number(sMag.toFixed(4))}
+                                onChange={(e) => {
+                                  const mag = Number(e.target.value);
+                                  if (Number.isFinite(mag) && mag >= 0) {
+                                    setSourceGamma(complexFromPolar(mag, (sDeg * Math.PI) / 180));
+                                  }
+                                }}
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                              />
+                              <span>∠</span>
+                              <input
+                                type="number"
+                                step={5}
+                                aria-label="Source reflection coefficient phase degrees"
+                                value={Number(sDeg.toFixed(1))}
+                                onChange={(e) => {
+                                  const deg = Number(e.target.value);
+                                  if (Number.isFinite(deg)) {
+                                    setSourceGamma(complexFromPolar(sMag, (deg * Math.PI) / 180));
+                                  }
+                                }}
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                              />
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Γ_L input */}
+                        <div className="space-y-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5">
+                          <div className="flex justify-between text-[9.5px]">
+                            <span className="font-semibold text-[var(--ml-text-primary)]">Load Γ<sub>L</sub></span>
+                            <span className={lMag <= 1 + 1e-9 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}>
+                              {lMag <= 1 + 1e-9 ? 'Passive' : 'Active (|Γ|>1)'}
+                            </span>
+                          </div>
+                          {terminationEntryMode === 'complex' ? (
+                            <div className="flex items-center gap-1">
+                              <input
+                                type="number"
+                                step={0.05}
+                                aria-label="Load reflection coefficient real part"
+                                value={loadGamma.re}
+                                onChange={(e) => {
+                                  const v = Number(e.target.value);
+                                  if (Number.isFinite(v)) setLoadGamma(complex(v, loadGamma.im));
+                                }}
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                              />
+                              <span>+j</span>
+                              <input
+                                type="number"
+                                step={0.05}
+                                aria-label="Load reflection coefficient imaginary part"
+                                value={loadGamma.im}
+                                onChange={(e) => {
+                                  const v = Number(e.target.value);
+                                  if (Number.isFinite(v)) setLoadGamma(complex(loadGamma.re, v));
+                                }}
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                              />
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1">
+                              <input
+                                type="number"
+                                min={0}
+                                step={0.05}
+                                aria-label="Load reflection coefficient magnitude"
+                                value={Number(lMag.toFixed(4))}
+                                onChange={(e) => {
+                                  const mag = Number(e.target.value);
+                                  if (Number.isFinite(mag) && mag >= 0) {
+                                    setLoadGamma(complexFromPolar(mag, (lDeg * Math.PI) / 180));
+                                  }
+                                }}
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                              />
+                              <span>∠</span>
+                              <input
+                                type="number"
+                                step={5}
+                                aria-label="Load reflection coefficient phase degrees"
+                                value={Number(lDeg.toFixed(1))}
+                                onChange={(e) => {
+                                  const deg = Number(e.target.value);
+                                  if (Number.isFinite(deg)) {
+                                    setLoadGamma(complexFromPolar(lMag, (deg * Math.PI) / 180));
+                                  }
+                                }}
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {term && (
+                        <div className="space-y-1 pt-0.5">
+                          <div className="grid grid-cols-3 gap-1.5 font-mono text-[9.5px] tabular-nums">
+                            <div className="rounded bg-[var(--ml-bg-surface)] px-1.5 py-1">
+                              <span className="text-[var(--ml-text-muted)]">|Γ<sub>in</sub>| </span>
+                              <span className={term.isInputStable === false ? 'font-semibold text-rose-700 dark:text-rose-300' : 'font-semibold text-[var(--ml-text-primary)]'}>
+                                {term.gammaInMag !== null ? term.gammaInMag.toFixed(4) : 'singular'}
+                              </span>
+                            </div>
+                            <div className="rounded bg-[var(--ml-bg-surface)] px-1.5 py-1">
+                              <span className="text-[var(--ml-text-muted)]">|Γ<sub>out</sub>| </span>
+                              <span className={term.isOutputStable === false ? 'font-semibold text-rose-700 dark:text-rose-300' : 'font-semibold text-[var(--ml-text-primary)]'}>
+                                {term.gammaOutMag !== null ? term.gammaOutMag.toFixed(4) : 'singular'}
+                              </span>
+                            </div>
+                            <div className="rounded bg-[var(--ml-bg-surface)] px-1.5 py-1">
+                              <span className="text-[var(--ml-text-muted)]">Margin </span>
+                              <span className={term.stabilityMargin !== null && term.stabilityMargin < 0 ? 'font-semibold text-rose-700 dark:text-rose-300' : 'font-semibold text-[var(--ml-text-primary)]'}>
+                                {term.stabilityMargin !== null ? term.stabilityMargin.toFixed(4) : '—'}
+                              </span>
+                            </div>
+                          </div>
+                          <p className="text-[9.5px] leading-snug text-[var(--ml-text-body)]">
+                            {term.summary}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Stability diagnostics */}
+                    {(selectedStabilityPt.diagnostics.length > 0 || (term && term.diagnostics.length > 0)) && (
+                      <div className="space-y-0.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[9.5px] text-amber-900 dark:text-amber-200">
+                        {[...selectedStabilityPt.diagnostics, ...(term?.diagnostics ?? [])].map((d, i) => (
+                          <p key={i} className="leading-snug">
+                            <strong className="uppercase">{d.severity}:</strong> {d.message}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Collapsible educational stability notes */}
+                    <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-[10px] text-[var(--ml-text-secondary)]">
+                      <summary className="cursor-pointer font-semibold text-[var(--ml-text-primary)]">
+                        Guide: Interpreting K, |Δ|, μ, μ′ &amp; Stability Circles
+                      </summary>
+                      <div className="mt-1.5 space-y-1 leading-snug">
+                        {STABILITY_EDUCATIONAL_NOTES.map((item) => (
+                          <p key={item.term}>
+                            <strong className="text-[var(--ml-text-primary)]">{item.term}</strong>{' '}
+                            <code className="font-mono text-[9.5px]">({item.formula})</code>: {item.explanation}
+                          </p>
+                        ))}
+                      </div>
+                    </details>
+                  </section>
+                );
+              })()}
 
               {/* Warnings */}
               {((cascadeResult?.ok && cascadeResult.warnings.length > 0) ||

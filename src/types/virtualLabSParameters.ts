@@ -2,6 +2,7 @@ import type {
   ComplexNumber,
   FrequencySweepConfig,
 } from './virtualLabComplexImpedance';
+import type { StabilityReportData } from './virtualLabStability';
 
 /**
  * Strongly typed two-port S-parameter, ABCD-matrix, and cascaded RF network models.
@@ -264,4 +265,6 @@ export interface TwoPortReportData {
   readonly mismatchInteractionDb?: ReadonlyArray<number | null>;
   readonly warnings: readonly string[];
   readonly assumptions: readonly string[];
+  /** Optional stability analysis summary & selected-frequency details. */
+  readonly stability?: StabilityReportData | null;
 }

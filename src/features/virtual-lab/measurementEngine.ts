@@ -12,6 +12,10 @@ import type { LinkPerformanceSummary } from '../../types/virtualLabLinkAnalysis'
 import type { TransmissionLineReportData } from '../../types/virtualLabTransmissionLine';
 import type { TwoPortReportData } from '../../types/virtualLabSParameters';
 import { formatComplex, formatFrequencyHz } from './complexImpedance';
+import {
+  formatStabilityCircleSummary,
+  getStabilityClassificationLabel,
+} from './stabilityAnalysis';
 import type {
   AmModulationAnalysis,
   ComparisonStatus,
@@ -2566,7 +2570,68 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
         }
       }
     }
-    lines.push(['Two-Port Diagnostics', 'Reciprocity / Passivity / Losslessness / Stability', `${ds.diagnostics.allReciprocal ? 'Yes' : 'No'} / ${ds.diagnostics.allPassive ? 'Yes' : 'No'} / ${ds.diagnostics.allLossless ? 'Yes' : 'No'} / Not evaluated`, '', `${ds.diagnostics.conversionSingularityCount} singularities`, ds.diagnostics.stabilityNote].map(csvCell).join(','));
+    lines.push(['Two-Port Diagnostics', 'Reciprocity / Passivity / Losslessness / Stability', `${ds.diagnostics.allReciprocal ? 'Yes' : 'No'} / ${ds.diagnostics.allPassive ? 'Yes' : 'No'} / ${ds.diagnostics.allLossless ? 'Yes' : 'No'} / ${tp.stability ? getStabilityClassificationLabel(tp.stability.summary.overallClassification) : 'Not evaluated'}`, '', `${ds.diagnostics.conversionSingularityCount} singularities`, ds.diagnostics.stabilityNote].map(csvCell).join(','));
+    if (tp.stability) {
+      const st = tp.stability;
+      const sp = st.selectedPoint;
+      const fmtNum = (v: number | null) => (v === null || !Number.isFinite(v) ? '—' : v.toFixed(4));
+      lines.push(
+        [
+          'Stability Summary',
+          st.datasetName,
+          getStabilityClassificationLabel(st.summary.overallClassification),
+          `${st.summary.unconditionallyStableCount}/${st.summary.totalPoints} unconditional`,
+          `Z0=${st.referenceImpedanceOhm} Ω; ${formatFrequencyHz(st.startHz)} → ${formatFrequencyHz(st.stopHz)}`,
+          st.summary.overallSummary,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+      lines.push(
+        [
+          'Stability @ Selected Freq',
+          formatFrequencyHz(st.selectedFrequencyHz),
+          `K=${fmtNum(sp.k)}; |Δ|=${fmtNum(sp.deltaMag)}`,
+          `μ=${fmtNum(sp.mu)}; μ'=${fmtNum(sp.muPrime)}`,
+          getStabilityClassificationLabel(sp.classification),
+          `Δ=${sp.delta ? formatComplex(sp.delta, 4) : '—'}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+      lines.push(
+        ['Stability Circle (Load Γ_L)', formatFrequencyHz(st.selectedFrequencyHz), sp.loadCircle.status, sp.loadCircle.stableRegion, '', formatStabilityCircleSummary(sp.loadCircle)]
+          .map(csvCell)
+          .join(',')
+      );
+      lines.push(
+        ['Stability Circle (Source Γ_S)', formatFrequencyHz(st.selectedFrequencyHz), sp.sourceCircle.status, sp.sourceCircle.stableRegion, '', formatStabilityCircleSummary(sp.sourceCircle)]
+          .map(csvCell)
+          .join(',')
+      );
+      if (sp.terminationAnalysis) {
+        const ta = sp.terminationAnalysis;
+        lines.push(
+          [
+            'Stability Termination',
+            `Γ_S=${formatComplex(ta.gammaS, 3)}; Γ_L=${formatComplex(ta.gammaL, 3)}`,
+            `Γ_in=${ta.gammaIn ? formatComplex(ta.gammaIn, 3) : 'singular'}`,
+            `Γ_out=${ta.gammaOut ? formatComplex(ta.gammaOut, 3) : 'singular'}`,
+            `Margin=${fmtNum(ta.stabilityMargin)}`,
+            ta.summary,
+          ]
+            .map(csvCell)
+            .join(',')
+        );
+      }
+      if (sp.diagnostics.length > 0) {
+        lines.push(
+          ['Stability Diagnostics', formatFrequencyHz(st.selectedFrequencyHz), `${sp.diagnostics.length} note(s)`, '', '', sp.diagnostics.map((d) => `${d.severity}:${d.message}`).join(' | ')]
+            .map(csvCell)
+            .join(',')
+        );
+      }
+    }
     lines.push(['Two-Port Header', 'Frequency (Hz)', 'S11 (mag ∠deg)', 'S12 (mag ∠deg)', 'S21 (mag ∠deg); S22 (mag ∠deg)', 'RL_in (dB); IL (dB); τg21 (s); A; B(Ω); C(S); D'].map(csvCell).join(','));
     for (let i = 0; i < ds.points.length; i += 1) {
       const pt = ds.points[i];
@@ -2858,14 +2923,47 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
             )
             .join('')}</tbody></table>`
         : '';
+    const stabilityStatusLabel = tp.stability
+      ? getStabilityClassificationLabel(tp.stability.summary.overallClassification)
+      : 'Not evaluated';
+    let stabilityHtml = '';
+    if (tp.stability) {
+      const st = tp.stability;
+      const sp = st.selectedPoint;
+      const fmtNum = (v: number | null) => (v === null || !Number.isFinite(v) ? '—' : v.toFixed(4));
+      const termRow = sp.terminationAnalysis
+        ? `<p class="meta"><strong>Termination Check:</strong> Γ<sub>S</sub> = ${escapeHtml(formatComplex(sp.terminationAnalysis.gammaS, 3))} (${sp.terminationAnalysis.isGammaSPassive ? 'passive' : 'active'}), Γ<sub>L</sub> = ${escapeHtml(formatComplex(sp.terminationAnalysis.gammaL, 3))} (${sp.terminationAnalysis.isGammaLPassive ? 'passive' : 'active'}) → |Γ<sub>in</sub>| = ${fmtNum(sp.terminationAnalysis.gammaInMag)}, |Γ<sub>out</sub>| = ${fmtNum(sp.terminationAnalysis.gammaOutMag)}, margin = ${fmtNum(sp.terminationAnalysis.stabilityMargin)}. <em>${escapeHtml(sp.terminationAnalysis.summary)}</em></p>`
+        : '';
+      const diagHtml =
+        sp.diagnostics.length > 0
+          ? `<ul>${sp.diagnostics.map((d) => `<li><strong>${escapeHtml(d.severity)}:</strong> ${escapeHtml(d.message)}</li>`).join('')}</ul>`
+          : '';
+      stabilityHtml = `<h3>RF Two-Port Stability Analysis (Linear Small-Signal)</h3>
+  <p class="meta"><strong>Overall (${st.summary.totalPoints} pts, ${escapeHtml(formatFrequencyHz(st.startHz))} → ${escapeHtml(formatFrequencyHz(st.stopHz))}):</strong> ${escapeHtml(getStabilityClassificationLabel(st.summary.overallClassification))} · ${escapeHtml(st.summary.overallSummary)}<br/>
+  <em>Scope: K &gt; 1 AND |Δ| &lt; 1 (or μ, μ′ &gt; 1) required for unconditional stability. Passivity is distinct from stability; nonlinear/bias stability is not modeled.</em></p>
+  <table>
+    <thead><tr><th>Metric @ ${escapeHtml(formatFrequencyHz(st.selectedFrequencyHz))}</th><th>Value</th><th>Criterion / Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Rollet Stability Factor (K)</td><td class="num">${fmtNum(sp.k)}</td><td>K &gt; 1 (requires |Δ| &lt; 1)</td></tr>
+      <tr><td>Determinant (Δ) / |Δ|</td><td class="num">${sp.delta ? escapeHtml(formatComplex(sp.delta, 4)) : '—'} (|Δ| = ${fmtNum(sp.deltaMag)})</td><td>|Δ| &lt; 1</td></tr>
+      <tr><td>Edwards–Sinsky μ / μ′</td><td class="num">${fmtNum(sp.mu)} / ${fmtNum(sp.muPrime)}</td><td>μ &gt; 1 and μ′ &gt; 1</td></tr>
+      <tr><td>Classification @ Point</td><td class="num">${escapeHtml(getStabilityClassificationLabel(sp.classification))}</td><td>${sp.unconditionalMargin !== null ? `Margin = ${sp.unconditionalMargin.toFixed(4)}` : '—'}</td></tr>
+      <tr><td>Load Stability Circle (Γ<sub>L</sub>)</td><td colspan="2">${escapeHtml(formatStabilityCircleSummary(sp.loadCircle))}</td></tr>
+      <tr><td>Source Stability Circle (Γ<sub>S</sub>)</td><td colspan="2">${escapeHtml(formatStabilityCircleSummary(sp.sourceCircle))}</td></tr>
+    </tbody>
+  </table>
+  ${termRow}
+  ${diagHtml}`;
+    }
     twoPortHtml = `<h2>Two-Port S-Parameter &amp; Cascaded Network Analysis</h2>
   <p class="meta"><strong>${escapeHtml(tp.label)}</strong> (${escapeHtml(tp.mode)}) · Z<sub>0</sub> = ${tp.referenceImpedanceOhm} Ω · Source: ${escapeHtml(ds.sourceKind)}<br/>
-  Reciprocal: ${ds.diagnostics.allReciprocal ? 'Yes' : 'No'} · Passive (I − S†S ⪰ 0): ${ds.diagnostics.allPassive ? 'Yes' : 'No'} · Lossless (S†S = I): ${ds.diagnostics.allLossless ? 'Yes' : 'No'} · Stability: Not evaluated<br/>
+  Reciprocal: ${ds.diagnostics.allReciprocal ? 'Yes' : 'No'} · Passive (I − S†S ⪰ 0): ${ds.diagnostics.allPassive ? 'Yes' : 'No'} · Lossless (S†S = I): ${ds.diagnostics.allLossless ? 'Yes' : 'No'} · Stability: ${escapeHtml(stabilityStatusLabel)}<br/>
   <em>${escapeHtml(ds.equationsNote)}</em></p>
   ${importedMetaHtml}
   ${stagesHtml}
   ${tpRows ? `<table><thead><tr><th>Frequency</th><th>S11</th><th>S21</th><th>S12</th><th>S22</th><th>RL<sub>in</sub></th><th>IL</th></tr></thead><tbody>${tpRows}</tbody></table>` : ''}
-  ${ds.points.length > sampled.length ? `<p class="meta">Showing ${sampled.length} of ${ds.points.length} frequency points (full table + ABCD matrix included in CSV export).</p>` : ''}`;
+  ${ds.points.length > sampled.length ? `<p class="meta">Showing ${sampled.length} of ${ds.points.length} frequency points (full table + ABCD matrix included in CSV export).</p>` : ''}
+  ${stabilityHtml}`;
   }
 
   const conclusionHtml = report.studentConclusion
