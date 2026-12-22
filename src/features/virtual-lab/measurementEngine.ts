@@ -10,6 +10,7 @@ import type { VirtualComponentInstance, VirtualConnection } from '../../types/vi
 import type { RfAnalysisReportData } from '../../types/virtualLabComplexImpedance';
 import type { LinkPerformanceSummary } from '../../types/virtualLabLinkAnalysis';
 import type { TransmissionLineReportData } from '../../types/virtualLabTransmissionLine';
+import type { TwoPortReportData } from '../../types/virtualLabSParameters';
 import { formatComplex, formatFrequencyHz } from './complexImpedance';
 import type {
   AmModulationAnalysis,
@@ -2056,6 +2057,7 @@ export function buildEngineeringReport(params: {
   linkSummary?: LinkPerformanceSummary | null;
   rfAnalysis?: RfAnalysisReportData | null;
   transmissionLine?: TransmissionLineReportData | null;
+  twoPortSParameters?: TwoPortReportData | null;
   studentConclusion?: string;
 }): EngineeringReportData {
   const { simulation, components, analysis } = params;
@@ -2168,6 +2170,7 @@ export function buildEngineeringReport(params: {
     linkSummary: params.linkSummary ?? null,
     rfAnalysis: params.rfAnalysis ?? null,
     transmissionLine: params.transmissionLine ?? null,
+    twoPortSParameters: params.twoPortSParameters ?? null,
     warnings: analysis.warnings,
     assumptions: params.rfAnalysis
       ? [...assumptions, ...params.rfAnalysis.assumptions.filter((a) => !assumptions.includes(a))]
@@ -2240,6 +2243,44 @@ export function buildTransmissionLineStandaloneReport(
     transmissionLine: tl,
     warnings: tl.analysis.warnings,
     assumptions: tl.analysis.assumptions,
+    studentConclusion: '',
+  };
+}
+
+/**
+ * Builds a standalone EngineeringReportData package for two-port S-parameter
+ * and cascaded RF network exports when no time-domain simulation is active.
+ */
+export function buildTwoPortStandaloneReport(
+  twoPort: TwoPortReportData
+): EngineeringReportData {
+  return {
+    generatedAtIso: new Date().toISOString(),
+    title: `Two-Port S-Parameter Analysis — ${twoPort.label}`,
+    experimentId: null,
+    experimentName:
+      twoPort.mode === 'cascade'
+        ? 'Analytical Cascaded Two-Port RF Network'
+        : 'Analytical Two-Port S-Parameter Model',
+    probedNodeName: twoPort.activeDataset.name,
+    referenceNodeName: null,
+    simulationConfig: {
+      sampleRateHz: 0,
+      sampleCount: twoPort.activeDataset.points.length,
+      durationSec: 0,
+      nyquistHz: 0,
+      dfHz: 0,
+    },
+    components: [],
+    measurements: [],
+    comparisons: [],
+    impedanceSummary: null,
+    linkSummary: null,
+    rfAnalysis: null,
+    transmissionLine: null,
+    twoPortSParameters: twoPort,
+    warnings: [...twoPort.warnings],
+    assumptions: [...twoPort.assumptions],
     studentConclusion: '',
   };
 }
@@ -2488,6 +2529,46 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
     }
   }
 
+  if (report.twoPortSParameters) {
+    const tp = report.twoPortSParameters;
+    const ds = tp.activeDataset;
+    lines.push(['Two-Port S-Parameters', 'Network', tp.label, '', tp.mode, `Active=${ds.name}; Z0=${tp.referenceImpedanceOhm} Ω; Source=${ds.sourceKind}`].map(csvCell).join(','));
+    lines.push(['Two-Port S-Parameters', 'Sweep', `${formatFrequencyHz(tp.sweepConfig.startHz)} → ${formatFrequencyHz(tp.sweepConfig.stopHz)}`, tp.sweepConfig.spacing, `${ds.points.length} pts`, ds.equationsNote].map(csvCell).join(','));
+    if (tp.cascadeStages.length >= 2) {
+      lines.push(['Two-Port Cascade', 'Stage Order', tp.cascadeStages.map((s) => s.name).join(' → '), '', `${tp.cascadeStages.length} stages`, 'Exact ABCD matrix product T_total = T1·T2·…·Tn'].map(csvCell).join(','));
+      for (let sIdx = 0; sIdx < tp.cascadeStages.length; sIdx += 1) {
+        const st = tp.cascadeStages[sIdx];
+        const pt = st.points[Math.min(tp.selectedIndex, st.points.length - 1)];
+        if (pt) {
+          lines.push(['Two-Port Stage', `${sIdx + 1}. ${st.name} @ ${formatFrequencyHz(pt.frequencyHz)}`, pt.metrics.insertionLossDb !== null && Number.isFinite(pt.metrics.insertionLossDb) ? pt.metrics.insertionLossDb.toFixed(2) : '—', 'dB (IL)', pt.diagnostics.isPassive ? 'passive' : 'non-passive', `|S11|=${pt.metrics.s11.magnitude.toFixed(4)}; |S21|=${pt.metrics.s21.magnitude.toFixed(4)} ∠${pt.metrics.s21.phaseDeg.toFixed(1)}°`].map(csvCell).join(','));
+        }
+      }
+    }
+    lines.push(['Two-Port Diagnostics', 'Reciprocity / Passivity / Losslessness / Stability', `${ds.diagnostics.allReciprocal ? 'Yes' : 'No'} / ${ds.diagnostics.allPassive ? 'Yes' : 'No'} / ${ds.diagnostics.allLossless ? 'Yes' : 'No'} / Not evaluated`, '', `${ds.diagnostics.conversionSingularityCount} singularities`, ds.diagnostics.stabilityNote].map(csvCell).join(','));
+    lines.push(['Two-Port Header', 'Frequency (Hz)', 'S11 (mag ∠deg)', 'S12 (mag ∠deg)', 'S21 (mag ∠deg); S22 (mag ∠deg)', 'RL_in (dB); IL (dB); τg21 (s); A; B(Ω); C(S); D'].map(csvCell).join(','));
+    for (let i = 0; i < ds.points.length; i += 1) {
+      const pt = ds.points[i];
+      const rlIn = pt.metrics.returnLossInDb === null ? '—' : Number.isFinite(pt.metrics.returnLossInDb) ? pt.metrics.returnLossInDb.toFixed(2) : '∞';
+      const il = pt.metrics.insertionLossDb === null ? '—' : Number.isFinite(pt.metrics.insertionLossDb) ? pt.metrics.insertionLossDb.toFixed(2) : '∞';
+      const gd = pt.groupDelay21Sec !== null && Number.isFinite(pt.groupDelay21Sec) ? pt.groupDelay21Sec.toExponential(3) : '—';
+      const abcdStr = pt.abcd
+        ? `A=${formatComplex(pt.abcd.a, 3)}; B=${formatComplex(pt.abcd.b, 2)}; C=${formatComplex(pt.abcd.c, 4)}; D=${formatComplex(pt.abcd.d, 3)}`
+        : 'ABCD=singular';
+      lines.push(
+        [
+          'Two-Port Point',
+          pt.frequencyHz.toPrecision(6),
+          `${pt.metrics.s11.magnitude.toFixed(4)} ∠${pt.metrics.s11.phaseDeg.toFixed(1)}°`,
+          `${pt.metrics.s12.magnitude.toFixed(4)} ∠${pt.metrics.s12.phaseDeg.toFixed(1)}°`,
+          `S21=${pt.metrics.s21.magnitude.toFixed(4)} ∠${pt.metrics.s21.phaseDeg.toFixed(1)}°; S22=${pt.metrics.s22.magnitude.toFixed(4)} ∠${pt.metrics.s22.phaseDeg.toFixed(1)}°`,
+          `RL=${rlIn}; IL=${il}; τg21=${gd}; ${abcdStr}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+  }
+
   for (const w of report.warnings) {
     lines.push(['Warning', '', w, '', '', ''].map(csvCell).join(','));
   }
@@ -2721,6 +2802,34 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   ${tlRows ? `<table><thead><tr><th>Frequency</th><th>l/λ</th><th>Z<sub>in</sub> (Ω)</th><th>Γ<sub>in</sub></th><th>Atten (dB)</th></tr></thead><tbody>${tlRows}</tbody></table>` : ''}`;
   }
 
+  let twoPortHtml = '';
+  if (report.twoPortSParameters) {
+    const tp = report.twoPortSParameters;
+    const ds = tp.activeDataset;
+    const sampled =
+      ds.points.length <= 20
+        ? ds.points
+        : ds.points.filter((_, idx) => idx === 0 || idx === ds.points.length - 1 || idx % Math.ceil(ds.points.length / 18) === 0);
+    const tpRows = sampled
+      .map((pt) => {
+        const rl = pt.metrics.returnLossInDb === null ? '—' : Number.isFinite(pt.metrics.returnLossInDb) ? `${pt.metrics.returnLossInDb.toFixed(2)} dB` : '∞';
+        const il = pt.metrics.insertionLossDb === null ? '—' : Number.isFinite(pt.metrics.insertionLossDb) ? `${pt.metrics.insertionLossDb.toFixed(2)} dB` : '∞';
+        return `<tr><td class="num">${escapeHtml(formatFrequencyHz(pt.frequencyHz))}</td><td class="num">${pt.metrics.s11.magnitude.toFixed(4)} ∠${pt.metrics.s11.phaseDeg.toFixed(1)}°</td><td class="num">${pt.metrics.s21.magnitude.toFixed(4)} ∠${pt.metrics.s21.phaseDeg.toFixed(1)}°</td><td class="num">${pt.metrics.s12.magnitude.toFixed(4)} ∠${pt.metrics.s12.phaseDeg.toFixed(1)}°</td><td class="num">${pt.metrics.s22.magnitude.toFixed(4)} ∠${pt.metrics.s22.phaseDeg.toFixed(1)}°</td><td class="num">${rl}</td><td class="num">${il}</td></tr>`;
+      })
+      .join('');
+    const stagesHtml =
+      tp.cascadeStages.length >= 2
+        ? `<p class="meta"><strong>Cascade Order (${tp.cascadeStages.length} stages):</strong> ${tp.cascadeStages.map((s, i) => `T<sub>${i + 1}</sub>: ${escapeHtml(s.name)}`).join(' → ')}</p>`
+        : '';
+    twoPortHtml = `<h2>Two-Port S-Parameter &amp; Cascaded Network Analysis</h2>
+  <p class="meta"><strong>${escapeHtml(tp.label)}</strong> (${escapeHtml(tp.mode)}) · Z<sub>0</sub> = ${tp.referenceImpedanceOhm} Ω · Source: ${escapeHtml(ds.sourceKind)}<br/>
+  Reciprocal: ${ds.diagnostics.allReciprocal ? 'Yes' : 'No'} · Passive (I − S†S ⪰ 0): ${ds.diagnostics.allPassive ? 'Yes' : 'No'} · Lossless (S†S = I): ${ds.diagnostics.allLossless ? 'Yes' : 'No'} · Stability: Not evaluated<br/>
+  <em>${escapeHtml(ds.equationsNote)}</em></p>
+  ${stagesHtml}
+  ${tpRows ? `<table><thead><tr><th>Frequency</th><th>S11</th><th>S21</th><th>S12</th><th>S22</th><th>RL<sub>in</sub></th><th>IL</th></tr></thead><tbody>${tpRows}</tbody></table>` : ''}
+  ${ds.points.length > sampled.length ? `<p class="meta">Showing ${sampled.length} of ${ds.points.length} frequency points (full table + ABCD matrix included in CSV export).</p>` : ''}`;
+  }
+
   const conclusionHtml = report.studentConclusion
     ? `<h2>Student Conclusion</h2><p class="conclusion">${escapeHtml(report.studentConclusion)}</p>`
     : '';
@@ -2790,6 +2899,8 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   ${rfAnalysisHtml}
 
   ${transmissionLineHtml}
+
+  ${twoPortHtml}
 
   ${warningsHtml}
 

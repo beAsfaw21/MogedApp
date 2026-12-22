@@ -7,6 +7,7 @@ import type {
 import type { RfAnalysisReportData } from './virtualLabComplexImpedance';
 import type { LinkPerformanceSummary } from './virtualLabLinkAnalysis';
 import type { TransmissionLineReportData } from './virtualLabTransmissionLine';
+import type { TwoPortReportData } from './virtualLabSParameters';
 import type { SignalWindowFunction } from './virtualLabSimulation';
 
 export type MeasurementCategory =
@@ -352,6 +353,7 @@ export interface EngineeringReportData {
   linkSummary?: LinkPerformanceSummary | null;
   rfAnalysis?: RfAnalysisReportData | null;
   transmissionLine?: TransmissionLineReportData | null;
+  twoPortSParameters?: TwoPortReportData | null;
   warnings: string[];
   assumptions: string[];
   studentConclusion: string;

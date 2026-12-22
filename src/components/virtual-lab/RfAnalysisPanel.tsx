@@ -21,6 +21,7 @@ import {
   type RfNetworkTopology,
 } from '../../types/virtualLabComplexImpedance';
 import type { TransmissionLineReportData } from '../../types/virtualLabTransmissionLine';
+import type { TwoPortReportData } from '../../types/virtualLabSParameters';
 import {
   RF_ANALYSIS_PRESETS,
   buildRfAnalysisReportData,
@@ -33,6 +34,7 @@ import {
 } from '../../features/virtual-lab/complexImpedance';
 import { SmithChart } from './SmithChart';
 import { TransmissionLinePanel } from './TransmissionLinePanel';
+import { TwoPortAnalysisPanel } from './TwoPortAnalysisPanel';
 
 const INDUCTANCE_UNITS = [
   { label: 'nH', scale: 1e-9 },
@@ -73,6 +75,8 @@ interface RfAnalysisPanelProps {
   onPrintReport?: (data: RfAnalysisReportData) => void;
   onExportTransmissionLineCsv?: (data: TransmissionLineReportData) => void;
   onPrintTransmissionLineReport?: (data: TransmissionLineReportData) => void;
+  onExportTwoPortCsv?: (data: TwoPortReportData) => void;
+  onPrintTwoPortReport?: (data: TwoPortReportData) => void;
 }
 
 /** Mini SVG magnitude/return-loss response plot across swept frequency points. */
@@ -298,8 +302,10 @@ export function RfAnalysisPanel({
   onPrintReport,
   onExportTransmissionLineCsv,
   onPrintTransmissionLineReport,
+  onExportTwoPortCsv,
+  onPrintTwoPortReport,
 }: RfAnalysisPanelProps) {
-  const [subView, setSubView] = useState<'impedance' | 'transmission-line'>('impedance');
+  const [subView, setSubView] = useState<'impedance' | 'transmission-line' | 'two-port'>('impedance');
   const defaultPreset = RF_ANALYSIS_PRESETS[0];
   const [activePresetId, setActivePresetId] = useState<string>(defaultPreset.id);
   const [networkLabel, setNetworkLabel] = useState<string>(defaultPreset.label);
@@ -484,12 +490,30 @@ export function RfAnalysisPanel({
         >
           Transmission Line
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subView === 'two-port'}
+          onClick={() => setSubView('two-port')}
+          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors ${
+            subView === 'two-port'
+              ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
+              : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
+          }`}
+        >
+          Two-Port / S-Parameters
+        </button>
       </div>
 
       {subView === 'transmission-line' ? (
         <TransmissionLinePanel
           onExportCsv={onExportTransmissionLineCsv}
           onPrintReport={onPrintTransmissionLineReport}
+        />
+      ) : subView === 'two-port' ? (
+        <TwoPortAnalysisPanel
+          onExportCsv={onExportTwoPortCsv}
+          onPrintReport={onPrintTwoPortReport}
         />
       ) : (
         <>

@@ -34,11 +34,13 @@ import type {
 } from '../../types/virtualLabSimulation';
 import type { RfAnalysisReportData } from '../../types/virtualLabComplexImpedance';
 import type { TransmissionLineReportData } from '../../types/virtualLabTransmissionLine';
+import type { TwoPortReportData } from '../../types/virtualLabSParameters';
 import {
   analyzeSimulationNode,
   buildEngineeringReport,
   buildRfStandaloneEngineeringReport,
   buildTransmissionLineStandaloneReport,
+  buildTwoPortStandaloneReport,
 } from '../../features/virtual-lab/measurementEngine';
 import {
   downloadEngineeringReportCsv,
@@ -916,6 +918,56 @@ export function OutputPanel({
                   }
                 }
                 printEngineeringReport(buildTransmissionLineStandaloneReport(tlData));
+              }}
+              onExportTwoPortCsv={(tpData: TwoPortReportData) => {
+                if (simulationResult && activeNode && components && connections) {
+                  const nodePerf = analyzeSimulationNode(
+                    simulationResult,
+                    components,
+                    connections,
+                    activeNode.componentId
+                  );
+                  if (nodePerf) {
+                    downloadEngineeringReportCsv(
+                      buildEngineeringReport({
+                        simulation: simulationResult,
+                        components,
+                        analysis: nodePerf,
+                        experimentId,
+                        experimentName,
+                        studentConclusion,
+                        twoPortSParameters: tpData,
+                      })
+                    );
+                    return;
+                  }
+                }
+                downloadEngineeringReportCsv(buildTwoPortStandaloneReport(tpData));
+              }}
+              onPrintTwoPortReport={(tpData: TwoPortReportData) => {
+                if (simulationResult && activeNode && components && connections) {
+                  const nodePerf = analyzeSimulationNode(
+                    simulationResult,
+                    components,
+                    connections,
+                    activeNode.componentId
+                  );
+                  if (nodePerf) {
+                    printEngineeringReport(
+                      buildEngineeringReport({
+                        simulation: simulationResult,
+                        components,
+                        analysis: nodePerf,
+                        experimentId,
+                        experimentName,
+                        studentConclusion,
+                        twoPortSParameters: tpData,
+                      })
+                    );
+                    return;
+                  }
+                }
+                printEngineeringReport(buildTwoPortStandaloneReport(tpData));
               }}
             />
           )}
