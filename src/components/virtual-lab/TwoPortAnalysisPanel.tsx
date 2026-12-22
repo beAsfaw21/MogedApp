@@ -95,6 +95,7 @@ import {
 import type { CascadedNoiseStageInput } from '../../types/virtualLabCascadedNoise';
 import type { MatchingReportData } from '../../types/virtualLabMatching';
 import { MatchingSynthesisSection } from './MatchingSynthesisSection';
+import { MultiportAnalysisSection } from './MultiportAnalysisSection';
 
 const FREQ_UNITS = [
   { label: 'Hz', scale: 1 },
@@ -2299,6 +2300,9 @@ export function TwoPortAnalysisPanel({
                 noiseDataset={noiseDataset}
                 onReportChange={setMatchingReportData}
               />
+
+              {/* Dedicated Multiport S-Parameter Analysis & Network Interconnection Section */}
+              <MultiportAnalysisSection />
 
               {/* Warnings */}
               {((cascadeResult?.ok && cascadeResult.warnings.length > 0) ||
