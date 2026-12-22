@@ -38,14 +38,22 @@ import {
 import {
   buildMatchingModelReportSummary,
   compareIdealVsNonIdeal,
-  exportMatchingDesignV2Json,
-  importMatchingDesignAutoJson,
 } from '../../features/virtual-lab/lossAwareMatching';
+import {
+  createDefaultToleranceConfig,
+  exportMatchingDesignV3Json,
+  importMatchingDesignV1V2V3Json,
+} from '../../features/virtual-lab/toleranceAnalysis';
 import type {
   MatchingElementModelMap,
   MatchingModelReportSummary,
 } from '../../types/virtualLabComponentModels';
+import type {
+  ToleranceAnalysisConfig,
+  ToleranceReportSummary,
+} from '../../types/virtualLabTolerance';
 import { ComponentModelEditor } from './ComponentModelEditor';
+import { ToleranceAnalysisSection } from './ToleranceAnalysisSection';
 import { getStabilityClassificationLabel } from '../../features/virtual-lab/stabilityAnalysis';
 
 const RESISTANCE_GRID = [0, 0.2, 0.5, 1, 2, 5] as const;
@@ -167,6 +175,11 @@ export function MatchingSynthesisSection({
   const [noiseAccountingMode, setNoiseAccountingMode] = useState<
     'component-thermal' | 'equivalent-noise-parameters' | 'none'
   >('component-thermal');
+  const [toleranceState, setToleranceState] = useState<{
+    candidateId: string;
+    config: ToleranceAnalysisConfig;
+  } | null>(null);
+  const [toleranceReport, setToleranceReport] = useState<ToleranceReportSummary | null>(null);
 
   const centerHz = freqVal * freqScale;
 
@@ -247,11 +260,22 @@ export function MatchingSynthesisSection({
     });
   }, [activeCandidate, activeDataset, noiseDataset, sourceGamma, loadGamma]);
 
+  const activeToleranceConfig = useMemo<ToleranceAnalysisConfig | null>(() => {
+    if (!activeCandidate) return null;
+    if (toleranceState && toleranceState.candidateId === activeCandidate.id) {
+      return toleranceState.config;
+    }
+    return createDefaultToleranceConfig(activeCandidate, {
+      targetReturnLossDb: sweepConfig.targetReturnLossDb,
+    });
+  }, [activeCandidate, sweepConfig.targetReturnLossDb, toleranceState]);
+
   // Report sync helper triggered on explicit user selection/actions
   const emitReport = (
     cand: MatchingNetworkCandidate | null,
     opt: MatchingOptimizationResult | null = null,
-    explicitModelSummary?: MatchingModelReportSummary | null
+    explicitModelSummary?: MatchingModelReportSummary | null,
+    explicitToleranceReport?: ToleranceReportSummary | null
   ) => {
     if (!onReportChange) return;
     if (!cand) {
@@ -287,6 +311,8 @@ export function MatchingSynthesisSection({
           loadGamma,
         }),
         componentModelReport: modelSummary,
+        toleranceReport:
+          explicitToleranceReport !== undefined ? explicitToleranceReport : toleranceReport,
       })
     );
   };
@@ -326,19 +352,23 @@ export function MatchingSynthesisSection({
 
   const handleExportDesign = () => {
     if (!activeCandidate || typeof document === 'undefined') return;
-    const json = exportMatchingDesignV2Json({
+    const json = exportMatchingDesignV3Json({
       candidate: activeCandidate,
       componentModels: modelMap,
       physicalTempK,
+      toleranceConfig: activeToleranceConfig,
     });
     const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `matching-${activeCandidate.topology}-v2.json`;
+    a.download = `matching-${activeCandidate.topology}-v3.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setDesignStatus({ kind: 'ok', msg: `Exported matching-${activeCandidate.topology}-v2.json (v2 schema with component models).` });
+    setDesignStatus({
+      kind: 'ok',
+      msg: `Exported matching-${activeCandidate.topology}-v3.json (v3 schema with component models & tolerance config).`,
+    });
   };
 
   const handleImportDesign = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -347,7 +377,7 @@ export function MatchingSynthesisSection({
     if (!file) return;
     try {
       const text = await file.text();
-      const res = importMatchingDesignAutoJson(text);
+      const res = importMatchingDesignV1V2V3Json(text);
       if (!res.ok || !res.candidate) {
         setDesignStatus({ kind: 'error', msg: res.error ?? 'Invalid matching design JSON.' });
         return;
@@ -356,12 +386,18 @@ export function MatchingSynthesisSection({
       setSelectedId(res.candidate.id);
       setModelMap(res.componentModels ?? {});
       if (res.physicalTempK) setPhysicalTempK(res.physicalTempK);
+      if (res.toleranceConfig) {
+        setToleranceState({ candidateId: res.candidate.id, config: res.toleranceConfig });
+      } else {
+        setToleranceState(null);
+      }
+      setToleranceReport(null);
       setOptimization(null);
       setDesignStatus({
         kind: 'ok',
-        msg: `Imported ${res.candidate.label} (${res.schemaVersion ?? 'v1'} schema verified).`,
+        msg: `Imported ${res.candidate.label} (${res.schemaVersion ?? 'v1'} schema verified${res.toleranceConfig ? ', tolerance config loaded' : ''}).`,
       });
-      emitReport(res.candidate, null);
+      emitReport(res.candidate, null, undefined, null);
     } catch {
       setDesignStatus({ kind: 'error', msg: 'Unable to read design file.' });
     }
@@ -874,6 +910,26 @@ export function MatchingSynthesisSection({
             emitReport(optCand, optRes);
           }}
           onModelReportChange={(summary) => emitReport(activeCandidate, optimization, summary)}
+        />
+      )}
+
+      {/* Tolerance, E-Series, Monte Carlo, Sensitivity & Yield Analysis */}
+      {activeCandidate && activeToleranceConfig && (
+        <ToleranceAnalysisSection
+          key={activeCandidate.id}
+          candidate={activeCandidate}
+          sweepConfig={sweepConfig}
+          modelMap={modelMap}
+          physicalTempK={physicalTempK}
+          noiseAccountingMode={noiseAccountingMode}
+          toleranceConfig={activeToleranceConfig}
+          onChangeToleranceConfig={(next) =>
+            setToleranceState({ candidateId: activeCandidate.id, config: next })
+          }
+          onToleranceReportChange={(summary) => {
+            setToleranceReport(summary);
+            emitReport(activeCandidate, optimization, undefined, summary);
+          }}
         />
       )}
 

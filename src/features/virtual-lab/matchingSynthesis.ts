@@ -2074,6 +2074,7 @@ export function buildMatchingReportData(params: {
   optimization?: MatchingOptimizationResult | null;
   tradeoff?: MatchingTradeoffComparison | null;
   componentModelReport?: import('../../types/virtualLabComponentModels').MatchingModelReportSummary | null;
+  toleranceReport?: import('../../types/virtualLabTolerance').ToleranceReportSummary | null;
 }): MatchingReportData {
   return {
     candidate: params.candidate,
@@ -2081,6 +2082,7 @@ export function buildMatchingReportData(params: {
     optimization: params.optimization ?? null,
     tradeoff: params.tradeoff ?? null,
     componentModelReport: params.componentModelReport ?? null,
+    toleranceReport: params.toleranceReport ?? null,
     assumptions: MATCHING_ASSUMPTIONS,
     limitations: MATCHING_LIMITATIONS,
   };

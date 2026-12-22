@@ -2519,6 +2519,130 @@ function appendMatchingSynthesisCsvRows(
       lines.push(['Component Model Warning', '', w, '', '', ''].map(csvCell).join(','));
     }
   }
+  if (ms.toleranceReport) {
+    const tr = ms.toleranceReport;
+    const fmtStatVal = (v: number | null, unit: 'dB' | 'Hz') => {
+      if (v === null || !Number.isFinite(v)) return '—';
+      return unit === 'Hz' ? formatFrequencyHz(v) : `${v.toFixed(3)} dB`;
+    };
+    lines.push(
+      [
+        'Tolerance Analysis Summary',
+        `Seed=${tr.seed}`,
+        `Samples=${tr.sampleCountRequested} (valid=${tr.validSampleCount}, invalid=${tr.invalidSampleCount})`,
+        `T_phys=${tr.physicalTempK} K; NoiseMode=${tr.noiseAccountingMode}`,
+        `Yield=${tr.yield.estimatedYieldPct !== null ? `${tr.yield.estimatedYieldPct.toFixed(2)}%` : '—'} (${tr.yield.passingSamples}/${tr.yield.validSamples} valid passing)`,
+        `WorstCase=${tr.worstCase.strategy} (${tr.worstCase.evaluatedCornerCount}/${tr.worstCase.totalPossibleCorners} corners; exhaustive=${tr.worstCase.isExhaustiveGlobalSearch ? 'yes' : 'no'})`,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+    for (const cfg of tr.configuredEntries) {
+      lines.push(
+        [
+          'Tolerance Config',
+          cfg.elementLabel,
+          `${cfg.parameter} nom=${cfg.nominalValue.toPrecision(5)} ${cfg.unit}`,
+          cfg.toleranceSummary,
+          cfg.distributionSummary,
+          cfg.eSeriesSummary ?? 'No E-series rounding',
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const pv of tr.preferredValues) {
+      lines.push(
+        [
+          'E-Series Preferred Value',
+          pv.elementLabel,
+          `${pv.series} (${pv.usedAsCenter ? 'Used as analysis center' : 'Reference only'})`,
+          `Req=${pv.requestedNominal.toPrecision(5)} ${pv.unit} -> Sel=${pv.selectedValue.toPrecision(5)} ${pv.unit}`,
+          `Δ=${pv.relativeDeviationPct >= 0 ? '+' : ''}${pv.relativeDeviationPct.toFixed(3)}%`,
+          pv.note,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const st of tr.statistics) {
+      lines.push(
+        [
+          'Tolerance Statistic',
+          st.label,
+          `valid=${st.validCount}; invalid=${st.invalidCount}; nonFinite=${st.nonFiniteCount}`,
+          `nom=${st.nominalIsInfinite ? '∞' : fmtStatVal(st.nominalValue, st.unit)}`,
+          `min=${fmtStatVal(st.min, st.unit)}; max=${fmtStatVal(st.max, st.unit)}; mean=${fmtStatVal(st.mean, st.unit)}; std=${fmtStatVal(st.stdDev, st.unit)}`,
+          `P5=${fmtStatVal(st.p5, st.unit)}; P50=${fmtStatVal(st.p50, st.unit)}; P95=${fmtStatVal(st.p95, st.unit)}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const mKey of Object.keys(tr.worstCase.metrics) as Array<keyof typeof tr.worstCase.metrics>) {
+      const wm = tr.worstCase.metrics[mKey];
+      lines.push(
+        [
+          'Tolerance Worst-Case',
+          wm.label,
+          `strategy=${tr.worstCase.strategy}; exhaustive=${tr.worstCase.isExhaustiveGlobalSearch ? 'yes' : 'no'}`,
+          `min=${fmtStatVal(wm.minValue, wm.unit)} (${wm.minCornerLabel ?? '—'})`,
+          `max=${fmtStatVal(wm.maxValue, wm.unit)} (${wm.maxCornerLabel ?? '—'})`,
+          `valid=${wm.validCount}; invalid=${wm.invalidCount}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const s of tr.topSensitivities) {
+      lines.push(
+        [
+          'Tolerance Sensitivity',
+          `${s.elementLabel}.${s.parameter}`,
+          s.metricLabel,
+          `S=${s.normalizedSensitivity !== null ? s.normalizedSensitivity.toFixed(4) : '—'}`,
+          `dy/dx=${s.rawDerivative !== null ? s.rawDerivative.toExponential(3) : '—'} (Δ=${(s.perturbationRelative * 100).toFixed(2)}%)`,
+          s.interpretation,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const crit of tr.yield.perCriterion) {
+      lines.push(
+        [
+          'Tolerance Yield Criterion',
+          crit.label,
+          `${crit.operator === 'gte' ? '>=' : '<='} ${crit.unit === 'Hz' ? formatFrequencyHz(crit.threshold) : `${crit.threshold} dB`}`,
+          `pass=${crit.passCount}; fail=${crit.failCount}; unavail=${crit.unavailableCount}`,
+          `passRate=${crit.passRatePct !== null ? `${crit.passRatePct.toFixed(2)}%` : '—'}`,
+          tr.yield.assumptionsNote,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const diag of tr.invalidDiagnosticsSample) {
+      lines.push(
+        [
+          'Tolerance Invalid Sample',
+          `#${diag.sampleIndex}`,
+          diag.kind,
+          diag.reason,
+          '',
+          '',
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+    for (const a of tr.assumptions) {
+      lines.push(['Tolerance Assumption', '', a, '', '', ''].map(csvCell).join(','));
+    }
+    for (const l of tr.limitations) {
+      lines.push(['Tolerance Limitation', '', l, '', '', ''].map(csvCell).join(','));
+    }
+  }
   for (const a of ms.assumptions) {
     lines.push(['Matching Assumption', '', a, '', '', ''].map(csvCell).join(','));
   }
@@ -2600,6 +2724,70 @@ function renderMatchingSynthesisHtml(ms: MatchingReportData): string {
   }
   ${cm.warnings.length ? `<p class="meta"><strong>Component Model Warnings:</strong> ${cm.warnings.map(escapeHtml).join(' ')}</p>` : ''}`
     : '';
+  const trRep = ms.toleranceReport;
+  const fmtTolVal = (v: number | null, unit: 'dB' | 'Hz') => {
+    if (v === null || !Number.isFinite(v)) return '—';
+    return unit === 'Hz' ? escapeHtml(formatFrequencyHz(v)) : `${v.toFixed(2)} dB`;
+  };
+  const toleranceHtml = trRep
+    ? `<h4>Tolerance, Sensitivity &amp; Manufacturing Yield Analysis</h4>
+  <p class="meta">Seed: <strong>${trRep.seed}</strong> · Samples: <strong>${trRep.sampleCountRequested}</strong> (${trRep.validSampleCount} valid, ${trRep.invalidSampleCount} invalid) · Estimated Yield: <strong>${trRep.yield.estimatedYieldPct !== null ? `${trRep.yield.estimatedYieldPct.toFixed(2)}%` : '—'}</strong> (${trRep.yield.passingSamples}/${trRep.yield.validSamples} valid passing) · Worst-case: <strong>${escapeHtml(trRep.worstCase.strategy)}</strong> (${trRep.worstCase.evaluatedCornerCount}/${trRep.worstCase.totalPossibleCorners} corners; ${trRep.worstCase.isExhaustiveGlobalSearch ? 'exhaustive global' : 'bounded non-exhaustive'})</p>
+  <table>
+    <thead><tr><th>Element</th><th>Parameter</th><th>Nominal</th><th>Tolerance</th><th>Distribution</th><th>E-Series</th></tr></thead>
+    <tbody>
+      ${trRep.configuredEntries
+        .map(
+          (e) =>
+            `<tr><td>${escapeHtml(e.elementLabel)}</td><td>${escapeHtml(e.parameter)}</td><td class="num">${e.nominalValue.toPrecision(5)} ${escapeHtml(e.unit)}</td><td>${escapeHtml(e.toleranceSummary)}</td><td>${escapeHtml(e.distributionSummary)}</td><td>${escapeHtml(e.eSeriesSummary ?? '—')}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Metric</th><th>Nominal</th><th>Min / Max</th><th>Mean ± σ</th><th>P5 / P50 / P95</th><th>Valid / Invalid</th></tr></thead>
+    <tbody>
+      ${trRep.statistics
+        .map(
+          (s) =>
+            `<tr><td>${escapeHtml(s.label)}</td><td class="num">${s.nominalIsInfinite ? '∞' : fmtTolVal(s.nominalValue, s.unit)}</td><td class="num">${fmtTolVal(s.min, s.unit)} / ${fmtTolVal(s.max, s.unit)}</td><td class="num">${fmtTolVal(s.mean, s.unit)} ± ${s.stdDev !== null && Number.isFinite(s.stdDev) ? (s.unit === 'Hz' ? escapeHtml(formatFrequencyHz(s.stdDev)) : `${s.stdDev.toFixed(2)} dB`) : '—'}</td><td class="num">${fmtTolVal(s.p5, s.unit)} / ${fmtTolVal(s.p50, s.unit)} / ${fmtTolVal(s.p95, s.unit)}</td><td class="num">${s.validCount} / ${s.invalidCount}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>
+  ${
+    trRep.yield.perCriterion.length
+      ? `<table>
+    <thead><tr><th>Acceptance Criterion</th><th>Limit</th><th>Pass / Fail / Unavail</th><th>Pass Rate</th></tr></thead>
+    <tbody>
+      ${trRep.yield.perCriterion
+        .map(
+          (cr) =>
+            `<tr><td>${escapeHtml(cr.label)}</td><td class="num">${cr.operator === 'gte' ? '≥' : '≤'} ${cr.unit === 'Hz' ? escapeHtml(formatFrequencyHz(cr.threshold)) : `${cr.threshold} dB`}</td><td class="num">${cr.passCount} / ${cr.failCount} / ${cr.unavailableCount}</td><td class="num">${cr.passRatePct !== null ? `${cr.passRatePct.toFixed(2)}%` : '—'}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>`
+      : ''
+  }
+  ${
+    trRep.topSensitivities.length
+      ? `<table>
+    <thead><tr><th>Component.Param</th><th>Metric</th><th>Normalized S<sub>y,x</sub></th><th>∂y/∂x</th></tr></thead>
+    <tbody>
+      ${trRep.topSensitivities
+        .map(
+          (s) =>
+            `<tr><td>${escapeHtml(s.elementLabel)}.${escapeHtml(s.parameter)}</td><td>${escapeHtml(s.metricLabel)}</td><td class="num">${s.normalizedSensitivity !== null ? s.normalizedSensitivity.toFixed(4) : '—'}</td><td class="num">${s.rawDerivative !== null ? s.rawDerivative.toExponential(3) : '—'}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>`
+      : ''
+  }
+  <p class="meta"><strong>Worst-Case Strategy:</strong> ${escapeHtml(trRep.worstCase.strategyDescription)}</p>
+  <p class="meta"><strong>Tolerance Assumptions:</strong> ${trRep.assumptions.map(escapeHtml).join(' ')}</p>
+  <p class="meta"><strong>Tolerance Limitations:</strong> ${trRep.limitations.map(escapeHtml).join(' ')}</p>`
+    : '';
   return `<h3>Automated RF Impedance-Matching Network Synthesis</h3>
   <p class="meta"><strong>${escapeHtml(c.label)}</strong> · Topology: ${escapeHtml(c.topology)} (${escapeHtml(c.responseKind)}) · f<sub>0</sub> = ${escapeHtml(formatFrequencyHz(c.centerFrequencyHz))} · Z<sub>0</sub> = ${c.referenceImpedanceOhm} Ω<br/>
   Z<sub>S</sub> = ${escapeHtml(formatComplex(c.sourceImpedance, 3))} Ω · Z<sub>L</sub> = ${escapeHtml(formatComplex(c.loadImpedance, 3))} Ω · Target Z<sub>in</sub> = Z<sub>S</sub>* = ${escapeHtml(formatComplex(c.targetInputImpedance, 3))} Ω · ${c.isLossless ? 'Ideal lossless network' : 'Includes explicit resistive loss'}</p>
@@ -2616,6 +2804,7 @@ function renderMatchingSynthesisHtml(ms: MatchingReportData): string {
   ${elemRows ? `<table><thead><tr><th>Element</th><th>Kind</th><th>Placement</th><th>Value / Electrical Length</th><th>Model</th></tr></thead><tbody>${elemRows}</tbody></table>` : ''}
   ${tradeoffHtml}
   ${modelHtml}
+  ${toleranceHtml}
   ${assumptionsHtml}
   ${limitationsHtml}`;
 }
