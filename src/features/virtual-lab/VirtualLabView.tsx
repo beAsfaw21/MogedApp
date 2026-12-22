@@ -54,9 +54,14 @@ import {
   validateCircuitDesignSnapshot,
 } from './designEngine';
 import {
-  createInitialVirtualLabState,
-  virtualLabReducer,
-} from './virtualLabState';
+  canRedo,
+  canUndo,
+  createInitialStateWithHistory,
+  getRedoLabel,
+  getUndoLabel,
+  resolveHistoryShortcut,
+  virtualLabHistoryReducer,
+} from './undoRedo';
 import { useRealtimeVirtualLab } from './useRealtimeVirtualLab';
 import type {
   PendingConnectionDraft,
@@ -91,11 +96,14 @@ interface VirtualLabViewProps {
 }
 
 export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
-  const [state, dispatch] = useReducer(
-    virtualLabReducer,
+  const [historyState, dispatch] = useReducer(
+    (prev: Parameters<typeof virtualLabHistoryReducer>[0], action: Parameters<typeof virtualLabHistoryReducer>[1]) =>
+      virtualLabHistoryReducer(prev, action),
     undefined,
-    createInitialVirtualLabState
+    () => createInitialStateWithHistory()
   );
+  const state = historyState.workspace;
+  const history = historyState.history;
 
   // Desktop panel collapse states
   const [showDesktopLibrary, setShowDesktopLibrary] = useState(true);
@@ -957,6 +965,53 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
     dispatch({ type: 'CLEAR_MESSAGES' });
   }, []);
 
+  const undoAvailable = canUndo(history);
+  const redoAvailable = canRedo(history);
+  const undoLabel = getUndoLabel(history);
+  const redoLabel = getRedoLabel(history);
+
+  const handleUndo = useCallback(() => {
+    if (!canUndo(history)) return;
+    realtime.resetSimulation();
+    dispatch({ type: 'UNDO' });
+  }, [history, realtime]);
+
+  const handleRedo = useCallback(() => {
+    if (!canRedo(history)) return;
+    realtime.resetSimulation();
+    dispatch({ type: 'REDO' });
+  }, [history, realtime]);
+
+  const isOverlayOpen =
+    showDesignsLibrary ||
+    showExperimentLibrary ||
+    saveModalState !== null ||
+    pendingDeleteDesign !== null ||
+    pendingReplaceAction !== null ||
+    diagnosticsDialog !== null;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isOverlayOpen) return;
+      const direction = resolveHistoryShortcut(event);
+      if (!direction) return;
+      if (direction === 'undo') {
+        if (!canUndo(history)) return;
+        event.preventDefault();
+        realtime.resetSimulation();
+        dispatch({ type: 'UNDO' });
+      } else {
+        if (!canRedo(history)) return;
+        event.preventDefault();
+        realtime.resetSimulation();
+        dispatch({ type: 'REDO' });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [history, isOverlayOpen, realtime]);
+
   const mobileTabs = useMemo(() => {
     const base: Array<{
       id: ResponsivePanelTab;
@@ -1024,6 +1079,12 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           onChangeSpeed={realtime.setSpeed}
           onReset={handleResetWorkspace}
           onClear={handleClearWorkspace}
+          canUndo={undoAvailable}
+          canRedo={redoAvailable}
+          undoLabel={undoLabel}
+          redoLabel={redoLabel}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
         />
 
         {designFeedback && (

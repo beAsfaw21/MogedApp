@@ -8,10 +8,12 @@ import {
   PanelRight,
   Pause,
   Play,
+  Redo2,
   RotateCcw,
   Save,
   TimerReset,
   Trash2,
+  Undo2,
   X,
 } from 'lucide-react';
 import type { VirtualLabRunState } from '../../types/virtualLab';
@@ -52,6 +54,12 @@ interface ExperimentToolbarProps {
   onChangeSpeed?: (speed: RealtimeSpeed) => void;
   onReset: () => void;
   onClear: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  undoLabel?: string | null;
+  redoLabel?: string | null;
+  onUndo?: () => void;
+  onRedo?: () => void;
 }
 
 export function ExperimentToolbar({
@@ -85,6 +93,12 @@ export function ExperimentToolbar({
   onChangeSpeed,
   onReset,
   onClear,
+  canUndo = false,
+  canRedo = false,
+  undoLabel = null,
+  redoLabel = null,
+  onUndo,
+  onRedo,
 }: ExperimentToolbarProps) {
   const [confirmClear, setConfirmClear] = useState(false);
 
@@ -263,6 +277,47 @@ export function ExperimentToolbar({
                 }`}
               >
                 <span className="truncate">{activeExperimentLabel}</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        {(onUndo || onRedo) && !isDesignsOpen && !isLibraryOpen && (
+          <div
+            className="flex items-center gap-0.5 pr-1 sm:pr-2 border-r border-[var(--ml-border)]"
+            role="group"
+            aria-label="Circuit editing history"
+          >
+            {onUndo && (
+              <button
+                type="button"
+                onClick={onUndo}
+                disabled={!canUndo}
+                aria-label={undoLabel ? `Undo: ${undoLabel}` : 'Undo'}
+                title={
+                  canUndo && undoLabel
+                    ? `Undo: ${undoLabel} (Ctrl+Z)`
+                    : 'Nothing to undo (Ctrl+Z)'
+                }
+                className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-transparent text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              >
+                <Undo2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+            {onRedo && (
+              <button
+                type="button"
+                onClick={onRedo}
+                disabled={!canRedo}
+                aria-label={redoLabel ? `Redo: ${redoLabel}` : 'Redo'}
+                title={
+                  canRedo && redoLabel
+                    ? `Redo: ${redoLabel} (Ctrl+Y / Ctrl+Shift+Z)`
+                    : 'Nothing to redo (Ctrl+Y / Ctrl+Shift+Z)'
+                }
+                className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-transparent text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              >
+                <Redo2 className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </div>
