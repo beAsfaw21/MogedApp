@@ -79,6 +79,15 @@ import {
   findAlignedSParameterPoint,
 } from '../../features/virtual-lab/noiseParameters';
 import { analyzeTwoPortStabilityPoint } from '../../features/virtual-lab/stabilityAnalysis';
+import {
+  CascadedNoiseAnalysisSection,
+  type CascadedNoiseStageDraft,
+} from './CascadedNoiseAnalysisSection';
+import {
+  analyzeCascadedNoise,
+  buildCascadedNoiseReportData,
+} from '../../features/virtual-lab/cascadedNoiseAnalysis';
+import type { CascadedNoiseStageInput } from '../../types/virtualLabCascadedNoise';
 
 const FREQ_UNITS = [
   { label: 'Hz', scale: 1 },
@@ -212,6 +221,10 @@ export function TwoPortAnalysisPanel({
   const [noiseSelectedIdx, setNoiseSelectedIdx] = useState(0);
   const [noiseTargetsDb, setNoiseTargetsDb] = useState<number[]>([1.0, 1.5, 2.0, 3.0]);
   const [newGainTargetInput, setNewGainTargetInput] = useState('3');
+
+  // Mismatch-aware cascaded RF noise-wave analysis state
+  const [cascadeNoiseDrafts, setCascadeNoiseDrafts] = useState<CascadedNoiseStageDraft[]>([]);
+  const [cascadeNoiseSelectedIdx, setCascadeNoiseSelectedIdx] = useState(0);
 
   const applyPreset = (id: string) => {
     const preset = TWO_PORT_PRESETS.find((p) => p.id === id);
@@ -521,6 +534,50 @@ export function TwoPortAnalysisPanel({
     });
   }, [activeDataset, loadGamma, noiseDataset, noiseSelectedIdx, noiseTargetsDb, sourceGamma]);
 
+  const availableCascadeSParamDatasets = useMemo(() => {
+    const list: TwoPortDataset[] = [];
+    if (activeDataset) list.push(activeDataset);
+    for (const d of stageBuild.datasets) {
+      if (!list.some((x) => x.id === d.id)) list.push(d);
+    }
+    return list;
+  }, [activeDataset, stageBuild.datasets]);
+
+  const resolvedCascadeNoiseStages = useMemo<CascadedNoiseStageInput[]>(() => {
+    const out: CascadedNoiseStageInput[] = [];
+    for (const dr of cascadeNoiseDrafts) {
+      const sDs = availableCascadeSParamDatasets.find((d) => d.id === dr.sParamDatasetId);
+      if (!sDs || !dr.noiseDataset) continue;
+      out.push({
+        id: dr.id,
+        name: dr.name,
+        sParameterDataset: sDs,
+        noiseDataset: dr.noiseDataset,
+      });
+    }
+    return out;
+  }, [availableCascadeSParamDatasets, cascadeNoiseDrafts]);
+
+  const cascadeNoiseResult = useMemo(() => {
+    if (resolvedCascadeNoiseStages.length === 0) return null;
+    return analyzeCascadedNoise({
+      stages: resolvedCascadeNoiseStages,
+      referenceImpedanceOhm: activeZ0Ohm,
+      sourceGamma,
+      loadGamma,
+    });
+  }, [activeZ0Ohm, loadGamma, resolvedCascadeNoiseStages, sourceGamma]);
+
+  const cascadedNoiseReportData = useMemo(() => {
+    if (!cascadeNoiseResult || resolvedCascadeNoiseStages.length === 0) return null;
+    return buildCascadedNoiseReportData({
+      label: `${label} — Noise-Wave Cascade`,
+      stages: resolvedCascadeNoiseStages,
+      result: cascadeNoiseResult,
+      selectedIndex: cascadeNoiseSelectedIdx,
+    });
+  }, [cascadeNoiseResult, cascadeNoiseSelectedIdx, label, resolvedCascadeNoiseStages]);
+
   const reportData = useMemo(() => {
     if (!activeDataset) return null;
     return buildTwoPortReportData({
@@ -538,8 +595,9 @@ export function TwoPortAnalysisPanel({
       stability: stabilityReportData,
       gain: gainReportData,
       noiseParameters: noiseReportData,
+      cascadedNoise: cascadedNoiseReportData,
     });
-  }, [activeDataset, activeZ0Ohm, cascadeResult, gainReportData, isInspectingCombined, label, mode, noiseReportData, safeIdx, stabilityReportData, stageBuild.datasets, sweep]);
+  }, [activeDataset, activeZ0Ohm, cascadeResult, cascadedNoiseReportData, gainReportData, isInspectingCombined, label, mode, noiseReportData, safeIdx, stabilityReportData, stageBuild.datasets, sweep]);
 
   const startUnit = pickFreqUnit(sweep.startHz);
   const stopUnit = pickFreqUnit(sweep.stopHz);
@@ -2021,6 +2079,23 @@ export function TwoPortAnalysisPanel({
                 targetNfValuesDb={noiseTargetsDb}
                 onChangeTargetNfValuesDb={setNoiseTargetsDb}
                 noiseReportData={noiseReportData}
+              />
+
+              {/* Dedicated Mismatch-Aware Cascaded RF Noise-Wave Analysis Section */}
+              <CascadedNoiseAnalysisSection
+                availableSParamDatasets={availableCascadeSParamDatasets}
+                sharedNoiseDataset={noiseDataset}
+                referenceImpedanceOhm={activeZ0Ohm}
+                sourceGamma={sourceGamma}
+                loadGamma={loadGamma}
+                onChangeSourceGamma={setSourceGamma}
+                onChangeLoadGamma={setLoadGamma}
+                stageDrafts={cascadeNoiseDrafts}
+                onChangeStageDrafts={setCascadeNoiseDrafts}
+                selectedFreqIndex={cascadeNoiseSelectedIdx}
+                onChangeSelectedFreqIndex={setCascadeNoiseSelectedIdx}
+                resolvedStages={resolvedCascadeNoiseStages}
+                analysisResult={cascadeNoiseResult}
               />
 
               {/* Warnings */}

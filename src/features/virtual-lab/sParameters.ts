@@ -22,6 +22,7 @@ import type {
   TwoPortStageConfig,
 } from '../../types/virtualLabSParameters';
 import type { NoiseParameterReportData } from '../../types/virtualLabNoiseParameters';
+import type { CascadedNoiseReportData } from '../../types/virtualLabCascadedNoise';
 import {
   complex,
   complexAdd,
@@ -1214,6 +1215,7 @@ export function buildTwoPortReportData(params: {
   stability?: StabilityReportData | null;
   gain?: GainReportData | null;
   noiseParameters?: NoiseParameterReportData | null;
+  cascadedNoise?: CascadedNoiseReportData | null;
 }): TwoPortReportData {
   return {
     label: params.label,
@@ -1236,6 +1238,7 @@ export function buildTwoPortReportData(params: {
     ...(params.stability ? { stability: params.stability } : {}),
     ...(params.gain ? { gain: params.gain } : {}),
     ...(params.noiseParameters ? { noiseParameters: params.noiseParameters } : {}),
+    ...(params.cascadedNoise ? { cascadedNoise: params.cascadedNoise } : {}),
   };
 }
 

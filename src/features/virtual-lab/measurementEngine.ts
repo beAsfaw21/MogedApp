@@ -12,6 +12,7 @@ import type { LinkPerformanceSummary } from '../../types/virtualLabLinkAnalysis'
 import type { TransmissionLineReportData } from '../../types/virtualLabTransmissionLine';
 import type { TwoPortReportData } from '../../types/virtualLabSParameters';
 import type { NoiseParameterReportData } from '../../types/virtualLabNoiseParameters';
+import type { CascadedNoiseReportData } from '../../types/virtualLabCascadedNoise';
 import { formatComplex, formatFrequencyHz } from './complexImpedance';
 import {
   formatStabilityCircleSummary,
@@ -2288,6 +2289,7 @@ export function buildTwoPortStandaloneReport(
     assumptions: [
       ...twoPort.assumptions,
       ...(twoPort.noiseParameters?.assumptions ?? []),
+      ...(twoPort.cascadedNoise?.assumptions ?? []),
     ],
     studentConclusion: '',
   };
@@ -2330,6 +2332,154 @@ export function buildNoiseParametersStandaloneReport(
     assumptions: [...noise.assumptions],
     studentConclusion: '',
   };
+}
+
+/**
+ * Builds a standalone EngineeringReportData package for mismatch-aware
+ * cascaded RF noise-wave analysis when no time-domain simulation is active.
+ */
+export function buildCascadedNoiseStandaloneReport(
+  cascade: CascadedNoiseReportData,
+  labelOverride?: string
+): EngineeringReportData {
+  return {
+    generatedAtIso: new Date().toISOString(),
+    title: `Cascaded RF Noise-Wave Analysis — ${labelOverride ?? cascade.label}`,
+    experimentId: null,
+    experimentName: 'Mismatch-Aware Cascaded Two-Port Noise-Wave Analysis',
+    probedNodeName: cascade.label,
+    referenceNodeName: null,
+    simulationConfig: {
+      sampleRateHz: 0,
+      sampleCount: cascade.points.length,
+      durationSec: 0,
+      nyquistHz: 0,
+      dfHz: 0,
+    },
+    components: [],
+    measurements: [],
+    comparisons: [],
+    impedanceSummary: null,
+    linkSummary: null,
+    rfAnalysis: null,
+    transmissionLine: null,
+    twoPortSParameters: null,
+    cascadedNoise: cascade,
+    warnings: cascade.diagnostics
+      .filter((d) => d.severity === 'warning' || d.severity === 'error')
+      .map((d) => d.message),
+    assumptions: [...cascade.assumptions],
+    studentConclusion: '',
+  };
+}
+
+function appendCascadedNoiseCsvRows(
+  lines: string[],
+  cn: CascadedNoiseReportData
+): void {
+  const pt = cn.selectedPoint;
+  lines.push(
+    [
+      'Cascaded Noise Summary',
+      cn.label,
+      `${cn.stages.length} stages`,
+      `Z0=${cn.referenceImpedanceOhm} Ω; T0=${cn.referenceTempK} K`,
+      `ΓS=${formatComplex(cn.sourceGamma, 4)}; ΓL=${formatComplex(cn.loadGamma, 4)}`,
+      `${cn.sweepSummary.validPointCount}/${cn.sweepSummary.totalPointCount} valid; excluded=${cn.excludedFrequenciesHz.length}; singular=${cn.sweepSummary.singularPointCount}; unstable=${cn.sweepSummary.unstablePointCount}`,
+    ]
+      .map(csvCell)
+      .join(',')
+  );
+  for (const st of cn.stages) {
+    lines.push(
+      [
+        'Cascaded Noise Stage Config',
+        `#${st.position} ${st.name}`,
+        `S=${st.sParamDatasetName} (${st.sParamSourceKind})`,
+        `Noise=${st.noiseDatasetName} (${st.noiseSourceKind})`,
+        `Z0=${st.referenceImpedanceOhm} Ω`,
+        '',
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+  lines.push(
+    [
+      'Cascaded Noise @ Selected Freq',
+      formatFrequencyHz(cn.selectedFrequencyHz),
+      pt.totalNoiseFigureDb !== null ? `NF=${pt.totalNoiseFigureDb.toFixed(4)} dB (F=${pt.totalNoiseFactor?.toFixed(6) ?? '—'})` : pt.status,
+      `GA=${pt.availableGain?.db != null ? `${pt.availableGain.db.toFixed(2)} dB` : '—'}; GP=${pt.operatingGain?.db != null ? `${pt.operatingGain.db.toFixed(2)} dB` : '—'}; GT=${pt.transducerGain?.db != null ? `${pt.transducerGain.db.toFixed(2)} dB` : '—'}`,
+      pt.equivalentNoiseParameters?.status === 'valid'
+        ? `Eq: NFmin=${pt.equivalentNoiseParameters.nfMinDb?.toFixed(3)} dB; Γopt=${formatComplex(pt.equivalentNoiseParameters.gammaOpt!, 3)}; Rn=${pt.equivalentNoiseParameters.rnOhm?.toFixed(2)} Ω`
+        : `Eq: ${pt.equivalentNoiseParameters?.status ?? 'unavailable'}`,
+      pt.friisReference?.status === 'valid'
+        ? `Friis Ref=${pt.friisReference.totalNoiseFigureDb?.toFixed(4)} dB (Δ=${pt.friisReference.deltaVsWaveDb?.toFixed(4)} dB)`
+        : 'Friis=unavailable',
+    ]
+      .map(csvCell)
+      .join(',')
+  );
+  lines.push(
+    [
+      'Cascaded Noise PSD',
+      formatFrequencyHz(cn.selectedFrequencyHz),
+      `kBT0=${pt.availableSourceNoisePsdWPerHz.toExponential(3)} W/Hz`,
+      `SrcOut=${pt.sourceOutputNoisePsdWPerHz !== null ? pt.sourceOutputNoisePsdWPerHz.toExponential(3) : '—'} W/Hz`,
+      `IntOut=${pt.internalOutputNoisePsdWPerHz !== null ? pt.internalOutputNoisePsdWPerHz.toExponential(3) : '—'} W/Hz`,
+      `TotOut=${pt.totalOutputNoisePsdWPerHz !== null ? pt.totalOutputNoisePsdWPerHz.toExponential(3) : '—'} W/Hz`,
+    ]
+      .map(csvCell)
+      .join(',')
+  );
+  for (const sc of pt.stageContributions) {
+    lines.push(
+      [
+        'Cascaded Noise Contribution',
+        `#${sc.position} ${sc.stageName}`,
+        `StandaloneNF=${sc.standaloneMatchedNfDb !== null ? sc.standaloneMatchedNfDb.toFixed(3) : '—'} dB`,
+        `GA=${sc.availableGain?.db != null ? `${sc.availableGain.db.toFixed(2)} dB` : '—'}`,
+        `ΔF_in=${sc.inputReferredExcessF.toFixed(6)} (${sc.excessNoiseContributionPercent !== null ? `${sc.excessNoiseContributionPercent.toFixed(2)}%` : '—'})`,
+        `CumulNF=${sc.cumulativeNoiseFigureDb !== null ? `${sc.cumulativeNoiseFigureDb.toFixed(3)} dB` : '—'}; Stab=${getStabilityClassificationLabel(sc.stageStability.classification)}; ${sc.mismatchNote}`,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+  for (const d of cn.diagnostics) {
+    lines.push(
+      ['Cascaded Noise Diagnostic', d.code, d.message, '', d.severity, d.suggestion ?? '']
+        .map(csvCell)
+        .join(',')
+    );
+  }
+}
+
+function renderCascadedNoiseHtml(cn: CascadedNoiseReportData): string {
+  const pt = cn.selectedPoint;
+  const stageRows = pt.stageContributions
+    .map(
+      (sc) =>
+        `<tr><td>#${sc.position} ${escapeHtml(sc.stageName)}${sc.stageId === pt.dominantStageId ? ' <strong>(Dominant)</strong>' : ''}</td><td class="num">${sc.availableGain?.db != null ? `${sc.availableGain.db.toFixed(2)} dB` : '—'}</td><td class="num">${sc.standaloneMatchedNfDb !== null ? `${sc.standaloneMatchedNfDb.toFixed(3)} dB` : '—'}</td><td class="num">${sc.inputReferredExcessF.toFixed(5)}</td><td class="num">${sc.excessNoiseContributionPercent !== null ? `${sc.excessNoiseContributionPercent.toFixed(1)}%` : '—'}</td><td class="num">${sc.cumulativeNoiseFigureDb !== null ? `${sc.cumulativeNoiseFigureDb.toFixed(3)} dB` : '—'}</td><td><small>${escapeHtml(getStabilityClassificationLabel(sc.stageStability.classification))} · ${escapeHtml(sc.mismatchNote)}</small></td></tr>`
+    )
+    .join('');
+  const eq = pt.equivalentNoiseParameters;
+  const friis = pt.friisReference;
+  return `<h3>Mismatch-Aware Cascaded RF Noise-Wave Analysis</h3>
+  <p class="meta"><strong>${escapeHtml(cn.label)}</strong> · ${cn.stages.length} stages · Z<sub>0</sub> = ${cn.referenceImpedanceOhm} Ω · T<sub>0</sub> = ${cn.referenceTempK} K · f = ${escapeHtml(formatFrequencyHz(cn.selectedFrequencyHz))}<br/>
+  Γ<sub>S</sub> = ${escapeHtml(formatComplex(cn.sourceGamma, 4))} · Γ<sub>L</sub> = ${escapeHtml(formatComplex(cn.loadGamma, 4))} · Valid points: ${cn.sweepSummary.validPointCount}/${cn.sweepSummary.totalPointCount} · Excluded unaligned: ${cn.excludedFrequenciesHz.length}</p>
+  <table>
+    <thead><tr><th>Metric</th><th>Value</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Total Noise Figure (Noise-Wave)</td><td class="num">${pt.totalNoiseFigureDb !== null ? `${pt.totalNoiseFigureDb.toFixed(3)} dB` : '—'}</td><td>F = ${pt.totalNoiseFactor !== null ? pt.totalNoiseFactor.toFixed(5) : escapeHtml(pt.status)}</td></tr>
+      <tr><td>Matched Friis Reference</td><td class="num">${friis?.totalNoiseFigureDb != null ? `${friis.totalNoiseFigureDb.toFixed(3)} dB` : '—'}</td><td>${friis?.deltaVsWaveDb != null ? `Wave − Friis = ${friis.deltaVsWaveDb.toFixed(3)} dB` : 'Unavailable'}</td></tr>
+      <tr><td>Power Gains (G<sub>A</sub> / G<sub>P</sub> / G<sub>T</sub>)</td><td class="num">${pt.availableGain?.db != null ? `${pt.availableGain.db.toFixed(2)}` : '—'} / ${pt.operatingGain?.db != null ? `${pt.operatingGain.db.toFixed(2)}` : '—'} / ${pt.transducerGain?.db != null ? `${pt.transducerGain.db.toFixed(2)}` : '—'} dB</td><td>Available, operating, and transducer gains</td></tr>
+      <tr><td>Equivalent Noise Parameters</td><td class="num">${eq?.status === 'valid' ? `NFmin=${eq.nfMinDb?.toFixed(3)} dB, Rn=${eq.rnOhm?.toFixed(2)} Ω` : escapeHtml(eq?.status ?? 'unavailable')}</td><td>${eq?.gammaOpt ? `Γopt = ${escapeHtml(formatComplex(eq.gammaOpt, 3))} · ` : ''}${escapeHtml(eq?.note ?? '')}</td></tr>
+      <tr><td>Output Noise PSD (Total / Source / Internal)</td><td class="num">${pt.totalOutputNoisePsdWPerHz !== null ? pt.totalOutputNoisePsdWPerHz.toExponential(2) : '—'} W/Hz</td><td>Src: ${pt.sourceOutputNoisePsdWPerHz !== null ? pt.sourceOutputNoisePsdWPerHz.toExponential(2) : '—'} · Int: ${pt.internalOutputNoisePsdWPerHz !== null ? pt.internalOutputNoisePsdWPerHz.toExponential(2) : '—'} W/Hz</td></tr>
+      <tr><td>Cascade Stability</td><td class="num">${pt.cascadeStability ? escapeHtml(getStabilityClassificationLabel(pt.cascadeStability.classification)) : '—'}</td><td>${pt.cascadeTerminationStability ? escapeHtml(getStabilityClassificationLabel(pt.cascadeTerminationStability.classification)) : '—'}</td></tr>
+    </tbody>
+  </table>
+  ${stageRows ? `<table><thead><tr><th>Stage</th><th>G<sub>A</sub></th><th>Standalone NF</th><th>ΔF<sub>in</sub></th><th>Share</th><th>Cumul. NF</th><th>Stability &amp; Mismatch</th></tr></thead><tbody>${stageRows}</tbody></table>` : ''}`;
 }
 
 function appendNoiseParameterCsvRows(
@@ -2866,6 +3016,9 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
     if (tp.noiseParameters) {
       appendNoiseParameterCsvRows(lines, tp.noiseParameters);
     }
+    if (tp.cascadedNoise) {
+      appendCascadedNoiseCsvRows(lines, tp.cascadedNoise);
+    }
     lines.push(['Two-Port Header', 'Frequency (Hz)', 'S11 (mag ∠deg)', 'S12 (mag ∠deg)', 'S21 (mag ∠deg); S22 (mag ∠deg)', 'RL_in (dB); IL (dB); τg21 (s); A; B(Ω); C(S); D'].map(csvCell).join(','));
     for (let i = 0; i < ds.points.length; i += 1) {
       const pt = ds.points[i];
@@ -2892,6 +3045,9 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
 
   if (report.noiseParameters && !report.twoPortSParameters?.noiseParameters) {
     appendNoiseParameterCsvRows(lines, report.noiseParameters);
+  }
+  if (report.cascadedNoise && !report.twoPortSParameters?.cascadedNoise) {
+    appendCascadedNoiseCsvRows(lines, report.cascadedNoise);
   }
 
   for (const w of report.warnings) {
@@ -3218,6 +3374,9 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
     const noiseParamHtml = tp.noiseParameters
       ? renderNoiseParameterHtml(tp.noiseParameters)
       : '';
+    const cascadedNoiseHtml = tp.cascadedNoise
+      ? renderCascadedNoiseHtml(tp.cascadedNoise)
+      : '';
     twoPortHtml = `<h2>Two-Port S-Parameter &amp; Cascaded Network Analysis</h2>
   <p class="meta"><strong>${escapeHtml(tp.label)}</strong> (${escapeHtml(tp.mode)}) · Z<sub>0</sub> = ${tp.referenceImpedanceOhm} Ω · Source: ${escapeHtml(ds.sourceKind)}<br/>
   Reciprocal: ${ds.diagnostics.allReciprocal ? 'Yes' : 'No'} · Passive (I − S†S ⪰ 0): ${ds.diagnostics.allPassive ? 'Yes' : 'No'} · Lossless (S†S = I): ${ds.diagnostics.allLossless ? 'Yes' : 'No'} · Stability: ${escapeHtml(stabilityStatusLabel)}<br/>
@@ -3228,12 +3387,17 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   ${ds.points.length > sampled.length ? `<p class="meta">Showing ${sampled.length} of ${ds.points.length} frequency points (full table + ABCD matrix included in CSV export).</p>` : ''}
   ${stabilityHtml}
   ${gainHtml}
-  ${noiseParamHtml}`;
+  ${noiseParamHtml}
+  ${cascadedNoiseHtml}`;
   }
 
   const standaloneNoiseHtml =
     report.noiseParameters && !report.twoPortSParameters?.noiseParameters
       ? `<h2>RF Noise Parameter Analysis</h2>${renderNoiseParameterHtml(report.noiseParameters)}`
+      : '';
+  const standaloneCascadedNoiseHtml =
+    report.cascadedNoise && !report.twoPortSParameters?.cascadedNoise
+      ? `<h2>Cascaded RF Noise-Wave Analysis</h2>${renderCascadedNoiseHtml(report.cascadedNoise)}`
       : '';
 
   const conclusionHtml = report.studentConclusion
@@ -3309,6 +3473,8 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   ${twoPortHtml}
 
   ${standaloneNoiseHtml}
+
+  ${standaloneCascadedNoiseHtml}
 
   ${warningsHtml}
 

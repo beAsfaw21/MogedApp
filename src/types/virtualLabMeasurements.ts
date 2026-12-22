@@ -9,6 +9,7 @@ import type { LinkPerformanceSummary } from './virtualLabLinkAnalysis';
 import type { TransmissionLineReportData } from './virtualLabTransmissionLine';
 import type { TwoPortReportData } from './virtualLabSParameters';
 import type { NoiseParameterReportData } from './virtualLabNoiseParameters';
+import type { CascadedNoiseReportData } from './virtualLabCascadedNoise';
 import type { SignalWindowFunction } from './virtualLabSimulation';
 
 export type MeasurementCategory =
@@ -356,6 +357,7 @@ export interface EngineeringReportData {
   transmissionLine?: TransmissionLineReportData | null;
   twoPortSParameters?: TwoPortReportData | null;
   noiseParameters?: NoiseParameterReportData | null;
+  cascadedNoise?: CascadedNoiseReportData | null;
   warnings: string[];
   assumptions: string[];
   studentConclusion: string;

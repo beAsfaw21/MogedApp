@@ -5,6 +5,7 @@ import type {
 import type { StabilityReportData } from './virtualLabStability';
 import type { GainReportData } from './virtualLabGain';
 import type { NoiseParameterReportData } from './virtualLabNoiseParameters';
+import type { CascadedNoiseReportData } from './virtualLabCascadedNoise';
 
 /**
  * Strongly typed two-port S-parameter, ABCD-matrix, and cascaded RF network models.
@@ -273,4 +274,6 @@ export interface TwoPortReportData {
   readonly gain?: GainReportData | null;
   /** Optional RF two-port noise parameters, noise circles, and gain/noise comparison. */
   readonly noiseParameters?: NoiseParameterReportData | null;
+  /** Optional mismatch-aware cascaded RF noise-wave analysis report. */
+  readonly cascadedNoise?: CascadedNoiseReportData | null;
 }
