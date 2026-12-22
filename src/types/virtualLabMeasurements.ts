@@ -4,6 +4,7 @@ import type {
   ResolvedNodeImpedanceContext,
   TheveninTransferResult,
 } from './virtualLabImpedance';
+import type { RfAnalysisReportData } from './virtualLabComplexImpedance';
 import type { LinkPerformanceSummary } from './virtualLabLinkAnalysis';
 import type { SignalWindowFunction } from './virtualLabSimulation';
 
@@ -348,6 +349,7 @@ export interface EngineeringReportData {
   comparisons: TheoreticalComparison[];
   impedanceSummary?: EngineeringReportImpedanceSummary | null;
   linkSummary?: LinkPerformanceSummary | null;
+  rfAnalysis?: RfAnalysisReportData | null;
   warnings: string[];
   assumptions: string[];
   studentConclusion: string;

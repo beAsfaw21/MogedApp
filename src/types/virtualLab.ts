@@ -174,6 +174,7 @@ export type VirtualLabOutputTab =
   | 'time-domain'
   | 'frequency-domain'
   | 'measurements'
+  | 'rf-analysis'
   | 'messages';
 
 export type VirtualLabRunState = 'idle' | 'paused';

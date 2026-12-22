@@ -5,6 +5,7 @@ import {
   BarChart3,
   ChevronDown,
   ChevronUp,
+  Compass,
   Gauge,
   Info,
   MessageSquare,
@@ -31,8 +32,19 @@ import type {
   SpectrumDisplayScale,
   VirtualLabSimulationResult,
 } from '../../types/virtualLabSimulation';
+import type { RfAnalysisReportData } from '../../types/virtualLabComplexImpedance';
+import {
+  analyzeSimulationNode,
+  buildEngineeringReport,
+  buildRfStandaloneEngineeringReport,
+} from '../../features/virtual-lab/measurementEngine';
+import {
+  downloadEngineeringReportCsv,
+  printEngineeringReport,
+} from '../../features/virtual-lab/reportExport';
 import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { MeasurementsAnalysisView } from './MeasurementsAnalysisView';
+import { RfAnalysisPanel } from './RfAnalysisPanel';
 import { FrequencyDomainPlot, TimeDomainPlot } from './SimulationCharts';
 
 const TIMEBASE_OPTIONS_MS_PER_DIV = [0.5, 1, 2, 4, 5, 10, 20, 50] as const;
@@ -102,6 +114,7 @@ const OUTPUT_TABS: Array<{
   { id: 'time-domain', label: 'Time Domain', icon: Activity },
   { id: 'frequency-domain', label: 'Frequency Domain', icon: BarChart3 },
   { id: 'measurements', label: 'Measurements', icon: Gauge },
+  { id: 'rf-analysis', label: 'RF / Smith', icon: Compass },
   { id: 'messages', label: 'Messages', icon: MessageSquare },
 ];
 
@@ -450,7 +463,9 @@ export function OutputPanel({
       {isExpanded && (
         <div
           className={`${
-            hasValidResult && activeTab !== 'messages'
+            activeTab === 'rf-analysis'
+              ? 'h-[420px] sm:h-[468px]'
+              : hasValidResult && activeTab !== 'messages'
               ? (oscControls && activeTab === 'time-domain') ||
                 (specControls && activeTab === 'frequency-domain')
                 ? 'h-[276px] sm:h-[292px]'
@@ -793,6 +808,65 @@ export function OutputPanel({
                 </p>
               </div>
             ))}
+
+          {activeTab === 'rf-analysis' && (
+            <RfAnalysisPanel
+              selectedComponent={
+                components?.find((c) => c.id === (selectedProbeNodeId ?? activeNode?.componentId)) ??
+                null
+              }
+              onExportCsv={(rfData: RfAnalysisReportData) => {
+                if (simulationResult && activeNode && components && connections) {
+                  const nodePerf = analyzeSimulationNode(
+                    simulationResult,
+                    components,
+                    connections,
+                    activeNode.componentId
+                  );
+                  if (nodePerf) {
+                    downloadEngineeringReportCsv(
+                      buildEngineeringReport({
+                        simulation: simulationResult,
+                        components,
+                        analysis: nodePerf,
+                        experimentId,
+                        experimentName,
+                        studentConclusion,
+                        rfAnalysis: rfData,
+                      })
+                    );
+                    return;
+                  }
+                }
+                downloadEngineeringReportCsv(buildRfStandaloneEngineeringReport(rfData));
+              }}
+              onPrintReport={(rfData: RfAnalysisReportData) => {
+                if (simulationResult && activeNode && components && connections) {
+                  const nodePerf = analyzeSimulationNode(
+                    simulationResult,
+                    components,
+                    connections,
+                    activeNode.componentId
+                  );
+                  if (nodePerf) {
+                    printEngineeringReport(
+                      buildEngineeringReport({
+                        simulation: simulationResult,
+                        components,
+                        analysis: nodePerf,
+                        experimentId,
+                        experimentName,
+                        studentConclusion,
+                        rfAnalysis: rfData,
+                      })
+                    );
+                    return;
+                  }
+                }
+                printEngineeringReport(buildRfStandaloneEngineeringReport(rfData));
+              }}
+            />
+          )}
 
           {activeTab === 'messages' && (
             <div className="space-y-2">

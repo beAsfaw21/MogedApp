@@ -7,7 +7,9 @@ import {
   sampleSpectrumPeakAt,
 } from '../../content/virtualLab/experiments/measurementHelpers';
 import type { VirtualComponentInstance, VirtualConnection } from '../../types/virtualLab';
+import type { RfAnalysisReportData } from '../../types/virtualLabComplexImpedance';
 import type { LinkPerformanceSummary } from '../../types/virtualLabLinkAnalysis';
+import { formatComplex, formatFrequencyHz } from './complexImpedance';
 import type {
   AmModulationAnalysis,
   ComparisonStatus,
@@ -2051,6 +2053,7 @@ export function buildEngineeringReport(params: {
   experimentName?: string | null;
   extraComparisons?: TheoreticalComparison[];
   linkSummary?: LinkPerformanceSummary | null;
+  rfAnalysis?: RfAnalysisReportData | null;
   studentConclusion?: string;
 }): EngineeringReportData {
   const { simulation, components, analysis } = params;
@@ -2161,9 +2164,45 @@ export function buildEngineeringReport(params: {
     comparisons: mergedComparisons,
     impedanceSummary,
     linkSummary: params.linkSummary ?? null,
+    rfAnalysis: params.rfAnalysis ?? null,
     warnings: analysis.warnings,
-    assumptions,
+    assumptions: params.rfAnalysis
+      ? [...assumptions, ...params.rfAnalysis.assumptions.filter((a) => !assumptions.includes(a))]
+      : assumptions,
     studentConclusion: params.studentConclusion?.trim() ?? '',
+  };
+}
+
+/**
+ * Builds a standalone EngineeringReportData package for frequency-domain RF
+ * analysis exports when no time-domain simulation result is currently active.
+ */
+export function buildRfStandaloneEngineeringReport(
+  rfAnalysis: RfAnalysisReportData
+): EngineeringReportData {
+  return {
+    generatedAtIso: new Date().toISOString(),
+    title: `RF Impedance Analysis — ${rfAnalysis.networkLabel}`,
+    experimentId: null,
+    experimentName: 'Frequency-Domain Analytical RF Model',
+    probedNodeName: rfAnalysis.networkLabel,
+    referenceNodeName: null,
+    simulationConfig: {
+      sampleRateHz: 0,
+      sampleCount: rfAnalysis.points.length,
+      durationSec: 0,
+      nyquistHz: 0,
+      dfHz: 0,
+    },
+    components: [],
+    measurements: [],
+    comparisons: [],
+    impedanceSummary: null,
+    linkSummary: null,
+    rfAnalysis,
+    warnings: rfAnalysis.warnings,
+    assumptions: rfAnalysis.assumptions,
+    studentConclusion: '',
   };
 }
 
@@ -2343,6 +2382,45 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
     }
   }
 
+  if (report.rfAnalysis) {
+    const rf = report.rfAnalysis;
+    lines.push(['RF Analysis', 'Network', rf.networkLabel, '', rf.topology, rf.elementsSummary].map(csvCell).join(','));
+    lines.push(['RF Analysis', 'Reference Impedance (Z0)', formatComplex(rf.referenceImpedance, 4), 'Ω', rf.isRealReference ? 'real' : 'complex', 'Γ = (ZL − Z0) / (ZL + Z0)'].map(csvCell).join(','));
+    lines.push(['RF Analysis', 'Sweep Configuration', `${formatFrequencyHz(rf.sweepConfig.startHz)} → ${formatFrequencyHz(rf.sweepConfig.stopHz)}`, rf.sweepConfig.spacing, `${rf.sweepConfig.points} pts`, 'Analytical frequency-domain model only'].map(csvCell).join(','));
+    if (rf.bestMatchPoint) {
+      lines.push(['RF Analysis', 'Best Match', formatFrequencyHz(rf.bestMatchPoint.frequencyHz), '', `|Γ|=${rf.bestMatchPoint.reflectionMagnitude.toFixed(4)}`, `Z=${formatComplex(rf.bestMatchPoint.loadImpedance, 3)} Ω; RL=${rf.bestMatchPoint.returnLossDb === null ? '—' : Number.isFinite(rf.bestMatchPoint.returnLossDb) ? rf.bestMatchPoint.returnLossDb.toFixed(2) : '∞'} dB`].map(csvCell).join(','));
+    }
+    if (rf.worstMatchPoint) {
+      lines.push(['RF Analysis', 'Worst Match', formatFrequencyHz(rf.worstMatchPoint.frequencyHz), '', `|Γ|=${rf.worstMatchPoint.reflectionMagnitude.toFixed(4)}`, `Z=${formatComplex(rf.worstMatchPoint.loadImpedance, 3)} Ω; RL=${rf.worstMatchPoint.returnLossDb === null ? '—' : Number.isFinite(rf.worstMatchPoint.returnLossDb) ? rf.worstMatchPoint.returnLossDb.toFixed(2) : '∞'} dB`].map(csvCell).join(','));
+    }
+    if (rf.powerAnalysis) {
+      const pa = rf.powerAnalysis;
+      lines.push(['RF Power Transfer', 'Delivered Power (PL)', pa.deliveredPowerW.toExponential(4), 'W', pa.isConjugateMatched ? 'conjugate-matched' : 'mismatch', pa.note].map(csvCell).join(','));
+      if (pa.availablePowerW !== null) {
+        lines.push(['RF Power Transfer', 'Available Power (Pav)', pa.availablePowerW.toExponential(4), 'W', '', `VS=${pa.openCircuitSourceVrms} Vrms; ZS=${formatComplex(pa.sourceImpedance, 2)} Ω`].map(csvCell).join(','));
+      }
+    }
+    lines.push(['RF Sweep Header', 'Frequency (Hz)', 'Re(ZL) (Ω)', 'Im(ZL) (Ω)', '|Γ| / ∠Γ (°)', 'RL (dB); VSWR; ML (dB); |Γ|²'].map(csvCell).join(','));
+    for (const pt of rf.points) {
+      const rl = pt.returnLossDb === null ? '—' : Number.isFinite(pt.returnLossDb) ? pt.returnLossDb.toFixed(2) : '∞';
+      const vswr = pt.vswr === null ? '—' : Number.isFinite(pt.vswr) ? pt.vswr.toFixed(3) : '∞';
+      const ml = pt.mismatchLossDb === null ? '—' : Number.isFinite(pt.mismatchLossDb) ? pt.mismatchLossDb.toFixed(3) : '∞';
+      const pref = pt.reflectedPowerFraction === null ? '—' : pt.reflectedPowerFraction.toFixed(4);
+      lines.push(
+        [
+          'RF Sweep Point',
+          pt.frequencyHz.toPrecision(6),
+          pt.loadImpedance.re.toFixed(4),
+          pt.loadImpedance.im.toFixed(4),
+          `${pt.reflectionMagnitude.toFixed(5)} ∠${pt.reflectionPhaseDeg.toFixed(2)}°`,
+          `RL=${rl}; VSWR=${vswr}; ML=${ml}; |Γ|²=${pref}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+  }
+
   for (const w of report.warnings) {
     lines.push(['Warning', '', w, '', '', ''].map(csvCell).join(','));
   }
@@ -2518,6 +2596,41 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
     }
   }
 
+  let rfAnalysisHtml = '';
+  if (report.rfAnalysis) {
+    const rf = report.rfAnalysis;
+    const sampledPoints =
+      rf.points.length <= 25
+        ? rf.points
+        : rf.points.filter((_, idx) => idx === 0 || idx === rf.points.length - 1 || idx % Math.ceil(rf.points.length / 20) === 0);
+    const rfRows = sampledPoints
+      .map((pt) => {
+        const rl = pt.returnLossDb === null ? '—' : Number.isFinite(pt.returnLossDb) ? `${pt.returnLossDb.toFixed(2)} dB` : '∞';
+        const vswr = pt.vswr === null ? '—' : Number.isFinite(pt.vswr) ? `${pt.vswr.toFixed(2)}:1` : '∞';
+        const ml = pt.mismatchLossDb === null ? '—' : Number.isFinite(pt.mismatchLossDb) ? `${pt.mismatchLossDb.toFixed(3)} dB` : '∞';
+        return `<tr><td class="num">${escapeHtml(formatFrequencyHz(pt.frequencyHz))}</td><td class="num">${escapeHtml(formatComplex(pt.loadImpedance, 2))}</td><td class="num">${pt.reflectionMagnitude.toFixed(4)} ∠${pt.reflectionPhaseDeg.toFixed(1)}°</td><td class="num">${rl}</td><td class="num">${vswr}</td><td class="num">${ml}</td></tr>`;
+      })
+      .join('');
+    const bestWorstHtml =
+      rf.bestMatchPoint && rf.worstMatchPoint
+        ? `<p class="meta">Best match: <strong>${escapeHtml(formatFrequencyHz(rf.bestMatchPoint.frequencyHz))}</strong> (|Γ|=${rf.bestMatchPoint.reflectionMagnitude.toFixed(4)}) · Worst match: <strong>${escapeHtml(formatFrequencyHz(rf.worstMatchPoint.frequencyHz))}</strong> (|Γ|=${rf.worstMatchPoint.reflectionMagnitude.toFixed(4)})</p>`
+        : '';
+    const powerHtml = rf.powerAnalysis
+      ? `<p class="meta"><strong>Source Power Transfer:</strong> P<sub>delivered</sub> = ${(rf.powerAnalysis.deliveredPowerW * 1e3).toFixed(4)} mW · P<sub>available</sub> = ${rf.powerAnalysis.availablePowerW !== null ? `${(rf.powerAnalysis.availablePowerW * 1e3).toFixed(4)} mW` : '—'} (V<sub>S</sub> = ${rf.powerAnalysis.openCircuitSourceVrms} Vrms, Z<sub>S</sub> = ${escapeHtml(formatComplex(rf.powerAnalysis.sourceImpedance, 2))} Ω).</p>`
+      : '';
+    rfAnalysisHtml = `<h2>Complex Impedance &amp; Frequency-Domain RF Analysis</h2>
+  <p class="meta"><strong>${escapeHtml(rf.networkLabel)}</strong> (${escapeHtml(rf.topology)}) · ${escapeHtml(rf.elementsSummary)}<br/>
+  Reference Z<sub>0</sub> = ${escapeHtml(formatComplex(rf.referenceImpedance, 3))} Ω (${rf.isRealReference ? 'real' : 'complex'}) · Sweep: ${escapeHtml(formatFrequencyHz(rf.sweepConfig.startHz))} → ${escapeHtml(formatFrequencyHz(rf.sweepConfig.stopHz))} (${rf.sweepConfig.points} pts, ${escapeHtml(rf.sweepConfig.spacing)})<br/>
+  <em>Scope note: Analytical steady-state frequency-domain model; does not modify the time-domain waveform solver or Friis cascaded noise-figure calculation.</em></p>
+  ${bestWorstHtml}
+  ${powerHtml}
+  <table>
+    <thead><tr><th>Frequency</th><th>Z<sub>L</sub> (Ω)</th><th>Γ</th><th>Return Loss</th><th>VSWR</th><th>Mismatch Loss</th></tr></thead>
+    <tbody>${rfRows}</tbody>
+  </table>
+  ${rf.points.length > sampledPoints.length ? `<p class="meta">Showing ${sampledPoints.length} of ${rf.points.length} sweep points (full table included in CSV export).</p>` : ''}`;
+  }
+
   const conclusionHtml = report.studentConclusion
     ? `<h2>Student Conclusion</h2><p class="conclusion">${escapeHtml(report.studentConclusion)}</p>`
     : '';
@@ -2547,22 +2660,30 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   <div class="meta">
     Experiment: ${escapeHtml(report.experimentName)} · Probed Node: ${escapeHtml(report.probedNodeName)}
     ${report.referenceNodeName ? ` · Reference Stage: ${escapeHtml(report.referenceNodeName)}` : ''}<br/>
-    Generated: ${escapeHtml(report.generatedAtIso)} · fs = ${report.simulationConfig.sampleRateHz} Hz · N = ${report.simulationConfig.sampleCount} · Duration = ${report.simulationConfig.durationSec.toFixed(4)} s · Δf = ${report.simulationConfig.dfHz.toFixed(2)} Hz
+    Generated: ${escapeHtml(report.generatedAtIso)}${report.simulationConfig.sampleRateHz > 0 ? ` · fs = ${report.simulationConfig.sampleRateHz} Hz · N = ${report.simulationConfig.sampleCount} · Duration = ${report.simulationConfig.durationSec.toFixed(4)} s · Δf = ${report.simulationConfig.dfHz.toFixed(2)} Hz` : ''}
   </div>
 
-  <h2>Circuit Components &amp; Parameters</h2>
+  ${
+    report.components.length > 0
+      ? `<h2>Circuit Components &amp; Parameters</h2>
   <table>
     <thead><tr><th>Component</th><th>Type</th><th>Parameters</th></tr></thead>
-    <tbody>${componentRows || '<tr><td colspan="3">No components placed.</td></tr>'}</tbody>
-  </table>
+    <tbody>${componentRows}</tbody>
+  </table>`
+      : ''
+  }
 
   ${impedanceSummaryHtml}
 
-  <h2>Measurement Results</h2>
+  ${
+    report.measurements.length > 0
+      ? `<h2>Measurement Results</h2>
   <table>
     <thead><tr><th>Metric</th><th>Value</th><th>Unit</th><th>Quality</th><th>Formula &amp; Notes</th></tr></thead>
     <tbody>${measurementRows}</tbody>
-  </table>
+  </table>`
+      : ''
+  }
 
   ${
     report.comparisons.length > 0
@@ -2575,6 +2696,8 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   }
 
   ${linkSummaryHtml}
+
+  ${rfAnalysisHtml}
 
   ${warningsHtml}
 
