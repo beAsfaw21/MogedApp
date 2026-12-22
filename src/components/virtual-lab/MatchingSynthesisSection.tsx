@@ -70,6 +70,7 @@ import { ComponentModelEditor } from './ComponentModelEditor';
 import { ToleranceAnalysisSection } from './ToleranceAnalysisSection';
 import { FrequencyTemperatureRobustnessSection } from './FrequencyTemperatureRobustnessSection';
 import { RobustOptimizationSection } from './RobustOptimizationSection';
+import { EngineeringVerificationSection } from './EngineeringVerificationSection';
 import { getStabilityClassificationLabel } from '../../features/virtual-lab/stabilityAnalysis';
 
 const RESISTANCE_GRID = [0, 0.2, 0.5, 1, 2, 5] as const;
@@ -1046,6 +1047,18 @@ export function MatchingSynthesisSection({
           }}
         />
       )}
+
+      {/* Engineering Verification, Validation & Reproducible Benchmarks */}
+      <EngineeringVerificationSection
+        activeCandidate={activeCandidate}
+        sweepConfig={sweepConfig}
+        modelMap={modelMap}
+        physicalTempK={physicalTempK}
+        noiseAccountingMode={noiseAccountingMode}
+        toleranceConfig={activeToleranceConfig}
+        envConfig={activeEnvConfig}
+        robustConfig={activeRobustConfig}
+      />
 
       {/* Assumptions & Limitations */}
       <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 px-2 py-1 text-[9.5px] text-[var(--ml-text-secondary)]">
