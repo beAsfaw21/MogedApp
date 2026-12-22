@@ -78,7 +78,12 @@ export interface NoiseCsvImportMetadata {
   readonly sourceVersion?: '2.0';
   readonly sourceFrequencyUnit?: 'Hz' | 'kHz' | 'MHz' | 'GHz';
   readonly sourceNetworkFormat?: 'RI' | 'MA' | 'DB';
-  readonly noiseResistanceUnit?: 'ohm';
+  /**
+   * Unit of the fifth [Noise Data] field in the source file:
+   * - 'normalized': IEEE Touchstone v2.0 dimensionless Rn/Z0 (converted internally to rnOhm = (Rn/Z0) * Z0).
+   * - 'ohm': legacy unnormalized source metadata (never silently reinterpreted).
+   */
+  readonly noiseResistanceUnit?: 'normalized' | 'ohm';
 }
 
 /** Validated frequency-dependent RF noise parameter dataset. */

@@ -39,15 +39,14 @@ import {
  * - [Begin Information] ... [End Information] (optional provenance metadata block)
  * - [Network Data] (required; multiline records, inline '!' comments)
  * - [Noise Data] (optional, after [Network Data]; 5 values per record:
- *     freq, NFmin_dB, |Γopt|, ∠Γopt_deg, Rn_ohm)
+ *     freq, NFmin_dB, |Γopt|, ∠Γopt_deg, Rn/Z0)
  * - [End] (required final keyword)
  *
- * Note on noise resistance units:
- *   This implementation stores and parses field 5 of [Noise Data] directly as
- *   equivalent noise resistance Rn in ohms (Ω), matching MogedLab's internal
- *   NoiseParameterRecord.rnOhm representation and explicit import/export comments.
- *   (IEEE Touchstone v2.0 spec defines field 5 as normalized Rn/Z0; files using
- *   normalized values should be scaled by Z0 before import.)
+ * Noise resistance normalization (IEEE Touchstone v2.0):
+ *   Field 5 of [Noise Data] is dimensionless normalized noise resistance Rn/Z0.
+ *   MogedLab stores internal noise resistance in physical ohms (`NoiseParameterRecord.rnOhm`):
+ *     - Import: rnOhm = (Rn/Z0) * Z0
+ *     - Export: (Rn/Z0) = rnOhm / Z0
  *
  * Alignment discipline:
  *   Frequency alignment uses relative tolerance 1e-6 (matching noiseParameters.ts
@@ -57,7 +56,7 @@ import {
 
 export const TOUCHSTONE_V2_FREQ_MATCH_REL_TOL = 1e-6;
 export const TOUCHSTONE_V2_SUPPORTED_SUBSET_NOTE =
-  'Supports Touchstone v2.0 two-port S-parameter files with [Version], [Number of Ports], [Two-Port Data Order], [Number of Frequencies], [Number of Noise Frequencies], [Reference], [Matrix Format] (Full/Lower/Upper), [Begin Information]/[End Information], [Network Data], [Noise Data] (Rn in Ω), and [End].';
+  'Supports Touchstone v2.0 two-port S-parameter files with [Version], [Number of Ports], [Two-Port Data Order], [Number of Frequencies], [Number of Noise Frequencies], [Reference], [Matrix Format] (Full/Lower/Upper), [Begin Information]/[End Information], [Network Data], [Noise Data] (dimensionless Rn/Z0 converted to/from internal physical Rn in Ω), and [End].';
 
 const FREQ_UNIT_MAP: Record<string, { unit: TouchstoneFrequencyUnit; scale: number }> = {
   HZ: { unit: 'Hz', scale: 1 },
@@ -75,7 +74,7 @@ const FREQ_SCALE_BY_UNIT: Record<TouchstoneFrequencyUnit, number> = {
 
 const VALID_FORMATS = new Set<TouchstoneDataFormat>(['RI', 'MA', 'DB']);
 const ZERO_DB_FLOOR = -300;
-const NOISE_TOKENS_PER_RECORD = 5; // freq, NFmin_dB, |Γopt|, ∠Γopt_deg, Rn_ohm
+const NOISE_TOKENS_PER_RECORD = 5; // freq, NFmin_dB, |Γopt|, ∠Γopt_deg, Rn/Z0 (dimensionless)
 
 export type TouchstoneV2MatrixFormat = 'Full' | 'Lower' | 'Upper';
 export type TouchstoneV2TwoPortOrder = '12_21' | '21_12';
@@ -990,7 +989,7 @@ export function parseTouchstoneV2(
     }
   }
 
-  // Parse [Noise Data] if present (5 values: freq, NFmin_dB, |Γopt|, ∠Γopt_deg, Rn_ohm)
+  // Parse [Noise Data] if present (5 values: freq, NFmin_dB, |Γopt|, ∠Γopt_deg, Rn/Z0 dimensionless)
   const noiseRecords: NoiseParameterRecord[] = [];
   if (sawNoiseData) {
     if (noiseTokens.length === 0) {
@@ -1005,7 +1004,7 @@ export function parseTouchstoneV2(
         severity: 'error',
         line: noiseTokens[noiseTokens.length - 1].line,
         field: '[Noise Data]',
-        message: `Incomplete noise data record: found ${remainder} of 5 required values (freq, NFmin_dB, |Γopt|, ∠Γopt_deg, Rn_ohm).`,
+        message: `Incomplete noise data record: found ${remainder} of 5 required values (freq, NFmin_dB, |Γopt|, ∠Γopt_deg, Rn/Z0).`,
       });
     } else {
       const nCount = noiseTokens.length / NOISE_TOKENS_PER_RECORD;
@@ -1068,6 +1067,39 @@ export function parseTouchstoneV2(
           continue;
         }
 
+        // IEEE Touchstone v2.0 field 5 is dimensionless normalized noise resistance Rn/Z0.
+        const rnLine = noiseTokens[base + 4].line;
+        const rnNormalizedInput = nums[4];
+        if (!Number.isFinite(referenceImpedanceOhm) || referenceImpedanceOhm <= 0) {
+          diagnostics.push({
+            severity: 'error',
+            line: rnLine,
+            field: `Noise record ${r + 1} (Reference impedance)`,
+            message: `Cannot convert normalized noise resistance Rn/Z0 without a finite strictly positive reference impedance Z0 (got ${referenceImpedanceOhm}).`,
+          });
+          continue;
+        }
+        if (!Number.isFinite(rnNormalizedInput) || rnNormalizedInput < 0) {
+          diagnostics.push({
+            severity: 'error',
+            line: rnLine,
+            field: `Noise record ${r + 1} (Rn/Z0)`,
+            message: `Normalized noise resistance Rn/Z0 must be finite and nonnegative (got ${rnNormalizedInput}).`,
+            suggestion: 'Touchstone v2 field 5 is dimensionless Rn/Z0 >= 0 (converted internally via Rn = (Rn/Z0) * Z0).',
+          });
+          continue;
+        }
+        const rnOhm = rnNormalizedInput * referenceImpedanceOhm;
+        if (!Number.isFinite(rnOhm) || rnOhm < 0) {
+          diagnostics.push({
+            severity: 'error',
+            line: rnLine,
+            field: `Noise record ${r + 1} (Rn)`,
+            message: `Converted physical noise resistance Rn = (Rn/Z0) * Z0 overflowed or is non-finite (Rn/Z0=${rnNormalizedInput}, Z0=${referenceImpedanceOhm} Ω).`,
+          });
+          continue;
+        }
+
         const built = validateAndBuildNoiseRecord(
           {
             frequencyHz: fHz,
@@ -1076,7 +1108,7 @@ export function parseTouchstoneV2(
             gammaOptMode: 'polar',
             gammaOptA: nums[2],
             gammaOptB: nums[3],
-            rnOhm: nums[4],
+            rnOhm,
             referenceImpedanceOhm,
           },
           line
@@ -1162,7 +1194,7 @@ export function parseTouchstoneV2(
     noiseStartHz: noiseRecords.length > 0 ? noiseRecords[0].frequencyHz : undefined,
     noiseStopHz: noiseRecords.length > 0 ? noiseRecords[noiseRecords.length - 1].frequencyHz : undefined,
     informationLines: informationLines.length > 0 ? informationLines : undefined,
-    noiseResistanceUnit: sawNoiseData ? 'ohm' : undefined,
+    noiseResistanceUnit: sawNoiseData ? 'normalized' : undefined,
   };
 
   const baseNetDs = buildTwoPortDataset({
@@ -1171,7 +1203,7 @@ export function parseTouchstoneV2(
     description: `Imported Touchstone v2.0 file "${options.filename}" (${format}, ${frequencyUnit}, Z0=${referenceImpedanceOhm} Ω, ${matrixFormat}, order ${twoPortDataOrder}${sawNoiseData ? `, ${noiseRecords.length} noise pts` : ', network-only'}).`,
     referenceImpedanceOhm,
     sourceKind: 'imported-touchstone',
-    equationsNote: `Imported Touchstone v2.0 — # ${frequencyUnit} S ${format} R ${referenceImpedanceOhm}, Matrix=${matrixFormat}, Order=${twoPortDataOrder}.${sawNoiseData ? ' [Noise Data] Rn unit: ohms (Ω).' : ''}`,
+    equationsNote: `Imported Touchstone v2.0 — # ${frequencyUnit} S ${format} R ${referenceImpedanceOhm}, Matrix=${matrixFormat}, Order=${twoPortDataOrder}.${sawNoiseData ? ' [Noise Data] file field 5: dimensionless Rn/Z0, converted to internal physical Rn = (Rn/Z0)*Z0 (Ω).' : ''}`,
     rawPoints: networkPoints,
   });
 
@@ -1195,7 +1227,7 @@ export function parseTouchstoneV2(
       sourceVersion: '2.0',
       sourceFrequencyUnit: frequencyUnit,
       sourceNetworkFormat: format,
-      noiseResistanceUnit: 'ohm',
+      noiseResistanceUnit: 'normalized',
     };
     noiseDataset = buildNoiseParameterDataset({
       id: options.noiseDatasetId ?? `ts2-noise-${Date.now()}`,
@@ -1386,11 +1418,57 @@ export function exportTouchstoneV2(
   lines.push(`[Reference] ${dataset.referenceImpedanceOhm} ${dataset.referenceImpedanceOhm}`);
   lines.push('[Matrix Format] Full');
 
+  const noiseExportLines: string[] = [];
+  if (emitNoise && noiseDs) {
+    for (let i = 0; i < noiseDs.records.length; i += 1) {
+      const r = noiseDs.records[i];
+      if (!Number.isFinite(r.rnOhm) || r.rnOhm < 0) {
+        return {
+          ok: false,
+          error: `Noise record ${i + 1} has invalid physical noise resistance Rn (${r.rnOhm} Ω); expected finite >= 0.`,
+          filename,
+          content: '',
+          includesNoiseData: false,
+          networkPointCount: dataset.points.length,
+          noisePointCount: 0,
+          warnings,
+        };
+      }
+      const rnNormalizedExport = r.rnOhm / dataset.referenceImpedanceOhm;
+      if (!Number.isFinite(rnNormalizedExport) || rnNormalizedExport < 0) {
+        return {
+          ok: false,
+          error: `Noise record ${i + 1} produced non-finite normalized noise resistance Rn/Z0 (Rn=${r.rnOhm} Ω, Z0=${dataset.referenceImpedanceOhm} Ω).`,
+          filename,
+          content: '',
+          includesNoiseData: false,
+          networkPointCount: dataset.points.length,
+          noisePointCount: 0,
+          warnings,
+        };
+      }
+      const fScaled = r.frequencyHz / freqScale;
+      const gMag = complexMag(r.gammaOpt);
+      const gAng = complexPhaseDeg(r.gammaOpt);
+      noiseExportLines.push(
+        [
+          formatTouchstoneNumber(fScaled),
+          formatTouchstoneNumber(r.nfMinDb),
+          formatTouchstoneNumber(gMag),
+          formatTouchstoneNumber(gAng),
+          formatTouchstoneNumber(rnNormalizedExport),
+        ].join(' ')
+      );
+    }
+  }
+
   const infoLines = [
     ...(options.informationLines ?? []),
     `Exported by MogedLab Virtual Lab (${dataset.sourceKind})`,
     ...(emitNoise
-      ? ['[Noise Data] field 5 is equivalent noise resistance Rn in ohms (ohm).']
+      ? [
+          `[Noise Data] field 5 is normalized noise resistance Rn/Z0 (dimensionless); converted from internal physical Rn (ohm) using Z0=${dataset.referenceImpedanceOhm} ohm.`,
+        ]
       : ['Network-only export: no noise data attached or fabricated.']),
   ];
   lines.push('[Begin Information]');
@@ -1410,22 +1488,9 @@ export function exportTouchstoneV2(
   if (emitNoise && noiseDs) {
     lines.push('[Noise Data]');
     lines.push(
-      `! Freq(${options.frequencyUnit}) NFmin(dB) |Gamma_opt| Ang(Gamma_opt,deg) Rn(ohm)`
+      `! Freq(${options.frequencyUnit}) NFmin(dB) |Gamma_opt| Ang(Gamma_opt,deg) Rn/Z0(dimensionless)`
     );
-    for (const r of noiseDs.records) {
-      const fScaled = r.frequencyHz / freqScale;
-      const gMag = complexMag(r.gammaOpt);
-      const gAng = complexPhaseDeg(r.gammaOpt);
-      lines.push(
-        [
-          formatTouchstoneNumber(fScaled),
-          formatTouchstoneNumber(r.nfMinDb),
-          formatTouchstoneNumber(gMag),
-          formatTouchstoneNumber(gAng),
-          formatTouchstoneNumber(r.rnOhm),
-        ].join(' ')
-      );
-    }
+    lines.push(...noiseExportLines);
   }
 
   lines.push('[End]');

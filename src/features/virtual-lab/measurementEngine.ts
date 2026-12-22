@@ -2891,9 +2891,15 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
       if (m.matrixFormat) v2Extras.push(`Matrix=${m.matrixFormat}`);
       if (m.twoPortDataOrder) v2Extras.push(`Order=${m.twoPortDataOrder}`);
       if (m.hasNoiseData !== undefined) {
+        const rnUnitDesc =
+          m.noiseResistanceUnit === 'normalized'
+            ? ' (file Rn/Z0 dimensionless -> internal Rn in ohm)'
+            : m.noiseResistanceUnit === 'ohm'
+            ? ' (legacy unnormalized Rn in ohm; not reinterpreted)'
+            : '';
         v2Extras.push(
           m.hasNoiseData
-            ? `NoiseData=${m.noisePointCount ?? 0} pts${m.noiseResistanceUnit ? ` (Rn in ${m.noiseResistanceUnit})` : ''}`
+            ? `NoiseData=${m.noisePointCount ?? 0} pts${rnUnitDesc}`
             : 'NoiseData=None'
         );
       }
@@ -3335,10 +3341,16 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
               if (meta.matrixFormat) details.push(meta.matrixFormat);
               if (meta.twoPortDataOrder) details.push(`order ${meta.twoPortDataOrder}`);
               const versionSuffix = details.length > 0 ? ` (${escapeHtml(details.join(', '))})` : '';
+              const rnUnitHtml =
+                meta.noiseResistanceUnit === 'normalized'
+                  ? ' (file R<sub>n</sub>/Z<sub>0</sub> dimensionless → internal R<sub>n</sub> in Ω)'
+                  : meta.noiseResistanceUnit === 'ohm'
+                  ? ' (legacy unnormalized R<sub>n</sub> in Ω; not reinterpreted)'
+                  : '';
               const noiseInfo =
                 meta.hasNoiseData !== undefined
                   ? meta.hasNoiseData
-                    ? `<br/>Noise: ${meta.noisePointCount ?? 0} pts${meta.noiseResistanceUnit ? ` (R<sub>n</sub> in ${escapeHtml(meta.noiseResistanceUnit)})` : ''}`
+                    ? `<br/>Noise: ${meta.noisePointCount ?? 0} pts${rnUnitHtml}`
                     : `<br/>Noise: None`
                   : '';
               return `<tr><td>${escapeHtml(scope)}</td><td><code>${escapeHtml(meta.filename)}</code>${versionSuffix}</td><td>${escapeHtml(meta.originalFrequencyUnit)} S ${escapeHtml(meta.originalFormat)}</td><td class="num">${meta.referenceImpedanceOhm} Ω</td><td>${escapeHtml(formatFrequencyHz(meta.startHz))} → ${escapeHtml(formatFrequencyHz(meta.stopHz))} (${meta.pointCount} pts)${noiseInfo}</td><td>${meta.validationWarnings.length > 0 ? escapeHtml(meta.validationWarnings.join('; ')) : 'None'}</td></tr>`;

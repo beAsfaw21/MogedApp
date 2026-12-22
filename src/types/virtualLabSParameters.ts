@@ -180,7 +180,12 @@ export interface TouchstoneImportMetadata {
   readonly noiseStartHz?: number;
   readonly noiseStopHz?: number;
   readonly informationLines?: readonly string[];
-  readonly noiseResistanceUnit?: 'ohm';
+  /**
+   * Unit of the fifth [Noise Data] field in the source file:
+   * - 'normalized': IEEE Touchstone v2.0 dimensionless Rn/Z0 (converted internally via Rn = (Rn/Z0) * Z0).
+   * - 'ohm': legacy unnormalized source metadata (never silently reinterpreted).
+   */
+  readonly noiseResistanceUnit?: 'normalized' | 'ohm';
 }
 
 export interface TwoPortDataset {

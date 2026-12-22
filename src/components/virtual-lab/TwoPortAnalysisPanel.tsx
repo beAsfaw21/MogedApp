@@ -455,7 +455,9 @@ export function TwoPortAnalysisPanel({
         return;
       }
       downloadTouchstoneV2(res.filename, res.content);
-      const noiseNote = res.includesNoiseData ? ` + ${res.noisePointCount} noise pts (Rn in Ω)` : ' (network-only)';
+      const noiseNote = res.includesNoiseData
+        ? ` + ${res.noisePointCount} noise pts (file: normalized Rn/Z0)`
+        : ' (network-only)';
       if (res.warnings.length > 0) {
         setExportStatus({
           kind: 'warn',
@@ -1184,7 +1186,7 @@ export function TwoPortAnalysisPanel({
                 <span>Select .s2p / .ts File to Validate &amp; Import</span>
               </button>
               <p className="text-[9.5px] leading-snug text-[var(--ml-text-muted)]" title={TOUCHSTONE_V2_SUPPORTED_SUBSET_NOTE}>
-                Session-only import. Auto-detects v1.0 &amp; v2.0 (2-port S-params + optional <code className="font-mono">[Noise Data]</code>, R<sub>n</sub> in Ω).
+                Session-only import. Auto-detects v1.0 &amp; v2.0 (2-port S-params + optional <code className="font-mono">[Noise Data]</code>, field 5 normalized R<sub>n</sub>/Z<sub>0</sub> → internal R<sub>n</sub> in Ω).
               </p>
 
               {importError && (
@@ -1252,7 +1254,7 @@ export function TwoPortAnalysisPanel({
                         <span>Order: {v2.twoPortDataOrder}</span>
                         <span>Net pts: {v2.networkMetadata?.pointCount ?? v2.networkPoints.length}</span>
                         <span className="col-span-2">
-                          Noise: {v2.hasNoiseData ? `${v2.noiseRecords.length} pts (Rn in Ω)` : 'None'}
+                          Noise: {v2.hasNoiseData ? `${v2.noiseRecords.length} pts (file Rₙ/Z₀ → internal Rₙ in Ω)` : 'None'}
                         </span>
                         {v2.networkMetadata && (
                           <span className="col-span-2 text-[var(--ml-text-muted)]">
@@ -1453,7 +1455,7 @@ export function TwoPortAnalysisPanel({
                     className="h-3 w-3 rounded border-[var(--ml-border-strong)]"
                   />
                   <span>
-                    Include [Noise Data] ({noiseDataset.records.length} pts, Z₀={noiseDataset.referenceImpedanceOhm} Ω, R<sub>n</sub> in Ω)
+                    Include [Noise Data] ({noiseDataset.records.length} pts, Z₀={noiseDataset.referenceImpedanceOhm} Ω, exported as R<sub>n</sub>/Z<sub>0</sub>)
                   </span>
                 </label>
               )}

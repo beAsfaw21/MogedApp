@@ -21,7 +21,12 @@ import {
   parseTouchstoneAuto,
   parseTouchstoneV2,
 } from './touchstoneV2.ts';
-import { parseNoiseParametersCsv } from './noiseParameters.ts';
+import {
+  buildNoiseParameterDataset,
+  computeConstantNoiseCircle,
+  parseNoiseParametersCsv,
+  validateAndBuildNoiseRecord,
+} from './noiseParameters.ts';
 import { analyzeCascadedNoise } from './cascadedNoiseAnalysis.ts';
 import type { EngineeringReportData } from '../../types/virtualLabMeasurements.ts';
 
@@ -544,8 +549,8 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
       '1.0 0.1 -0.1 2.0 -0.5 0.05 0.01 0.15 -0.05',
       '2.0 0.12 -0.15 1.8 -0.6 0.06 0.02 0.2 -0.08',
       '[Noise Data]',
-      '1.0 0.8 0.35 120 12.5',
-      '2.0 1.1 0.42 135 15.0',
+      '1.0 0.8 0.35 120 0.25',
+      '2.0 1.1 0.42 135 0.30',
       '[End]',
     ].join('\n');
 
@@ -557,7 +562,12 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
     assert.equal(res.unalignedNoiseFrequenciesHz.length, 0);
     assert.ok(res.networkDataset && res.noiseDataset);
     assert.equal(res.noiseDataset.sourceKind, 'imported-touchstone-v2');
-    assert.equal(res.noiseMetadata?.noiseResistanceUnit, 'ohm');
+    assert.equal(res.noiseMetadata?.noiseResistanceUnit, 'normalized');
+    assert.equal(res.networkMetadata?.noiseResistanceUnit, 'normalized');
+    approxEqual(res.noiseRecords[0].rnNormalized, 0.25, 1e-9);
+    approxEqual(res.noiseRecords[0].rnOhm, 12.5, 1e-9); // 0.25 * 50 Ω = 12.5 Ω
+    approxEqual(res.noiseRecords[1].rnNormalized, 0.3, 1e-9);
+    approxEqual(res.noiseRecords[1].rnOhm, 15.0, 1e-9); // 0.30 * 50 Ω = 15.0 Ω
     assert.equal(res.networkMetadata?.hasNoiseData, true);
     assert.equal(res.networkMetadata?.noisePointCount, 2);
   });
@@ -678,7 +688,7 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
     assert.ok(omittedOrder.diagnostics.some((d) => d.field === '[Two-Port Data Order]'));
   });
 
-  it('9. parses 5-field [Noise Data] ordering (freq, NFmin_dB, |Γopt|, ∠Γopt_deg, Rn_ohm)', () => {
+  it('9. parses 5-field [Noise Data] ordering (freq, NFmin_dB, |Γopt|, ∠Γopt_deg, Rn/Z0)', () => {
     const text = [
       '[Version] 2.0',
       '# GHz S RI R 50',
@@ -689,7 +699,7 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
       '[Network Data]',
       '2.0 0.1 0 2.0 0 0.05 0 0.1 0',
       '[Noise Data]',
-      '2.0 1.25 0.5 90 18.0',
+      '2.0 1.25 0.5 90 0.36',
       '[End]',
     ].join('\n');
     const res = parseTouchstoneV2(text, { filename: 'noise_order.ts' });
@@ -699,7 +709,8 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
     approxEqual(nr.nfMinDb, 1.25, 1e-9);
     approxEqual(nr.gammaOpt.re, 0, 1e-9);
     approxEqual(nr.gammaOpt.im, 0.5, 1e-9);
-    approxEqual(nr.rnOhm, 18.0, 1e-9);
+    approxEqual(nr.rnNormalized, 0.36, 1e-9);
+    approxEqual(nr.rnOhm, 18.0, 1e-9); // 0.36 * 50 Ω = 18.0 Ω
   });
 
   it('10. validates reference impedance (missing, negative, unequal ports, conflict with R)', () => {
@@ -988,7 +999,7 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
     approxEqual(re.networkPoints[0].sParams.s12.im, -0.05, 1e-6);
   });
 
-  it('24. round-trips network+noise Touchstone v2 export and omits noise on Z0 mismatch', () => {
+  it('24. round-trips network+noise Touchstone v2 export normalizing Rn/Z0 and omits noise on Z0 mismatch', () => {
     const src = [
       '[Version] 2.0',
       '# GHz S RI R 50',
@@ -999,11 +1010,12 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
       '[Network Data]',
       '2.0 0.1 -0.1 2.5 -0.4 0.04 0.01 0.15 -0.05',
       '[Noise Data]',
-      '2.0 0.9 0.4 130 14.2',
+      '2.0 0.9 0.4 130 0.284',
       '[End]',
     ].join('\n');
     const parsed = parseTouchstoneV2(src, { filename: 'src_full.ts' });
     assert.ok(parsed.networkDataset && parsed.noiseDataset);
+    approxEqual(parsed.noiseRecords[0].rnOhm, 14.2, 1e-9); // 0.284 * 50 Ω = 14.2 Ω
 
     const exp = exportTouchstoneV2(parsed.networkDataset, {
       format: 'RI',
@@ -1013,12 +1025,14 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
     assert.equal(exp.ok, true);
     assert.equal(exp.includesNoiseData, true);
     assert.ok(exp.content.includes('[Noise Data]'));
-    assert.ok(exp.content.includes('ohm'));
+    assert.ok(exp.content.includes('Rn/Z0(dimensionless)'));
+    assert.ok(exp.content.includes('0.284')); // 14.2 / 50 = 0.284
 
     const re = parseTouchstoneV2(exp.content, { filename: exp.filename });
     assert.equal(re.ok, true);
     assert.equal(re.hasNoiseData, true);
     approxEqual(re.noiseRecords[0].nfMinDb, 0.9, 1e-6);
+    approxEqual(re.noiseRecords[0].rnNormalized, 0.284, 1e-6);
     approxEqual(re.noiseRecords[0].rnOhm, 14.2, 1e-6);
 
     // Mismatched Z0 omits [Noise Data] with warning
@@ -1051,6 +1065,8 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
     assert.equal(res.ok, true);
     assert.equal(res.dataset?.sourceKind, 'imported-csv');
     assert.equal(res.dataset?.records.length, 2);
+    approxEqual(res.dataset!.records[0].rnOhm, 10, 1e-9);
+    approxEqual(res.dataset!.records[0].rnNormalized, 0.2, 1e-9);
   });
 
   it('26. feeds Touchstone v2 imported network+noise datasets directly into analyzeCascadedNoise', () => {
@@ -1064,13 +1080,14 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
       '[Network Data]',
       '1.0 0.1 -0.1 3.0 0.0 0.02 0.0 0.15 -0.05',
       '[Noise Data]',
-      '1.0 1.0 0.25 110 15.0',
+      '1.0 1.0 0.25 110 0.3', // Rn/Z0 = 0.3 => Rn = 15 Ω at Z0 = 50 Ω
       '[End]',
     ].join('\n');
     const stageA = parseTouchstoneV2(lnaV2, { filename: 'stage_a.ts' });
     const stageB = parseTouchstoneV2(lnaV2, { filename: 'stage_b.ts' });
     assert.ok(stageA.networkDataset && stageA.noiseDataset);
     assert.ok(stageB.networkDataset && stageB.noiseDataset);
+    approxEqual(stageA.noiseRecords[0].rnOhm, 15, 1e-9);
 
     const cascade = analyzeCascadedNoise({
       stages: [
@@ -1087,7 +1104,7 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
     assert.ok(cascade.minTotalNfPoint && Number.isFinite(cascade.minTotalNfPoint.nfDb));
   });
 
-  it('27. surfaces Touchstone v2 version, matrix format, order, and noise metadata in CSV/HTML reports', () => {
+  it('27. surfaces Touchstone v2 version, matrix format, order, and normalized Rn/Z0 metadata in CSV/HTML reports', () => {
     const v2 = [
       '[Version] 2.0',
       '# GHz S MA R 50',
@@ -1098,7 +1115,7 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
       '[Network Data]',
       '1.0 0.2 0 0.05 0 2.0 -30 0.2 0',
       '[Noise Data]',
-      '1.0 0.9 0.3 120 12.0',
+      '1.0 0.9 0.3 120 0.24', // Rn/Z0 = 0.24 => Rn = 12 Ω
       '[End]',
     ].join('\n');
     const parsed = parseTouchstoneV2(v2, { filename: 'rf_lna_v2.ts' });
@@ -1133,13 +1150,14 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
     assert.ok(csv.includes('rf_lna_v2.ts'));
     assert.ok(csv.includes('Version=v2.0'));
     assert.ok(csv.includes('Order=12_21'));
-    assert.ok(csv.includes('NoiseData=1 pts (Rn in ohm)'));
+    assert.ok(csv.includes('NoiseData=1 pts (file Rn/Z0 dimensionless -> internal Rn in ohm)'));
 
     const html = formatEngineeringReportHtml(report);
     assert.ok(html.includes('rf_lna_v2.ts'));
     assert.ok(html.includes('v2.0'));
     assert.ok(html.includes('order 12_21'));
     assert.ok(html.includes('Noise: 1 pts'));
+    assert.ok(html.includes('dimensionless'));
   });
 
   it('28. rejects unsupported Touchstone version and unsupported keywords explicitly', () => {
@@ -1158,5 +1176,280 @@ describe('Touchstone v2.0 Two-Port Network & Noise Data Parser, Validator, Expor
     assert.equal(rUnk.ok, false);
     assert.ok(rUnk.diagnostics.some((d) => d.message.includes('[Vendor Extension]')));
   });
+
+  it('29. converts normalized Rn/Z0 using Z0 = 50 Ω, 75 Ω, and 100 Ω (independent expected values)', () => {
+    const cases = [
+      { z0: 50, rnNorm: 0.4, expectedRnOhm: 20 },
+      { z0: 75, rnNorm: 0.32, expectedRnOhm: 24 },
+      { z0: 100, rnNorm: 0.175, expectedRnOhm: 17.5 },
+    ];
+    for (const c of cases) {
+      const text = [
+        '[Version] 2.0',
+        `# GHz S RI R ${c.z0}`,
+        '[Number of Ports] 2',
+        '[Two-Port Data Order] 21_12',
+        '[Number of Frequencies] 1',
+        '[Number of Noise Frequencies] 1',
+        `[Reference] ${c.z0} ${c.z0}`,
+        '[Network Data]',
+        '1.0 0.1 0 1.5 0 0.05 0 0.1 0',
+        '[Noise Data]',
+        `1.0 1.2 0.25 45 ${c.rnNorm}`,
+        '[End]',
+      ].join('\n');
+      const res = parseTouchstoneV2(text, { filename: `z${c.z0}.ts` });
+      assert.equal(res.ok, true, `Failed for Z0=${c.z0}`);
+      approxEqual(res.noiseRecords[0].rnOhm, c.expectedRnOhm, 1e-9, `rnOhm at Z0=${c.z0}`);
+      approxEqual(res.noiseRecords[0].rnNormalized, c.rnNorm, 1e-9, `rnNormalized at Z0=${c.z0}`);
+      assert.equal(res.noiseMetadata?.noiseResistanceUnit, 'normalized');
+    }
+  });
+
+  it('30. exports physical Rn into dimensionless Rn/Z0 at Z0 = 75 Ω independently', () => {
+    const built = validateAndBuildNoiseRecord({
+      frequencyHz: 1e9,
+      fMinMode: 'db',
+      fMinValue: 1.5,
+      gammaOptMode: 'polar',
+      gammaOptA: 0.3,
+      gammaOptB: 60,
+      rnOhm: 30, // Physical 30 Ω in 75 Ω system => Rn/Z0 = 0.4 exact
+      referenceImpedanceOhm: 75,
+    });
+    assert.equal(built.ok, true);
+    const noiseDs = buildNoiseParameterDataset({
+      id: 'n-75',
+      name: 'Z75 Noise',
+      sourceKind: 'manual',
+      records: [built.record],
+    });
+    const netDs = buildTwoPortDataset({
+      id: 'tp-75',
+      name: 'Z75 Amp',
+      description: 'Test',
+      referenceImpedanceOhm: 75,
+      sourceKind: 'ideal-model',
+      equationsNote: 'Test',
+      rawPoints: [
+        {
+          frequencyHz: 1e9,
+          sParams: { s11: complex(0.1, 0), s21: complex(2, 0), s12: complex(0.05, 0), s22: complex(0.1, 0) },
+        },
+      ],
+    });
+    const exp = exportTouchstoneV2(netDs, {
+      format: 'RI',
+      frequencyUnit: 'GHz',
+      noiseDataset: noiseDs,
+    });
+    assert.equal(exp.ok, true);
+    assert.ok(exp.content.includes('1 1.5 0.3 60 0.4'));
+    assert.ok(exp.content.includes('Rn/Z0(dimensionless)'));
+    assert.ok(!exp.content.includes('1 1.5 0.3 60 30'));
+  });
+
+  it('31. supports zero normalized resistance (Rn/Z0 = 0 => Rn = 0 Ω)', () => {
+    const text = [
+      '[Version] 2.0',
+      '# GHz S RI R 75',
+      '[Number of Ports] 2',
+      '[Number of Frequencies] 1',
+      '[Number of Noise Frequencies] 1',
+      '[Network Data]',
+      '1.0 0 0 1 0 1 0 0 0',
+      '[Noise Data]',
+      '1.0 0.5 0.2 30 0',
+      '[End]',
+    ].join('\n');
+    const res = parseTouchstoneV2(text, { filename: 'zero_rn.ts' });
+    assert.equal(res.ok, true);
+    approxEqual(res.noiseRecords[0].rnOhm, 0, 1e-12);
+    approxEqual(res.noiseRecords[0].rnNormalized, 0, 1e-12);
+  });
+
+  it('32. rejects negative normalized resistance and reports line number', () => {
+    const text = [
+      '[Version] 2.0',
+      '# GHz S RI R 50',
+      '[Number of Ports] 2',
+      '[Number of Frequencies] 1',
+      '[Number of Noise Frequencies] 1',
+      '[Network Data]',
+      '1.0 0 0 1 0 1 0 0 0',
+      '[Noise Data]',
+      '1.0 0.8 0.2 30 -0.15',
+      '[End]',
+    ].join('\n');
+    const res = parseTouchstoneV2(text, { filename: 'neg_norm_rn.ts' });
+    assert.equal(res.ok, false);
+    assert.ok(res.diagnostics.some((d) => d.line === 9 && d.message.includes('Rn/Z0')));
+  });
+
+  it('33. rejects overflow / non-finite Rn = (Rn/Z0) * Z0 on import and non-finite export', () => {
+    const overflowImport = [
+      '[Version] 2.0',
+      '# GHz S RI R 50',
+      '[Number of Ports] 2',
+      '[Number of Frequencies] 1',
+      '[Number of Noise Frequencies] 1',
+      '[Network Data]',
+      '1.0 0 0 1 0 1 0 0 0',
+      '[Noise Data]',
+      '1.0 0.8 0.2 30 1e308',
+      '[End]',
+    ].join('\n');
+    const rImp = parseTouchstoneV2(overflowImport, { filename: 'overflow.ts' });
+    assert.equal(rImp.ok, false);
+    assert.ok(rImp.diagnostics.some((d) => d.line === 9 && d.message.toLowerCase().includes('overflow')));
+
+    // Non-finite export guard when physical Rn overflows division by small Z0
+    const badNet = buildTwoPortDataset({
+      id: 'tiny-z0',
+      name: 'Tiny Z0',
+      description: 'Test',
+      referenceImpedanceOhm: 1e-308,
+      sourceKind: 'ideal-model',
+      equationsNote: 'Test',
+      rawPoints: [
+        {
+          frequencyHz: 1e9,
+          sParams: { s11: complex(0, 0), s21: complex(1, 0), s12: complex(1, 0), s22: complex(0, 0) },
+        },
+      ],
+    });
+    const badNoise = buildNoiseParameterDataset({
+      id: 'huge-rn',
+      name: 'Huge Rn',
+      sourceKind: 'manual',
+      records: [
+        {
+          frequencyHz: 1e9,
+          fMin: 1.2,
+          nfMinDb: 10 * Math.log10(1.2),
+          gammaOpt: complex(0, 0),
+          gammaOptMag: 0,
+          gammaOptPhaseDeg: 0,
+          rnOhm: 1e200,
+          rnNormalized: Infinity,
+          referenceImpedanceOhm: 1e-308,
+        },
+      ],
+    });
+    // Force isValid=true to test exporter's own Rn/Z0 overflow guard directly
+    const expOverflow = exportTouchstoneV2(badNet, {
+      format: 'RI',
+      frequencyUnit: 'GHz',
+      noiseDataset: { ...badNoise, isValid: true },
+    });
+    assert.equal(expOverflow.ok, false);
+    assert.ok(expOverflow.error?.toLowerCase().includes('non-finite'));
+  });
+
+  it('34. computes constant-NF circle using correctly converted physical Rn from Touchstone v2 (Z0 = 75 Ω)', () => {
+    // Independent hand calculation at Z0 = 75 Ω:
+    //   NFmin = 1.0 dB => Fmin = 10^(0.1) ≈ 1.25892541179
+    //   Target NF = 2.0 dB => F = 10^(0.2) ≈ 1.58489319246
+    //   Γopt = 0.2 ∠ 0° => |1 + Γopt|² = 1.44
+    //   File field 5: Rn/Z0 = 0.4 => physical Rn = 0.4 * 75 = 30 Ω
+    //   Noise parameter N = ((F - Fmin) / (4 * (Rn/Z0))) * |1 + Γopt|²
+    //                     = ((1.58489319246 - 1.25892541179) / 1.6) * 1.44
+    //   Circle center CF = Γopt / (1 + N)
+    const text = [
+      '[Version] 2.0',
+      '# GHz S RI R 75',
+      '[Number of Ports] 2',
+      '[Number of Frequencies] 1',
+      '[Number of Noise Frequencies] 1',
+      '[Network Data]',
+      '1.0 0.1 0 1.5 0 0.05 0 0.1 0',
+      '[Noise Data]',
+      '1.0 1.0 0.2 0 0.4',
+      '[End]',
+    ].join('\n');
+    const parsed = parseTouchstoneV2(text, { filename: 'circle_z75.ts' });
+    assert.equal(parsed.ok, true);
+    const rec = parsed.noiseRecords[0];
+    approxEqual(rec.rnOhm, 30, 1e-9);
+
+    const circle = computeConstantNoiseCircle(rec, 2.0);
+    assert.equal(circle.status, 'valid');
+    const fMin = Math.pow(10, 1.0 / 10);
+    const fTarget = Math.pow(10, 2.0 / 10);
+    const expectedN = ((fTarget - fMin) / (4 * 0.4)) * 1.44;
+    const expectedCenterRe = 0.2 / (1 + expectedN);
+    const expectedRadius =
+      Math.sqrt(expectedN * expectedN + expectedN * (1 - 0.04)) / (1 + expectedN);
+    assert.ok(circle.center && circle.radius !== null);
+    approxEqual(circle.center.re, expectedCenterRe, 1e-9, 'CF.re');
+    approxEqual(circle.center.im, 0, 1e-9, 'CF.im');
+    approxEqual(circle.radius, expectedRadius, 1e-9, 'rF');
+  });
+
+  it('35. flags legacy unnormalized ohm metadata explicitly in reports without silently reinterpreting', () => {
+    const baseNet = buildTwoPortDataset({
+      id: 'legacy-ohm-net',
+      name: 'Legacy Ohm',
+      description: 'Legacy test',
+      referenceImpedanceOhm: 50,
+      sourceKind: 'imported-touchstone',
+      equationsNote: 'Legacy',
+      rawPoints: [
+        {
+          frequencyHz: 1e9,
+          sParams: { s11: complex(0, 0), s21: complex(1, 0), s12: complex(1, 0), s22: complex(0, 0) },
+        },
+      ],
+    });
+    const withLegacyMeta = {
+      ...baseNet,
+      importedMetadata: {
+        filename: 'legacy_ohm.ts',
+        displayName: 'Legacy Ohm',
+        importedAtIso: '2026-12-22T00:00:00.000Z',
+        originalFormat: 'RI' as const,
+        originalFrequencyUnit: 'GHz' as const,
+        referenceImpedanceOhm: 50,
+        pointCount: 1,
+        startHz: 1e9,
+        stopHz: 1e9,
+        validationWarnings: [],
+        version: '2.0' as const,
+        portCount: 2,
+        hasNoiseData: true,
+        noisePointCount: 1,
+        noiseResistanceUnit: 'ohm' as const,
+      },
+    };
+    const tpReport = buildTwoPortReportData({
+      label: 'Legacy Ohm Report',
+      mode: 'single',
+      referenceImpedanceOhm: 50,
+      sweepConfig: { startHz: 1e9, stopHz: 1e9, points: 1, spacing: 'linear' },
+      selectedIndex: 0,
+      activeDataset: withLegacyMeta,
+    });
+    const report: EngineeringReportData = {
+      title: 'Legacy Ohm Provenance',
+      experimentId: 'legacy-ohm-test',
+      experimentName: 'Two-Port Analysis',
+      generatedAtIso: '2026-12-22T00:00:00.000Z',
+      probedNodeName: 'Port 1/2',
+      referenceNodeName: null,
+      components: [],
+      simulationConfig: { sampleRateHz: 0, sampleCount: 0, durationSec: 0, nyquistHz: 0, dfHz: 0 },
+      measurements: [],
+      comparisons: [],
+      warnings: [],
+      assumptions: [],
+      studentConclusion: '',
+      twoPortSParameters: tpReport,
+    };
+    const csv = formatEngineeringReportCsv(report);
+    const html = formatEngineeringReportHtml(report);
+    assert.ok(csv.includes('legacy unnormalized Rn in ohm; not reinterpreted'));
+    assert.ok(html.includes('legacy unnormalized'));
+  });
 });
+
 
