@@ -13,7 +13,9 @@ import type { TransmissionLineReportData } from '../../types/virtualLabTransmiss
 import type { TwoPortReportData } from '../../types/virtualLabSParameters';
 import type { NoiseParameterReportData } from '../../types/virtualLabNoiseParameters';
 import type { CascadedNoiseReportData } from '../../types/virtualLabCascadedNoise';
+import type { MatchingReportData } from '../../types/virtualLabMatching';
 import { formatComplex, formatFrequencyHz } from './complexImpedance';
+import { describeMatchingElement } from './matchingSynthesis';
 import {
   formatStabilityCircleSummary,
   getStabilityClassificationLabel,
@@ -2373,6 +2375,169 @@ export function buildCascadedNoiseStandaloneReport(
   };
 }
 
+function appendMatchingSynthesisCsvRows(
+  lines: string[],
+  ms: MatchingReportData
+): void {
+  const c = ms.candidate;
+  lines.push(
+    [
+      'Matching Synthesis Summary',
+      c.label,
+      `Topology=${c.topology} (${c.responseKind})`,
+      `f0=${formatFrequencyHz(c.centerFrequencyHz)}; Z0=${c.referenceImpedanceOhm} Ω`,
+      `ZS=${formatComplex(c.sourceImpedance, 3)} Ω; ZL=${formatComplex(c.loadImpedance, 3)} Ω`,
+      `IdealMatch=${c.isIdealMatch ? 'Yes' : 'No'}; Lossless=${c.isLossless ? 'Yes' : 'No'}; Residual=${c.residualOhm.toFixed(4)} Ω; ConstraintsOK=${c.meetsConstraints ? 'Yes' : 'No'}`,
+    ]
+      .map(csvCell)
+      .join(',')
+  );
+  lines.push(
+    [
+      'Matching Performance @ f0',
+      formatFrequencyHz(c.centerFrequencyHz),
+      `Zin=${formatComplex(c.inputImpedance, 4)} Ω`,
+      `Γmatch=${formatComplex(c.gammaMatch, 5)} (|Γ|=${c.gammaMatchMag.toFixed(5)})`,
+      `RL=${c.returnLossDb === null ? '—' : Number.isFinite(c.returnLossDb) ? `${c.returnLossDb.toFixed(2)} dB` : '∞ dB'}`,
+      `VSWR=${c.vswr === null ? '—' : Number.isFinite(c.vswr) ? c.vswr.toFixed(4) : '∞'}${c.loadedQ !== null ? `; Q=${c.loadedQ.toFixed(3)}` : ''}${c.minimumQ !== null ? ` (Qmin=${c.minimumQ.toFixed(3)})` : ''}`,
+    ]
+      .map(csvCell)
+      .join(',')
+  );
+  for (let i = 0; i < c.elements.length; i += 1) {
+    const el = c.elements[i];
+    const phys = el.lengthM !== undefined ? `; l=${(el.lengthM * 1000).toFixed(3)} mm (vf=${el.velocityFactor ?? 1})` : '';
+    const elLen =
+      el.electricalLengthDeg !== undefined
+        ? `θ=${el.electricalLengthDeg.toFixed(2)}° (${(el.electricalLengthWavelengths ?? el.electricalLengthDeg / 360).toFixed(4)} λ)${phys}`
+        : '';
+    lines.push(
+      [
+        'Matching Element',
+        `#${i + 1} ${el.label}`,
+        el.kind,
+        el.placement,
+        describeMatchingElement(el),
+        `${el.isLossless ? 'Ideal lossless' : 'Lossy (explicit R)'}${elLen ? `; ${elLen}` : ''}`,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+  if (ms.sweep?.ok) {
+    const bw = ms.sweep.bandwidth;
+    lines.push(
+      [
+        'Matching Bandwidth',
+        `RL >= ${bw.targetReturnLossDb.toFixed(1)} dB`,
+        bw.bandwidthHz !== null ? `BW=${formatFrequencyHz(bw.bandwidthHz)}` : 'Unmatched at f0',
+        bw.lowerEdgeHz !== null && bw.upperEdgeHz !== null
+          ? `${formatFrequencyHz(bw.lowerEdgeHz)} – ${formatFrequencyHz(bw.upperEdgeHz)}`
+          : '—',
+        bw.fractionalBandwidthPct !== null ? `FBW=${bw.fractionalBandwidthPct.toFixed(2)}%` : '—',
+        `BestRL=${bw.bestReturnLossDb === null ? '—' : Number.isFinite(bw.bestReturnLossDb) ? `${bw.bestReturnLossDb.toFixed(2)} dB` : '∞ dB'} @ ${bw.bestReturnLossHz !== null ? formatFrequencyHz(bw.bestReturnLossHz) : '—'}`,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+  if (ms.optimization?.ok) {
+    const opt = ms.optimization;
+    lines.push(
+      [
+        'Matching Optimization',
+        opt.improved ? 'Improved' : 'No further improvement',
+        `J_before=${opt.objectiveBefore.toExponential(4)}`,
+        `J_after=${opt.objectiveAfter.toExponential(4)}`,
+        `Iterations=${opt.iterations}`,
+        'Local bounded search; global optimum NOT guaranteed',
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+  if (ms.tradeoff?.available) {
+    const t = ms.tradeoff;
+    lines.push(
+      [
+        'Matching Active Trade-Off',
+        formatFrequencyHz(t.frequencyHz),
+        `GT: ${t.originalTransducerGainDb?.toFixed(2) ?? '—'} → ${t.matchedTransducerGainDb?.toFixed(2) ?? '—'} dB`,
+        `GA: ${t.originalAvailableGainDb?.toFixed(2) ?? '—'} → ${t.matchedAvailableGainDb?.toFixed(2) ?? '—'} dB`,
+        `NF: ${t.originalNoiseFigureDb?.toFixed(2) ?? '—'} → ${t.matchedNoiseFigureDb?.toFixed(2) ?? '—'} dB`,
+        `Stab: ${t.originalStabilityClass ? getStabilityClassificationLabel(t.originalStabilityClass) : '—'} → ${t.matchedStabilityClass ? getStabilityClassificationLabel(t.matchedStabilityClass) : '—'}`,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+  for (const a of ms.assumptions) {
+    lines.push(['Matching Assumption', '', a, '', '', ''].map(csvCell).join(','));
+  }
+  for (const l of ms.limitations) {
+    lines.push(['Matching Limitation', '', l, '', '', ''].map(csvCell).join(','));
+  }
+}
+
+function renderMatchingSynthesisHtml(ms: MatchingReportData): string {
+  const c = ms.candidate;
+  const fmtRl = (v: number | null) =>
+    v === null ? '—' : Number.isFinite(v) ? `${v.toFixed(2)} dB` : '∞ dB';
+  const fmtVswr = (v: number | null) =>
+    v === null ? '—' : Number.isFinite(v) ? v.toFixed(3) : '∞';
+  const elemRows = c.elements
+    .map(
+      (el, idx) =>
+        `<tr><td>#${idx + 1} ${escapeHtml(el.label)}</td><td>${escapeHtml(el.kind)}</td><td>${escapeHtml(el.placement)}</td><td class="num">${escapeHtml(describeMatchingElement(el))}</td><td>${el.isLossless ? 'Ideal lossless' : 'Lossy (explicit R)'}${el.lengthM !== undefined ? ` · l = ${(el.lengthM * 1000).toFixed(2)} mm` : ''}</td></tr>`
+    )
+    .join('');
+  const bw = ms.sweep?.ok ? ms.sweep.bandwidth : null;
+  const bwHtml = bw
+    ? `<tr><td>Matching Bandwidth (RL ≥ ${bw.targetReturnLossDb.toFixed(1)} dB)</td><td class="num">${bw.bandwidthHz !== null ? escapeHtml(formatFrequencyHz(bw.bandwidthHz)) : '—'}</td><td>${bw.lowerEdgeHz !== null && bw.upperEdgeHz !== null ? `${escapeHtml(formatFrequencyHz(bw.lowerEdgeHz))} – ${escapeHtml(formatFrequencyHz(bw.upperEdgeHz))}${bw.fractionalBandwidthPct !== null ? ` (${bw.fractionalBandwidthPct.toFixed(2)}%)` : ''}` : 'Unmatched at center frequency'}</td></tr>`
+    : '';
+  const optHtml = ms.optimization?.ok
+    ? `<tr><td>Band Optimization (Local Bounded)</td><td class="num">${ms.optimization.objectiveBefore.toExponential(3)} → ${ms.optimization.objectiveAfter.toExponential(3)}</td><td>${ms.optimization.iterations} iterations · Local optimum only (global optimum NOT guaranteed)</td></tr>`
+    : '';
+  const tr = ms.tradeoff;
+  const tradeoffHtml =
+    tr?.available
+      ? `<h4>Active Two-Port Trade-Off @ ${escapeHtml(formatFrequencyHz(tr.frequencyHz))}</h4>
+  <table>
+    <thead><tr><th>Metric</th><th>Original Γ<sub>S</sub></th><th>Matched Γ<sub>S</sub></th></tr></thead>
+    <tbody>
+      <tr><td>Transducer Gain (G<sub>T</sub>)</td><td class="num">${tr.originalTransducerGainDb !== null ? `${tr.originalTransducerGainDb.toFixed(2)} dB` : '—'}</td><td class="num">${tr.matchedTransducerGainDb !== null ? `${tr.matchedTransducerGainDb.toFixed(2)} dB` : '—'}</td></tr>
+      <tr><td>Available Gain (G<sub>A</sub>)</td><td class="num">${tr.originalAvailableGainDb !== null ? `${tr.originalAvailableGainDb.toFixed(2)} dB` : '—'}</td><td class="num">${tr.matchedAvailableGainDb !== null ? `${tr.matchedAvailableGainDb.toFixed(2)} dB` : '—'}</td></tr>
+      <tr><td>Operating Gain (G<sub>P</sub>)</td><td class="num">${tr.originalOperatingGainDb !== null ? `${tr.originalOperatingGainDb.toFixed(2)} dB` : '—'}</td><td class="num">${tr.matchedOperatingGainDb !== null ? `${tr.matchedOperatingGainDb.toFixed(2)} dB` : '—'}</td></tr>
+      <tr><td>Noise Figure (NF)</td><td class="num">${tr.originalNoiseFigureDb !== null ? `${tr.originalNoiseFigureDb.toFixed(2)} dB` : '—'}</td><td class="num">${tr.matchedNoiseFigureDb !== null ? `${tr.matchedNoiseFigureDb.toFixed(2)} dB` : '—'}</td></tr>
+      <tr><td>Stability Class</td><td>${tr.originalStabilityClass ? escapeHtml(getStabilityClassificationLabel(tr.originalStabilityClass)) : '—'}</td><td>${tr.matchedStabilityClass ? escapeHtml(getStabilityClassificationLabel(tr.matchedStabilityClass)) : '—'}</td></tr>
+    </tbody>
+  </table>`
+      : '';
+  const assumptionsHtml = ms.assumptions.length
+    ? `<p class="meta"><strong>Assumptions:</strong> ${ms.assumptions.map(escapeHtml).join(' ')}</p>`
+    : '';
+  const limitationsHtml = ms.limitations.length
+    ? `<p class="meta"><strong>Limitations:</strong> ${ms.limitations.map(escapeHtml).join(' ')}</p>`
+    : '';
+  return `<h3>Automated RF Impedance-Matching Network Synthesis</h3>
+  <p class="meta"><strong>${escapeHtml(c.label)}</strong> · Topology: ${escapeHtml(c.topology)} (${escapeHtml(c.responseKind)}) · f<sub>0</sub> = ${escapeHtml(formatFrequencyHz(c.centerFrequencyHz))} · Z<sub>0</sub> = ${c.referenceImpedanceOhm} Ω<br/>
+  Z<sub>S</sub> = ${escapeHtml(formatComplex(c.sourceImpedance, 3))} Ω · Z<sub>L</sub> = ${escapeHtml(formatComplex(c.loadImpedance, 3))} Ω · Target Z<sub>in</sub> = Z<sub>S</sub>* = ${escapeHtml(formatComplex(c.targetInputImpedance, 3))} Ω · ${c.isLossless ? 'Ideal lossless network' : 'Includes explicit resistive loss'}</p>
+  <table>
+    <thead><tr><th>Metric</th><th>Value</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Verified Input Impedance (Z<sub>in</sub>)</td><td class="num">${escapeHtml(formatComplex(c.inputImpedance, 4))} Ω</td><td>Residual vs Z<sub>S</sub>*: ${c.residualOhm.toFixed(4)} Ω</td></tr>
+      <tr><td>Reflection Coefficient (Γ<sub>match</sub>)</td><td class="num">${escapeHtml(formatComplex(c.gammaMatch, 4))}</td><td>|Γ<sub>match</sub>| = ${c.gammaMatchMag.toFixed(5)}</td></tr>
+      <tr><td>Return Loss / VSWR</td><td class="num">${fmtRl(c.returnLossDb)} / ${fmtVswr(c.vswr)}</td><td>${c.loadedQ !== null ? `Q = ${c.loadedQ.toFixed(3)}` : '—'}${c.minimumQ !== null ? ` (Q<sub>min</sub> = ${c.minimumQ.toFixed(3)})` : ''}</td></tr>
+      ${bwHtml}
+      ${optHtml}
+    </tbody>
+  </table>
+  ${elemRows ? `<table><thead><tr><th>Element</th><th>Kind</th><th>Placement</th><th>Value / Electrical Length</th><th>Model</th></tr></thead><tbody>${elemRows}</tbody></table>` : ''}
+  ${tradeoffHtml}
+  ${assumptionsHtml}
+  ${limitationsHtml}`;
+}
+
 function appendCascadedNoiseCsvRows(
   lines: string[],
   cn: CascadedNoiseReportData
@@ -3042,6 +3207,9 @@ export function formatEngineeringReportCsv(report: EngineeringReportData): strin
     if (tp.cascadedNoise) {
       appendCascadedNoiseCsvRows(lines, tp.cascadedNoise);
     }
+    if (tp.matchingSynthesis) {
+      appendMatchingSynthesisCsvRows(lines, tp.matchingSynthesis);
+    }
     lines.push(['Two-Port Header', 'Frequency (Hz)', 'S11 (mag ∠deg)', 'S12 (mag ∠deg)', 'S21 (mag ∠deg); S22 (mag ∠deg)', 'RL_in (dB); IL (dB); τg21 (s); A; B(Ω); C(S); D'].map(csvCell).join(','));
     for (let i = 0; i < ds.points.length; i += 1) {
       const pt = ds.points[i];
@@ -3417,6 +3585,9 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
     const cascadedNoiseHtml = tp.cascadedNoise
       ? renderCascadedNoiseHtml(tp.cascadedNoise)
       : '';
+    const matchingSynthesisHtml = tp.matchingSynthesis
+      ? renderMatchingSynthesisHtml(tp.matchingSynthesis)
+      : '';
     twoPortHtml = `<h2>Two-Port S-Parameter &amp; Cascaded Network Analysis</h2>
   <p class="meta"><strong>${escapeHtml(tp.label)}</strong> (${escapeHtml(tp.mode)}) · Z<sub>0</sub> = ${tp.referenceImpedanceOhm} Ω · Source: ${escapeHtml(ds.sourceKind)}<br/>
   Reciprocal: ${ds.diagnostics.allReciprocal ? 'Yes' : 'No'} · Passive (I − S†S ⪰ 0): ${ds.diagnostics.allPassive ? 'Yes' : 'No'} · Lossless (S†S = I): ${ds.diagnostics.allLossless ? 'Yes' : 'No'} · Stability: ${escapeHtml(stabilityStatusLabel)}<br/>
@@ -3428,7 +3599,8 @@ export function formatEngineeringReportHtml(report: EngineeringReportData): stri
   ${stabilityHtml}
   ${gainHtml}
   ${noiseParamHtml}
-  ${cascadedNoiseHtml}`;
+  ${cascadedNoiseHtml}
+  ${matchingSynthesisHtml}`;
   }
 
   const standaloneNoiseHtml =

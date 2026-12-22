@@ -292,4 +292,6 @@ export interface TwoPortReportData {
   readonly noiseParameters?: NoiseParameterReportData | null;
   /** Optional mismatch-aware cascaded RF noise-wave analysis report. */
   readonly cascadedNoise?: CascadedNoiseReportData | null;
+  /** Optional automated impedance-matching synthesis report. */
+  readonly matchingSynthesis?: import('./virtualLabMatching').MatchingReportData | null;
 }

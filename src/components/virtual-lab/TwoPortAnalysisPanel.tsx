@@ -93,6 +93,8 @@ import {
   buildCascadedNoiseReportData,
 } from '../../features/virtual-lab/cascadedNoiseAnalysis';
 import type { CascadedNoiseStageInput } from '../../types/virtualLabCascadedNoise';
+import type { MatchingReportData } from '../../types/virtualLabMatching';
+import { MatchingSynthesisSection } from './MatchingSynthesisSection';
 
 const FREQ_UNITS = [
   { label: 'Hz', scale: 1 },
@@ -222,6 +224,7 @@ export function TwoPortAnalysisPanel({
   // RF gain circles & simultaneous conjugate matching interactive state
   const [gainCircleKind, setGainCircleKind] = useState<GainCircleKind>('operating');
   const [gainTargetsDb, setGainTargetsDb] = useState<number[]>([0, -3, -6]);
+  const [matchingReportData, setMatchingReportData] = useState<MatchingReportData | null>(null);
 
   // RF two-port noise parameters & constant-noise-figure circles state
   const [noiseDataset, setNoiseDataset] = useState<NoiseParameterDataset | null>(null);
@@ -672,8 +675,9 @@ export function TwoPortAnalysisPanel({
       gain: gainReportData,
       noiseParameters: noiseReportData,
       cascadedNoise: cascadedNoiseReportData,
+      matchingSynthesis: matchingReportData,
     });
-  }, [activeDataset, activeZ0Ohm, cascadeResult, cascadedNoiseReportData, gainReportData, isInspectingCombined, label, mode, noiseReportData, safeIdx, stabilityReportData, stageBuild.datasets, sweep]);
+  }, [activeDataset, activeZ0Ohm, cascadeResult, cascadedNoiseReportData, gainReportData, isInspectingCombined, label, matchingReportData, mode, noiseReportData, safeIdx, stabilityReportData, stageBuild.datasets, sweep]);
 
   const startUnit = pickFreqUnit(sweep.startHz);
   const stopUnit = pickFreqUnit(sweep.stopHz);
@@ -2282,6 +2286,18 @@ export function TwoPortAnalysisPanel({
                 onChangeSelectedFreqIndex={setCascadeNoiseSelectedIdx}
                 resolvedStages={resolvedCascadeNoiseStages}
                 analysisResult={cascadeNoiseResult}
+              />
+
+              {/* Dedicated Automated RF Impedance-Matching Network Synthesis Section */}
+              <MatchingSynthesisSection
+                activeDataset={activeDataset}
+                referenceImpedanceOhm={activeZ0Ohm}
+                selectedFrequencyHz={activeDataset.points[safeIdx]?.frequencyHz ?? null}
+                spacing={sweep.spacing}
+                sourceGamma={sourceGamma}
+                loadGamma={loadGamma}
+                noiseDataset={noiseDataset}
+                onReportChange={setMatchingReportData}
               />
 
               {/* Warnings */}

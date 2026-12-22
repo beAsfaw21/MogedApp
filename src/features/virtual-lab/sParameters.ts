@@ -1216,6 +1216,7 @@ export function buildTwoPortReportData(params: {
   gain?: GainReportData | null;
   noiseParameters?: NoiseParameterReportData | null;
   cascadedNoise?: CascadedNoiseReportData | null;
+  matchingSynthesis?: import('../../types/virtualLabMatching').MatchingReportData | null;
 }): TwoPortReportData {
   return {
     label: params.label,
@@ -1239,6 +1240,7 @@ export function buildTwoPortReportData(params: {
     ...(params.gain ? { gain: params.gain } : {}),
     ...(params.noiseParameters ? { noiseParameters: params.noiseParameters } : {}),
     ...(params.cascadedNoise ? { cascadedNoise: params.cascadedNoise } : {}),
+    ...(params.matchingSynthesis ? { matchingSynthesis: params.matchingSynthesis } : {}),
   };
 }
 
