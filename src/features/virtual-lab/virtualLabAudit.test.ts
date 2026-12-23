@@ -42,6 +42,30 @@ describe('Virtual Lab release-audit P1 regressions', () => {
     assert.ok(src.includes('Educational demo preset active'));
   });
 
+  it('P1-5: RfGlossaryDrawer and ComponentHelpCard stabilize onClose across live-simulation re-renders', () => {
+    const glossarySrc = readFileSync(path.join(root, 'components/virtual-lab/RfGlossaryDrawer.tsx'), 'utf8');
+    const helpSrc = readFileSync(path.join(root, 'components/virtual-lab/ComponentHelpCard.tsx'), 'utf8');
+    for (const src of [glossarySrc, helpSrc]) {
+      assert.ok(src.includes('const onCloseRef = useRef(onClose);'));
+      assert.ok(src.includes('onCloseRef.current()'));
+      assert.ok(src.includes("window.addEventListener('keydown'"));
+      assert.ok(src.includes('}, []);'), 'Dialog mount/focus effect must run only once on mount');
+    }
+  });
+
+  it('P1-6: OutputPanel tablist wraps on narrow viewports so all tabs remain visible', () => {
+    const src = readFileSync(path.join(root, 'components/virtual-lab/OutputPanel.tsx'), 'utf8');
+    assert.ok(src.includes('flex flex-wrap items-center gap-0.5'));
+    assert.ok(!src.includes('overflow-x-auto no-scrollbar'));
+  });
+
+  it('P1-7: Toolbar playback speed and library category pills maintain practical hit targets', () => {
+    const toolbarSrc = readFileSync(path.join(root, 'components/virtual-lab/ExperimentToolbar.tsx'), 'utf8');
+    const libSrc = readFileSync(path.join(root, 'components/virtual-lab/ComponentLibraryPanel.tsx'), 'utf8');
+    assert.ok(toolbarSrc.includes('min-h-[34px] min-w-[34px]'));
+    assert.ok(libSrc.includes('min-h-[32px] rounded-md px-2.5 py-1'));
+  });
+
   it('preserves analog-only component registry integrity and units', () => {
     assert.ok(VIRTUAL_COMPONENT_DEFINITIONS.length > 0);
     for (const def of VIRTUAL_COMPONENT_DEFINITIONS) {

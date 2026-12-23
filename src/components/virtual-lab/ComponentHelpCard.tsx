@@ -35,9 +35,14 @@ export function ComponentHelpCard({
 }: ComponentHelpCardProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
   const titleId = useId();
   const education = getSafeComponentEducation(definition);
   const accent = CATEGORY_ACCENT_STYLES[definition.category];
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     previousFocusRef.current =
@@ -45,7 +50,8 @@ export function ComponentHelpCard({
     closeBtnRef.current?.focus();
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        e.stopPropagation();
+        onCloseRef.current();
       }
     };
     window.addEventListener('keydown', handleKey);
@@ -53,7 +59,7 @@ export function ComponentHelpCard({
       window.removeEventListener('keydown', handleKey);
       previousFocusRef.current?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   const showDetailedParams = learningMode !== 'beginner';
   const showTechnicalNote = Boolean(education.technicalNote) && learningMode !== 'beginner';

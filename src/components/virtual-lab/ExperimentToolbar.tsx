@@ -394,7 +394,7 @@ export function ExperimentToolbar({
                     type="button"
                     aria-pressed={active}
                     onClick={() => onChangeSpeed(spd)}
-                    className={`min-h-[30px] rounded-md px-1.5 font-mono text-[10.5px] font-semibold transition-colors cursor-pointer ${
+                    className={`min-h-[34px] min-w-[34px] rounded-md px-2 font-mono text-[10.5px] font-semibold transition-colors cursor-pointer ${
                       active
                         ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
                         : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'

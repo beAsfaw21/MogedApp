@@ -814,7 +814,7 @@
   .ml-select {
     min-height: 44px;
     border-radius: 0.625rem;
-    border: 1px solid var(--ml-border-strong);
+    border: 1px solid #758496;
     background-color: var(--ml-bg-surface);
     color: var(--ml-text-primary);
     font-size: 0.875rem;
@@ -825,6 +825,7 @@
 
   .dark .ml-input,
   .dark .ml-select {
+    border-color: #6b7b90;
     background-color: var(--ml-bg-subtle);
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
   }

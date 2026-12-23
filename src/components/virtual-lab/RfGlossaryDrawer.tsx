@@ -28,8 +28,13 @@ export function RfGlossaryDrawer({
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
   const titleId = useId();
   const searchId = useId();
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     const previousFocus =
@@ -41,7 +46,7 @@ export function RfGlossaryDrawer({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -51,7 +56,7 @@ export function RfGlossaryDrawer({
         previousFocus.focus();
       }
     };
-  }, [onClose]);
+  }, []);
 
   const entries = useMemo(() => filterRfGlossary(query, category), [query, category]);
   const activeEntry: RfGlossaryEntry | null = useMemo(

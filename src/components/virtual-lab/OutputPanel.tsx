@@ -339,7 +339,7 @@ export function OutputPanel({
         <div
           role="tablist"
           aria-label="Output views"
-          className="flex items-center gap-0.5 overflow-x-auto no-scrollbar"
+          className="flex flex-wrap items-center gap-0.5"
         >
           {OUTPUT_TABS.map((tab) => {
             const Icon = tab.icon;
