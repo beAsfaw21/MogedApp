@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -15,14 +15,19 @@ interface SimulationExplanationCalloutProps {
 }
 
 /**
- * Compact, live simulation-derived interpretation callout for AM, DSB-SC, SSB, and FM.
+ * Compact, live simulation-derived interpretation callout for AM, DSB-SC, SSB, FM, PM, filters, and AWGN.
  * Placed outside waveform plot canvases so charts stay uncluttered.
  */
 export function SimulationExplanationCallout({
   data,
   learningMode,
 }: SimulationExplanationCalloutProps) {
+  const detailsId = useId();
   const [expanded, setExpanded] = useState(learningMode === 'advanced');
+
+  useEffect(() => {
+    setExpanded(learningMode === 'advanced');
+  }, [learningMode]);
 
   const ToneIcon =
     data.tone === 'warning'
@@ -75,8 +80,9 @@ export function SimulationExplanationCallout({
         <button
           type="button"
           aria-expanded={expanded}
+          aria-controls={detailsId}
           onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex min-h-[26px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/80 px-2 py-0.5 text-[10.5px] font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-surface)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+          className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/80 px-2 py-0.5 text-[10.5px] font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-surface)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
         >
           <span>{expanded ? 'Less detail' : 'Why & math'}</span>
           {expanded ? (
@@ -100,7 +106,10 @@ export function SimulationExplanationCallout({
       </dl>
 
       {expanded && (
-        <div className="mt-2 space-y-1.5 border-t border-[var(--ml-border-subtle)] pt-1.5 text-[10.5px]">
+        <div
+          id={detailsId}
+          className="mt-2 space-y-1.5 border-t border-[var(--ml-border-subtle)] pt-1.5 text-[10.5px]"
+        >
           <ul className="list-disc pl-4 space-y-0.5 text-[var(--ml-text-body)] leading-relaxed">
             {data.takeaways.map((tip) => (
               <li key={tip}>{tip}</li>

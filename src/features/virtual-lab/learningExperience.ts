@@ -13,9 +13,12 @@ import type {
 import {
   analyzeAmModulation,
   analyzeDsbScModulation,
+  analyzeFilterResponse,
   analyzeFmModulation,
+  analyzeLinkPerformance,
   analyzeSsbModulation,
 } from './measurementEngine';
+import { computeHilbertSamples } from './numericalEngine';
 
 export const LEARNING_MODES: readonly LearningMode[] = [
   'beginner',
@@ -87,7 +90,7 @@ export interface SimulationExplanationFact {
 }
 
 export interface SimulationExplanationCalloutData {
-  scheme: 'am' | 'dsb-sc' | 'ssb' | 'fm';
+  scheme: 'am' | 'dsb-sc' | 'ssb' | 'fm' | 'pm' | 'lpf' | 'bpf' | 'awgn';
   badge: string;
   title: string;
   summary: string;
@@ -376,11 +379,14 @@ export function buildSimulationExplanation(input: {
     'dsb-sc-modulator',
     'ssb-modulator',
     'fm-modulator',
+    'pm-modulator',
+    'lowpass-filter',
+    'bandpass-filter',
+    'awgn-channel',
   ]);
 
-  // Prefer the currently probed node if it is a modulator; otherwise look for
-  // an active modulator node in the simulation so students inspecting a scope/spectrum
-  // still see the relevant live modulation interpretation.
+  // Prefer the currently probed node if it is a supported educational stage; otherwise
+  // look backward for the most recent supported stage in execution order.
   let targetNode: ComponentNodeOutput | null = null;
   if (supportedTypes.has(activeNode.definitionType) && activeNode.primarySignal) {
     targetNode = activeNode;
@@ -565,6 +571,293 @@ export function buildSimulationExplanation(input: {
         `Desired (${sbLabel}) peak = ${ssb.desiredSidebandPeakV.toFixed(3)} V; unwanted (${otherSb}) peak = ${ssb.unwantedSidebandPeakV.toFixed(3)} V.`,
         `Measured 99% occupied bandwidth from FFT = ${formatHz(ssb.occupiedBandwidthHz)}.`,
         ssb.assumptions,
+      ],
+      sourceComponentName: targetNode.componentName,
+    };
+  }
+
+  if (targetNode.definitionType === 'pm-modulator') {
+    const fc =
+      signal.metadata.nominalCarrierHz ?? Number(modComp.params.carrierFreqHz ?? 1500);
+    const kp = Number(modComp.params.phaseSensitivityRadPerV ?? 1.5);
+    const ac = Number(modComp.params.carrierAmplitudeV ?? 1.0);
+    const msgPeakV = msgSignal ? msgSignal.metadata.peakAmplitude : null;
+    const peakPhaseDevRad = msgPeakV !== null ? kp * msgPeakV : null;
+    const peakPhaseDevDeg = peakPhaseDevRad !== null ? (peakPhaseDevRad * 180) / Math.PI : null;
+
+    // Estimate envelope ripple via analytic Hilbert transform across interior 90%
+    const hilbert = computeHilbertSamples(signal.samples);
+    const start = Math.floor(signal.sampleCount * 0.05);
+    const end = Math.ceil(signal.sampleCount * 0.95);
+    let envSum = 0;
+    let envSqSum = 0;
+    let envCount = 0;
+    for (let i = start; i < end; i++) {
+      const env = Math.hypot(signal.samples[i], hilbert[i]);
+      envSum += env;
+      envSqSum += env * env;
+      envCount++;
+    }
+    const envelopeRipplePct =
+      envCount > 0 && envSum > 1e-9
+        ? (Math.sqrt(Math.max(0, envSqSum / envCount - (envSum / envCount) ** 2)) /
+            (envSum / envCount)) *
+          100
+        : null;
+    const isConstantEnvelope = envelopeRipplePct !== null && envelopeRipplePct < 3.0;
+
+    // Compute approximate peak instantaneous frequency swing (kp / 2π) * max|dm/dt|
+    let estPeakFreqSwingHz: number | null = null;
+    if (msgSignal && msgSignal.sampleCount > 1) {
+      const dt = 1 / msgSignal.sampleRateHz;
+      let maxSlope = 0;
+      for (let i = 1; i < msgSignal.sampleCount; i++) {
+        const slope = Math.abs((msgSignal.samples[i] - msgSignal.samples[i - 1]) / dt);
+        if (slope > maxSlope) maxSlope = slope;
+      }
+      estPeakFreqSwingHz = (kp * maxSlope) / (2 * Math.PI);
+    }
+
+    return {
+      scheme: 'pm',
+      badge: 'PM · ANGLE',
+      title: isConstantEnvelope
+        ? 'Phase modulation with constant envelope'
+        : envelopeRipplePct !== null
+        ? 'Phase modulation showing envelope ripple'
+        : 'Phase modulation (angle-modulated carrier)',
+      summary:
+        'Information shifts the carrier phase angle directly in proportion to the message voltage m(t) while keeping the signal height steady.',
+      tone: envelopeRipplePct !== null && !isConstantEnvelope ? 'warning' : 'good',
+      keyFacts: [
+        { label: 'Phase Sens. (kp)', value: `${kp.toFixed(2)} rad/V` },
+        {
+          label: 'Peak Δφ',
+          value:
+            peakPhaseDevRad !== null
+              ? `${peakPhaseDevRad.toFixed(2)} rad (${peakPhaseDevDeg?.toFixed(0)}°)`
+              : 'Connect Msg',
+        },
+        { label: 'Carrier (fc)', value: formatHz(fc) },
+        {
+          label: 'Envelope Ripple',
+          value: envelopeRipplePct !== null ? `${envelopeRipplePct.toFixed(1)}%` : '—',
+        },
+      ],
+      takeaways: [
+        'Unlike FM (which shifts phase using the time integral of m(t)), PM shifts phase directly with m(t)—so higher message frequencies widen PM bandwidth even at the same voltage.',
+        estPeakFreqSwingHz !== null
+          ? `Peak equivalent instantaneous frequency swing is roughly ±${formatHz(estPeakFreqSwingHz)} around fc.`
+          : 'Connect a baseband message directly to Msg to compute Δφ_max = kp·Am and equivalent frequency swing.',
+        'Constant-envelope angle modulation resists amplitude noise better than conventional AM.',
+      ],
+      technicalDetails: [
+        `s(t) = Ac·cos(2πfct + kp·m(t)) with Ac = ${ac.toFixed(2)} V, kp = ${kp.toFixed(2)} rad/V.`,
+        peakPhaseDevRad !== null && msgPeakV !== null
+          ? `Δφ_max = kp·Am = ${kp.toFixed(2)} × ${msgPeakV.toFixed(2)} V = ${peakPhaseDevRad.toFixed(2)} rad.`
+          : 'Δφ_max = kp·Am requires an upstream baseband message amplitude Am.',
+        `Measured 99% occupied bandwidth from FFT = ${formatHz(spectrum.occupiedBandwidthHz)}.`,
+        'Envelope ripple is measured across the interior 90% of samples via analytic Hilbert transform.',
+      ],
+      sourceComponentName: targetNode.componentName,
+    };
+  }
+
+  if (targetNode.definitionType === 'lowpass-filter' || targetNode.definitionType === 'bandpass-filter') {
+    const isLpf = targetNode.definitionType === 'lowpass-filter';
+    const inConn = connections.find((c) => c.targetComponentId === modComp.id);
+    const inputSignal = inConn
+      ? simulationResult.nodeOutputs[inConn.sourceComponentId]?.terminals[inConn.sourceTerminalId] ??
+        simulationResult.nodeOutputs[inConn.sourceComponentId]?.primarySignal ??
+        targetNode.primaryInputSignal
+      : targetNode.primaryInputSignal;
+
+    const filterAnalysis = inputSignal
+      ? analyzeFilterResponse(inputSignal, signal, modComp)
+      : null;
+
+    if (isLpf) {
+      const cutoffHz = Number(modComp.params.cutoffHz ?? 250);
+      const order = Math.max(1, Math.round(Number(modComp.params.order ?? 4)));
+      const topology = String(modComp.params.topology ?? 'butterworth');
+      const rolloffDbDec = 20 * order;
+      const inBwHz = inputSignal
+        ? inConn
+          ? simulationResult.nodeOutputs[inConn.sourceComponentId]?.spectrum.occupiedBandwidthHz ?? null
+          : null
+        : null;
+      const passAtten = filterAnalysis?.passbandAttenuationDb ?? null;
+      const stopAtten = filterAnalysis?.stopbandAttenuationDb ?? null;
+      const topTone = filterAnalysis?.toneMeasurements[0] ?? null;
+
+      return {
+        scheme: 'lpf',
+        badge: `LPF · ORDER ${order}`,
+        title: `Causal ${topology} low-pass filter (fc = ${formatHz(cutoffHz)})`,
+        summary:
+          'Frequencies below the cutoff sit in the passband and pass with little loss; frequencies above the cutoff enter a gradual transition into the stopband where they are attenuated.',
+        tone: passAtten !== null && passAtten > 3 ? 'warning' : 'info',
+        keyFacts: [
+          { label: 'Cutoff (−3 dB)', value: formatHz(cutoffHz) },
+          { label: 'Roll-off Slope', value: `~−${rolloffDbDec} dB/dec` },
+          {
+            label: 'Stopband Atten.',
+            value: stopAtten !== null ? `${stopAtten.toFixed(1)} dB` : 'No stopband tone',
+          },
+          {
+            label: 'Output 99% BW',
+            value: formatHz(spectrum.occupiedBandwidthHz),
+          },
+        ],
+        takeaways: [
+          'This lab uses a practical causal IIR filter (cascaded biquad sections), NOT an ideal brick-wall filter—expect a smooth roll-off slope, startup transient, and phase lag near cutoff.',
+          passAtten !== null && passAtten > 3
+            ? `Measured passband attenuation is ${passAtten.toFixed(1)} dB (> 3 dB). Raise cutoff frequency if your desired message is being weakened.`
+            : 'Keep cutoff frequency safely above your highest baseband message frequency W so information tones stay intact.',
+          inBwHz !== null
+            ? `Occupied bandwidth changed from ${formatHz(inBwHz)} (input) to ${formatHz(spectrum.occupiedBandwidthHz)} (output).`
+            : 'Toggle "Compare in" on the Oscilloscope or check the Spectrum tab to compare input vs output frequencies.',
+        ],
+        technicalDetails: [
+          `Order-${order} ${topology} IIR prototype: −3 dB corner at ${formatHz(cutoffHz)}, asymptotic slope ≈ −${rolloffDbDec} dB/decade.`,
+          topTone
+            ? `Sample tone check at ${formatHz(topTone.freqHz)}: ${topTone.inputAmpV.toFixed(3)} V in → ${topTone.outputAmpV.toFixed(3)} V out (${topTone.measuredGainDb.toFixed(1)} dB, ${topTone.region}).`
+            : 'No discrete input tone crossed the FFT detection threshold for per-tone attenuation.',
+          ...(filterAnalysis?.warnings ?? []),
+        ],
+        sourceComponentName: targetNode.componentName,
+      };
+    }
+
+    // Band-pass filter (BPF)
+    const centerHz = Number(modComp.params.centerFreqHz ?? 1000);
+    const bwHz = Math.max(1, Number(modComp.params.bandwidthHz ?? 300));
+    const order = Math.max(1, Math.round(Number(modComp.params.order ?? 4)));
+    const fLow = Math.max(0, centerHz - bwHz / 2);
+    const fHigh = centerHz + bwHz / 2;
+    const qFactor = centerHz / bwHz;
+    const stopAtten = filterAnalysis?.stopbandAttenuationDb ?? null;
+    const passAtten = filterAnalysis?.passbandAttenuationDb ?? null;
+
+    return {
+      scheme: 'bpf',
+      badge: `BPF · Q≈${qFactor.toFixed(1)}`,
+      title: `Causal band-pass filter (${formatHz(fLow)} – ${formatHz(fHigh)})`,
+      summary:
+        'Keeps a selected frequency slice centered at fc while progressively attenuating both lower frequencies (below fL) and higher frequencies (above fH).',
+      tone: passAtten !== null && passAtten > 3 ? 'warning' : 'info',
+      keyFacts: [
+        { label: 'Center (fc)', value: formatHz(centerHz) },
+        { label: 'Passband [fL, fH]', value: `${formatHz(fLow)}–${formatHz(fHigh)}` },
+        { label: 'Bandwidth (BW)', value: formatHz(bwHz) },
+        {
+          label: 'Stopband Atten.',
+          value: stopAtten !== null ? `${stopAtten.toFixed(1)} dB` : 'No OOB tone',
+        },
+      ],
+      takeaways: [
+        'This is a practical causal IIR band-pass filter (0 dB center gain), NOT an ideal rectangular window—higher Q produces sharper rejection but longer startup ringing.',
+        passAtten !== null && passAtten > 3
+          ? `Passband tone attenuation is ${passAtten.toFixed(1)} dB. Verify Center Frequency matches your carrier and BW covers your modulation sidebands.`
+          : 'Match Center Frequency to your carrier and ensure BW covers at least 2·fm (AM/DSB-SC) or Carson BW (FM).',
+        'Out-of-band noise and unwanted image/mixing products outside [fL, fH] are attenuated in the stopband.',
+      ],
+      technicalDetails: [
+        `Nominal −3 dB edges: fL = fc − BW/2 = ${formatHz(fLow)}, fH = fc + BW/2 = ${formatHz(fHigh)}, Q = fc/BW = ${qFactor.toFixed(2)}.`,
+        filterAnalysis && filterAnalysis.toneMeasurements.length > 0
+          ? `Detected ${filterAnalysis.toneMeasurements.length} input tone(s): ${filterAnalysis.toneMeasurements
+              .slice(0, 3)
+              .map((t) => `${formatHz(t.freqHz)} (${t.measuredGainDb.toFixed(1)} dB, ${t.region})`)
+              .join(', ')}.`
+          : 'No discrete input tones crossed the FFT detection threshold for per-tone rejection readout.',
+        ...(filterAnalysis?.warnings ?? []),
+      ],
+      sourceComponentName: targetNode.componentName,
+    };
+  }
+
+  if (targetNode.definitionType === 'awgn-channel') {
+    const targetSnrDb = Number(modComp.params.snrDb ?? 18);
+    const bandwidthLimited = Boolean(modComp.params.bandwidthLimited);
+    const noiseBwHz = Number(modComp.params.noiseBandwidthHz ?? 1000);
+    const measuredSnrDb =
+      signal.metadata.snrDbActual ?? targetNode.measurements.measuredSnrDb ?? null;
+    const injectedNoiseV2 = signal.metadata.injectedNoisePower ?? null;
+    const sigPowerV2 = targetNode.measurements.meanPowerV2;
+    const inConn = connections.find((c) => c.targetComponentId === modComp.id);
+    const upstreamNode = inConn ? simulationResult.nodeOutputs[inConn.sourceComponentId] ?? null : null;
+    const linkPerf = analyzeLinkPerformance(upstreamNode, targetNode);
+
+    const awgnChainIds = simulationResult.nodeOrder.filter(
+      (id) => simulationResult.nodeOutputs[id]?.definitionType === 'awgn-channel'
+    );
+    const isMultiStageNoise = awgnChainIds.length > 1 || (linkPerf.available && linkPerf.inputSnrDb !== null);
+
+    const tone: 'info' | 'warning' | 'good' =
+      measuredSnrDb === null
+        ? 'warning'
+        : measuredSnrDb < 5
+        ? 'warning'
+        : measuredSnrDb >= 15
+        ? 'good'
+        : 'info';
+
+    const title =
+      measuredSnrDb === null
+        ? 'AWGN noise scaling unavailable (check input signal)'
+        : measuredSnrDb < 0
+        ? 'Noise power exceeds signal power (SNR < 0 dB)'
+        : measuredSnrDb < 10
+        ? 'Heavy additive Gaussian noise degrades waveform clarity'
+        : `AWGN channel adds calibrated noise (${measuredSnrDb.toFixed(1)} dB SNR)`;
+
+    const snrSummary =
+      measuredSnrDb !== null
+        ? `Random zero-mean Gaussian noise is added sample-by-sample to the input waveform (y = x + n). ${
+            bandwidthLimited
+              ? `Noise is shaped by a 4th-order Butterworth LPF at ${formatHz(noiseBwHz)} before rescaling.`
+              : 'White noise energy spreads evenly across 0 to Nyquist.'
+          }`
+        : 'No finite SNR measurement could be computed (typically because input signal power is near zero).';
+
+    return {
+      scheme: 'awgn',
+      badge: awgnChainIds.length > 1 ? `AWGN · ${awgnChainIds.length} STAGES` : 'AWGN · NOISE',
+      title,
+      summary: snrSummary,
+      tone,
+      keyFacts: [
+        { label: 'Target SNR', value: `${targetSnrDb.toFixed(1)} dB` },
+        {
+          label: 'Measured SNR',
+          value: measuredSnrDb !== null ? `${measuredSnrDb.toFixed(2)} dB` : 'Unavailable',
+        },
+        {
+          label: 'Noise Var. (Pn)',
+          value: injectedNoiseV2 !== null ? `${injectedNoiseV2.toExponential(2)} V²` : '—',
+        },
+        {
+          label: isMultiStageNoise && linkPerf.inputSnrDb !== null ? 'Stage ΔSNR' : 'Sig+Noise P',
+          value:
+            isMultiStageNoise && linkPerf.snrChangeDb !== null
+              ? `${linkPerf.snrChangeDb >= 0 ? '+' : ''}${linkPerf.snrChangeDb.toFixed(1)} dB`
+              : `${sigPowerV2.toExponential(2)} V²`,
+        },
+      ],
+      takeaways: [
+        'AWGN means Additive (added onto the signal), White (flat across frequency before filtering), and Gaussian (bell-curve amplitude spread with variance σ² = Pn).',
+        isMultiStageNoise && linkPerf.inputSnrDb !== null && linkPerf.outputSnrDb !== null
+          ? `Multi-stage view: input SNR ≈ ${linkPerf.inputSnrDb.toFixed(1)} dB → output SNR ≈ ${linkPerf.outputSnrDb.toFixed(1)} dB. Independent noise variances add together, so cascading noisy stages degrades overall SNR.`
+          : 'Higher noise variance makes the time-domain trace fuzzier, raises the flat FFT floor, and makes message recovery harder (especially at low SNR).',
+        'Normalized voltage-squared metrics (V²) do NOT assume a load impedance; physical power (W or dBm) requires a valid impedance in Ω.',
+      ],
+      technicalDetails: [
+        'SNR_dB = 10·log₁₀(P_signal / P_noise), using normalized mean-square power (V²).',
+        injectedNoiseV2 !== null
+          ? `Injected noise std. dev. σ = √Pn = ${Math.sqrt(injectedNoiseV2).toFixed(4)} V (mean ≈ 0 V).`
+          : 'Injected noise variance unavailable (input power below scaling threshold).',
+        'Scope distinction: time-domain measured SNR here is separate from analytical component Noise Figure (NF) and Friis cascaded noise analysis in the RF/Two-Port panels.',
+        ...(linkPerf.warnings.slice(0, 2)),
       ],
       sourceComponentName: targetNode.componentName,
     };

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -34,10 +34,14 @@ export function ComponentHelpCard({
   onAddComponent,
 }: ComponentHelpCardProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
   const education = getSafeComponentEducation(definition);
   const accent = CATEGORY_ACCENT_STYLES[definition.category];
 
   useEffect(() => {
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeBtnRef.current?.focus();
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -45,7 +49,10 @@ export function ComponentHelpCard({
       }
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      previousFocusRef.current?.focus();
+    };
   }, [onClose]);
 
   const showDetailedParams = learningMode !== 'beginner';
@@ -55,7 +62,7 @@ export function ComponentHelpCard({
     <aside
       role="dialog"
       aria-modal="false"
-      aria-label={`Help for ${definition.displayName}`}
+      aria-labelledby={titleId}
       className="ml-card fixed right-3 bottom-3 z-40 flex max-h-[min(78vh,620px)] w-[min(calc(100vw-1.5rem),380px)] flex-col overflow-hidden rounded-2xl border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] shadow-xl"
     >
       {/* Header */}
@@ -72,7 +79,7 @@ export function ComponentHelpCard({
             <div className={`text-[11px] font-semibold ${accent.labelClass}`}>
               {getCategoryMeta(definition.category).label}
             </div>
-            <h2 className="font-display text-sm font-bold text-[var(--ml-text-primary)] leading-snug">
+            <h2 id={titleId} className="font-display text-sm font-bold text-[var(--ml-text-primary)] leading-snug">
               {definition.displayName}
             </h2>
           </div>

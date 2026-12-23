@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
+  BookOpen,
   CheckCircle2,
   Download,
   FileCode2,
@@ -185,12 +186,14 @@ const DEFAULT_CUSTOM_CSV = `# fHz, S11re, S11im, S12re, S12im, S21re, S21im, S22
 
 interface TwoPortAnalysisPanelProps {
   learningMode?: LearningMode;
+  onOpenGlossary?: () => void;
   onExportCsv?: (data: TwoPortReportData) => void;
   onPrintReport?: (data: TwoPortReportData) => void;
 }
 
 export function TwoPortAnalysisPanel({
   learningMode = 'beginner',
+  onOpenGlossary,
   onExportCsv,
   onPrintReport,
 }: TwoPortAnalysisPanelProps) {
@@ -755,6 +758,17 @@ export function TwoPortAnalysisPanel({
               </button>
             ))}
           </div>
+
+          {onOpenGlossary && (
+            <button
+              type="button"
+              onClick={onOpenGlossary}
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+            >
+              <BookOpen className="h-3 w-3 text-[var(--ml-accent-text)]" aria-hidden="true" />
+              <span>Glossary</span>
+            </button>
+          )}
         </div>
 
         {reportData && (onExportCsv || onPrintReport) && (

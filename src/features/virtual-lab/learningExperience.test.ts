@@ -25,6 +25,10 @@ import {
   type StorageLike,
 } from './learningExperience.ts';
 import { runCircuitSimulation } from './numericalEngine.ts';
+import {
+  RF_GLOSSARY_ENTRIES,
+  filterRfGlossary,
+} from '../../content/virtualLab/rfGlossary.ts';
 
 function createMemoryStorage(): StorageLike & { store: Map<string, string> } {
   const store = new Map<string, string>();
@@ -354,5 +358,189 @@ describe('live simulation-derived modulation result explanations', () => {
       simulationResult: sim,
     });
     assert.equal(exp, null);
+  });
+
+  it('explains PM with kp, peak phase deviation, constant envelope, and PM vs FM distinction', () => {
+    const src = makeInstance('src', 'sine-source', { frequencyHz: 50, amplitudeV: 1.0 });
+    const pm = makeInstance('pm', 'pm-modulator', {
+      carrierFreqHz: 1500,
+      phaseSensitivityRadPerV: 1.5,
+      carrierAmplitudeV: 1.0,
+    });
+    const conns = [makeConnection('c1', 'src', 'out', 'pm', 'message-in', 'baseband')];
+    const sim = runCircuitSimulation([src, pm], conns);
+    assert.equal(sim.status, 'ok');
+
+    const exp = buildSimulationExplanation({
+      activeNode: sim.nodeOutputs.pm,
+      components: [src, pm],
+      connections: conns,
+      simulationResult: sim,
+    });
+    assert.ok(exp);
+    assert.equal(exp.scheme, 'pm');
+    assert.equal(exp.tone, 'good');
+    assert.ok(exp.keyFacts.some((f) => f.label === 'Phase Sens. (kp)' && f.value.includes('rad/V')));
+    assert.ok(exp.keyFacts.some((f) => f.label === 'Peak Δφ' && f.value.includes('rad')));
+    assert.ok(exp.keyFacts.some((f) => f.label === 'Envelope Ripple'));
+    assert.ok(exp.takeaways.some((t) => /Unlike FM/i.test(t)));
+    assert.ok(exp.technicalDetails.some((d) => d.includes('s(t) = Ac·cos(2πfct + kp·m(t))')));
+  });
+
+  it('explains LPF and BPF honestly as causal biquad IIR filters (not ideal brick-wall)', () => {
+    const multi = makeInstance('mt', 'multi-tone-source');
+    const lpf = makeInstance('lpf', 'lowpass-filter', {
+      cutoffHz: 200,
+      order: 4,
+      topology: 'butterworth',
+    });
+    const lpfConns = [makeConnection('c1', 'mt', 'out', 'lpf', 'in', 'baseband')];
+    const simLpf = runCircuitSimulation([multi, lpf], lpfConns);
+    assert.equal(simLpf.status, 'ok');
+
+    const expLpf = buildSimulationExplanation({
+      activeNode: simLpf.nodeOutputs.lpf,
+      components: [multi, lpf],
+      connections: lpfConns,
+      simulationResult: simLpf,
+    });
+    assert.ok(expLpf);
+    assert.equal(expLpf.scheme, 'lpf');
+    assert.ok(expLpf.keyFacts.some((f) => f.label === 'Cutoff (−3 dB)'));
+    assert.ok(expLpf.keyFacts.some((f) => f.label === 'Roll-off Slope' && f.value.includes('−80 dB/dec')));
+    assert.ok(expLpf.keyFacts.some((f) => f.label === 'Output 99% BW'));
+    assert.ok(expLpf.takeaways.some((t) => /causal IIR filter/i.test(t) && /NOT an ideal brick-wall/i.test(t)));
+
+    const src = makeInstance('src', 'sine-source', { frequencyHz: 60, amplitudeV: 1.0 });
+    const am = makeInstance('am', 'am-modulator', { carrierFreqHz: 1000, modulationIndex: 0.7 });
+    const bpf = makeInstance('bpf', 'bandpass-filter', {
+      centerFreqHz: 1000,
+      bandwidthHz: 300,
+      order: 4,
+    });
+    const bpfConns = [
+      makeConnection('c1', 'src', 'out', 'am', 'message-in', 'baseband'),
+      makeConnection('c2', 'am', 'rf-out', 'bpf', 'in', 'passband'),
+    ];
+    const simBpf = runCircuitSimulation([src, am, bpf], bpfConns);
+    assert.equal(simBpf.status, 'ok');
+
+    const expBpf = buildSimulationExplanation({
+      activeNode: simBpf.nodeOutputs.bpf,
+      components: [src, am, bpf],
+      connections: bpfConns,
+      simulationResult: simBpf,
+    });
+    assert.ok(expBpf);
+    assert.equal(expBpf.scheme, 'bpf');
+    assert.match(expBpf.badge, /Q≈3\.3/);
+    assert.ok(expBpf.keyFacts.some((f) => f.label === 'Passband [fL, fH]'));
+    assert.ok(expBpf.takeaways.some((t) => /causal IIR band-pass/i.test(t)));
+  });
+
+  it('explains single-stage and multi-stage AWGN with V² vs Ω and Friis NF scope distinctions', () => {
+    const src = makeInstance('src', 'sine-source', { frequencyHz: 100, amplitudeV: 1.0 });
+    const ch1 = makeInstance('ch1', 'awgn-channel', { snrDb: 18, noiseSeed: 11 });
+    const conns1 = [makeConnection('c1', 'src', 'out', 'ch1', 'in', 'any')];
+    const sim1 = runCircuitSimulation([src, ch1], conns1);
+    assert.equal(sim1.status, 'ok');
+
+    const exp1 = buildSimulationExplanation({
+      activeNode: sim1.nodeOutputs.ch1,
+      components: [src, ch1],
+      connections: conns1,
+      simulationResult: sim1,
+    });
+    assert.ok(exp1);
+    assert.equal(exp1.scheme, 'awgn');
+    assert.equal(exp1.badge, 'AWGN · NOISE');
+    assert.ok(exp1.keyFacts.some((f) => f.label === 'Measured SNR' && f.value.includes('dB')));
+    assert.ok(exp1.keyFacts.some((f) => f.label === 'Noise Var. (Pn)' && f.value.includes('V²')));
+    assert.ok(exp1.takeaways.some((t) => /load impedance/i.test(t) && /Ω/.test(t)));
+    assert.ok(exp1.technicalDetails.some((d) => /Friis cascaded noise/i.test(d)));
+
+    const ch2 = makeInstance('ch2', 'awgn-channel', { snrDb: 10, noiseSeed: 29 });
+    const conns2 = [
+      makeConnection('c1', 'src', 'out', 'ch1', 'in', 'any'),
+      makeConnection('c2', 'ch1', 'out', 'ch2', 'in', 'any'),
+    ];
+    const sim2 = runCircuitSimulation([src, ch1, ch2], conns2);
+    assert.equal(sim2.status, 'ok');
+
+    const exp2 = buildSimulationExplanation({
+      activeNode: sim2.nodeOutputs.ch2,
+      components: [src, ch1, ch2],
+      connections: conns2,
+      simulationResult: sim2,
+    });
+    assert.ok(exp2);
+    assert.equal(exp2.scheme, 'awgn');
+    assert.equal(exp2.badge, 'AWGN · 2 STAGES');
+    assert.ok(exp2.takeaways.some((t) => /Multi-stage view/i.test(t)));
+  });
+});
+
+describe('RF glossary completeness and search behavior', () => {
+  const REQUIRED_TL_IDS = [
+    'characteristic-impedance',
+    'reflection-coefficient',
+    'incident-reflected-waves',
+    'standing-waves',
+    'vswr',
+    'return-loss',
+    'electrical-length',
+    'propagation-constant',
+    'input-impedance',
+  ];
+  const REQUIRED_TWO_PORT_IDS = [
+    's-parameters',
+    's11',
+    's21',
+    's12',
+    's22',
+    'reference-impedance',
+    'insertion-loss',
+    'reciprocity',
+    'passivity',
+    'losslessness',
+    'stability',
+    'port-matching',
+  ];
+
+  it('contains all 21 required terms (9 transmission-line + 12 two-port) with full educational fields', () => {
+    const ids = new Set(RF_GLOSSARY_ENTRIES.map((e) => e.id));
+    assert.equal(RF_GLOSSARY_ENTRIES.length, 21);
+
+    for (const id of REQUIRED_TL_IDS) {
+      assert.ok(ids.has(id), `Missing transmission-line glossary entry: ${id}`);
+    }
+    for (const id of REQUIRED_TWO_PORT_IDS) {
+      assert.ok(ids.has(id), `Missing two-port glossary entry: ${id}`);
+    }
+
+    for (const entry of RF_GLOSSARY_ENTRIES) {
+      assert.ok(entry.term.trim().length > 1, `${entry.id} missing term`);
+      assert.ok(entry.plainDefinition.trim().length > 10, `${entry.id} missing plainDefinition`);
+      assert.ok(entry.physicalExplanation.trim().length > 10, `${entry.id} missing physicalExplanation`);
+      assert.ok(entry.practicalInterpretation.trim().length > 10, `${entry.id} missing practicalInterpretation`);
+      assert.ok(entry.commonMisconception.trim().length > 10, `${entry.id} missing commonMisconception`);
+    }
+  });
+
+  it('filters glossary entries accurately by category, term, symbol, and tags', () => {
+    assert.equal(filterRfGlossary('', 'all').length, 21);
+    assert.equal(filterRfGlossary('', 'transmission-line').length, 9);
+    assert.equal(filterRfGlossary('', 'two-port').length, 12);
+
+    const vswrMatches = filterRfGlossary('VSWR', 'all');
+    assert.ok(vswrMatches.some((e) => e.id === 'vswr'));
+
+    const gammaMatches = filterRfGlossary('Γ', 'transmission-line');
+    assert.ok(gammaMatches.some((e) => e.id === 'reflection-coefficient'));
+
+    const s21Matches = filterRfGlossary('gain', 'two-port');
+    assert.ok(s21Matches.some((e) => e.id === 's21' || e.id === 'insertion-loss'));
+
+    assert.equal(filterRfGlossary('zzznomatch999', 'all').length, 0);
   });
 });

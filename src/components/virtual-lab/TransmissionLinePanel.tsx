@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Download, Info, Printer } from 'lucide-react';
+import { AlertTriangle, BookOpen, Download, Info, Printer } from 'lucide-react';
+import type { LearningMode } from '../../types/virtualLab';
 import type {
   FrequencySweepConfig,
   FrequencySweepPoint,
@@ -52,11 +53,15 @@ function fmtNum(val: number | null | undefined, digits = 2, suffix = ''): string
 }
 
 interface TransmissionLinePanelProps {
+  learningMode?: LearningMode;
+  onOpenGlossary?: () => void;
   onExportCsv?: (data: TransmissionLineReportData) => void;
   onPrintReport?: (data: TransmissionLineReportData) => void;
 }
 
 export function TransmissionLinePanel({
+  learningMode = 'beginner',
+  onOpenGlossary,
   onExportCsv,
   onPrintReport,
 }: TransmissionLinePanelProps) {
@@ -147,24 +152,43 @@ export function TransmissionLinePanel({
         </p>
       </div>
 
+      {learningMode === 'beginner' && (
+        <div className="rounded-lg border border-[var(--ml-accent)]/30 bg-[var(--ml-accent-soft)]/50 px-2.5 py-1.5 text-[11px] leading-snug text-[var(--ml-text-body)]">
+          <strong className="text-[var(--ml-text-primary)]">Beginner view:</strong>{' '}
+          A matched load (Z<sub>L</sub> = Z<sub>0</sub>) gives reflection coefficient Γ = 0 and VSWR = 1 (no standing-wave ripples). Try the presets below to compare matched, open, short, and quarter-wave cases.
+        </div>
+      )}
+
       {/* Top preset & export bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5">
-        <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ml-text-muted)]">
-          <span className="font-medium">Preset</span>
-          <select
-            aria-label="Transmission line preset"
-            value={activePresetId}
-            onChange={(e) => applyPreset(e.target.value)}
-            className="ml-select !min-h-[28px] !py-0.5 !pl-2 !pr-6 !text-[11px] !rounded-md"
-          >
-            {TRANSMISSION_LINE_PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-            {activePresetId === 'custom' && <option value="custom">Custom Line</option>}
-          </select>
-        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ml-text-muted)]">
+            <span className="font-medium">Preset</span>
+            <select
+              aria-label="Transmission line preset"
+              value={activePresetId}
+              onChange={(e) => applyPreset(e.target.value)}
+              className="ml-select !min-h-[30px] !py-0.5 !pl-2 !pr-6 !text-[11px] !rounded-md"
+            >
+              {TRANSMISSION_LINE_PRESETS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+              {activePresetId === 'custom' && <option value="custom">Custom Line</option>}
+            </select>
+          </label>
+          {onOpenGlossary && (
+            <button
+              type="button"
+              onClick={onOpenGlossary}
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+            >
+              <BookOpen className="h-3 w-3 text-[var(--ml-accent-text)]" aria-hidden="true" />
+              <span>Glossary</span>
+            </button>
+          )}
+        </div>
 
         {reportData && (onExportCsv || onPrintReport) && (
           <div className="flex items-center gap-1">
@@ -172,7 +196,7 @@ export function TransmissionLinePanel({
               <button
                 type="button"
                 onClick={() => onExportCsv(reportData)}
-                className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
               >
                 <Download className="h-3 w-3" aria-hidden="true" />
                 <span>CSV</span>
@@ -182,7 +206,7 @@ export function TransmissionLinePanel({
               <button
                 type="button"
                 onClick={() => onPrintReport(reportData)}
-                className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
               >
                 <Printer className="h-3 w-3" aria-hidden="true" />
                 <span>Print Report</span>

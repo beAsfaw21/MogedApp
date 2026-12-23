@@ -47,7 +47,11 @@ export function OnboardingChecklist({
           </span>
           <div
             className="hidden sm:block h-1.5 w-24 rounded-full bg-[var(--ml-border)] overflow-hidden"
-            aria-hidden="true"
+            role="progressbar"
+            aria-label="Onboarding checklist progress"
+            aria-valuenow={completedCount}
+            aria-valuemin={0}
+            aria-valuemax={totalCount}
           >
             <div
               className="h-full rounded-full bg-[var(--ml-accent)] transition-all duration-200"
@@ -56,11 +60,11 @@ export function OnboardingChecklist({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onOpenExperiments}
-            className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-accent)]/40 bg-[var(--ml-accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ml-accent-text)] hover:brightness-95 transition-all whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+            className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-[var(--ml-accent)]/40 bg-[var(--ml-accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ml-accent-text)] hover:brightness-95 transition-all whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
           >
             <FlaskConical className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span>Guided Experiments</span>
@@ -70,7 +74,7 @@ export function OnboardingChecklist({
             onClick={onToggleCollapse}
             aria-expanded={!collapsed}
             aria-label={collapsed ? 'Expand getting started checklist' : 'Collapse getting started checklist'}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-surface)] hover:text-[var(--ml-text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-surface)] hover:text-[var(--ml-text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
           >
             {collapsed ? (
               <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -82,7 +86,7 @@ export function OnboardingChecklist({
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss getting started checklist"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-surface)] hover:text-[var(--ml-text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-surface)] hover:text-[var(--ml-text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

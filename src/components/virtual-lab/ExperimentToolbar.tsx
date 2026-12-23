@@ -193,9 +193,9 @@ export function ExperimentToolbar({
       </div>
 
       {/* Center/Right: Experiment controls + playback + panel visibility toggles */}
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         {(onOpenExperiments || onOpenDesigns || onSaveDesign) && (
-          <div className="flex flex-wrap items-center gap-1 pr-1 sm:pr-2 border-r border-[var(--ml-border)]">
+          <div className="flex flex-wrap items-center gap-1 lg:pr-2 lg:border-r lg:border-[var(--ml-border)]">
             {onOpenDesigns && (
               <button
                 type="button"
@@ -294,7 +294,7 @@ export function ExperimentToolbar({
 
         {(onUndo || onRedo) && !isDesignsOpen && !isLibraryOpen && (
           <div
-            className="flex items-center gap-0.5 pr-1 sm:pr-2 border-r border-[var(--ml-border)]"
+            className="flex items-center gap-0.5 lg:pr-2 lg:border-r lg:border-[var(--ml-border)]"
             role="group"
             aria-label="Circuit editing history"
           >
@@ -334,7 +334,7 @@ export function ExperimentToolbar({
         )}
 
         <div
-          className="flex flex-wrap items-center gap-1 pr-1 sm:pr-2 border-r border-[var(--ml-border)]"
+          className="flex flex-wrap items-center gap-1 lg:pr-2 lg:border-r lg:border-[var(--ml-border)]"
           role="group"
           aria-label="Simulation execution controls"
         >
@@ -472,7 +472,7 @@ export function ExperimentToolbar({
 
         {/* Learning mode & checklist reopen */}
         {(onChangeLearningMode || (isChecklistDismissed && onReopenChecklist)) && (
-          <div className="flex items-center gap-1.5 pr-1 sm:pr-2 border-r border-[var(--ml-border)]">
+          <div className="flex flex-wrap items-center gap-1.5 lg:pr-2 lg:border-r lg:border-[var(--ml-border)]">
             {onChangeLearningMode && (
               <LearningModeSelector mode={learningMode} onChange={onChangeLearningMode} />
             )}
@@ -482,7 +482,7 @@ export function ExperimentToolbar({
                 onClick={onReopenChecklist}
                 title="Reopen first-time getting started checklist"
                 aria-label="Open getting started checklist"
-                className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2 text-[11px] font-semibold text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2.5 text-[11px] font-semibold text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
               >
                 <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="hidden xl:inline">Checklist</span>

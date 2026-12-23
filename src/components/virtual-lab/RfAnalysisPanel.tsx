@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  BookOpen,
   Download,
   Info,
   Plus,
@@ -36,6 +37,8 @@ import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { SmithChart } from './SmithChart';
 import { TransmissionLinePanel } from './TransmissionLinePanel';
 import { TwoPortAnalysisPanel } from './TwoPortAnalysisPanel';
+import { RfGlossaryDrawer } from './RfGlossaryDrawer';
+import type { RfGlossaryCategory } from '../../content/virtualLab/rfGlossary';
 
 const INDUCTANCE_UNITS = [
   { label: 'nH', scale: 1e-9 },
@@ -309,6 +312,7 @@ export function RfAnalysisPanel({
   onPrintTwoPortReport,
 }: RfAnalysisPanelProps) {
   const [subView, setSubView] = useState<'impedance' | 'transmission-line' | 'two-port'>('impedance');
+  const [glossaryCategory, setGlossaryCategory] = useState<RfGlossaryCategory | 'all' | null>(null);
   const defaultPreset = RF_ANALYSIS_PRESETS[0];
   const [activePresetId, setActivePresetId] = useState<string>(defaultPreset.id);
   const [networkLabel, setNetworkLabel] = useState<string>(defaultPreset.label);
@@ -467,67 +471,98 @@ export function RfAnalysisPanel({
           Start with <strong>Impedance &amp; Smith</strong> to see how close a load is to 50 Ω (the center dot means zero reflection). Switch to <strong>Intermediate</strong> or <strong>Advanced</strong> in the top bar for deeper noise, matching, calibration, and uncertainty tools.
         </div>
       )}
-      {/* Sub-view switcher: Complex Impedance & Smith vs. Transmission Line */}
-      <div
-        role="tablist"
-        aria-label="RF analysis views"
-        className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[11px]"
-      >
+      {/* Sub-view switcher + RF Glossary trigger */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="tablist"
+          aria-label="RF analysis views"
+          className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[11px]"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subView === 'impedance'}
+            tabIndex={subView === 'impedance' ? 0 : -1}
+            onKeyDown={(e) => handleRovingTabKeyDown(e)}
+            onClick={() => setSubView('impedance')}
+            className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)] ${
+              subView === 'impedance'
+                ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
+                : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
+            }`}
+          >
+            Impedance &amp; Smith
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subView === 'transmission-line'}
+            tabIndex={subView === 'transmission-line' ? 0 : -1}
+            onKeyDown={(e) => handleRovingTabKeyDown(e)}
+            onClick={() => setSubView('transmission-line')}
+            className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)] ${
+              subView === 'transmission-line'
+                ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
+                : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
+            }`}
+          >
+            Transmission Line
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subView === 'two-port'}
+            tabIndex={subView === 'two-port' ? 0 : -1}
+            onKeyDown={(e) => handleRovingTabKeyDown(e)}
+            onClick={() => setSubView('two-port')}
+            className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)] ${
+              subView === 'two-port'
+                ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
+                : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
+            }`}
+          >
+            Two-Port / S-Parameters
+          </button>
+        </div>
+
         <button
           type="button"
-          role="tab"
-          aria-selected={subView === 'impedance'}
-          tabIndex={subView === 'impedance' ? 0 : -1}
-          onKeyDown={(e) => handleRovingTabKeyDown(e)}
-          onClick={() => setSubView('impedance')}
-          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)] ${
-            subView === 'impedance'
-              ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
-              : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
-          }`}
+          onClick={() =>
+            setGlossaryCategory(
+              subView === 'transmission-line'
+                ? 'transmission-line'
+                : subView === 'two-port'
+                ? 'two-port'
+                : 'all'
+            )
+          }
+          aria-expanded={glossaryCategory !== null}
+          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
         >
-          Impedance &amp; Smith
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subView === 'transmission-line'}
-          tabIndex={subView === 'transmission-line' ? 0 : -1}
-          onKeyDown={(e) => handleRovingTabKeyDown(e)}
-          onClick={() => setSubView('transmission-line')}
-          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)] ${
-            subView === 'transmission-line'
-              ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
-              : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
-          }`}
-        >
-          Transmission Line
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subView === 'two-port'}
-          tabIndex={subView === 'two-port' ? 0 : -1}
-          onKeyDown={(e) => handleRovingTabKeyDown(e)}
-          onClick={() => setSubView('two-port')}
-          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)] ${
-            subView === 'two-port'
-              ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
-              : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
-          }`}
-        >
-          Two-Port / S-Parameters
+          <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
+          <span>RF Glossary</span>
         </button>
       </div>
 
+      {glossaryCategory !== null && (
+        <RfGlossaryDrawer
+          initialCategory={glossaryCategory}
+          learningMode={learningMode}
+          onClose={() => setGlossaryCategory(null)}
+        />
+      )}
+
       {subView === 'transmission-line' ? (
         <TransmissionLinePanel
+          learningMode={learningMode}
+          onOpenGlossary={() => setGlossaryCategory('transmission-line')}
           onExportCsv={onExportTransmissionLineCsv}
           onPrintReport={onPrintTransmissionLineReport}
         />
       ) : subView === 'two-port' ? (
         <TwoPortAnalysisPanel
           learningMode={learningMode}
+          onOpenGlossary={() => setGlossaryCategory('two-port')}
           onExportCsv={onExportTwoPortCsv}
           onPrintReport={onPrintTwoPortReport}
         />
