@@ -69,6 +69,7 @@ interface WorkbenchCanvasProps {
   onResetViewport: () => void;
   onToggleGridSnap: () => void;
   onQuickAddStarter: (definitionType: string) => void;
+  onOpenExperiments?: () => void;
 }
 
 type PointerDragState =
@@ -115,6 +116,7 @@ export function WorkbenchCanvas({
   onResetViewport,
   onToggleGridSnap,
   onQuickAddStarter,
+  onOpenExperiments,
 }: WorkbenchCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<PointerDragState | null>(null);
@@ -1021,14 +1023,23 @@ export function WorkbenchCanvas({
         {/* Empty state overlay */}
         {components.length === 0 && !isDropActive && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
-            <div className="pointer-events-auto max-w-sm rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 p-5 text-center shadow-sm backdrop-blur-sm">
+            <div className="pointer-events-auto max-w-md rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 p-5 text-center shadow-sm backdrop-blur-sm">
               <div className="font-display text-base font-semibold text-[var(--ml-text-primary)]">
-                Empty Workbench
+                Start Building Your Circuit
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--ml-text-muted)]">
-                Select or drag equipment from the library to arrange your communication chain. You can reposition, inspect, zoom, and pan freely.
+                <strong>1. Place</strong> blocks from the library · <strong>2. Wire</strong> outputs to inputs · <strong>3. Run</strong> to inspect waveforms, spectra, and measurements.
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                {onOpenExperiments && (
+                  <button
+                    type="button"
+                    onClick={onOpenExperiments}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--ml-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--ml-on-accent)] hover:opacity-95 transition-opacity cursor-pointer"
+                  >
+                    <span>Guided Experiments</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onQuickAddStarter('sine-source')}

@@ -62,6 +62,7 @@ import {
   resolveHistoryShortcut,
   virtualLabHistoryReducer,
 } from './undoRedo';
+import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { useRealtimeVirtualLab } from './useRealtimeVirtualLab';
 import type {
   PendingConnectionDraft,
@@ -1155,8 +1156,10 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
                     type="button"
                     role="tab"
                     aria-selected={active}
+                    tabIndex={active ? 0 : -1}
+                    onKeyDown={(e) => handleRovingTabKeyDown(e)}
                     onClick={() => setMobilePanel(pane.id)}
-                    className={`inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)] ${
                       active
                         ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
                         : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
@@ -1248,6 +1251,7 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
                   onResetViewport={handleResetViewport}
                   onToggleGridSnap={handleToggleGridSnap}
                   onQuickAddStarter={handleAddComponent}
+                  onOpenExperiments={handleToggleExperimentsLibrary}
                 />
               </div>
 

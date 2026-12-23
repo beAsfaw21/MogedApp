@@ -332,20 +332,26 @@ export const SoltCalibrationSection: React.FC = () => {
           </label>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <input ref={thruRef} type="file" accept=".s2p,.txt" className="hidden" onChange={(e) => handleFileImport(e.target.files?.[0], 'thru')} />
-            <input ref={isoRef} type="file" accept=".s2p,.txt" className="hidden" onChange={(e) => handleFileImport(e.target.files?.[0], 'iso')} />
-            <input ref={dutRef} type="file" accept=".s2p,.txt" className="hidden" onChange={(e) => handleFileImport(e.target.files?.[0], 'dut')} />
+            <input ref={thruRef} type="file" accept=".s2p,.txt" aria-label="Import Thru standard Touchstone .s2p file" className="hidden" onChange={(e) => handleFileImport(e.target.files?.[0], 'thru')} />
+            <input ref={isoRef} type="file" accept=".s2p,.txt" aria-label="Import Isolation measurement Touchstone .s2p file" className="hidden" onChange={(e) => handleFileImport(e.target.files?.[0], 'iso')} />
+            <input ref={dutRef} type="file" accept=".s2p,.txt" aria-label="Import measured DUT Touchstone .s2p file" className="hidden" onChange={(e) => handleFileImport(e.target.files?.[0], 'dut')} />
             <button type="button" onClick={() => thruRef.current?.click()} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[10px] hover:bg-[var(--ml-bg-base)]">
-              <Upload className="h-3 w-3" /> Thru .s2p
+              <Upload className="h-3 w-3" aria-hidden="true" /> Thru .s2p
             </button>
             <button type="button" onClick={() => isoRef.current?.click()} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[10px] hover:bg-[var(--ml-bg-base)]">
-              <Upload className="h-3 w-3" /> Iso .s2p
+              <Upload className="h-3 w-3" aria-hidden="true" /> Iso .s2p
             </button>
             <button type="button" onClick={() => dutRef.current?.click()} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[10px] hover:bg-[var(--ml-bg-base)]">
-              <Upload className="h-3 w-3" /> DUT .s2p
+              <Upload className="h-3 w-3" aria-hidden="true" /> DUT .s2p
             </button>
           </div>
         </div>
+
+        {demo.kit.isEducationalPreset && (
+          <p className="rounded border border-amber-500/30 bg-amber-500/5 px-2.5 py-1 text-[9.5px] text-amber-800 dark:text-amber-200">
+            Educational demo preset active: standard parameters and default measurements are illustrative only (not a laboratory calibration certificate).
+          </p>
+        )}
 
         {importError && (
           <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[10px] text-rose-700 dark:text-rose-300">

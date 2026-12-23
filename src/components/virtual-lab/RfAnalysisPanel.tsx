@@ -32,6 +32,7 @@ import {
   formatFrequencyHz,
   runFrequencySweep,
 } from '../../features/virtual-lab/complexImpedance';
+import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { SmithChart } from './SmithChart';
 import { TransmissionLinePanel } from './TransmissionLinePanel';
 import { TwoPortAnalysisPanel } from './TwoPortAnalysisPanel';
@@ -462,14 +463,16 @@ export function RfAnalysisPanel({
       <div
         role="tablist"
         aria-label="RF analysis views"
-        className="inline-flex items-center rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[11px]"
+        className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[11px]"
       >
         <button
           type="button"
           role="tab"
           aria-selected={subView === 'impedance'}
+          tabIndex={subView === 'impedance' ? 0 : -1}
+          onKeyDown={(e) => handleRovingTabKeyDown(e)}
           onClick={() => setSubView('impedance')}
-          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors ${
+          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)] ${
             subView === 'impedance'
               ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
               : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
@@ -481,8 +484,10 @@ export function RfAnalysisPanel({
           type="button"
           role="tab"
           aria-selected={subView === 'transmission-line'}
+          tabIndex={subView === 'transmission-line' ? 0 : -1}
+          onKeyDown={(e) => handleRovingTabKeyDown(e)}
           onClick={() => setSubView('transmission-line')}
-          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors ${
+          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)] ${
             subView === 'transmission-line'
               ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
               : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
@@ -494,8 +499,10 @@ export function RfAnalysisPanel({
           type="button"
           role="tab"
           aria-selected={subView === 'two-port'}
+          tabIndex={subView === 'two-port' ? 0 : -1}
+          onKeyDown={(e) => handleRovingTabKeyDown(e)}
           onClick={() => setSubView('two-port')}
-          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors ${
+          className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)] ${
             subView === 'two-port'
               ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
               : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
