@@ -78,6 +78,10 @@ import {
   virtualLabHistoryReducer,
 } from './undoRedo';
 import { handleRovingTabKeyDown } from '../../utils/a11y';
+import {
+  deriveSimulationLifecyclePhase,
+  resolveOutputPanelVisibility,
+} from './outputLifecycle';
 import { useRealtimeVirtualLab } from './useRealtimeVirtualLab';
 import type {
   LearningMode,
@@ -172,6 +176,13 @@ export function VirtualLabView({
     loadOnboardingState()
   );
   const [helpComponentType, setHelpComponentType] = useState<string | null>(null);
+  const [showChecklistOnEmpty, setShowChecklistOnEmpty] = useState(false);
+
+  // Output panel lifecycle UI flags (derived from solver state, never duplicating simulation data)
+  const [hasEverSucceeded, setHasEverSucceeded] = useState(false);
+  const [wasExplicitlyReset, setWasExplicitlyReset] = useState(false);
+  const [userManuallyOpenedOutput, setUserManuallyOpenedOutput] = useState(false);
+  const [isRfToolsOpen, setIsRfToolsOpen] = useState(false);
 
   useEffect(() => {
     saveLearningMode(learningMode);
@@ -303,6 +314,54 @@ export function VirtualLabView({
     onCommitResult: handleCommitResult,
     onResetRuntime: handleResetSimRuntime,
   });
+
+  // Track first successful simulation in this workspace session so OutputPanel
+  // auto-reveals once without overriding subsequent deliberate user collapses.
+  useEffect(() => {
+    if (realtime.displayResult?.status === 'ok') {
+      setWasExplicitlyReset(false);
+      if (!hasEverSucceeded) {
+        setHasEverSucceeded(true);
+        setIsOutputExpanded(true);
+      }
+    }
+  }, [realtime.displayResult?.status, hasEverSucceeded]);
+
+  const lifecyclePhase = useMemo(
+    () =>
+      deriveSimulationLifecyclePhase({
+        displayResult: realtime.displayResult,
+        isUpdating: realtime.snapshot.isUpdating,
+        isStale: realtime.snapshot.isStale,
+        errorMessage: realtime.snapshot.errorMessage,
+        wasExplicitlyReset,
+      }),
+    [
+      realtime.displayResult,
+      realtime.snapshot.errorMessage,
+      realtime.snapshot.isStale,
+      realtime.snapshot.isUpdating,
+      wasExplicitlyReset,
+    ]
+  );
+
+  const outputVisibility = useMemo(
+    () =>
+      resolveOutputPanelVisibility({
+        phase: lifecyclePhase,
+        hasEverSucceeded,
+        outputExpandedPreference: isOutputExpanded,
+        userManuallyOpened: userManuallyOpenedOutput,
+        isRfToolsOpen,
+      }),
+    [
+      hasEverSucceeded,
+      isOutputExpanded,
+      isRfToolsOpen,
+      lifecyclePhase,
+      userManuallyOpenedOutput,
+    ]
+  );
 
   const activeExperiment = useMemo(
     () => (activeExperimentId ? getExperimentById(activeExperimentId) ?? null : null),
@@ -615,6 +674,10 @@ export function VirtualLabView({
       const prepared = prepareRestoredWorkspace(safeDesign.snapshot);
 
       realtime.resetSimulation();
+      setHasEverSucceeded(false);
+      setWasExplicitlyReset(false);
+      setUserManuallyOpenedOutput(false);
+      setIsRfToolsOpen(false);
       dispatch({
         type: 'RESTORE_CIRCUIT_DESIGN',
         title: safeDesign.metadata.title,
@@ -688,6 +751,10 @@ export function VirtualLabView({
       const prepared = prepareRestoredWorkspace(copySnapshot);
 
       realtime.resetSimulation();
+      setHasEverSucceeded(false);
+      setWasExplicitlyReset(false);
+      setUserManuallyOpenedOutput(false);
+      setIsRfToolsOpen(false);
       dispatch({
         type: 'RESTORE_CIRCUIT_DESIGN',
         title: template.shortTitle,
@@ -1027,6 +1094,8 @@ export function VirtualLabView({
     (tab: VirtualLabOutputTab, probeNodeId?: string) => {
       if (probeNodeId) dispatch({ type: 'SET_PROBE_NODE', nodeId: probeNodeId });
       dispatch({ type: 'SET_OUTPUT_TAB', tab });
+      setUserManuallyOpenedOutput(true);
+      if (tab === 'rf-analysis') setIsRfToolsOpen(true);
       setIsOutputExpanded(true);
       setOnboardingState((prev) =>
         prev.inspectedOutput ? prev : { ...prev, inspectedOutput: true }
@@ -1034,6 +1103,40 @@ export function VirtualLabView({
     },
     []
   );
+
+  const handleToggleRfTools = useCallback(() => {
+    const libraryOverlayOpen = showExperimentLibrary || showDesignsLibrary;
+    if (libraryOverlayOpen) {
+      setShowExperimentLibrary(false);
+      setShowDesignsLibrary(false);
+    }
+    if (
+      !libraryOverlayOpen &&
+      outputVisibility.visible &&
+      isRfToolsOpen &&
+      state.activeOutputTab === 'rf-analysis'
+    ) {
+      setIsRfToolsOpen(false);
+      if (!hasEverSucceeded && !wasExplicitlyReset) {
+        setUserManuallyOpenedOutput(false);
+      } else {
+        setIsOutputExpanded((prev) => !prev);
+      }
+      return;
+    }
+    setIsRfToolsOpen(true);
+    setUserManuallyOpenedOutput(true);
+    dispatch({ type: 'SET_OUTPUT_TAB', tab: 'rf-analysis' });
+    setIsOutputExpanded(true);
+  }, [
+    hasEverSucceeded,
+    isRfToolsOpen,
+    outputVisibility.visible,
+    showDesignsLibrary,
+    showExperimentLibrary,
+    state.activeOutputTab,
+    wasExplicitlyReset,
+  ]);
 
   const onboardingSteps = useMemo(
     () =>
@@ -1054,21 +1157,50 @@ export function VirtualLabView({
   );
 
   const handleRun = useCallback(() => {
+    setWasExplicitlyReset(false);
+    setIsRfToolsOpen(false);
+    if (!hasEverSucceeded) {
+      setIsOutputExpanded(true);
+    }
     realtime.runAndStartLive();
-    setIsOutputExpanded(true);
+  }, [hasEverSucceeded, realtime]);
+
+  const handleTogglePlayPause = useCallback(() => {
+    if (realtime.snapshot.status !== 'running') {
+      setWasExplicitlyReset(false);
+      setIsRfToolsOpen(false);
+    }
+    realtime.togglePlay();
   }, [realtime]);
 
   const handleResetSimulation = useCallback(() => {
     realtime.resetSimulation();
+    setWasExplicitlyReset(true);
+    setIsRfToolsOpen(false);
+    setUserManuallyOpenedOutput(false);
   }, [realtime]);
+
+  const handleHideOutputPanel = useCallback(() => {
+    setWasExplicitlyReset(false);
+    setUserManuallyOpenedOutput(false);
+    setIsRfToolsOpen(false);
+  }, []);
 
   const handleResetWorkspace = useCallback(() => {
     realtime.resetSimulation();
+    setWasExplicitlyReset(true);
+    setIsRfToolsOpen(false);
+    setUserManuallyOpenedOutput(false);
     dispatch({ type: 'RESET_WORKSPACE' });
   }, [realtime]);
 
   const handleClearWorkspace = useCallback(() => {
     realtime.resetSimulation();
+    setHasEverSucceeded(false);
+    setWasExplicitlyReset(false);
+    setUserManuallyOpenedOutput(false);
+    setIsRfToolsOpen(false);
+    setShowChecklistOnEmpty(false);
     setActiveDesign(null);
     dispatch({ type: 'CLEAR_WORKSPACE' });
   }, [realtime]);
@@ -1210,7 +1342,7 @@ export function VirtualLabView({
           onToggleProperties={() => setShowDesktopProperties((prev) => !prev)}
           onToggleFocusMode={handleToggleFocusMode}
           onRun={handleRun}
-          onTogglePlayPause={realtime.togglePlay}
+          onTogglePlayPause={handleTogglePlayPause}
           onResetSimulation={handleResetSimulation}
           onChangeSpeed={realtime.setSpeed}
           onReset={handleResetWorkspace}
@@ -1223,25 +1355,30 @@ export function VirtualLabView({
           onRedo={handleRedo}
           learningMode={learningMode}
           onChangeLearningMode={setLearningMode}
-          isChecklistDismissed={onboardingState.dismissed}
-          onReopenChecklist={() =>
-            setOnboardingState((prev) => ({ ...prev, dismissed: false, collapsed: false }))
-          }
+          isRfToolsOpen={outputVisibility.visible && state.activeOutputTab === 'rf-analysis'}
+          onToggleRfTools={handleToggleRfTools}
+          isChecklistDismissed={onboardingState.dismissed || (state.components.length === 0 && !showChecklistOnEmpty)}
+          onReopenChecklist={() => {
+            setShowChecklistOnEmpty(true);
+            setOnboardingState((prev) => ({ ...prev, dismissed: false, collapsed: false }));
+          }}
         />
 
         {!showDesignsLibrary &&
           !showExperimentLibrary &&
           !showExperimentGuide &&
-          !onboardingState.dismissed && (
+          !onboardingState.dismissed &&
+          (state.components.length > 0 || showChecklistOnEmpty) && (
             <OnboardingChecklist
               steps={onboardingSteps}
               collapsed={onboardingState.collapsed}
               onToggleCollapse={() =>
                 setOnboardingState((prev) => ({ ...prev, collapsed: !prev.collapsed }))
               }
-              onDismiss={() =>
-                setOnboardingState((prev) => ({ ...prev, dismissed: true }))
-              }
+              onDismiss={() => {
+                setShowChecklistOnEmpty(false);
+                setOnboardingState((prev) => ({ ...prev, dismissed: true }));
+              }}
               onOpenExperiments={handleToggleExperimentsLibrary}
             />
           )}
@@ -1447,35 +1584,49 @@ export function VirtualLabView({
               </div>
             </div>
 
-            {/* Bottom: Collapsible Output & Measurement Area */}
-            <OutputPanel
-              activeTab={state.activeOutputTab}
-              isExpanded={isOutputExpanded}
-              messages={state.messages}
-              simulationResult={realtime.displayResult}
-              selectedProbeNodeId={state.selectedProbeNodeId}
-              scopeFrame={realtime.scopeFrame}
-              oscControls={realtime.oscControls}
-              onUpdateOscControls={realtime.updateOscControls}
-              onSetSweepMode={realtime.setSweepMode}
-              onArmSingleTrigger={realtime.armSingleTrigger}
-              liveSpectrumFrame={realtime.liveSpectrumFrame}
-              specControls={realtime.specControls}
-              onUpdateSpecControls={realtime.updateSpecControls}
-              isStale={realtime.snapshot.isStale}
-              isUpdating={realtime.snapshot.isUpdating}
-              errorMessage={realtime.snapshot.errorMessage}
-              components={state.components}
-              connections={state.connections}
-              experimentId={activeExperiment?.id ?? null}
-              experimentName={activeExperiment?.title ?? null}
-              studentConclusion={activeProgressRecord?.conclusionText ?? ''}
-              onSelectProbeNode={handleSelectProbeNode}
-              onSelectTab={handleSelectOutputTab}
-              onToggleExpand={() => setIsOutputExpanded((prev) => !prev)}
-              onClearMessages={handleClearMessages}
-              learningMode={learningMode}
-            />
+            {/* Bottom: Collapsible Output & Measurement Area (workspace-first: hidden until run, error, reset, or manual RF open) */}
+            {outputVisibility.visible && (
+              <OutputPanel
+                activeTab={state.activeOutputTab}
+                isExpanded={outputVisibility.expanded}
+                messages={state.messages}
+                simulationResult={realtime.displayResult}
+                selectedProbeNodeId={state.selectedProbeNodeId}
+                scopeFrame={realtime.scopeFrame}
+                oscControls={realtime.oscControls}
+                onUpdateOscControls={realtime.updateOscControls}
+                onSetSweepMode={realtime.setSweepMode}
+                onArmSingleTrigger={realtime.armSingleTrigger}
+                liveSpectrumFrame={realtime.liveSpectrumFrame}
+                specControls={realtime.specControls}
+                onUpdateSpecControls={realtime.updateSpecControls}
+                isStale={realtime.snapshot.isStale}
+                isUpdating={realtime.snapshot.isUpdating}
+                errorMessage={realtime.snapshot.errorMessage}
+                lifecyclePhase={lifecyclePhase}
+                bannerKind={outputVisibility.bannerKind}
+                suppressPlots={outputVisibility.suppressPlots}
+                onHidePanel={handleHideOutputPanel}
+                onRunSimulation={handleRun}
+                components={state.components}
+                connections={state.connections}
+                experimentId={activeExperiment?.id ?? null}
+                experimentName={activeExperiment?.title ?? null}
+                studentConclusion={activeProgressRecord?.conclusionText ?? ''}
+                onSelectProbeNode={handleSelectProbeNode}
+                onSelectTab={handleSelectOutputTab}
+                onToggleExpand={() => {
+                  if (lifecyclePhase === 'reset' && !outputVisibility.expanded) {
+                    setUserManuallyOpenedOutput(true);
+                    setIsOutputExpanded(true);
+                    return;
+                  }
+                  setIsOutputExpanded((prev) => !prev);
+                }}
+                onClearMessages={handleClearMessages}
+                learningMode={learningMode}
+              />
+            )}
           </>
         )}
       </div>

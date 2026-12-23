@@ -207,13 +207,13 @@ export function ComponentModelEditor({
   const fSpan = Math.max(1, fMax - fMin);
 
   return (
-    <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/20 p-2.5 space-y-2.5 text-[10px]">
+    <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/20 p-2.5 space-y-2.5 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+          <h4 className="text-xs font-semibold text-[var(--ml-text-primary)]">
             Non-Ideal Component Models &amp; Loss-Aware Analysis
           </h4>
-          <p className="text-[9.5px] text-[var(--ml-text-muted)]">
+          <p className="text-xs text-[var(--ml-text-muted)]">
             Ideal lossless synthesis stays untouched. Configure finite Q, ESR, parasitics, SRF, and lossy lines per element.
           </p>
         </div>
@@ -221,14 +221,14 @@ export function ComponentModelEditor({
           <button
             type="button"
             onClick={handleApplyDefaultNonIdealAll}
-            className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 py-0.5 text-[9.5px] font-medium text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)]"
+            className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 py-0.5 text-xs font-medium text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)]"
           >
             Apply Realistic Defaults
           </button>
           <button
             type="button"
             onClick={handleResetAllIdeal}
-            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 py-0.5 text-[9.5px] font-medium text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)]"
+            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 py-0.5 text-xs font-medium text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)]"
           >
             <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
             <span>Reset to Ideal</span>
@@ -238,7 +238,7 @@ export function ComponentModelEditor({
 
       {/* Physical temperature & thermal noise accounting mode */}
       <div className="flex flex-wrap items-center gap-3 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1.5">
-        <label className="inline-flex items-center gap-1 text-[9.5px] text-[var(--ml-text-secondary)]">
+        <label className="inline-flex items-center gap-1 text-xs text-[var(--ml-text-secondary)]">
           <span>Physical T (K)</span>
           <input
             type="number"
@@ -250,10 +250,10 @@ export function ComponentModelEditor({
               onChangePhysicalTempK(v);
               emitSummary(modelMap, v, noiseAccountingMode);
             }}
-            className="w-16 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 font-mono text-[9.5px]"
+            className="w-16 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 font-mono text-xs"
           />
         </label>
-        <label className="inline-flex items-center gap-1 text-[9.5px] text-[var(--ml-text-secondary)]">
+        <label className="inline-flex items-center gap-1 text-xs text-[var(--ml-text-secondary)]">
           <span>Thermal Noise Mode</span>
           <select
             value={noiseAccountingMode}
@@ -262,14 +262,14 @@ export function ComponentModelEditor({
               onChangeNoiseAccountingMode(nextMode);
               emitSummary(modelMap, physicalTempK, nextMode);
             }}
-            className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 text-[9.5px]"
+            className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 text-xs"
           >
             <option value="component-thermal">Component Thermal (Bosma FDT)</option>
             <option value="equivalent-noise-parameters">Suppress (Using IEEE Noise Params)</option>
             <option value="none">Disabled</option>
           </select>
         </label>
-        <span className="text-[9px] text-[var(--ml-text-muted)]">
+        <span className="text-xs text-[var(--ml-text-muted)]">
           Prevents double-counting passive thermal noise with equivalent IEEE noise parameters.
         </span>
       </div>
@@ -294,9 +294,9 @@ export function ComponentModelEditor({
                   >
                     {el.label}
                   </button>
-                  <span className="text-[9px] text-[var(--ml-text-muted)]">({el.placement})</span>
+                  <span className="text-xs text-[var(--ml-text-muted)]">({el.placement})</span>
                   {sum && (
-                    <span className={`rounded px-1.5 py-0.5 text-[8.5px] font-medium ${validityBadgeClass(sum.validityAtCenter)}`}>
+                    <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${validityBadgeClass(sum.validityAtCenter)}`}>
                       {sum.validityAtCenter}
                     </span>
                   )}
@@ -313,7 +313,7 @@ export function ComponentModelEditor({
                         updateElementModel(el.id, createDefaultNonIdealModelForElement(el, candidate.centerFrequencyHz));
                       }
                     }}
-                    className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1.5 py-0.5 text-[9.5px]"
+                    className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1.5 py-0.5 text-xs"
                   >
                     <option value="ideal">Ideal</option>
                     <option value="non-ideal">Non-Ideal</option>
@@ -321,7 +321,7 @@ export function ComponentModelEditor({
                 </div>
               </div>
 
-              <div className="text-[9px] font-mono text-[var(--ml-text-secondary)]">
+              <div className="text-xs font-mono text-[var(--ml-text-secondary)]">
                 {describeComponentModel(el, m)}
                 {sum?.esrAtCenterOhm !== null && sum?.esrAtCenterOhm !== undefined ? ` · ESR@f₀=${sum.esrAtCenterOhm.toFixed(3)} Ω` : ''}
                 {sum?.qAtCenter !== null && sum?.qAtCenter !== undefined ? ` · Q@f₀=${sum.qAtCenter.toFixed(1)}` : ''}
@@ -330,7 +330,7 @@ export function ComponentModelEditor({
 
               {/* Inductor controls */}
               {isNonIdeal && m.kind === 'inductor' && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[9px]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
                   <label className="flex flex-col gap-0.5">
                     <span className="text-[var(--ml-text-muted)]">Loss Spec</span>
                     <select
@@ -429,7 +429,7 @@ export function ComponentModelEditor({
 
               {/* Capacitor controls */}
               {isNonIdeal && m.kind === 'capacitor' && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[9px]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
                   <label className="flex flex-col gap-0.5">
                     <span className="text-[var(--ml-text-muted)]">Loss Spec</span>
                     <select
@@ -528,7 +528,7 @@ export function ComponentModelEditor({
 
               {/* Resistor controls */}
               {isNonIdeal && m.kind === 'resistor' && (
-                <div className="grid grid-cols-2 gap-1.5 text-[9px]">
+                <div className="grid grid-cols-2 gap-1.5 text-xs">
                   <label className="flex flex-col gap-0.5">
                     <span className="text-[var(--ml-text-muted)]">Lead ESL (nH)</span>
                     <input
@@ -566,7 +566,7 @@ export function ComponentModelEditor({
 
               {/* Transmission line / stub controls */}
               {isNonIdeal && m.kind === 'transmission-line' && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[9px]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
                   <label className="flex flex-col gap-0.5">
                     <span className="text-[var(--ml-text-muted)]">Loss Model</span>
                     <select
@@ -658,7 +658,7 @@ export function ComponentModelEditor({
               )}
 
               {sum && sum.warnings.length > 0 && (
-                <div className="flex items-start gap-1 text-[9px] text-amber-700 dark:text-amber-300">
+                <div className="flex items-start gap-1 text-xs text-amber-700 dark:text-amber-300">
                   <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{sum.warnings.join(' ')}</span>
                 </div>
@@ -679,7 +679,7 @@ export function ComponentModelEditor({
               aria-label="Loss-aware optimization objective"
               value={objectiveKind}
               onChange={(e) => setObjectiveKind(e.target.value as LossAwareObjectiveKind)}
-              className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1.5 py-0.5 text-[9px]"
+              className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1.5 py-0.5 text-xs"
             >
               <option value="min-reflection">Min Reflection</option>
               <option value="max-transducer-gain">Max Transducer Gain</option>
@@ -690,7 +690,7 @@ export function ComponentModelEditor({
             <button
               type="button"
               onClick={handleLossAwareOptimize}
-              className="inline-flex items-center gap-1 rounded bg-[var(--ml-accent)] px-2 py-0.5 text-[9px] font-medium text-white hover:opacity-90"
+              className="inline-flex items-center gap-1 rounded bg-[var(--ml-accent)] px-2 py-0.5 text-xs font-medium text-white hover:opacity-90"
             >
               <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
               <span>Loss-Aware Optimize</span>
@@ -699,7 +699,7 @@ export function ComponentModelEditor({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left font-mono text-[9.5px] border-collapse">
+          <table className="w-full text-left font-mono text-xs border-collapse">
             <thead>
               <tr className="border-b border-[var(--ml-border-subtle)] text-[var(--ml-text-muted)]">
                 <th className="py-0.5 pr-2">Metric</th>
@@ -748,7 +748,7 @@ export function ComponentModelEditor({
         </div>
 
         {lossOptResult && (
-          <div className="flex items-start gap-1.5 rounded bg-emerald-500/10 px-2 py-1 text-[9px] text-emerald-800 dark:text-emerald-200">
+          <div className="flex items-start gap-1.5 rounded bg-emerald-500/10 px-2 py-1 text-xs text-emerald-800 dark:text-emerald-200">
             <CheckCircle2 className="h-3 w-3 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
               {lossOptResult.improved ? 'Improved' : 'No further improvement'} ({lossOptResult.objectiveKind}): J{' '}
@@ -763,7 +763,7 @@ export function ComponentModelEditor({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         {/* Return Loss + Bandwidth */}
         <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5">
-          <div className="text-[9px] font-semibold text-[var(--ml-text-primary)] mb-1">
+          <div className="text-xs font-semibold text-[var(--ml-text-primary)] mb-1">
             Return Loss (Ideal dashed vs. Non-Ideal solid)
           </div>
           <svg viewBox="0 0 320 110" className="w-full h-auto" role="img" aria-label="Ideal vs non-ideal return loss">
@@ -826,7 +826,7 @@ export function ComponentModelEditor({
 
         {/* Insertion Loss & Passive Thermal Noise Figure */}
         <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5">
-          <div className="text-[9px] font-semibold text-[var(--ml-text-primary)] mb-1">
+          <div className="text-xs font-semibold text-[var(--ml-text-primary)] mb-1">
             Insertion Loss (amber) &amp; Passive Thermal NF (rose)
           </div>
           <svg viewBox="0 0 320 110" className="w-full h-auto" role="img" aria-label="Insertion loss and passive thermal noise figure">
@@ -882,7 +882,7 @@ export function ComponentModelEditor({
       {/* Selected Component |Z(f)| & Q(f) plot */}
       {componentSweep && componentSweep.ok && componentSweep.points.length > 0 && (
         <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[9px] mb-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-1">
             <span className="font-semibold text-[var(--ml-text-primary)]">
               {componentSweep.label}: |Z(f)| (blue) &amp; Q(f) (emerald)
             </span>

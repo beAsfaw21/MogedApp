@@ -57,7 +57,7 @@ export function LearningModeSelector({
             title={meta.description}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             onClick={() => onChange(id)}
-            className={`min-h-[34px] rounded-md px-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
+            className={`min-h-[34px] rounded-md px-2.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
               active
                 ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
                 : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'

@@ -48,6 +48,10 @@ import {
   printEngineeringReport,
 } from '../../features/virtual-lab/reportExport';
 import { buildSimulationExplanation } from '../../features/virtual-lab/learningExperience';
+import type {
+  OutputBannerKind,
+  SimulationLifecyclePhase,
+} from '../../features/virtual-lab/outputLifecycle';
 import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { MeasurementsAnalysisView } from './MeasurementsAnalysisView';
 import { RfAnalysisPanel } from './RfAnalysisPanel';
@@ -102,6 +106,11 @@ interface OutputPanelProps {
   isStale?: boolean;
   isUpdating?: boolean;
   errorMessage?: string | null;
+  lifecyclePhase?: SimulationLifecyclePhase;
+  bannerKind?: OutputBannerKind;
+  suppressPlots?: boolean;
+  onHidePanel?: () => void;
+  onRunSimulation?: () => void;
   components?: readonly VirtualComponentInstance[];
   connections?: readonly VirtualConnection[];
   experimentId?: string | null;
@@ -143,6 +152,11 @@ export function OutputPanel({
   isStale = false,
   isUpdating = false,
   errorMessage = null,
+  lifecyclePhase,
+  bannerKind = 'none',
+  suppressPlots = false,
+  onHidePanel,
+  onRunSimulation,
   components,
   connections,
   experimentId = null,
@@ -161,10 +175,13 @@ export function OutputPanel({
 
   const warningCount = messages.filter((m) => m.severity !== 'info').length;
   const hasValidResult =
+    !suppressPlots &&
     simulationResult !== null &&
     simulationResult.status === 'ok' &&
     simulationResult.nodeOrder.length > 0;
   const showStaleOverlay = isStale || isUpdating;
+  const isResetBar =
+    (bannerKind === 'reset' || lifecyclePhase === 'reset') && !isExpanded;
 
   const activeNode = useMemo(() => {
     if (!hasValidResult || !simulationResult) return null;
@@ -329,13 +346,57 @@ export function OutputPanel({
       .sort((a, b) => a - b);
   }, [simulationResult]);
 
+  if (isResetBar) {
+    return (
+      <section
+        aria-label="Output and measurement area"
+        className="flex flex-wrap items-center justify-between gap-2 shrink-0 border-t border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-3 py-2 sm:px-4"
+      >
+        <div role="status" className="flex items-center gap-2 min-w-0 text-[13px] text-[var(--ml-text-primary)]">
+          <Info className="h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
+          <span className="truncate font-medium">
+            Simulation was reset and results were cleared.
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {onRunSimulation && (
+            <button
+              type="button"
+              onClick={onRunSimulation}
+              className="inline-flex min-h-[32px] items-center rounded-md border border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] px-2.5 text-xs font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/20 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+            >
+              Run / Play
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onToggleExpand}
+            className="inline-flex min-h-[32px] items-center rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2.5 text-xs font-medium text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+          >
+            Show panel
+          </button>
+          {onHidePanel && (
+            <button
+              type="button"
+              onClick={onHidePanel}
+              aria-label="Hide simulation reset notice"
+              className="inline-flex min-h-[32px] items-center rounded-md px-2 text-xs font-medium text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-surface)] hover:text-[var(--ml-text-primary)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+            >
+              Hide
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       aria-label="Output and measurement area"
       className="flex flex-col shrink-0 border-t border-[var(--ml-border)] bg-[var(--ml-bg-surface)]"
     >
       {/* Header / tab bar */}
-      <div className="flex items-start sm:items-center justify-between gap-2 px-2.5 sm:px-3 border-b border-[var(--ml-border-subtle)] min-h-[38px]">
+      <div className="flex items-start sm:items-center justify-between gap-2 px-2.5 sm:px-3 border-b border-[var(--ml-border-subtle)] min-h-[42px]">
         <div
           role="tablist"
           aria-label="Output views"
@@ -357,7 +418,7 @@ export function OutputPanel({
                   if (!isExpanded) onToggleExpand();
                 }}
                 onKeyDown={(e) => handleRovingTabKeyDown(e)}
-                className={`relative inline-flex min-h-[40px] items-center gap-1.5 px-2.5 sm:px-3 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ml-accent)] ${
+                className={`relative inline-flex min-h-[42px] items-center gap-1.5 px-2.5 sm:px-3 text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ml-accent)] ${
                   active
                     ? 'text-[var(--ml-accent-text)]'
                     : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
@@ -367,7 +428,7 @@ export function OutputPanel({
                 <span>{tab.label}</span>
                 {showCount && (
                   <span
-                    className={`font-mono text-[10.5px] tabular-nums ${
+                    className={`font-mono text-xs tabular-nums ${
                       warningCount > 0
                         ? 'text-amber-700 dark:text-amber-300'
                         : 'text-[var(--ml-text-muted)]'
@@ -398,7 +459,7 @@ export function OutputPanel({
                 id="vlab-probe-select"
                 value={activeNode.componentId}
                 onChange={(e) => onSelectProbeNode(e.target.value)}
-                className="ml-select !min-h-[30px] !py-0.5 !pl-2 !pr-6 !text-[11px] !rounded-md max-w-[165px]"
+                className="ml-select !min-h-[32px] !py-0.5 !pl-2 !pr-6 !text-xs !rounded-md max-w-[175px]"
               >
                 {simulationResult.nodeOrder.map((id) => {
                   const node = simulationResult.nodeOutputs[id];
@@ -417,7 +478,7 @@ export function OutputPanel({
                     type="button"
                     aria-pressed={compareInput}
                     onClick={() => setCompareInput((prev) => !prev)}
-                    className={`inline-flex min-h-[28px] items-center rounded-md border px-2 text-[10.5px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                    className={`inline-flex min-h-[30px] items-center rounded-md border px-2 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                       compareInput
                         ? 'border-[var(--ml-indigo)]/50 bg-[var(--ml-indigo-soft)] text-[var(--ml-indigo)]'
                         : 'border-[var(--ml-border)] text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
@@ -433,7 +494,7 @@ export function OutputPanel({
                     aria-label="Frequency span"
                     value={effectiveSpanHz}
                     onChange={(e) => handleChangeSpan(Number(e.target.value))}
-                    className="ml-select !min-h-[30px] !py-0.5 !pl-2 !pr-6 !text-[11px] !rounded-md"
+                    className="ml-select !min-h-[32px] !py-0.5 !pl-2 !pr-6 !text-xs !rounded-md"
                   >
                     {spanOptions.map((hz) => (
                       <option key={hz} value={hz}>
@@ -444,7 +505,7 @@ export function OutputPanel({
                   <button
                     type="button"
                     onClick={handleToggleScale}
-                    className="inline-flex min-h-[28px] items-center rounded-md border border-[var(--ml-border)] px-2 font-mono text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                    className="inline-flex min-h-[30px] items-center rounded-md border border-[var(--ml-border)] px-2 font-mono text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
                   >
                     {effectiveScale === 'db' ? 'dBV' : 'Lin V'}
                   </button>
@@ -457,9 +518,9 @@ export function OutputPanel({
             <button
               type="button"
               onClick={onClearMessages}
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-md px-2 text-xs font-medium text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Trash2 className="h-3 w-3" aria-hidden="true" />
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Clear log</span>
             </button>
           )}
@@ -495,14 +556,40 @@ export function OutputPanel({
               : 'h-[108px] sm:h-[116px] lg:max-h-[20vh]'
           } overflow-y-auto px-2.5 py-2 sm:px-3.5`}
         >
-          {/* Honest error notice when circuit or parameter validation fails */}
-          {errorMessage && activeTab !== 'messages' && (
+          {/* Honest error notice when circuit or parameter validation fails (never shows stale plots as current) */}
+          {(errorMessage || bannerKind === 'error') && activeTab !== 'messages' && (
             <div
               role="alert"
-              className="mb-2 flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1.5 text-[11px] text-rose-800 dark:text-rose-200"
+              className="mb-2 flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[13px] text-rose-800 dark:text-rose-200"
             >
-              <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1 leading-snug">{errorMessage}</span>
+              <XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1 leading-snug">
+                {errorMessage ?? 'Simulation failed. Check circuit connections and component parameters, then run again.'}
+              </span>
+            </div>
+          )}
+
+          {/* Clear out-of-date banner when circuit changed after last valid run */}
+          {bannerKind === 'stale' && activeTab !== 'rf-analysis' && activeTab !== 'messages' && (
+            <div
+              role="status"
+              className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-[13px] text-amber-800 dark:text-amber-200"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="font-medium">
+                  Out of date — circuit changed since the last simulation run.
+                </span>
+              </div>
+              {onRunSimulation && (
+                <button
+                  type="button"
+                  onClick={onRunSimulation}
+                  className="inline-flex min-h-[28px] items-center rounded-md border border-amber-500/50 bg-[var(--ml-bg-surface)] px-2 text-xs font-semibold text-amber-800 dark:text-amber-200 hover:bg-amber-500/15 cursor-pointer"
+                >
+                  Re-run
+                </button>
+              )}
             </div>
           )}
 
@@ -514,7 +601,7 @@ export function OutputPanel({
                   <div
                     role="group"
                     aria-label="Oscilloscope controls"
-                    className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/70 px-2 py-1 text-[10.5px]"
+                    className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-xs"
                   >
                     <label className="inline-flex items-center gap-1 text-[var(--ml-text-muted)]">
                       <span className="font-medium">Time</span>
@@ -524,7 +611,7 @@ export function OutputPanel({
                         onChange={(e) =>
                           onUpdateOscControls({ timebaseMsPerDiv: Number(e.target.value) })
                         }
-                        className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10.5px] !rounded font-mono"
+                        className="ml-select !min-h-[28px] !py-0 !pl-1.5 !pr-5 !text-xs !rounded font-mono"
                       >
                         {TIMEBASE_OPTIONS_MS_PER_DIV.map((ms) => (
                           <option key={ms} value={ms}>
@@ -549,7 +636,7 @@ export function OutputPanel({
                             });
                           }
                         }}
-                        className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10.5px] !rounded font-mono"
+                        className="ml-select !min-h-[28px] !py-0 !pl-1.5 !pr-5 !text-xs !rounded font-mono"
                       >
                         <option value="auto">Auto</option>
                         {VERTICAL_SCALE_OPTIONS_V_PER_DIV.map((v) => (
@@ -573,9 +660,9 @@ export function OutputPanel({
                             onUpdateOscControls({ triggerLevelV: parsed });
                           }
                         }}
-                        className="ml-input !min-h-[24px] !w-[58px] !py-0 !px-1.5 !text-[10.5px] !rounded font-mono tabular-nums"
+                        className="ml-input !min-h-[28px] !w-[62px] !py-0 !px-1.5 !text-xs !rounded font-mono tabular-nums"
                       />
-                      <span className="font-mono text-[10px]">V</span>
+                      <span className="font-mono text-xs">V</span>
                     </label>
 
                     <button
@@ -587,7 +674,7 @@ export function OutputPanel({
                           triggerEdge: oscControls.triggerEdge === 'rising' ? 'falling' : 'rising',
                         })
                       }
-                      className="inline-flex min-h-[24px] items-center rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 font-mono text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                      className="inline-flex min-h-[28px] items-center rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 font-mono text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
                     >
                       {oscControls.triggerEdge === 'rising' ? '↑ Rise' : '↓ Fall'}
                     </button>
@@ -599,7 +686,7 @@ export function OutputPanel({
                           aria-label="Trigger sweep mode"
                           value={oscControls.sweepMode}
                           onChange={(e) => onSetSweepMode(e.target.value as TriggerSweepMode)}
-                          className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10.5px] !rounded font-mono"
+                          className="ml-select !min-h-[28px] !py-0 !pl-1.5 !pr-5 !text-xs !rounded font-mono"
                         >
                           <option value="auto">Auto</option>
                           <option value="normal">Normal</option>
@@ -612,7 +699,7 @@ export function OutputPanel({
                       <button
                         type="button"
                         onClick={onArmSingleTrigger}
-                        className={`inline-flex min-h-[24px] items-center rounded border px-2 font-mono text-[10.5px] font-semibold cursor-pointer transition-colors ${
+                        className={`inline-flex min-h-[28px] items-center rounded border px-2 font-mono text-xs font-semibold cursor-pointer transition-colors ${
                           oscControls.singleArmed
                             ? 'border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300'
                             : 'border-[var(--ml-accent)]/50 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] hover:brightness-95'
@@ -625,7 +712,7 @@ export function OutputPanel({
                     {scopeFrame && (
                       <span
                         aria-live="polite"
-                        className={`ml-auto inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
+                        className={`ml-auto inline-flex items-center rounded border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
                           TRIGGER_BADGE_MAP[scopeFrame.triggerStatus].className
                         }`}
                       >
@@ -666,7 +753,7 @@ export function OutputPanel({
                     isStale={showStaleOverlay}
                   />
                 </div>
-                <p className="truncate text-[10.5px] text-[var(--ml-text-muted)]">
+                <p className="truncate text-xs text-[var(--ml-text-muted)]">
                   {activeNode.modelNote}
                   {scopeFrame ? ` · Window ${scopeFrame.windowDurationMs.toFixed(1)} ms (${scopeFrame.windowSampleCount} pts)` : ''}
                 </p>
@@ -678,14 +765,16 @@ export function OutputPanel({
                 )}
               </div>
             ) : (
-              <div className="flex h-full flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 py-2 text-center sm:text-left">
+              <div className="flex h-full flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 py-3 text-center sm:text-left">
                 <Activity className="h-4.5 w-4.5 shrink-0 text-[var(--ml-text-muted)]" aria-hidden="true" />
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
+                  <div className="text-[13.5px] font-semibold text-[var(--ml-text-primary)]">
                     No current waveform results
                   </div>
-                  <p className="mt-0.5 max-w-xl text-[11px] leading-snug text-[var(--ml-text-muted)]">
-                    Wire an analog circuit and press <strong>Run</strong> to plot live time-domain samples. Editing parameters recalculates automatically once active.
+                  <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-[var(--ml-text-muted)]">
+                    {suppressPlots && bannerKind === 'error'
+                      ? 'Previous plots are hidden until the error above is resolved and the simulation succeeds.'
+                      : 'Wire a circuit and press Run / Play to inspect time-domain waveforms.'}
                   </p>
                 </div>
               </div>
@@ -699,7 +788,7 @@ export function OutputPanel({
                   <div
                     role="group"
                     aria-label="Spectrum analyzer controls"
-                    className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/70 px-2 py-1 text-[10.5px]"
+                    className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-xs"
                   >
                     <label className="inline-flex items-center gap-1 text-[var(--ml-text-muted)]">
                       <span className="font-medium">Window</span>
@@ -711,7 +800,7 @@ export function OutputPanel({
                             windowFunction: e.target.value as SignalWindowFunction,
                           })
                         }
-                        className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10.5px] !rounded font-mono"
+                        className="ml-select !min-h-[28px] !py-0 !pl-1.5 !pr-5 !text-xs !rounded font-mono"
                       >
                         {WINDOW_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -731,7 +820,7 @@ export function OutputPanel({
                             refreshIntervalMs: Number(e.target.value) as SpectrumRefreshIntervalMs,
                           })
                         }
-                        className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10.5px] !rounded font-mono"
+                        className="ml-select !min-h-[28px] !py-0 !pl-1.5 !pr-5 !text-xs !rounded font-mono"
                       >
                         {SPECTRUM_REFRESH_INTERVALS_MS.map((ms) => (
                           <option key={ms} value={ms}>
@@ -742,7 +831,7 @@ export function OutputPanel({
                     </label>
 
                     {activeNoiseFloorDb !== null && (
-                      <span className="ml-auto font-mono text-[10.5px] tabular-nums text-[var(--ml-text-muted)]">
+                      <span className="ml-auto font-mono text-xs tabular-nums text-[var(--ml-text-muted)]">
                         Noise floor:{' '}
                         <strong className="text-[var(--ml-text-primary)]">
                           {activeNoiseFloorDb.toFixed(1)} dBV
@@ -762,7 +851,7 @@ export function OutputPanel({
                     isStale={showStaleOverlay}
                   />
                 </div>
-                <p className="truncate text-[10.5px] text-[var(--ml-text-muted)]">
+                <p className="truncate text-xs text-[var(--ml-text-muted)]">
                   FFT size N = {activeSpectrum.fftSize} · Δf ={' '}
                   {activeSpectrum.dfHz.toFixed(2)} Hz · Nyquist ={' '}
                   {activeSpectrum.nyquistHz} Hz · Window: {activeSpectrum.windowFunction}
@@ -775,14 +864,16 @@ export function OutputPanel({
                 )}
               </div>
             ) : (
-              <div className="flex h-full flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 py-2 text-center sm:text-left">
+              <div className="flex h-full flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 py-3 text-center sm:text-left">
                 <BarChart3 className="h-4.5 w-4.5 shrink-0 text-[var(--ml-text-muted)]" aria-hidden="true" />
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
+                  <div className="text-[13.5px] font-semibold text-[var(--ml-text-primary)]">
                     No current spectrum results
                   </div>
-                  <p className="mt-0.5 max-w-xl text-[11px] leading-snug text-[var(--ml-text-muted)]">
-                    Press <strong>Run</strong> to compute calibrated single-sided FFT spectra (dBV or linear peak V) for every circuit node.
+                  <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-[var(--ml-text-muted)]">
+                    {suppressPlots && bannerKind === 'error'
+                      ? 'Previous spectrum plots are hidden until the error above is resolved and the simulation succeeds.'
+                      : 'Press Run / Play to compute single-sided FFT spectra (dBV or linear peak V) for every circuit node.'}
                   </p>
                 </div>
               </div>
@@ -810,32 +901,32 @@ export function OutputPanel({
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <p className="text-[11px] text-[var(--ml-text-muted)]">
+                  <p className="text-xs text-[var(--ml-text-muted)]">
                     Derived numerically from <strong className="text-[var(--ml-text-primary)]">{activeNode.componentName}</strong> ({activeNode.primarySignal?.sampleCount ?? 0} samples at fs = {simulationResult.config.sampleRateHz} Hz). Normalized power (V², no impedance assumed).
                   </p>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[460px] border-collapse text-left text-xs">
+                    <table className="w-full min-w-[460px] border-collapse text-left text-[13px]">
                       <thead>
                         <tr className="border-b border-[var(--ml-border)] text-[var(--ml-text-muted)]">
-                          <th className="py-1 pr-3 font-medium">Metric</th>
-                          <th className="py-1 pr-3 font-medium">Value</th>
-                          <th className="py-1 pr-3 font-medium">Unit</th>
-                          <th className="py-1 font-medium">Basis</th>
+                          <th className="py-1.5 pr-3 font-medium">Metric</th>
+                          <th className="py-1.5 pr-3 font-medium">Value</th>
+                          <th className="py-1.5 pr-3 font-medium">Unit</th>
+                          <th className="py-1.5 font-medium">Basis</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--ml-border-subtle)]">
                         {measurementRows.map((row) => (
                           <tr key={row.metric}>
-                            <td className="py-1 pr-3 font-medium text-[var(--ml-text-secondary)]">
+                            <td className="py-1.5 pr-3 font-medium text-[var(--ml-text-secondary)]">
                               {row.metric}
                             </td>
-                            <td className="py-1 pr-3 font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
+                            <td className="py-1.5 pr-3 font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
                               {row.value}
                             </td>
-                            <td className="py-1 pr-3 font-mono text-[var(--ml-text-muted)]">
+                            <td className="py-1.5 pr-3 font-mono text-[var(--ml-text-muted)]">
                               {row.unit}
                             </td>
-                            <td className="py-1 text-[var(--ml-text-muted)]">{row.note}</td>
+                            <td className="py-1.5 text-[var(--ml-text-muted)]">{row.note}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -844,14 +935,16 @@ export function OutputPanel({
                 </div>
               )
             ) : (
-              <div className="flex h-full flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 py-2 text-center sm:text-left">
+              <div className="flex h-full flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 py-3 text-center sm:text-left">
                 <Gauge className="h-4.5 w-4.5 shrink-0 text-[var(--ml-text-muted)]" aria-hidden="true" />
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
+                  <div className="text-[13.5px] font-semibold text-[var(--ml-text-primary)]">
                     No measurements available
                   </div>
-                  <p className="mt-0.5 max-w-xl text-[11px] leading-snug text-[var(--ml-text-muted)]">
-                    Run the circuit to compute RMS, peak-to-peak, power, dominant frequency, occupied bandwidth, and SNR/modulation metrics.
+                  <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-[var(--ml-text-muted)]">
+                    {suppressPlots && bannerKind === 'error'
+                      ? 'Measurements are hidden until the error above is resolved and the simulation succeeds.'
+                      : 'Run / Play to compute RMS, peak-to-peak, power, dominant frequency, occupied bandwidth, and SNR/modulation metrics.'}
                   </p>
                 </div>
               </div>
@@ -1020,7 +1113,7 @@ export function OutputPanel({
           {activeTab === 'messages' && (
             <div className="space-y-2">
               {messages.length === 0 ? (
-                <div className="flex h-[108px] items-center justify-center text-xs text-[var(--ml-text-muted)]">
+                <div className="flex h-[108px] items-center justify-center text-[13px] text-[var(--ml-text-muted)]">
                   No workspace messages logged.
                 </div>
               ) : (
@@ -1042,19 +1135,19 @@ export function OutputPanel({
                     return (
                       <li key={msg.id} className="flex items-start gap-2.5 py-2 first:pt-0 last:pb-0">
                         <SeverityIcon
-                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${colorClass}`}
+                          className={`mt-0.5 h-4 w-4 shrink-0 ${colorClass}`}
                           aria-hidden="true"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
+                            <span className="text-[13px] font-semibold text-[var(--ml-text-primary)]">
                               {msg.title}
                             </span>
-                            <span className="font-mono text-[10.5px] tabular-nums text-[var(--ml-text-muted)]">
+                            <span className="font-mono text-xs tabular-nums text-[var(--ml-text-muted)]">
                               {msg.timestamp}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-xs leading-relaxed text-[var(--ml-text-muted)]">
+                          <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--ml-text-muted)]">
                             {msg.detail}
                           </p>
                         </div>

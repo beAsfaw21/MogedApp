@@ -166,8 +166,8 @@ function MetricHeatmap({
   if (validCount === 0 || minVal === null || maxVal === null) {
     return (
       <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2">
-        <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">{title}</div>
-        <div className="flex h-[120px] items-center justify-center text-[9.5px] text-[var(--ml-text-muted)]">
+        <div className="text-xs font-semibold text-[var(--ml-text-primary)]">{title}</div>
+        <div className="flex h-[120px] items-center justify-center text-xs text-[var(--ml-text-muted)]">
           No finite valid points available for this metric ({invalidCount} invalid/unavailable).
         </div>
       </div>
@@ -199,8 +199,8 @@ function MetricHeatmap({
   return (
     <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-semibold text-[var(--ml-text-primary)]">{title}</span>
-        <span className="text-[9px] font-mono text-[var(--ml-text-muted)]">
+        <span className="text-xs font-semibold text-[var(--ml-text-primary)]">{title}</span>
+        <span className="text-xs font-mono text-[var(--ml-text-muted)]">
           {minVal.toFixed(2)} to {maxVal.toFixed(2)} dB
         </span>
       </div>
@@ -306,7 +306,7 @@ function MetricHeatmap({
           </text>
         ))}
       </svg>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[8.5px] text-[var(--ml-text-muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)]">
         <div className="flex items-center gap-1.5">
           <span>{higherIsBetter ? 'Worse' : 'Better'}</span>
           <span
@@ -344,10 +344,10 @@ function TemperatureTraceCard({ trace }: { trace: ElementTemperatureTrace }) {
   if (validPts.length === 0) {
     return (
       <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5">
-        <div className="text-[9.5px] font-semibold text-[var(--ml-text-primary)] truncate">
+        <div className="text-xs font-semibold text-[var(--ml-text-primary)] truncate">
           {trace.elementLabel} · {trace.parameterLabel}
         </div>
-        <div className="flex h-[74px] items-center justify-center text-[9px] text-[var(--ml-text-muted)]">
+        <div className="flex h-[74px] items-center justify-center text-xs text-[var(--ml-text-muted)]">
           All temperature points invalid.
         </div>
       </div>
@@ -386,10 +386,10 @@ function TemperatureTraceCard({ trace }: { trace: ElementTemperatureTrace }) {
   return (
     <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5 space-y-0.5">
       <div className="flex items-center justify-between gap-1">
-        <span className="text-[9.5px] font-semibold text-[var(--ml-text-primary)] truncate">
+        <span className="text-xs font-semibold text-[var(--ml-text-primary)] truncate">
           {trace.elementLabel} · {trace.parameterLabel}
         </span>
-        <span className="text-[8.5px] font-mono text-[var(--ml-text-muted)] shrink-0">
+        <span className="text-xs font-mono text-[var(--ml-text-muted)] shrink-0">
           {trace.coeffPpmPerC} ppm/°C
         </span>
       </div>
@@ -583,10 +583,10 @@ export function FrequencyTemperatureRobustnessSection({
         <div className="flex items-center gap-1.5">
           <Thermometer className="h-3.5 w-3.5 text-[var(--ml-accent)]" aria-hidden="true" />
           <div>
-            <h4 className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+            <h4 className="text-xs font-semibold text-[var(--ml-text-primary)]">
               Frequency &amp; Temperature Robustness
             </h4>
-            <p className="text-[9.5px] text-[var(--ml-text-muted)]">
+            <p className="text-xs text-[var(--ml-text-muted)]">
               Linear thermal drift <code className="font-mono">X(T)=X(T_ref)[1+α_X(T−T_ref)]</code>, optional correlated tolerances, and worst-case grid compliance.
             </p>
           </div>
@@ -595,21 +595,21 @@ export function FrequencyTemperatureRobustnessSection({
           <button
             type="button"
             onClick={handleLoadEducational}
-            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-amber-500/40 bg-amber-500/10 px-2 text-[9px] font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-500/20 cursor-pointer"
+            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-amber-500/40 bg-amber-500/10 px-2 text-xs font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-500/20 cursor-pointer"
           >
             <span>Load Educational Example</span>
           </button>
           <button
             type="button"
             onClick={handleResetNeutral}
-            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 text-[9px] font-medium text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)] cursor-pointer"
+            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)] cursor-pointer"
           >
             <span>Neutral (0 ppm/°C)</span>
           </button>
           <button
             type="button"
             onClick={handleFullReset}
-            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 text-[9px] font-medium text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)] cursor-pointer"
+            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)] cursor-pointer"
           >
             <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
             <span>Reset</span>
@@ -618,7 +618,7 @@ export function FrequencyTemperatureRobustnessSection({
             type="button"
             onClick={handleRun}
             disabled={gridTooLarge}
-            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-accent)] bg-[var(--ml-accent)] px-2.5 text-[9.5px] font-semibold text-white hover:opacity-90 disabled:opacity-40 cursor-pointer"
+            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-accent)] bg-[var(--ml-accent)] px-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40 cursor-pointer"
           >
             <Play className="h-2.5 w-2.5" aria-hidden="true" />
             <span>Run Robustness Analysis</span>
@@ -627,7 +627,7 @@ export function FrequencyTemperatureRobustnessSection({
       </div>
 
       {envConfig.usingEducationalExampleCoeffs && (
-        <div className="flex items-start gap-1.5 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[9.5px] text-amber-800 dark:text-amber-200">
+        <div className="flex items-start gap-1.5 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs text-amber-800 dark:text-amber-200">
           <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5" aria-hidden="true" />
           <span>
             <strong>Educational Example Coefficients Active:</strong> Generic illustrative values only — NOT manufacturer datasheet specifications.
@@ -638,17 +638,17 @@ export function FrequencyTemperatureRobustnessSection({
       {/* Frequency & Temperature Grid Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1.5">
-          <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+          <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
             Frequency Axis ({envConfig.grid.freqPoints} pts · {envConfig.grid.freqSpacing})
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[9.5px]">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
             <label className="space-y-0.5">
               <span className="text-[var(--ml-text-muted)]">Start (Hz)</span>
               <input
                 type="number"
                 value={envConfig.grid.freqStartHz}
                 onChange={(e) => updateGrid({ freqStartHz: Number(e.target.value) })}
-                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-[9.5px]"
+                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-xs"
               />
             </label>
             <label className="space-y-0.5">
@@ -657,7 +657,7 @@ export function FrequencyTemperatureRobustnessSection({
                 type="number"
                 value={envConfig.grid.freqStopHz}
                 onChange={(e) => updateGrid({ freqStopHz: Number(e.target.value) })}
-                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-[9.5px]"
+                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-xs"
               />
             </label>
             <label className="space-y-0.5">
@@ -668,7 +668,7 @@ export function FrequencyTemperatureRobustnessSection({
                 max={MAX_ENV_FREQ_POINTS}
                 value={envConfig.grid.freqPoints}
                 onChange={(e) => updateGrid({ freqPoints: Math.round(Number(e.target.value)) })}
-                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-[9.5px]"
+                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-xs"
               />
             </label>
             <label className="space-y-0.5">
@@ -678,7 +678,7 @@ export function FrequencyTemperatureRobustnessSection({
                 onChange={(e) =>
                   updateGrid({ freqSpacing: e.target.value as FrequencySweepSpacing })
                 }
-                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 text-[9.5px]"
+                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 text-xs"
               >
                 <option value="linear">Linear</option>
                 <option value="logarithmic">Logarithmic</option>
@@ -690,7 +690,7 @@ export function FrequencyTemperatureRobustnessSection({
                 type="number"
                 value={envConfig.grid.refFrequencyHz}
                 onChange={(e) => updateGrid({ refFrequencyHz: Number(e.target.value) })}
-                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-[9.5px]"
+                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-xs"
               />
             </label>
           </div>
@@ -698,25 +698,25 @@ export function FrequencyTemperatureRobustnessSection({
 
         <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+            <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
               Ambient Temperature Axis (°C)
             </span>
             <span
-              className={`text-[9px] font-mono ${
+              className={`text-xs font-mono ${
                 gridTooLarge ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-[var(--ml-text-muted)]'
               }`}
             >
               Grid: {gridCellEstimate}/{MAX_ENV_GRID_CELLS} cells
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[9.5px]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
             <label className="space-y-0.5">
               <span className="text-[var(--ml-text-muted)]">T_min (°C)</span>
               <input
                 type="number"
                 value={envConfig.grid.tempStartC}
                 onChange={(e) => updateGrid({ tempStartC: Number(e.target.value) })}
-                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-[9.5px]"
+                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-xs"
               />
             </label>
             <label className="space-y-0.5">
@@ -725,7 +725,7 @@ export function FrequencyTemperatureRobustnessSection({
                 type="number"
                 value={envConfig.grid.tempStopC}
                 onChange={(e) => updateGrid({ tempStopC: Number(e.target.value) })}
-                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-[9.5px]"
+                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-xs"
               />
             </label>
             <label className="space-y-0.5">
@@ -736,7 +736,7 @@ export function FrequencyTemperatureRobustnessSection({
                 max={MAX_ENV_TEMP_POINTS}
                 value={envConfig.grid.tempPoints}
                 onChange={(e) => updateGrid({ tempPoints: Math.round(Number(e.target.value)) })}
-                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-[9.5px]"
+                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-xs"
               />
             </label>
             <label className="space-y-0.5">
@@ -745,7 +745,7 @@ export function FrequencyTemperatureRobustnessSection({
                 type="number"
                 value={envConfig.grid.refTempC}
                 onChange={(e) => updateGrid({ refTempC: Number(e.target.value) })}
-                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-[9.5px]"
+                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-xs"
               />
             </label>
           </div>
@@ -754,11 +754,11 @@ export function FrequencyTemperatureRobustnessSection({
 
       {/* Per-Element Temperature Models */}
       <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
-        <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+        <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Per-Element Temperature Coefficients (ppm/°C) &amp; Local Offset ΔT (°C)
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-[9.5px] border-collapse">
+          <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="border-b border-[var(--ml-border-subtle)] text-left text-[var(--ml-text-muted)]">
                 <th className="py-1 pr-2">Element</th>
@@ -790,7 +790,7 @@ export function FrequencyTemperatureRobustnessSection({
                               inductanceTempCoeffPpmPerC: Number(e.target.value),
                             })
                           }
-                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9.5px]"
+                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                         />
                       )}
                       {tm.kind === 'capacitor' && (
@@ -804,7 +804,7 @@ export function FrequencyTemperatureRobustnessSection({
                               capacitanceTempCoeffPpmPerC: Number(e.target.value),
                             })
                           }
-                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9.5px]"
+                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                         />
                       )}
                       {tm.kind === 'resistor' && (
@@ -818,11 +818,11 @@ export function FrequencyTemperatureRobustnessSection({
                               resistanceTempCoeffPpmPerC: Number(e.target.value),
                             })
                           }
-                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9.5px]"
+                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                         />
                       )}
                       {tm.kind === 'transmission-line' && (
-                        <span className="text-[9px] text-[var(--ml-text-muted)]">Atten. →</span>
+                        <span className="text-xs text-[var(--ml-text-muted)]">Atten. →</span>
                       )}
                     </td>
                     <td className="py-1 pr-2">
@@ -837,7 +837,7 @@ export function FrequencyTemperatureRobustnessSection({
                               esrTempCoeffPpmPerC: Number(e.target.value),
                             })
                           }
-                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9.5px]"
+                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                         />
                       )}
                       {tm.kind === 'transmission-line' && (
@@ -851,7 +851,7 @@ export function FrequencyTemperatureRobustnessSection({
                               attenuationTempCoeffPpmPerC: Number(e.target.value),
                             })
                           }
-                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9.5px]"
+                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                         />
                       )}
                       {tm.kind === 'resistor' && <span className="text-[var(--ml-text-muted)]">—</span>}
@@ -870,7 +870,7 @@ export function FrequencyTemperatureRobustnessSection({
                                 e.target.value.trim() === '' ? undefined : Number(e.target.value),
                             })
                           }
-                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9.5px]"
+                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                         />
                       )}
                       {tm.kind === 'transmission-line' && (
@@ -886,7 +886,7 @@ export function FrequencyTemperatureRobustnessSection({
                                 e.target.value.trim() === '' ? undefined : Number(e.target.value),
                             })
                           }
-                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9.5px]"
+                          className="w-20 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                         />
                       )}
                       {tm.kind === 'resistor' && <span className="text-[var(--ml-text-muted)]">—</span>}
@@ -902,7 +902,7 @@ export function FrequencyTemperatureRobustnessSection({
                             temperatureOffsetC: Number(e.target.value),
                           })
                         }
-                        className="w-16 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9.5px]"
+                        className="w-16 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                       />
                     </td>
                   </tr>
@@ -917,10 +917,10 @@ export function FrequencyTemperatureRobustnessSection({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+            <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
               Operating-Region Compliance Criteria
             </span>
-            <div className="flex items-center gap-1.5 text-[9.5px]">
+            <div className="flex items-center gap-1.5 text-xs">
               <select
                 value={envConfig.complianceMode}
                 onChange={(e) =>
@@ -929,7 +929,7 @@ export function FrequencyTemperatureRobustnessSection({
                     complianceMode: e.target.value as OperatingRegionComplianceMode,
                   })
                 }
-                className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 text-[9px]"
+                className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 text-xs"
               >
                 <option value="all-valid-points">All valid points</option>
                 <option value="fraction-threshold">Fraction threshold (%)</option>
@@ -946,14 +946,14 @@ export function FrequencyTemperatureRobustnessSection({
                       complianceFractionThresholdPct: Number(e.target.value),
                     })
                   }
-                  className="w-14 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9px]"
+                  className="w-14 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                 />
               )}
             </div>
           </div>
           <div className="space-y-1">
             {envConfig.criteria.map((cr) => (
-              <div key={cr.id} className="flex items-center gap-2 text-[9.5px]">
+              <div key={cr.id} className="flex items-center gap-2 text-xs">
                 <input
                   type="checkbox"
                   checked={cr.enabled}
@@ -965,7 +965,7 @@ export function FrequencyTemperatureRobustnessSection({
                   onChange={(e) =>
                     updateCriterion(cr.id, { operator: e.target.value as 'gte' | 'lte' })
                   }
-                  className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 text-[9px]"
+                  className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 text-xs"
                 >
                   <option value="gte">≥</option>
                   <option value="lte">≤</option>
@@ -975,7 +975,7 @@ export function FrequencyTemperatureRobustnessSection({
                   step="0.5"
                   value={cr.threshold}
                   onChange={(e) => updateCriterion(cr.id, { threshold: Number(e.target.value) })}
-                  className="w-16 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9px]"
+                  className="w-16 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                 />
                 <span className="text-[var(--ml-text-muted)] w-5">{cr.unit}</span>
               </div>
@@ -985,7 +985,7 @@ export function FrequencyTemperatureRobustnessSection({
 
         <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <label className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[var(--ml-text-primary)]">
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ml-text-primary)]">
               <input
                 type="checkbox"
                 checked={envConfig.includeToleranceMonteCarlo}
@@ -999,7 +999,7 @@ export function FrequencyTemperatureRobustnessSection({
               <span>Tolerance-Aware Statistical Yield (Separate from Grid Compliance)</span>
             </label>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 text-[9.5px]">
+          <div className="grid grid-cols-2 gap-1.5 text-xs">
             <label className="space-y-0.5">
               <span className="text-[var(--ml-text-muted)]">Samples (max {MAX_ENV_MC_SAMPLES})</span>
               <input
@@ -1014,7 +1014,7 @@ export function FrequencyTemperatureRobustnessSection({
                     monteCarloSampleCount: Math.round(Number(e.target.value)),
                   })
                 }
-                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-[9.5px] disabled:opacity-40"
+                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-xs disabled:opacity-40"
               />
             </label>
             <label className="space-y-0.5">
@@ -1026,28 +1026,28 @@ export function FrequencyTemperatureRobustnessSection({
                 onChange={(e) =>
                   onChangeEnvConfig({ ...envConfig, seed: Math.round(Number(e.target.value)) })
                 }
-                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-[9.5px] disabled:opacity-40"
+                className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1.5 py-0.5 font-mono text-xs disabled:opacity-40"
               />
             </label>
           </div>
 
           <div className="pt-1 border-t border-[var(--ml-border-subtle)] space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[9.5px] font-semibold text-[var(--ml-text-primary)]">
+              <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
                 Tolerance Correlation Groups (Independent by Default)
               </span>
               <button
                 type="button"
                 disabled={!toleranceConfig || toleranceConfig.entries.length < 2}
                 onClick={handleAddCorrelationGroup}
-                className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-[8.5px] text-[var(--ml-text-primary)] disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-xs text-[var(--ml-text-primary)] disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="h-2.5 w-2.5" aria-hidden="true" />
                 <span>Add Group</span>
               </button>
             </div>
             {envConfig.correlationGroups.length === 0 ? (
-              <p className="text-[9px] text-[var(--ml-text-muted)]">
+              <p className="text-xs text-[var(--ml-text-muted)]">
                 No correlation groups configured — manufacturing tolerance draws are statistically independent.
               </p>
             ) : (
@@ -1055,7 +1055,7 @@ export function FrequencyTemperatureRobustnessSection({
                 {envConfig.correlationGroups.map((g) => (
                   <div
                     key={g.id}
-                    className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 p-1.5 space-y-1 text-[9px]"
+                    className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 p-1.5 space-y-1 text-xs"
                   >
                     <div className="flex flex-wrap items-center gap-1">
                       <input
@@ -1137,7 +1137,7 @@ export function FrequencyTemperatureRobustnessSection({
 
       {/* Stale Banner */}
       {isStale && (
-        <div className="flex items-center gap-1.5 rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-[9.5px] text-amber-800 dark:text-amber-200">
+        <div className="flex items-center gap-1.5 rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-xs text-amber-800 dark:text-amber-200">
           <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>Parameters changed since last execution. Re-run Robustness Analysis to refresh heatmaps and reports.</span>
         </div>
@@ -1147,7 +1147,7 @@ export function FrequencyTemperatureRobustnessSection({
       {result && !result.ok && (
         <div
           role="alert"
-          className="rounded border border-rose-500/40 bg-rose-500/10 p-2 text-[9.5px] text-rose-800 dark:text-rose-200 space-y-0.5"
+          className="rounded border border-rose-500/40 bg-rose-500/10 p-2 text-xs text-rose-800 dark:text-rose-200 space-y-0.5"
         >
           <div className="font-semibold">Validation Failed</div>
           <ul className="list-disc pl-4">
@@ -1162,7 +1162,7 @@ export function FrequencyTemperatureRobustnessSection({
         <div className="space-y-2">
           {/* Warnings */}
           {result.warnings.length > 0 && (
-            <div className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[9px] text-amber-800 dark:text-amber-200 space-y-0.5">
+            <div className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-xs text-amber-800 dark:text-amber-200 space-y-0.5">
               {result.warnings.map((w, i) => (
                 <div key={i}>• {w}</div>
               ))}
@@ -1172,7 +1172,7 @@ export function FrequencyTemperatureRobustnessSection({
           {/* Compliance vs Yield Banners (explicitly distinct) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div
-              className={`rounded border p-2 text-[9.5px] space-y-0.5 ${
+              className={`rounded border p-2 text-xs space-y-0.5 ${
                 result.compliance.regionCompliant
                   ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
                   : 'border-rose-500/40 bg-rose-500/10 text-rose-900 dark:text-rose-200'
@@ -1202,7 +1202,7 @@ export function FrequencyTemperatureRobustnessSection({
               </div>
             </div>
 
-            <div className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2 text-[9.5px] space-y-0.5">
+            <div className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2 text-xs space-y-0.5">
               <div className="font-semibold text-[var(--ml-text-primary)]">
                 Tolerance-Aware Statistical Yield (Separate Metric)
               </div>
@@ -1216,7 +1216,7 @@ export function FrequencyTemperatureRobustnessSection({
                   </strong>{' '}
                   ({result.monteCarloYield.passingDesigns}/{result.monteCarloYield.validDesigns} valid designs ·{' '}
                   {result.monteCarloYield.invalidDesigns} invalid · seed={result.monteCarloYield.seedUsed})
-                  <div className="text-[8.5px] text-[var(--ml-text-muted)]">
+                  <div className="text-xs text-[var(--ml-text-muted)]">
                     {result.monteCarloYield.correlationSummary}
                   </div>
                 </div>
@@ -1263,11 +1263,11 @@ export function FrequencyTemperatureRobustnessSection({
 
           {/* Worst-Case Operating Points */}
           <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
-            <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+            <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
               Worst-Case Operating Points Across Valid Grid
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-[9.5px] border-collapse">
+              <table className="w-full text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--ml-border-subtle)] text-left text-[var(--ml-text-muted)]">
                     <th className="py-1 pr-2">Metric</th>
@@ -1303,7 +1303,7 @@ export function FrequencyTemperatureRobustnessSection({
           {/* Temperature Response Plots */}
           {result.temperatureTraces.length > 0 && (
             <div className="space-y-1">
-              <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+              <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
                 Component Parameter Drift vs. Ambient Temperature
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -1316,11 +1316,11 @@ export function FrequencyTemperatureRobustnessSection({
 
           {/* Grid Statistics Table */}
           <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
-            <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+            <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
               Grid Summary Statistics (Valid Points Only)
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-[9.5px] border-collapse">
+              <table className="w-full text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--ml-border-subtle)] text-left text-[var(--ml-text-muted)]">
                     <th className="py-1 pr-2">Metric</th>
@@ -1363,11 +1363,11 @@ export function FrequencyTemperatureRobustnessSection({
 
           {/* Invalid Diagnostics */}
           {result.invalidDiagnostics.length > 0 && (
-            <details className="rounded border border-rose-500/30 bg-rose-500/5 px-2 py-1 text-[9.5px] text-[var(--ml-text-secondary)]">
+            <details className="rounded border border-rose-500/30 bg-rose-500/5 px-2 py-1 text-xs text-[var(--ml-text-secondary)]">
               <summary className="cursor-pointer font-semibold text-rose-700 dark:text-rose-300">
                 Invalid / Non-Physical Grid Diagnostics ({result.invalidGridPointCount} total; showing {result.invalidDiagnostics.length})
               </summary>
-              <ul className="mt-1 list-disc pl-4 space-y-0.5 font-mono text-[9px]">
+              <ul className="mt-1 list-disc pl-4 space-y-0.5 font-mono text-xs">
                 {result.invalidDiagnostics.map((d, idx) => (
                   <li key={idx}>
                     {d.frequencyHz !== null ? formatFrequencyHz(d.frequencyHz) : '—'} @{' '}
@@ -1379,7 +1379,7 @@ export function FrequencyTemperatureRobustnessSection({
           )}
 
           {/* Assumptions & Limitations */}
-          <details className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[9px] text-[var(--ml-text-secondary)]">
+          <details className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1 text-xs text-[var(--ml-text-secondary)]">
             <summary className="inline-flex items-center gap-1 cursor-pointer font-semibold text-[var(--ml-text-primary)]">
               <Info className="h-3 w-3" aria-hidden="true" />
               <span>Environmental Analysis Assumptions &amp; Limitations</span>

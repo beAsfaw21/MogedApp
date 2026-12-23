@@ -160,10 +160,10 @@ function RfResponseMiniChart({
   return (
     <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] p-2">
       <div className="mb-1 flex items-center justify-between gap-2 px-0.5">
-        <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+        <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Frequency Response
         </span>
-        <div className="inline-flex items-center rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-[10px]">
+        <div className="inline-flex items-center rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-xs">
           {(
             [
               { id: 'gamma', label: '|Γ|' },
@@ -292,7 +292,7 @@ function RfResponseMiniChart({
           ))}
         </svg>
       ) : (
-        <div className="flex h-[112px] items-center justify-center text-[11px] text-[var(--ml-text-muted)]">
+        <div className="flex h-[112px] items-center justify-center text-xs text-[var(--ml-text-muted)]">
           Metric unavailable for current Z<sub>0</sub> / load.
         </div>
       )}
@@ -466,7 +466,7 @@ export function RfAnalysisPanel({
   return (
     <div className="space-y-2.5 text-xs">
       {learningMode === 'beginner' && (
-        <div className="rounded-lg border border-[var(--ml-accent)]/30 bg-[var(--ml-accent-soft)]/50 px-2.5 py-2 text-[11px] leading-snug text-[var(--ml-text-body)]">
+        <div className="rounded-lg border border-[var(--ml-accent)]/30 bg-[var(--ml-accent-soft)]/50 px-2.5 py-2 text-xs leading-snug text-[var(--ml-text-body)]">
           <strong className="text-[var(--ml-text-primary)]">New to RF / Smith charts?</strong>{' '}
           Start with <strong>Impedance &amp; Smith</strong> to see how close a load is to 50 Ω (the center dot means zero reflection). Switch to <strong>Intermediate</strong> or <strong>Advanced</strong> in the top bar for deeper noise, matching, calibration, and uncertainty tools.
         </div>
@@ -476,7 +476,7 @@ export function RfAnalysisPanel({
         <div
           role="tablist"
           aria-label="RF analysis views"
-          className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[11px]"
+          className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-xs"
         >
           <button
             type="button"
@@ -537,7 +537,7 @@ export function RfAnalysisPanel({
             )
           }
           aria-expanded={glossaryCategory !== null}
-          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
         >
           <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
           <span>RF Glossary</span>
@@ -569,7 +569,7 @@ export function RfAnalysisPanel({
       ) : (
         <>
           {/* Honest scientific scope banner */}
-      <div className="flex items-start gap-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-[11px] text-[var(--ml-text-body)]">
+      <div className="flex items-start gap-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-xs text-[var(--ml-text-body)]">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
         <p className="leading-snug">
           <strong className="text-[var(--ml-text-primary)]">Analytical frequency-domain RF model:</strong>{' '}
@@ -582,13 +582,13 @@ export function RfAnalysisPanel({
       {/* Top toolbar: Preset selector + Node import + RF Report export */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ml-text-muted)]">
+          <label className="inline-flex items-center gap-1.5 text-xs text-[var(--ml-text-muted)]">
             <span className="font-medium">Preset</span>
             <select
               aria-label="RF impedance network preset"
               value={activePresetId}
               onChange={(e) => applyPreset(e.target.value)}
-              className="ml-select !min-h-[28px] !py-0.5 !pl-2 !pr-6 !text-[11px] !rounded-md"
+              className="ml-select !min-h-[28px] !py-0.5 !pl-2 !pr-6 !text-xs !rounded-md"
             >
               {RF_ANALYSIS_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -603,7 +603,7 @@ export function RfAnalysisPanel({
             <button
               type="button"
               onClick={handleLoadFromProbedNode}
-              className="inline-flex min-h-[28px] items-center rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] cursor-pointer"
+              className="inline-flex min-h-[28px] items-center rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] cursor-pointer"
             >
               Use {selectedComponent.displayName} R
             </button>
@@ -616,7 +616,7 @@ export function RfAnalysisPanel({
               <button
                 type="button"
                 onClick={() => onExportCsv(reportData)}
-                className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
               >
                 <Download className="h-3 w-3" aria-hidden="true" />
                 <span>CSV</span>
@@ -626,7 +626,7 @@ export function RfAnalysisPanel({
               <button
                 type="button"
                 onClick={() => onPrintReport(reportData)}
-                className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
               >
                 <Printer className="h-3 w-3" aria-hidden="true" />
                 <span>Print Report</span>
@@ -643,10 +643,10 @@ export function RfAnalysisPanel({
           {/* Topology + Z0 */}
           <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+              <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
                 Impedance Network
               </span>
-              <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[10px]">
+              <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-xs">
                 {(['single', 'series', 'parallel'] as const).map((t) => (
                   <button
                     key={t}
@@ -682,7 +682,7 @@ export function RfAnalysisPanel({
                     className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 p-1.5 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-1.5">
-                      <span className="font-mono text-[10.5px] font-semibold text-[var(--ml-text-primary)]">
+                      <span className="font-mono text-xs font-semibold text-[var(--ml-text-primary)]">
                         {el.label} ({el.kind})
                       </span>
                       {elements.length > (topology === 'single' ? 1 : 2) && (
@@ -699,7 +699,7 @@ export function RfAnalysisPanel({
 
                     <div className="flex flex-wrap items-center gap-1.5">
                       {el.kind === 'resistor' && (
-                        <label className="inline-flex items-center gap-1 text-[10.5px] text-[var(--ml-text-muted)]">
+                        <label className="inline-flex items-center gap-1 text-xs text-[var(--ml-text-muted)]">
                           <span>R</span>
                           <input
                             type="number"
@@ -712,7 +712,7 @@ export function RfAnalysisPanel({
                                 resistanceOhm: e.target.value === '' ? null : Number(e.target.value),
                               })
                             }
-                            className="ml-input !min-h-[24px] !w-[72px] !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                            className="ml-input !min-h-[24px] !w-[72px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                           />
                           <span>Ω</span>
                         </label>
@@ -720,7 +720,7 @@ export function RfAnalysisPanel({
 
                       {el.kind === 'inductor' && lUnit && (
                         <>
-                          <label className="inline-flex items-center gap-1 text-[10.5px] text-[var(--ml-text-muted)]">
+                          <label className="inline-flex items-center gap-1 text-xs text-[var(--ml-text-muted)]">
                             <span>L</span>
                             <input
                               type="number"
@@ -740,7 +740,7 @@ export function RfAnalysisPanel({
                                       : Number(e.target.value) * lUnit.scale,
                                 })
                               }
-                              className="ml-input !min-h-[24px] !w-[64px] !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                              className="ml-input !min-h-[24px] !w-[64px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                             />
                             <select
                               aria-label={`${el.label} inductance unit`}
@@ -753,7 +753,7 @@ export function RfAnalysisPanel({
                                   inductanceH: displayed * unit.scale,
                                 });
                               }}
-                              className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-[10px] font-mono"
+                              className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-xs font-mono"
                             >
                               {INDUCTANCE_UNITS.map((u) => (
                                 <option key={u.label} value={u.label}>
@@ -762,7 +762,7 @@ export function RfAnalysisPanel({
                               ))}
                             </select>
                           </label>
-                          <label className="inline-flex items-center gap-1 text-[10px] text-[var(--ml-text-muted)]">
+                          <label className="inline-flex items-center gap-1 text-xs text-[var(--ml-text-muted)]">
                             <span>ESR</span>
                             <input
                               type="number"
@@ -777,7 +777,7 @@ export function RfAnalysisPanel({
                                     e.target.value === '' ? null : Number(e.target.value),
                                 })
                               }
-                              className="ml-input !min-h-[24px] !w-[48px] !px-1 !py-0 !text-[10px] font-mono tabular-nums"
+                              className="ml-input !min-h-[24px] !w-[48px] !px-1 !py-0 !text-xs font-mono tabular-nums"
                             />
                             <span>Ω</span>
                           </label>
@@ -786,7 +786,7 @@ export function RfAnalysisPanel({
 
                       {el.kind === 'capacitor' && cUnit && (
                         <>
-                          <label className="inline-flex items-center gap-1 text-[10.5px] text-[var(--ml-text-muted)]">
+                          <label className="inline-flex items-center gap-1 text-xs text-[var(--ml-text-muted)]">
                             <span>C</span>
                             <input
                               type="number"
@@ -806,7 +806,7 @@ export function RfAnalysisPanel({
                                       : Number(e.target.value) * cUnit.scale,
                                 })
                               }
-                              className="ml-input !min-h-[24px] !w-[64px] !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                              className="ml-input !min-h-[24px] !w-[64px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                             />
                             <select
                               aria-label={`${el.label} capacitance unit`}
@@ -819,7 +819,7 @@ export function RfAnalysisPanel({
                                   capacitanceF: displayed * unit.scale,
                                 });
                               }}
-                              className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-[10px] font-mono"
+                              className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-xs font-mono"
                             >
                               {CAPACITANCE_UNITS.map((u) => (
                                 <option key={u.label} value={u.label}>
@@ -828,7 +828,7 @@ export function RfAnalysisPanel({
                               ))}
                             </select>
                           </label>
-                          <label className="inline-flex items-center gap-1 text-[10px] text-[var(--ml-text-muted)]">
+                          <label className="inline-flex items-center gap-1 text-xs text-[var(--ml-text-muted)]">
                             <span>ESR</span>
                             <input
                               type="number"
@@ -843,7 +843,7 @@ export function RfAnalysisPanel({
                                     e.target.value === '' ? null : Number(e.target.value),
                                 })
                               }
-                              className="ml-input !min-h-[24px] !w-[48px] !px-1 !py-0 !text-[10px] font-mono tabular-nums"
+                              className="ml-input !min-h-[24px] !w-[48px] !px-1 !py-0 !text-xs font-mono tabular-nums"
                             />
                             <span>Ω</span>
                           </label>
@@ -862,7 +862,7 @@ export function RfAnalysisPanel({
                     key={kind}
                     type="button"
                     onClick={() => handleAddElement(kind)}
-                    className="inline-flex items-center gap-0.5 rounded border border-dashed border-[var(--ml-border-strong)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--ml-text-muted)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
+                    className="inline-flex items-center gap-0.5 rounded border border-dashed border-[var(--ml-border-strong)] px-1.5 py-0.5 text-xs font-medium text-[var(--ml-text-muted)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
                   >
                     <Plus className="h-2.5 w-2.5" aria-hidden="true" />
                     <span className="uppercase">{kind[0]}</span>
@@ -874,7 +874,7 @@ export function RfAnalysisPanel({
             {/* Reference Z0 */}
             <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 space-y-1">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[10.5px] font-semibold text-[var(--ml-text-secondary)]">
+                <span className="text-xs font-semibold text-[var(--ml-text-secondary)]">
                   Reference Z<sub>0</sub> (Ω)
                 </span>
                 <div className="flex gap-1">
@@ -886,7 +886,7 @@ export function RfAnalysisPanel({
                         setZ0Re(r);
                         setZ0Im(0);
                       }}
-                      className={`rounded border px-1 py-0.5 font-mono text-[9.5px] cursor-pointer ${
+                      className={`rounded border px-1 py-0.5 font-mono text-xs cursor-pointer ${
                         z0Re === r && z0Im === 0
                           ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] font-semibold'
                           : 'border-[var(--ml-border)] text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
@@ -897,14 +897,14 @@ export function RfAnalysisPanel({
                   ))}
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 font-mono text-[10.5px]">
+              <div className="flex items-center gap-1.5 font-mono text-xs">
                 <input
                   type="number"
                   step="any"
                   aria-label="Reference resistance R0"
                   value={z0Re}
                   onChange={(e) => setZ0Re(Number(e.target.value))}
-                  className="ml-input !min-h-[24px] !w-[68px] !px-1.5 !py-0 !text-[10.5px] tabular-nums"
+                  className="ml-input !min-h-[24px] !w-[68px] !px-1.5 !py-0 !text-xs tabular-nums"
                 />
                 <span className="text-[var(--ml-text-muted)]">+ j</span>
                 <input
@@ -913,7 +913,7 @@ export function RfAnalysisPanel({
                   aria-label="Reference reactance X0"
                   value={z0Im}
                   onChange={(e) => setZ0Im(Number(e.target.value))}
-                  className="ml-input !min-h-[24px] !w-[68px] !px-1.5 !py-0 !text-[10.5px] tabular-nums"
+                  className="ml-input !min-h-[24px] !w-[68px] !px-1.5 !py-0 !text-xs tabular-nums"
                 />
                 <span className="text-[var(--ml-text-muted)]">Ω</span>
               </div>
@@ -923,10 +923,10 @@ export function RfAnalysisPanel({
           {/* Sweep controls */}
           <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+              <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
                 Frequency Sweep
               </span>
-              <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[10px]">
+              <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-xs">
                 {(['linear', 'logarithmic'] as const).map((sp) => (
                   <button
                     key={sp}
@@ -946,7 +946,7 @@ export function RfAnalysisPanel({
             </div>
 
             <div className="grid grid-cols-2 gap-1.5">
-              <label className="space-y-0.5 text-[10px] text-[var(--ml-text-muted)]">
+              <label className="space-y-0.5 text-xs text-[var(--ml-text-muted)]">
                 <span>Start</span>
                 <div className="flex gap-1">
                   <input
@@ -961,7 +961,7 @@ export function RfAnalysisPanel({
                         startHz: Number(e.target.value) * startUnit.scale,
                       }))
                     }
-                    className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                    className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                   />
                   <select
                     aria-label="Start frequency unit"
@@ -974,7 +974,7 @@ export function RfAnalysisPanel({
                         startHz: (prev.startHz / startUnit.scale) * u.scale,
                       }));
                     }}
-                    className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-[10px] font-mono"
+                    className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-xs font-mono"
                   >
                     {FREQ_UNITS.map((u) => (
                       <option key={u.label} value={u.label}>
@@ -985,7 +985,7 @@ export function RfAnalysisPanel({
                 </div>
               </label>
 
-              <label className="space-y-0.5 text-[10px] text-[var(--ml-text-muted)]">
+              <label className="space-y-0.5 text-xs text-[var(--ml-text-muted)]">
                 <span>Stop</span>
                 <div className="flex gap-1">
                   <input
@@ -1000,7 +1000,7 @@ export function RfAnalysisPanel({
                         stopHz: Number(e.target.value) * stopUnit.scale,
                       }))
                     }
-                    className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                    className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                   />
                   <select
                     aria-label="Stop frequency unit"
@@ -1013,7 +1013,7 @@ export function RfAnalysisPanel({
                         stopHz: (prev.stopHz / stopUnit.scale) * u.scale,
                       }));
                     }}
-                    className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-[10px] font-mono"
+                    className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-xs font-mono"
                   >
                     {FREQ_UNITS.map((u) => (
                       <option key={u.label} value={u.label}>
@@ -1025,7 +1025,7 @@ export function RfAnalysisPanel({
               </label>
             </div>
 
-            <label className="flex items-center justify-between gap-2 text-[10px] text-[var(--ml-text-muted)]">
+            <label className="flex items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)]">
               <span>Points ({MIN_RF_SWEEP_POINTS}–{MAX_RF_SWEEP_POINTS})</span>
               <input
                 type="number"
@@ -1037,7 +1037,7 @@ export function RfAnalysisPanel({
                 onChange={(e) =>
                   setSweep((prev) => ({ ...prev, points: Number(e.target.value) }))
                 }
-                className="ml-input !min-h-[24px] !w-[70px] !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                className="ml-input !min-h-[24px] !w-[70px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
               />
             </label>
           </div>
@@ -1053,7 +1053,7 @@ export function RfAnalysisPanel({
                 onSelectIndex={setSelectedIndex}
                 className="flex-1"
               />
-              <label className="flex items-center gap-2 px-1 text-[10.5px] text-[var(--ml-text-muted)]">
+              <label className="flex items-center gap-2 px-1 text-xs text-[var(--ml-text-muted)]">
                 <span className="whitespace-nowrap font-medium">Inspect f</span>
                 <input
                   type="range"
@@ -1065,7 +1065,7 @@ export function RfAnalysisPanel({
                   onChange={(e) => setSelectedIndex(Number(e.target.value))}
                   className="flex-1 accent-[var(--ml-accent)] cursor-pointer"
                 />
-                <span className="font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ml-text-primary)] whitespace-nowrap">
+                <span className="font-mono text-xs font-semibold tabular-nums text-[var(--ml-text-primary)] whitespace-nowrap">
                   {selectedPoint ? formatFrequencyHz(selectedPoint.frequencyHz) : '—'}
                 </span>
               </label>
@@ -1077,7 +1077,7 @@ export function RfAnalysisPanel({
             >
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
               <div className="mt-1.5 text-xs font-semibold">Invalid RF Configuration</div>
-              <p className="mt-1 max-w-xs text-[11px] leading-relaxed">{sweepResult.error}</p>
+              <p className="mt-1 max-w-xs text-xs leading-relaxed">{sweepResult.error}</p>
             </div>
           )}
         </div>
@@ -1096,11 +1096,11 @@ export function RfAnalysisPanel({
           {selectedPoint && selectedMatching && (
             <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+                <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
                   Matching @ {formatFrequencyHz(selectedPoint.frequencyHz)}
                 </span>
                 <span
-                  className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                  className={`rounded px-1.5 py-0.5 text-xs font-semibold ${
                     selectedMatching.isMatched
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                       : !selectedMatching.isRealReference || !selectedMatching.isPassiveLoad
@@ -1118,7 +1118,7 @@ export function RfAnalysisPanel({
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-[10.5px] tabular-nums">
+              <div className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-xs tabular-nums">
                 <div className="text-[var(--ml-text-muted)]">Z<sub>L</sub></div>
                 <div className="text-right font-semibold text-[var(--ml-text-primary)]">
                   {formatComplexOhm(selectedPoint.loadImpedance, 2)}
@@ -1158,7 +1158,7 @@ export function RfAnalysisPanel({
 
               {/* Optional Delivered vs Available Power */}
               <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 space-y-1">
-                <label className="flex items-center justify-between gap-2 text-[10px] text-[var(--ml-text-muted)] cursor-pointer">
+                <label className="flex items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)] cursor-pointer">
                   <span className="font-semibold text-[var(--ml-text-secondary)]">
                     Delivered vs. Available Power (Z<sub>S</sub>)
                   </span>
@@ -1171,7 +1171,7 @@ export function RfAnalysisPanel({
                 </label>
                 {useSourcePower && (
                   <>
-                    <div className="flex flex-wrap items-center gap-1 font-mono text-[10px]">
+                    <div className="flex flex-wrap items-center gap-1 font-mono text-xs">
                       <span>V<sub>S</sub></span>
                       <input
                         type="number"
@@ -1180,7 +1180,7 @@ export function RfAnalysisPanel({
                         aria-label="Open-circuit RMS source voltage"
                         value={vsRms}
                         onChange={(e) => setVsRms(Number(e.target.value))}
-                        className="ml-input !min-h-[22px] !w-[44px] !px-1 !py-0 !text-[10px] tabular-nums"
+                        className="ml-input !min-h-[22px] !w-[44px] !px-1 !py-0 !text-xs tabular-nums"
                       />
                       <span>V, Z<sub>S</sub></span>
                       <input
@@ -1189,7 +1189,7 @@ export function RfAnalysisPanel({
                         aria-label="Source resistance RS"
                         value={zsRe}
                         onChange={(e) => setZsRe(Number(e.target.value))}
-                        className="ml-input !min-h-[22px] !w-[46px] !px-1 !py-0 !text-[10px] tabular-nums"
+                        className="ml-input !min-h-[22px] !w-[46px] !px-1 !py-0 !text-xs tabular-nums"
                       />
                       <span>+j</span>
                       <input
@@ -1198,11 +1198,11 @@ export function RfAnalysisPanel({
                         aria-label="Source reactance XS"
                         value={zsIm}
                         onChange={(e) => setZsIm(Number(e.target.value))}
-                        className="ml-input !min-h-[22px] !w-[44px] !px-1 !py-0 !text-[10px] tabular-nums"
+                        className="ml-input !min-h-[22px] !w-[44px] !px-1 !py-0 !text-xs tabular-nums"
                       />
                     </div>
                     {selectedMatching.powerAnalysis && (
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 rounded bg-[var(--ml-bg-subtle)]/70 px-1.5 py-1 font-mono text-[10px] tabular-nums">
+                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 rounded bg-[var(--ml-bg-subtle)]/70 px-1.5 py-1 font-mono text-xs tabular-nums">
                         <span className="text-[var(--ml-text-muted)]">P<sub>delivered</sub></span>
                         <span className="text-right text-[var(--ml-text-primary)]">
                           {(selectedMatching.powerAnalysis.deliveredPowerW * 1e3).toFixed(3)} mW
@@ -1226,7 +1226,7 @@ export function RfAnalysisPanel({
               </div>
 
               {sweepResult.bestMatchPoint && sweepResult.worstMatchPoint && (
-                <div className="border-t border-[var(--ml-border-subtle)] pt-1 flex flex-wrap justify-between gap-1 text-[10px] font-mono text-[var(--ml-text-muted)]">
+                <div className="border-t border-[var(--ml-border-subtle)] pt-1 flex flex-wrap justify-between gap-1 text-xs font-mono text-[var(--ml-text-muted)]">
                   <span>
                     Best: <strong className="text-emerald-700 dark:text-emerald-300">{formatFrequencyHz(sweepResult.bestMatchPoint.frequencyHz)}</strong> (|Γ|={sweepResult.bestMatchPoint.reflectionMagnitude.toFixed(3)})
                   </span>
@@ -1239,7 +1239,7 @@ export function RfAnalysisPanel({
           )}
 
           {sweepResult.warnings.length > 0 && (
-            <div className="space-y-1 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[10.5px] text-amber-900 dark:text-amber-200">
+            <div className="space-y-1 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-900 dark:text-amber-200">
               {sweepResult.warnings.map((w, idx) => (
                 <p key={idx} className="leading-snug">
                   {w}

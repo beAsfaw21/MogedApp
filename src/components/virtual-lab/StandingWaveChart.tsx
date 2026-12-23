@@ -100,10 +100,10 @@ export function StandingWaveChart({ analysis, className = '' }: StandingWaveChar
       className={`rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] p-2 space-y-1.5 ${className}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+        <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Wave Propagation &amp; Standing-Wave Envelope
         </span>
-        <div className="flex flex-wrap items-center gap-1 text-[10px]">
+        <div className="flex flex-wrap items-center gap-1 text-xs">
           <button
             type="button"
             onClick={() => setShowIncident((v) => !v)}
@@ -326,19 +326,19 @@ export function StandingWaveChart({ analysis, className = '' }: StandingWaveChar
           </text>
         </svg>
       ) : (
-        <div className="flex h-[152px] items-center justify-center rounded-lg border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] text-[11px] text-[var(--ml-text-muted)]">
+        <div className="flex h-[152px] items-center justify-center rounded-lg border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] text-xs text-[var(--ml-text-muted)]">
           Set line length l &gt; 0 m to inspect spatial wave propagation.
         </div>
       )}
 
       {/* Playback / phase control */}
-      <div className="flex items-center gap-2 px-0.5 text-[10.5px]">
+      <div className="flex items-center gap-2 px-0.5 text-xs">
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
           disabled={analysis.lengthM <= 0}
           aria-label={playing ? 'Pause wave phase animation' : 'Play wave phase animation'}
-          className="inline-flex h-6 items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] disabled:opacity-40 cursor-pointer"
+          className="inline-flex h-6 items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] disabled:opacity-40 cursor-pointer"
         >
           {playing ? <Pause className="h-3 w-3" aria-hidden="true" /> : <Play className="h-3 w-3" aria-hidden="true" />}
           <span>{playing ? 'Pause' : 'Play'}</span>

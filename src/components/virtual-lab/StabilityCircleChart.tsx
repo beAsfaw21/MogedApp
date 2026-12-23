@@ -174,10 +174,10 @@ export function StabilityFactorPlot({
   return (
     <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] p-2 space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-1.5 px-0.5">
-        <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+        <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Stability Factors vs. Frequency
         </span>
-        <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-[10px]">
+        <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-xs">
           <button
             type="button"
             aria-pressed={metricView === 'k-delta'}
@@ -315,7 +315,7 @@ export function StabilityFactorPlot({
         </text>
       </svg>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[9.5px] text-[var(--ml-text-muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--ml-text-muted)]">
         <div className="flex items-center gap-3">
           {plot.series.map((s) => (
             <span key={s.id} className="inline-flex items-center gap-1 font-mono">
@@ -458,10 +458,10 @@ export function StabilityCircleChart({
         {/* Interactive Γ_S / Γ_L stability circle SVG */}
         <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] p-2 md:col-span-7 space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-1.5 px-0.5">
-            <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+            <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
               {activePlane === 'load' ? 'Load Stability Circle (Γ_L Plane)' : 'Source Stability Circle (Γ_S Plane)'}
             </span>
-            <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-[10px]">
+            <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-xs">
               {(['load', 'source'] as const).map((plane) => (
                 <button
                   key={plane}
@@ -706,7 +706,7 @@ export function StabilityCircleChart({
           </div>
 
           {/* Readable legend */}
-          <div className="flex flex-wrap items-center justify-center gap-3 text-[9.5px] text-[var(--ml-text-muted)]">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[var(--ml-text-muted)]">
             <span className="inline-flex items-center gap-1">
               <span className="h-2 w-2 rounded-sm bg-emerald-500/30 border border-emerald-500/60" />
               Stable passive region
@@ -723,9 +723,9 @@ export function StabilityCircleChart({
         </div>
 
         {/* Numerical circle readout & termination state */}
-        <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 md:col-span-5 flex flex-col justify-between space-y-2 text-[10px]">
+        <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 md:col-span-5 flex flex-col justify-between space-y-2 text-xs">
           <div className="space-y-1.5">
-            <div className="font-semibold text-[11px] text-[var(--ml-text-primary)]">
+            <div className="font-semibold text-xs text-[var(--ml-text-primary)]">
               {activePlane === 'load' ? 'Load Circle (C_L, r_L)' : 'Source Circle (C_S, r_S)'}
             </div>
             {circle ? (
@@ -760,7 +760,7 @@ export function StabilityCircleChart({
                       : '—'}
                   </span>
                 </div>
-                <p className="font-sans text-[9.5px] leading-snug text-[var(--ml-text-muted)] pt-0.5">
+                <p className="font-sans text-xs leading-snug text-[var(--ml-text-muted)] pt-0.5">
                   {circle.note}
                 </p>
               </div>
@@ -770,7 +770,7 @@ export function StabilityCircleChart({
           </div>
 
           <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 space-y-1 font-mono tabular-nums">
-            <div className="font-sans text-[10px] font-semibold text-[var(--ml-text-primary)]">
+            <div className="font-sans text-xs font-semibold text-[var(--ml-text-primary)]">
               Selected {activePlane === 'load' ? 'Γ_L' : 'Γ_S'} Marker
             </div>
             <div className="flex justify-between">

@@ -162,11 +162,11 @@ export function TimeDomainPlot({
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const width = 760;
-  const height = 164;
-  const padL = 44;
-  const padR = 14;
-  const padT = 10;
-  const padB = 24;
+  const height = 168;
+  const padL = 54;
+  const padR = 16;
+  const padT = 12;
+  const padB = 28;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
@@ -300,7 +300,7 @@ export function TimeDomainPlot({
 
   return (
     <div className="relative h-full w-full flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-1 text-[10.5px] font-mono text-[var(--ml-text-muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1 text-xs font-mono text-[var(--ml-text-muted)]">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-[var(--ml-text-primary)]">
             <span className="h-0.5 w-3 bg-[var(--ml-accent)] inline-block" />
@@ -333,8 +333,8 @@ export function TimeDomainPlot({
         }`}
       >
         {isStale && (
-          <div className="pointer-events-none absolute top-1.5 right-2 z-10 rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-200">
-            Updating…
+          <div className="pointer-events-none absolute top-1.5 right-2 z-10 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-200">
+            Out of date · Updating…
           </div>
         )}
         <svg
@@ -374,10 +374,10 @@ export function TimeDomainPlot({
                     strokeOpacity="0.65"
                   />
                   <text
-                    x={-6}
-                    y={y + 3}
+                    x={-8}
+                    y={y + 4}
                     textAnchor="end"
-                    fontSize="9.5"
+                    fontSize="12"
                     fill="var(--ml-text-muted)"
                     fontFamily="ui-monospace, monospace"
                   >
@@ -414,9 +414,9 @@ export function TimeDomainPlot({
                 />
                 <text
                   x={plotW - 4}
-                  y={Math.max(10, triggerY - 3)}
+                  y={Math.max(12, triggerY - 4)}
                   textAnchor="end"
-                  fontSize="8.5"
+                  fontSize="11.5"
                   fill="#d97706"
                   fontFamily="ui-monospace, monospace"
                 >
@@ -462,9 +462,9 @@ export function TimeDomainPlot({
               <text
                 key={`xl-${t}`}
                 x={t * plotW}
-                y={plotH + 15}
+                y={plotH + 18}
                 textAnchor={t === 0 ? 'start' : t === 1 ? 'end' : 'middle'}
-                fontSize="9.5"
+                fontSize="12"
                 fill="var(--ml-text-muted)"
                 fontFamily="ui-monospace, monospace"
               >
@@ -500,11 +500,11 @@ export function FrequencyDomainPlot({
   const [hoverFreq, setHoverFreq] = useState<{ freq: number; val: number } | null>(null);
 
   const width = 760;
-  const height = 164;
-  const padL = 44;
-  const padR = 14;
-  const padT = 10;
-  const padB = 24;
+  const height = 168;
+  const padL = 54;
+  const padR = 16;
+  const padT = 12;
+  const padB = 28;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
@@ -570,7 +570,7 @@ export function FrequencyDomainPlot({
 
   return (
     <div className="relative h-full w-full flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-1 text-[10.5px] font-mono text-[var(--ml-text-muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1 text-xs font-mono text-[var(--ml-text-muted)]">
         <div className="flex items-center gap-2">
           <span className="text-[var(--ml-text-primary)] truncate max-w-[200px]">
             {label}
@@ -612,8 +612,8 @@ export function FrequencyDomainPlot({
         }`}
       >
         {isStale && (
-          <div className="pointer-events-none absolute top-1.5 right-2 z-10 rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-200">
-            Updating…
+          <div className="pointer-events-none absolute top-1.5 right-2 z-10 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-200">
+            Out of date · Updating…
           </div>
         )}
         <svg
@@ -652,10 +652,10 @@ export function FrequencyDomainPlot({
                     strokeOpacity="0.65"
                   />
                   <text
-                    x={-6}
-                    y={y + 3}
+                    x={-8}
+                    y={y + 4}
                     textAnchor="end"
-                    fontSize="9.5"
+                    fontSize="12"
                     fill="var(--ml-text-muted)"
                     fontFamily="ui-monospace, monospace"
                   >
@@ -679,9 +679,9 @@ export function FrequencyDomainPlot({
                 />
                 <text
                   x={plotW - 4}
-                  y={Math.max(10, floorY - 3)}
+                  y={Math.max(12, floorY - 4)}
                   textAnchor="end"
-                  fontSize="8.5"
+                  fontSize="11.5"
                   fill="var(--ml-accent-text)"
                   fontFamily="ui-monospace, monospace"
                 >
@@ -726,9 +726,9 @@ export function FrequencyDomainPlot({
               <text
                 key={`fl-${t}`}
                 x={t * plotW}
-                y={plotH + 15}
+                y={plotH + 18}
                 textAnchor={t === 0 ? 'start' : t === 1 ? 'end' : 'middle'}
-                fontSize="9.5"
+                fontSize="12"
                 fill="var(--ml-text-muted)"
                 fontFamily="ui-monospace, monospace"
               >

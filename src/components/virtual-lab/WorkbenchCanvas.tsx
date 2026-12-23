@@ -137,6 +137,13 @@ export function WorkbenchCanvas({
     componentId: string;
     terminalId: string;
   } | null>(null);
+  const [introDismissed, setIntroDismissed] = useState(false);
+
+  useEffect(() => {
+    if (components.length > 0) {
+      setIntroDismissed(false);
+    }
+  }, [components.length]);
 
   useEffect(() => {
     if (!activeDragType) {
@@ -929,7 +936,7 @@ export function WorkbenchCanvas({
                       onClick={(e) => handleTerminalClick(e, comp.id, term.id, 'output')}
                       className="group/term absolute -right-[12px] -translate-y-1/2 flex h-6 items-center pr-[5px] cursor-crosshair focus-visible:outline-none"
                     >
-                      <span className="mr-1.5 font-mono text-[9.5px] leading-none text-[var(--ml-text-muted)] pointer-events-none">
+                      <span className="mr-1.5 font-mono text-[10.5px] leading-none text-[var(--ml-text-muted)] pointer-events-none">
                         {term.name}
                       </span>
                       <span
@@ -941,10 +948,10 @@ export function WorkbenchCanvas({
 
                 {/* Component body */}
                 <div className="flex items-center justify-between gap-2 px-1">
-                  <span className={`font-mono text-[9.5px] font-semibold uppercase tracking-wider ${accent.labelClass}`}>
+                  <span className={`font-mono text-[10.5px] font-semibold uppercase tracking-wider ${accent.labelClass}`}>
                     {def.category === 'measurement' ? 'INST' : def.category.slice(0, 4)}
                   </span>
-                  <span className="font-mono text-[9.5px] tabular-nums text-[var(--ml-text-muted)]">
+                  <span className="font-mono text-[10.5px] tabular-nums text-[var(--ml-text-muted)]">
                     {def.shortName}
                   </span>
                 </div>
@@ -957,7 +964,7 @@ export function WorkbenchCanvas({
                   />
                 </div>
 
-                <div className="truncate text-center text-[11.5px] font-semibold text-[var(--ml-text-primary)] leading-tight">
+                <div className="truncate text-center text-[13px] font-semibold text-[var(--ml-text-primary)] leading-tight">
                   {comp.displayName}
                 </div>
               </div>
@@ -1020,43 +1027,38 @@ export function WorkbenchCanvas({
           })()}
         </div>
 
-        {/* Empty state overlay */}
-        {components.length === 0 && !isDropActive && (
+        {/* Workspace-first dismissible introduction */}
+        {components.length === 0 && !isDropActive && !introDismissed && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-3 py-12">
-            <div className="pointer-events-auto w-full max-w-[500px] max-h-full overflow-y-auto rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 p-3.5 sm:p-4 text-center shadow-sm backdrop-blur-sm">
-              <div className="font-display text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">
-                Start Building Your Circuit
-              </div>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--ml-text-muted)]">
-                <strong>1. Place</strong> blocks from the library · <strong>2. Wire</strong> outputs to inputs · <strong>3. Run</strong> to inspect waveforms, spectra, and measurements.
+            <div className="pointer-events-auto relative w-full max-w-[520px] max-h-full overflow-y-auto rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 px-5 py-5 sm:px-7 sm:py-6 text-center shadow-sm backdrop-blur-sm">
+              <button
+                type="button"
+                onClick={() => setIntroDismissed(true)}
+                aria-label="Dismiss introduction"
+                className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <h2 className="font-display text-[19px] sm:text-[21px] font-bold tracking-[-0.015em] text-[var(--ml-text-primary)] pr-6 sm:pr-0 leading-snug">
+                Build your first communication circuit
+              </h2>
+              <p className="mt-2 mx-auto max-w-[44ch] text-sm leading-relaxed text-[var(--ml-text-body)]">
+                Place components from the Equipment Library, connect them, configure their parameters, and run your simulation.
               </p>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-                {onOpenExperiments && (
+              <p className="mt-3 text-[13px] font-semibold tracking-wide text-[var(--ml-accent-text)]">
+                Place → Connect → Configure → Run
+              </p>
+              {onOpenExperiments && (
+                <div className="mt-4 flex items-center justify-center">
                   <button
                     type="button"
                     onClick={onOpenExperiments}
-                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[var(--ml-accent)] px-2.5 py-1 text-xs font-semibold text-[var(--ml-on-accent)] hover:opacity-95 transition-opacity cursor-pointer"
+                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-4 py-1.5 text-[13px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
                   >
-                    <span>Guided Experiments</span>
+                    <span>Need guidance?</span>
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => onQuickAddStarter('sine-source')}
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] transition-colors cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Signal Gen</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onQuickAddStarter('oscilloscope')}
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] hover:text-[var(--ml-text-primary)] transition-colors cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Oscilloscope</span>
-                </button>
-              </div>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1082,7 +1084,7 @@ export function WorkbenchCanvas({
                 onCancelConnection();
               }}
               aria-label="Cancel wiring"
-              className="inline-flex h-6 items-center gap-1 rounded px-1.5 text-[11px] font-semibold text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] shrink-0 cursor-pointer"
+              className="inline-flex h-6 items-center gap-1 rounded px-1.5 text-xs font-semibold text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] shrink-0 cursor-pointer"
             >
               <X className="h-3 w-3" aria-hidden="true" />
               <span className="hidden sm:inline">Cancel</span>
@@ -1143,7 +1145,7 @@ export function WorkbenchCanvas({
 
         {/* Bottom HUD & zoom toolbar row (prevents overlap on narrow canvases) */}
         <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-30 flex items-end justify-between gap-2">
-          <div className="hidden sm:flex min-w-0 shrink items-center gap-2 rounded-md border border-[var(--ml-border)]/80 bg-[var(--ml-bg-surface)]/88 px-2 py-1 font-mono text-[10.5px] tabular-nums text-[var(--ml-text-muted)] backdrop-blur-sm">
+          <div className="hidden sm:flex min-w-0 shrink items-center gap-2 rounded-md border border-[var(--ml-border)]/80 bg-[var(--ml-bg-surface)]/88 px-2.5 py-1 font-mono text-xs tabular-nums text-[var(--ml-text-muted)] backdrop-blur-sm">
             <span className="truncate">
               {cursorWorld
                 ? `x: ${cursorWorld.x}, y: ${cursorWorld.y}`
@@ -1168,7 +1170,7 @@ export function WorkbenchCanvas({
             >
               <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-            <span className="min-w-[40px] text-center font-mono text-[10.5px] font-medium tabular-nums text-[var(--ml-text-primary)]">
+            <span className="min-w-[44px] text-center font-mono text-xs font-medium tabular-nums text-[var(--ml-text-primary)]">
               {Math.round(viewport.zoom * 100)}%
             </span>
             <button

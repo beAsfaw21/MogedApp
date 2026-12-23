@@ -132,10 +132,10 @@ export function SmithChart({
       {/* Chart header + zoom controls */}
       <div className="mb-1 flex items-center justify-between gap-2 px-1">
         <div className="min-w-0">
-          <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+          <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
             {title}
           </span>
-          <span className="ml-1.5 font-mono text-[10px] text-[var(--ml-text-muted)]">
+          <span className="ml-1.5 font-mono text-xs text-[var(--ml-text-muted)]">
             z = Z / Z<sub>0</sub> · {zoom}×
           </span>
         </div>
@@ -495,7 +495,7 @@ export function SmithChart({
       </div>
 
       {/* Compact legend & selected point readout */}
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-[var(--ml-border-subtle)] px-1 pt-1 text-[10px] text-[var(--ml-text-muted)]">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-[var(--ml-border-subtle)] px-1 pt-1 text-xs text-[var(--ml-text-muted)]">
         <div className="flex flex-wrap items-center gap-2">
           {lineArcPoints ? (
             <>
@@ -537,7 +537,7 @@ export function SmithChart({
       </div>
 
       {activePoint && (
-        <div className="mt-1 grid grid-cols-2 sm:grid-cols-3 gap-x-2 gap-y-0.5 rounded-lg bg-[var(--ml-bg-surface)] px-2 py-1 font-mono text-[10px] tabular-nums border border-[var(--ml-border-subtle)]">
+        <div className="mt-1 grid grid-cols-2 sm:grid-cols-3 gap-x-2 gap-y-0.5 rounded-lg bg-[var(--ml-bg-surface)] px-2 py-1 font-mono text-xs tabular-nums border border-[var(--ml-border-subtle)]">
           <div>
             <span className="text-[var(--ml-text-muted)]">f </span>
             <strong className="text-[var(--ml-text-primary)]">

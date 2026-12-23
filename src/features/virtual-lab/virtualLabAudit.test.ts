@@ -25,11 +25,12 @@ describe('Virtual Lab release-audit P1 regressions', () => {
     assert.ok(src.includes('tabIndex={active ? 0 : -1}'));
   });
 
-  it('P1-3: WorkbenchCanvas empty state guides beginners through Place -> Wire -> Run and links Guided Experiments', () => {
+  it('P1-3: WorkbenchCanvas empty state shows dismissible workspace-first intro and links beginner guidance', () => {
     const canvasSrc = readFileSync(path.join(root, 'components/virtual-lab/WorkbenchCanvas.tsx'), 'utf8');
     const viewSrc = readFileSync(path.join(root, 'features/virtual-lab/VirtualLabView.tsx'), 'utf8');
-    assert.ok(canvasSrc.includes('Start Building Your Circuit'));
-    assert.ok(canvasSrc.includes('Guided Experiments'));
+    assert.ok(canvasSrc.includes('Build your first communication circuit'));
+    assert.ok(canvasSrc.includes('Place → Connect → Configure → Run'));
+    assert.ok(canvasSrc.includes('Need guidance?'));
     assert.ok(canvasSrc.includes('onOpenExperiments'));
     assert.ok(viewSrc.includes('onOpenExperiments={handleToggleExperimentsLibrary}'));
   });

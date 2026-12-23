@@ -341,10 +341,10 @@ export function CircuitDesignsLibraryView({
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-[11px] font-medium text-[var(--ml-accent-text)]">
+                      <span className="text-xs font-medium text-[var(--ml-accent-text)]">
                         {catMeta.shortLabel}
                       </span>
-                      <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)] whitespace-nowrap">
+                      <span className="font-mono text-xs text-[var(--ml-text-muted)] whitespace-nowrap">
                         {isActive ? 'Open · ' : ''}
                         {formatShortDate(design.metadata.updatedAt)}
                       </span>
@@ -357,7 +357,7 @@ export function CircuitDesignsLibraryView({
                       {design.metadata.description || 'No description added.'}
                     </p>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--ml-text-muted)] tabular-nums">
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--ml-text-muted)] tabular-nums">
                       <span>
                         {design.metadata.componentCount} block
                         {design.metadata.componentCount === 1 ? '' : 's'}
@@ -451,7 +451,7 @@ export function CircuitDesignsLibraryView({
                   key={tpl.id}
                   className="ml-card flex flex-col rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-4 transition-shadow hover:shadow-md"
                 >
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <div className="flex items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-1.5">
                       <span className="font-mono font-semibold text-[var(--ml-text-muted)]">
                         TPL {String(tpl.number).padStart(2, '0')}
@@ -473,9 +473,9 @@ export function CircuitDesignsLibraryView({
                     {tpl.description}
                   </p>
 
-                  <div className="mt-3 space-y-2 border-t border-[var(--ml-border-subtle)] pt-2.5 text-[11.5px] flex-1">
+                  <div className="mt-3 space-y-2 border-t border-[var(--ml-border-subtle)] pt-2.5 text-xs flex-1">
                     <div>
-                      <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[var(--ml-text-muted)]">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-[var(--ml-text-muted)]">
                         Learning Objective
                       </span>
                       <p className="mt-0.5 leading-snug text-[var(--ml-text-body)]">
@@ -484,7 +484,7 @@ export function CircuitDesignsLibraryView({
                     </div>
 
                     <div>
-                      <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[var(--ml-text-muted)]">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-[var(--ml-text-muted)]">
                         Expected Behavior
                       </span>
                       <p className="mt-0.5 leading-snug text-[var(--ml-text-body)]">
@@ -493,10 +493,10 @@ export function CircuitDesignsLibraryView({
                     </div>
 
                     <div>
-                      <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[var(--ml-text-muted)]">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-[var(--ml-text-muted)]">
                         Suggested Measurements
                       </span>
-                      <ul className="mt-1 space-y-1 text-[11px] leading-snug text-[var(--ml-text-body)]">
+                      <ul className="mt-1 space-y-1 text-xs leading-snug text-[var(--ml-text-body)]">
                         {tpl.suggestedMeasurements.map((m, idx) => (
                           <li key={idx} className="flex items-start gap-1.5">
                             <span
@@ -510,7 +510,7 @@ export function CircuitDesignsLibraryView({
                     </div>
 
                     {tpl.modelLimitationNote && (
-                      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] leading-snug text-amber-800 dark:text-amber-200">
+                      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-xs leading-snug text-amber-800 dark:text-amber-200">
                         {tpl.modelLimitationNote}
                       </div>
                     )}

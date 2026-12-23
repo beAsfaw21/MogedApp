@@ -131,11 +131,11 @@ function ImpedanceFieldControl({
       <div className="flex items-center justify-between gap-2">
         <label
           htmlFor={`${id}-preset`}
-          className="text-xs font-medium text-[var(--ml-text-secondary)]"
+          className="text-[13px] font-medium text-[var(--ml-text-secondary)]"
         >
-          {label} <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">({shortLabel})</span>
+          {label} <span className="font-mono text-xs text-[var(--ml-text-muted)]">({shortLabel})</span>
         </label>
-        <span className="font-mono text-[11px] text-[var(--ml-text-muted)] tabular-nums">
+        <span className="font-mono text-xs text-[var(--ml-text-muted)] tabular-nums">
           {value != null ? `${value} Ω` : 'Unset'}
         </span>
       </div>
@@ -179,7 +179,7 @@ function ImpedanceFieldControl({
       </div>
 
       {error && (
-        <p role="alert" className="text-[10.5px] font-medium text-rose-700 dark:text-rose-300">
+        <p role="alert" className="text-xs font-medium text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}
@@ -274,7 +274,7 @@ export function PropertiesPanel({
   ) => {
     if (!pEd) return null;
     return (
-      <div className="mt-1.5 rounded-md bg-[var(--ml-bg-subtle)]/70 px-2 py-1.5 text-[10.5px] leading-snug text-[var(--ml-text-muted)] space-y-0.5">
+      <div className="mt-1.5 rounded-md bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-xs leading-relaxed text-[var(--ml-text-muted)] space-y-0.5">
         <p className="text-[var(--ml-text-body)]">{pEd.shortExplanation}</p>
         {learningMode !== 'beginner' && (
           <p>
@@ -328,8 +328,8 @@ export function PropertiesPanel({
           />
           {renderParamEducationNote(param, pEd)}
           {errorMsg && (
-            <p role="alert" className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-300">
-              <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <p role="alert" className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-700 dark:text-rose-300">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{errorMsg}</span>
             </p>
           )}
@@ -346,7 +346,7 @@ export function PropertiesPanel({
         >
           <label
             htmlFor={selectId}
-            className="block text-xs font-medium text-[var(--ml-text-primary)]"
+            className="block text-[13px] font-medium text-[var(--ml-text-primary)]"
           >
             {param.label}
           </label>
@@ -355,7 +355,7 @@ export function PropertiesPanel({
             value={String(rawValue)}
             aria-invalid={Boolean(errorMsg)}
             onChange={(e) => onUpdateParam(comp.id, param.id, e.target.value)}
-            className={`ml-select !min-h-[38px] w-full !rounded-lg !py-1.5 !text-xs ${
+            className={`ml-select !min-h-[38px] w-full !rounded-lg !py-1.5 !text-[13px] ${
               errorMsg ? '!border-rose-500/70' : ''
             }`}
           >
@@ -366,15 +366,15 @@ export function PropertiesPanel({
             ))}
           </select>
           {errorMsg ? (
-            <p role="alert" className="flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-300">
-              <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <p role="alert" className="flex items-center gap-1 text-xs font-medium text-rose-700 dark:text-rose-300">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{errorMsg}</span>
             </p>
           ) : pEd ? (
             renderParamEducationNote(param, pEd)
           ) : (
             param.description && (
-              <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
+              <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
                 {param.description}
               </p>
             )
@@ -394,7 +394,7 @@ export function PropertiesPanel({
           <div className="flex items-center justify-between gap-3">
             <label
               htmlFor={toggleId}
-              className="text-xs font-medium text-[var(--ml-text-primary)] cursor-pointer"
+              className="text-[13px] font-medium text-[var(--ml-text-primary)] cursor-pointer"
             >
               {param.label}
             </label>
@@ -420,7 +420,7 @@ export function PropertiesPanel({
           {pEd
             ? renderParamEducationNote(param, pEd)
             : param.description && (
-                <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
+                <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
                   {param.description}
                 </p>
               )}
@@ -436,7 +436,7 @@ export function PropertiesPanel({
       >
         <label
           htmlFor={textId}
-          className="block text-xs font-medium text-[var(--ml-text-primary)]"
+          className="block text-[13px] font-medium text-[var(--ml-text-primary)]"
         >
           {param.label}
         </label>
@@ -447,20 +447,20 @@ export function PropertiesPanel({
           aria-invalid={Boolean(errorMsg)}
           placeholder={param.placeholder}
           onChange={(e) => onUpdateParam(comp.id, param.id, e.target.value)}
-          className={`ml-input !min-h-[38px] w-full !rounded-lg !py-1.5 !text-xs font-mono ${
+          className={`ml-input !min-h-[38px] w-full !rounded-lg !py-1.5 !text-[13px] font-mono ${
             errorMsg ? '!border-rose-500/70' : ''
           }`}
         />
         {errorMsg ? (
-          <p role="alert" className="flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-300">
-            <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+          <p role="alert" className="flex items-center gap-1 text-xs font-medium text-rose-700 dark:text-rose-300">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{errorMsg}</span>
           </p>
         ) : pEd ? (
           renderParamEducationNote(param, pEd)
         ) : (
           param.description && (
-            <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
+            <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
               {param.description}
             </p>
           )
@@ -476,11 +476,11 @@ export function PropertiesPanel({
     >
       <div className="border-b border-[var(--ml-border-subtle)] px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-baseline gap-2 min-w-0">
-          <h2 className="font-display text-sm font-semibold text-[var(--ml-text-primary)] truncate">
+          <h2 className="font-display text-base font-semibold text-[var(--ml-text-primary)] truncate">
             {selectedConnection ? 'Wire Properties' : 'Properties'}
           </h2>
           {(selectedComponent || selectedConnection) && (
-            <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)] truncate max-w-[115px]">
+            <span className="font-mono text-xs text-[var(--ml-text-muted)] truncate max-w-[115px]">
               {selectedConnection ? selectedConnection.id : selectedComponent?.id}
             </span>
           )}
@@ -502,18 +502,18 @@ export function PropertiesPanel({
         <>
           <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-4">
             <div className="space-y-2">
-              <div className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
+              <div className="text-xs font-semibold tracking-wide text-[var(--ml-text-muted)]">
                 Signal Path
               </div>
               <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] p-3 space-y-2.5 text-xs">
                 <div>
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                  <div className="font-mono text-xs uppercase tracking-wider text-[var(--ml-text-muted)]">
                     Source (OUT)
                   </div>
                   <div className="mt-0.5 font-semibold text-[var(--ml-text-primary)]">
                     {selectedConnectionSource?.displayName ?? selectedConnection.sourceComponentId}
                   </div>
-                  <div className="font-mono text-[11px] text-[var(--ml-text-muted)]">
+                  <div className="font-mono text-xs text-[var(--ml-text-muted)]">
                     {selectedConnectionSourceTerm?.name ?? selectedConnection.sourceTerminalId}
                     {selectedConnectionSourceTerm
                       ? ` · ${selectedConnectionSourceTerm.domain}`
@@ -526,13 +526,13 @@ export function PropertiesPanel({
                 </div>
 
                 <div>
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                  <div className="font-mono text-xs uppercase tracking-wider text-[var(--ml-text-muted)]">
                     Destination (IN)
                   </div>
                   <div className="mt-0.5 font-semibold text-[var(--ml-text-primary)]">
                     {selectedConnectionTarget?.displayName ?? selectedConnection.targetComponentId}
                   </div>
-                  <div className="font-mono text-[11px] text-[var(--ml-text-muted)]">
+                  <div className="font-mono text-xs text-[var(--ml-text-muted)]">
                     {selectedConnectionTargetTerm?.name ?? selectedConnection.targetTerminalId}
                     {selectedConnectionTargetTerm
                       ? ` · ${selectedConnectionTargetTerm.domain}`
@@ -551,7 +551,7 @@ export function PropertiesPanel({
               </div>
               <div className="flex items-center justify-between gap-2 py-1">
                 <span className="text-[var(--ml-text-muted)]">Connection ID</span>
-                <span className="font-mono text-[11px] text-[var(--ml-text-body)]">
+                <span className="font-mono text-xs text-[var(--ml-text-body)]">
                   {selectedConnection.id}
                 </span>
               </div>
@@ -587,13 +587,13 @@ export function PropertiesPanel({
           <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)]">
             <SlidersHorizontal className="h-4.5 w-4.5" aria-hidden="true" />
           </div>
-          <div className="mt-3 text-sm font-semibold text-[var(--ml-text-primary)]">
+          <div className="mt-3 text-[15px] font-semibold text-[var(--ml-text-primary)]">
             Nothing selected
           </div>
-          <p className="mt-1 max-w-[23ch] text-xs leading-relaxed text-[var(--ml-text-muted)]">
+          <p className="mt-1.5 max-w-[26ch] text-[13px] leading-relaxed text-[var(--ml-text-muted)]">
             {totalComponentCount === 0
-              ? 'Place a component from the Equipment Library to inspect and wire its terminals.'
-              : 'Select any block or wire on the workbench to inspect its parameters, terminals, or signal path.'}
+              ? 'Add a component from the Equipment Library, then select it here to adjust its settings.'
+              : 'Select any component or wire on the workbench to adjust its settings and connections.'}
           </p>
         </div>
       ) : (
@@ -611,11 +611,11 @@ export function PropertiesPanel({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div
-                    className={`text-[11px] font-semibold ${CATEGORY_ACCENT_STYLES[definition.category].labelClass}`}
+                    className={`text-xs font-semibold ${CATEGORY_ACCENT_STYLES[definition.category].labelClass}`}
                   >
                     {getCategoryMeta(definition.category).label}
                   </div>
-                  <div className="mt-0.5 font-mono text-[11px] text-[var(--ml-text-muted)] truncate">
+                  <div className="mt-0.5 font-mono text-xs text-[var(--ml-text-muted)] truncate">
                     {definition.type}
                   </div>
                 </div>
@@ -624,7 +624,7 @@ export function PropertiesPanel({
               <div className="space-y-1">
                 <label
                   htmlFor={`vlab-name-${selectedComponent.id}`}
-                  className="block text-[11px] font-medium text-[var(--ml-text-muted)]"
+                  className="block text-xs font-medium text-[var(--ml-text-muted)]"
                 >
                   Label
                 </label>
@@ -635,11 +635,11 @@ export function PropertiesPanel({
                   onChange={(e) =>
                     onRenameComponent(selectedComponent.id, e.target.value)
                   }
-                  className="ml-input !min-h-[38px] w-full !rounded-lg !py-1.5 !text-xs font-semibold"
+                  className="ml-input !min-h-[38px] w-full !rounded-lg !py-1.5 !text-sm font-semibold"
                 />
               </div>
 
-              <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
+              <p className="text-[13px] leading-relaxed text-[var(--ml-text-muted)]">
                 {learningMode === 'beginner' && education ? education.purpose : definition.description}
               </p>
 
@@ -647,7 +647,7 @@ export function PropertiesPanel({
                 <button
                   type="button"
                   onClick={() => onOpenHelp(definition.type)}
-                  className="inline-flex min-h-[32px] w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--ml-accent)]/35 bg-[var(--ml-accent-soft)]/55 px-2.5 py-1 text-[11px] font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+                  className="inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--ml-accent)]/35 bg-[var(--ml-accent-soft)]/55 px-2.5 py-1 text-xs font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
                 >
                   <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Learn about {definition.shortName}</span>
@@ -656,7 +656,7 @@ export function PropertiesPanel({
 
               {/* Coordinate & footprint readout (shown in Intermediate/Advanced) */}
               {learningMode !== 'beginner' && (
-                <div className="grid grid-cols-2 gap-2 border-y border-[var(--ml-border-subtle)] py-2 font-mono text-[11px] tabular-nums">
+                <div className="grid grid-cols-2 gap-2 border-y border-[var(--ml-border-subtle)] py-2 font-mono text-xs tabular-nums">
                   <div>
                     <span className="text-[var(--ml-text-muted)]">Pos: </span>
                     <span className="font-medium text-[var(--ml-text-primary)]">
@@ -692,7 +692,7 @@ export function PropertiesPanel({
               return (
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
+                    <h3 className="text-xs font-semibold tracking-wide text-[var(--ml-text-muted)]">
                       {learningMode === 'beginner' ? 'Essential Parameters' : 'Parameters'}
                       {validationErrorCount > 0 && (
                         <span className="ml-1.5 text-rose-700 dark:text-rose-300">
@@ -703,7 +703,7 @@ export function PropertiesPanel({
                     <button
                       type="button"
                       onClick={() => onResetParams(selectedComponent.id)}
-                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer"
                     >
                       <RotateCcw className="h-3 w-3" aria-hidden="true" />
                       <span>Defaults</span>
@@ -721,7 +721,7 @@ export function PropertiesPanel({
                         type="button"
                         aria-expanded={showMoreParams}
                         onClick={() => setShowMoreParams((prev) => !prev)}
-                        className="flex w-full items-center justify-between rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-[11px] font-semibold text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+                        className="flex w-full items-center justify-between rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-xs font-semibold text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
                       >
                         <span>
                           {showMoreParams
@@ -756,7 +756,7 @@ export function PropertiesPanel({
                     type="button"
                     aria-expanded={showPhysicalModels}
                     onClick={() => setShowPhysicalModels((prev) => !prev)}
-                    className="flex w-full items-center justify-between rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-[11px] font-semibold text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+                    className="flex w-full items-center justify-between rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-xs font-semibold text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
                   >
                     <span>
                       {showPhysicalModels
@@ -796,14 +796,14 @@ export function PropertiesPanel({
               return (
                 <div className="space-y-1 pt-2 border-t border-[var(--ml-border-subtle)]">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
+                    <h3 className="text-xs font-semibold tracking-wide text-[var(--ml-text-muted)]">
                       Impedance (Ω)
                     </h3>
                     {hasAnySet && (
                       <button
                         type="button"
                         onClick={() => onUpdateImpedance(selectedComponent.id, {})}
-                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer"
                       >
                         Clear
                       </button>
@@ -847,7 +847,7 @@ export function PropertiesPanel({
                       />
                     )}
                   </div>
-                  <p className="text-[10.5px] leading-relaxed text-[var(--ml-text-muted)]">
+                  <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
                     {impSupport.note}
                   </p>
                 </div>
@@ -896,14 +896,14 @@ export function PropertiesPanel({
               return (
                 <div className="space-y-1.5 pt-2 border-t border-[var(--ml-border-subtle)]">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
+                    <h3 className="text-xs font-semibold tracking-wide text-[var(--ml-text-muted)]">
                       Noise Model (Friis / Thermal)
                     </h3>
                     {hasAnyNoise && (
                       <button
                         type="button"
                         onClick={() => onUpdateNoise(selectedComponent.id, {})}
-                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer"
                       >
                         Clear
                       </button>
@@ -914,7 +914,7 @@ export function PropertiesPanel({
                     <label className="block space-y-1">
                       <span className="flex items-center justify-between text-xs text-[var(--ml-text-secondary)]">
                         <span>Noise Figure (NF)</span>
-                        <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">dB</span>
+                        <span className="font-mono text-xs text-[var(--ml-text-muted)]">dB</span>
                       </span>
                       <input
                         type="number"
@@ -938,7 +938,7 @@ export function PropertiesPanel({
                     <label className="block space-y-1">
                       <span className="flex items-center justify-between text-xs text-[var(--ml-text-secondary)]">
                         <span>Noise Temp (Tₑ, optional)</span>
-                        <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">K</span>
+                        <span className="font-mono text-xs text-[var(--ml-text-muted)]">K</span>
                       </span>
                       <input
                         type="number"
@@ -968,7 +968,7 @@ export function PropertiesPanel({
                             ? 'Physical Temp (T)'
                             : 'Reference Temp (T₀)'}
                         </span>
-                        <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">K</span>
+                        <span className="font-mono text-xs text-[var(--ml-text-muted)]">K</span>
                       </span>
                       <input
                         type="number"
@@ -994,7 +994,7 @@ export function PropertiesPanel({
                     <label className="block space-y-1">
                       <span className="flex items-center justify-between text-xs text-[var(--ml-text-secondary)]">
                         <span>Noise BW (B, optional)</span>
-                        <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">Hz</span>
+                        <span className="font-mono text-xs text-[var(--ml-text-muted)]">Hz</span>
                       </span>
                       <input
                         type="number"
@@ -1018,7 +1018,7 @@ export function PropertiesPanel({
                     </label>
                   )}
 
-                  <p className="text-[10.5px] leading-relaxed text-[var(--ml-text-muted)]">
+                  <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
                     {noiseSupport.note}
                   </p>
                 </div>
@@ -1027,10 +1027,10 @@ export function PropertiesPanel({
 
             {/* Terminals manifest with live connection state & disconnect actions */}
             <div className="space-y-1.5 pt-1 border-t border-[var(--ml-border-subtle)]">
-              <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
+              <h3 className="text-xs font-semibold tracking-wide text-[var(--ml-text-muted)]">
                 Terminals
               </h3>
-              <ul className="divide-y divide-[var(--ml-border-subtle)] text-xs">
+              <ul className="divide-y divide-[var(--ml-border-subtle)] text-[13px]">
                 {definition.terminals.map((term) => {
                   const attached = connections.filter((conn) =>
                     term.direction === 'output'
@@ -1056,12 +1056,12 @@ export function PropertiesPanel({
                           <span className="font-medium text-[var(--ml-text-primary)]">
                             {term.name}
                           </span>
-                          <span className="ml-1.5 text-[11px] text-[var(--ml-text-muted)]">
+                          <span className="ml-1.5 text-xs text-[var(--ml-text-muted)]">
                             · {term.domain}
                           </span>
                         </div>
                         <span
-                          className={`font-mono text-[10.5px] shrink-0 ${
+                          className={`font-mono text-xs shrink-0 ${
                             attached.length === 0 && term.required
                               ? 'text-amber-700 dark:text-amber-300'
                               : attached.length > 0
@@ -1094,7 +1094,7 @@ export function PropertiesPanel({
                             return (
                               <li
                                 key={conn.id}
-                                className="flex items-center justify-between gap-2 text-[11px] text-[var(--ml-text-muted)]"
+                                className="flex items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)]"
                               >
                                 <span className="truncate">
                                   {term.direction === 'output' ? '→ ' : '← '}
@@ -1119,7 +1119,7 @@ export function PropertiesPanel({
                   );
                 })}
               </ul>
-              <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
+              <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
                 Click any output terminal on the workbench, then select a highlighted input to wire.
               </p>
             </div>

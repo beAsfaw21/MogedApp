@@ -483,10 +483,10 @@ export function MatchingSynthesisSection({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+          <h3 className="text-xs font-semibold text-[var(--ml-text-primary)]">
             Impedance-Matching Synthesis &amp; Optimization (L, Pi, T &amp; Stubs)
           </h3>
-          <p className="text-[10px] text-[var(--ml-text-muted)]">
+          <p className="text-xs text-[var(--ml-text-muted)]">
             Passive synthesis verified via exact ABCD matrices &amp; <code className="font-mono">analyzeTransmissionLine()</code>. Ideal lossless (zero hidden parasitics).
           </p>
         </div>
@@ -501,7 +501,7 @@ export function MatchingSynthesisSection({
           <button
             type="button"
             onClick={() => designFileRef.current?.click()}
-            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-2 text-[9.5px] font-medium text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] cursor-pointer"
+            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-2 text-xs font-medium text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] cursor-pointer"
           >
             <Upload className="h-3 w-3" aria-hidden="true" />
             <span>Import JSON</span>
@@ -510,7 +510,7 @@ export function MatchingSynthesisSection({
             type="button"
             disabled={!activeCandidate}
             onClick={handleExportDesign}
-            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-2 text-[9.5px] font-medium text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] disabled:opacity-40 cursor-pointer"
+            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-2 text-xs font-medium text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] disabled:opacity-40 cursor-pointer"
           >
             <Download className="h-3 w-3" aria-hidden="true" />
             <span>Export JSON</span>
@@ -521,7 +521,7 @@ export function MatchingSynthesisSection({
       {designStatus && (
         <div
           role={designStatus.kind === 'error' ? 'alert' : 'status'}
-          className={`rounded-md px-2 py-1 text-[9.5px] ${
+          className={`rounded-md px-2 py-1 text-xs ${
             designStatus.kind === 'error'
               ? 'border border-rose-500/35 bg-rose-500/10 text-rose-800 dark:text-rose-200'
               : 'border border-emerald-500/35 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
@@ -532,32 +532,32 @@ export function MatchingSynthesisSection({
       )}
 
       {/* Inputs grid */}
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-6 text-[9.5px]">
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-6 text-xs">
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">Source R_S (Ω)</span>
-          <input type="number" min={0.01} step="any" value={rsOhm} onChange={(e) => setRsOhm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10px] font-mono" />
+          <input type="number" min={0.01} step="any" value={rsOhm} onChange={(e) => setRsOhm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono" />
         </label>
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">Source X_S (Ω)</span>
-          <input type="number" step="any" value={xsOhm} onChange={(e) => setXsOhm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10px] font-mono" />
+          <input type="number" step="any" value={xsOhm} onChange={(e) => setXsOhm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono" />
         </label>
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">Load R_L (Ω)</span>
-          <input type="number" min={0.01} step="any" value={rlOhm} onChange={(e) => setRlOhm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10px] font-mono" />
+          <input type="number" min={0.01} step="any" value={rlOhm} onChange={(e) => setRlOhm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono" />
         </label>
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">Load X_L (Ω)</span>
-          <input type="number" step="any" value={xlOhm} onChange={(e) => setXlOhm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10px] font-mono" />
+          <input type="number" step="any" value={xlOhm} onChange={(e) => setXlOhm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono" />
         </label>
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">Ref Z₀ (Ω)</span>
-          <input type="number" min={1} step="any" value={z0Ohm} onChange={(e) => setZ0Ohm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10px] font-mono" />
+          <input type="number" min={1} step="any" value={z0Ohm} onChange={(e) => setZ0Ohm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono" />
         </label>
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">f₀</span>
           <div className="flex gap-0.5">
-            <input type="number" min={0.001} step="any" value={freqVal} onChange={(e) => setFreqVal(Number(e.target.value))} className="ml-input !min-h-[24px] min-w-0 flex-1 !px-1 !py-0 !text-[10px] font-mono" />
-            <select value={freqScale} onChange={(e) => setFreqScale(Number(e.target.value))} className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-3.5 !text-[9.5px] font-mono">
+            <input type="number" min={0.001} step="any" value={freqVal} onChange={(e) => setFreqVal(Number(e.target.value))} className="ml-input !min-h-[24px] min-w-0 flex-1 !px-1 !py-0 !text-xs font-mono" />
+            <select value={freqScale} onChange={(e) => setFreqScale(Number(e.target.value))} className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-3.5 !text-xs font-mono">
               {FREQ_UNITS.map((u) => (
                 <option key={u.label} value={u.scale}>{u.label}</option>
               ))}
@@ -566,7 +566,7 @@ export function MatchingSynthesisSection({
         </label>
         <label className="col-span-2 space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">Topology</span>
-          <select value={topologyFilter} onChange={(e) => setTopologyFilter(e.target.value as typeof topologyFilter)} className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-5 !text-[10px]">
+          <select value={topologyFilter} onChange={(e) => setTopologyFilter(e.target.value as typeof topologyFilter)} className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-5 !text-xs">
             {TOPOLOGY_OPTIONS.map((t) => (
               <option key={t.value} value={t.value}>{t.label}</option>
             ))}
@@ -574,51 +574,51 @@ export function MatchingSynthesisSection({
         </label>
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">Target Q (Pi/T)</span>
-          <input type="number" min={0} step="0.1" placeholder="auto" value={targetQText} onChange={(e) => setTargetQText(e.target.value)} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10px] font-mono" />
+          <input type="number" min={0} step="0.1" placeholder="auto" value={targetQText} onChange={(e) => setTargetQText(e.target.value)} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono" />
         </label>
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">Stub Z_C (Ω)</span>
-          <input type="number" min={1} step="any" value={lineZcOhm} onChange={(e) => setLineZcOhm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10px] font-mono" />
+          <input type="number" min={1} step="any" value={lineZcOhm} onChange={(e) => setLineZcOhm(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono" />
         </label>
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">Velocity factor</span>
-          <input type="number" min={0.05} max={1} step="0.01" value={vf} onChange={(e) => setVf(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10px] font-mono" />
+          <input type="number" min={0.05} max={1} step="0.01" value={vf} onChange={(e) => setVf(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono" />
         </label>
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">Target RL (dB)</span>
-          <input type="number" min={1} max={60} step="1" value={targetRlDb} onChange={(e) => setTargetRlDb(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10px] font-mono" />
+          <input type="number" min={1} max={60} step="1" value={targetRlDb} onChange={(e) => setTargetRlDb(Number(e.target.value))} className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono" />
         </label>
       </div>
 
       {/* Optional component constraints & sweep span */}
-      <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 px-2 py-1 text-[9.5px]">
+      <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 px-2 py-1 text-xs">
         <summary className="cursor-pointer font-semibold text-[var(--ml-text-secondary)]">
           Component Constraints &amp; Sweep Options
         </summary>
         <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-6">
           <label className="space-y-0.5">
             <span className="text-[var(--ml-text-muted)]">Min L (nH)</span>
-            <input type="number" min={0} step="any" placeholder="none" value={minLNh} onChange={(e) => setMinLNh(e.target.value)} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-[9.5px] font-mono" />
+            <input type="number" min={0} step="any" placeholder="none" value={minLNh} onChange={(e) => setMinLNh(e.target.value)} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-xs font-mono" />
           </label>
           <label className="space-y-0.5">
             <span className="text-[var(--ml-text-muted)]">Max L (nH)</span>
-            <input type="number" min={0} step="any" placeholder="none" value={maxLNh} onChange={(e) => setMaxLNh(e.target.value)} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-[9.5px] font-mono" />
+            <input type="number" min={0} step="any" placeholder="none" value={maxLNh} onChange={(e) => setMaxLNh(e.target.value)} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-xs font-mono" />
           </label>
           <label className="space-y-0.5">
             <span className="text-[var(--ml-text-muted)]">Min C (pF)</span>
-            <input type="number" min={0} step="any" placeholder="none" value={minCPf} onChange={(e) => setMinCPf(e.target.value)} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-[9.5px] font-mono" />
+            <input type="number" min={0} step="any" placeholder="none" value={minCPf} onChange={(e) => setMinCPf(e.target.value)} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-xs font-mono" />
           </label>
           <label className="space-y-0.5">
             <span className="text-[var(--ml-text-muted)]">Max C (pF)</span>
-            <input type="number" min={0} step="any" placeholder="none" value={maxCPf} onChange={(e) => setMaxCPf(e.target.value)} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-[9.5px] font-mono" />
+            <input type="number" min={0} step="any" placeholder="none" value={maxCPf} onChange={(e) => setMaxCPf(e.target.value)} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-xs font-mono" />
           </label>
           <label className="space-y-0.5">
             <span className="text-[var(--ml-text-muted)]">Sweep ±span (%)</span>
-            <input type="number" min={10} max={90} step={5} value={sweepSpanPct} onChange={(e) => setSweepSpanPct(Number(e.target.value))} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-[9.5px] font-mono" />
+            <input type="number" min={10} max={90} step={5} value={sweepSpanPct} onChange={(e) => setSweepSpanPct(Number(e.target.value))} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-xs font-mono" />
           </label>
           <label className="space-y-0.5">
             <span className="text-[var(--ml-text-muted)]">Sweep pts</span>
-            <input type="number" min={11} max={201} step={10} value={sweepPoints} onChange={(e) => setSweepPoints(Number(e.target.value))} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-[9.5px] font-mono" />
+            <input type="number" min={11} max={201} step={10} value={sweepPoints} onChange={(e) => setSweepPoints(Number(e.target.value))} className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-xs font-mono" />
           </label>
         </div>
       </details>
@@ -629,7 +629,7 @@ export function MatchingSynthesisSection({
           {synthesis.diagnostics.map((d, i) => (
             <div
               key={i}
-              className={`flex items-start gap-1.5 rounded-md px-2 py-1 text-[9.5px] ${
+              className={`flex items-start gap-1.5 rounded-md px-2 py-1 text-xs ${
                 d.severity === 'error'
                   ? 'border border-rose-500/35 bg-rose-500/10 text-rose-800 dark:text-rose-200'
                   : 'border border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200'
@@ -645,7 +645,7 @@ export function MatchingSynthesisSection({
       {/* Candidate solutions + infeasible notes */}
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-1.5">
-          <div className="flex items-center justify-between text-[10px]">
+          <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-[var(--ml-text-primary)]">
               Synthesized Candidates ({allCandidates.length})
             </span>
@@ -653,7 +653,7 @@ export function MatchingSynthesisSection({
               <button
                 type="button"
                 onClick={handleRunOptimization}
-                className="inline-flex items-center gap-1 rounded border border-[var(--ml-accent)]/50 bg-[var(--ml-accent)]/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/20 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded border border-[var(--ml-accent)]/50 bg-[var(--ml-accent)]/10 px-1.5 py-0.5 text-xs font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/20 cursor-pointer"
               >
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 <span>Optimize Band</span>
@@ -673,7 +673,7 @@ export function MatchingSynthesisSection({
                     setOptimization(null);
                     emitReport(c, null);
                   }}
-                  className={`w-full rounded-lg border px-2 py-1.5 text-left text-[9.5px] transition cursor-pointer ${
+                  className={`w-full rounded-lg border px-2 py-1.5 text-left text-xs transition cursor-pointer ${
                     isSelected
                       ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)]/10'
                       : 'border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 hover:border-[var(--ml-border-strong)]'
@@ -687,10 +687,10 @@ export function MatchingSynthesisSection({
                       <AlertTriangle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
                     )}
                   </div>
-                  <div className="mt-0.5 font-mono text-[9px] text-[var(--ml-text-muted)] truncate">
+                  <div className="mt-0.5 font-mono text-xs text-[var(--ml-text-muted)] truncate">
                     {c.summary}
                   </div>
-                  <div className="mt-0.5 flex flex-wrap gap-x-2 font-mono text-[8.5px] text-[var(--ml-text-secondary)]">
+                  <div className="mt-0.5 flex flex-wrap gap-x-2 font-mono text-xs text-[var(--ml-text-secondary)]">
                     <span>RL: {fmtDb(c.returnLossDb, 1)}</span>
                     <span>VSWR: {c.vswr !== null && Number.isFinite(c.vswr) ? c.vswr.toFixed(3) : '∞'}</span>
                     {c.loadedQ !== null && <span>Q={c.loadedQ.toFixed(2)}</span>}
@@ -702,14 +702,14 @@ export function MatchingSynthesisSection({
               );
             })}
             {allCandidates.length === 0 && (
-              <div className="rounded-lg border border-dashed border-[var(--ml-border)] p-3 text-center text-[10px] text-[var(--ml-text-muted)]">
+              <div className="rounded-lg border border-dashed border-[var(--ml-border)] p-3 text-center text-xs text-[var(--ml-text-muted)]">
                 No passive candidates satisfy the selected topology and parameters.
               </div>
             )}
           </div>
 
           {synthesis.infeasibleTopologies.length > 0 && (
-            <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 p-1.5 text-[9px] space-y-0.5">
+            <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 p-1.5 text-xs space-y-0.5">
               <div className="font-semibold text-[var(--ml-text-secondary)]">Infeasible Topologies:</div>
               {synthesis.infeasibleTopologies.map((inf, idx) => (
                 <div key={idx} className="text-[var(--ml-text-muted)]">
@@ -720,7 +720,7 @@ export function MatchingSynthesisSection({
           )}
 
           {optimization && optimization.ok && (
-            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-1.5 text-[9px] text-emerald-900 dark:text-emerald-200 space-y-0.5">
+            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-1.5 text-xs text-emerald-900 dark:text-emerald-200 space-y-0.5">
               <div className="font-semibold">
                 Local Band Optimization ({optimization.iterations} iter)
               </div>
@@ -738,11 +738,11 @@ export function MatchingSynthesisSection({
         <div className="lg:col-span-7 space-y-2">
           {activeCandidate && (
             <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/25 p-2 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-[var(--ml-text-primary)]">
                   Smith Chart Path ({activeCandidate.label})
                 </span>
-                <div className="flex flex-wrap gap-2 text-[8.5px] font-mono text-[var(--ml-text-muted)]">
+                <div className="flex flex-wrap gap-2 text-xs font-mono text-[var(--ml-text-muted)]">
                   <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-blue-600" />Series</span>
                   <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-600" />Shunt</span>
                   <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-violet-600" />Line</span>
@@ -839,7 +839,7 @@ export function MatchingSynthesisSection({
                 </div>
 
                 {/* Selected candidate inspector */}
-                <div className="sm:col-span-6 space-y-1.5 text-[9.5px] font-mono">
+                <div className="sm:col-span-6 space-y-1.5 text-xs font-mono">
                   <div className="grid grid-cols-2 gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5">
                     <div><span className="text-[var(--ml-text-muted)]">Z_in:</span> {formatComplex(activeCandidate.inputImpedance)} Ω</div>
                     <div><span className="text-[var(--ml-text-muted)]">Z_S*:</span> {formatComplex(activeCandidate.targetInputImpedance)} Ω</div>
@@ -858,7 +858,7 @@ export function MatchingSynthesisSection({
                       </div>
                     ))}
                   </div>
-                  <p className="font-sans text-[8.5px] text-[var(--ml-text-muted)]">
+                  <p className="font-sans text-xs text-[var(--ml-text-muted)]">
                     {activeCandidate.referencePlaneNote}
                   </p>
                 </div>
@@ -871,11 +871,11 @@ export function MatchingSynthesisSection({
       {/* Frequency-response Return Loss / VSWR & Bandwidth */}
       {sweepResult?.ok && sweepResult.points.length > 1 && (
         <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/25 p-2 space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[var(--ml-text-primary)]">
               Frequency Response — Return Loss (RL ≥ {sweepConfig.targetReturnLossDb} dB Band)
             </span>
-            <span className="font-mono text-[9.5px] text-[var(--ml-text-secondary)]">
+            <span className="font-mono text-xs text-[var(--ml-text-secondary)]">
               BW: {sweepResult.bandwidth.bandwidthHz !== null ? `${formatFrequencyHz(sweepResult.bandwidth.bandwidthHz)} (${sweepResult.bandwidth.fractionalBandwidthPct?.toFixed(1)}%)` : 'Not matched at f₀'} ·
               {' '}{sweepResult.bandwidth.matchedPointCount}/{sweepResult.bandwidth.totalPointCount} pts matched
             </span>
@@ -925,7 +925,7 @@ export function MatchingSynthesisSection({
 
       {/* Active-device Noise, Gain & Stability Trade-offs */}
       {tradeoff && (
-        <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/25 p-2 space-y-1.5 text-[9.5px]">
+        <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/25 p-2 space-y-1.5 text-xs">
           <div className="font-semibold text-[var(--ml-text-primary)]">
             Active-Device Trade-Off Check @ {formatFrequencyHz(tradeoff.frequencyHz)} (Original vs. Matched Γ_S)
           </div>
@@ -933,7 +933,7 @@ export function MatchingSynthesisSection({
             <p className="text-[var(--ml-text-muted)]">{tradeoff.reasonUnavailable}</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left font-mono text-[9.5px] border-collapse">
+              <table className="w-full text-left font-mono text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--ml-border-subtle)] text-[var(--ml-text-muted)]">
                     <th className="py-0.5 pr-2">Metric</th>
@@ -1061,7 +1061,7 @@ export function MatchingSynthesisSection({
       />
 
       {/* Assumptions & Limitations */}
-      <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 px-2 py-1 text-[9.5px] text-[var(--ml-text-secondary)]">
+      <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 px-2 py-1 text-xs text-[var(--ml-text-secondary)]">
         <summary className="inline-flex items-center gap-1 cursor-pointer font-semibold text-[var(--ml-text-primary)]">
           <Info className="h-3 w-3" aria-hidden="true" />
           <span>Assumptions, Conventions &amp; Limitations</span>

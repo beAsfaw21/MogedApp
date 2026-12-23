@@ -39,10 +39,10 @@ export function OnboardingChecklist({
     >
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-display text-[11.5px] font-bold text-[var(--ml-text-primary)] whitespace-nowrap">
+          <span className="font-display text-[13.5px] font-bold text-[var(--ml-text-primary)] whitespace-nowrap">
             {allComplete ? 'First circuit complete' : 'First-Time Lab Checklist'}
           </span>
-          <span className="font-mono text-[10.5px] tabular-nums text-[var(--ml-accent-text)] font-semibold whitespace-nowrap">
+          <span className="font-mono text-xs tabular-nums text-[var(--ml-accent-text)] font-semibold whitespace-nowrap">
             {completedCount}/{totalCount}
           </span>
           <div
@@ -64,7 +64,7 @@ export function OnboardingChecklist({
           <button
             type="button"
             onClick={onOpenExperiments}
-            className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-accent)]/40 bg-[var(--ml-accent-soft)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--ml-accent-text)] hover:brightness-95 transition-all whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+            className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-accent)]/40 bg-[var(--ml-accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ml-accent-text)] hover:brightness-95 transition-all whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
           >
             <FlaskConical className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Guided Experiments</span>
@@ -100,7 +100,7 @@ export function OnboardingChecklist({
             <li
               key={step.id}
               title={step.shortHint}
-              className={`flex items-start gap-1.5 rounded-md border px-2 py-1 text-[10.5px] transition-colors ${
+              className={`flex items-start gap-1.5 rounded-md border px-2 py-1.5 text-xs transition-colors ${
                 step.completed
                   ? 'border-emerald-500/30 bg-emerald-500/8 text-[var(--ml-text-body)]'
                   : 'border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)]'
@@ -108,21 +108,21 @@ export function OnboardingChecklist({
             >
               {step.completed ? (
                 <CheckCircle2
-                  className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
                   aria-hidden="true"
                 />
               ) : (
                 <Circle
-                  className="mt-0.5 h-3 w-3 shrink-0 text-[var(--ml-text-muted)]"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ml-text-muted)]"
                   aria-hidden="true"
                 />
               )}
               <div className="min-w-0">
-                <div className={`font-semibold leading-tight truncate xl:whitespace-normal ${step.completed ? 'line-through opacity-75' : ''}`}>
+                <div className={`font-semibold leading-snug truncate xl:whitespace-normal ${step.completed ? 'line-through opacity-75' : ''}`}>
                   {step.number}. {step.title}
                 </div>
                 {!step.completed && (
-                  <p className="mt-0.5 hidden 2xl:block text-[10px] leading-snug text-[var(--ml-text-muted)] line-clamp-2">
+                  <p className="mt-0.5 hidden 2xl:block text-xs leading-snug text-[var(--ml-text-muted)] line-clamp-2">
                     {step.shortHint}
                   </p>
                 )}

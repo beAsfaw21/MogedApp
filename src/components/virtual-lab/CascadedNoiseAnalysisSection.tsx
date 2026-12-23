@@ -135,7 +135,7 @@ function CascadeSmithExplorer({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -286,7 +286,7 @@ function CascadeSmithExplorer({
         </g>
       </svg>
 
-      <div className="flex flex-wrap justify-center gap-3 text-[9.5px] text-[var(--ml-text-muted)]">
+      <div className="flex flex-wrap justify-center gap-3 text-xs text-[var(--ml-text-muted)]">
         <span className="inline-flex items-center gap-1">
           <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#0284c7" /></svg>
           Γ<sub>S</sub> = {complexMag(sourceGamma).toFixed(2)} ∠{complexPhaseDeg(sourceGamma).toFixed(0)}°
@@ -461,7 +461,7 @@ function CascadeFrequencyPlot({
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`rounded px-2 py-0.5 text-[10px] font-semibold border transition-colors ${
+              className={`rounded px-2 py-0.5 text-xs font-semibold border transition-colors ${
                 tab === t.id
                   ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)]/15 text-[var(--ml-accent)]'
                   : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)]'
@@ -471,7 +471,7 @@ function CascadeFrequencyPlot({
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-[9.5px] text-[var(--ml-text-muted)]">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ml-text-muted)]">
           {plot.series.map((s) => (
             <span key={s.id} className="inline-flex items-center gap-1">
               <svg width="14" height="6" viewBox="0 0 14 6">
@@ -673,7 +673,7 @@ export function CascadedNoiseAnalysisSection({
           <h3 className="text-sm font-bold text-[var(--ml-text-primary)]">
             Mismatch-Aware Cascaded RF Noise-Figure Analysis (Noise-Wave Model)
           </h3>
-          <p className="mt-0.5 text-[11px] text-[var(--ml-text-muted)]">
+          <p className="mt-0.5 text-xs text-[var(--ml-text-muted)]">
             Exact two-port scattering &amp; noise-wave covariance propagation (<strong>b = Sa + c</strong>,{' '}
             <strong>C = E[cc†]</strong> normalized to <em>k<sub>B</sub>T<sub>0</sub></em>, T<sub>0</sub> = {STANDARD_NOISE_TEMP_K} K, Z<sub>0</sub> = {referenceImpedanceOhm} Ω).
           </p>
@@ -682,7 +682,7 @@ export function CascadedNoiseAnalysisSection({
           type="button"
           onClick={handleAddStage}
           disabled={stageDrafts.length >= MAX_CASCADE_NOISE_STAGES || availableSParamDatasets.length === 0}
-          className="inline-flex items-center gap-1 rounded-md border border-[var(--ml-accent)] bg-[var(--ml-accent)]/10 px-2.5 py-1 text-[11px] font-semibold text-[var(--ml-accent)] hover:bg-[var(--ml-accent)]/20 disabled:opacity-45"
+          className="inline-flex items-center gap-1 rounded-md border border-[var(--ml-accent)] bg-[var(--ml-accent)]/10 px-2.5 py-1 text-xs font-semibold text-[var(--ml-accent)] hover:bg-[var(--ml-accent)]/20 disabled:opacity-45"
         >
           <Plus className="h-3.5 w-3.5" />
           Add Cascade Stage
@@ -692,7 +692,7 @@ export function CascadedNoiseAnalysisSection({
       {/* Upload Feedback */}
       {uploadMessage && (
         <div
-          className={`flex items-center justify-between rounded-md border px-2.5 py-1.5 text-[11px] ${
+          className={`flex items-center justify-between rounded-md border px-2.5 py-1.5 text-xs ${
             uploadMessage.kind === 'ok'
               ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
               : 'border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-200'
@@ -702,7 +702,7 @@ export function CascadedNoiseAnalysisSection({
           <button
             type="button"
             onClick={() => setUploadMessage(null)}
-            className="text-[10px] underline ml-2"
+            className="text-xs underline ml-2"
           >
             Dismiss
           </button>
@@ -711,17 +711,17 @@ export function CascadedNoiseAnalysisSection({
 
       {/* Stage Builder Table */}
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[var(--ml-text-muted)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)]">
           <span>
             Configure ordered stages (max {MAX_CASCADE_NOISE_STAGES}). Each stage requires an explicit S-parameter dataset and an explicit noise-parameter CSV/dataset (no silent fabrication).
           </span>
-          <code className="rounded bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-[9.5px]">
+          <code className="rounded bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-xs">
             {NOISE_CSV_FORMAT_DOC}
           </code>
         </div>
 
         {stageDrafts.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 p-4 text-center text-[11px] text-[var(--ml-text-muted)]">
+          <div className="rounded-lg border border-dashed border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 p-4 text-center text-xs text-[var(--ml-text-muted)]">
             No cascade stages configured yet. Click <strong>Add Cascade Stage</strong> to assemble an RF receiver chain (Source → Stage 1 → Stage 2 → … → Load).
           </div>
         ) : (
@@ -732,13 +732,13 @@ export function CascadedNoiseAnalysisSection({
               return (
                 <div
                   key={st.id}
-                  className={`flex flex-wrap items-center gap-2 rounded-lg border px-2.5 py-2 text-[11px] ${
+                  className={`flex flex-wrap items-center gap-2 rounded-lg border px-2.5 py-2 text-xs ${
                     validation && !validation.isValid
                       ? 'border-rose-500/40 bg-rose-500/5'
                       : 'border-[var(--ml-border)] bg-[var(--ml-bg-base)]'
                   }`}
                 >
-                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--ml-accent)]/15 text-[10px] font-bold text-[var(--ml-accent)]">
+                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--ml-accent)]/15 text-xs font-bold text-[var(--ml-accent)]">
                     {idx + 1}
                   </span>
                   <input
@@ -746,14 +746,14 @@ export function CascadedNoiseAnalysisSection({
                     value={st.name}
                     onChange={(e) => handlePatchStage(st.id, { name: e.target.value })}
                     aria-label={`Stage ${idx + 1} name`}
-                    className="w-28 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-card)] px-1.5 py-1 text-[11px] font-medium"
+                    className="w-28 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-card)] px-1.5 py-1 text-xs font-medium"
                   />
-                  <label className="flex items-center gap-1 text-[10px] text-[var(--ml-text-muted)]">
+                  <label className="flex items-center gap-1 text-xs text-[var(--ml-text-muted)]">
                     S-Params:
                     <select
                       value={st.sParamDatasetId}
                       onChange={(e) => handlePatchStage(st.id, { sParamDatasetId: e.target.value })}
-                      className="max-w-[160px] rounded border border-[var(--ml-border)] bg-[var(--ml-bg-card)] px-1.5 py-1 text-[10.5px] text-[var(--ml-text-primary)]"
+                      className="max-w-[160px] rounded border border-[var(--ml-border)] bg-[var(--ml-bg-card)] px-1.5 py-1 text-xs text-[var(--ml-text-primary)]"
                     >
                       {availableSParamDatasets.map((d) => (
                         <option key={d.id} value={d.id}>
@@ -763,14 +763,14 @@ export function CascadedNoiseAnalysisSection({
                     </select>
                   </label>
 
-                  <div className="flex items-center gap-1.5 text-[10px]">
+                  <div className="flex items-center gap-1.5 text-xs">
                     <span className="text-[var(--ml-text-muted)]">Noise Data:</span>
                     {st.noiseDataset ? (
-                      <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[9.5px] font-medium text-emerald-800 dark:text-emerald-200">
+                      <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-200">
                         {st.noiseDataset.name} ({st.noiseDataset.records.length} pts)
                       </span>
                     ) : (
-                      <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[9.5px] font-medium text-amber-800 dark:text-amber-200">
+                      <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-200">
                         Missing
                       </span>
                     )}
@@ -780,7 +780,7 @@ export function CascadedNoiseAnalysisSection({
                         setUploadTargetStageId(st.id);
                         uploadInputRef.current?.click();
                       }}
-                      className="inline-flex items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-[10px] hover:bg-[var(--ml-bg-card)]"
+                      className="inline-flex items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-xs hover:bg-[var(--ml-bg-card)]"
                     >
                       <Upload className="h-3 w-3" />
                       CSV
@@ -789,7 +789,7 @@ export function CascadedNoiseAnalysisSection({
                       <button
                         type="button"
                         onClick={() => handlePatchStage(st.id, { noiseDataset: sharedNoiseDataset })}
-                        className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-[10px] hover:bg-[var(--ml-bg-card)]"
+                        className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-xs hover:bg-[var(--ml-bg-card)]"
                       >
                         Use Active Noise
                       </button>
@@ -797,7 +797,7 @@ export function CascadedNoiseAnalysisSection({
                   </div>
 
                   {sDs && (
-                    <span className="text-[9.5px] text-[var(--ml-text-muted)]">
+                    <span className="text-xs text-[var(--ml-text-muted)]">
                       {sDs.sourceKind}
                     </span>
                   )}
@@ -839,7 +839,7 @@ export function CascadedNoiseAnalysisSection({
 
       {/* Diagnostics Banner */}
       {analysisResult && analysisResult.diagnostics.length > 0 && (
-        <div className="space-y-1 rounded-lg border border-amber-500/35 bg-amber-500/5 p-2.5 text-[10.5px]">
+        <div className="space-y-1 rounded-lg border border-amber-500/35 bg-amber-500/5 p-2.5 text-xs">
           {analysisResult.diagnostics.slice(0, 6).map((d, i) => (
             <div
               key={`${d.code}-${i}`}
@@ -864,7 +864,7 @@ export function CascadedNoiseAnalysisSection({
       {analysisResult && pt && (
         <div className="space-y-4">
           {/* Frequency Selector */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/50 px-3 py-2 text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/50 px-3 py-2 text-xs">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-[var(--ml-text-primary)]">
                 Frequency Point ({safeIdx + 1} / {analysisResult.points.length}):
@@ -872,7 +872,7 @@ export function CascadedNoiseAnalysisSection({
               <select
                 value={safeIdx}
                 onChange={(e) => onChangeSelectedFreqIndex(Number(e.target.value))}
-                className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-card)] px-2 py-0.5 text-[11px]"
+                className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-card)] px-2 py-0.5 text-xs"
               >
                 {analysisResult.points.map((p, i) => (
                   <option key={p.frequencyHz} value={i}>
@@ -881,7 +881,7 @@ export function CascadedNoiseAnalysisSection({
                 ))}
               </select>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-[10px] text-[var(--ml-text-muted)]">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--ml-text-muted)]">
               <span>Valid: {analysisResult.validPointCount}/{analysisResult.points.length}</span>
               <span>Excluded unaligned: {analysisResult.excludedFrequenciesHz.length}</span>
               <span>Singular: {analysisResult.singularPointCount}</span>
@@ -892,17 +892,17 @@ export function CascadedNoiseAnalysisSection({
           {/* A. Cascade Overview Diagram */}
           <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-base)] p-3">
             <div className="mb-2 flex items-center justify-between">
-              <h4 className="text-[11px] font-bold uppercase tracking-wide text-[var(--ml-text-muted)]">
+              <h4 className="text-xs font-bold uppercase tracking-wide text-[var(--ml-text-muted)]">
                 A. Cascade Overview (Source → Stages → Load)
               </h4>
               {pt.minConnectionDenominatorMag !== null && (
-                <span className="text-[10px] text-[var(--ml-text-muted)]">
+                <span className="text-xs text-[var(--ml-text-muted)]">
                   Min |1 − S<sub>22</sub><sup>A</sup>S<sub>11</sub><sup>B</sup>| = {pt.minConnectionDenominatorMag.toFixed(4)}
                 </span>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1">
-              <div className="rounded-md border border-sky-500/40 bg-sky-500/10 px-2.5 py-2 text-[10px]">
+              <div className="rounded-md border border-sky-500/40 bg-sky-500/10 px-2.5 py-2 text-xs">
                 <div className="font-bold text-sky-800 dark:text-sky-200">Source (T₀={pt.referenceTempK}K)</div>
                 <div className="text-[var(--ml-text-muted)]">
                   |Γ<sub>S</sub>|={complexMag(pt.sourceGamma).toFixed(2)} ∠{complexPhaseDeg(pt.sourceGamma).toFixed(0)}°
@@ -921,7 +921,7 @@ export function CascadedNoiseAnalysisSection({
                       />
                       {iface && (
                         <span
-                          className={`text-[8.5px] font-semibold ${
+                          className={`text-xs font-semibold ${
                             iface.isMismatched ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'
                           }`}
                         >
@@ -930,7 +930,7 @@ export function CascadedNoiseAnalysisSection({
                       )}
                     </div>
                     <div
-                      className={`rounded-md border px-2.5 py-1.5 text-[10px] ${
+                      className={`rounded-md border px-2.5 py-1.5 text-xs ${
                         isDom
                           ? 'border-rose-500/50 bg-rose-500/10'
                           : 'border-[var(--ml-border)] bg-[var(--ml-bg-card)]'
@@ -939,7 +939,7 @@ export function CascadedNoiseAnalysisSection({
                       <div className="flex items-center gap-1 font-bold text-[var(--ml-text-primary)]">
                         <span>{sc.position}. {sc.stageName}</span>
                         {isDom && (
-                          <span className="rounded bg-rose-500/20 px-1 text-[8px] text-rose-700 dark:text-rose-200">
+                          <span className="rounded bg-rose-500/20 px-1 text-xs text-rose-700 dark:text-rose-200">
                             Dominant
                           </span>
                         )}
@@ -947,7 +947,7 @@ export function CascadedNoiseAnalysisSection({
                       <div className="text-[var(--ml-text-muted)]">
                         G<sub>A</sub>={fmtDb(sc.availableGain?.db)} · NF={fmtDb(sc.stageNfAtEffectiveSourceDb)}
                       </div>
-                      <div className="text-[9px] text-[var(--ml-text-muted)]">
+                      <div className="text-xs text-[var(--ml-text-muted)]">
                         Share: {sc.excessNoiseContributionPercent !== null ? `${sc.excessNoiseContributionPercent.toFixed(1)}%` : '—'}
                       </div>
                     </div>
@@ -955,7 +955,7 @@ export function CascadedNoiseAnalysisSection({
                 );
               })}
               <ArrowRight className="h-4 w-4 text-[var(--ml-text-muted)]" />
-              <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-2 text-[10px]">
+              <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-2 text-xs">
                 <div className="font-bold text-amber-800 dark:text-amber-200">Load</div>
                 <div className="text-[var(--ml-text-muted)]">
                   |Γ<sub>L</sub>|={complexMag(pt.loadGamma).toFixed(2)} ∠{complexPhaseDeg(pt.loadGamma).toFixed(0)}°
@@ -967,45 +967,45 @@ export function CascadedNoiseAnalysisSection({
           {/* KPI Summary Grid */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-base)] p-2.5">
-              <div className="text-[9.5px] uppercase text-[var(--ml-text-muted)]">Total NF (Wave)</div>
+              <div className="text-xs uppercase text-[var(--ml-text-muted)]">Total NF (Wave)</div>
               <div className="text-sm font-bold text-[var(--ml-text-primary)]">{fmtDb(pt.totalNoiseFigureDb, 3)}</div>
-              <div className="text-[9.5px] text-[var(--ml-text-muted)]">F = {pt.totalNoiseFactor?.toFixed(4) ?? '—'}</div>
+              <div className="text-xs text-[var(--ml-text-muted)]">F = {pt.totalNoiseFactor?.toFixed(4) ?? '—'}</div>
             </div>
             <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-base)] p-2.5">
-              <div className="text-[9.5px] uppercase text-[var(--ml-text-muted)]">Matched Friis Ref</div>
+              <div className="text-xs uppercase text-[var(--ml-text-muted)]">Matched Friis Ref</div>
               <div className="text-sm font-bold text-[var(--ml-text-primary)]">{fmtDb(pt.friisReference?.totalNoiseFigureDb, 3)}</div>
-              <div className="text-[9.5px] text-[var(--ml-text-muted)]">
+              <div className="text-xs text-[var(--ml-text-muted)]">
                 Δ = {pt.friisReference?.deltaVsWaveDb !== null && pt.friisReference?.deltaVsWaveDb !== undefined
                   ? `${pt.friisReference.deltaVsWaveDb >= 0 ? '+' : ''}${pt.friisReference.deltaVsWaveDb.toFixed(3)} dB`
                   : '—'}
               </div>
             </div>
             <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-base)] p-2.5">
-              <div className="text-[9.5px] uppercase text-[var(--ml-text-muted)]">G<sub>A</sub> / G<sub>P</sub> / G<sub>T</sub></div>
-              <div className="text-[11px] font-bold text-[var(--ml-text-primary)]">
+              <div className="text-xs uppercase text-[var(--ml-text-muted)]">G<sub>A</sub> / G<sub>P</sub> / G<sub>T</sub></div>
+              <div className="text-xs font-bold text-[var(--ml-text-primary)]">
                 {fmtDb(pt.availableGain?.db)} / {fmtDb(pt.operatingGain?.db)} / {fmtDb(pt.transducerGain?.db)}
               </div>
-              <div className="text-[9px] text-[var(--ml-text-muted)]">Power gains distinct</div>
+              <div className="text-xs text-[var(--ml-text-muted)]">Power gains distinct</div>
             </div>
             <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-base)] p-2.5">
-              <div className="text-[9.5px] uppercase text-[var(--ml-text-muted)]">Equiv. NF<sub>min</sub> / R<sub>n</sub></div>
+              <div className="text-xs uppercase text-[var(--ml-text-muted)]">Equiv. NF<sub>min</sub> / R<sub>n</sub></div>
               <div className="text-sm font-bold text-[var(--ml-text-primary)]">
                 {fmtDb(pt.equivalentNoiseParameters?.nfMinDb, 3)}
               </div>
-              <div className="text-[9.5px] text-[var(--ml-text-muted)]">
+              <div className="text-xs text-[var(--ml-text-muted)]">
                 R<sub>n</sub> = {pt.equivalentNoiseParameters?.rnOhm !== null && pt.equivalentNoiseParameters?.rnOhm !== undefined
                   ? `${pt.equivalentNoiseParameters.rnOhm.toFixed(2)} Ω`
                   : '—'}
               </div>
             </div>
             <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-base)] p-2.5">
-              <div className="text-[9.5px] uppercase text-[var(--ml-text-muted)]">Output Noise PSD</div>
-              <div className="text-[11px] font-bold text-[var(--ml-text-primary)]">{fmtPsd(pt.totalOutputNoisePsdWPerHz)}</div>
-              <div className="text-[9px] text-[var(--ml-text-muted)]">Src: {fmtPsd(pt.sourceOutputNoisePsdWPerHz)}</div>
+              <div className="text-xs uppercase text-[var(--ml-text-muted)]">Output Noise PSD</div>
+              <div className="text-xs font-bold text-[var(--ml-text-primary)]">{fmtPsd(pt.totalOutputNoisePsdWPerHz)}</div>
+              <div className="text-xs text-[var(--ml-text-muted)]">Src: {fmtPsd(pt.sourceOutputNoisePsdWPerHz)}</div>
             </div>
             <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-base)] p-2.5">
-              <div className="text-[9.5px] uppercase text-[var(--ml-text-muted)]">Cascade Stability</div>
-              <div className="flex items-center gap-1 text-[10.5px] font-bold text-[var(--ml-text-primary)]">
+              <div className="text-xs uppercase text-[var(--ml-text-muted)]">Cascade Stability</div>
+              <div className="flex items-center gap-1 text-xs font-bold text-[var(--ml-text-primary)]">
                 {pt.hasStabilityWarning ? (
                   <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                 ) : (
@@ -1017,7 +1017,7 @@ export function CascadedNoiseAnalysisSection({
                     : '—'}
                 </span>
               </div>
-              <div className="text-[9px] text-[var(--ml-text-muted)]">
+              <div className="text-xs text-[var(--ml-text-muted)]">
                 {pt.cascadeTerminationStability
                   ? getStabilityClassificationLabel(pt.cascadeTerminationStability.classification)
                   : '—'}
@@ -1029,10 +1029,10 @@ export function CascadedNoiseAnalysisSection({
           <div className="grid gap-4 lg:grid-cols-2">
             {/* B. Noise Contribution Bar Chart */}
             <div className="space-y-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-base)] p-3">
-              <h4 className="text-[11px] font-bold uppercase tracking-wide text-[var(--ml-text-muted)]">
+              <h4 className="text-xs font-bold uppercase tracking-wide text-[var(--ml-text-muted)]">
                 B. Input-Referred Noise Contributions (ΔF<sub>k</sub>)
               </h4>
-              <p className="text-[10px] text-[var(--ml-text-muted)]">
+              <p className="text-xs text-[var(--ml-text-muted)]">
                 Exact excess noise contributions referred to the cascade input. Preceding gain and interstage mismatch scale downstream noise—highest standalone NF is not always dominant.
               </p>
               <div className="space-y-2 pt-1">
@@ -1040,7 +1040,7 @@ export function CascadedNoiseAnalysisSection({
                   const pctWidth = Math.max(0, Math.min(100, (sc.inputReferredExcessF / maxContribF) * 100));
                   const barColor = STAGE_COLORS[idx % STAGE_COLORS.length];
                   return (
-                    <div key={sc.stageId} className="space-y-0.5 text-[10px]">
+                    <div key={sc.stageId} className="space-y-0.5 text-xs">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold text-[var(--ml-text-primary)]">
                           {sc.position}. {sc.stageName}
@@ -1058,7 +1058,7 @@ export function CascadedNoiseAnalysisSection({
                       <svg width="100%" height="10" viewBox="0 0 100 10" preserveAspectRatio="none" className="rounded bg-[var(--ml-bg-subtle)]">
                         <rect x="0" y="0" width={pctWidth} height="10" rx="2" fill={barColor} />
                       </svg>
-                      <div className="flex justify-between text-[9px] text-[var(--ml-text-muted)]">
+                      <div className="flex justify-between text-xs text-[var(--ml-text-muted)]">
                         <span>{sc.mismatchNote}</span>
                         <span>Cumul. NF: {fmtDb(sc.cumulativeNoiseFigureDb, 3)}</span>
                       </div>
@@ -1071,10 +1071,10 @@ export function CascadedNoiseAnalysisSection({
             {/* D. Mismatch Investigation */}
             <div className="space-y-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-base)] p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-[11px] font-bold uppercase tracking-wide text-[var(--ml-text-muted)]">
+                <h4 className="text-xs font-bold uppercase tracking-wide text-[var(--ml-text-muted)]">
                   D. Mismatch Investigation (Γ<sub>S</sub>, Γ<sub>L</sub>)
                 </h4>
-                <div className="flex items-center gap-1 text-[9.5px]">
+                <div className="flex items-center gap-1 text-xs">
                   <button
                     type="button"
                     onClick={() => onChangeSourceGamma(complex(0, 0))}
@@ -1117,7 +1117,7 @@ export function CascadedNoiseAnalysisSection({
                   onChangeSourceGamma={onChangeSourceGamma}
                   onChangeLoadGamma={onChangeLoadGamma}
                 />
-                <div className="space-y-2 text-[10px]">
+                <div className="space-y-2 text-xs">
                   <div className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 p-2 space-y-1">
                     <div className="font-semibold text-sky-700 dark:text-sky-300">Source Γ<sub>S</sub></div>
                     {sourceEntryMode === 'polar' ? (
@@ -1245,7 +1245,7 @@ export function CascadedNoiseAnalysisSection({
                   </div>
 
                   {pt.equivalentNoiseParameters && (
-                    <div className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/30 p-2 text-[9.5px] text-[var(--ml-text-muted)]">
+                    <div className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/30 p-2 text-xs text-[var(--ml-text-muted)]">
                       <div>
                         <strong>Equivalent Parameters:</strong>{' '}
                         {pt.equivalentNoiseParameters.status === 'valid'
@@ -1262,7 +1262,7 @@ export function CascadedNoiseAnalysisSection({
 
           {/* C. Frequency Response Plot */}
           <div className="space-y-1.5">
-            <h4 className="text-[11px] font-bold uppercase tracking-wide text-[var(--ml-text-muted)]">
+            <h4 className="text-xs font-bold uppercase tracking-wide text-[var(--ml-text-muted)]">
               C. Broadband Frequency Response
             </h4>
             <CascadeFrequencyPlot
@@ -1273,7 +1273,7 @@ export function CascadedNoiseAnalysisSection({
           </div>
 
           {/* Assumptions */}
-          <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 p-2.5 text-[10px] text-[var(--ml-text-muted)]">
+          <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 p-2.5 text-xs text-[var(--ml-text-muted)]">
             <div className="mb-1 flex items-center gap-1 font-semibold text-[var(--ml-text-primary)]">
               <Info className="h-3.5 w-3.5" />
               Physical &amp; Mathematical Distinctions

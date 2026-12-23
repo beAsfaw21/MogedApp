@@ -184,7 +184,7 @@ export function MeasurementsAnalysisView({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setCategoryFilter(opt.id)}
-                className={`inline-flex min-h-[24px] items-center rounded border px-2 text-[10.5px] font-medium transition-colors cursor-pointer ${
+                className={`inline-flex min-h-[24px] items-center rounded border px-2 text-xs font-medium transition-colors cursor-pointer ${
                   active
                     ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] font-semibold'
                     : 'border-transparent text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-surface)] hover:text-[var(--ml-text-primary)]'
@@ -198,7 +198,7 @@ export function MeasurementsAnalysisView({
             type="button"
             aria-pressed={categoryFilter === 'link-analysis'}
             onClick={() => setCategoryFilter('link-analysis')}
-            className={`inline-flex min-h-[24px] items-center rounded border px-2 text-[10.5px] font-medium transition-colors cursor-pointer ${
+            className={`inline-flex min-h-[24px] items-center rounded border px-2 text-xs font-medium transition-colors cursor-pointer ${
               categoryFilter === 'link-analysis'
                 ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] font-semibold'
                 : 'border-transparent text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-surface)] hover:text-[var(--ml-text-primary)]'
@@ -210,13 +210,13 @@ export function MeasurementsAnalysisView({
 
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           {otherNodes.length > 0 && (
-            <label className="inline-flex items-center gap-1 text-[10.5px] text-[var(--ml-text-muted)]">
+            <label className="inline-flex items-center gap-1 text-xs text-[var(--ml-text-muted)]">
               <span className="hidden sm:inline font-medium">Compare vs</span>
               <select
                 aria-label="Reference stage for link comparison"
                 value={referenceNodeOverride}
                 onChange={(e) => setReferenceNodeOverride(e.target.value)}
-                className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10.5px] !rounded max-w-[140px]"
+                className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-xs !rounded max-w-[140px]"
               >
                 <option value="auto">Auto upstream</option>
                 {otherNodes.map((n) => (
@@ -232,7 +232,7 @@ export function MeasurementsAnalysisView({
             type="button"
             onClick={handleExportCsv}
             title="Export measurements and parameters as CSV"
-            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
+            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
           >
             <Download className="h-3 w-3" aria-hidden="true" />
             <span>CSV</span>
@@ -242,7 +242,7 @@ export function MeasurementsAnalysisView({
             type="button"
             onClick={handlePrintReport}
             title="Open printable engineering report"
-            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
+            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
           >
             <Printer className="h-3 w-3" aria-hidden="true" />
             <span className="hidden sm:inline">Report</span>
@@ -259,7 +259,7 @@ export function MeasurementsAnalysisView({
       ) : (
         <>
       {/* Basis header */}
-      <p className="text-[10.5px] text-[var(--ml-text-muted)]">
+      <p className="text-xs text-[var(--ml-text-muted)]">
         <strong className="text-[var(--ml-text-primary)]">{analysis.nodeName}</strong> · fs ={' '}
         {simulationResult.config.sampleRateHz} Hz · N = {simulationResult.config.sampleCount} · Δf ={' '}
         {simulationResult.config.dfHz.toFixed(2)} Hz ·{' '}
@@ -276,15 +276,15 @@ export function MeasurementsAnalysisView({
           categoryFilter === 'impedance' ||
           categoryFilter === 'matching') && (
           <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] px-2.5 py-2 space-y-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--ml-text-primary)]">
               <span>Physical Impedance, Power &amp; Matching</span>
-              <span className="font-mono text-[10.5px] font-normal text-[var(--ml-text-muted)]">
+              <span className="font-mono text-xs font-normal text-[var(--ml-text-muted)]">
                 Real resistance only (X = 0)
               </span>
             </div>
 
             {analysis.physicalPower && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10.5px] tabular-nums">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs tabular-nums">
                 <div>
                   <span className="text-[var(--ml-text-muted)]">P ({analysis.physicalPower.impedanceOhm} Ω): </span>
                   <strong>{analysis.physicalPower.powerW.toFixed(6)} W</strong>
@@ -313,7 +313,7 @@ export function MeasurementsAnalysisView({
             )}
 
             {analysis.theveninTransfer && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 border-t border-[var(--ml-border-subtle)] pt-1.5 font-mono text-[10.5px] tabular-nums">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 border-t border-[var(--ml-border-subtle)] pt-1.5 font-mono text-xs tabular-nums">
                 <div>
                   <span className="text-[var(--ml-text-muted)]">Thevenin V_L: </span>
                   <strong>{analysis.theveninTransfer.loadVoltageVrms.toFixed(4)} Vrms</strong>
@@ -334,7 +334,7 @@ export function MeasurementsAnalysisView({
             )}
 
             {analysis.matching && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border-t border-[var(--ml-border-subtle)] pt-1.5 font-mono text-[10.5px] tabular-nums">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border-t border-[var(--ml-border-subtle)] pt-1.5 font-mono text-xs tabular-nums">
                 <div>
                   <span className="text-[var(--ml-text-muted)]">Γ: </span>
                   <strong>{analysis.matching.reflectionCoefficient.toFixed(4)}</strong>
@@ -367,7 +367,7 @@ export function MeasurementsAnalysisView({
       {/* Modulation breakdown strip when applicable */}
       {analysis.modulation && (categoryFilter === 'all' || categoryFilter === 'modulation') && (
         <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] px-2.5 py-2 space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--ml-text-primary)]">
             <span>
               {analysis.modulation.scheme === 'conventional-am'
                 ? 'Conventional AM (DSB-LC) Analysis'
@@ -377,13 +377,13 @@ export function MeasurementsAnalysisView({
                 ? `SSB (${analysis.modulation.targetSideband.toUpperCase()}) Analysis`
                 : 'FM Modulation Analysis'}
             </span>
-            <span className="font-mono text-[10.5px] font-normal text-[var(--ml-text-muted)]">
+            <span className="font-mono text-xs font-normal text-[var(--ml-text-muted)]">
               fc = {analysis.modulation.carrierFreqHz.toFixed(1)} Hz
             </span>
           </div>
 
           {analysis.modulation.scheme === 'conventional-am' && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10.5px] tabular-nums">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs tabular-nums">
               <div>
                 <span className="text-[var(--ml-text-muted)]">Pc: </span>
                 <strong>{analysis.modulation.carrierPowerV2.toFixed(4)} V²</strong>
@@ -410,7 +410,7 @@ export function MeasurementsAnalysisView({
           )}
 
           {analysis.modulation.scheme === 'dsb-sc' && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-[10.5px] tabular-nums">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs tabular-nums">
               <div>
                 <span className="text-[var(--ml-text-muted)]">Carrier supp.: </span>
                 <strong>
@@ -435,7 +435,7 @@ export function MeasurementsAnalysisView({
           )}
 
           {analysis.modulation.scheme === 'ssb' && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-[10.5px] tabular-nums">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs tabular-nums">
               <div>
                 <span className="text-[var(--ml-text-muted)]">Rejection: </span>
                 <strong>
@@ -456,7 +456,7 @@ export function MeasurementsAnalysisView({
           )}
 
           {analysis.modulation.scheme === 'fm' && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10.5px] tabular-nums">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs tabular-nums">
               <div>
                 <span className="text-[var(--ml-text-muted)]">Δf: </span>
                 <strong>
@@ -492,24 +492,24 @@ export function MeasurementsAnalysisView({
             </div>
           )}
 
-          <p className="text-[10px] text-[var(--ml-text-muted)]">{analysis.modulation.assumptions}</p>
+          <p className="text-xs text-[var(--ml-text-muted)]">{analysis.modulation.assumptions}</p>
         </div>
       )}
 
       {/* Stage / Link summary strip */}
       {analysis.link && (categoryFilter === 'all' || categoryFilter === 'link') && (
         <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)] px-2.5 py-2 space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[var(--ml-text-primary)]">
               Stage Link Comparison
               {analysis.link.referenceNodeName ? ` (${analysis.link.referenceNodeName} → ${analysis.link.targetNodeName})` : ''}
             </span>
-            <span className="font-mono text-[10.5px] text-[var(--ml-accent-text)]">
+            <span className="font-mono text-xs text-[var(--ml-accent-text)]">
               {analysis.link.qualitySummary}
             </span>
           </div>
           {analysis.link.available ? (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10.5px] tabular-nums">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs tabular-nums">
               <div>
                 <span className="text-[var(--ml-text-muted)]">RMS in→out: </span>
                 <strong>
@@ -542,7 +542,7 @@ export function MeasurementsAnalysisView({
               </div>
             </div>
           ) : (
-            <p className="text-[10.5px] text-[var(--ml-text-muted)]">
+            <p className="text-xs text-[var(--ml-text-muted)]">
               {analysis.link.unavailableReason}
             </p>
           )}
@@ -554,11 +554,11 @@ export function MeasurementsAnalysisView({
         analysis.filter.toneMeasurements.length > 0 &&
         (categoryFilter === 'all' || categoryFilter === 'filter') && (
           <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)] px-2.5 py-2 space-y-1">
-            <div className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+            <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
               Filter Tone Attenuation (Order-{analysis.filter.order} {analysis.filter.filterType})
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[380px] border-collapse text-left font-mono text-[10.5px]">
+              <table className="w-full min-w-[380px] border-collapse text-left font-mono text-xs">
                 <thead>
                   <tr className="border-b border-[var(--ml-border-subtle)] text-[var(--ml-text-muted)]">
                     <th className="py-1 pr-2">Freq (Hz)</th>
@@ -604,7 +604,7 @@ export function MeasurementsAnalysisView({
               <tr>
                 <td
                   colSpan={6}
-                  className="py-4 text-center text-[11px] text-[var(--ml-text-muted)]"
+                  className="py-4 text-center text-xs text-[var(--ml-text-muted)]"
                 >
                   {categoryFilter === 'physical-power' ||
                   categoryFilter === 'voltage-current' ||
@@ -647,16 +647,16 @@ export function MeasurementsAnalysisView({
                     <td className="py-1 pr-3 font-mono text-[var(--ml-text-muted)]">{m.unit}</td>
                     <td className="py-1 pr-3">
                       <span
-                        className={`inline-flex items-center rounded border px-1.5 py-0 font-mono text-[9.5px] font-semibold ${badge.className}`}
+                        className={`inline-flex items-center rounded border px-1.5 py-0 font-mono text-xs font-semibold ${badge.className}`}
                       >
                         {badge.label}
                       </span>
                     </td>
-                    <td className="py-1 text-[11px] text-[var(--ml-text-muted)]">{m.basis}</td>
+                    <td className="py-1 text-xs text-[var(--ml-text-muted)]">{m.basis}</td>
                   </tr>
                   {isOpen && (
                     <tr className="bg-[var(--ml-bg-subtle)]/50">
-                      <td colSpan={6} className="px-6 py-2 text-[10.5px] space-y-1">
+                      <td colSpan={6} className="px-6 py-2 text-xs space-y-1">
                         <div>
                           <span className="font-semibold text-[var(--ml-text-primary)]">Formula: </span>
                           <code className="font-mono text-[var(--ml-accent-text)]">
@@ -693,11 +693,11 @@ export function MeasurementsAnalysisView({
       {/* Theoretical Comparisons (if any) */}
       {allComparisons.length > 0 && categoryFilter === 'all' && (
         <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)] px-2.5 py-2 space-y-1">
-          <div className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+          <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
             Theoretical vs Numerical Comparisons
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[460px] border-collapse text-left font-mono text-[10.5px]">
+            <table className="w-full min-w-[460px] border-collapse text-left font-mono text-xs">
               <thead>
                 <tr className="border-b border-[var(--ml-border-subtle)] text-[var(--ml-text-muted)]">
                   <th className="py-1 pr-2 font-sans font-medium">Parameter</th>
@@ -748,11 +748,11 @@ export function MeasurementsAnalysisView({
       {/* Warnings & Approximation Notes */}
       {analysis.warnings.length > 0 && (
         <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-2 space-y-1">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-amber-800 dark:text-amber-200">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-200">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Measurement Diagnostics &amp; Limitations</span>
           </div>
-          <ul className="space-y-0.5 text-[10.5px] text-amber-900 dark:text-amber-100 list-disc list-inside">
+          <ul className="space-y-0.5 text-xs text-amber-900 dark:text-amber-100 list-disc list-inside">
             {analysis.warnings.slice(0, 5).map((w, idx) => (
               <li key={idx}>{w}</li>
             ))}

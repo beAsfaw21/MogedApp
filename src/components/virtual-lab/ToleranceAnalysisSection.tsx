@@ -94,8 +94,8 @@ function HistogramCard({
   if (bins.length === 0) {
     return (
       <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5">
-        <div className="text-[9px] font-semibold text-[var(--ml-text-primary)]">{title}</div>
-        <div className="flex h-[84px] items-center justify-center text-[9px] text-[var(--ml-text-muted)]">
+        <div className="text-xs font-semibold text-[var(--ml-text-primary)]">{title}</div>
+        <div className="flex h-[84px] items-center justify-center text-xs text-[var(--ml-text-muted)]">
           No finite valid samples available (invalid: {stats.invalidCount}, non-finite: {stats.nonFiniteCount}).
         </div>
       </div>
@@ -115,9 +115,9 @@ function HistogramCard({
 
   return (
     <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5">
-      <div className="flex items-center justify-between gap-1 text-[9px] mb-0.5">
+      <div className="flex items-center justify-between gap-1 text-xs mb-0.5">
         <span className="font-semibold text-[var(--ml-text-primary)]">{title}</span>
-        <span className="font-mono text-[8.5px] text-[var(--ml-text-muted)]">
+        <span className="font-mono text-xs text-[var(--ml-text-muted)]">
           n={stats.validCount}
           {stats.nonFiniteCount > 0 ? ` · ${stats.nonFiniteCount} non-finite` : ''}
         </span>
@@ -270,13 +270,13 @@ export function ToleranceAnalysisSection({
   ];
 
   return (
-    <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/20 p-2.5 space-y-2.5 text-[10px]">
+    <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/20 p-2.5 space-y-2.5 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+          <h4 className="text-xs font-semibold text-[var(--ml-text-primary)]">
             Tolerance &amp; Robustness (E-Series, Monte Carlo, Sensitivity &amp; Yield)
           </h4>
-          <p className="text-[9.5px] text-[var(--ml-text-muted)]">
+          <p className="text-xs text-[var(--ml-text-muted)]">
             Re-evaluates actual ABCD matrices, S-parameters, bandwidth &amp; Bosma thermal noise per sample. Nominal values are never modified silently.
           </p>
         </div>
@@ -284,7 +284,7 @@ export function ToleranceAnalysisSection({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[9.5px] font-medium text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 py-1 text-xs font-medium text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
           >
             <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
             <span>Reset</span>
@@ -292,7 +292,7 @@ export function ToleranceAnalysisSection({
           <button
             type="button"
             onClick={handleRun}
-            className="inline-flex items-center gap-1 rounded bg-[var(--ml-accent)] px-2.5 py-1 text-[9.5px] font-semibold text-[var(--ml-on-accent)] hover:bg-[var(--ml-accent-hover)] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded bg-[var(--ml-accent)] px-2.5 py-1 text-xs font-semibold text-[var(--ml-on-accent)] hover:bg-[var(--ml-accent-hover)] cursor-pointer"
           >
             <Play className="h-2.5 w-2.5" aria-hidden="true" />
             <span>Run Tolerance Analysis</span>
@@ -301,7 +301,7 @@ export function ToleranceAnalysisSection({
       </div>
 
       {/* Run Settings */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 text-[9.5px]">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 text-xs">
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-muted)]">Seed (deterministic)</span>
           <input
@@ -309,7 +309,7 @@ export function ToleranceAnalysisSection({
             step={1}
             value={toleranceConfig.seed}
             onChange={(e) => markDirty({ ...toleranceConfig, seed: Math.trunc(Number(e.target.value) || 0) })}
-            className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[9.5px] font-mono"
+            className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono"
           />
         </label>
         <label className="space-y-0.5">
@@ -329,7 +329,7 @@ export function ToleranceAnalysisSection({
                 ),
               })
             }
-            className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[9.5px] font-mono"
+            className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono"
           />
         </label>
         <label className="space-y-0.5">
@@ -349,7 +349,7 @@ export function ToleranceAnalysisSection({
                 ),
               })
             }
-            className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[9.5px] font-mono"
+            className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono"
           />
         </label>
         <label className="space-y-0.5">
@@ -366,14 +366,14 @@ export function ToleranceAnalysisSection({
                 sensitivityPerturbationPct: Math.max(0.1, Math.min(20, Number(e.target.value) || 1)),
               })
             }
-            className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[9.5px] font-mono"
+            className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono"
           />
         </label>
       </div>
 
       {/* Per-Component Tolerance Table */}
       <div className="overflow-x-auto rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)]">
-        <table className="w-full text-left text-[9px] border-collapse">
+        <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 text-[var(--ml-text-muted)]">
               <th className="py-1 px-1.5">On</th>
@@ -402,7 +402,7 @@ export function ToleranceAnalysisSection({
                   </td>
                   <td className="py-1 px-1.5">
                     <div className="font-semibold text-[var(--ml-text-primary)]">{entry.elementLabel}</div>
-                    <div className="font-mono text-[8.5px] text-[var(--ml-text-muted)]">
+                    <div className="font-mono text-xs text-[var(--ml-text-muted)]">
                       {fmtEngineeringValue(entry.nominalValue, entry.unit)}
                     </div>
                   </td>
@@ -420,7 +420,7 @@ export function ToleranceAnalysisSection({
                               : { mode: 'absolute', absolute: prev.nominalValue * 0.05 },
                         }));
                       }}
-                      className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 text-[9px]"
+                      className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 text-xs"
                     >
                       <option value="percentage">% Rel</option>
                       <option value="absolute">Abs ({entry.unit})</option>
@@ -441,7 +441,7 @@ export function ToleranceAnalysisSection({
                             tolerance: { mode: 'percentage', percent: Math.max(0, Number(e.target.value) || 0) },
                           }))
                         }
-                        className="w-14 rounded border border-[var(--ml-border)] px-1 py-0.5 font-mono text-[9px]"
+                        className="w-14 rounded border border-[var(--ml-border)] px-1 py-0.5 font-mono text-xs"
                       />
                     ) : (
                       <input
@@ -456,7 +456,7 @@ export function ToleranceAnalysisSection({
                             tolerance: { mode: 'absolute', absolute: Math.max(0, Number(e.target.value) || 0) },
                           }))
                         }
-                        className="w-20 rounded border border-[var(--ml-border)] px-1 py-0.5 font-mono text-[9px]"
+                        className="w-20 rounded border border-[var(--ml-border)] px-1 py-0.5 font-mono text-xs"
                       />
                     )}
                   </td>
@@ -475,7 +475,7 @@ export function ToleranceAnalysisSection({
                                 : { type: 'normal-truncated', sigmaDivisor: 3, truncationSigma: 3 },
                           }));
                         }}
-                        className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 text-[9px]"
+                        className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 text-xs"
                       >
                         <option value="uniform">Uniform</option>
                         <option value="normal-truncated">Normal (±3σ trunc)</option>
@@ -495,7 +495,7 @@ export function ToleranceAnalysisSection({
                             usePreferredAsCenter: v === '' ? false : prev.usePreferredAsCenter,
                           }));
                         }}
-                        className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 text-[9px]"
+                        className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 text-xs"
                       >
                         {E_SERIES_OPTIONS.map((o) => (
                           <option key={o.label} value={o.value}>
@@ -505,7 +505,7 @@ export function ToleranceAnalysisSection({
                       </select>
                       {eSel?.ok && (
                         <>
-                          <label className="inline-flex items-center gap-0.5 text-[8px] text-[var(--ml-text-muted)]">
+                          <label className="inline-flex items-center gap-0.5 text-xs text-[var(--ml-text-muted)]">
                             <input
                               type="checkbox"
                               checked={Boolean(entry.usePreferredAsCenter)}
@@ -518,7 +518,7 @@ export function ToleranceAnalysisSection({
                             />
                             <span>center</span>
                           </label>
-                          <div className="w-full font-mono text-[8px] text-[var(--ml-text-secondary)]">
+                          <div className="w-full font-mono text-xs text-[var(--ml-text-secondary)]">
                             {fmtEngineeringValue(eSel.selectedValue, entry.unit)} ({eSel.relativeDeviationPct >= 0 ? '+' : ''}
                             {eSel.relativeDeviationPct.toFixed(2)}%)
                           </div>
@@ -535,10 +535,10 @@ export function ToleranceAnalysisSection({
 
       {/* Acceptance Criteria */}
       <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
-        <div className="font-semibold text-[9.5px] text-[var(--ml-text-primary)]">
+        <div className="font-semibold text-xs text-[var(--ml-text-primary)]">
           Manufacturing Acceptance Criteria (Simultaneous Yield Gates)
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 text-[9px]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 text-xs">
           {toleranceConfig.acceptanceCriteria.map((crit) => (
             <label
               key={crit.id}
@@ -577,7 +577,7 @@ export function ToleranceAnalysisSection({
                       ),
                     });
                   }}
-                  className="w-14 rounded border border-[var(--ml-border)] px-1 py-0.5 text-[8.5px]"
+                  className="w-14 rounded border border-[var(--ml-border)] px-1 py-0.5 text-xs"
                 />
                 <span className="text-[var(--ml-text-muted)]">{crit.unit === 'Hz' ? 'MHz' : 'dB'}</span>
               </span>
@@ -588,13 +588,13 @@ export function ToleranceAnalysisSection({
 
       {/* Results Area */}
       {!result && (
-        <div className="rounded border border-dashed border-[var(--ml-border)] px-3 py-2 text-center text-[9.5px] text-[var(--ml-text-muted)]">
+        <div className="rounded border border-dashed border-[var(--ml-border)] px-3 py-2 text-center text-xs text-[var(--ml-text-muted)]">
           Configure tolerances, E-series selections, seed, and yield gates above, then click <strong>Run Tolerance Analysis</strong> to evaluate actual RF networks.
         </div>
       )}
 
       {result && !result.ok && (
-        <div role="alert" className="rounded border border-rose-500/40 bg-rose-500/10 p-2 text-[9.5px] text-rose-800 dark:text-rose-200 space-y-0.5">
+        <div role="alert" className="rounded border border-rose-500/40 bg-rose-500/10 p-2 text-xs text-rose-800 dark:text-rose-200 space-y-0.5">
           <div className="font-semibold">Configuration Validation Error</div>
           {result.errors.map((err, i) => (
             <div key={i}>• {err}</div>
@@ -605,7 +605,7 @@ export function ToleranceAnalysisSection({
       {result && result.ok && (
         <div className="space-y-2.5">
           {isStale && (
-            <div className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[9px] text-amber-800 dark:text-amber-200">
+            <div className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs text-amber-800 dark:text-amber-200">
               Parameters changed since the last run — click <strong>Run Tolerance Analysis</strong> to refresh results.
             </div>
           )}
@@ -619,7 +619,7 @@ export function ToleranceAnalysisSection({
                 ) : (
                   <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
                 )}
-                <span className="text-[10.5px] font-semibold text-[var(--ml-text-primary)]">
+                <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
                   Estimated Manufacturing Yield:{' '}
                   <span className="font-mono text-[var(--ml-accent-text)]">
                     {result.yield.estimatedYieldPct !== null
@@ -628,16 +628,16 @@ export function ToleranceAnalysisSection({
                   </span>
                 </span>
               </div>
-              <div className="font-mono text-[9px] text-[var(--ml-text-secondary)]">
+              <div className="font-mono text-xs text-[var(--ml-text-secondary)]">
                 {result.yield.passingSamples} pass · {result.yield.failingSamples} fail · {result.yield.validSamples} valid · {result.yield.invalidSamples} invalid · seed={result.seedUsed}
               </div>
             </div>
-            <p className="text-[8.5px] text-[var(--ml-text-muted)]">
+            <p className="text-xs text-[var(--ml-text-muted)]">
               {result.yield.assumptionsNote}
             </p>
             {result.yield.perCriterion.length > 0 && (
               <div className="overflow-x-auto">
-                <table className="w-full text-left font-mono text-[9px] border-collapse">
+                <table className="w-full text-left font-mono text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-[var(--ml-border-subtle)] text-[var(--ml-text-muted)]">
                       <th className="py-0.5 pr-2">Criterion</th>
@@ -668,7 +668,7 @@ export function ToleranceAnalysisSection({
 
           {/* Warnings */}
           {result.warnings.length > 0 && (
-            <div className="rounded border border-amber-500/30 bg-amber-500/10 p-1.5 text-[9px] text-amber-900 dark:text-amber-200 space-y-0.5">
+            <div className="rounded border border-amber-500/30 bg-amber-500/10 p-1.5 text-xs text-amber-900 dark:text-amber-200 space-y-0.5">
               {result.warnings.map((w, i) => (
                 <div key={i}>• {w}</div>
               ))}
@@ -677,11 +677,11 @@ export function ToleranceAnalysisSection({
 
           {/* Statistical Summary Table */}
           <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
-            <div className="font-semibold text-[9.5px] text-[var(--ml-text-primary)]">
+            <div className="font-semibold text-xs text-[var(--ml-text-primary)]">
               Nominal vs. Tolerance-Varied Statistical Summary (Valid Samples Only)
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left font-mono text-[9px] border-collapse">
+              <table className="w-full text-left font-mono text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--ml-border-subtle)] text-[var(--ml-text-muted)]">
                     <th className="py-0.5 pr-2">Metric</th>
@@ -748,7 +748,7 @@ export function ToleranceAnalysisSection({
 
           {/* Nominal vs Tolerance-Varied Box-and-Whisker Comparison (dB Metrics) */}
           <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[9px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[var(--ml-text-primary)]">
                 Nominal vs. Varied Range (Min–Max, P5–P95 box, P50 tick, Nominal red diamond)
               </span>
@@ -758,7 +758,7 @@ export function ToleranceAnalysisSection({
                 const st = result.statistics[mKey];
                 if (st.validCount === 0 || st.min === null || st.max === null || st.p5 === null || st.p95 === null || st.p50 === null) {
                   return (
-                    <div key={mKey} className="rounded border border-[var(--ml-border-subtle)]/70 px-2 py-1 text-[8.5px] text-[var(--ml-text-muted)]">
+                    <div key={mKey} className="rounded border border-[var(--ml-border-subtle)]/70 px-2 py-1 text-xs text-[var(--ml-text-muted)]">
                       {st.label}: unavailable ({st.invalidCount} invalid, {st.nonFiniteCount} non-finite)
                     </div>
                   );
@@ -769,7 +769,7 @@ export function ToleranceAnalysisSection({
                 const pct = (v: number) => Math.max(2, Math.min(98, ((v - lo) / span) * 96 + 2));
                 return (
                   <div key={mKey} className="space-y-0.5">
-                    <div className="flex justify-between font-mono text-[8.5px]">
+                    <div className="flex justify-between font-mono text-xs">
                       <span className="font-sans text-[var(--ml-text-secondary)]">{st.label}</span>
                       <span className="text-[var(--ml-text-muted)]">
                         {st.min.toFixed(2)} … {st.max.toFixed(2)} dB
@@ -807,14 +807,14 @@ export function ToleranceAnalysisSection({
             {/* Sensitivity Ranking */}
             <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-[9.5px] text-[var(--ml-text-primary)]">
+                <span className="font-semibold text-xs text-[var(--ml-text-primary)]">
                   Local Sensitivity Ranking S<sub>y,x</sub>
                 </span>
                 <select
                   aria-label="Sensitivity metric"
                   value={sensitivityMetric}
                   onChange={(e) => setSensitivityMetric(e.target.value as ToleranceMetricKey)}
-                  className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 text-[8.5px]"
+                  className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 px-1 py-0.5 text-xs"
                 >
                   <option value="returnLossDb">Return Loss</option>
                   <option value="insertionLossDb">Insertion Loss</option>
@@ -824,7 +824,7 @@ export function ToleranceAnalysisSection({
                 </select>
               </div>
               {rankedSensitivity.length === 0 ? (
-                <p className="text-[9px] text-[var(--ml-text-muted)]">
+                <p className="text-xs text-[var(--ml-text-muted)]">
                   Normalized sensitivity unavailable for this metric (e.g., exact ideal match RL = ∞ dB or zero nominal output).
                 </p>
               ) : (
@@ -835,7 +835,7 @@ export function ToleranceAnalysisSection({
                       const val = s.normalizedSensitivity!;
                       const widthPct = (Math.abs(val) / maxAbs) * 100;
                       return (
-                        <div key={`${s.elementId}-${s.parameter}-${s.metric}`} className="space-y-0.5 text-[8.5px]">
+                        <div key={`${s.elementId}-${s.parameter}-${s.metric}`} className="space-y-0.5 text-xs">
                           <div className="flex justify-between font-mono">
                             <span className="font-sans text-[var(--ml-text-primary)] truncate">
                               {s.elementLabel} ({s.parameter})
@@ -856,7 +856,7 @@ export function ToleranceAnalysisSection({
                   })()}
                 </div>
               )}
-              <p className="text-[8px] text-[var(--ml-text-muted)]">
+              <p className="text-xs text-[var(--ml-text-muted)]">
                 Local finite-difference derivative around nominal (Δ = {toleranceConfig.sensitivityPerturbationPct ?? 1}%). Distinct from global Monte Carlo correlation.
               </p>
             </div>
@@ -864,11 +864,11 @@ export function ToleranceAnalysisSection({
             {/* Worst-Case Corners */}
             <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-1">
-                <span className="font-semibold text-[9.5px] text-[var(--ml-text-primary)]">
+                <span className="font-semibold text-xs text-[var(--ml-text-primary)]">
                   Worst-Case Corner Analysis
                 </span>
                 <span
-                  className={`rounded px-1.5 py-0.5 text-[8px] font-medium ${
+                  className={`rounded px-1.5 py-0.5 text-xs font-medium ${
                     result.worstCase.isExhaustiveGlobalSearch
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                       : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
@@ -877,9 +877,9 @@ export function ToleranceAnalysisSection({
                   {result.worstCase.isExhaustiveGlobalSearch ? 'Exhaustive' : 'Bounded (Non-Exhaustive)'} · {result.worstCase.evaluatedCornerCount}/{result.worstCase.totalPossibleCorners}
                 </span>
               </div>
-              <p className="text-[8.5px] text-[var(--ml-text-muted)]">{result.worstCase.strategyDescription}</p>
+              <p className="text-xs text-[var(--ml-text-muted)]">{result.worstCase.strategyDescription}</p>
               <div className="overflow-x-auto">
-                <table className="w-full text-left font-mono text-[8.5px] border-collapse">
+                <table className="w-full text-left font-mono text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-[var(--ml-border-subtle)] text-[var(--ml-text-muted)]">
                       <th className="py-0.5 pr-1">Metric</th>
@@ -906,11 +906,11 @@ export function ToleranceAnalysisSection({
 
           {/* Invalid Sample Diagnostics */}
           {result.invalidSampleCount > 0 && (
-            <div className="rounded border border-rose-500/35 bg-rose-500/10 p-2 text-[9px] text-rose-900 dark:text-rose-200 space-y-1">
+            <div className="rounded border border-rose-500/35 bg-rose-500/10 p-2 text-xs text-rose-900 dark:text-rose-200 space-y-1">
               <div className="font-semibold">
                 Invalid / Singular Samples ({result.invalidSampleCount} excluded from statistics &amp; yield denominator)
               </div>
-              <ul className="list-disc pl-4 space-y-0.5 font-mono text-[8.5px]">
+              <ul className="list-disc pl-4 space-y-0.5 font-mono text-xs">
                 {Object.entries(result.invalidReasonCounts).map(([reason, count]) => (
                   <li key={reason}>
                     {count}× {reason}
@@ -921,7 +921,7 @@ export function ToleranceAnalysisSection({
           )}
 
           {/* Assumptions & Limitations */}
-          <details className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[8.5px] text-[var(--ml-text-secondary)]">
+          <details className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1 text-xs text-[var(--ml-text-secondary)]">
             <summary className="inline-flex items-center gap-1 cursor-pointer font-semibold text-[var(--ml-text-primary)]">
               <Info className="h-2.5 w-2.5" aria-hidden="true" />
               <span>Tolerance Assumptions, Distribution Definitions &amp; Limitations</span>

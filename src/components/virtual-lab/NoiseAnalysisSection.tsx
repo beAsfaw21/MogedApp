@@ -280,12 +280,12 @@ export function NoiseAnalysisSection({
       {/* Header & Provenance */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          <h3 className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+          <h3 className="text-xs font-semibold text-[var(--ml-text-primary)]">
             RF Noise Analysis &amp; Constant-NF Circles
           </h3>
           {noiseDataset ? (
             <span
-              className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold ${
+              className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${
                 noiseDataset.sourceKind === 'imported-csv'
                   ? 'bg-sky-500/15 text-sky-800 dark:text-sky-200 border border-sky-500/30'
                   : 'bg-violet-500/15 text-violet-800 dark:text-violet-200 border border-violet-500/30'
@@ -294,7 +294,7 @@ export function NoiseAnalysisSection({
               {noiseDataset.sourceKind === 'imported-csv' ? 'Imported CSV' : 'Manual Entry'}
             </span>
           ) : (
-            <span className="rounded-full border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-[9.5px] font-medium text-[var(--ml-text-muted)]">
+            <span className="rounded-full border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-xs font-medium text-[var(--ml-text-muted)]">
               No noise data loaded
             </span>
           )}
@@ -311,7 +311,7 @@ export function NoiseAnalysisSection({
           <button
             type="button"
             onClick={() => csvFileRef.current?.click()}
-            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] cursor-pointer"
           >
             <Upload className="h-3 w-3" aria-hidden="true" />
             Import Noise CSV
@@ -321,7 +321,7 @@ export function NoiseAnalysisSection({
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] cursor-pointer"
               >
                 <Download className="h-3 w-3" aria-hidden="true" />
                 Export CSV
@@ -333,7 +333,7 @@ export function NoiseAnalysisSection({
                   onChangeNoiseSelectedIdx(0);
                   setCsvFeedback(null);
                 }}
-                className="inline-flex items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2 py-0.5 text-[10px] text-[var(--ml-text-muted)] hover:text-rose-600 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2 py-0.5 text-xs text-[var(--ml-text-muted)] hover:text-rose-600 cursor-pointer"
               >
                 <Trash2 className="h-3 w-3" aria-hidden="true" />
                 Clear
@@ -344,18 +344,18 @@ export function NoiseAnalysisSection({
       </div>
 
       {/* Honest scientific notice */}
-      <div className="flex items-start gap-1.5 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/60 px-2 py-1.5 text-[10px] text-[var(--ml-text-secondary)]">
+      <div className="flex items-start gap-1.5 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/60 px-2 py-1.5 text-xs text-[var(--ml-text-secondary)]">
         <Info className="mt-0.5 h-3 w-3 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
         <p className="leading-snug">
           Enter measured or datasheet noise parameters (F<sub>min</sub>, Γ<sub>opt</sub>, R<sub>n</sub>) manually or import a CSV with header{' '}
-          <code className="font-mono text-[9.5px]">{NOISE_CSV_FORMAT_DOC}</code> (distinct from Touchstone <code className="font-mono">.s2p</code>). Noise parameters are never invented from S-parameters.
+          <code className="font-mono text-xs">{NOISE_CSV_FORMAT_DOC}</code> (distinct from Touchstone <code className="font-mono">.s2p</code>). Noise parameters are never invented from S-parameters.
         </p>
       </div>
 
       {/* CSV import feedback */}
       {csvFeedback && (
         <div
-          className={`rounded-lg border px-2.5 py-1.5 text-[10px] space-y-0.5 ${
+          className={`rounded-lg border px-2.5 py-1.5 text-xs space-y-0.5 ${
             csvFeedback.kind === 'error'
               ? 'border-rose-500/40 bg-rose-500/10 text-rose-900 dark:text-rose-200'
               : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
@@ -379,7 +379,7 @@ export function NoiseAnalysisSection({
       {/* Manual Noise Parameter Record Entry */}
       <details
         open={!noiseDataset}
-        className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 px-2.5 py-1.5 text-[10px]"
+        className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 px-2.5 py-1.5 text-xs"
       >
         <summary className="cursor-pointer font-semibold text-[var(--ml-text-primary)]">
           Manual Noise Parameter Entry (Add / Update Frequency Record)
@@ -387,7 +387,7 @@ export function NoiseAnalysisSection({
         <div className="mt-2 space-y-2">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
             <label className="space-y-0.5">
-              <span className="text-[9.5px] font-medium text-[var(--ml-text-muted)]">Frequency</span>
+              <span className="text-xs font-medium text-[var(--ml-text-muted)]">Frequency</span>
               <div className="flex gap-1">
                 <input
                   type="number"
@@ -395,13 +395,13 @@ export function NoiseAnalysisSection({
                   aria-label="Noise parameter frequency value"
                   value={freqVal}
                   onChange={(e) => setFreqVal(e.target.value)}
-                  className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-[10px] font-mono w-full"
+                  className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-xs font-mono w-full"
                 />
                 <select
                   aria-label="Noise parameter frequency unit"
                   value={freqUnitScale}
                   onChange={(e) => setFreqUnitScale(Number(e.target.value))}
-                  className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-[9.5px]"
+                  className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-xs"
                 >
                   {FREQ_UNITS.map((u) => (
                     <option key={u.label} value={u.scale}>
@@ -413,7 +413,7 @@ export function NoiseAnalysisSection({
             </label>
 
             <label className="space-y-0.5">
-              <span className="text-[9.5px] font-medium text-[var(--ml-text-muted)]">
+              <span className="text-xs font-medium text-[var(--ml-text-muted)]">
                 {fMinMode === 'db' ? 'NFmin (dB)' : 'Fmin (lin)'}
               </span>
               <div className="flex gap-1">
@@ -423,13 +423,13 @@ export function NoiseAnalysisSection({
                   aria-label="Minimum noise parameter value"
                   value={fMinInput}
                   onChange={(e) => setFMinInput(e.target.value)}
-                  className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-[10px] font-mono w-full"
+                  className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-xs font-mono w-full"
                 />
                 <select
                   aria-label="Minimum noise parameter unit mode"
                   value={fMinMode}
                   onChange={(e) => setFMinMode(e.target.value as 'db' | 'linear')}
-                  className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-[9.5px]"
+                  className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-xs"
                 >
                   <option value="db">dB</option>
                   <option value="linear">lin</option>
@@ -438,7 +438,7 @@ export function NoiseAnalysisSection({
             </label>
 
             <label className="space-y-0.5">
-              <span className="text-[9.5px] font-medium text-[var(--ml-text-muted)]">
+              <span className="text-xs font-medium text-[var(--ml-text-muted)]">
                 Γopt ({gammaOptMode === 'polar' ? 'mag' : 're'})
               </span>
               <input
@@ -447,12 +447,12 @@ export function NoiseAnalysisSection({
                 aria-label={gammaOptMode === 'polar' ? 'Gamma opt magnitude' : 'Gamma opt real part'}
                 value={gammaOptA}
                 onChange={(e) => setGammaOptA(e.target.value)}
-                className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-[10px] font-mono w-full"
+                className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-xs font-mono w-full"
               />
             </label>
 
             <label className="space-y-0.5">
-              <span className="text-[9.5px] font-medium text-[var(--ml-text-muted)]">
+              <span className="text-xs font-medium text-[var(--ml-text-muted)]">
                 Γopt ({gammaOptMode === 'polar' ? 'deg' : 'im'})
               </span>
               <div className="flex gap-1">
@@ -462,13 +462,13 @@ export function NoiseAnalysisSection({
                   aria-label={gammaOptMode === 'polar' ? 'Gamma opt phase degrees' : 'Gamma opt imaginary part'}
                   value={gammaOptB}
                   onChange={(e) => setGammaOptB(e.target.value)}
-                  className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-[10px] font-mono w-full"
+                  className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-xs font-mono w-full"
                 />
                 <select
                   aria-label="Gamma opt representation"
                   value={gammaOptMode}
                   onChange={(e) => setGammaOptMode(e.target.value as 'polar' | 'cartesian')}
-                  className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-[9.5px]"
+                  className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-xs"
                 >
                   <option value="polar">∠</option>
                   <option value="cartesian">RI</option>
@@ -477,7 +477,7 @@ export function NoiseAnalysisSection({
             </label>
 
             <label className="space-y-0.5">
-              <span className="text-[9.5px] font-medium text-[var(--ml-text-muted)]">Rn (Ω)</span>
+              <span className="text-xs font-medium text-[var(--ml-text-muted)]">Rn (Ω)</span>
               <input
                 type="number"
                 step="0.5"
@@ -485,12 +485,12 @@ export function NoiseAnalysisSection({
                 aria-label="Equivalent noise resistance Rn in ohms"
                 value={rnInput}
                 onChange={(e) => setRnInput(e.target.value)}
-                className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-[10px] font-mono w-full"
+                className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-xs font-mono w-full"
               />
             </label>
 
             <label className="space-y-0.5">
-              <span className="text-[9.5px] font-medium text-[var(--ml-text-muted)]">Z₀ (Ω)</span>
+              <span className="text-xs font-medium text-[var(--ml-text-muted)]">Z₀ (Ω)</span>
               <div className="flex gap-1">
                 <input
                   type="number"
@@ -499,12 +499,12 @@ export function NoiseAnalysisSection({
                   aria-label="Noise parameter reference impedance Z0 in ohms"
                   value={z0Input}
                   onChange={(e) => setZ0Input(e.target.value)}
-                  className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-[10px] font-mono w-full"
+                  className="ml-input !min-h-[24px] !px-1.5 !py-0 !text-xs font-mono w-full"
                 />
                 <button
                   type="button"
                   onClick={handleAddRecord}
-                  className="inline-flex items-center gap-0.5 rounded bg-[var(--ml-accent)] px-2 py-0.5 text-[10px] font-semibold text-white hover:opacity-90 cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-0.5 rounded bg-[var(--ml-accent)] px-2 py-0.5 text-xs font-semibold text-white hover:opacity-90 cursor-pointer shrink-0"
                 >
                   <Plus className="h-3 w-3" aria-hidden="true" />
                   Add
@@ -514,7 +514,7 @@ export function NoiseAnalysisSection({
           </div>
 
           {formDiagnostics.length > 0 && (
-            <ul className="space-y-0.5 rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-[10px] text-amber-900 dark:text-amber-100 list-disc list-inside">
+            <ul className="space-y-0.5 rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-xs text-amber-900 dark:text-amber-100 list-disc list-inside">
               {formDiagnostics.map((d, i) => (
                 <li key={i}>
                   <strong>{d.severity}:</strong> {d.message}
@@ -530,14 +530,14 @@ export function NoiseAnalysisSection({
       {analysis && activePt && noiseDataset && (
         <div className="space-y-2.5">
           {/* Selected frequency record bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-semibold text-[var(--ml-text-secondary)]">Frequency record:</span>
               <select
                 aria-label="Select noise parameter frequency record"
                 value={safeIdx}
                 onChange={(e) => onChangeNoiseSelectedIdx(Number(e.target.value))}
-                className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10px] font-mono"
+                className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-xs font-mono"
               >
                 {analysis.points.map((p, idx) => (
                   <option key={p.frequencyHz} value={idx}>
@@ -549,13 +549,13 @@ export function NoiseAnalysisSection({
                 <button
                   type="button"
                   onClick={() => handleRemoveRecord(activePt.frequencyHz)}
-                  className="text-[9.5px] text-[var(--ml-text-muted)] hover:text-rose-600 cursor-pointer"
+                  className="text-xs text-[var(--ml-text-muted)] hover:text-rose-600 cursor-pointer"
                 >
                   Remove record
                 </button>
               )}
             </div>
-            <span className="font-mono text-[9.5px] text-[var(--ml-text-muted)]">
+            <span className="font-mono text-xs text-[var(--ml-text-muted)]">
               Z₀ = {noiseDataset.referenceImpedanceOhm} Ω · {analysis.summary.pointCount} record{analysis.summary.pointCount === 1 ? '' : 's'}
             </span>
           </div>
@@ -563,40 +563,40 @@ export function NoiseAnalysisSection({
           {/* KPI Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 px-2 py-1.5">
-              <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">NFmin / Fmin</div>
-              <div className="font-mono text-[11.5px] font-semibold tabular-nums text-[var(--ml-text-primary)]">
+              <div className="text-xs uppercase tracking-wider text-[var(--ml-text-muted)]">NFmin / Fmin</div>
+              <div className="font-mono text-xs font-semibold tabular-nums text-[var(--ml-text-primary)]">
                 {activePt.record.nfMinDb.toFixed(2)} dB
               </div>
-              <div className="font-mono text-[9px] text-[var(--ml-text-muted)]">
+              <div className="font-mono text-xs text-[var(--ml-text-muted)]">
                 F = {activePt.record.fMin.toFixed(4)}
               </div>
             </div>
             <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 px-2 py-1.5">
-              <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">Γopt</div>
-              <div className="font-mono text-[11.5px] font-semibold tabular-nums text-[var(--ml-text-primary)]">
+              <div className="text-xs uppercase tracking-wider text-[var(--ml-text-muted)]">Γopt</div>
+              <div className="font-mono text-xs font-semibold tabular-nums text-[var(--ml-text-primary)]">
                 {activePt.record.gammaOptMag.toFixed(3)} ∠{activePt.record.gammaOptPhaseDeg.toFixed(1)}°
               </div>
-              <div className="font-mono text-[9px] text-[var(--ml-text-muted)]">
+              <div className="font-mono text-xs text-[var(--ml-text-muted)]">
                 {formatComplex(activePt.record.gammaOpt, 3)}
               </div>
             </div>
             <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 px-2 py-1.5">
-              <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">Rn / rn</div>
-              <div className="font-mono text-[11.5px] font-semibold tabular-nums text-[var(--ml-text-primary)]">
+              <div className="text-xs uppercase tracking-wider text-[var(--ml-text-muted)]">Rn / rn</div>
+              <div className="font-mono text-xs font-semibold tabular-nums text-[var(--ml-text-primary)]">
                 {activePt.record.rnOhm.toFixed(2)} Ω
               </div>
-              <div className="font-mono text-[9px] text-[var(--ml-text-muted)]">
+              <div className="font-mono text-xs text-[var(--ml-text-muted)]">
                 rₙ = {activePt.record.rnNormalized.toFixed(3)}
               </div>
             </div>
             <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 px-2 py-1.5">
-              <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">NF(ΓS)</div>
-              <div className="font-mono text-[11.5px] font-semibold tabular-nums text-[var(--ml-text-primary)]">
+              <div className="text-xs uppercase tracking-wider text-[var(--ml-text-muted)]">NF(ΓS)</div>
+              <div className="font-mono text-xs font-semibold tabular-nums text-[var(--ml-text-primary)]">
                 {activePt.evaluation.noiseFigureDb !== null
                   ? `${activePt.evaluation.noiseFigureDb.toFixed(3)} dB`
                   : activePt.evaluation.status}
               </div>
-              <div className="font-mono text-[9px] text-[var(--ml-text-muted)]">
+              <div className="font-mono text-xs text-[var(--ml-text-muted)]">
                 {activePt.evaluation.excessNoiseDb !== null
                   ? `+${activePt.evaluation.excessNoiseDb.toFixed(3)} dB excess`
                   : activePt.evaluation.isGammaSPassive
@@ -607,7 +607,7 @@ export function NoiseAnalysisSection({
           </div>
 
           {/* Source termination ΓS & contour controls */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/35 p-2 text-[10px]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/35 p-2 text-xs">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-1">
                 <span className="font-semibold text-[var(--ml-text-primary)]">Source Termination (ΓS)</span>
@@ -615,14 +615,14 @@ export function NoiseAnalysisSection({
                   <button
                     type="button"
                     onClick={() => onChangeSourceGamma(activePt.record.gammaOpt)}
-                    className="rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-800 dark:text-emerald-200 cursor-pointer"
+                    className="rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-200 cursor-pointer"
                   >
                     Set Γopt
                   </button>
                   <button
                     type="button"
                     onClick={() => onChangeSourceGamma(complex(0, 0))}
-                    className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-[9px] text-[var(--ml-text-secondary)] cursor-pointer"
+                    className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-xs text-[var(--ml-text-secondary)] cursor-pointer"
                   >
                     ΓS = 0
                   </button>
@@ -630,7 +630,7 @@ export function NoiseAnalysisSection({
                     <button
                       type="button"
                       onClick={() => onChangeSourceGamma(comparison.gainOptimal.gammaS!)}
-                      className="rounded border border-orange-500/40 bg-orange-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-orange-800 dark:text-orange-200 cursor-pointer"
+                      className="rounded border border-orange-500/40 bg-orange-500/10 px-1.5 py-0.5 text-xs font-semibold text-orange-800 dark:text-orange-200 cursor-pointer"
                     >
                       Set ΓMS
                     </button>
@@ -640,7 +640,7 @@ export function NoiseAnalysisSection({
                     onClick={() =>
                       setSourceEntryMode((m) => (m === 'polar' ? 'cartesian' : 'polar'))
                     }
-                    className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-[9px] font-mono cursor-pointer"
+                    className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-xs font-mono cursor-pointer"
                   >
                     {sourceEntryMode === 'polar' ? '∠' : 'RI'}
                   </button>
@@ -649,7 +649,7 @@ export function NoiseAnalysisSection({
               {sourceEntryMode === 'polar' ? (
                 <div className="grid grid-cols-2 gap-1.5 font-mono">
                   <label className="flex items-center gap-1">
-                    <span className="text-[9.5px] text-[var(--ml-text-muted)]">|ΓS|</span>
+                    <span className="text-xs text-[var(--ml-text-muted)]">|ΓS|</span>
                     <input
                       type="number"
                       step={0.02}
@@ -661,11 +661,11 @@ export function NoiseAnalysisSection({
                         const mag = Math.max(0, Number(e.target.value) || 0);
                         onChangeSourceGamma(complexFromPolar(mag, (gSPhase * Math.PI) / 180));
                       }}
-                      className="ml-input !min-h-[22px] !px-1.5 !py-0 !text-[10px] w-full"
+                      className="ml-input !min-h-[22px] !px-1.5 !py-0 !text-xs w-full"
                     />
                   </label>
                   <label className="flex items-center gap-1">
-                    <span className="text-[9.5px] text-[var(--ml-text-muted)]">∠°</span>
+                    <span className="text-xs text-[var(--ml-text-muted)]">∠°</span>
                     <input
                       type="number"
                       step={1}
@@ -675,14 +675,14 @@ export function NoiseAnalysisSection({
                         const deg = Number(e.target.value) || 0;
                         onChangeSourceGamma(complexFromPolar(gSMag, (deg * Math.PI) / 180));
                       }}
-                      className="ml-input !min-h-[22px] !px-1.5 !py-0 !text-[10px] w-full"
+                      className="ml-input !min-h-[22px] !px-1.5 !py-0 !text-xs w-full"
                     />
                   </label>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-1.5 font-mono">
                   <label className="flex items-center gap-1">
-                    <span className="text-[9.5px] text-[var(--ml-text-muted)]">Re</span>
+                    <span className="text-xs text-[var(--ml-text-muted)]">Re</span>
                     <input
                       type="number"
                       step={0.02}
@@ -691,11 +691,11 @@ export function NoiseAnalysisSection({
                       onChange={(e) =>
                         onChangeSourceGamma(complex(Number(e.target.value) || 0, sourceGamma.im))
                       }
-                      className="ml-input !min-h-[22px] !px-1.5 !py-0 !text-[10px] w-full"
+                      className="ml-input !min-h-[22px] !px-1.5 !py-0 !text-xs w-full"
                     />
                   </label>
                   <label className="flex items-center gap-1">
-                    <span className="text-[9.5px] text-[var(--ml-text-muted)]">Im</span>
+                    <span className="text-xs text-[var(--ml-text-muted)]">Im</span>
                     <input
                       type="number"
                       step={0.02}
@@ -704,13 +704,13 @@ export function NoiseAnalysisSection({
                       onChange={(e) =>
                         onChangeSourceGamma(complex(sourceGamma.re, Number(e.target.value) || 0))
                       }
-                      className="ml-input !min-h-[22px] !px-1.5 !py-0 !text-[10px] w-full"
+                      className="ml-input !min-h-[22px] !px-1.5 !py-0 !text-xs w-full"
                     />
                   </label>
                 </div>
               )}
               {!isSourcePassive && (
-                <p className="text-[9.5px] text-amber-800 dark:text-amber-200 flex items-center gap-1">
+                <p className="text-xs text-amber-800 dark:text-amber-200 flex items-center gap-1">
                   <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
                   <span>Active termination (|ΓS| &gt; 1): passive NF calculation withheld.</span>
                 </p>
@@ -728,18 +728,18 @@ export function NoiseAnalysisSection({
                     aria-label="New constant noise figure target in dB"
                     value={newTargetInput}
                     onChange={(e) => setNewTargetInput(e.target.value)}
-                    className="ml-input !min-h-[22px] !w-[58px] !px-1.5 !py-0 !text-[10px] font-mono"
+                    className="ml-input !min-h-[22px] !w-[58px] !px-1.5 !py-0 !text-xs font-mono"
                   />
                   <button
                     type="button"
                     onClick={handleAddTargetContour}
-                    className="rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-[9.5px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] cursor-pointer"
+                    className="rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] cursor-pointer"
                   >
                     + Circle
                   </button>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-1 font-mono text-[9.5px]">
+              <div className="flex flex-wrap gap-1 font-mono text-xs">
                 {targetNfValuesDb.map((dbVal) => (
                   <span
                     key={dbVal}
@@ -783,23 +783,23 @@ export function NoiseAnalysisSection({
 
           {/* Gain/Noise & Stability-Aware Comparison */}
           {comparison && (
-            <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/35 p-2 space-y-1.5 text-[10px]">
+            <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/35 p-2 space-y-1.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-[var(--ml-text-primary)]">
                   Noise-Optimal vs. Gain-Optimal Source Matching &amp; Stability
                 </span>
                 {networkStability && (
-                  <span className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-[9.5px] font-semibold text-[var(--ml-text-secondary)]">
+                  <span className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--ml-text-secondary)]">
                     Network: {getStabilityClassificationLabel(networkStability.classification)}
                   </span>
                 )}
               </div>
-              <p className="text-[9.5px] text-[var(--ml-text-secondary)] leading-snug">
+              <p className="text-xs text-[var(--ml-text-secondary)] leading-snug">
                 {comparison.summary}
               </p>
 
               <div className="overflow-x-auto rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)]">
-                <table className="w-full text-[9.5px] font-mono tabular-nums border-collapse">
+                <table className="w-full text-xs font-mono tabular-nums border-collapse">
                   <thead>
                     <tr className="bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)] text-left">
                       <th className="px-2 py-1 font-sans font-semibold">Operating Point</th>
@@ -842,7 +842,7 @@ export function NoiseAnalysisSection({
                 </table>
               </div>
 
-              <p className="text-[9.5px] text-[var(--ml-text-muted)]">
+              <p className="text-xs text-[var(--ml-text-muted)]">
                 <strong>Engineering reminder:</strong> Optimum noise match (Γ<sub>opt</sub>) and simultaneous conjugate gain match (Γ<sub>MS</sub>) generally differ, and a low noise figure does <em>not</em> guarantee RF stability.
               </p>
             </div>
@@ -850,7 +850,7 @@ export function NoiseAnalysisSection({
 
           {/* Diagnostics */}
           {(noiseDataset.diagnostics.length > 0 || activePt.evaluation.diagnostics.length > 0) && (
-            <ul className="space-y-0.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[10px] text-amber-900 dark:text-amber-100 list-disc list-inside">
+            <ul className="space-y-0.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-900 dark:text-amber-100 list-disc list-inside">
               {[...noiseDataset.diagnostics, ...activePt.evaluation.diagnostics].map((d, idx) => (
                 <li key={idx}>{d.message}</li>
               ))}
@@ -860,21 +860,21 @@ export function NoiseAnalysisSection({
       )}
 
       {/* Educational Guide */}
-      <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-[10px] text-[var(--ml-text-secondary)]">
+      <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-xs text-[var(--ml-text-secondary)]">
         <summary className="cursor-pointer font-semibold text-[var(--ml-text-primary)]">
           Guide: RF Noise Parameters, Constant-NF Circles &amp; Noise/Gain Trade-Off
         </summary>
         <div className="mt-1.5 space-y-1 leading-snug">
           <p>
             <strong className="text-[var(--ml-text-primary)]">Two-port noise factor:</strong>{' '}
-            <code className="font-mono text-[9.5px]">F = Fmin + 4(Rn/Z₀)|ΓS − Γopt|² / [(1 − |ΓS|²)|1 + Γopt|²]</code>, with{' '}
-            <code className="font-mono text-[9.5px]">NF = 10 log₁₀(F)</code>. At ΓS = Γopt, F reaches Fmin exactly.
+            <code className="font-mono text-xs">F = Fmin + 4(Rn/Z₀)|ΓS − Γopt|² / [(1 − |ΓS|²)|1 + Γopt|²]</code>, with{' '}
+            <code className="font-mono text-xs">NF = 10 log₁₀(F)</code>. At ΓS = Γopt, F reaches Fmin exactly.
           </p>
           <p>
             <strong className="text-[var(--ml-text-primary)]">Constant-NF circles:</strong>{' '}
-            For any target F &gt; Fmin, <code className="font-mono text-[9.5px]">N = (F − Fmin)|1 + Γopt|² / [4(Rn/Z₀)]</code> yields center{' '}
-            <code className="font-mono text-[9.5px]">CF = Γopt / (1 + N)</code> and radius{' '}
-            <code className="font-mono text-[9.5px]">rF = √(N(N + 1 − |Γopt|²)) / (1 + N)</code>. Dashed segments outside |ΓS| = 1 are active (non-passive).
+            For any target F &gt; Fmin, <code className="font-mono text-xs">N = (F − Fmin)|1 + Γopt|² / [4(Rn/Z₀)]</code> yields center{' '}
+            <code className="font-mono text-xs">CF = Γopt / (1 + N)</code> and radius{' '}
+            <code className="font-mono text-xs">rF = √(N(N + 1 − |Γopt|²)) / (1 + N)</code>. Dashed segments outside |ΓS| = 1 are active (non-passive).
           </p>
           <p>
             <strong className="text-[var(--ml-text-primary)]">Noise vs. Gain vs. Stability:</strong>{' '}

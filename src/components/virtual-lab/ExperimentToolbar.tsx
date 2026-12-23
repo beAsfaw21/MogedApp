@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Check,
+  Compass,
   CopyPlus,
   FlaskConical,
   FolderOpen,
@@ -70,6 +71,8 @@ interface ExperimentToolbarProps {
   onChangeLearningMode?: (mode: LearningMode) => void;
   isChecklistDismissed?: boolean;
   onReopenChecklist?: () => void;
+  isRfToolsOpen?: boolean;
+  onToggleRfTools?: () => void;
 }
 
 export function ExperimentToolbar({
@@ -115,6 +118,8 @@ export function ExperimentToolbar({
   onChangeLearningMode,
   isChecklistDismissed = false,
   onReopenChecklist,
+  isRfToolsOpen = false,
+  onToggleRfTools,
 }: ExperimentToolbarProps) {
   const [confirmClear, setConfirmClear] = useState(false);
 
@@ -156,12 +161,12 @@ export function ExperimentToolbar({
     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 py-1.5 sm:px-2.5 shrink-0">
       {/* Left: Compact workspace title + live topology/clock status */}
       <div className="flex items-center gap-1.5 min-w-0">
-        <div className="min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-          <h1 className="font-display text-sm font-bold tracking-[-0.015em] text-[var(--ml-text-primary)] whitespace-nowrap">
+        <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <h1 className="font-display text-base font-bold tracking-[-0.015em] text-[var(--ml-text-primary)] whitespace-nowrap leading-tight">
             Virtual Lab
           </h1>
           <div
-            className="flex flex-wrap items-center gap-1 text-[10.5px] font-mono text-[var(--ml-text-muted)] tabular-nums"
+            className="flex flex-wrap items-center gap-1 text-xs font-mono text-[var(--ml-text-muted)] tabular-nums"
             aria-live="polite"
           >
             <span>{componentCount}p</span>
@@ -206,7 +211,7 @@ export function ExperimentToolbar({
                 onClick={onOpenDesigns}
                 aria-pressed={isDesignsOpen}
                 title="Open saved circuit designs and built-in analog templates"
-                className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+                className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
                   isDesignsOpen
                     ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)] text-[var(--ml-on-accent)]'
                     : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)]'
@@ -235,7 +240,7 @@ export function ExperimentToolbar({
                     ? `Update saved design "${activeDesignTitle}"`
                     : 'Save current circuit design locally'
                 }
-                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[11px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 py-1 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
               >
                 <Save className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="hidden xl:inline">Save</span>
@@ -255,7 +260,7 @@ export function ExperimentToolbar({
                 disabled={componentCount === 0}
                 title="Save a separate copy of the current circuit design"
                 aria-label="Save design as a new copy"
-                className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-1.5 py-1 text-[11px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+                className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-1.5 py-1 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
               >
                 <CopyPlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="hidden 2xl:inline">Save As</span>
@@ -268,7 +273,7 @@ export function ExperimentToolbar({
                 onClick={onOpenExperiments}
                 aria-pressed={isLibraryOpen}
                 title="Browse guided analog communication experiments"
-                className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+                className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
                   isLibraryOpen
                     ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)] text-[var(--ml-on-accent)]'
                     : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)]'
@@ -284,7 +289,7 @@ export function ExperimentToolbar({
                 onClick={onToggleExperimentGuide}
                 aria-pressed={showExperimentGuide}
                 title={showExperimentGuide ? 'Hide experiment guide' : 'Show experiment guide'}
-                className={`hidden sm:inline-flex min-h-[34px] items-center rounded-lg border px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[116px] truncate ${
+                className={`hidden sm:inline-flex min-h-[34px] items-center rounded-lg border px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[126px] truncate ${
                   showExperimentGuide
                     ? 'border-[var(--ml-accent)]/50 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
                     : 'border-[var(--ml-border)] text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)]'
@@ -355,7 +360,7 @@ export function ExperimentToolbar({
                   ? 'Resume live playback'
                   : 'Run numerical simulation and start live playback'
               }
-              className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
                 isRunning
                   ? 'border-amber-500/60 bg-amber-500/15 text-amber-800 dark:text-amber-200 hover:bg-amber-500/25'
                   : 'border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/20'
@@ -378,7 +383,7 @@ export function ExperimentToolbar({
               type="button"
               onClick={onRun}
               title="Validate topology and execute numerical signal simulation"
-              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/18 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/18 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
             >
               <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Run</span>
@@ -400,7 +405,7 @@ export function ExperimentToolbar({
                     type="button"
                     aria-pressed={active}
                     onClick={() => onChangeSpeed(spd)}
-                    className={`min-h-[34px] min-w-[34px] rounded-md px-1 font-mono text-[10.5px] font-semibold transition-colors cursor-pointer ${
+                    className={`min-h-[34px] min-w-[34px] rounded-md px-1 font-mono text-xs font-semibold transition-colors cursor-pointer ${
                       active
                         ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
                         : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
@@ -426,7 +431,7 @@ export function ExperimentToolbar({
               onClick={onResetSimulation}
               title="Reset simulation clock and clear output buffers (keeps circuit and experiment progress)"
               aria-label="Reset simulation clock"
-              className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-2 text-[11.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-2 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <TimerReset className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden 2xl:inline">Reset Sim</span>
@@ -438,7 +443,7 @@ export function ExperimentToolbar({
             onClick={onReset}
             aria-label="Reset parameters"
             title="Reset viewport and restore component parameters to defaults"
-            className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-2 text-[11.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+            className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-2 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
           >
             <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden 2xl:inline">Reset Params</span>
@@ -446,7 +451,7 @@ export function ExperimentToolbar({
 
           {confirmClear ? (
             <div className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-1.5 py-0.5">
-              <span className="text-[11px] font-medium text-rose-700 dark:text-rose-300 px-1 whitespace-nowrap">
+              <span className="text-xs font-medium text-rose-700 dark:text-rose-300 px-1 whitespace-nowrap">
                 Clear?
               </span>
               <button
@@ -477,7 +482,7 @@ export function ExperimentToolbar({
                   ? 'Workbench is already empty'
                   : 'Remove all placed components from the workbench'
               }
-              className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-2 text-[11.5px] font-medium text-[var(--ml-text-body)] hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-2 text-xs font-medium text-[var(--ml-text-body)] hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
             >
               <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden 2xl:inline">Clear</span>
@@ -499,9 +504,9 @@ export function ExperimentToolbar({
               <button
                 type="button"
                 onClick={onReopenChecklist}
-                title="Reopen first-time getting started checklist"
+                title="Open getting started checklist"
                 aria-label="Open getting started checklist"
-                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2 text-[11px] font-semibold text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2 text-xs font-semibold text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
               >
                 <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="hidden 2xl:inline">Checklist</span>
@@ -510,8 +515,25 @@ export function ExperimentToolbar({
           </div>
         )}
 
-        {/* Group 6: Workspace layout & Focus Mode */}
+        {/* Group 6: Workspace layout, RF Tools & Focus Mode */}
         <div className="flex items-center gap-1" role="group" aria-label="Workspace layout and focus mode">
+          {onToggleRfTools && (
+            <button
+              type="button"
+              onClick={onToggleRfTools}
+              aria-pressed={isRfToolsOpen}
+              aria-label={isRfToolsOpen ? 'Close RF and Smith chart tools' : 'Open RF and Smith chart tools'}
+              title="Open standalone RF impedance, transmission line, and S-parameter tools"
+              className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+                isRfToolsOpen
+                  ? 'border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
+                  : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)]'
+              }`}
+            >
+              <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">RF Tools</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleLibrary}
@@ -551,7 +573,7 @@ export function ExperimentToolbar({
                   ? 'Exit Focus Mode and restore global navigation (Esc)'
                   : 'Enter Focus Mode to hide global navigation and maximize workspace area'
               }
-              className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+              className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
                 isFocusMode
                   ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)] text-[var(--ml-on-accent)] shadow-sm'
                   : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)]'

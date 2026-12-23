@@ -194,7 +194,7 @@ export function SaveDesignModal({
               >
                 Description <span className="font-normal text-[var(--ml-text-muted)]">(optional)</span>
               </label>
-              <span className="text-[11px] font-mono text-[var(--ml-text-muted)] tabular-nums">
+              <span className="text-xs font-mono text-[var(--ml-text-muted)] tabular-nums">
                 {description.length}/{MAX_DESIGN_DESCRIPTION_LENGTH}
               </span>
             </div>
@@ -218,7 +218,7 @@ export function SaveDesignModal({
             </div>
           )}
 
-          <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
+          <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
             Saves components, layout, parameters, connections, impedance, and noise settings
             locally in your browser. Simulation results are cleared on reload so runs stay fresh.
           </p>

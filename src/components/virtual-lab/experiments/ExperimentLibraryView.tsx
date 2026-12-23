@@ -230,27 +230,27 @@ export function ExperimentLibraryView({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-[11px] font-semibold text-[var(--ml-text-muted)]">
+                      <span className="font-mono text-xs font-semibold text-[var(--ml-text-muted)]">
                         EXP {String(exp.number).padStart(2, '0')}
                       </span>
                       <span className="text-[var(--ml-border-strong)]" aria-hidden="true">·</span>
-                      <span className="text-[11px] font-medium text-[var(--ml-text-muted)]">
+                      <span className="text-xs font-medium text-[var(--ml-text-muted)]">
                         {catMeta.shortLabel}
                       </span>
                     </div>
 
                     {isCompleted ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Completed
                       </span>
                     ) : isInProgress ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ml-accent-text)] whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ml-accent-text)] whitespace-nowrap">
                         <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         In progress
                       </span>
                     ) : (
-                      <span className="text-[11px] text-[var(--ml-text-muted)] whitespace-nowrap">
+                      <span className="text-xs text-[var(--ml-text-muted)] whitespace-nowrap">
                         Not started
                       </span>
                     )}
@@ -264,7 +264,7 @@ export function ExperimentLibraryView({
                   </p>
 
                   {/* Meta row */}
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                     <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-medium ${diff.className}`}>
                       {diff.label}
                     </span>
@@ -284,10 +284,10 @@ export function ExperimentLibraryView({
 
                   {/* Learning objectives preview */}
                   <div className="mt-3 border-t border-[var(--ml-border-subtle)] pt-2.5 flex-1">
-                    <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[var(--ml-text-muted)]">
+                    <div className="text-xs font-semibold uppercase tracking-wide text-[var(--ml-text-muted)]">
                       Objectives
                     </div>
-                    <ul className="mt-1.5 space-y-1 text-[11.5px] leading-snug text-[var(--ml-text-body)]">
+                    <ul className="mt-1.5 space-y-1 text-xs leading-snug text-[var(--ml-text-body)]">
                       {exp.learningObjectives.slice(0, 2).map((obj, idx) => (
                         <li key={idx} className="flex items-start gap-1.5">
                           <span className="mt-1.5 h-1 w-1 rounded-full bg-[var(--ml-accent)] shrink-0" aria-hidden="true" />
@@ -295,7 +295,7 @@ export function ExperimentLibraryView({
                         </li>
                       ))}
                       {exp.learningObjectives.length > 2 && (
-                        <li className="text-[11px] text-[var(--ml-text-muted)]">
+                        <li className="text-xs text-[var(--ml-text-muted)]">
                           +{exp.learningObjectives.length - 2} more objectives
                         </li>
                       )}
@@ -305,7 +305,7 @@ export function ExperimentLibraryView({
                   {/* Progress footer */}
                   {isInProgress && (
                     <div className="mt-3 space-y-1">
-                      <div className="flex justify-between text-[10.5px] font-mono text-[var(--ml-text-muted)]">
+                      <div className="flex justify-between text-xs font-mono text-[var(--ml-text-muted)]">
                         <span>Progress</span>
                         <span>{record.visitedSteps.length}/7 steps</span>
                       </div>

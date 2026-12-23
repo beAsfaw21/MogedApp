@@ -213,7 +213,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <BarChart3 className="h-3.5 w-3.5 text-[var(--ml-accent-primary)]" aria-hidden="true" />
-          <h3 className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+          <h3 className="text-xs font-semibold text-[var(--ml-text-primary)]">
             RF Measurement Uncertainty &amp; Error Propagation
           </h3>
         </div>
@@ -221,7 +221,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
           <button
             type="button"
             onClick={() => setTarget('s-parameters')}
-            className={`rounded border px-2 py-0.5 text-[9.5px] font-semibold ${
+            className={`rounded border px-2 py-0.5 text-xs font-semibold ${
               target === 's-parameters'
                 ? 'border-[var(--ml-accent-primary)] bg-[var(--ml-accent-primary)]/15 text-[var(--ml-text-primary)]'
                 : 'border-[var(--ml-border-subtle)] text-[var(--ml-text-secondary)]'
@@ -232,7 +232,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
           <button
             type="button"
             onClick={() => setTarget('deembedding')}
-            className={`rounded border px-2 py-0.5 text-[9.5px] font-semibold ${
+            className={`rounded border px-2 py-0.5 text-xs font-semibold ${
               target === 'deembedding'
                 ? 'border-[var(--ml-accent-primary)] bg-[var(--ml-accent-primary)]/15 text-[var(--ml-text-primary)]'
                 : 'border-[var(--ml-border-subtle)] text-[var(--ml-text-secondary)]'
@@ -244,19 +244,19 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
       </div>
 
       {/* Terminology Notice */}
-      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/45 px-2.5 py-1.5 text-[9.5px] leading-snug text-[var(--ml-text-secondary)]">
+      <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/45 px-2.5 py-1.5 text-xs leading-snug text-[var(--ml-text-secondary)]">
         <strong className="text-[var(--ml-text-primary)]">Terminology:</strong>{' '}
         Standard uncertainty <em>u</em> = 1σ; expanded uncertainty <em>U = k·u</em>; bounded ±<em>a</em> = hard interval limits; <em>[P5, P95]</em> = empirical 90% Monte Carlo summary (not guaranteed worst-case bounds). Narrow intervals do not imply lab calibration traceability.
       </div>
 
       {/* Progressive controls */}
-      <div className="grid grid-cols-2 gap-2 text-[9.5px] sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
         <label className="space-y-0.5">
           <span className="text-[var(--ml-text-secondary)]">Analysis Mode</span>
           <select
             value={analysisMode}
             onChange={(e) => setAnalysisMode(e.target.value as UncertaintySamplingConfig['analysisMode'])}
-            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-[10px]"
+            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-xs"
           >
             <option value="both">Sensitivity + MC</option>
             <option value="sensitivity">Sensitivity Only</option>
@@ -268,7 +268,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
           <select
             value={complexMode}
             onChange={(e) => setComplexMode(e.target.value as ComplexUncertaintyMode)}
-            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-[10px]"
+            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-xs"
           >
             <option value="re-im">Re / Im Cartesian</option>
             <option value="mag-phase">Mag / Phase Polar</option>
@@ -279,7 +279,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
           <select
             value={distribution}
             onChange={(e) => setDistribution(e.target.value as UncertaintyDistributionType)}
-            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-[10px]"
+            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-xs"
           >
             <option value="normal">Normal (Gaussian)</option>
             <option value="truncated-normal">Truncated Normal (±3σ)</option>
@@ -291,7 +291,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
           <select
             value={quantifierKind}
             onChange={(e) => setQuantifierKind(e.target.value as UncertaintyQuantifierKind)}
-            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-[10px]"
+            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-xs"
           >
             <option value="standard">Standard (u = 1σ)</option>
             <option value="expanded">Expanded (U = k·u)</option>
@@ -309,7 +309,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
                 min={0}
                 value={reStd}
                 onChange={(e) => setReStd(Math.max(0, Number(e.target.value)))}
-                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-[10px]"
+                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-xs"
               />
             </label>
             <label className="space-y-0.5">
@@ -320,7 +320,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
                 min={0}
                 value={imStd}
                 onChange={(e) => setImStd(Math.max(0, Number(e.target.value)))}
-                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-[10px]"
+                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-xs"
               />
             </label>
             <label className="space-y-0.5">
@@ -332,7 +332,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
                 max={1}
                 value={reImCorr}
                 onChange={(e) => setReImCorr(Number(e.target.value))}
-                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-[10px]"
+                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-xs"
               />
             </label>
           </>
@@ -346,7 +346,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
                 min={0}
                 value={magStd}
                 onChange={(e) => setMagStd(Math.max(0, Number(e.target.value)))}
-                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-[10px]"
+                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-xs"
               />
             </label>
             <label className="space-y-0.5">
@@ -357,10 +357,10 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
                 min={0}
                 value={phaseStdDeg}
                 onChange={(e) => setPhaseStdDeg(Math.max(0, Number(e.target.value)))}
-                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-[10px]"
+                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-xs"
               />
             </label>
-            <label className="col-span-2 flex items-center gap-1.5 pt-3 text-[9.5px] text-[var(--ml-text-primary)]">
+            <label className="col-span-2 flex items-center gap-1.5 pt-3 text-xs text-[var(--ml-text-primary)]">
               <input
                 type="checkbox"
                 checked={assumeMagPhaseIndep}
@@ -381,14 +381,14 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
               max={2000}
               value={sampleCount}
               onChange={(e) => setSampleCount(Number(e.target.value))}
-              className="w-1/2 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1 py-1 font-mono text-[10px]"
+              className="w-1/2 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1 py-1 font-mono text-xs"
             />
             <input
               type="number"
               aria-label="PRNG seed"
               value={seed}
               onChange={(e) => setSeed(Number(e.target.value))}
-              className="w-1/2 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1 py-1 font-mono text-[10px]"
+              className="w-1/2 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1 py-1 font-mono text-xs"
             />
           </div>
         </label>
@@ -403,7 +403,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
                 min={0}
                 value={fixtureStd}
                 onChange={(e) => setFixtureStd(Math.max(0, Number(e.target.value)))}
-                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-[10px]"
+                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-xs"
               />
             </label>
             <label className="space-y-0.5">
@@ -414,7 +414,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
                 min={0}
                 value={z0StdOhm}
                 onChange={(e) => setZ0StdOhm(Math.max(0, Number(e.target.value)))}
-                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-[10px]"
+                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-xs"
               />
             </label>
           </>
@@ -428,7 +428,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
             min={0.5}
             value={coverageFactor}
             onChange={(e) => setCoverageFactor(Number(e.target.value))}
-            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-[10px]"
+            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 font-mono text-xs"
           />
         </label>
       </div>
@@ -437,7 +437,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
         <button
           type="button"
           onClick={handleRun}
-          className="inline-flex items-center gap-1 rounded-md bg-[var(--ml-accent-primary)] px-2.5 py-1 text-[10px] font-semibold text-white hover:opacity-90"
+          className="inline-flex items-center gap-1 rounded-md bg-[var(--ml-accent-primary)] px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90"
         >
           <Play className="h-3 w-3" aria-hidden="true" /> Run Uncertainty Analysis
         </button>
@@ -450,7 +450,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
                 const rep = buildCurrentReport();
                 triggerDownload('rf-uncertainty-report.csv', formatUncertaintyReportCsv(rep), 'text/csv;charset=utf-8;');
               }}
-              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-[9.5px] font-medium hover:bg-[var(--ml-bg-subtle)]"
+              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-xs font-medium hover:bg-[var(--ml-bg-subtle)]"
             >
               <FileText className="h-2.5 w-2.5" aria-hidden="true" /> CSV
             </button>
@@ -460,7 +460,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
                 const rep = buildCurrentReport();
                 triggerDownload('rf-uncertainty-report.html', formatUncertaintyReportHtml(rep), 'text/html;charset=utf-8;');
               }}
-              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-[9.5px] font-medium hover:bg-[var(--ml-bg-subtle)]"
+              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-xs font-medium hover:bg-[var(--ml-bg-subtle)]"
             >
               <FileCode2 className="h-2.5 w-2.5" aria-hidden="true" /> HTML
             </button>
@@ -470,7 +470,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
                 const rep = buildCurrentReport();
                 triggerDownload('rf-uncertainty-record-v1.json', exportUncertaintyRecordV1Json(rep.record), 'application/json');
               }}
-              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-[9.5px] font-medium hover:bg-[var(--ml-bg-subtle)]"
+              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-xs font-medium hover:bg-[var(--ml-bg-subtle)]"
             >
               <Download className="h-2.5 w-2.5" aria-hidden="true" /> JSON v1
             </button>
@@ -479,7 +479,7 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
       </div>
 
       {errorMsg && (
-        <div className="flex items-start gap-1.5 rounded border border-rose-500/40 bg-rose-500/10 px-2 py-1.5 text-[9.5px] text-rose-700 dark:text-rose-300">
+        <div className="flex items-start gap-1.5 rounded border border-rose-500/40 bg-rose-500/10 px-2 py-1.5 text-xs text-rose-700 dark:text-rose-300">
           <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
           <span>{errorMsg}</span>
         </div>
@@ -487,14 +487,14 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
 
       {/* Two-Port S-Parameter Output Table */}
       {propResult?.ok && (
-        <div className="space-y-1.5 overflow-x-auto rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/25 p-2 text-[9.5px]">
+        <div className="space-y-1.5 overflow-x-auto rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/25 p-2 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--ml-text-secondary)]">
             <span className="font-semibold text-[var(--ml-text-primary)]">{propResult.analysisLabel}</span>
             <span>
               Seed: <code className="font-mono">{propResult.seed}</code> · Invalid: <code className="font-mono">{propResult.invalidSampleCount}</code>
             </span>
           </div>
-          <table className="w-full border-collapse font-mono text-[9.5px]">
+          <table className="w-full border-collapse font-mono text-xs">
             <thead>
               <tr className="border-b border-[var(--ml-border-subtle)] text-left text-[var(--ml-text-muted)]">
                 <th className="py-0.5">Output</th>
@@ -544,11 +544,11 @@ export const UncertaintyAnalysisSection: React.FC<UncertaintyAnalysisSectionProp
 
       {/* De-Embedding Uncertainty Table */}
       {dmResult?.ok && (
-        <div className="space-y-1.5 overflow-x-auto rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/25 p-2 text-[9.5px]">
+        <div className="space-y-1.5 overflow-x-auto rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/25 p-2 text-xs">
           <div className="font-semibold text-[var(--ml-text-primary)]">
             De-Embedding Frequency-Dependent Uncertainty (Actual Engine — Low / Mid / High)
           </div>
-          <table className="w-full border-collapse font-mono text-[9.5px]">
+          <table className="w-full border-collapse font-mono text-xs">
             <thead>
               <tr className="border-b border-[var(--ml-border-subtle)] text-left text-[var(--ml-text-muted)]">
                 <th className="py-0.5">Frequency</th>

@@ -65,7 +65,7 @@ function statusPill(label: string, status: MultiportCheckStatus, detail?: string
   const Icon = status === 'pass' ? CheckCircle2 : status === 'fail' ? XCircle : AlertTriangle;
   return (
     <div
-      className={`flex items-center gap-1 rounded border px-1.5 py-1 text-[9.5px] font-semibold ${color}`}
+      className={`flex items-center gap-1 rounded border px-1.5 py-1 text-xs font-semibold ${color}`}
       title={detail}
     >
       <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -292,11 +292,11 @@ export const MultiportAnalysisSection: React.FC = () => {
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ml-text-primary)]">
             <Network className="h-3.5 w-3.5 text-[var(--ml-accent-primary)]" aria-hidden="true" />
             <span>Multiport S-Parameter Analysis &amp; Network Interconnection (2/3/4-Port)</span>
           </div>
-          <p className="text-[9.5px] text-[var(--ml-text-secondary)]">
+          <p className="text-xs text-[var(--ml-text-secondary)]">
             Matrix-based passivity (σ_max(S) ≤ 1), reciprocity (||S − Sᵀ||_F), losslessness (||I − S†S||_F), Touchstone .s2p/.s3p/.s4p, and exact generalized scattering-wave interconnection.
           </p>
         </div>
@@ -315,7 +315,7 @@ export const MultiportAnalysisSection: React.FC = () => {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[9.5px] font-medium text-[var(--ml-text-primary)] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs font-medium text-[var(--ml-text-primary)] cursor-pointer"
           >
             <Upload className="h-3 w-3" aria-hidden="true" />
             <span>Import .s2p/.s3p/.s4p</span>
@@ -323,7 +323,7 @@ export const MultiportAnalysisSection: React.FC = () => {
           <button
             type="button"
             onClick={() => handleExportReport('csv')}
-            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[9.5px] font-medium text-[var(--ml-text-primary)] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs font-medium text-[var(--ml-text-primary)] cursor-pointer"
           >
             <FileCode2 className="h-3 w-3" aria-hidden="true" />
             <span>CSV</span>
@@ -331,7 +331,7 @@ export const MultiportAnalysisSection: React.FC = () => {
           <button
             type="button"
             onClick={() => handleExportReport('html')}
-            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[9.5px] font-medium text-[var(--ml-text-primary)] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs font-medium text-[var(--ml-text-primary)] cursor-pointer"
           >
             <FileText className="h-3 w-3" aria-hidden="true" />
             <span>HTML</span>
@@ -340,19 +340,19 @@ export const MultiportAnalysisSection: React.FC = () => {
       </div>
 
       {importError && (
-        <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-[9.5px] text-rose-700 dark:text-rose-300">
+        <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-xs text-rose-700 dark:text-rose-300">
           {importError}
         </div>
       )}
       {importInfo && (
-        <div className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-[9.5px] text-emerald-700 dark:text-emerald-300">
+        <div className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-xs text-emerald-700 dark:text-emerald-300">
           {importInfo}
         </div>
       )}
 
       {/* Dataset, Frequency & Port controls */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-        <label className="flex flex-col gap-0.5 text-[9.5px] text-[var(--ml-text-secondary)]">
+        <label className="flex flex-col gap-0.5 text-xs text-[var(--ml-text-secondary)]">
           <span>Active Multiport Network</span>
           <select
             value={activeDataset.id}
@@ -361,7 +361,7 @@ export const MultiportAnalysisSection: React.FC = () => {
               setFreqIdx(0);
               setSelectedPort(1);
             }}
-            className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1.5 py-1 text-[10px] text-[var(--ml-text-primary)]"
+            className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1.5 py-1 text-xs text-[var(--ml-text-primary)]"
           >
             {datasets.map((d) => (
               <option key={d.id} value={d.id}>
@@ -371,12 +371,12 @@ export const MultiportAnalysisSection: React.FC = () => {
           </select>
         </label>
 
-        <label className="flex flex-col gap-0.5 text-[9.5px] text-[var(--ml-text-secondary)]">
+        <label className="flex flex-col gap-0.5 text-xs text-[var(--ml-text-secondary)]">
           <span>Frequency Point</span>
           <select
             value={safeFreqIdx}
             onChange={(e) => setFreqIdx(Number(e.target.value))}
-            className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1.5 py-1 text-[10px] text-[var(--ml-text-primary)]"
+            className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1.5 py-1 text-xs text-[var(--ml-text-primary)]"
           >
             {activeDataset.points.map((p, idx) => (
               <option key={idx} value={idx}>
@@ -386,12 +386,12 @@ export const MultiportAnalysisSection: React.FC = () => {
           </select>
         </label>
 
-        <label className="flex flex-col gap-0.5 text-[9.5px] text-[var(--ml-text-secondary)]">
+        <label className="flex flex-col gap-0.5 text-xs text-[var(--ml-text-secondary)]">
           <span>Inspect Excitation Port</span>
           <select
             value={safeSelectedPort}
             onChange={(e) => setSelectedPort(Number(e.target.value))}
-            className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1.5 py-1 text-[10px] text-[var(--ml-text-primary)]"
+            className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1.5 py-1 text-xs text-[var(--ml-text-primary)]"
           >
             {activeDataset.ports.map((p) => (
               <option key={p.portNumber} value={p.portNumber}>
@@ -424,7 +424,7 @@ export const MultiportAnalysisSection: React.FC = () => {
       {/* S-Matrix Inspector + Touchstone Export */}
       {activePoint && (
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[9.5px] text-[var(--ml-text-secondary)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ml-text-secondary)]">
             <span>
               <strong>S-Matrix at {fmtFreq(activePoint.frequencyHz)}</strong> · σ_max(S) ={' '}
               <span className="font-mono text-[var(--ml-text-primary)]">
@@ -444,7 +444,7 @@ export const MultiportAnalysisSection: React.FC = () => {
               <select
                 value={exportVersion}
                 onChange={(e) => setExportVersion(e.target.value as '1.0' | '2.0')}
-                className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-[9px] text-[var(--ml-text-primary)]"
+                className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-xs text-[var(--ml-text-primary)]"
               >
                 <option value="2.0">TS v2.0</option>
                 <option value="1.0">TS v1.0</option>
@@ -452,7 +452,7 @@ export const MultiportAnalysisSection: React.FC = () => {
               <select
                 value={exportFormat}
                 onChange={(e) => setExportFormat(e.target.value as TouchstoneDataFormat)}
-                className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-[9px] text-[var(--ml-text-primary)]"
+                className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-xs text-[var(--ml-text-primary)]"
               >
                 <option value="RI">RI</option>
                 <option value="MA">MA</option>
@@ -461,7 +461,7 @@ export const MultiportAnalysisSection: React.FC = () => {
               <select
                 value={exportFreqUnit}
                 onChange={(e) => setExportFreqUnit(e.target.value as TouchstoneFrequencyUnit)}
-                className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-[9px] text-[var(--ml-text-primary)]"
+                className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-xs text-[var(--ml-text-primary)]"
               >
                 <option value="Hz">Hz</option>
                 <option value="kHz">kHz</option>
@@ -471,7 +471,7 @@ export const MultiportAnalysisSection: React.FC = () => {
               <button
                 type="button"
                 onClick={handleExportTouchstone}
-                className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-[9px] font-medium text-[var(--ml-text-primary)] cursor-pointer"
+                className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-xs font-medium text-[var(--ml-text-primary)] cursor-pointer"
               >
                 <Download className="h-2.5 w-2.5" aria-hidden="true" />
                 <span>.s{activeDataset.portCount}p</span>
@@ -480,7 +480,7 @@ export const MultiportAnalysisSection: React.FC = () => {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-[9.5px]">
+            <table className="w-full border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[var(--ml-border-subtle)] text-[var(--ml-text-primary)]">
                   <th className="py-1 pr-2 text-left">Out \ In</th>
@@ -508,7 +508,7 @@ export const MultiportAnalysisSection: React.FC = () => {
                           <div className="text-[var(--ml-text-primary)]">
                             {m.magnitudeDb !== null ? `${m.magnitudeDb.toFixed(2)} dB` : '−∞ dB'} ∠ {m.phaseDeg.toFixed(1)}°
                           </div>
-                          <div className="text-[8.5px] text-[var(--ml-text-secondary)]">
+                          <div className="text-xs text-[var(--ml-text-secondary)]">
                             {fmtVal(z.re, 3)} {z.im >= 0 ? '+' : '−'} j{fmtVal(Math.abs(z.im), 3)}
                           </div>
                         </td>
@@ -525,7 +525,7 @@ export const MultiportAnalysisSection: React.FC = () => {
       {/* Magnitude / Phase sweep plot */}
       {svgChart && (
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[9px] text-[var(--ml-text-secondary)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ml-text-secondary)]">
             <div className="flex flex-wrap items-center gap-2">
               <strong className="text-[var(--ml-text-primary)]">
                 {chartMode === 'mag'
@@ -546,7 +546,7 @@ export const MultiportAnalysisSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setChartMode('mag')}
-                className={`px-1.5 py-0.5 text-[9px] font-medium cursor-pointer ${
+                className={`px-1.5 py-0.5 text-xs font-medium cursor-pointer ${
                   chartMode === 'mag'
                     ? 'bg-[var(--ml-accent-primary)] text-white'
                     : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)]'
@@ -557,7 +557,7 @@ export const MultiportAnalysisSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setChartMode('phase')}
-                className={`px-1.5 py-0.5 text-[9px] font-medium cursor-pointer ${
+                className={`px-1.5 py-0.5 text-xs font-medium cursor-pointer ${
                   chartMode === 'phase'
                     ? 'bg-[var(--ml-accent-primary)] text-white'
                     : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)]'
@@ -573,12 +573,12 @@ export const MultiportAnalysisSection: React.FC = () => {
 
       {/* Generalized Multiport Interconnection Builder */}
       <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/25 p-2 space-y-1.5">
-        <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[var(--ml-text-primary)]">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ml-text-primary)]">
           <GitMerge className="h-3 w-3 text-[var(--ml-accent-primary)]" aria-hidden="true" />
           <span>Multiport Network Interconnection (Exact Wave Solver)</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 items-end">
-          <label className="flex flex-col gap-0.5 text-[9px] text-[var(--ml-text-secondary)] col-span-2 sm:col-span-1">
+          <label className="flex flex-col gap-0.5 text-xs text-[var(--ml-text-secondary)] col-span-2 sm:col-span-1">
             <span>Network A</span>
             <select
               value={netA.id}
@@ -586,7 +586,7 @@ export const MultiportAnalysisSection: React.FC = () => {
                 setNetAId(e.target.value);
                 setPortA(1);
               }}
-              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-[9.5px] text-[var(--ml-text-primary)]"
+              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-xs text-[var(--ml-text-primary)]"
             >
               {datasets.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -595,12 +595,12 @@ export const MultiportAnalysisSection: React.FC = () => {
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-0.5 text-[9px] text-[var(--ml-text-secondary)]">
+          <label className="flex flex-col gap-0.5 text-xs text-[var(--ml-text-secondary)]">
             <span>Connect Port A</span>
             <select
               value={Math.min(portA, netA.portCount)}
               onChange={(e) => setPortA(Number(e.target.value))}
-              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-[9.5px] text-[var(--ml-text-primary)]"
+              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-xs text-[var(--ml-text-primary)]"
             >
               {netA.ports.map((p) => (
                 <option key={p.portNumber} value={p.portNumber}>
@@ -609,7 +609,7 @@ export const MultiportAnalysisSection: React.FC = () => {
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-0.5 text-[9px] text-[var(--ml-text-secondary)] col-span-2 sm:col-span-1">
+          <label className="flex flex-col gap-0.5 text-xs text-[var(--ml-text-secondary)] col-span-2 sm:col-span-1">
             <span>Network B</span>
             <select
               value={netB.id}
@@ -617,7 +617,7 @@ export const MultiportAnalysisSection: React.FC = () => {
                 setNetBId(e.target.value);
                 setPortB(1);
               }}
-              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-[9.5px] text-[var(--ml-text-primary)]"
+              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-xs text-[var(--ml-text-primary)]"
             >
               {datasets.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -626,12 +626,12 @@ export const MultiportAnalysisSection: React.FC = () => {
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-0.5 text-[9px] text-[var(--ml-text-secondary)]">
+          <label className="flex flex-col gap-0.5 text-xs text-[var(--ml-text-secondary)]">
             <span>Connect Port B</span>
             <select
               value={Math.min(portB, netB.portCount)}
               onChange={(e) => setPortB(Number(e.target.value))}
-              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-[9.5px] text-[var(--ml-text-primary)]"
+              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1 py-0.5 text-xs text-[var(--ml-text-primary)]"
             >
               {netB.ports.map((p) => (
                 <option key={p.portNumber} value={p.portNumber}>
@@ -643,14 +643,14 @@ export const MultiportAnalysisSection: React.FC = () => {
           <button
             type="button"
             onClick={handleRunInterconnection}
-            className="rounded border border-[var(--ml-accent-primary)] bg-[var(--ml-accent-primary)] px-2 py-1 text-[9.5px] font-semibold text-white cursor-pointer"
+            className="rounded border border-[var(--ml-accent-primary)] bg-[var(--ml-accent-primary)] px-2 py-1 text-xs font-semibold text-white cursor-pointer"
           >
             Interconnect
           </button>
         </div>
 
         {interconnResult && (
-          <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-card)] p-1.5 text-[9.5px] space-y-1">
+          <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-card)] p-1.5 text-xs space-y-1">
             {interconnResult.ok && interconnResult.equivalentNetwork ? (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -663,12 +663,12 @@ export const MultiportAnalysisSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleLoadEquivalent}
-                    className="rounded border border-[var(--ml-accent-primary)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--ml-accent-primary)] cursor-pointer"
+                    className="rounded border border-[var(--ml-accent-primary)] px-1.5 py-0.5 text-xs font-semibold text-[var(--ml-accent-primary)] cursor-pointer"
                   >
                     Inspect Equivalent Network
                   </button>
                 </div>
-                <div className="font-mono text-[8.5px] text-[var(--ml-text-secondary)]">
+                <div className="font-mono text-xs text-[var(--ml-text-secondary)]">
                   External ports:{' '}
                   {interconnResult.externalPortMap
                     .map((e) => `P${e.externalPortNumber}←${e.label}`)

@@ -143,7 +143,7 @@ export function TransmissionLinePanel({
   return (
     <div className="space-y-2.5 text-xs">
       {/* Honest scope banner */}
-      <div className="flex items-start gap-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-[11px] text-[var(--ml-text-body)]">
+      <div className="flex items-start gap-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-xs text-[var(--ml-text-body)]">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
         <p className="leading-snug">
           <strong className="text-[var(--ml-text-primary)]">Analytical transmission-line model:</strong>{' '}
@@ -153,7 +153,7 @@ export function TransmissionLinePanel({
       </div>
 
       {learningMode === 'beginner' && (
-        <div className="rounded-lg border border-[var(--ml-accent)]/30 bg-[var(--ml-accent-soft)]/50 px-2.5 py-1.5 text-[11px] leading-snug text-[var(--ml-text-body)]">
+        <div className="rounded-lg border border-[var(--ml-accent)]/30 bg-[var(--ml-accent-soft)]/50 px-2.5 py-1.5 text-xs leading-snug text-[var(--ml-text-body)]">
           <strong className="text-[var(--ml-text-primary)]">Beginner view:</strong>{' '}
           A matched load (Z<sub>L</sub> = Z<sub>0</sub>) gives reflection coefficient Γ = 0 and VSWR = 1 (no standing-wave ripples). Try the presets below to compare matched, open, short, and quarter-wave cases.
         </div>
@@ -162,13 +162,13 @@ export function TransmissionLinePanel({
       {/* Top preset & export bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ml-text-muted)]">
+          <label className="inline-flex items-center gap-1.5 text-xs text-[var(--ml-text-muted)]">
             <span className="font-medium">Preset</span>
             <select
               aria-label="Transmission line preset"
               value={activePresetId}
               onChange={(e) => applyPreset(e.target.value)}
-              className="ml-select !min-h-[30px] !py-0.5 !pl-2 !pr-6 !text-[11px] !rounded-md"
+              className="ml-select !min-h-[30px] !py-0.5 !pl-2 !pr-6 !text-xs !rounded-md"
             >
               {TRANSMISSION_LINE_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -182,7 +182,7 @@ export function TransmissionLinePanel({
             <button
               type="button"
               onClick={onOpenGlossary}
-              className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
             >
               <BookOpen className="h-3 w-3 text-[var(--ml-accent-text)]" aria-hidden="true" />
               <span>Glossary</span>
@@ -196,7 +196,7 @@ export function TransmissionLinePanel({
               <button
                 type="button"
                 onClick={() => onExportCsv(reportData)}
-                className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
               >
                 <Download className="h-3 w-3" aria-hidden="true" />
                 <span>CSV</span>
@@ -206,7 +206,7 @@ export function TransmissionLinePanel({
               <button
                 type="button"
                 onClick={() => onPrintReport(reportData)}
-                className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
               >
                 <Printer className="h-3 w-3" aria-hidden="true" />
                 <span>Print Report</span>
@@ -222,10 +222,10 @@ export function TransmissionLinePanel({
         <div className="space-y-2 lg:col-span-4">
           <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+              <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
                 Line Parameters
               </span>
-              <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[10px]">
+              <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-xs">
                 {(['lossless', 'lossy'] as const).map((m) => (
                   <button
                     key={m}
@@ -252,21 +252,21 @@ export function TransmissionLinePanel({
             {/* Z0 */}
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-[var(--ml-text-muted)]">Characteristic Z<sub>0</sub> (Ω)</span>
+                <span className="text-xs text-[var(--ml-text-muted)]">Characteristic Z<sub>0</sub> (Ω)</span>
                 <div className="flex gap-1">
                   {[50, 75].map((r) => (
                     <button
                       key={r}
                       type="button"
                       onClick={() => patchConfig({ characteristicImpedance: complex(r, 0) })}
-                      className="rounded border border-[var(--ml-border)] px-1 py-0.5 font-mono text-[9.5px] text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] cursor-pointer"
+                      className="rounded border border-[var(--ml-border)] px-1 py-0.5 font-mono text-xs text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] cursor-pointer"
                     >
                       {r}
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="flex items-center gap-1 font-mono text-[10.5px]">
+              <div className="flex items-center gap-1 font-mono text-xs">
                 <input
                   type="number"
                   step="any"
@@ -277,7 +277,7 @@ export function TransmissionLinePanel({
                       characteristicImpedance: complex(Number(e.target.value), config.characteristicImpedance.im),
                     })
                   }
-                  className="ml-input !min-h-[24px] !w-[72px] !px-1.5 !py-0 !text-[10.5px] tabular-nums"
+                  className="ml-input !min-h-[24px] !w-[72px] !px-1.5 !py-0 !text-xs tabular-nums"
                 />
                 {config.mode === 'lossy' && (
                   <>
@@ -292,7 +292,7 @@ export function TransmissionLinePanel({
                           characteristicImpedance: complex(config.characteristicImpedance.re, Number(e.target.value)),
                         })
                       }
-                      className="ml-input !min-h-[24px] !w-[62px] !px-1.5 !py-0 !text-[10.5px] tabular-nums"
+                      className="ml-input !min-h-[24px] !w-[62px] !px-1.5 !py-0 !text-xs tabular-nums"
                     />
                   </>
                 )}
@@ -302,7 +302,7 @@ export function TransmissionLinePanel({
 
             {/* Length & Operating Frequency */}
             <div className="grid grid-cols-2 gap-1.5">
-              <label className="space-y-0.5 text-[10px] text-[var(--ml-text-muted)]">
+              <label className="space-y-0.5 text-xs text-[var(--ml-text-muted)]">
                 <span>Length l (m)</span>
                 <input
                   type="number"
@@ -311,10 +311,10 @@ export function TransmissionLinePanel({
                   aria-label="Physical line length in meters"
                   value={config.lengthM}
                   onChange={(e) => patchConfig({ lengthM: Number(e.target.value) })}
-                  className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                  className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                 />
               </label>
-              <label className="space-y-0.5 text-[10px] text-[var(--ml-text-muted)]">
+              <label className="space-y-0.5 text-xs text-[var(--ml-text-muted)]">
                 <span>Frequency f</span>
                 <div className="flex gap-1">
                   <input
@@ -326,7 +326,7 @@ export function TransmissionLinePanel({
                     onChange={(e) =>
                       patchConfig({ frequencyHz: Number(e.target.value) * freqUnit.scale })
                     }
-                    className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                    className="ml-input !min-h-[24px] w-full !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                   />
                   <select
                     aria-label="Operating frequency unit"
@@ -336,7 +336,7 @@ export function TransmissionLinePanel({
                       if (!u) return;
                       patchConfig({ frequencyHz: (config.frequencyHz / freqUnit.scale) * u.scale });
                     }}
-                    className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-[10px] font-mono"
+                    className="ml-select !min-h-[24px] !py-0 !pl-1 !pr-4 !text-xs font-mono"
                   >
                     {FREQ_UNITS.map((u) => (
                       <option key={u.label} value={u.label}>
@@ -349,7 +349,7 @@ export function TransmissionLinePanel({
             </div>
 
             {/* Velocity factor / phase velocity */}
-            <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--ml-text-muted)]">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--ml-text-muted)]">
               <select
                 aria-label="Velocity input mode"
                 value={config.velocityInputMode}
@@ -358,7 +358,7 @@ export function TransmissionLinePanel({
                     velocityInputMode: e.target.value as TransmissionLineConfig['velocityInputMode'],
                   })
                 }
-                className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10px]"
+                className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-xs"
               >
                 <option value="velocity-factor">VF (v_p/c)</option>
                 <option value="phase-velocity">v_p (m/s)</option>
@@ -375,7 +375,7 @@ export function TransmissionLinePanel({
                     const vf = Number(e.target.value);
                     patchConfig({ velocityFactor: vf, phaseVelocityMPerS: vf * SPEED_OF_LIGHT_M_PER_S });
                   }}
-                  className="ml-input !min-h-[24px] !w-[72px] !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                  className="ml-input !min-h-[24px] !w-[72px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                 />
               ) : (
                 <input
@@ -389,14 +389,14 @@ export function TransmissionLinePanel({
                     const vp = Number(e.target.value);
                     patchConfig({ phaseVelocityMPerS: vp, velocityFactor: vp / SPEED_OF_LIGHT_M_PER_S });
                   }}
-                  className="ml-input !min-h-[24px] !w-[108px] !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                  className="ml-input !min-h-[24px] !w-[108px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                 />
               )}
             </div>
 
             {/* Lossy attenuation */}
             {config.mode === 'lossy' && (
-              <div className="flex items-center gap-1.5 text-[10px] text-[var(--ml-text-muted)]">
+              <div className="flex items-center gap-1.5 text-xs text-[var(--ml-text-muted)]">
                 <span className="font-medium">Atten α</span>
                 <input
                   type="number"
@@ -405,13 +405,13 @@ export function TransmissionLinePanel({
                   aria-label="Attenuation constant"
                   value={config.attenuationValue}
                   onChange={(e) => patchConfig({ attenuationValue: Number(e.target.value) })}
-                  className="ml-input !min-h-[24px] !w-[68px] !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                  className="ml-input !min-h-[24px] !w-[68px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                 />
                 <select
                   aria-label="Attenuation unit"
                   value={config.attenuationUnit}
                   onChange={(e) => patchConfig({ attenuationUnit: e.target.value as AttenuationUnit })}
-                  className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10px] font-mono"
+                  className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-xs font-mono"
                 >
                   <option value="db-per-m">dB/m</option>
                   <option value="db-per-100m">dB/100m</option>
@@ -423,10 +423,10 @@ export function TransmissionLinePanel({
             {/* Load termination */}
             <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 space-y-1">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-semibold text-[var(--ml-text-secondary)]">
+                <span className="text-xs font-semibold text-[var(--ml-text-secondary)]">
                   Load Z<sub>L</sub> (Ω)
                 </span>
-                <div className="flex gap-1 text-[9.5px]">
+                <div className="flex gap-1 text-xs">
                   <button
                     type="button"
                     onClick={() => patchConfig({ loadIsOpenCircuit: false, loadImpedance: complex(0, 0) })}
@@ -453,11 +453,11 @@ export function TransmissionLinePanel({
                 </div>
               </div>
               {config.loadIsOpenCircuit ? (
-                <div className="rounded bg-[var(--ml-bg-subtle)] px-2 py-1 font-mono text-[10.5px] text-[var(--ml-text-secondary)]">
+                <div className="rounded bg-[var(--ml-bg-subtle)] px-2 py-1 font-mono text-xs text-[var(--ml-text-secondary)]">
                   Ideal Open Circuit (Z<sub>L</sub> → ∞, Γ<sub>L</sub> = +1)
                 </div>
               ) : (
-                <div className="flex items-center gap-1 font-mono text-[10.5px]">
+                <div className="flex items-center gap-1 font-mono text-xs">
                   <input
                     type="number"
                     step="any"
@@ -466,7 +466,7 @@ export function TransmissionLinePanel({
                     onChange={(e) =>
                       patchConfig({ loadImpedance: complex(Number(e.target.value), config.loadImpedance.im) })
                     }
-                    className="ml-input !min-h-[24px] !w-[68px] !px-1.5 !py-0 !text-[10.5px] tabular-nums"
+                    className="ml-input !min-h-[24px] !w-[68px] !px-1.5 !py-0 !text-xs tabular-nums"
                   />
                   <span className="text-[var(--ml-text-muted)]">+ j</span>
                   <input
@@ -477,7 +477,7 @@ export function TransmissionLinePanel({
                     onChange={(e) =>
                       patchConfig({ loadImpedance: complex(config.loadImpedance.re, Number(e.target.value)) })
                     }
-                    className="ml-input !min-h-[24px] !w-[68px] !px-1.5 !py-0 !text-[10.5px] tabular-nums"
+                    className="ml-input !min-h-[24px] !w-[68px] !px-1.5 !py-0 !text-xs tabular-nums"
                   />
                   <span className="text-[var(--ml-text-muted)]">Ω</span>
                 </div>
@@ -485,7 +485,7 @@ export function TransmissionLinePanel({
             </div>
 
             {/* Optional Incident RMS Voltage */}
-            <label className="flex items-center justify-between gap-2 border-t border-[var(--ml-border-subtle)] pt-1.5 text-[10px] text-[var(--ml-text-muted)]">
+            <label className="flex items-center justify-between gap-2 border-t border-[var(--ml-border-subtle)] pt-1.5 text-xs text-[var(--ml-text-muted)]">
               <span>Input |V<sup>+</sup>| (Vrms, optional)</span>
               <input
                 type="number"
@@ -499,7 +499,7 @@ export function TransmissionLinePanel({
                     incidentVoltageVrms: e.target.value === '' ? null : Number(e.target.value),
                   })
                 }
-                className="ml-input !min-h-[22px] !w-[64px] !px-1.5 !py-0 !text-[10px] font-mono tabular-nums"
+                className="ml-input !min-h-[22px] !w-[64px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
               />
             </label>
           </div>
@@ -507,10 +507,10 @@ export function TransmissionLinePanel({
           {/* Sweep controls */}
           <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+              <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
                 Frequency Sweep
               </span>
-              <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[10px]">
+              <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-xs">
                 {(['linear', 'logarithmic'] as const).map((sp) => (
                   <button
                     key={sp}
@@ -536,7 +536,7 @@ export function TransmissionLinePanel({
                 aria-label="Sweep start frequency"
                 value={Number((sweep.startHz / startUnit.scale).toPrecision(4))}
                 onChange={(e) => setSweep((p) => ({ ...p, startHz: Number(e.target.value) * startUnit.scale }))}
-                className="ml-input !min-h-[22px] !px-1 !py-0 !text-[10px] font-mono tabular-nums"
+                className="ml-input !min-h-[22px] !px-1 !py-0 !text-xs font-mono tabular-nums"
               />
               <input
                 type="number"
@@ -545,7 +545,7 @@ export function TransmissionLinePanel({
                 aria-label="Sweep stop frequency"
                 value={Number((sweep.stopHz / stopUnit.scale).toPrecision(4))}
                 onChange={(e) => setSweep((p) => ({ ...p, stopHz: Number(e.target.value) * stopUnit.scale }))}
-                className="ml-input !min-h-[22px] !px-1 !py-0 !text-[10px] font-mono tabular-nums"
+                className="ml-input !min-h-[22px] !px-1 !py-0 !text-xs font-mono tabular-nums"
               />
               <input
                 type="number"
@@ -555,10 +555,10 @@ export function TransmissionLinePanel({
                 aria-label="Sweep point count"
                 value={sweep.points}
                 onChange={(e) => setSweep((p) => ({ ...p, points: Number(e.target.value) }))}
-                className="ml-input !min-h-[22px] !px-1 !py-0 !text-[10px] font-mono tabular-nums"
+                className="ml-input !min-h-[22px] !px-1 !py-0 !text-xs font-mono tabular-nums"
               />
             </div>
-            <div className="flex justify-between font-mono text-[9.5px] text-[var(--ml-text-muted)]">
+            <div className="flex justify-between font-mono text-xs text-[var(--ml-text-muted)]">
               <span>{formatFrequencyHz(sweep.startHz)}</span>
               <span>{formatFrequencyHz(sweep.stopHz)}</span>
               <span>{sweep.points} pts</span>
@@ -575,7 +575,7 @@ export function TransmissionLinePanel({
             >
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
               <div className="mt-1.5 text-xs font-semibold">Invalid Transmission-Line Configuration</div>
-              <p className="mt-1 max-w-sm text-[11px] leading-relaxed">{analysis.error}</p>
+              <p className="mt-1 max-w-sm text-xs leading-relaxed">{analysis.error}</p>
             </div>
           ) : (
             <>
@@ -597,10 +597,10 @@ export function TransmissionLinePanel({
                 {/* Key Transmission-Line Metrics */}
                 <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+                    <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
                       Propagation &amp; Transformation
                     </span>
-                    <div className="flex gap-1 text-[9.5px] font-semibold">
+                    <div className="flex gap-1 text-xs font-semibold">
                       {analysis.isQuarterWaveOddMultiple && (
                         <span className="rounded bg-[var(--ml-accent-soft)] px-1.5 py-0.5 text-[var(--ml-accent-text)]">
                           λ/4
@@ -614,7 +614,7 @@ export function TransmissionLinePanel({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-[10.5px] tabular-nums">
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-xs tabular-nums">
                     <span className="text-[var(--ml-text-muted)]">Wavelength λ</span>
                     <span className="text-right text-[var(--ml-text-primary)]">{analysis.wavelengthM.toFixed(4)} m</span>
                     <span className="text-[var(--ml-text-muted)]">Electrical l/λ</span>
@@ -662,8 +662,8 @@ export function TransmissionLinePanel({
                   </div>
 
                   {analysis.power && (
-                    <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 space-y-0.5 font-mono text-[10px] tabular-nums">
-                      <div className="font-sans text-[10px] font-semibold text-[var(--ml-text-secondary)]">
+                    <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 space-y-0.5 font-mono text-xs tabular-nums">
+                      <div className="font-sans text-xs font-semibold text-[var(--ml-text-secondary)]">
                         Power Accounting (Input vs. Load)
                       </div>
                       <div className="grid grid-cols-2 gap-x-2">
@@ -688,7 +688,7 @@ export function TransmissionLinePanel({
                   )}
 
                   {analysis.warnings.length > 0 && (
-                    <div className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-[10px] text-amber-900 dark:text-amber-200 space-y-0.5">
+                    <div className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-xs text-amber-900 dark:text-amber-200 space-y-0.5">
                       {analysis.warnings.map((w, i) => (
                         <p key={i} className="leading-snug">{w}</p>
                       ))}
@@ -696,7 +696,7 @@ export function TransmissionLinePanel({
                   )}
 
                   {sweepResult.ok && sweepResult.bestMatchPoint && sweepResult.worstMatchPoint && (
-                    <div className="border-t border-[var(--ml-border-subtle)] pt-1 flex flex-wrap justify-between gap-1 font-mono text-[9.5px] text-[var(--ml-text-muted)]">
+                    <div className="border-t border-[var(--ml-border-subtle)] pt-1 flex flex-wrap justify-between gap-1 font-mono text-xs text-[var(--ml-text-muted)]">
                       <span>
                         Sweep best:{' '}
                         <strong className="text-emerald-700 dark:text-emerald-300">
@@ -713,7 +713,7 @@ export function TransmissionLinePanel({
                     </div>
                   )}
 
-                  <div className="font-mono text-[9.5px] text-[var(--ml-text-muted)]">
+                  <div className="font-mono text-xs text-[var(--ml-text-muted)]">
                     γ = {formatComplex(analysis.gamma, 3)} m⁻¹
                   </div>
                 </div>

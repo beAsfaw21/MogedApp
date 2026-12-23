@@ -82,10 +82,10 @@ export function ComponentHelpCard({
             />
           </div>
           <div className="min-w-0">
-            <div className={`text-[11px] font-semibold ${accent.labelClass}`}>
+            <div className={`text-xs font-semibold ${accent.labelClass}`}>
               {getCategoryMeta(definition.category).label}
             </div>
-            <h2 id={titleId} className="font-display text-sm font-bold text-[var(--ml-text-primary)] leading-snug">
+            <h2 id={titleId} className="font-display text-[17px] font-bold text-[var(--ml-text-primary)] leading-snug">
               {definition.displayName}
             </h2>
           </div>
@@ -102,10 +102,10 @@ export function ComponentHelpCard({
       </div>
 
       {/* Scrollable educational content */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3.5 text-xs">
+      <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-4 text-sm">
         {/* Purpose */}
         <section className="space-y-1">
-          <h3 className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)] uppercase">
+          <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[var(--ml-text-muted)] uppercase">
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             <span>What it does</span>
           </h3>
@@ -115,18 +115,18 @@ export function ComponentHelpCard({
         </section>
 
         {/* Inputs & Outputs */}
-        <section className="grid grid-cols-1 gap-2 rounded-xl border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/60 p-2.5">
+        <section className="grid grid-cols-1 gap-2.5 rounded-xl border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/60 p-3 text-[13px]">
           <div className="flex items-start gap-2">
-            <ArrowDownRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ml-indigo)]" aria-hidden="true" />
+            <ArrowDownRight className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ml-indigo)]" aria-hidden="true" />
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-[var(--ml-text-primary)]">Input</div>
+              <div className="text-xs font-semibold text-[var(--ml-text-primary)]">Input</div>
               <p className="leading-relaxed text-[var(--ml-text-body)]">{education.inputExplanation}</p>
             </div>
           </div>
           <div className="flex items-start gap-2 border-t border-[var(--ml-border-subtle)] pt-2">
-            <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
+            <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-[var(--ml-text-primary)]">Output</div>
+              <div className="text-xs font-semibold text-[var(--ml-text-primary)]">Output</div>
               <p className="leading-relaxed text-[var(--ml-text-body)]">{education.outputExplanation}</p>
             </div>
           </div>
@@ -134,12 +134,12 @@ export function ComponentHelpCard({
 
         {/* Common mistakes — prioritized early for beginners */}
         {education.commonMistakes.length > 0 && (
-          <section className="space-y-1.5 rounded-xl border border-amber-500/30 bg-amber-500/8 p-2.5">
-            <h3 className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200">
+          <section className="space-y-1.5 rounded-xl border border-amber-500/30 bg-amber-500/8 p-3">
+            <h3 className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-200">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Common mistakes to avoid</span>
             </h3>
-            <ul className="list-disc pl-4 space-y-1 text-[11.5px] leading-relaxed text-[var(--ml-text-body)]">
+            <ul className="list-disc pl-4 space-y-1 text-[13px] leading-relaxed text-[var(--ml-text-body)]">
               {education.commonMistakes.map((mistake) => (
                 <li key={mistake}>{mistake}</li>
               ))}
@@ -149,19 +149,19 @@ export function ComponentHelpCard({
 
         {/* Key Parameters */}
         <section className="space-y-1.5">
-          <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)] uppercase">
+          <h3 className="text-xs font-semibold tracking-wide text-[var(--ml-text-muted)] uppercase">
             Key parameters
           </h3>
-          <ul className="divide-y divide-[var(--ml-border-subtle)] rounded-xl border border-[var(--ml-border-subtle)] px-2.5">
+          <ul className="divide-y divide-[var(--ml-border-subtle)] rounded-xl border border-[var(--ml-border-subtle)] px-3 text-[13px]">
             {definition.parameters.map((param) => {
               const pEd = education.parameterExplanations[param.id];
               return (
-                <li key={param.id} className="py-2 space-y-0.5">
+                <li key={param.id} className="py-2.5 space-y-0.5">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="font-semibold text-[var(--ml-text-primary)]">
                       {param.label}
                     </span>
-                    <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">
+                    <span className="font-mono text-xs text-[var(--ml-text-muted)]">
                       {param.unit ?? param.type}
                     </span>
                   </div>
@@ -169,13 +169,13 @@ export function ComponentHelpCard({
                     {pEd?.shortExplanation ?? param.description ?? 'Adjustable block setting.'}
                   </p>
                   {showDetailedParams && pEd && (
-                    <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
+                    <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
                       <span className="font-medium text-[var(--ml-text-secondary)]">Physical meaning:</span>{' '}
                       {pEd.physicalMeaning}
                     </p>
                   )}
                   {pEd?.recommendedStarterValue && (
-                    <p className="text-[11px] text-[var(--ml-accent-text)]">
+                    <p className="text-xs text-[var(--ml-accent-text)]">
                       Starter tip: {pEd.recommendedStarterValue}
                     </p>
                   )}
@@ -186,8 +186,8 @@ export function ComponentHelpCard({
         </section>
 
         {/* Practical example */}
-        <section className="space-y-1 rounded-xl border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)] p-2.5">
-          <h3 className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ml-text-secondary)]">
+        <section className="space-y-1 rounded-xl border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)] p-3 text-[13px]">
+          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ml-text-secondary)]">
             <Lightbulb className="h-3.5 w-3.5 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
             <span>Where it is used</span>
           </h3>
@@ -199,10 +199,10 @@ export function ComponentHelpCard({
         {/* Intermediate/Advanced technical equation */}
         {showTechnicalNote && (
           <section className="space-y-1 border-t border-[var(--ml-border-subtle)] pt-2.5">
-            <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)] uppercase">
+            <h3 className="text-xs font-semibold tracking-wide text-[var(--ml-text-muted)] uppercase">
               Technical reference
             </h3>
-            <p className="font-mono text-[11px] leading-relaxed text-[var(--ml-text-secondary)]">
+            <p className="font-mono text-xs leading-relaxed text-[var(--ml-text-secondary)]">
               {education.technicalNote}
             </p>
           </section>
@@ -215,9 +215,9 @@ export function ComponentHelpCard({
           <button
             type="button"
             onClick={() => onAddComponent(definition.type)}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--ml-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--ml-on-accent)] hover:brightness-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--ml-accent)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--ml-on-accent)] hover:brightness-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
           >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Add to Workbench</span>
           </button>
         </div>

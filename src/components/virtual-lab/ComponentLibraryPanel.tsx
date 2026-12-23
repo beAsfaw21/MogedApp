@@ -80,10 +80,10 @@ export function ComponentLibraryPanel({
       <div className="border-b border-[var(--ml-border-subtle)] px-2.5 pt-2.5 pb-2 space-y-2 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-2 min-w-0">
-            <h2 className="font-display text-sm font-semibold text-[var(--ml-text-primary)] truncate">
+            <h2 className="font-display text-base font-semibold text-[var(--ml-text-primary)] truncate">
               Equipment Library
             </h2>
-            <span className="font-mono text-[11px] tabular-nums text-[var(--ml-text-muted)] shrink-0">
+            <span className="font-mono text-xs tabular-nums text-[var(--ml-text-muted)] shrink-0">
               {filteredComponents.length}
             </span>
           </div>
@@ -112,7 +112,7 @@ export function ComponentLibraryPanel({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter components..."
             aria-label="Search equipment library"
-            className="ml-input !min-h-[32px] w-full !rounded-lg !py-1 !pr-8 !pl-8 !text-xs"
+            className="ml-input !min-h-[34px] w-full !rounded-lg !py-1 !pr-8 !pl-8 !text-[13px]"
           />
           {searchQuery && (
             <button
@@ -136,7 +136,7 @@ export function ComponentLibraryPanel({
             type="button"
             aria-pressed={selectedCategory === 'all'}
             onClick={() => setSelectedCategory('all')}
-            className={`min-h-[32px] rounded-md px-2.5 py-1 text-[10.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
+            className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
               selectedCategory === 'all'
                 ? 'bg-[var(--ml-accent)] text-[var(--ml-on-accent)] font-semibold'
                 : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)]'
@@ -152,7 +152,7 @@ export function ComponentLibraryPanel({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`min-h-[32px] rounded-md px-2.5 py-1 text-[10.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
+                className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
                   active
                     ? 'bg-[var(--ml-accent)] text-[var(--ml-on-accent)] font-semibold'
                     : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)]'
@@ -185,10 +185,10 @@ export function ComponentLibraryPanel({
           groupedSections.map(({ meta, items }) => (
             <div key={meta.id} className="space-y-1.5">
               <div className="flex items-baseline justify-between gap-2 px-0.5">
-                <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
+                <h3 className="text-xs font-semibold tracking-wide text-[var(--ml-text-muted)]">
                   {meta.label}
                 </h3>
-                <span className="font-mono text-[10px] tabular-nums text-[var(--ml-text-muted)]">
+                <span className="font-mono text-xs tabular-nums text-[var(--ml-text-muted)]">
                   {items.length}
                 </span>
               </div>
@@ -228,15 +228,15 @@ export function ComponentLibraryPanel({
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[11.5px] font-semibold text-[var(--ml-text-primary)] leading-tight">
+                          <div className="truncate text-[13.5px] font-semibold text-[var(--ml-text-primary)] leading-snug">
                             {def.displayName}
                           </div>
                           {learningMode === 'beginner' ? (
-                            <div className="mt-0.5 line-clamp-2 text-[10px] leading-tight text-[var(--ml-text-muted)]">
+                            <div className="mt-0.5 line-clamp-2 text-xs leading-snug text-[var(--ml-text-muted)]">
                               {education.purpose}
                             </div>
                           ) : (
-                            <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] text-[var(--ml-text-muted)] tabular-nums">
+                            <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-[var(--ml-text-muted)] tabular-nums">
                               <span>{inCount} in</span>
                               <span aria-hidden="true">·</span>
                               <span>{outCount} out</span>
@@ -269,7 +269,7 @@ export function ComponentLibraryPanel({
         )}
       </div>
 
-      <div className="border-t border-[var(--ml-border-subtle)] px-2.5 py-1.5 text-[10.5px] text-[var(--ml-text-muted)] shrink-0">
+      <div className="border-t border-[var(--ml-border-subtle)] px-2.5 py-1.5 text-xs text-[var(--ml-text-muted)] shrink-0">
         <span className="hidden lg:inline">Drag onto workbench or click to place.</span>
         <span className="lg:hidden">Tap any component to place on workbench.</span>
       </div>

@@ -151,7 +151,7 @@ export function RfGlossaryDrawer({
                     setCategory(tab.id);
                     setSelectedId(null);
                   }}
-                  className={`min-h-[30px] rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
+                  className={`min-h-[30px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
                     active
                       ? 'bg-[var(--ml-accent)] text-[var(--ml-on-accent)]'
                       : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)]'
@@ -172,7 +172,7 @@ export function RfGlossaryDrawer({
             <button
               type="button"
               onClick={() => setSelectedId(null)}
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-md px-1.5 text-[11px] font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-md px-1.5 text-xs font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
             >
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Back to terms</span>
@@ -190,14 +190,14 @@ export function RfGlossaryDrawer({
                 )}
               </div>
               {activeEntry.units && (
-                <div className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">
+                <div className="font-mono text-xs text-[var(--ml-text-muted)]">
                   Units: {activeEntry.units}
                 </div>
               )}
             </div>
 
             <div className="rounded-xl border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/60 p-2.5 space-y-1">
-              <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[var(--ml-text-muted)]">
+              <div className="text-xs font-semibold uppercase tracking-wide text-[var(--ml-text-muted)]">
                 In plain language
               </div>
               <p className="leading-relaxed text-[var(--ml-text-primary)]">
@@ -206,7 +206,7 @@ export function RfGlossaryDrawer({
             </div>
 
             <div className="space-y-1">
-              <h4 className="text-[11px] font-semibold text-[var(--ml-text-secondary)]">
+              <h4 className="text-xs font-semibold text-[var(--ml-text-secondary)]">
                 How to read it in practice
               </h4>
               <p className="leading-relaxed text-[var(--ml-text-body)]">
@@ -215,7 +215,7 @@ export function RfGlossaryDrawer({
             </div>
 
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/8 p-2.5 space-y-1">
-              <h4 className="text-[11px] font-semibold text-amber-800 dark:text-amber-200">
+              <h4 className="text-xs font-semibold text-amber-800 dark:text-amber-200">
                 Common misconception
               </h4>
               <p className="leading-relaxed text-[var(--ml-text-body)]">
@@ -226,7 +226,7 @@ export function RfGlossaryDrawer({
             {showAdvancedDetail ? (
               <>
                 <div className="space-y-1 border-t border-[var(--ml-border-subtle)] pt-2.5">
-                  <h4 className="text-[11px] font-semibold text-[var(--ml-text-secondary)]">
+                  <h4 className="text-xs font-semibold text-[var(--ml-text-secondary)]">
                     Physical explanation
                   </h4>
                   <p className="leading-relaxed text-[var(--ml-text-body)]">
@@ -234,22 +234,22 @@ export function RfGlossaryDrawer({
                   </p>
                 </div>
                 {activeEntry.equation && (
-                  <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] px-2.5 py-2 font-mono text-[11px] text-[var(--ml-text-primary)]">
+                  <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] px-2.5 py-2 font-mono text-xs text-[var(--ml-text-primary)]">
                     {activeEntry.equation}
                   </div>
                 )}
               </>
             ) : (
               <details className="rounded-lg border border-[var(--ml-border-subtle)] px-2.5 py-1.5">
-                <summary className="cursor-pointer select-none text-[11px] font-semibold text-[var(--ml-accent-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]">
+                <summary className="cursor-pointer select-none text-xs font-semibold text-[var(--ml-accent-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]">
                   Show equation &amp; physics detail
                 </summary>
-                <div className="mt-2 space-y-1.5 text-[11px]">
+                <div className="mt-2 space-y-1.5 text-xs">
                   <p className="leading-relaxed text-[var(--ml-text-body)]">
                     {activeEntry.physicalExplanation}
                   </p>
                   {activeEntry.equation && (
-                    <div className="rounded bg-[var(--ml-bg-plot)] px-2 py-1.5 font-mono text-[10.5px] text-[var(--ml-text-primary)]">
+                    <div className="rounded bg-[var(--ml-bg-plot)] px-2 py-1.5 font-mono text-xs text-[var(--ml-text-primary)]">
                       {activeEntry.equation}
                     </div>
                   )}
@@ -274,12 +274,12 @@ export function RfGlossaryDrawer({
                     <div className="font-semibold text-[var(--ml-text-primary)]">
                       {entry.term}
                     </div>
-                    <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--ml-text-muted)]">
+                    <p className="mt-0.5 line-clamp-1 text-xs text-[var(--ml-text-muted)]">
                       {entry.plainDefinition}
                     </p>
                   </div>
                   {entry.symbol && (
-                    <span className="shrink-0 font-mono text-[11px] font-semibold text-[var(--ml-accent-text)]">
+                    <span className="shrink-0 font-mono text-xs font-semibold text-[var(--ml-accent-text)]">
                       {entry.symbol}
                     </span>
                   )}
@@ -290,7 +290,7 @@ export function RfGlossaryDrawer({
         )}
       </div>
 
-      <div className="border-t border-[var(--ml-border-subtle)] px-3.5 py-2 text-[10.5px] text-[var(--ml-text-muted)] shrink-0">
+      <div className="border-t border-[var(--ml-border-subtle)] px-3.5 py-2 text-xs text-[var(--ml-text-muted)] shrink-0">
         {entries.length} term{entries.length === 1 ? '' : 's'} · Press Esc to close without losing your analysis.
       </div>
     </aside>

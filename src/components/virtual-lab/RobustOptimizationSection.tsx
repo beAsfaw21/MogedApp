@@ -106,10 +106,10 @@ function ConvergenceChart({ history }: { history: readonly RobustOptHistoryPoint
   if (valid.length === 0) {
     return (
       <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2">
-        <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+        <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Objective Score vs. Evaluation
         </div>
-        <div className="flex h-[108px] items-center justify-center text-[9.5px] text-[var(--ml-text-muted)]">
+        <div className="flex h-[108px] items-center justify-center text-xs text-[var(--ml-text-muted)]">
           No finite objective evaluations recorded.
         </div>
       </div>
@@ -136,10 +136,10 @@ function ConvergenceChart({ history }: { history: readonly RobustOptHistoryPoint
   return (
     <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+        <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Objective Score (↓) vs. Evaluation
         </span>
-        <span className="text-[8.5px] text-[var(--ml-text-muted)]">
+        <span className="text-xs text-[var(--ml-text-muted)]">
           Line: best feasible · Dot: feasible · ×: infeasible
         </span>
       </div>
@@ -221,10 +221,10 @@ function ParetoScatterCard({
   if (allValid.length === 0) {
     return (
       <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2">
-        <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+        <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Bounded Pareto Sample (RL vs. IL)
         </div>
-        <div className="flex h-[108px] items-center justify-center text-[9.5px] text-[var(--ml-text-muted)]">
+        <div className="flex h-[108px] items-center justify-center text-xs text-[var(--ml-text-muted)]">
           Insufficient valid RL/IL pairs to plot trade-off scatter.
         </div>
       </div>
@@ -249,10 +249,10 @@ function ParetoScatterCard({
   return (
     <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+        <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Sampled Trade-Off (Worst RL ↑ vs. Worst IL ↓)
         </span>
-        <span className="text-[8.5px] text-[var(--ml-text-muted)]">
+        <span className="text-xs text-[var(--ml-text-muted)]">
           Evaluated subset only (not full frontier)
         </span>
       </div>
@@ -318,7 +318,7 @@ function BeforeAfterBars({ result }: { result: RobustOptimizationResult }) {
 
   return (
     <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1.5">
-      <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+      <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
         Worst-Case RF Performance: Original vs. Best Feasible
       </div>
       <div className="space-y-1.5">
@@ -327,7 +327,7 @@ function BeforeAfterBars({ result }: { result: RobustOptimizationResult }) {
           const bPct = Math.min(100, (Math.abs(it.before ?? 0) / maxAbs) * 100);
           const aPct = Math.min(100, (Math.abs(it.after ?? 0) / maxAbs) * 100);
           return (
-            <div key={it.label} className="space-y-0.5 text-[9px]">
+            <div key={it.label} className="space-y-0.5 text-xs">
               <div className="flex justify-between font-mono text-[var(--ml-text-secondary)]">
                 <span className="font-sans font-medium text-[var(--ml-text-primary)]">{it.label}</span>
                 <span>
@@ -349,7 +349,7 @@ function BeforeAfterBars({ result }: { result: RobustOptimizationResult }) {
           );
         })}
       </div>
-      <div className="text-[8.5px] text-[var(--ml-text-muted)]">
+      <div className="text-xs text-[var(--ml-text-muted)]">
         Top bar: Original · Bottom bar: Best Feasible (bar lengths scaled by magnitude).
       </div>
     </div>
@@ -461,10 +461,10 @@ export function RobustOptimizationSection({
         <div className="flex items-center gap-1.5">
           <Sliders className="h-3.5 w-3.5 text-[var(--ml-accent)]" aria-hidden="true" />
           <div>
-            <h4 className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+            <h4 className="text-xs font-semibold text-[var(--ml-text-primary)]">
               Robust Multi-Condition Optimization
             </h4>
-            <p className="text-[9.5px] text-[var(--ml-text-muted)]">
+            <p className="text-xs text-[var(--ml-text-muted)]">
               Bounded deterministic search across nominal, frequency, temperature, and tolerance scenarios using existing RF engines.
             </p>
           </div>
@@ -474,7 +474,7 @@ export function RobustOptimizationSection({
             <button
               type="button"
               onClick={handleCancel}
-              className="inline-flex min-h-[24px] items-center gap-1 rounded border border-rose-500/50 bg-rose-500/15 px-2 text-[9.5px] font-medium text-rose-700 dark:text-rose-200 cursor-pointer"
+              className="inline-flex min-h-[24px] items-center gap-1 rounded border border-rose-500/50 bg-rose-500/15 px-2 text-xs font-medium text-rose-700 dark:text-rose-200 cursor-pointer"
             >
               <Square className="h-2.5 w-2.5" aria-hidden="true" />
               <span>Cancel</span>
@@ -483,7 +483,7 @@ export function RobustOptimizationSection({
             <button
               type="button"
               onClick={handleRun}
-              className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-accent)] bg-[var(--ml-accent)] px-2.5 text-[9.5px] font-semibold text-white hover:opacity-90 cursor-pointer"
+              className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-accent)] bg-[var(--ml-accent)] px-2.5 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
             >
               <Play className="h-2.5 w-2.5" aria-hidden="true" />
               <span>Run Robust Optimization</span>
@@ -492,7 +492,7 @@ export function RobustOptimizationSection({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 text-[9px] font-medium text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)] cursor-pointer"
+            className="inline-flex min-h-[24px] items-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)] cursor-pointer"
           >
             <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
             <span>Reset</span>
@@ -502,8 +502,8 @@ export function RobustOptimizationSection({
 
       {/* Scenario, Objective, Algorithm & Budget */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-        <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1.5 text-[9.5px]">
-          <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+        <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1.5 text-xs">
+          <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
             Scenario &amp; Objective
           </div>
           <div className="grid grid-cols-2 gap-1.5">
@@ -585,7 +585,7 @@ export function RobustOptimizationSection({
 
           {robustConfig.objectiveKind === 'weighted-multi-objective' && (
             <div className="pt-1 border-t border-[var(--ml-border-subtle)] space-y-1">
-              <div className="text-[9px] text-[var(--ml-text-muted)]">
+              <div className="text-xs text-[var(--ml-text-muted)]">
                 Normalized Weights (sum = {weightSum.toFixed(2)}; divided by reference scales)
               </div>
               <div className="grid grid-cols-3 gap-1">
@@ -599,7 +599,7 @@ export function RobustOptimizationSection({
                     ['yield', 'Yield'],
                   ] as const
                 ).map(([key, label]) => (
-                  <label key={key} className="flex items-center justify-between gap-1 text-[9px]">
+                  <label key={key} className="flex items-center justify-between gap-1 text-xs">
                     <span>{label}</span>
                     <input
                       type="number"
@@ -616,8 +616,8 @@ export function RobustOptimizationSection({
           )}
         </div>
 
-        <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1.5 text-[9.5px]">
-          <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+        <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1.5 text-xs">
+          <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
             Search Algorithm &amp; Budget
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -766,11 +766,11 @@ export function RobustOptimizationSection({
 
       {/* Decision Variables & Bounds */}
       <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
-        <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+        <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Decision Variables, Bounds &amp; Preferred-Value Series
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-[9.5px] border-collapse">
+          <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="border-b border-[var(--ml-border-subtle)] text-left text-[var(--ml-text-muted)]">
                 <th className="py-1 pr-2">Opt</th>
@@ -804,7 +804,7 @@ export function RobustOptimizationSection({
                         step="any"
                         value={v.lowerBound}
                         onChange={(e) => updateVariable(v.id, { lowerBound: Number(e.target.value) })}
-                        className="w-24 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9px]"
+                        className="w-24 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                       />
                     </td>
                     <td className="py-1 pr-2">
@@ -813,7 +813,7 @@ export function RobustOptimizationSection({
                         step="any"
                         value={v.upperBound}
                         onChange={(e) => updateVariable(v.id, { upperBound: Number(e.target.value) })}
-                        className="w-24 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9px]"
+                        className="w-24 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
                       />
                     </td>
                     <td className="py-1">
@@ -825,7 +825,7 @@ export function RobustOptimizationSection({
                               preferredSeries: e.target.value ? (e.target.value as ESeriesName) : null,
                             })
                           }
-                          className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 text-[9px]"
+                          className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 text-xs"
                         >
                           {E_SERIES_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -846,7 +846,7 @@ export function RobustOptimizationSection({
       </div>
 
       {/* RF Acceptance Constraints */}
-      <details className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[9.5px]">
+      <details className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1 text-xs">
         <summary className="cursor-pointer font-semibold text-[var(--ml-text-primary)]">
           RF Acceptance Constraints ({robustConfig.constraints.filter((c) => c.enabled).length} active)
         </summary>
@@ -865,7 +865,7 @@ export function RobustOptimizationSection({
                 step="any"
                 value={cr.threshold}
                 onChange={(e) => updateConstraint(cr.id, { threshold: Number(e.target.value) })}
-                className="w-16 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[9px]"
+                className="w-16 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs"
               />
               <span className="w-6 text-[var(--ml-text-muted)]">{cr.unit}</span>
             </div>
@@ -874,14 +874,14 @@ export function RobustOptimizationSection({
       </details>
 
       {isStale && (
-        <div className="flex items-center gap-1.5 rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-[9.5px] text-amber-800 dark:text-amber-200">
+        <div className="flex items-center gap-1.5 rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-xs text-amber-800 dark:text-amber-200">
           <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>Optimization configuration changed since last run. Re-run to refresh comparison and reports.</span>
         </div>
       )}
 
       {result && !result.ok && (
-        <div role="alert" className="rounded border border-rose-500/40 bg-rose-500/10 p-2 text-[9.5px] text-rose-800 dark:text-rose-200">
+        <div role="alert" className="rounded border border-rose-500/40 bg-rose-500/10 p-2 text-xs text-rose-800 dark:text-rose-200">
           <div className="font-semibold">Validation Error</div>
           <ul className="list-disc pl-4">
             {result.errors.map((e, i) => (
@@ -895,7 +895,7 @@ export function RobustOptimizationSection({
         <div className="space-y-2">
           {/* Termination & Feasibility Banner */}
           <div
-            className={`flex flex-wrap items-center justify-between gap-2 rounded border p-2 text-[9.5px] ${
+            className={`flex flex-wrap items-center justify-between gap-2 rounded border p-2 text-xs ${
               result.bestFeasibleEvaluation
                 ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
                 : 'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200'
@@ -918,7 +918,7 @@ export function RobustOptimizationSection({
               <button
                 type="button"
                 onClick={() => onApplyOptimizedCandidate(result.optimizedCandidate!)}
-                className="rounded border border-emerald-600/50 bg-emerald-600 px-2 py-1 text-[9.5px] font-semibold text-white hover:opacity-90 cursor-pointer"
+                className="rounded border border-emerald-600/50 bg-emerald-600 px-2 py-1 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
               >
                 Apply Best Feasible Design
               </button>
@@ -926,7 +926,7 @@ export function RobustOptimizationSection({
           </div>
 
           {result.warnings.length > 0 && (
-            <div className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[9px] text-amber-800 dark:text-amber-200 space-y-0.5">
+            <div className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-xs text-amber-800 dark:text-amber-200 space-y-0.5">
               {result.warnings.map((w, i) => (
                 <div key={i}>• {w}</div>
               ))}
@@ -942,11 +942,11 @@ export function RobustOptimizationSection({
 
           {/* Nominal vs. Robust Comparison */}
           <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
-            <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+            <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
               Nominal vs. Robust Candidate Comparison
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-[9.5px] border-collapse">
+              <table className="w-full text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--ml-border-subtle)] text-left text-[var(--ml-text-muted)]">
                     <th className="py-1 pr-2">Candidate</th>
@@ -993,11 +993,11 @@ export function RobustOptimizationSection({
 
           {/* Variable Deltas */}
           <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-2 space-y-1">
-            <div className="text-[10px] font-semibold text-[var(--ml-text-primary)]">
+            <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
               Component Value Changes (Original → Optimized → Preferred E-Series)
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-[9.5px] border-collapse">
+              <table className="w-full text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--ml-border-subtle)] text-left text-[var(--ml-text-muted)]">
                     <th className="py-1 pr-2">Variable</th>
@@ -1027,7 +1027,7 @@ export function RobustOptimizationSection({
               </table>
             </div>
             {result.bestFeasibleEvaluation?.metrics.worstFreqHz != null && (
-              <div className="text-[8.5px] text-[var(--ml-text-muted)]">
+              <div className="text-xs text-[var(--ml-text-muted)]">
                 Worst operating point: f = {formatFrequencyHz(result.bestFeasibleEvaluation.metrics.worstFreqHz)}
                 {result.bestFeasibleEvaluation.metrics.worstTempC != null
                   ? `, T = ${result.bestFeasibleEvaluation.metrics.worstTempC.toFixed(1)} °C`
@@ -1037,7 +1037,7 @@ export function RobustOptimizationSection({
             )}
           </div>
 
-          <details className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[9px] text-[var(--ml-text-secondary)]">
+          <details className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1 text-xs text-[var(--ml-text-secondary)]">
             <summary className="inline-flex items-center gap-1 cursor-pointer font-semibold text-[var(--ml-text-primary)]">
               <Info className="h-3 w-3" aria-hidden="true" />
               <span>Robust Optimization Assumptions &amp; Limitations</span>

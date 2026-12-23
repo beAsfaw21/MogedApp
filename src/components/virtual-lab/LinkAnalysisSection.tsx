@@ -44,7 +44,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
         <p className="text-xs font-semibold text-[var(--ml-text-primary)]">
           No connected signal path found
         </p>
-        <p className="text-[11px] text-[var(--ml-text-muted)]">
+        <p className="text-xs text-[var(--ml-text-muted)]">
           Connect a source through one or more stages to an output or instrument to inspect end-to-end link performance.
         </p>
       </div>
@@ -71,7 +71,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
             aria-label="Select communication signal path to analyze"
             value={selectedPath.id}
             onChange={(e) => onSelectPath(e.target.value)}
-            className="ml-select !min-h-[26px] !py-0.5 !pl-2 !pr-6 !text-[11px] !rounded max-w-full sm:max-w-[380px]"
+            className="ml-select !min-h-[26px] !py-0.5 !pl-2 !pr-6 !text-xs !rounded max-w-full sm:max-w-[380px]"
           >
             {summary.availablePaths.map((p, idx) => (
               <option key={p.id} value={p.id}>
@@ -80,7 +80,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
             ))}
           </select>
         ) : (
-          <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)]">
+          <span className="font-mono text-xs text-[var(--ml-text-muted)]">
             {selectedPath.stageCount} stage{selectedPath.stageCount === 1 ? '' : 's'}
             {selectedPath.containsMultiInputStage ? ' · multi-input' : ''}
             {selectedPath.containsBranching ? ' · branched' : ''}
@@ -90,12 +90,12 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
 
       {/* A. Link Overview — visual ordered chain */}
       <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] px-2.5 py-2 space-y-1.5">
-        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--ml-text-primary)]">
           <span className="inline-flex items-center gap-1.5">
             <Layers className="h-3.5 w-3.5 text-[var(--ml-accent-text)]" aria-hidden="true" />
             Link Overview
           </span>
-          <span className="font-mono text-[10px] font-normal text-[var(--ml-text-muted)]">
+          <span className="font-mono text-xs font-normal text-[var(--ml-text-muted)]">
             {selectedPath.isComplete ? 'Complete path' : 'Partial path'}
           </span>
         </div>
@@ -112,7 +112,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
                   <button
                     type="button"
                     onClick={() => setSelectedStageId(stageEndingHere.id)}
-                    className={`rounded-md border px-2 py-1 text-[10.5px] font-medium transition-colors cursor-pointer ${
+                    className={`rounded-md border px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${
                       isSelected
                         ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] font-semibold'
                         : 'border-[var(--ml-border)] bg-[var(--ml-bg-surface)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]'
@@ -121,7 +121,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
                     {name}
                   </button>
                 ) : (
-                  <span className="rounded-md border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[10.5px] font-semibold text-[var(--ml-text-primary)]">
+                  <span className="rounded-md border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs font-semibold text-[var(--ml-text-primary)]">
                     {name}
                   </span>
                 )}
@@ -133,14 +133,14 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
 
       {/* B. Stage Performance Table */}
       <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] overflow-hidden">
-        <div className="border-b border-[var(--ml-border-subtle)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+        <div className="border-b border-[var(--ml-border-subtle)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ml-text-primary)]">
           Stage Performance Table
-          <span className="ml-2 font-normal text-[10.5px] text-[var(--ml-text-muted)]">
+          <span className="ml-2 font-normal text-xs text-[var(--ml-text-muted)]">
             (Select a row to inspect)
           </span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[540px] border-collapse text-left text-[11px]">
+          <table className="w-full min-w-[540px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 text-[var(--ml-text-muted)]">
                 <th className="py-1.5 pl-2.5 pr-2 font-medium">#</th>
@@ -187,7 +187,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
                         ? `${m.snrDeltaDb >= 0 ? '+' : ''}${m.snrDeltaDb.toFixed(1)}`
                         : '—'}
                     </td>
-                    <td className="py-1.5 pr-2.5 font-sans text-[10.5px] text-[var(--ml-text-muted)]">
+                    <td className="py-1.5 pr-2.5 font-sans text-xs text-[var(--ml-text-muted)]">
                       {m.isPassiveProbe
                         ? 'Probe'
                         : m.isLinearCascadeStage
@@ -205,14 +205,14 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
       {/* C. Cumulative Link Budget */}
       {budget && (
         <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] px-2.5 py-2 space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--ml-text-primary)]">
             <span>Cumulative Link Budget</span>
-            <span className="font-mono text-[10px] font-normal text-[var(--ml-text-muted)]">
+            <span className="font-mono text-xs font-normal text-[var(--ml-text-muted)]">
               {budget.hasNonLinearStages ? 'Contains non-linear stage(s)' : 'Linear cascade'}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 font-mono text-[10.5px] tabular-nums">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 font-mono text-xs tabular-nums">
             <div>
               <span className="text-[var(--ml-text-muted)]">V_in → V_out: </span>
               <strong>
@@ -281,13 +281,13 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
           </div>
 
           {budget.bandwidthBasis && (
-            <p className="text-[10px] text-[var(--ml-text-muted)]">
+            <p className="text-xs text-[var(--ml-text-muted)]">
               Bandwidth basis: {budget.bandwidthBasis}
               {budget.totalDelayMs > 0 ? ` · Total delay: ${budget.totalDelayMs.toFixed(2)} ms` : ''}.
             </p>
           )}
           {budget.warnings.length > 0 && (
-            <ul className="space-y-0.5 text-[10px] text-amber-800 dark:text-amber-200 list-disc list-inside">
+            <ul className="space-y-0.5 text-xs text-amber-800 dark:text-amber-200 list-disc list-inside">
               {budget.warnings.map((w, idx) => (
                 <li key={idx}>{w}</li>
               ))}
@@ -298,11 +298,11 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
 
       {/* D. Bottleneck Analysis */}
       <div className="space-y-1.5">
-        <h4 className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+        <h4 className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Bottleneck Analysis ({summary.bottlenecks.length})
         </h4>
         {summary.bottlenecks.length === 0 ? (
-          <p className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-2 text-[10.5px] text-[var(--ml-text-muted)]">
+          <p className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-2 text-xs text-[var(--ml-text-muted)]">
             No major attenuation, noise-injection, distortion, mismatch, or bandwidth bottlenecks detected along this path.
           </p>
         ) : (
@@ -312,14 +312,14 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
                 key={bn.id}
                 className={`rounded-lg border px-2.5 py-2 space-y-0.5 ${SEVERITY_STYLES[bn.severity]}`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-semibold">{bn.title}</span>
-                  <span className="font-mono text-[10px] uppercase">
+                  <span className="font-mono text-xs uppercase">
                     {bn.measuredValueLabel} · {CONFIDENCE_LABELS[bn.confidence]}
                   </span>
                 </div>
-                <p className="text-[10.5px] opacity-90">{bn.whyItMatters}</p>
-                <p className="font-mono text-[9.5px] opacity-75">{bn.calculationNote}</p>
+                <p className="text-xs opacity-90">{bn.whyItMatters}</p>
+                <p className="font-mono text-xs opacity-75">{bn.calculationNote}</p>
               </li>
             ))}
           </ul>
@@ -329,17 +329,17 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
       {/* E. Stage Inspector */}
       {selectedStage && (
         <div className="rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2.5 py-2 space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[var(--ml-text-primary)]">
               Stage {selectedStage.index + 1} Inspector: {selectedStage.sourceComponentName} →{' '}
               {selectedStage.targetComponentName}
             </span>
-            <span className="font-mono text-[10px] text-[var(--ml-text-muted)]">
+            <span className="font-mono text-xs text-[var(--ml-text-muted)]">
               {selectedStage.signalDomain} · {selectedStage.quality}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10.5px] tabular-nums">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs tabular-nums">
             <div>
               <span className="text-[var(--ml-text-muted)]">Peak in/out: </span>
               <strong>
@@ -369,16 +369,16 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
           </div>
 
           {selectedStage.metrics.modulationSummary && (
-            <p className="text-[10.5px] font-medium text-[var(--ml-accent-text)]">
+            <p className="text-xs font-medium text-[var(--ml-accent-text)]">
               {selectedStage.metrics.modulationSummary}
             </p>
           )}
-          <p className="text-[10px] text-[var(--ml-text-muted)]">
+          <p className="text-xs text-[var(--ml-text-muted)]">
             {selectedStage.metrics.linearCascadeNote}
           </p>
 
           {selectedStage.dependencies.length > 0 && (
-            <div className="pt-1 border-t border-[var(--ml-border-subtle)] text-[10px]">
+            <div className="pt-1 border-t border-[var(--ml-border-subtle)] text-xs">
               <span className="font-semibold text-[var(--ml-text-secondary)]">Input dependencies: </span>
               {selectedStage.dependencies.map((d, i) => (
                 <span key={d.terminalId} className="text-[var(--ml-text-muted)]">
@@ -391,7 +391,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
           )}
 
           {selectedStage.warnings.length > 0 && (
-            <ul className="space-y-0.5 text-[10px] text-amber-800 dark:text-amber-200 list-disc list-inside">
+            <ul className="space-y-0.5 text-xs text-amber-800 dark:text-amber-200 list-disc list-inside">
               {selectedStage.warnings.map((w, idx) => (
                 <li key={idx}>{w}</li>
               ))}
@@ -407,11 +407,11 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
           data-testid="friis-noise-section"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ml-text-primary)]">
               <Activity className="h-3.5 w-3.5 text-[var(--ml-accent-text)]" aria-hidden="true" />
               <span>Cascaded Noise Figure (Friis)</span>
             </div>
-            <span className="text-[10px] font-mono text-[var(--ml-text-muted)]">
+            <span className="text-xs font-mono text-[var(--ml-text-muted)]">
               T₀ = {summary.friisNoise.referenceTempK} K
               {summary.friisNoise.noiseBandwidthHz !== null
                 ? ` · B = ${summary.friisNoise.noiseBandwidthHz >= 1e3 ? `${(summary.friisNoise.noiseBandwidthHz / 1e3).toFixed(2)} kHz` : `${summary.friisNoise.noiseBandwidthHz.toFixed(0)} Hz`}`
@@ -419,7 +419,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
             </span>
           </div>
 
-          <p className="text-[10px] text-[var(--ml-text-muted)] leading-snug">
+          <p className="text-xs text-[var(--ml-text-muted)] leading-snug">
             Analytical matched linear-cascade noise model (separate from time-domain AWGN injection and measured waveform SNR).
           </p>
 
@@ -427,7 +427,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
             <div className="space-y-2">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1.5">
-                  <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                  <div className="text-xs uppercase tracking-wider text-[var(--ml-text-muted)]">
                     Total NF
                   </div>
                   <div className="text-[12px] font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
@@ -435,7 +435,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
                   </div>
                 </div>
                 <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1.5">
-                  <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                  <div className="text-xs uppercase tracking-wider text-[var(--ml-text-muted)]">
                     Noise Factor F
                   </div>
                   <div className="text-[12px] font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
@@ -443,7 +443,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
                   </div>
                 </div>
                 <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1.5">
-                  <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                  <div className="text-xs uppercase tracking-wider text-[var(--ml-text-muted)]">
                     Equiv. Temp Tₑ
                   </div>
                   <div className="text-[12px] font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
@@ -451,10 +451,10 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
                   </div>
                 </div>
                 <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] px-2 py-1.5">
-                  <div className="text-[9.5px] uppercase tracking-wider text-[var(--ml-text-muted)]">
+                  <div className="text-xs uppercase tracking-wider text-[var(--ml-text-muted)]">
                     Input Noise Pₙ
                   </div>
-                  <div className="text-[11px] font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
+                  <div className="text-xs font-mono font-semibold tabular-nums text-[var(--ml-text-primary)]">
                     {summary.friisNoise.totalInputReferredNoisePowerW !== null
                       ? `${summary.friisNoise.totalInputReferredNoisePowerW.toExponential(2)} W`
                       : 'Set B (Hz)'}
@@ -463,7 +463,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
               </div>
 
               {summary.friisNoise.referencePlane && (
-                <div className="text-[10px] text-[var(--ml-text-secondary)]">
+                <div className="text-xs text-[var(--ml-text-secondary)]">
                   <span className="font-semibold">Reference plane:</span> {summary.friisNoise.referencePlane}
                   {summary.friisNoise.dominantStageName && (
                     <>
@@ -478,7 +478,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
 
               {/* Stage-by-stage Friis Table */}
               <div className="overflow-x-auto rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)]">
-                <table className="w-full text-[10px] font-mono tabular-nums border-collapse">
+                <table className="w-full text-xs font-mono tabular-nums border-collapse">
                   <thead>
                     <tr className="bg-[var(--ml-bg-subtle)] text-[var(--ml-text-muted)] text-left">
                       <th className="px-2 py-1 font-semibold">#</th>
@@ -509,7 +509,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
                           <td className="px-2 py-1 font-sans font-medium text-[var(--ml-text-primary)] whitespace-nowrap">
                             {st.componentName}
                             {isDominant && (
-                              <span className="ml-1 text-[9px] font-semibold uppercase text-[var(--ml-accent-text)]">
+                              <span className="ml-1 text-xs font-semibold uppercase text-[var(--ml-accent-text)]">
                                 dom
                               </span>
                             )}
@@ -546,7 +546,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
 
               {/* Horizontal Excess Noise Contribution Bar Chart */}
               <div className="space-y-1">
-                <div className="text-[10px] font-semibold text-[var(--ml-text-secondary)]">
+                <div className="text-xs font-semibold text-[var(--ml-text-secondary)]">
                   Excess Noise Contribution Share (Fₜₒₜₐₗ − 1)
                 </div>
                 <div className="space-y-1">
@@ -554,7 +554,7 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
                     const isDominant = summary.friisNoise?.dominantStageId === st.componentId;
                     const clampedPct = Math.max(0, Math.min(100, st.contributionSharePct));
                     return (
-                      <div key={st.componentId} className="flex items-center gap-2 text-[10px]">
+                      <div key={st.componentId} className="flex items-center gap-2 text-xs">
                         <span className="w-28 truncate text-[var(--ml-text-secondary)]">
                           {st.index + 1}. {st.componentName}
                         </span>
@@ -587,12 +587,12 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
                 </div>
               </div>
 
-              <p className="text-[10px] text-[var(--ml-text-secondary)] leading-relaxed">
+              <p className="text-xs text-[var(--ml-text-secondary)] leading-relaxed">
                 <strong>Why early stages dominate:</strong> Friis divides each stage&apos;s excess noise factor (Fᵢ − 1) by the cumulative linear power gain of all preceding stages (G₁·G₂·…·Gᵢ₋₁). High low-noise gain in stage 1 suppresses noise added by downstream amplifiers and attenuators, while early loss directly raises total NF.
               </p>
 
               {summary.friisNoise.warnings.length > 0 && (
-                <ul className="space-y-0.5 text-[10px] text-amber-800 dark:text-amber-200 list-disc list-inside">
+                <ul className="space-y-0.5 text-xs text-amber-800 dark:text-amber-200 list-disc list-inside">
                   {summary.friisNoise.warnings.map((w, idx) => (
                     <li key={idx}>{w}</li>
                   ))}
@@ -601,23 +601,23 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
             </div>
           ) : (
             <div className="rounded border border-amber-500/35 bg-amber-500/10 px-2.5 py-2 space-y-1">
-              <div className="text-[10.5px] font-semibold text-amber-800 dark:text-amber-200">
+              <div className="text-xs font-semibold text-amber-800 dark:text-amber-200">
                 Friis total noise figure unavailable for this path
               </div>
               {summary.friisNoise.unsupportedStages.length > 0 && (
-                <div className="text-[10px] text-amber-900 dark:text-amber-100">
+                <div className="text-xs text-amber-900 dark:text-amber-100">
                   <span className="font-semibold">Unsupported stages:</span>{' '}
                   {summary.friisNoise.unsupportedStages.join(' · ')}
                 </div>
               )}
               {summary.friisNoise.missingSpecifications.length > 0 && (
-                <div className="text-[10px] text-amber-900 dark:text-amber-100">
+                <div className="text-xs text-amber-900 dark:text-amber-100">
                   <span className="font-semibold">Missing specifications:</span>{' '}
                   {summary.friisNoise.missingSpecifications.join(' · ')}
                 </div>
               )}
               {summary.friisNoise.warnings.length > 0 && (
-                <ul className="space-y-0.5 text-[10px] text-amber-900 dark:text-amber-100 list-disc list-inside">
+                <ul className="space-y-0.5 text-xs text-amber-900 dark:text-amber-100 list-disc list-inside">
                   {summary.friisNoise.warnings.map((w, idx) => (
                     <li key={idx}>{w}</li>
                   ))}
@@ -631,11 +631,11 @@ export function LinkAnalysisSection({ summary, onSelectPath }: LinkAnalysisSecti
       {/* Graph / Link Diagnostics */}
       {summary.diagnostics.some((d) => d.severity === 'error' || d.severity === 'warning') && (
         <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-2 space-y-1">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-amber-800 dark:text-amber-200">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-200">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Link Graph Diagnostics</span>
           </div>
-          <ul className="space-y-0.5 text-[10.5px] text-amber-900 dark:text-amber-100 list-disc list-inside">
+          <ul className="space-y-0.5 text-xs text-amber-900 dark:text-amber-100 list-disc list-inside">
             {summary.diagnostics
               .filter((d) => d.severity === 'error' || d.severity === 'warning')
               .map((d) => (

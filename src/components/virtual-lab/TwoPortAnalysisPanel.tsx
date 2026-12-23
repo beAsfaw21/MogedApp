@@ -700,7 +700,7 @@ export function TwoPortAnalysisPanel({
   return (
     <div className="space-y-2.5 text-xs">
       {/* Honest scientific scope banner */}
-      <div className="flex items-start gap-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-[11px] text-[var(--ml-text-body)]">
+      <div className="flex items-start gap-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-xs text-[var(--ml-text-body)]">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ml-accent-text)]" aria-hidden="true" />
         <p className="leading-snug">
           <strong className="text-[var(--ml-text-primary)]">Analytical two-port S-parameter model:</strong>{' '}
@@ -710,7 +710,7 @@ export function TwoPortAnalysisPanel({
       </div>
 
       {learningMode === 'beginner' && (
-        <div className="rounded-lg border border-[var(--ml-accent)]/30 bg-[var(--ml-accent-soft)]/50 px-2.5 py-1.5 text-[11px] leading-snug text-[var(--ml-text-body)]">
+        <div className="rounded-lg border border-[var(--ml-accent)]/30 bg-[var(--ml-accent-soft)]/50 px-2.5 py-1.5 text-xs leading-snug text-[var(--ml-text-body)]">
           <strong className="text-[var(--ml-text-primary)]">Beginner view:</strong>{' '}
           Focus on S<sub>11</sub> (reflection) and S<sub>21</sub> (forward gain/loss) using the preset selector below. Specialist tools (Noise, Matching, Multiport, De-embedding, SOLT Calibration, Uncertainty) are grouped in a collapsible section at the bottom—nothing is removed.
         </div>
@@ -719,13 +719,13 @@ export function TwoPortAnalysisPanel({
       {/* Top preset, mode & export toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ml-text-muted)]">
+          <label className="inline-flex items-center gap-1.5 text-xs text-[var(--ml-text-muted)]">
             <span className="font-medium">Preset</span>
             <select
               aria-label="Two-port network preset"
               value={activePresetId}
               onChange={(e) => applyPreset(e.target.value)}
-              className="ml-select !min-h-[28px] !py-0.5 !pl-2 !pr-6 !text-[11px] !rounded-md"
+              className="ml-select !min-h-[28px] !py-0.5 !pl-2 !pr-6 !text-xs !rounded-md"
             >
               {TWO_PORT_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -736,7 +736,7 @@ export function TwoPortAnalysisPanel({
             </select>
           </label>
 
-          <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-[10.5px]">
+          <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-xs">
             {(['single', 'cascade'] as const).map((m) => (
               <button
                 key={m}
@@ -763,7 +763,7 @@ export function TwoPortAnalysisPanel({
             <button
               type="button"
               onClick={onOpenGlossary}
-              className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
             >
               <BookOpen className="h-3 w-3 text-[var(--ml-accent-text)]" aria-hidden="true" />
               <span>Glossary</span>
@@ -777,7 +777,7 @@ export function TwoPortAnalysisPanel({
               <button
                 type="button"
                 onClick={() => onExportCsv(reportData)}
-                className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
               >
                 <Download className="h-3 w-3" aria-hidden="true" />
                 <span>CSV</span>
@@ -787,7 +787,7 @@ export function TwoPortAnalysisPanel({
               <button
                 type="button"
                 onClick={() => onPrintReport(reportData)}
-                className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-[10.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
               >
                 <Printer className="h-3 w-3" aria-hidden="true" />
                 <span>Print Report</span>
@@ -803,13 +803,13 @@ export function TwoPortAnalysisPanel({
         <div className="space-y-2 lg:col-span-4">
           <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+              <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
                 {mode === 'cascade' ? 'Cascaded Stages (T₁·T₂·…)' : 'Two-Port Network'}
               </span>
               <button
                 type="button"
                 onClick={addStage}
-                className="inline-flex items-center gap-1 rounded border border-dashed border-[var(--ml-border-strong)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded border border-dashed border-[var(--ml-border-strong)] px-1.5 py-0.5 text-xs font-medium text-[var(--ml-text-secondary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
               >
                 <Plus className="h-2.5 w-2.5" aria-hidden="true" />
                 <span>Stage</span>
@@ -824,12 +824,12 @@ export function TwoPortAnalysisPanel({
                 >
                   <div className="flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[10.5px] font-semibold text-[var(--ml-text-primary)] truncate">
+                      <span className="text-xs font-semibold text-[var(--ml-text-primary)] truncate">
                         {mode === 'cascade' ? `T${idx + 1}: ` : ''}
                         {st.name}
                       </span>
                       <span
-                        className={`shrink-0 rounded px-1 py-px text-[8.5px] font-semibold ${sourceBadgeMeta(st.modelKind).className}`}
+                        className={`shrink-0 rounded px-1 py-px text-xs font-semibold ${sourceBadgeMeta(st.modelKind).className}`}
                       >
                         {sourceBadgeMeta(st.modelKind).label}
                       </span>
@@ -871,14 +871,14 @@ export function TwoPortAnalysisPanel({
                   </div>
 
                   {st.modelKind === 'imported-touchstone' && st.importedMetadata ? (
-                    <div className="space-y-1 rounded border border-sky-500/25 bg-sky-500/5 px-1.5 py-1 text-[9.5px] text-[var(--ml-text-body)]">
+                    <div className="space-y-1 rounded border border-sky-500/25 bg-sky-500/5 px-1.5 py-1 text-xs text-[var(--ml-text-body)]">
                       <div className="flex items-center justify-between gap-1 font-mono text-[var(--ml-text-primary)]">
                         <span className="truncate font-semibold" title={st.importedMetadata.filename}>
                           {st.importedMetadata.filename}
                         </span>
                         <span className="shrink-0">R={st.importedMetadata.referenceImpedanceOhm} Ω</span>
                       </div>
-                      <div className="flex flex-wrap gap-x-2 gap-y-0.5 font-mono text-[9px] text-[var(--ml-text-muted)]">
+                      <div className="flex flex-wrap gap-x-2 gap-y-0.5 font-mono text-xs text-[var(--ml-text-muted)]">
                         <span>{st.importedMetadata.originalFrequencyUnit} S {st.importedMetadata.originalFormat}</span>
                         <span>{st.importedMetadata.pointCount} pts</span>
                         <span>
@@ -886,7 +886,7 @@ export function TwoPortAnalysisPanel({
                         </span>
                       </div>
                       {st.importedMetadata.validationWarnings.length > 0 && (
-                        <div className="text-[9px] text-amber-800 dark:text-amber-300">
+                        <div className="text-xs text-amber-800 dark:text-amber-300">
                           {st.importedMetadata.validationWarnings.length} validation warning(s)
                         </div>
                       )}
@@ -922,7 +922,7 @@ export function TwoPortAnalysisPanel({
                               : st.customPoints,
                         });
                       }}
-                      className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-5 !text-[10.5px]"
+                      className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-5 !text-xs"
                     >
                       {MODEL_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -933,7 +933,7 @@ export function TwoPortAnalysisPanel({
                   )}
 
                   {st.modelKind === 'ideal-attenuator' && (
-                    <label className="flex items-center justify-between gap-2 text-[10px] text-[var(--ml-text-muted)]">
+                    <label className="flex items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)]">
                       <span>Attenuation (dB)</span>
                       <input
                         type="number"
@@ -941,13 +941,13 @@ export function TwoPortAnalysisPanel({
                         step="any"
                         value={st.attenuationDb ?? 0}
                         onChange={(e) => patchStage(st.id, { attenuationDb: Number(e.target.value) })}
-                        className="ml-input !min-h-[22px] !w-[72px] !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                        className="ml-input !min-h-[22px] !w-[72px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                       />
                     </label>
                   )}
 
                   {st.modelKind === 'series-resistor' && (
-                    <label className="flex items-center justify-between gap-2 text-[10px] text-[var(--ml-text-muted)]">
+                    <label className="flex items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)]">
                       <span>Resistance R (Ω)</span>
                       <input
                         type="number"
@@ -955,13 +955,13 @@ export function TwoPortAnalysisPanel({
                         step="any"
                         value={st.resistanceOhm ?? 0}
                         onChange={(e) => patchStage(st.id, { resistanceOhm: Number(e.target.value) })}
-                        className="ml-input !min-h-[22px] !w-[72px] !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                        className="ml-input !min-h-[22px] !w-[72px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                       />
                     </label>
                   )}
 
                   {st.modelKind === 'shunt-capacitor' && (
-                    <label className="flex items-center justify-between gap-2 text-[10px] text-[var(--ml-text-muted)]">
+                    <label className="flex items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)]">
                       <span>Capacitance C (pF)</span>
                       <input
                         type="number"
@@ -969,13 +969,13 @@ export function TwoPortAnalysisPanel({
                         step="any"
                         value={Number(((st.capacitanceF ?? 0) * 1e12).toPrecision(5))}
                         onChange={(e) => patchStage(st.id, { capacitanceF: Number(e.target.value) * 1e-12 })}
-                        className="ml-input !min-h-[22px] !w-[72px] !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                        className="ml-input !min-h-[22px] !w-[72px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                       />
                     </label>
                   )}
 
                   {st.modelKind === 'series-inductor' && (
-                    <label className="flex items-center justify-between gap-2 text-[10px] text-[var(--ml-text-muted)]">
+                    <label className="flex items-center justify-between gap-2 text-xs text-[var(--ml-text-muted)]">
                       <span>Inductance L (nH)</span>
                       <input
                         type="number"
@@ -983,13 +983,13 @@ export function TwoPortAnalysisPanel({
                         step="any"
                         value={Number(((st.inductanceH ?? 0) * 1e9).toPrecision(5))}
                         onChange={(e) => patchStage(st.id, { inductanceH: Number(e.target.value) * 1e-9 })}
-                        className="ml-input !min-h-[22px] !w-[72px] !px-1.5 !py-0 !text-[10.5px] font-mono tabular-nums"
+                        className="ml-input !min-h-[22px] !w-[72px] !px-1.5 !py-0 !text-xs font-mono tabular-nums"
                       />
                     </label>
                   )}
 
                   {st.modelKind === 'transmission-line' && (
-                    <div className="grid grid-cols-3 gap-1 text-[10px] text-[var(--ml-text-muted)]">
+                    <div className="grid grid-cols-3 gap-1 text-xs text-[var(--ml-text-muted)]">
                       <label className="space-y-0.5">
                         <span>Z<sub>c</sub> (Ω)</span>
                         <input
@@ -998,7 +998,7 @@ export function TwoPortAnalysisPanel({
                           step="any"
                           value={st.lineImpedanceOhm ?? 50}
                           onChange={(e) => patchStage(st.id, { lineImpedanceOhm: Number(e.target.value) })}
-                          className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-[10px] font-mono tabular-nums"
+                          className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-xs font-mono tabular-nums"
                         />
                       </label>
                       <label className="space-y-0.5">
@@ -1009,7 +1009,7 @@ export function TwoPortAnalysisPanel({
                           step="any"
                           value={st.lineLengthM ?? 0.5}
                           onChange={(e) => patchStage(st.id, { lineLengthM: Number(e.target.value) })}
-                          className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-[10px] font-mono tabular-nums"
+                          className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-xs font-mono tabular-nums"
                         />
                       </label>
                       <label className="space-y-0.5">
@@ -1021,14 +1021,14 @@ export function TwoPortAnalysisPanel({
                           step={0.01}
                           value={st.velocityFactor ?? 0.66}
                           onChange={(e) => patchStage(st.id, { velocityFactor: Number(e.target.value) })}
-                          className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-[10px] font-mono tabular-nums"
+                          className="ml-input !min-h-[22px] w-full !px-1 !py-0 !text-xs font-mono tabular-nums"
                         />
                       </label>
                     </div>
                   )}
 
                   {st.modelKind === 'constant-s' && st.constantS && (
-                    <div className="space-y-1 font-mono text-[9.5px] text-[var(--ml-text-muted)]">
+                    <div className="space-y-1 font-mono text-xs text-[var(--ml-text-muted)]">
                       {(['s11', 's12', 's21', 's22'] as const).map((key) => (
                         <div key={key} className="flex items-center justify-between gap-1">
                           <span className="uppercase font-semibold">{key}</span>
@@ -1046,7 +1046,7 @@ export function TwoPortAnalysisPanel({
                                   },
                                 })
                               }
-                              className="ml-input !min-h-[20px] !w-[54px] !px-1 !py-0 !text-[10px] tabular-nums"
+                              className="ml-input !min-h-[20px] !w-[54px] !px-1 !py-0 !text-xs tabular-nums"
                             />
                             <span>+j</span>
                             <input
@@ -1062,7 +1062,7 @@ export function TwoPortAnalysisPanel({
                                   },
                                 })
                               }
-                              className="ml-input !min-h-[20px] !w-[54px] !px-1 !py-0 !text-[10px] tabular-nums"
+                              className="ml-input !min-h-[20px] !w-[54px] !px-1 !py-0 !text-xs tabular-nums"
                             />
                           </div>
                         </div>
@@ -1084,9 +1084,9 @@ export function TwoPortAnalysisPanel({
                             patchStage(st.id, { customPoints: parsed.points });
                           }
                         }}
-                        className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-1.5 font-mono text-[9.5px] leading-tight text-[var(--ml-text-primary)]"
+                        className="w-full rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-1.5 font-mono text-xs leading-tight text-[var(--ml-text-primary)]"
                       />
-                      <p className="text-[9.5px] text-[var(--ml-text-muted)]">
+                      <p className="text-xs text-[var(--ml-text-muted)]">
                         Format: fHz, S11re, S11im, S12re, S12im, S21re, S21im, S22re, S22im
                       </p>
                     </div>
@@ -1096,7 +1096,7 @@ export function TwoPortAnalysisPanel({
             </div>
 
             {/* Shared Reference Z0 */}
-            <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 flex items-center justify-between gap-2 text-[10.5px]">
+            <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 flex items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[var(--ml-text-secondary)]">
                 Shared Z<sub>0</sub> (real Ω)
               </span>
@@ -1106,7 +1106,7 @@ export function TwoPortAnalysisPanel({
                     key={r}
                     type="button"
                     onClick={() => setZ0Ohm(r)}
-                    className={`rounded border px-1.5 py-0.5 font-mono text-[9.5px] cursor-pointer ${
+                    className={`rounded border px-1.5 py-0.5 font-mono text-xs cursor-pointer ${
                       z0Ohm === r
                         ? 'border-[var(--ml-accent)] bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] font-semibold'
                         : 'border-[var(--ml-border)] text-[var(--ml-text-muted)]'
@@ -1122,7 +1122,7 @@ export function TwoPortAnalysisPanel({
                   aria-label="Shared reference impedance Z0 in ohms"
                   value={z0Ohm}
                   onChange={(e) => setZ0Ohm(Number(e.target.value))}
-                  className="ml-input !min-h-[22px] !w-[58px] !px-1 !py-0 !text-[10.5px] font-mono tabular-nums"
+                  className="ml-input !min-h-[22px] !w-[58px] !px-1 !py-0 !text-xs font-mono tabular-nums"
                 />
               </div>
             </div>
@@ -1131,10 +1131,10 @@ export function TwoPortAnalysisPanel({
           {/* Sweep config */}
           <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+              <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
                 Frequency Grid
               </span>
-              <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[10px]">
+              <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-xs">
                 {(['linear', 'logarithmic'] as const).map((sp) => (
                   <button
                     key={sp}
@@ -1160,7 +1160,7 @@ export function TwoPortAnalysisPanel({
                 aria-label="Two-port sweep start frequency"
                 value={Number((sweep.startHz / startUnit.scale).toPrecision(4))}
                 onChange={(e) => setSweep((p) => ({ ...p, startHz: Number(e.target.value) * startUnit.scale }))}
-                className="ml-input !min-h-[22px] !px-1 !py-0 !text-[10px] font-mono tabular-nums"
+                className="ml-input !min-h-[22px] !px-1 !py-0 !text-xs font-mono tabular-nums"
               />
               <input
                 type="number"
@@ -1169,7 +1169,7 @@ export function TwoPortAnalysisPanel({
                 aria-label="Two-port sweep stop frequency"
                 value={Number((sweep.stopHz / stopUnit.scale).toPrecision(4))}
                 onChange={(e) => setSweep((p) => ({ ...p, stopHz: Number(e.target.value) * stopUnit.scale }))}
-                className="ml-input !min-h-[22px] !px-1 !py-0 !text-[10px] font-mono tabular-nums"
+                className="ml-input !min-h-[22px] !px-1 !py-0 !text-xs font-mono tabular-nums"
               />
               <input
                 type="number"
@@ -1179,10 +1179,10 @@ export function TwoPortAnalysisPanel({
                 aria-label="Two-port sweep points"
                 value={sweep.points}
                 onChange={(e) => setSweep((p) => ({ ...p, points: Number(e.target.value) }))}
-                className="ml-input !min-h-[22px] !px-1 !py-0 !text-[10px] font-mono tabular-nums"
+                className="ml-input !min-h-[22px] !px-1 !py-0 !text-xs font-mono tabular-nums"
               />
             </div>
-            <div className="flex justify-between font-mono text-[9.5px] text-[var(--ml-text-muted)]">
+            <div className="flex justify-between font-mono text-xs text-[var(--ml-text-muted)]">
               <span>{formatFrequencyHz(sweep.startHz)}</span>
               <span>{formatFrequencyHz(sweep.stopHz)}</span>
               <span>{sweep.points} pts</span>
@@ -1192,11 +1192,11 @@ export function TwoPortAnalysisPanel({
           {/* Import / Export Touchstone (v1 .s2p / v2.0 .ts) */}
           <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ml-text-primary)]">
                 <FileCode2 className="h-3.5 w-3.5 text-[var(--ml-accent-text)]" aria-hidden="true" />
                 <span>Import / Export Touchstone</span>
               </span>
-              <span className="font-mono text-[9.5px] text-[var(--ml-text-muted)]">v1 .s2p · v2 .ts</span>
+              <span className="font-mono text-xs text-[var(--ml-text-muted)]">v1 .s2p · v2 .ts</span>
             </div>
 
             {/* Import */}
@@ -1212,19 +1212,19 @@ export function TwoPortAnalysisPanel({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex w-full min-h-[30px] items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)]/50 px-2 py-1 text-[10.5px] font-medium text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
+                className="inline-flex w-full min-h-[30px] items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)]/50 px-2 py-1 text-xs font-medium text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] cursor-pointer"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Select .s2p / .ts File to Validate &amp; Import</span>
               </button>
-              <p className="text-[9.5px] leading-snug text-[var(--ml-text-muted)]" title={TOUCHSTONE_V2_SUPPORTED_SUBSET_NOTE}>
+              <p className="text-xs leading-snug text-[var(--ml-text-muted)]" title={TOUCHSTONE_V2_SUPPORTED_SUBSET_NOTE}>
                 Session-only import. Auto-detects v1.0 &amp; v2.0 (2-port S-params + optional <code className="font-mono">[Noise Data]</code>, field 5 normalized R<sub>n</sub>/Z<sub>0</sub> → internal R<sub>n</sub> in Ω).
               </p>
 
               {importError && (
                 <div
                   role="alert"
-                  className="rounded-md border border-rose-500/35 bg-rose-500/10 px-2 py-1 text-[10px] text-rose-800 dark:text-rose-200"
+                  className="rounded-md border border-rose-500/35 bg-rose-500/10 px-2 py-1 text-xs text-rose-800 dark:text-rose-200"
                 >
                   {importError}
                 </div>
@@ -1239,13 +1239,13 @@ export function TwoPortAnalysisPanel({
                 const diagnostics = isV2 ? v2.diagnostics : v1?.diagnostics ?? [];
 
                 return (
-                  <div className="space-y-1.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/60 p-2 text-[10px]">
+                  <div className="space-y-1.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/60 p-2 text-xs">
                     <div className="flex items-start justify-between gap-1.5">
                       <div className="min-w-0">
                         <div className="font-mono font-semibold text-[var(--ml-text-primary)] truncate">
                           {pendingImport.filename}
                         </div>
-                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">
+                        <div className="text-xs text-[var(--ml-text-muted)]">
                           {formatByteSize(pendingImport.fileSizeBytes)} · Detected v{preview.detectedVersion}
                         </div>
                       </div>
@@ -1276,7 +1276,7 @@ export function TwoPortAnalysisPanel({
 
                     {/* Summary grid */}
                     {isV2 ? (
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[9.5px] text-[var(--ml-text-body)]">
+                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-xs text-[var(--ml-text-body)]">
                         <span>Version: {v2.version ?? '—'}</span>
                         <span>Ports: {v2.portCount ?? '—'}</span>
                         <span>Unit: {v2.frequencyUnit ?? '—'}</span>
@@ -1303,7 +1303,7 @@ export function TwoPortAnalysisPanel({
                       </div>
                     ) : (
                       v1?.option && (
-                        <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[9.5px] text-[var(--ml-text-body)]">
+                        <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-xs text-[var(--ml-text-body)]">
                           <span>Unit: {v1.option.frequencyUnit}</span>
                           <span>Format: {v1.option.format}</span>
                           <span>R (Z₀): {v1.option.referenceImpedanceOhm} Ω</span>
@@ -1321,7 +1321,7 @@ export function TwoPortAnalysisPanel({
                     )}
 
                     {diagnostics.length > 0 && (
-                      <ul className="max-h-32 space-y-1 overflow-y-auto rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5 text-[9.5px]">
+                      <ul className="max-h-32 space-y-1 overflow-y-auto rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5 text-xs">
                         {diagnostics.map((d, i) => (
                           <li
                             key={i}
@@ -1334,7 +1334,7 @@ export function TwoPortAnalysisPanel({
                             <span className="font-semibold uppercase">{d.severity}</span>
                             {d.line ? ` (line ${d.line})` : ''} · {d.field}: {d.message}
                             {d.suggestion && (
-                              <span className="block text-[9px] text-[var(--ml-text-muted)]">
+                              <span className="block text-xs text-[var(--ml-text-muted)]">
                                 Hint: {d.suggestion}
                               </span>
                             )}
@@ -1351,14 +1351,14 @@ export function TwoPortAnalysisPanel({
                               <button
                                 type="button"
                                 onClick={() => confirmTouchstoneImport('both-replace')}
-                                className="rounded-md bg-[var(--ml-accent)] px-2 py-1 text-[10px] font-semibold text-white hover:opacity-90 cursor-pointer"
+                                className="rounded-md bg-[var(--ml-accent)] px-2 py-1 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
                               >
                                 Import Both
                               </button>
                               <button
                                 type="button"
                                 onClick={() => confirmTouchstoneImport('both-cascade')}
-                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-1 text-xs font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
                               >
                                 Cascade + Noise
                               </button>
@@ -1367,21 +1367,21 @@ export function TwoPortAnalysisPanel({
                               <button
                                 type="button"
                                 onClick={() => confirmTouchstoneImport('replace-single')}
-                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-1 text-[9.5px] font-medium text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-1 text-xs font-medium text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
                               >
                                 Net Only
                               </button>
                               <button
                                 type="button"
                                 onClick={() => confirmTouchstoneImport('add-cascade')}
-                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-1 text-[9.5px] font-medium text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-1 text-xs font-medium text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
                               >
                                 + Cascade
                               </button>
                               <button
                                 type="button"
                                 onClick={() => confirmTouchstoneImport('noise-only')}
-                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-1 text-[9.5px] font-medium text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                                className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-1 text-xs font-medium text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
                               >
                                 Noise Only
                               </button>
@@ -1392,14 +1392,14 @@ export function TwoPortAnalysisPanel({
                             <button
                               type="button"
                               onClick={() => confirmTouchstoneImport('replace-single')}
-                              className="rounded-md bg-[var(--ml-accent)] px-2 py-1 text-[10px] font-semibold text-white hover:opacity-90 cursor-pointer"
+                              className="rounded-md bg-[var(--ml-accent)] px-2 py-1 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
                             >
                               Import Network
                             </button>
                             <button
                               type="button"
                               onClick={() => confirmTouchstoneImport('add-cascade')}
-                              className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                              className="rounded-md border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-2 py-1 text-xs font-semibold text-[var(--ml-text-primary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
                             >
                               Add to Cascade
                             </button>
@@ -1415,14 +1415,14 @@ export function TwoPortAnalysisPanel({
             {/* Export */}
             <div className="border-t border-[var(--ml-border-subtle)] pt-2 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-semibold text-[var(--ml-text-secondary)]">
+                <span className="text-xs font-semibold text-[var(--ml-text-secondary)]">
                   Export Current Dataset
                 </span>
                 <select
                   aria-label="Touchstone export version"
                   value={exportVersion}
                   onChange={(e) => setExportVersion(e.target.value as '1.0' | '2.0')}
-                  className="ml-select !min-h-[20px] !py-0 !pl-1.5 !pr-4 !text-[9.5px] font-mono"
+                  className="ml-select !min-h-[20px] !py-0 !pl-1.5 !pr-4 !text-xs font-mono"
                 >
                   <option value="2.0">v2.0 (.ts)</option>
                   <option value="1.0">v1.0 (.s2p)</option>
@@ -1433,7 +1433,7 @@ export function TwoPortAnalysisPanel({
                   aria-label="Touchstone export target dataset"
                   value={exportTarget}
                   onChange={(e) => setExportTarget(e.target.value)}
-                  className="col-span-3 ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-5 !text-[10px]"
+                  className="col-span-3 ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-5 !text-xs"
                 >
                   <option value="active">
                     Active View ({activeDataset ? activeDataset.name : '—'})
@@ -1448,7 +1448,7 @@ export function TwoPortAnalysisPanel({
                   aria-label="Touchstone export data format"
                   value={exportFormat}
                   onChange={(e) => setExportFormat(e.target.value as TouchstoneDataFormat)}
-                  className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-4 !text-[10px] font-mono"
+                  className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-4 !text-xs font-mono"
                 >
                   {TOUCHSTONE_FORMATS.map((fmt) => (
                     <option key={fmt} value={fmt}>
@@ -1460,7 +1460,7 @@ export function TwoPortAnalysisPanel({
                   aria-label="Touchstone export frequency unit"
                   value={exportUnit}
                   onChange={(e) => setExportUnit(e.target.value as TouchstoneFrequencyUnit)}
-                  className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-4 !text-[10px] font-mono"
+                  className="ml-select !min-h-[24px] w-full !py-0 !pl-1.5 !pr-4 !text-xs font-mono"
                 >
                   {TOUCHSTONE_UNITS.map((u) => (
                     <option key={u} value={u}>
@@ -1472,14 +1472,14 @@ export function TwoPortAnalysisPanel({
                   type="button"
                   disabled={!activeDataset}
                   onClick={handleTouchstoneExport}
-                  className="inline-flex min-h-[24px] items-center justify-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-1.5 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex min-h-[24px] items-center justify-center gap-1 rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-1.5 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] disabled:opacity-40 cursor-pointer"
                 >
                   <Download className="h-3 w-3" aria-hidden="true" />
                   <span>{exportVersion === '2.0' ? '.ts' : '.s2p'}</span>
                 </button>
               </div>
               {exportVersion === '2.0' && noiseDataset && (
-                <label className="flex items-center gap-1.5 text-[9.5px] text-[var(--ml-text-secondary)] cursor-pointer select-none">
+                <label className="flex items-center gap-1.5 text-xs text-[var(--ml-text-secondary)] cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={exportIncludeNoise}
@@ -1494,7 +1494,7 @@ export function TwoPortAnalysisPanel({
               {exportStatus && (
                 <p
                   role={exportStatus.kind === 'error' ? 'alert' : 'status'}
-                  className={`text-[9.5px] leading-snug ${
+                  className={`text-xs leading-snug ${
                     exportStatus.kind === 'error'
                       ? 'text-rose-700 dark:text-rose-300'
                       : exportStatus.kind === 'warn'
@@ -1518,7 +1518,7 @@ export function TwoPortAnalysisPanel({
             >
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
               <div className="mt-1.5 text-xs font-semibold">Invalid Two-Port Configuration</div>
-              <p className="mt-1 max-w-sm text-[11px] leading-relaxed">{stageBuild.error}</p>
+              <p className="mt-1 max-w-sm text-xs leading-relaxed">{stageBuild.error}</p>
             </div>
           ) : cascadeResult && !cascadeResult.ok ? (
             <div
@@ -1527,14 +1527,14 @@ export function TwoPortAnalysisPanel({
             >
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
               <div className="mt-1.5 text-xs font-semibold">Cascade Compatibility Error</div>
-              <p className="mt-1 max-w-sm text-[11px] leading-relaxed">{cascadeResult.error}</p>
+              <p className="mt-1 max-w-sm text-xs leading-relaxed">{cascadeResult.error}</p>
             </div>
           ) : activeDataset ? (
             <>
               {/* Stage-by-stage inspection bar (when cascading) */}
               {mode === 'cascade' && cascadeResult?.ok && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2.5 py-1.5">
-                  <div className="flex flex-wrap items-center gap-1 text-[10.5px]">
+                  <div className="flex flex-wrap items-center gap-1 text-xs">
                     <span className="font-medium text-[var(--ml-text-muted)] mr-1">Inspect:</span>
                     <button
                       type="button"
@@ -1569,7 +1569,7 @@ export function TwoPortAnalysisPanel({
                     type="button"
                     aria-pressed={showSmithPreview}
                     onClick={() => setShowSmithPreview((v) => !v)}
-                    className="rounded border border-[var(--ml-border)] px-2 py-0.5 text-[10px] font-medium text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                    className="rounded border border-[var(--ml-border)] px-2 py-0.5 text-xs font-medium text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
                   >
                     {showSmithPreview ? 'Hide S11 Smith' : 'Show S11 Smith'}
                   </button>
@@ -1602,20 +1602,20 @@ export function TwoPortAnalysisPanel({
                   <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-[11px] font-semibold text-[var(--ml-text-primary)] truncate">
+                        <span className="text-xs font-semibold text-[var(--ml-text-primary)] truncate">
                           S-Parameters @ {formatFrequencyHz(selectedPt.frequencyHz)}
                         </span>
                         <span
-                          className={`shrink-0 rounded px-1 py-px text-[8.5px] font-semibold ${sourceBadgeMeta(activeDataset.sourceKind).className}`}
+                          className={`shrink-0 rounded px-1 py-px text-xs font-semibold ${sourceBadgeMeta(activeDataset.sourceKind).className}`}
                         >
                           {sourceBadgeMeta(activeDataset.sourceKind).label}
                         </span>
                       </div>
-                      <span className="shrink-0 font-mono text-[10px] text-[var(--ml-text-muted)]">
+                      <span className="shrink-0 font-mono text-xs text-[var(--ml-text-muted)]">
                         Z₀ = {activeZ0Ohm} Ω
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-[10px] tabular-nums">
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-xs tabular-nums">
                       {(['s11', 's12', 's21', 's22'] as const).map((k) => {
                         const m = selectedPt.metrics[k];
                         return (
@@ -1626,14 +1626,14 @@ export function TwoPortAnalysisPanel({
                                 {fmtDb(m.magnitudeDb, 2)}
                               </span>
                             </div>
-                            <div className="text-[9.5px] text-[var(--ml-text-muted)]">
+                            <div className="text-xs text-[var(--ml-text-muted)]">
                               {m.magnitude.toFixed(4)} ∠{m.phaseDeg.toFixed(1)}° ({m.phaseRad.toFixed(2)} rad)
                             </div>
                           </div>
                         );
                       })}
                     </div>
-                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-[var(--ml-border-subtle)] pt-1 font-mono text-[10px] tabular-nums">
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-[var(--ml-border-subtle)] pt-1 font-mono text-xs tabular-nums">
                       <span className="text-[var(--ml-text-muted)]">RL<sub>in</sub> / RL<sub>out</sub></span>
                       <span className="text-right text-[var(--ml-text-primary)]">
                         {fmtDb(selectedPt.metrics.returnLossInDb, 2)} / {fmtDb(selectedPt.metrics.returnLossOutDb, 2)}
@@ -1660,16 +1660,16 @@ export function TwoPortAnalysisPanel({
                   {/* ABCD matrix + Diagnostics */}
                   <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+                      <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
                         ABCD Matrix &amp; Diagnostics
                       </span>
-                      <span className="text-[9.5px] font-mono text-[var(--ml-text-muted)]">
+                      <span className="text-xs font-mono text-[var(--ml-text-muted)]">
                         [V₁;I₁]=T[V₂;I₂]
                       </span>
                     </div>
 
                     {selectedPt.abcd ? (
-                      <div className="grid grid-cols-2 gap-1 font-mono text-[10px] tabular-nums">
+                      <div className="grid grid-cols-2 gap-1 font-mono text-xs tabular-nums">
                         <div className="rounded bg-[var(--ml-bg-subtle)]/60 px-1.5 py-0.5">
                           <span className="text-[var(--ml-text-muted)]">A </span>
                           <span className="text-[var(--ml-text-primary)]">{formatComplex(selectedPt.abcd.a, 3)}</span>
@@ -1688,13 +1688,13 @@ export function TwoPortAnalysisPanel({
                         </div>
                       </div>
                     ) : (
-                      <div className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-[10px] text-amber-900 dark:text-amber-200">
+                      <div className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-xs text-amber-900 dark:text-amber-200">
                         {selectedPt.abcdError ?? 'ABCD conversion singular at this frequency.'}
                       </div>
                     )}
 
                     {/* Property status pills */}
-                    <div className="grid grid-cols-2 gap-1 pt-0.5 text-[10px]">
+                    <div className="grid grid-cols-2 gap-1 pt-0.5 text-xs">
                       <div className={`rounded px-1.5 py-0.5 font-medium ${selectedPt.diagnostics.isReciprocal ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-secondary)]'}`}>
                         Reciprocal: {selectedPt.diagnostics.isReciprocal ? 'Yes' : 'No'}
                       </div>
@@ -1722,7 +1722,7 @@ export function TwoPortAnalysisPanel({
                       </div>
                     </div>
 
-                    <div className="font-mono text-[9.5px] text-[var(--ml-text-muted)]">
+                    <div className="font-mono text-xs text-[var(--ml-text-muted)]">
                       λ<sub>min</sub>(I − S†S) = {selectedPt.diagnostics.minPassivityEigenvalue.toFixed(4)}
                     </div>
                   </div>
@@ -1757,26 +1757,26 @@ export function TwoPortAnalysisPanel({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                        <h3 className="text-xs font-semibold text-[var(--ml-text-primary)]">
                           Stability Analysis (K–|Δ|, μ/μ′ &amp; Circles)
                         </h3>
-                        <p className="text-[10px] text-[var(--ml-text-muted)]">
+                        <p className="text-xs text-[var(--ml-text-muted)]">
                           {activeDataset.name} · Z₀ = {activeZ0Ohm} Ω · f = {formatFrequencyHz(selectedStabilityPt.frequencyHz)} · Linear small-signal criterion
                         </p>
                       </div>
                       <span
-                        className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${badgeClass(selectedStabilityPt.classification)}`}
+                        className={`rounded-md px-2 py-0.5 text-xs font-semibold ${badgeClass(selectedStabilityPt.classification)}`}
                       >
                         {getStabilityClassificationLabel(selectedStabilityPt.classification)}
                       </span>
                     </div>
 
                     {/* Overall sweep summary */}
-                    <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 px-2.5 py-1.5 text-[10px] space-y-0.5">
+                    <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 px-2.5 py-1.5 text-xs space-y-0.5">
                       <div className="font-medium text-[var(--ml-text-primary)]">
                         {stabilityDataset.summary.overallSummary}
                       </div>
-                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[9.5px] text-[var(--ml-text-muted)]">
+                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-xs text-[var(--ml-text-muted)]">
                         <span>
                           Unconditional: {formatFrequencyIntervalHint(stabilityDataset.summary.unconditionallyStableFrequenciesHz)}
                         </span>
@@ -1792,36 +1792,36 @@ export function TwoPortAnalysisPanel({
                     </div>
 
                     {/* Key stability factor cards at selected frequency */}
-                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 font-mono text-[10px] tabular-nums">
+                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 font-mono text-xs tabular-nums">
                       <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
-                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">Rollet K</div>
+                        <div className="text-xs text-[var(--ml-text-muted)]">Rollet K</div>
                         <div className="text-[12px] font-semibold text-[var(--ml-text-primary)]">
                           {fmtFactor(selectedStabilityPt.k)}
                         </div>
-                        <div className="text-[9px] text-[var(--ml-text-muted)]">Req: &gt; 1 (with |Δ|&lt;1)</div>
+                        <div className="text-xs text-[var(--ml-text-muted)]">Req: &gt; 1 (with |Δ|&lt;1)</div>
                       </div>
                       <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
-                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">Determinant |Δ|</div>
+                        <div className="text-xs text-[var(--ml-text-muted)]">Determinant |Δ|</div>
                         <div className="text-[12px] font-semibold text-[var(--ml-text-primary)]">
                           {fmtFactor(selectedStabilityPt.deltaMag)}
                         </div>
-                        <div className="text-[9px] text-[var(--ml-text-muted)] truncate">
+                        <div className="text-xs text-[var(--ml-text-muted)] truncate">
                           {selectedStabilityPt.delta ? formatComplex(selectedStabilityPt.delta, 2) : '—'}
                         </div>
                       </div>
                       <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
-                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">μ (Load plane)</div>
+                        <div className="text-xs text-[var(--ml-text-muted)]">μ (Load plane)</div>
                         <div className="text-[12px] font-semibold text-[var(--ml-text-primary)]">
                           {fmtFactor(selectedStabilityPt.mu)}
                         </div>
-                        <div className="text-[9px] text-[var(--ml-text-muted)]">Req: &gt; 1</div>
+                        <div className="text-xs text-[var(--ml-text-muted)]">Req: &gt; 1</div>
                       </div>
                       <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
-                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">μ′ (Source plane)</div>
+                        <div className="text-xs text-[var(--ml-text-muted)]">μ′ (Source plane)</div>
                         <div className="text-[12px] font-semibold text-[var(--ml-text-primary)]">
                           {fmtFactor(selectedStabilityPt.muPrime)}
                         </div>
-                        <div className="text-[9px] text-[var(--ml-text-muted)]">Req: &gt; 1</div>
+                        <div className="text-xs text-[var(--ml-text-muted)]">Req: &gt; 1</div>
                       </div>
                     </div>
 
@@ -1840,13 +1840,13 @@ export function TwoPortAnalysisPanel({
                     />
 
                     {/* Source & Load Termination Controls */}
-                    <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 p-2 space-y-2 text-[10px]">
+                    <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 p-2 space-y-2 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-[var(--ml-text-primary)]">
                           Source &amp; Load Terminations (Γ<sub>S</sub>, Γ<sub>L</sub>)
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-[9.5px]">
+                          <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-xs">
                             {(['complex', 'polar'] as const).map((m) => (
                               <button
                                 key={m}
@@ -1869,7 +1869,7 @@ export function TwoPortAnalysisPanel({
                               setSourceGamma(complex(0, 0));
                               setLoadGamma(complex(0, 0));
                             }}
-                            className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-[9.5px] font-medium text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+                            className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
                           >
                             Reset 50 Ω
                           </button>
@@ -1879,7 +1879,7 @@ export function TwoPortAnalysisPanel({
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 font-mono tabular-nums">
                         {/* Γ_S input */}
                         <div className="space-y-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5">
-                          <div className="flex justify-between text-[9.5px]">
+                          <div className="flex justify-between text-xs">
                             <span className="font-semibold text-[var(--ml-text-primary)]">Source Γ<sub>S</sub></span>
                             <span className={sMag <= 1 + 1e-9 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}>
                               {sMag <= 1 + 1e-9 ? 'Passive' : 'Active (|Γ|>1)'}
@@ -1896,7 +1896,7 @@ export function TwoPortAnalysisPanel({
                                   const v = Number(e.target.value);
                                   if (Number.isFinite(v)) setSourceGamma(complex(v, sourceGamma.im));
                                 }}
-                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-xs"
                               />
                               <span>+j</span>
                               <input
@@ -1908,7 +1908,7 @@ export function TwoPortAnalysisPanel({
                                   const v = Number(e.target.value);
                                   if (Number.isFinite(v)) setSourceGamma(complex(sourceGamma.re, v));
                                 }}
-                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-xs"
                               />
                             </div>
                           ) : (
@@ -1925,7 +1925,7 @@ export function TwoPortAnalysisPanel({
                                     setSourceGamma(complexFromPolar(mag, (sDeg * Math.PI) / 180));
                                   }
                                 }}
-                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-xs"
                               />
                               <span>∠</span>
                               <input
@@ -1939,7 +1939,7 @@ export function TwoPortAnalysisPanel({
                                     setSourceGamma(complexFromPolar(sMag, (deg * Math.PI) / 180));
                                   }
                                 }}
-                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-xs"
                               />
                             </div>
                           )}
@@ -1947,7 +1947,7 @@ export function TwoPortAnalysisPanel({
 
                         {/* Γ_L input */}
                         <div className="space-y-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] p-1.5">
-                          <div className="flex justify-between text-[9.5px]">
+                          <div className="flex justify-between text-xs">
                             <span className="font-semibold text-[var(--ml-text-primary)]">Load Γ<sub>L</sub></span>
                             <span className={lMag <= 1 + 1e-9 ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}>
                               {lMag <= 1 + 1e-9 ? 'Passive' : 'Active (|Γ|>1)'}
@@ -1964,7 +1964,7 @@ export function TwoPortAnalysisPanel({
                                   const v = Number(e.target.value);
                                   if (Number.isFinite(v)) setLoadGamma(complex(v, loadGamma.im));
                                 }}
-                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-xs"
                               />
                               <span>+j</span>
                               <input
@@ -1976,7 +1976,7 @@ export function TwoPortAnalysisPanel({
                                   const v = Number(e.target.value);
                                   if (Number.isFinite(v)) setLoadGamma(complex(loadGamma.re, v));
                                 }}
-                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-xs"
                               />
                             </div>
                           ) : (
@@ -1993,7 +1993,7 @@ export function TwoPortAnalysisPanel({
                                     setLoadGamma(complexFromPolar(mag, (lDeg * Math.PI) / 180));
                                   }
                                 }}
-                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-xs"
                               />
                               <span>∠</span>
                               <input
@@ -2007,7 +2007,7 @@ export function TwoPortAnalysisPanel({
                                     setLoadGamma(complexFromPolar(lMag, (deg * Math.PI) / 180));
                                   }
                                 }}
-                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-[10px]"
+                                className="ml-input !min-h-[22px] w-full !px-1.5 !py-0 !text-xs"
                               />
                             </div>
                           )}
@@ -2016,7 +2016,7 @@ export function TwoPortAnalysisPanel({
 
                       {term && (
                         <div className="space-y-1 pt-0.5">
-                          <div className="grid grid-cols-3 gap-1.5 font-mono text-[9.5px] tabular-nums">
+                          <div className="grid grid-cols-3 gap-1.5 font-mono text-xs tabular-nums">
                             <div className="rounded bg-[var(--ml-bg-surface)] px-1.5 py-1">
                               <span className="text-[var(--ml-text-muted)]">|Γ<sub>in</sub>| </span>
                               <span className={term.isInputStable === false ? 'font-semibold text-rose-700 dark:text-rose-300' : 'font-semibold text-[var(--ml-text-primary)]'}>
@@ -2036,7 +2036,7 @@ export function TwoPortAnalysisPanel({
                               </span>
                             </div>
                           </div>
-                          <p className="text-[9.5px] leading-snug text-[var(--ml-text-body)]">
+                          <p className="text-xs leading-snug text-[var(--ml-text-body)]">
                             {term.summary}
                           </p>
                         </div>
@@ -2045,7 +2045,7 @@ export function TwoPortAnalysisPanel({
 
                     {/* Stability diagnostics */}
                     {(selectedStabilityPt.diagnostics.length > 0 || (term && term.diagnostics.length > 0)) && (
-                      <div className="space-y-0.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[9.5px] text-amber-900 dark:text-amber-200">
+                      <div className="space-y-0.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-900 dark:text-amber-200">
                         {[...selectedStabilityPt.diagnostics, ...(term?.diagnostics ?? [])].map((d, i) => (
                           <p key={i} className="leading-snug">
                             <strong className="uppercase">{d.severity}:</strong> {d.message}
@@ -2055,7 +2055,7 @@ export function TwoPortAnalysisPanel({
                     )}
 
                     {/* Collapsible educational stability notes */}
-                    <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-[10px] text-[var(--ml-text-secondary)]">
+                    <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-xs text-[var(--ml-text-secondary)]">
                       <summary className="cursor-pointer font-semibold text-[var(--ml-text-primary)]">
                         Guide: Interpreting K, |Δ|, μ, μ′ &amp; Stability Circles
                       </summary>
@@ -2063,7 +2063,7 @@ export function TwoPortAnalysisPanel({
                         {STABILITY_EDUCATIONAL_NOTES.map((item) => (
                           <p key={item.term}>
                             <strong className="text-[var(--ml-text-primary)]">{item.term}</strong>{' '}
-                            <code className="font-mono text-[9.5px]">({item.formula})</code>: {item.explanation}
+                            <code className="font-mono text-xs">({item.formula})</code>: {item.explanation}
                           </p>
                         ))}
                       </div>
@@ -2096,15 +2096,15 @@ export function TwoPortAnalysisPanel({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                        <h3 className="text-xs font-semibold text-[var(--ml-text-primary)]">
                           Gain &amp; Matching (G<sub>P</sub>, G<sub>A</sub>, G<sub>T</sub>, MAG/MSG &amp; SCM)
                         </h3>
-                        <p className="text-[10px] text-[var(--ml-text-muted)]">
+                        <p className="text-xs text-[var(--ml-text-muted)]">
                           {activeDataset.name} · Z₀ = {activeZ0Ohm} Ω · f = {formatFrequencyHz(selectedGainPt.frequencyHz)} · Reuses Γ<sub>S</sub> / Γ<sub>L</sub> from Stability section
                         </p>
                       </div>
                       <span
-                        className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                        className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
                           scm.status === 'feasible-solution'
                             ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/30'
                             : 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/30'
@@ -2115,54 +2115,54 @@ export function TwoPortAnalysisPanel({
                     </div>
 
                     {/* Power gain cards */}
-                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5 font-mono text-[10px] tabular-nums">
+                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5 font-mono text-xs tabular-nums">
                       <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
-                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">G<sub>T</sub> (Transducer)</div>
-                        <div className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                        <div className="text-xs text-[var(--ml-text-muted)]">G<sub>T</sub> (Transducer)</div>
+                        <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
                           {fmtDbVal(ev.transducerGain.db)}
                         </div>
-                        <div className="text-[8.5px] text-[var(--ml-text-muted)]">{ev.transducerGain.status}</div>
+                        <div className="text-xs text-[var(--ml-text-muted)]">{ev.transducerGain.status}</div>
                       </div>
                       <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
-                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">G<sub>A</sub> (Available)</div>
-                        <div className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                        <div className="text-xs text-[var(--ml-text-muted)]">G<sub>A</sub> (Available)</div>
+                        <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
                           {fmtDbVal(ev.availableGain.db)}
                         </div>
-                        <div className="text-[8.5px] text-[var(--ml-text-muted)]">{ev.availableGain.status}</div>
+                        <div className="text-xs text-[var(--ml-text-muted)]">{ev.availableGain.status}</div>
                       </div>
                       <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
-                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">G<sub>P</sub> (Operating)</div>
-                        <div className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                        <div className="text-xs text-[var(--ml-text-muted)]">G<sub>P</sub> (Operating)</div>
+                        <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
                           {fmtDbVal(ev.operatingGain.db)}
                         </div>
-                        <div className="text-[8.5px] text-[var(--ml-text-muted)]">{ev.operatingGain.status}</div>
+                        <div className="text-xs text-[var(--ml-text-muted)]">{ev.operatingGain.status}</div>
                       </div>
                       <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5">
-                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">MAG</div>
-                        <div className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                        <div className="text-xs text-[var(--ml-text-muted)]">MAG</div>
+                        <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
                           {fmtDbVal(ev.mag.db)}
                         </div>
-                        <div className="text-[8.5px] text-[var(--ml-text-muted)]">
+                        <div className="text-xs text-[var(--ml-text-muted)]">
                           {ev.mag.status === 'valid' ? 'Uncond. valid' : 'Uncond. req.'}
                         </div>
                       </div>
                       <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5 col-span-2 sm:col-span-1">
-                        <div className="text-[9.5px] text-[var(--ml-text-muted)]">MSG (|S21/S12|)</div>
-                        <div className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+                        <div className="text-xs text-[var(--ml-text-muted)]">MSG (|S21/S12|)</div>
+                        <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
                           {fmtDbVal(ev.msg.db)}
                         </div>
-                        <div className="text-[8.5px] text-[var(--ml-text-muted)]">{ev.msg.status}</div>
+                        <div className="text-xs text-[var(--ml-text-muted)]">{ev.msg.status}</div>
                       </div>
                     </div>
 
                     {/* Contour target add/remove chips */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5 text-[10px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1.5 text-xs">
                       <div className="flex flex-wrap items-center gap-1">
                         <span className="font-medium text-[var(--ml-text-muted)] mr-1">Contours (dB):</span>
                         {gainTargetsDb.map((dbVal) => (
                           <span
                             key={dbVal}
-                            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 font-mono text-[9.5px]"
+                            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 font-mono text-xs"
                           >
                             {dbVal.toFixed(1)}
                             <button
@@ -2183,12 +2183,12 @@ export function TwoPortAnalysisPanel({
                           aria-label="New gain contour target in dB"
                           value={newGainTargetInput}
                           onChange={(e) => setNewGainTargetInput(e.target.value)}
-                          className="ml-input !min-h-[22px] !w-[58px] !px-1.5 !py-0 !text-[10px] font-mono"
+                          className="ml-input !min-h-[22px] !w-[58px] !px-1.5 !py-0 !text-xs font-mono"
                         />
                         <button
                           type="button"
                           onClick={addTarget}
-                          className="rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-[9.5px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] cursor-pointer"
+                          className="rounded border border-[var(--ml-border-strong)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] cursor-pointer"
                         >
                           + Contour
                         </button>
@@ -2212,7 +2212,7 @@ export function TwoPortAnalysisPanel({
                     />
 
                     {/* Simultaneous Conjugate Matching (SCM) Results */}
-                    <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 p-2 space-y-1.5 text-[10px]">
+                    <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 p-2 space-y-1.5 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-[var(--ml-text-primary)]">
                           Simultaneous Conjugate Match (SCM) — Coupled Solution
@@ -2224,15 +2224,15 @@ export function TwoPortAnalysisPanel({
                               setSourceGamma(recommended.gammaS);
                               setLoadGamma(recommended.gammaL);
                             }}
-                            className="rounded bg-[var(--ml-accent)] px-2 py-0.5 text-[9.5px] font-semibold text-white hover:opacity-90 cursor-pointer"
+                            className="rounded bg-[var(--ml-accent)] px-2 py-0.5 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
                           >
                             Apply Feasible SCM
                           </button>
                         )}
                       </div>
-                      <p className="text-[9.5px] text-[var(--ml-text-body)] leading-snug">{scm.summary}</p>
+                      <p className="text-xs text-[var(--ml-text-body)] leading-snug">{scm.summary}</p>
                       {scm.solutions.length > 0 && (
-                        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 font-mono text-[9.5px] tabular-nums">
+                        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 font-mono text-xs tabular-nums">
                           {scm.solutions.map((sol) => (
                             <div
                               key={sol.id}
@@ -2242,7 +2242,7 @@ export function TwoPortAnalysisPanel({
                                   : 'border-amber-500/35 bg-amber-500/5'
                               }`}
                             >
-                              <div className="flex items-center justify-between font-sans font-semibold text-[10px]">
+                              <div className="flex items-center justify-between font-sans font-semibold text-xs">
                                 <span className="text-[var(--ml-text-primary)]">{sol.label}</span>
                                 <span className={sol.isFeasible ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'}>
                                   {sol.isFeasible ? 'Passive & Stable' : 'Infeasible'}
@@ -2251,7 +2251,7 @@ export function TwoPortAnalysisPanel({
                               <div>Γ<sub>MS</sub> = {sol.gammaSMag.toFixed(4)} ∠{sol.gammaSPhaseDeg.toFixed(1)}° ({sol.isGammaSPassive ? 'passive' : 'active'})</div>
                               <div>Γ<sub>ML</sub> = {sol.gammaLMag.toFixed(4)} ∠{sol.gammaLPhaseDeg.toFixed(1)}° ({sol.isGammaLPassive ? 'passive' : 'active'})</div>
                               <div>G<sub>T</sub>={fmtDbVal(sol.transducerGain.db)} · G<sub>A</sub>={fmtDbVal(sol.availableGain.db)} · G<sub>P</sub>={fmtDbVal(sol.operatingGain.db)}</div>
-                              <div className="text-[9px] text-[var(--ml-text-muted)]">
+                              <div className="text-xs text-[var(--ml-text-muted)]">
                                 Residuals: |Γ<sub>S</sub>−Γ<sub>in</sub>*|={sol.sourceResidual?.toExponential(1) ?? '—'}, |Γ<sub>L</sub>−Γ<sub>out</sub>*|={sol.loadResidual?.toExponential(1) ?? '—'}
                               </div>
                             </div>
@@ -2261,7 +2261,7 @@ export function TwoPortAnalysisPanel({
                     </div>
 
                     {/* Educational Gain & Matching Notes */}
-                    <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-[10px] text-[var(--ml-text-secondary)]">
+                    <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-xs text-[var(--ml-text-secondary)]">
                       <summary className="cursor-pointer font-semibold text-[var(--ml-text-primary)]">
                         Guide: Power Gains, MAG vs. MSG &amp; Simultaneous Conjugate Matching
                       </summary>
@@ -2269,10 +2269,10 @@ export function TwoPortAnalysisPanel({
                         {GAIN_EDUCATIONAL_NOTES.map((item) => (
                           <p key={item.title}>
                             <strong className="text-[var(--ml-text-primary)]">{item.title}</strong>{' '}
-                            <code className="font-mono text-[9.5px]">({item.formula})</code>: {item.detail}
+                            <code className="font-mono text-xs">({item.formula})</code>: {item.detail}
                           </p>
                         ))}
-                        <p className="text-[9.5px] text-[var(--ml-text-muted)]">
+                        <p className="text-xs text-[var(--ml-text-muted)]">
                           Note: Noise-figure circles require explicit noise parameters (F<sub>min</sub>, Γ<sub>opt</sub>, R<sub>n</sub>) and are not fabricated from plain S-parameters.
                         </p>
                       </div>
@@ -2283,7 +2283,7 @@ export function TwoPortAnalysisPanel({
 
               {learningMode === 'beginner' ? (
                 <details className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 p-2.5">
-                  <summary className="cursor-pointer select-none text-[11px] font-semibold text-[var(--ml-text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]">
+                  <summary className="cursor-pointer select-none text-xs font-semibold text-[var(--ml-text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]">
                     Advanced RF analysis tools (Noise, Matching, Multiport, De-embedding, SOLT Calibration, Uncertainty)
                   </summary>
                   <div className="mt-2.5 space-y-2.5">
@@ -2408,7 +2408,7 @@ export function TwoPortAnalysisPanel({
               {/* Warnings */}
               {((cascadeResult?.ok && cascadeResult.warnings.length > 0) ||
                 activeDataset.diagnostics.warnings.length > 0) && (
-                <div className="space-y-0.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[10px] text-amber-900 dark:text-amber-200">
+                <div className="space-y-0.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-900 dark:text-amber-200">
                   {[
                     ...new Set([
                       ...(cascadeResult?.ok ? cascadeResult.warnings : []),
@@ -2421,7 +2421,7 @@ export function TwoPortAnalysisPanel({
               )}
 
               {/* Collapsible scientific property distinctions */}
-              <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-[10px] text-[var(--ml-text-secondary)]">
+              <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-xs text-[var(--ml-text-secondary)]">
                 <summary className="cursor-pointer font-semibold text-[var(--ml-text-primary)]">
                   Distinctions: Reciprocity, Passivity, Losslessness &amp; Stability
                 </summary>
@@ -2436,7 +2436,7 @@ export function TwoPortAnalysisPanel({
               </details>
 
               {/* Collapsible Touchstone v1 .s2p educational guide */}
-              <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-[10px] text-[var(--ml-text-secondary)]">
+              <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5 text-xs text-[var(--ml-text-secondary)]">
                 <summary className="cursor-pointer font-semibold text-[var(--ml-text-primary)]">
                   Guide: Touchstone (.s2p) Format, Units &amp; Cascading Compatibility
                 </summary>

@@ -83,7 +83,7 @@ function statusBadge(status: DeembeddingPointStatus) {
         ? AlertTriangle
         : XCircle;
   return (
-    <span className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9.5px] font-semibold uppercase ${cls}`}>
+    <span className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-xs font-semibold uppercase ${cls}`}>
       <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
       {status}
     </span>
@@ -334,7 +334,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <Layers className="h-3.5 w-3.5 text-[var(--ml-accent-primary)]" aria-hidden="true" />
-          <h3 className="text-[11.5px] font-semibold text-[var(--ml-text-primary)]">
+          <h3 className="text-xs font-semibold text-[var(--ml-text-primary)]">
             RF Fixture De-Embedding &amp; Reference-Plane Analysis
           </h3>
         </div>
@@ -342,7 +342,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setMethod('known-fixtures-abcd')}
-            className={`rounded border px-2 py-0.5 text-[9.5px] font-semibold transition ${
+            className={`rounded border px-2 py-0.5 text-xs font-semibold transition ${
               method === 'known-fixtures-abcd'
                 ? 'border-[var(--ml-accent-primary)] bg-[var(--ml-accent-primary)]/15 text-[var(--ml-text-primary)]'
                 : 'border-[var(--ml-border-subtle)] text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)]'
@@ -353,7 +353,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setMethod('symmetric-2x-thru-educational')}
-            className={`rounded border px-2 py-0.5 text-[9.5px] font-semibold transition ${
+            className={`rounded border px-2 py-0.5 text-xs font-semibold transition ${
               method === 'symmetric-2x-thru-educational'
                 ? 'border-amber-500/60 bg-amber-500/15 text-[var(--ml-text-primary)]'
                 : 'border-[var(--ml-border-subtle)] text-[var(--ml-text-secondary)] hover:bg-[var(--ml-bg-subtle)]'
@@ -366,7 +366,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
 
       {/* Assumptions Banner */}
       <div
-        className={`rounded-lg border px-2.5 py-1.5 text-[9.5px] leading-snug ${
+        className={`rounded-lg border px-2.5 py-1.5 text-xs leading-snug ${
           method === 'symmetric-2x-thru-educational'
             ? 'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200'
             : 'border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 text-[var(--ml-text-secondary)]'
@@ -389,12 +389,12 @@ export const DeembeddingAnalysisSection: React.FC = () => {
       {/* Dataset Selectors & Touchstone Import */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div className="space-y-0.5">
-          <div className="flex items-center justify-between text-[9.5px] font-medium text-[var(--ml-text-secondary)]">
+          <div className="flex items-center justify-between text-xs font-medium text-[var(--ml-text-secondary)]">
             <label htmlFor="deembed-measured">Measured Network (M)</label>
             <button
               type="button"
               onClick={() => handleImportClick('measured')}
-              className="inline-flex items-center gap-0.5 text-[9px] text-[var(--ml-accent-primary)] hover:underline"
+              className="inline-flex items-center gap-0.5 text-xs text-[var(--ml-accent-primary)] hover:underline"
             >
               <Upload className="h-2.5 w-2.5" aria-hidden="true" /> Import .s2p
             </button>
@@ -403,7 +403,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
             id="deembed-measured"
             value={measuredId}
             onChange={(e) => setMeasuredId(e.target.value)}
-            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-[10px] text-[var(--ml-text-primary)]"
+            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-xs text-[var(--ml-text-primary)]"
           >
             {datasets.map((d) => (
               <option key={d.id} value={d.id}>
@@ -414,14 +414,14 @@ export const DeembeddingAnalysisSection: React.FC = () => {
         </div>
 
         <div className="space-y-0.5">
-          <label htmlFor="deembed-ref-dut" className="block text-[9.5px] font-medium text-[var(--ml-text-secondary)]">
+          <label htmlFor="deembed-ref-dut" className="block text-xs font-medium text-[var(--ml-text-secondary)]">
             Known DUT Reference (Optional Verification Only)
           </label>
           <select
             id="deembed-ref-dut"
             value={knownDutId}
             onChange={(e) => setKnownDutId(e.target.value)}
-            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-[10px] text-[var(--ml-text-primary)]"
+            className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-xs text-[var(--ml-text-primary)]"
           >
             <option value="none">None (blind recovery)</option>
             {datasets.map((d) => (
@@ -435,12 +435,12 @@ export const DeembeddingAnalysisSection: React.FC = () => {
         {method === 'known-fixtures-abcd' ? (
           <>
             <div className="space-y-0.5">
-              <div className="flex items-center justify-between text-[9.5px] font-medium text-[var(--ml-text-secondary)]">
+              <div className="flex items-center justify-between text-xs font-medium text-[var(--ml-text-secondary)]">
                 <label htmlFor="deembed-left">Left Fixture (F_L)</label>
                 <button
                   type="button"
                   onClick={() => handleImportClick('left')}
-                  className="inline-flex items-center gap-0.5 text-[9px] text-[var(--ml-accent-primary)] hover:underline"
+                  className="inline-flex items-center gap-0.5 text-xs text-[var(--ml-accent-primary)] hover:underline"
                 >
                   <Upload className="h-2.5 w-2.5" aria-hidden="true" /> Import .s2p
                 </button>
@@ -449,7 +449,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
                 id="deembed-left"
                 value={leftId}
                 onChange={(e) => setLeftId(e.target.value)}
-                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-[10px] text-[var(--ml-text-primary)]"
+                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-xs text-[var(--ml-text-primary)]"
               >
                 {datasets.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -459,12 +459,12 @@ export const DeembeddingAnalysisSection: React.FC = () => {
               </select>
             </div>
             <div className="space-y-0.5">
-              <div className="flex items-center justify-between text-[9.5px] font-medium text-[var(--ml-text-secondary)]">
+              <div className="flex items-center justify-between text-xs font-medium text-[var(--ml-text-secondary)]">
                 <label htmlFor="deembed-right">Right Fixture (F_R)</label>
                 <button
                   type="button"
                   onClick={() => handleImportClick('right')}
-                  className="inline-flex items-center gap-0.5 text-[9px] text-[var(--ml-accent-primary)] hover:underline"
+                  className="inline-flex items-center gap-0.5 text-xs text-[var(--ml-accent-primary)] hover:underline"
                 >
                   <Upload className="h-2.5 w-2.5" aria-hidden="true" /> Import .s2p
                 </button>
@@ -473,7 +473,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
                 id="deembed-right"
                 value={rightId}
                 onChange={(e) => setRightId(e.target.value)}
-                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-[10px] text-[var(--ml-text-primary)]"
+                className="w-full rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-xs text-[var(--ml-text-primary)]"
               >
                 {datasets.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -485,12 +485,12 @@ export const DeembeddingAnalysisSection: React.FC = () => {
           </>
         ) : (
           <div className="space-y-1 sm:col-span-2">
-            <div className="flex items-center justify-between text-[9.5px] font-medium text-[var(--ml-text-secondary)]">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--ml-text-secondary)]">
               <label htmlFor="deembed-2xthru">Measured 2x-Thru Dataset (F_L ★ F_L)</label>
               <button
                 type="button"
                 onClick={() => handleImportClick('thru2x')}
-                className="inline-flex items-center gap-0.5 text-[9px] text-[var(--ml-accent-primary)] hover:underline"
+                className="inline-flex items-center gap-0.5 text-xs text-[var(--ml-accent-primary)] hover:underline"
               >
                 <Upload className="h-2.5 w-2.5" aria-hidden="true" /> Import .s2p
               </button>
@@ -500,7 +500,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
                 id="deembed-2xthru"
                 value={thru2xId}
                 onChange={(e) => setThru2xId(e.target.value)}
-                className="min-w-[200px] flex-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-[10px] text-[var(--ml-text-primary)]"
+                className="min-w-[200px] flex-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1.5 py-1 text-xs text-[var(--ml-text-primary)]"
               >
                 {datasets.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -511,13 +511,13 @@ export const DeembeddingAnalysisSection: React.FC = () => {
               <button
                 type="button"
                 onClick={handleRun2xThru}
-                className="inline-flex items-center gap-1 rounded border border-amber-500/50 bg-amber-500/15 px-2 py-1 text-[10px] font-semibold text-[var(--ml-text-primary)] hover:bg-amber-500/25"
+                className="inline-flex items-center gap-1 rounded border border-amber-500/50 bg-amber-500/15 px-2 py-1 text-xs font-semibold text-[var(--ml-text-primary)] hover:bg-amber-500/25"
               >
                 Extract Half-Fixtures
               </button>
             </div>
             {thru2xResult && (
-              <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1 text-[9.5px] text-[var(--ml-text-secondary)]">
+              <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1 text-xs text-[var(--ml-text-secondary)]">
                 <strong className="text-[var(--ml-text-primary)]">2x-Thru Result:</strong>{' '}
                 {thru2xResult.summary.overallNote} · Max |S11−S22| ={' '}
                 {fmtNum(thru2xResult.summary.maxSymmetryDelta, 4)} · Max |S21−S12| ={' '}
@@ -533,7 +533,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
         <button
           type="button"
           onClick={handleRunDeembedding}
-          className="inline-flex items-center gap-1 rounded-md bg-[var(--ml-accent-primary)] px-2.5 py-1 text-[10px] font-semibold text-white hover:opacity-90"
+          className="inline-flex items-center gap-1 rounded-md bg-[var(--ml-accent-primary)] px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90"
         >
           <Play className="h-3 w-3" aria-hidden="true" /> Run De-Embedding
         </button>
@@ -544,7 +544,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
               aria-label="Export frequency unit"
               value={exportUnit}
               onChange={(e) => setExportUnit(e.target.value as TouchstoneFrequencyUnit)}
-              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1 py-0.5 text-[9.5px]"
+              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1 py-0.5 text-xs"
             >
               <option value="Hz">Hz</option>
               <option value="kHz">kHz</option>
@@ -555,7 +555,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
               aria-label="Export Touchstone format"
               value={exportFormat}
               onChange={(e) => setExportFormat(e.target.value as TouchstoneDataFormat)}
-              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1 py-0.5 text-[9.5px]"
+              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-elevated)] px-1 py-0.5 text-xs"
             >
               <option value="RI">RI</option>
               <option value="MA">MA</option>
@@ -564,21 +564,21 @@ export const DeembeddingAnalysisSection: React.FC = () => {
             <button
               type="button"
               onClick={handleExportS2P}
-              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-[9.5px] font-medium hover:bg-[var(--ml-bg-subtle)]"
+              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-xs font-medium hover:bg-[var(--ml-bg-subtle)]"
             >
               <Download className="h-2.5 w-2.5" aria-hidden="true" /> .s2p
             </button>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-[9.5px] font-medium hover:bg-[var(--ml-bg-subtle)]"
+              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-xs font-medium hover:bg-[var(--ml-bg-subtle)]"
             >
               <FileText className="h-2.5 w-2.5" aria-hidden="true" /> CSV
             </button>
             <button
               type="button"
               onClick={handleExportHtml}
-              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-[9.5px] font-medium hover:bg-[var(--ml-bg-subtle)]"
+              className="inline-flex items-center gap-0.5 rounded border border-[var(--ml-border-subtle)] px-1.5 py-0.5 text-xs font-medium hover:bg-[var(--ml-bg-subtle)]"
             >
               <FileCode2 className="h-2.5 w-2.5" aria-hidden="true" /> HTML
             </button>
@@ -587,19 +587,19 @@ export const DeembeddingAnalysisSection: React.FC = () => {
       </div>
 
       {importError && (
-        <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-[9.5px] text-rose-700 dark:text-rose-300">
+        <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-xs text-rose-700 dark:text-rose-300">
           {importError}
         </div>
       )}
       {importNotice && (
-        <div className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-[9.5px] text-emerald-700 dark:text-emerald-300">
+        <div className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-xs text-emerald-700 dark:text-emerald-300">
           {importNotice}
         </div>
       )}
 
       {/* Conceptual Signal-Path & Reference-Plane Visualization */}
       <div className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/35 p-2">
-        <div className="mb-1 text-[9.5px] font-semibold text-[var(--ml-text-primary)]">
+        <div className="mb-1 text-xs font-semibold text-[var(--ml-text-primary)]">
           Measurement Reference-Plane Shift (Mathematical Only — Does Not Alter Physical DUT)
         </div>
         <svg
@@ -644,7 +644,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
 
       {/* Results Area */}
       {result && result.fatalError && (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-2 text-[10px] text-rose-700 dark:text-rose-300">
+        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-2 text-xs text-rose-700 dark:text-rose-300">
           <strong>Incompatible Inputs:</strong> {result.fatalError}
         </div>
       )}
@@ -652,7 +652,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
       {result && !result.fatalError && (
         <div className="space-y-2">
           {/* Summary strip */}
-          <div className="grid grid-cols-2 gap-1.5 text-[9.5px] sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-1.5 text-xs sm:grid-cols-4">
             <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2 py-1">
               <div className="text-[var(--ml-text-muted)]">Recovered</div>
               <div className="font-mono font-semibold text-[var(--ml-text-primary)]">
@@ -687,7 +687,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
                   key={p}
                   type="button"
                   onClick={() => setCompareParam(p)}
-                  className={`rounded border px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase ${
+                  className={`rounded border px-1.5 py-0.5 font-mono text-xs font-semibold uppercase ${
                     compareParam === p
                       ? 'border-[var(--ml-accent-primary)] bg-[var(--ml-accent-primary)]/15 text-[var(--ml-text-primary)]'
                       : 'border-[var(--ml-border-subtle)] text-[var(--ml-text-secondary)]'
@@ -703,7 +703,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
                   key={v}
                   type="button"
                   onClick={() => setChartView(v)}
-                  className={`rounded border px-1.5 py-0.5 text-[9.5px] font-semibold ${
+                  className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${
                     chartView === v
                       ? 'border-[var(--ml-accent-primary)] bg-[var(--ml-accent-primary)]/15 text-[var(--ml-text-primary)]'
                       : 'border-[var(--ml-border-subtle)] text-[var(--ml-text-secondary)]'
@@ -736,7 +736,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
                   {fmtFreq(chartData.maxX)}
                 </text>
               </svg>
-              <div className="flex items-center gap-3 px-1 text-[9px] text-[var(--ml-text-secondary)]">
+              <div className="flex items-center gap-3 px-1 text-xs text-[var(--ml-text-secondary)]">
                 <span className="inline-flex items-center gap-1">
                   <span className="inline-block h-0.5 w-3 border-t-2 border-dashed border-slate-400" /> Original Measured
                 </span>
@@ -749,7 +749,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
 
           {/* Frequency selector & point inspector */}
           {activePt && (
-            <div className="space-y-1.5 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 p-2 text-[9.5px]">
+            <div className="space-y-1.5 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 p-2 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-[var(--ml-text-primary)]">
                   f = {fmtFreq(activePt.frequencyHz)}
@@ -767,7 +767,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
                   className="w-full accent-[var(--ml-accent-primary)]"
                 />
               )}
-              <table className="w-full border-collapse font-mono text-[9.5px]">
+              <table className="w-full border-collapse font-mono text-xs">
                 <thead>
                   <tr className="border-b border-[var(--ml-border-subtle)] text-left text-[var(--ml-text-muted)]">
                     <th className="py-0.5">Param</th>
@@ -804,19 +804,19 @@ export const DeembeddingAnalysisSection: React.FC = () => {
                 </tbody>
               </table>
               {activePt.referenceComparison && (
-                <div className="rounded border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-[9px] text-[var(--ml-text-primary)]">
+                <div className="rounded border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-xs text-[var(--ml-text-primary)]">
                   <strong>Verification vs. Known DUT:</strong> max |ΔS| ={' '}
                   <span className="font-mono">{fmtNum(activePt.referenceComparison.maxAbsError, 3)}</span> · Frobenius error ={' '}
                   <span className="font-mono">{fmtNum(activePt.referenceComparison.frobeniusError, 3)}</span>
                 </div>
               )}
               {activePt.failureReason && (
-                <div className="text-[9.5px] text-rose-700 dark:text-rose-300">
+                <div className="text-xs text-rose-700 dark:text-rose-300">
                   Failure: {activePt.failureReason}
                 </div>
               )}
               {activePt.warnings.length > 0 && (
-                <div className="space-y-0.5 text-[9px] text-amber-800 dark:text-amber-300">
+                <div className="space-y-0.5 text-xs text-amber-800 dark:text-amber-300">
                   {activePt.warnings.map((w, i) => (
                     <p key={i}>⚠ {w}</p>
                   ))}
@@ -827,7 +827,7 @@ export const DeembeddingAnalysisSection: React.FC = () => {
 
           {/* Dataset-level diagnostics */}
           {result.diagnostics.length > 0 && (
-            <details className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-[9.5px] text-amber-900 dark:text-amber-200">
+            <details className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-xs text-amber-900 dark:text-amber-200">
               <summary className="cursor-pointer font-semibold">
                 Diagnostics &amp; Conditioning Warnings ({result.diagnostics.length})
               </summary>

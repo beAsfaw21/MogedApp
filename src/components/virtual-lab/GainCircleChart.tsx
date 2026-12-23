@@ -184,14 +184,14 @@ export function GainFrequencyPlot({
   return (
     <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] p-2 space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+        <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Power Gains vs. Frequency (dB)
         </span>
         <button
           type="button"
           aria-pressed={showMaxCurves}
           onClick={() => setShowMaxCurves((v) => !v)}
-          className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-[9.5px] font-medium text-[var(--ml-text-secondary)] cursor-pointer"
+          className="rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--ml-text-secondary)] cursor-pointer"
         >
           {showMaxCurves ? 'Hide MAG/MSG' : 'Show MAG/MSG'}
         </button>
@@ -292,7 +292,7 @@ export function GainFrequencyPlot({
         </text>
       </svg>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[9.5px] text-[var(--ml-text-muted)]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-[var(--ml-text-muted)]">
         {plot.series.map((s) => (
           <span key={s.id} className="inline-flex items-center gap-1 font-mono">
             <span
@@ -429,14 +429,14 @@ export function GainCircleChart({
       <div className="grid grid-cols-1 gap-2 md:grid-cols-12">
         <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] p-2 md:col-span-7 space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-1.5 px-0.5">
-            <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+            <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
               {isSourcePlane ? 'Source Plane (Γ_S)' : 'Load Plane (Γ_L)'} Gain Contours
             </span>
             <select
               aria-label="Constant gain circle type"
               value={circleKind}
               onChange={(e) => onChangeCircleKind(e.target.value as GainCircleKind)}
-              className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-[10px]"
+              className="ml-select !min-h-[24px] !py-0 !pl-1.5 !pr-5 !text-xs"
             >
               <option value="operating">G_P (Load Γ_L)</option>
               <option value="available">G_A (Source Γ_S)</option>
@@ -631,12 +631,12 @@ export function GainCircleChart({
         </div>
 
         {/* Numerical contour readout & marker comparison */}
-        <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 md:col-span-5 space-y-2 text-[10px]">
+        <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 md:col-span-5 space-y-2 text-xs">
           <div className="space-y-1">
-            <div className="font-semibold text-[11px] text-[var(--ml-text-primary)]">
+            <div className="font-semibold text-xs text-[var(--ml-text-primary)]">
               Contour Table ({isSourcePlane ? 'Γ_S' : 'Γ_L'})
             </div>
-            <div className="space-y-1 max-h-[155px] overflow-y-auto pr-0.5 font-mono text-[9.5px] tabular-nums">
+            <div className="space-y-1 max-h-[155px] overflow-y-auto pr-0.5 font-mono text-xs tabular-nums">
               {circles.map((c, idx) => (
                 <div
                   key={`${c.targetGainDb}-${idx}`}
@@ -655,11 +655,11 @@ export function GainCircleChart({
                     </span>
                   </div>
                   {c.center && c.radius !== null ? (
-                    <div className="text-[9px] text-[var(--ml-text-muted)]">
+                    <div className="text-xs text-[var(--ml-text-muted)]">
                       C={formatComplex(c.center, 3)} · r={c.radius.toFixed(3)}
                     </div>
                   ) : (
-                    <div className="font-sans text-[9px] text-[var(--ml-text-muted)] leading-snug">
+                    <div className="font-sans text-xs text-[var(--ml-text-muted)] leading-snug">
                       {c.note}
                     </div>
                   )}
@@ -668,8 +668,8 @@ export function GainCircleChart({
             </div>
           </div>
 
-          <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 space-y-1 font-mono text-[9.5px] tabular-nums">
-            <div className="font-sans text-[10px] font-semibold text-[var(--ml-text-primary)]">
+          <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 space-y-1 font-mono text-xs tabular-nums">
+            <div className="font-sans text-xs font-semibold text-[var(--ml-text-primary)]">
               Marker {isSourcePlane ? 'Γ_S' : 'Γ_L'} vs. Match
             </div>
             <div className="flex justify-between">

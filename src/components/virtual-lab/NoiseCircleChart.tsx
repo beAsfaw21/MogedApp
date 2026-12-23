@@ -218,10 +218,10 @@ export function NoiseFrequencyPlot({
   return (
     <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] p-2 space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-1.5 px-0.5">
-        <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+        <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
           Frequency-Dependent Noise Characteristics
         </span>
-        <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-[9.5px]">
+        <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-0.5 text-xs">
           {([
             { id: 'nf', label: 'NF & NFmin' },
             { id: 'rn', label: 'Rn (Ω)' },
@@ -245,7 +245,7 @@ export function NoiseFrequencyPlot({
       </div>
 
       {points.length === 1 && (
-        <p className="px-0.5 text-[9.5px] text-[var(--ml-text-muted)]">
+        <p className="px-0.5 text-xs text-[var(--ml-text-muted)]">
           Single noise record loaded ({formatFrequencyHz(points[0].frequencyHz)}). Add or import multiple frequency records to plot broadband curves (no synthetic interpolation).
         </p>
       )}
@@ -397,7 +397,7 @@ export function NoiseFrequencyPlot({
         </text>
       </svg>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[9.5px] text-[var(--ml-text-muted)]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-[var(--ml-text-muted)]">
         {plot.series.map((s) => (
           <span key={s.id} className="inline-flex items-center gap-1 font-mono">
             <svg width={14} height={6} aria-hidden="true">
@@ -422,7 +422,7 @@ export function NoiseFrequencyPlot({
             <span>∠Γopt (°)</span>
           </span>
         )}
-        <span className="ml-auto font-sans text-[9px]">Click plot to jump to nearest measured record</span>
+        <span className="ml-auto font-sans text-xs">Click plot to jump to nearest measured record</span>
       </div>
     </div>
   );
@@ -540,11 +540,11 @@ export function NoiseCircleChart({
         {/* Interactive Smith-chart ΓS Noise Circles SVG */}
         <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] p-2 md:col-span-7 space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-1.5 px-0.5">
-            <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">
+            <span className="text-xs font-semibold text-[var(--ml-text-primary)]">
               Constant-Noise-Figure Circles (Γ<sub>S</sub> Plane)
             </span>
             {rec && (
-              <span className="text-[10px] font-mono text-[var(--ml-text-muted)]">
+              <span className="text-xs font-mono text-[var(--ml-text-muted)]">
                 NF<sub>min</sub> = {rec.nfMinDb.toFixed(2)} dB
               </span>
             )}
@@ -769,12 +769,12 @@ export function NoiseCircleChart({
         </div>
 
         {/* Contour list + numerical alternative readout */}
-        <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 md:col-span-5 space-y-2 text-[10px]">
+        <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] p-2.5 md:col-span-5 space-y-2 text-xs">
           <div className="space-y-1">
-            <div className="font-semibold text-[11px] text-[var(--ml-text-primary)]">
+            <div className="font-semibold text-xs text-[var(--ml-text-primary)]">
               Constant-NF Contours (Click to highlight)
             </div>
-            <div className="space-y-1 max-h-[155px] overflow-y-auto pr-0.5 font-mono text-[9.5px] tabular-nums">
+            <div className="space-y-1 max-h-[155px] overflow-y-auto pr-0.5 font-mono text-xs tabular-nums">
               {circles.map((c, idx) => {
                 const isSelected =
                   selectedTargetNfDb !== null && Math.abs(c.targetNfDb - selectedTargetNfDb) < 1e-6;
@@ -820,13 +820,13 @@ export function NoiseCircleChart({
                       </div>
                     </div>
                     {c.center && c.radius !== null ? (
-                      <div className="text-[9px] text-[var(--ml-text-muted)]">
+                      <div className="text-xs text-[var(--ml-text-muted)]">
                         C<sub>F</sub>={formatComplex(c.center, 3)} · r<sub>F</sub>={c.radius.toFixed(3)}
                         {c.noiseParamN !== null ? ` · N=${c.noiseParamN.toFixed(2)}` : ''}
                         {c.extendsOutsidePassiveDisk ? ' · extends active' : ''}
                       </div>
                     ) : (
-                      <div className="font-sans text-[9px] text-[var(--ml-text-muted)] leading-snug">
+                      <div className="font-sans text-xs text-[var(--ml-text-muted)] leading-snug">
                         {c.note}
                       </div>
                     )}
@@ -836,8 +836,8 @@ export function NoiseCircleChart({
             </div>
           </div>
 
-          <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 space-y-1 font-mono text-[9.5px] tabular-nums">
-            <div className="font-sans text-[10px] font-semibold text-[var(--ml-text-primary)]">
+          <div className="border-t border-[var(--ml-border-subtle)] pt-1.5 space-y-1 font-mono text-xs tabular-nums">
+            <div className="font-sans text-xs font-semibold text-[var(--ml-text-primary)]">
               Selected Γ<sub>S</sub> vs. Γ<sub>opt</sub>
             </div>
             <div className="flex justify-between">

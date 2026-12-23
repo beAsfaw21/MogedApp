@@ -170,7 +170,7 @@ export function ValidationDiagnosticsDialog({
                   : 'border-amber-500/30 bg-amber-500/8 text-amber-800 dark:text-amber-200'
               }`}
             >
-              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wide opacity-80">
+              <span className="font-mono text-xs font-semibold uppercase tracking-wide opacity-80">
                 {issue.severity} · {issue.code}
               </span>
               <p className="mt-0.5">{issue.message}</p>

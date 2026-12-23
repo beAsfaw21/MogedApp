@@ -110,7 +110,7 @@ function badge(status: SoltPointStatus) {
   const Icon =
     status === 'valid' ? CheckCircle2 : status === 'ill-conditioned' ? AlertTriangle : XCircle;
   return (
-    <span className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase ${cls}`}>
+    <span className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-xs font-semibold uppercase ${cls}`}>
       <Icon className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
       {status}
     </span>
@@ -269,16 +269,16 @@ export const SoltCalibrationSection: React.FC = () => {
   const toY = (db: number) => padT + ((maxY - db) / Math.max(maxY - minY, 1)) * (chartH - padT - padB);
 
   return (
-    <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] text-[11px] text-[var(--ml-text-primary)]">
+    <details className="rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-surface)] text-xs text-[var(--ml-text-primary)]">
       <summary className="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 font-semibold select-none hover:bg-[var(--ml-bg-subtle)]/60">
         <span className="inline-flex items-center gap-1.5">
           <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--ml-accent-primary)]" aria-hidden="true" />
           Two-Port SOLT Calibration &amp; Error Correction
-          <span className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-[9px] font-medium text-[var(--ml-text-secondary)]">
+          <span className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-1.5 py-0.5 text-xs font-medium text-[var(--ml-text-secondary)]">
             {solution.completeness === 'full-12-term-measured-isolation' ? '12-Term' : '10-Term'}
           </span>
         </span>
-        <span className="text-[10px] font-normal text-[var(--ml-text-secondary)]">
+        <span className="text-xs font-normal text-[var(--ml-text-secondary)]">
           {SOLT_ERROR_MODEL_CONVENTION}
         </span>
       </summary>
@@ -287,14 +287,14 @@ export const SoltCalibrationSection: React.FC = () => {
         {/* Controls */}
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex flex-col gap-0.5">
-            <span className="text-[9.5px] font-medium text-[var(--ml-text-secondary)]">Calibration Kit</span>
+            <span className="text-xs font-medium text-[var(--ml-text-secondary)]">Calibration Kit</span>
             <select
               value={kitKind}
               onChange={(e) => {
                 setKitKind(e.target.value as 'non-ideal' | 'ideal');
                 setUncertaintyRes(null);
               }}
-              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-base)] px-2 py-1 text-[10.5px]"
+              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-base)] px-2 py-1 text-xs"
             >
               <option value="non-ideal">Non-Ideal 3.5 mm Demo (Educational)</option>
               <option value="ideal">Ideal SOLT Kit (Educational)</option>
@@ -302,11 +302,11 @@ export const SoltCalibrationSection: React.FC = () => {
           </label>
 
           <label className="flex flex-col gap-0.5">
-            <span className="text-[9.5px] font-medium text-[var(--ml-text-secondary)]">Isolation Model</span>
+            <span className="text-xs font-medium text-[var(--ml-text-secondary)]">Isolation Model</span>
             <select
               value={isolationMode}
               onChange={(e) => setIsolationMode(e.target.value as SoltIsolationMode)}
-              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-base)] px-2 py-1 text-[10.5px]"
+              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-base)] px-2 py-1 text-xs"
             >
               <option value="measured-isolation">Measured Isolation (Full 12-Term)</option>
               <option value="assumed-zero-10-term">Assumed Zero (10-Term)</option>
@@ -314,14 +314,14 @@ export const SoltCalibrationSection: React.FC = () => {
           </label>
 
           <label className="flex flex-col gap-0.5">
-            <span className="text-[9.5px] font-medium text-[var(--ml-text-secondary)]">Inspect Frequency</span>
+            <span className="text-xs font-medium text-[var(--ml-text-secondary)]">Inspect Frequency</span>
             <select
               value={safeIdx}
               onChange={(e) => {
                 setSelectedFreqIdx(Number(e.target.value));
                 setUncertaintyRes(null);
               }}
-              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-base)] px-2 py-1 font-mono text-[10.5px]"
+              className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-base)] px-2 py-1 font-mono text-xs"
             >
               {solution.points.map((pt, i) => (
                 <option key={pt.frequencyHz} value={i}>
@@ -335,32 +335,32 @@ export const SoltCalibrationSection: React.FC = () => {
             <input ref={thruRef} type="file" accept=".s2p,.txt" aria-label="Import Thru standard Touchstone .s2p file" className="hidden" onChange={(e) => handleFileImport(e.target.files?.[0], 'thru')} />
             <input ref={isoRef} type="file" accept=".s2p,.txt" aria-label="Import Isolation measurement Touchstone .s2p file" className="hidden" onChange={(e) => handleFileImport(e.target.files?.[0], 'iso')} />
             <input ref={dutRef} type="file" accept=".s2p,.txt" aria-label="Import measured DUT Touchstone .s2p file" className="hidden" onChange={(e) => handleFileImport(e.target.files?.[0], 'dut')} />
-            <button type="button" onClick={() => thruRef.current?.click()} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[10px] hover:bg-[var(--ml-bg-base)]">
+            <button type="button" onClick={() => thruRef.current?.click()} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs hover:bg-[var(--ml-bg-base)]">
               <Upload className="h-3 w-3" aria-hidden="true" /> Thru .s2p
             </button>
-            <button type="button" onClick={() => isoRef.current?.click()} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[10px] hover:bg-[var(--ml-bg-base)]">
+            <button type="button" onClick={() => isoRef.current?.click()} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs hover:bg-[var(--ml-bg-base)]">
               <Upload className="h-3 w-3" aria-hidden="true" /> Iso .s2p
             </button>
-            <button type="button" onClick={() => dutRef.current?.click()} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[10px] hover:bg-[var(--ml-bg-base)]">
+            <button type="button" onClick={() => dutRef.current?.click()} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs hover:bg-[var(--ml-bg-base)]">
               <Upload className="h-3 w-3" aria-hidden="true" /> DUT .s2p
             </button>
           </div>
         </div>
 
         {demo.kit.isEducationalPreset && (
-          <p className="rounded border border-amber-500/30 bg-amber-500/5 px-2.5 py-1 text-[9.5px] text-amber-800 dark:text-amber-200">
+          <p className="rounded border border-amber-500/30 bg-amber-500/5 px-2.5 py-1 text-xs text-amber-800 dark:text-amber-200">
             Educational demo preset active: standard parameters and default measurements are illustrative only (not a laboratory calibration certificate).
           </p>
         )}
 
         {importError && (
-          <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[10px] text-rose-700 dark:text-rose-300">
+          <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-700 dark:text-rose-300">
             {importError}
           </div>
         )}
 
         {(!solution.ok || !correction.ok) && (
-          <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[10px] text-rose-700 dark:text-rose-300">
+          <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-700 dark:text-rose-300">
             {solution.fatalError ?? correction.fatalError}
           </div>
         )}
@@ -371,19 +371,19 @@ export const SoltCalibrationSection: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {badge(activePt.status)}
-                <span className="font-mono text-[10.5px] font-semibold">{fmtFreq(activePt.frequencyHz)}</span>
-                <span className="text-[10px] text-[var(--ml-text-secondary)]">
+                <span className="font-mono text-xs font-semibold">{fmtFreq(activePt.frequencyHz)}</span>
+                <span className="text-xs text-[var(--ml-text-secondary)]">
                   max κ₂ = {activePt.conditioning.maxKappa2?.toFixed(2) ?? '—'} · P1 RMS res = {activePt.residuals.port1Rms?.toExponential(2) ?? '—'} · P2 RMS res = {activePt.residuals.port2Rms?.toExponential(2) ?? '—'}
                 </span>
               </div>
-              <span className="text-[9.5px] text-[var(--ml-text-secondary)]">
+              <span className="text-xs text-[var(--ml-text-secondary)]">
                 Z₀ = {solution.referenceImpedanceOhm} Ω · {solution.validCount}/{solution.points.length} valid
               </span>
             </div>
 
             {activePt.errorTerms && (
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse font-mono text-[9.5px]">
+                <table className="w-full border-collapse font-mono text-xs">
                   <thead>
                     <tr className="border-b border-[var(--ml-border-subtle)] text-[var(--ml-text-secondary)]">
                       <th className="py-1 text-left">Term</th>
@@ -421,14 +421,14 @@ export const SoltCalibrationSection: React.FC = () => {
         {correction.points.length > 0 && (
           <div className="space-y-1.5 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-base)] p-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[10.5px] font-semibold">Raw vs. Coupled SOLT Corrected DUT</span>
+              <span className="text-xs font-semibold">Raw vs. Coupled SOLT Corrected DUT</span>
               <div className="flex items-center gap-1">
                 {(['s21', 's11', 's12', 's22'] as CompareParam[]).map((p) => (
                   <button
                     key={p}
                     type="button"
                     onClick={() => setCompareParam(p)}
-                    className={`rounded px-1.5 py-0.5 text-[9.5px] font-semibold uppercase ${
+                    className={`rounded px-1.5 py-0.5 text-xs font-semibold uppercase ${
                       compareParam === p
                         ? 'bg-[var(--ml-accent-primary)] text-white'
                         : 'border border-[var(--ml-border-subtle)] text-[var(--ml-text-secondary)]'
@@ -457,7 +457,7 @@ export const SoltCalibrationSection: React.FC = () => {
               <text x={padL} y={chartH - 5} fontSize="9" fill="var(--ml-text-secondary)">{fmtFreq(minX)}</text>
               <text x={chartW - padR} y={chartH - 5} textAnchor="end" fontSize="9" fill="var(--ml-text-secondary)">{fmtFreq(maxX)}</text>
             </svg>
-            <div className="flex items-center gap-3 text-[9.5px] text-[var(--ml-text-secondary)]">
+            <div className="flex items-center gap-3 text-xs text-[var(--ml-text-secondary)]">
               <span className="inline-flex items-center gap-1"><span className="inline-block h-0.5 w-3 border-t border-dashed border-slate-400" /> Raw Uncalibrated</span>
               <span className="inline-flex items-center gap-1"><span className="inline-block h-0.5 w-3 bg-[var(--ml-accent-primary)]" /> Coupled SOLT Corrected</span>
             </div>
@@ -466,29 +466,29 @@ export const SoltCalibrationSection: React.FC = () => {
 
         {/* Optional End-to-End Uncertainty Propagation */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/30 px-2.5 py-2">
-          <div className="flex flex-wrap items-center gap-2 text-[10px]">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="font-semibold">Optional Uncertainty (Actual Solver):</span>
             <label className="inline-flex items-center gap-1">
               Std σ
-              <input type="number" step="0.001" min="0" value={stdNoise} onChange={(e) => setStdNoise(Math.max(0, Number(e.target.value) || 0))} className="w-16 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[10px]" />
+              <input type="number" step="0.001" min="0" value={stdNoise} onChange={(e) => setStdNoise(Math.max(0, Number(e.target.value) || 0))} className="w-16 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs" />
             </label>
             <label className="inline-flex items-center gap-1">
               DUT σ
-              <input type="number" step="0.001" min="0" value={dutNoise} onChange={(e) => setDutNoise(Math.max(0, Number(e.target.value) || 0))} className="w-16 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-[10px]" />
+              <input type="number" step="0.001" min="0" value={dutNoise} onChange={(e) => setDutNoise(Math.max(0, Number(e.target.value) || 0))} className="w-16 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-base)] px-1 py-0.5 font-mono text-xs" />
             </label>
-            <button type="button" onClick={runOptionalUncertainty} className="inline-flex items-center gap-1 rounded bg-[var(--ml-accent-primary)] px-2 py-1 text-[10px] font-semibold text-white">
+            <button type="button" onClick={runOptionalUncertainty} className="inline-flex items-center gap-1 rounded bg-[var(--ml-accent-primary)] px-2 py-1 text-xs font-semibold text-white">
               <Play className="h-3 w-3" /> Propagate (n=80)
             </button>
           </div>
           {uncertaintyRes && uncertaintyRes.points[0] && (
-            <span className="font-mono text-[9.5px] text-[var(--ml-text-secondary)]">
+            <span className="font-mono text-xs text-[var(--ml-text-secondary)]">
               u(|S21|)={uncertaintyRes.points[0].dutS21MagStdDev?.toFixed(4) ?? '—'} · u(|S11|)={uncertaintyRes.points[0].dutS11MagStdDev?.toFixed(4) ?? '—'} · valid {uncertaintyRes.points[0].validCount}/{uncertaintyRes.sampleCount}
             </span>
           )}
         </div>
 
         {/* Standard Reference Planes & Notes */}
-        <details className="rounded border border-[var(--ml-border-subtle)] px-2.5 py-1.5 text-[10px] text-[var(--ml-text-secondary)]">
+        <details className="rounded border border-[var(--ml-border-subtle)] px-2.5 py-1.5 text-xs text-[var(--ml-text-secondary)]">
           <summary className="cursor-pointer font-semibold text-[var(--ml-text-primary)]">
             Standard Reference Planes &amp; Scientific Limitations
           </summary>
@@ -503,16 +503,16 @@ export const SoltCalibrationSection: React.FC = () => {
 
         {/* Export actions */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" disabled={!correction.correctedDataset} onClick={handleExportS2p} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[10px] font-medium disabled:opacity-50">
+          <button type="button" disabled={!correction.correctedDataset} onClick={handleExportS2p} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs font-medium disabled:opacity-50">
             <FileCode2 className="h-3 w-3" /> Export Corrected .s2p
           </button>
-          <button type="button" onClick={handleExportCsv} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[10px] font-medium">
+          <button type="button" onClick={handleExportCsv} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs font-medium">
             <Download className="h-3 w-3" /> CSV Report
           </button>
-          <button type="button" onClick={handleExportHtml} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[10px] font-medium">
+          <button type="button" onClick={handleExportHtml} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs font-medium">
             <FileText className="h-3 w-3" /> HTML Report
           </button>
-          <button type="button" onClick={handleExportJson} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[10px] font-medium">
+          <button type="button" onClick={handleExportJson} className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs font-medium">
             <FileJson className="h-3 w-3" /> Record JSON v1
           </button>
         </div>

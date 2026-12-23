@@ -164,10 +164,10 @@ function MultiSeriesSvgChart({
     <div className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] p-2.5">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-semibold text-[var(--ml-text-primary)]">{title}</span>
-          <span className="font-mono text-[10px] text-[var(--ml-text-muted)]">({unitLabel})</span>
+          <span className="text-xs font-semibold text-[var(--ml-text-primary)]">{title}</span>
+          <span className="font-mono text-xs text-[var(--ml-text-muted)]">({unitLabel})</span>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-mono text-[var(--ml-text-secondary)]">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-mono text-[var(--ml-text-secondary)]">
           {series.map((s) => (
             <span key={s.id} className="inline-flex items-center gap-1">
               <span
@@ -317,7 +317,7 @@ function MultiSeriesSvgChart({
           ))}
         </svg>
       ) : (
-        <div className="flex h-[156px] items-center justify-center rounded-lg border border-dashed border-[var(--ml-border-subtle)] text-[11px] text-[var(--ml-text-muted)]">
+        <div className="flex h-[156px] items-center justify-center rounded-lg border border-dashed border-[var(--ml-border-subtle)] text-xs text-[var(--ml-text-muted)]">
           {emptyMessage}
         </div>
       )}
@@ -493,7 +493,7 @@ export function SParameterCharts({
         <div
           role="tablist"
           aria-label="S-parameter chart views"
-          className="inline-flex flex-wrap items-center rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-[10.5px]"
+          className="inline-flex flex-wrap items-center rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5 text-xs"
         >
           {(
             [
@@ -520,7 +520,7 @@ export function SParameterCharts({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {(view === 'reflection' || view === 'transmission') && (
             <div className="inline-flex rounded border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] p-0.5">
               {(['db', 'linear'] as const).map((s) => (
@@ -645,7 +645,7 @@ export function SParameterCharts({
 
       {/* Frequency cursor slider */}
       {activeDataset.points.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 px-1 text-[10.5px] text-[var(--ml-text-muted)]">
+        <div className="flex flex-wrap items-center gap-2 px-1 text-xs text-[var(--ml-text-muted)]">
           <span className="font-medium whitespace-nowrap">Cursor f</span>
           <input
             type="range"
@@ -661,7 +661,7 @@ export function SParameterCharts({
             {selectedPt ? formatFrequencyHz(selectedPt.frequencyHz) : '—'}
           </span>
           {selectedPt && view === 'group-delay' && (
-            <span className="font-mono text-[10px] text-[var(--ml-text-secondary)]">
+            <span className="font-mono text-xs text-[var(--ml-text-secondary)]">
               τ<sub>g21</sub> ={' '}
               {selectedPt.groupDelay21Sec !== null
                 ? formatDelayShort(selectedPt.groupDelay21Sec)
@@ -672,7 +672,7 @@ export function SParameterCharts({
       )}
 
       {view === 'group-delay' && activeDataset.diagnostics.groupDelayPhaseJumpWarnings > 0 && (
-        <p className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-[10px] text-amber-900 dark:text-amber-200">
+        <p className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-xs text-amber-900 dark:text-amber-200">
           Phase steps exceed 90° between adjacent sweep points ({activeDataset.diagnostics.groupDelayPhaseJumpWarnings} interval(s)). Increase sweep points to avoid phase-unwrapping aliasing in group delay.
         </p>
       )}

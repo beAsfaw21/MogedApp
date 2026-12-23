@@ -253,11 +253,11 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ml-text-primary)]">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ml-text-primary)]">
             <ShieldCheck className="h-3.5 w-3.5 text-[var(--ml-accent-primary)]" aria-hidden="true" />
             <span>Engineering Verification &amp; Reproducible Benchmarks</span>
           </div>
-          <p className="text-[9.5px] text-[var(--ml-text-secondary)]">
+          <p className="text-xs text-[var(--ml-text-secondary)]">
             Separates standalone analytical references from cross-module consistency checks and numerical boundary tests. Internal software verification only — not external certification or lab measurement validation.
           </p>
         </div>
@@ -266,7 +266,7 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
           <button
             type="button"
             onClick={() => handleRun(suiteId, domainFilter)}
-            className="inline-flex items-center gap-1 rounded border border-[var(--ml-accent-primary)] bg-[var(--ml-accent-primary)] px-2 py-1 text-[9.5px] font-semibold text-white hover:opacity-90 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded border border-[var(--ml-accent-primary)] bg-[var(--ml-accent-primary)] px-2 py-1 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
           >
             <Play className="h-2.5 w-2.5" aria-hidden="true" />
             <span>Run Selected</span>
@@ -278,7 +278,7 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
               setDomainFilter('all');
               handleRun('all', 'all');
             }}
-            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-[9.5px] font-semibold text-[var(--ml-text-primary)] hover:opacity-90 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-1 text-xs font-semibold text-[var(--ml-text-primary)] hover:opacity-90 cursor-pointer"
           >
             <Play className="h-2.5 w-2.5" aria-hidden="true" />
             <span>Run All</span>
@@ -288,12 +288,12 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
 
       {/* Controls */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-        <label className="flex flex-col gap-0.5 text-[9.5px] text-[var(--ml-text-secondary)]">
+        <label className="flex flex-col gap-0.5 text-xs text-[var(--ml-text-secondary)]">
           <span>Benchmark Suite</span>
           <select
             value={suiteId}
             onChange={(e) => setSuiteId(e.target.value as VerificationSuiteId)}
-            className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1.5 py-1 text-[10px] text-[var(--ml-text-primary)]"
+            className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1.5 py-1 text-xs text-[var(--ml-text-primary)]"
           >
             {SUITE_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>
@@ -302,12 +302,12 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-0.5 text-[9.5px] text-[var(--ml-text-secondary)]">
+        <label className="flex flex-col gap-0.5 text-xs text-[var(--ml-text-secondary)]">
           <span>Domain Filter</span>
           <select
             value={domainFilter}
             onChange={(e) => setDomainFilter(e.target.value as VerificationDomain | 'all')}
-            className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1.5 py-1 text-[10px] text-[var(--ml-text-primary)]"
+            className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-input)] px-1.5 py-1 text-xs text-[var(--ml-text-primary)]"
           >
             {DOMAIN_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>
@@ -331,7 +331,7 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
               'application/json'
             );
           }}
-          className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-0.5 text-[9.5px] font-medium text-[var(--ml-text-primary)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--ml-text-primary)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
         >
           <FileCode2 className="h-3 w-3" aria-hidden="true" />
           <span>Export JSON Report</span>
@@ -347,7 +347,7 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
               'text/html'
             );
           }}
-          className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-0.5 text-[9.5px] font-medium text-[var(--ml-text-primary)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--ml-text-primary)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
         >
           <FileText className="h-3 w-3" aria-hidden="true" />
           <span>Export HTML Report</span>
@@ -355,7 +355,7 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
         <button
           type="button"
           onClick={handleExportRecord}
-          className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-0.5 text-[9.5px] font-medium text-[var(--ml-text-primary)] cursor-pointer"
+          className="inline-flex items-center gap-1 rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--ml-text-primary)] cursor-pointer"
         >
           <Download className="h-3 w-3" aria-hidden="true" />
           <span>Export Reproducibility Record (v1)</span>
@@ -367,25 +367,25 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
         <div className="space-y-2 pt-1">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center">
             <div className="rounded border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/50 p-1.5">
-              <div className="text-[9px] text-[var(--ml-text-secondary)]">Total Checks</div>
+              <div className="text-xs text-[var(--ml-text-secondary)]">Total Checks</div>
               <div className="text-[13px] font-semibold font-mono text-[var(--ml-text-primary)]">
                 {lastResult.totalCount}
               </div>
             </div>
             <div className="rounded border border-emerald-500/30 bg-emerald-500/5 p-1.5">
-              <div className="text-[9px] text-emerald-700 dark:text-emerald-300">Pass</div>
+              <div className="text-xs text-emerald-700 dark:text-emerald-300">Pass</div>
               <div className="text-[13px] font-semibold font-mono text-emerald-700 dark:text-emerald-300">
                 {lastResult.passCount}
               </div>
             </div>
             <div className="rounded border border-rose-500/30 bg-rose-500/5 p-1.5">
-              <div className="text-[9px] text-rose-700 dark:text-rose-300">Fail</div>
+              <div className="text-xs text-rose-700 dark:text-rose-300">Fail</div>
               <div className="text-[13px] font-semibold font-mono text-rose-700 dark:text-rose-300">
                 {lastResult.failCount}
               </div>
             </div>
             <div className="rounded border border-amber-500/30 bg-amber-500/5 p-1.5">
-              <div className="text-[9px] text-amber-700 dark:text-amber-300">Unavailable</div>
+              <div className="text-xs text-amber-700 dark:text-amber-300">Unavailable</div>
               <div className="text-[13px] font-semibold font-mono text-amber-700 dark:text-amber-300">
                 {lastResult.unavailableCount}
               </div>
@@ -393,7 +393,7 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
           </div>
 
           {methodBreakdown && (
-            <div className="text-[9px] text-[var(--ml-text-secondary)]">
+            <div className="text-xs text-[var(--ml-text-secondary)]">
               Independent references: <strong>{methodBreakdown.independent}</strong> · Cross-module consistency: <strong>{methodBreakdown.consistency}</strong> · Numerical boundaries: <strong>{methodBreakdown.boundary}</strong> · Unavailable checks are never counted as passing.
             </div>
           )}
@@ -401,7 +401,7 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
           {/* Benchmark rows */}
           <div className="divide-y divide-[var(--ml-border-subtle)] rounded border border-[var(--ml-border-subtle)]">
             {lastResult.results.length === 0 ? (
-              <div className="p-2 text-[10px] text-[var(--ml-text-secondary)]">
+              <div className="p-2 text-xs text-[var(--ml-text-secondary)]">
                 No benchmark cases match the selected suite and domain filter.
               </div>
             ) : (
@@ -421,22 +421,22 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
                           <ChevronRight className="h-3 w-3 text-[var(--ml-text-secondary)] shrink-0" aria-hidden="true" />
                         )}
                         {statusIcon(item.status)}
-                        <span className="text-[9.5px] font-mono text-[var(--ml-text-secondary)] shrink-0">
+                        <span className="text-xs font-mono text-[var(--ml-text-secondary)] shrink-0">
                           {item.id}
                         </span>
-                        <span className="text-[10px] font-medium text-[var(--ml-text-primary)] truncate">
+                        <span className="text-xs font-medium text-[var(--ml-text-primary)] truncate">
                           {item.title}
                         </span>
                       </div>
                       <span
-                        className={`rounded border px-1.5 py-0.5 text-[8.5px] font-semibold shrink-0 ${methodBadgeClass(item.methodKind)}`}
+                        className={`rounded border px-1.5 py-0.5 text-xs font-semibold shrink-0 ${methodBadgeClass(item.methodKind)}`}
                       >
                         {methodBadgeLabel(item.methodKind)}
                       </span>
                     </button>
 
                     {isOpen && (
-                      <div className="px-3 pb-2 pt-1 space-y-1.5 bg-[var(--ml-bg-subtle)]/20 text-[9.5px] text-[var(--ml-text-secondary)]">
+                      <div className="px-3 pb-2 pt-1 space-y-1.5 bg-[var(--ml-bg-subtle)]/20 text-xs text-[var(--ml-text-secondary)]">
                         <p>{item.description}</p>
                         <div>
                           <strong className="text-[var(--ml-text-primary)]">Inputs:</strong> {item.inputSummary}
@@ -445,7 +445,7 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
                           <strong className="text-[var(--ml-text-primary)]">Derivation:</strong> {item.derivation}
                         </div>
                         <div className="overflow-x-auto">
-                          <table className="w-full text-[9px] border-collapse">
+                          <table className="w-full text-xs border-collapse">
                             <thead>
                               <tr className="border-b border-[var(--ml-border-subtle)] text-left text-[var(--ml-text-primary)]">
                                 <th className="py-0.5 pr-2">Metric</th>
@@ -498,7 +498,7 @@ export const EngineeringVerificationSection: React.FC<EngineeringVerificationSec
           </div>
         </div>
       ) : (
-        <div className="rounded border border-dashed border-[var(--ml-border-subtle)] p-2 text-[9.5px] text-[var(--ml-text-secondary)]">
+        <div className="rounded border border-dashed border-[var(--ml-border-subtle)] p-2 text-xs text-[var(--ml-text-secondary)]">
           Click <strong>Run Selected</strong> or <strong>Run All</strong> to execute deterministic RF verification checks.
         </div>
       )}
