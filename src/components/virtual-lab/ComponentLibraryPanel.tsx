@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { HelpCircle, Plus, Search, X } from 'lucide-react';
+import { HelpCircle, PanelLeftClose, Plus, Search, X } from 'lucide-react';
 import {
   VIRTUAL_LAB_CATEGORIES,
   filterComponentDefinitions,
@@ -21,6 +21,7 @@ interface ComponentLibraryPanelProps {
   learningMode?: LearningMode;
   activeDragType?: string | null;
   onDragTypeChange?: (definitionType: string | null) => void;
+  onCollapse?: () => void;
   className?: string;
 }
 
@@ -30,6 +31,7 @@ export function ComponentLibraryPanel({
   learningMode = 'beginner',
   activeDragType = null,
   onDragTypeChange,
+  onCollapse,
   className = '',
 }: ComponentLibraryPanelProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -76,13 +78,26 @@ export function ComponentLibraryPanel({
       className={`ml-card flex h-full flex-col overflow-hidden ${className}`}
     >
       <div className="border-b border-[var(--ml-border-subtle)] px-3.5 pt-3 pb-2.5 space-y-2.5 shrink-0">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="font-display text-sm font-semibold text-[var(--ml-text-primary)]">
-            Equipment Library
-          </h2>
-          <span className="font-mono text-[11px] tabular-nums text-[var(--ml-text-muted)]">
-            {filteredComponents.length} items
-          </span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-baseline gap-2 min-w-0">
+            <h2 className="font-display text-sm font-semibold text-[var(--ml-text-primary)] truncate">
+              Equipment Library
+            </h2>
+            <span className="font-mono text-[11px] tabular-nums text-[var(--ml-text-muted)] shrink-0">
+              {filteredComponents.length}
+            </span>
+          </div>
+          {onCollapse && (
+            <button
+              type="button"
+              onClick={onCollapse}
+              aria-label="Collapse Equipment Library"
+              title="Collapse Equipment Library"
+              className="hidden lg:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+            >
+              <PanelLeftClose className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* Search input */}

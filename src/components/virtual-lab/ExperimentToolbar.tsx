@@ -5,6 +5,8 @@ import {
   FlaskConical,
   FolderOpen,
   HelpCircle,
+  Maximize2,
+  Minimize2,
   PanelLeft,
   PanelRight,
   Pause,
@@ -37,6 +39,7 @@ interface ExperimentToolbarProps {
   simTimeSec?: number;
   showLibrary: boolean;
   showProperties: boolean;
+  isFocusMode?: boolean;
   activeExperimentLabel?: string | null;
   showExperimentGuide?: boolean;
   isLibraryOpen?: boolean;
@@ -50,6 +53,7 @@ interface ExperimentToolbarProps {
   onToggleExperimentGuide?: () => void;
   onToggleLibrary: () => void;
   onToggleProperties: () => void;
+  onToggleFocusMode?: () => void;
   onRun: () => void;
   onTogglePlayPause?: () => void;
   onResetSimulation?: () => void;
@@ -80,6 +84,7 @@ export function ExperimentToolbar({
   simTimeSec = 0,
   showLibrary,
   showProperties,
+  isFocusMode = false,
   activeExperimentLabel = null,
   showExperimentGuide = false,
   isLibraryOpen = false,
@@ -93,6 +98,7 @@ export function ExperimentToolbar({
   onToggleExperimentGuide,
   onToggleLibrary,
   onToggleProperties,
+  onToggleFocusMode,
   onRun,
   onTogglePlayPause,
   onResetSimulation,
@@ -147,32 +153,25 @@ export function ExperimentToolbar({
   };
 
   return (
-    <div className="ml-card flex flex-wrap items-center justify-between gap-2.5 border-b px-3 py-2 sm:px-4">
-      {/* Left: Workspace title + honest topology/playback status */}
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="min-w-0">
-          <div className="flex items-baseline gap-2.5">
-            <h1 className="font-display text-base sm:text-lg font-bold tracking-[-0.015em] text-[var(--ml-text-primary)] whitespace-nowrap">
-              Virtual Lab
-            </h1>
-            <span className="hidden sm:inline text-xs text-[var(--ml-text-muted)] whitespace-nowrap">
-              Analog DSP simulation workbench
-            </span>
-          </div>
+    <div className="ml-card flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 border-b px-2.5 py-1.5 sm:px-3 shrink-0">
+      {/* Left: Compact workspace title + live topology/clock status */}
+      <div className="flex items-center gap-2 min-w-0">
+        <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <h1 className="font-display text-sm sm:text-[15px] font-bold tracking-[-0.015em] text-[var(--ml-text-primary)] whitespace-nowrap">
+            Virtual Lab
+          </h1>
           <div
-            className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--ml-text-muted)] tabular-nums"
+            className="flex flex-wrap items-center gap-1 text-[10.5px] font-mono text-[var(--ml-text-muted)] tabular-nums"
             aria-live="polite"
           >
-            <span>{componentCount} placed</span>
+            <span>{componentCount}p</span>
             <span aria-hidden="true">·</span>
-            <span>
-              {connectionCount} wire{connectionCount === 1 ? '' : 's'}
-            </span>
+            <span>{connectionCount}w</span>
             {cycleCount > 0 && (
               <>
                 <span aria-hidden="true">·</span>
                 <span className="text-rose-700 dark:text-rose-300 font-semibold">
-                  {cycleCount} cycle{cycleCount === 1 ? '' : 's'}
+                  {cycleCount} cyc
                 </span>
               </>
             )}
@@ -180,29 +179,34 @@ export function ExperimentToolbar({
               <>
                 <span aria-hidden="true">·</span>
                 <span className="text-amber-700 dark:text-amber-300">
-                  {openRequiredCount} open req
+                  {openRequiredCount} open
                 </span>
               </>
             )}
             <span aria-hidden="true">·</span>
             <span className={statusColorClass}>{statusLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span>t={simTimeSec.toFixed(3)}s</span>
+            <span className="hidden sm:inline" aria-hidden="true">·</span>
+            <span className="hidden sm:inline">t={simTimeSec.toFixed(3)}s</span>
           </div>
         </div>
       </div>
 
-      {/* Center/Right: Experiment controls + playback + panel visibility toggles */}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+      {/* Right: 6 logical control groups */}
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+        {/* Group 1: Designs & Experiments */}
         {(onOpenExperiments || onOpenDesigns || onSaveDesign) && (
-          <div className="flex flex-wrap items-center gap-1 lg:pr-2 lg:border-r lg:border-[var(--ml-border)]">
+          <div
+            className="flex flex-wrap items-center gap-1 lg:pr-1.5 lg:border-r lg:border-[var(--ml-border)]"
+            role="group"
+            aria-label="Designs and experiments"
+          >
             {onOpenDesigns && (
               <button
                 type="button"
                 onClick={onOpenDesigns}
                 aria-pressed={isDesignsOpen}
                 title="Open saved circuit designs and built-in analog templates"
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+                className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2 py-1 text-[11.5px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
                   isDesignsOpen
                     ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)] text-[var(--ml-on-accent)]'
                     : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)]'
@@ -231,7 +235,7 @@ export function ExperimentToolbar({
                     ? `Update saved design "${activeDesignTitle}"`
                     : 'Save current circuit design locally'
                 }
-                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2 py-1 text-[11.5px] font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
               >
                 <Save className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Save</span>
@@ -251,10 +255,10 @@ export function ExperimentToolbar({
                 disabled={componentCount === 0}
                 title="Save a separate copy of the current circuit design"
                 aria-label="Save design as a new copy"
-                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-transparent px-2 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+                className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-1.5 py-1 text-[11.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
               >
                 <CopyPlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="hidden xl:inline">Save As</span>
+                <span className="hidden 2xl:inline">Save As</span>
               </button>
             )}
 
@@ -264,7 +268,7 @@ export function ExperimentToolbar({
                 onClick={onOpenExperiments}
                 aria-pressed={isLibraryOpen}
                 title="Browse guided analog communication experiments"
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+                className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2 py-1 text-[11.5px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
                   isLibraryOpen
                     ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)] text-[var(--ml-on-accent)]'
                     : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)]'
@@ -280,7 +284,7 @@ export function ExperimentToolbar({
                 onClick={onToggleExperimentGuide}
                 aria-pressed={showExperimentGuide}
                 title={showExperimentGuide ? 'Hide experiment guide' : 'Show experiment guide'}
-                className={`hidden sm:inline-flex min-h-[38px] items-center rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[150px] truncate ${
+                className={`hidden sm:inline-flex min-h-[34px] items-center rounded-lg border px-2 py-1 text-[11.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[130px] truncate ${
                   showExperimentGuide
                     ? 'border-[var(--ml-accent)]/50 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
                     : 'border-[var(--ml-border)] text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)]'
@@ -292,9 +296,10 @@ export function ExperimentToolbar({
           </div>
         )}
 
+        {/* Group 2: Undo & Redo */}
         {(onUndo || onRedo) && !isDesignsOpen && !isLibraryOpen && (
           <div
-            className="flex items-center gap-0.5 lg:pr-2 lg:border-r lg:border-[var(--ml-border)]"
+            className="flex items-center gap-0.5 lg:pr-1.5 lg:border-r lg:border-[var(--ml-border)]"
             role="group"
             aria-label="Circuit editing history"
           >
@@ -309,9 +314,9 @@ export function ExperimentToolbar({
                     ? `Undo: ${undoLabel} (Ctrl+Z)`
                     : 'Nothing to undo (Ctrl+Z)'
                 }
-                className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-transparent text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+                className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-transparent text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
               >
-                <Undo2 className="h-4 w-4" aria-hidden="true" />
+                <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
             {onRedo && (
@@ -325,16 +330,17 @@ export function ExperimentToolbar({
                     ? `Redo: ${redoLabel} (Ctrl+Y / Ctrl+Shift+Z)`
                     : 'Nothing to redo (Ctrl+Y / Ctrl+Shift+Z)'
                 }
-                className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-transparent text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+                className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-transparent text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
               >
-                <Redo2 className="h-4 w-4" aria-hidden="true" />
+                <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
         )}
 
+        {/* Group 3: Simulation controls */}
         <div
-          className="flex flex-wrap items-center gap-1 lg:pr-2 lg:border-r lg:border-[var(--ml-border)]"
+          className="flex flex-wrap items-center gap-1 lg:pr-1.5 lg:border-r lg:border-[var(--ml-border)]"
           role="group"
           aria-label="Simulation execution controls"
         >
@@ -349,7 +355,7 @@ export function ExperimentToolbar({
                   ? 'Resume live playback'
                   : 'Run numerical simulation and start live playback'
               }
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+              className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2.5 py-1 text-[11.5px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
                 isRunning
                   ? 'border-amber-500/60 bg-amber-500/15 text-amber-800 dark:text-amber-200 hover:bg-amber-500/25'
                   : 'border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/20'
@@ -372,7 +378,7 @@ export function ExperimentToolbar({
               type="button"
               onClick={onRun}
               title="Validate topology and execute numerical signal simulation"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/18 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-accent)]/60 bg-[var(--ml-accent-soft)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent)]/18 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
             >
               <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Run</span>
@@ -394,7 +400,7 @@ export function ExperimentToolbar({
                     type="button"
                     aria-pressed={active}
                     onClick={() => onChangeSpeed(spd)}
-                    className={`min-h-[34px] min-w-[34px] rounded-md px-2 font-mono text-[10.5px] font-semibold transition-colors cursor-pointer ${
+                    className={`min-h-[34px] min-w-[34px] rounded-md px-1.5 font-mono text-[10.5px] font-semibold transition-colors cursor-pointer ${
                       active
                         ? 'bg-[var(--ml-bg-surface)] text-[var(--ml-accent-text)] shadow-sm'
                         : 'text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)]'
@@ -406,40 +412,48 @@ export function ExperimentToolbar({
               })}
             </div>
           )}
+        </div>
 
+        {/* Group 4: Reset & Clear actions */}
+        <div
+          className="flex items-center gap-0.5 lg:pr-1.5 lg:border-r lg:border-[var(--ml-border)]"
+          role="group"
+          aria-label="Reset and clear actions"
+        >
           {onResetSimulation && (
             <button
               type="button"
               onClick={onResetSimulation}
               title="Reset simulation clock and clear output buffers (keeps circuit and experiment progress)"
               aria-label="Reset simulation clock"
-              className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-transparent px-2 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-2 text-[11.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <TimerReset className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden xl:inline">Reset Sim</span>
+              <span className="hidden 2xl:inline">Reset Sim</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={onReset}
+            aria-label="Reset parameters"
             title="Reset viewport and restore component parameters to defaults"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-transparent px-2 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+            className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-2 text-[11.5px] font-medium text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
           >
             <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden xl:inline">Reset Params</span>
+            <span className="hidden 2xl:inline">Reset Params</span>
           </button>
 
           {confirmClear ? (
             <div className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-1.5 py-0.5">
               <span className="text-[11px] font-medium text-rose-700 dark:text-rose-300 px-1 whitespace-nowrap">
-                Clear all?
+                Clear?
               </span>
               <button
                 type="button"
                 onClick={handleConfirmClear}
                 aria-label="Confirm clear workspace"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-rose-600 text-white hover:bg-rose-700 transition-colors cursor-pointer"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-rose-600 text-white hover:bg-rose-700 transition-colors cursor-pointer"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -447,7 +461,7 @@ export function ExperimentToolbar({
                 type="button"
                 onClick={() => setConfirmClear(false)}
                 aria-label="Cancel clear workspace"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-surface)] transition-colors cursor-pointer"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-surface)] transition-colors cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -457,24 +471,29 @@ export function ExperimentToolbar({
               type="button"
               onClick={handleClearClick}
               disabled={componentCount === 0}
+              aria-label="Clear workspace"
               title={
                 componentCount === 0
                   ? 'Workbench is already empty'
                   : 'Remove all placed components from the workbench'
               }
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-transparent px-2 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-transparent px-2 text-[11.5px] font-medium text-[var(--ml-text-body)] hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ml-text-body)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
             >
               <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden xl:inline">Clear</span>
+              <span className="hidden 2xl:inline">Clear</span>
             </button>
           )}
         </div>
 
-        {/* Learning mode & checklist reopen */}
+        {/* Group 5: Learning mode & checklist */}
         {(onChangeLearningMode || (isChecklistDismissed && onReopenChecklist)) && (
-          <div className="flex flex-wrap items-center gap-1.5 lg:pr-2 lg:border-r lg:border-[var(--ml-border)]">
+          <div
+            className="flex flex-wrap items-center gap-1 lg:pr-1.5 lg:border-r lg:border-[var(--ml-border)]"
+            role="group"
+            aria-label="Learning mode and checklist"
+          >
             {onChangeLearningMode && (
-              <LearningModeSelector mode={learningMode} onChange={onChangeLearningMode} />
+              <LearningModeSelector mode={learningMode} onChange={onChangeLearningMode} compact />
             )}
             {isChecklistDismissed && onReopenChecklist && (
               <button
@@ -482,43 +501,75 @@ export function ExperimentToolbar({
                 onClick={onReopenChecklist}
                 title="Reopen first-time getting started checklist"
                 aria-label="Open getting started checklist"
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2.5 text-[11px] font-semibold text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2 text-[11px] font-semibold text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
               >
                 <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="hidden xl:inline">Checklist</span>
+                <span className="hidden 2xl:inline">Checklist</span>
               </button>
             )}
           </div>
         )}
 
-        {/* Desktop panel collapse toggles */}
-        <div className="hidden lg:flex items-center gap-1" role="group" aria-label="Toggle workspace panels">
+        {/* Group 6: Workspace layout & Focus Mode */}
+        <div className="flex items-center gap-1" role="group" aria-label="Workspace layout and focus mode">
           <button
             type="button"
             onClick={onToggleLibrary}
             aria-pressed={showLibrary}
-            title={showLibrary ? 'Hide component library' : 'Show component library'}
-            className={`inline-flex h-[38px] w-[38px] items-center justify-center rounded-lg border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+            aria-label={showLibrary ? 'Hide Equipment Library' : 'Show Equipment Library'}
+            title={showLibrary ? 'Hide Equipment Library' : 'Show Equipment Library'}
+            className={`hidden lg:inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
               showLibrary
                 ? 'border-[var(--ml-accent)]/50 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
                 : 'border-[var(--ml-border)] text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)]'
             }`}
           >
-            <PanelLeft className="h-4 w-4" aria-hidden="true" />
+            <PanelLeft className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={onToggleProperties}
             aria-pressed={showProperties}
-            title={showProperties ? 'Hide properties panel' : 'Show properties panel'}
-            className={`inline-flex h-[38px] w-[38px] items-center justify-center rounded-lg border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+            aria-label={showProperties ? 'Hide Properties panel' : 'Show Properties panel'}
+            title={showProperties ? 'Hide Properties panel' : 'Show Properties panel'}
+            className={`hidden lg:inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
               showProperties
                 ? 'border-[var(--ml-accent)]/50 bg-[var(--ml-accent-soft)] text-[var(--ml-accent-text)]'
                 : 'border-[var(--ml-border)] text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)]'
             }`}
           >
-            <PanelRight className="h-4 w-4" aria-hidden="true" />
+            <PanelRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
+          {onToggleFocusMode && (
+            <button
+              type="button"
+              onClick={onToggleFocusMode}
+              aria-pressed={isFocusMode}
+              aria-label={isFocusMode ? 'Exit Focus Mode' : 'Enter Focus Mode'}
+              title={
+                isFocusMode
+                  ? 'Exit Focus Mode and restore global navigation (Esc)'
+                  : 'Enter Focus Mode to hide global navigation and maximize workspace area'
+              }
+              className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)] ${
+                isFocusMode
+                  ? 'border-[var(--ml-accent)] bg-[var(--ml-accent)] text-[var(--ml-on-accent)] shadow-sm'
+                  : 'border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)]'
+              }`}
+            >
+              {isFocusMode ? (
+                <>
+                  <Minimize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Exit Focus</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">Focus</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </div>

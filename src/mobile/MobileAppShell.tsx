@@ -13,6 +13,9 @@ interface MobileAppShellProps {
   activeRoute: AppRoute;
   onNavigate: NavigateFn;
   children: ReactNode;
+  compactHeader?: boolean;
+  hideChrome?: boolean;
+  fullBleed?: boolean;
 }
 
 export function resolveMobileTab(activeRoute: AppRoute): MobileTabKey {
@@ -35,6 +38,9 @@ export function MobileAppShell({
   activeRoute,
   onNavigate,
   children,
+  compactHeader = false,
+  hideChrome = false,
+  fullBleed = false,
 }: MobileAppShellProps) {
   const activeTab = resolveMobileTab(activeRoute);
 
@@ -70,7 +76,15 @@ export function MobileAppShell({
   ];
 
   return (
-    <div className="flex min-h-screen flex-col ml-canvas pb-[calc(5rem+env(safe-area-inset-bottom,0px))] dark:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]">
+    <div
+      className={`flex min-h-[100dvh] flex-col ml-canvas ${
+        hideChrome
+          ? 'pb-0'
+          : fullBleed
+          ? 'pb-[calc(4.25rem+env(safe-area-inset-bottom,0px))] dark:pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))]'
+          : 'pb-[calc(5rem+env(safe-area-inset-bottom,0px))] dark:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]'
+      }`}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-xl focus:border focus:border-[var(--ml-accent)] focus:bg-[var(--ml-bg-surface)] focus:px-3.5 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--ml-text-primary)] focus:shadow-lg"
@@ -81,8 +95,21 @@ export function MobileAppShell({
         {formatRouteAnnouncement(activeRoute)}
       </div>
       {/* Distinctive compact shared engineering header */}
-      <header className="relative overflow-visible ml-header px-2.5 min-[360px]:px-3 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1">
-        <div className="relative mx-auto flex h-[3.25rem] max-w-xl sm:max-w-2xl items-center justify-between gap-1.5 min-[360px]:gap-2 overflow-hidden rounded-2xl px-2.5 min-[360px]:px-3 ml-header-surface">
+      {!hideChrome && (
+      <header
+        className={`relative overflow-visible ml-header ${
+          compactHeader
+            ? 'px-2 pt-[calc(0.25rem+env(safe-area-inset-top,0px))] pb-0.5'
+            : 'px-2.5 min-[360px]:px-3 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1'
+        }`}
+      >
+        <div
+          className={`relative mx-auto flex items-center justify-between gap-1.5 min-[360px]:gap-2 overflow-hidden ml-header-surface ${
+            compactHeader
+              ? 'h-[2.75rem] max-w-none rounded-xl px-2.5'
+              : 'h-[3.25rem] max-w-xl sm:max-w-2xl rounded-2xl px-2.5 min-[360px]:px-3'
+          }`}
+        >
           {/* Light mode inset pale-teal carrier wave */}
           <svg
             aria-hidden="true"
@@ -184,16 +211,22 @@ export function MobileAppShell({
           </div>
         </div>
       </header>
+      )}
 
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-xl sm:max-w-2xl flex-1 px-3.5 sm:px-5 pt-3.5 pb-6 min-w-0 focus:outline-none"
+        className={
+          fullBleed
+            ? 'flex flex-1 min-h-0 w-full flex-col px-0 pt-0.5 pb-1 min-w-0 focus:outline-none'
+            : 'mx-auto w-full max-w-xl sm:max-w-2xl flex-1 px-3.5 sm:px-5 pt-3.5 pb-6 min-w-0 focus:outline-none'
+        }
       >
         {children}
       </main>
 
       {/* Fixed 4-destination mobile app bottom bar: Home, Learn, Media, Explore */}
+      {!hideChrome && (
       <nav
         aria-label="Mobile navigation"
         className="fixed bottom-0 inset-x-0 z-40 border-t ml-mobile-nav backdrop-blur-md pb-safe dark:pointer-events-none dark:border-t-0 dark:backdrop-blur-none dark:px-3 dark:pt-2 dark:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]"
@@ -241,6 +274,7 @@ export function MobileAppShell({
           })}
         </div>
       </nav>
+      )}
     </div>
   );
 }

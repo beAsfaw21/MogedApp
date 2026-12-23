@@ -19,6 +19,10 @@ import { MediaLabView, type SharedUploadedMediaState } from './features/media-la
 import { ResourcesView } from './features/resources/ResourcesView';
 import { TradeoffLabView } from './features/tradeoffs/TradeoffLabView';
 import { VirtualLabView } from './features/virtual-lab/VirtualLabView';
+import {
+  exitWorkspaceFullscreen,
+  requestWorkspaceFullscreen,
+} from './features/virtual-lab/workspaceLayout';
 import { resolveLabConfigFromUrl, type NavigateOptions } from './content/resourceNavigation';
 import { useIsMobile } from './hooks/useIsMobile';
 import { MobileAppShell } from './mobile/MobileAppShell';
@@ -173,6 +177,7 @@ export default function App() {
   const [selectedTradeoffId, setSelectedTradeoffId] = useState<string | undefined>(
     initialUrlState.tradeoffId
   );
+  const [isVirtualLabFocusMode, setIsVirtualLabFocusMode] = useState(false);
   const isMobile = useIsMobile();
   const [externalLabPreset, setExternalLabPreset] =
     useState<ExternalLabPresetPayload | null>(initialResolvedLab.externalPreset ?? null);
@@ -227,6 +232,10 @@ export default function App() {
     const handlePopState = () => {
       const parsed = parseUrlLocation();
       setActiveRoute(parsed.route);
+      if (parsed.route !== 'virtual-lab') {
+        setIsVirtualLabFocusMode(false);
+        void exitWorkspaceFullscreen();
+      }
       setActiveExperimentId(parsed.experimentId);
       setUnknownExperimentId(parsed.unknownExperimentId);
       if (parsed.chapterId) setSelectedChapterId(parsed.chapterId);
@@ -303,6 +312,10 @@ export default function App() {
 
     setActiveExperimentId(nextExperimentId);
     setUnknownExperimentId(null);
+    if (route !== 'virtual-lab') {
+      setIsVirtualLabFocusMode(false);
+      void exitWorkspaceFullscreen();
+    }
     setActiveRoute(route);
 
     const targetUrl = buildUrlForNavigation(route, {
@@ -354,6 +367,25 @@ export default function App() {
     );
   };
 
+  const handleToggleVirtualLabFocusMode = () => {
+    setIsVirtualLabFocusMode((prev) => {
+      const next = !prev;
+      if (next) {
+        void requestWorkspaceFullscreen();
+      } else {
+        void exitWorkspaceFullscreen();
+      }
+      return next;
+    });
+  };
+
+  const handleExitVirtualLabFocusMode = () => {
+    setIsVirtualLabFocusMode(false);
+    void exitWorkspaceFullscreen();
+  };
+
+  const isVirtualLabRoute = activeRoute === 'virtual-lab';
+
   if (isMobile) {
     const exploreSection =
       activeRoute === 'resources'
@@ -366,8 +398,14 @@ export default function App() {
       <MobileAppShell
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
+        compactHeader={isVirtualLabRoute}
+        hideChrome={isVirtualLabRoute && isVirtualLabFocusMode}
+        fullBleed={isVirtualLabRoute}
       >
-        <div key={activeRoute} className="ml-page-enter">
+        <div
+          key={activeRoute}
+          className={`ml-page-enter ${isVirtualLabRoute ? 'flex flex-1 min-h-0 flex-col' : ''}`}
+        >
         {activeRoute === 'home' ? (
           <MobileHomeView
             onNavigate={handleNavigate}
@@ -405,7 +443,12 @@ export default function App() {
             onNavigate={handleNavigate}
           />
         ) : activeRoute === 'virtual-lab' ? (
-          <VirtualLabView compactMobile />
+          <VirtualLabView
+            compactMobile
+            isFocusMode={isVirtualLabFocusMode}
+            onToggleFocusMode={handleToggleVirtualLabFocusMode}
+            onExitFocusMode={handleExitVirtualLabFocusMode}
+          />
         ) : activeRoute === 'architecture' ? (
           <ArchitectureDocsView onNavigate={handleNavigate} />
         ) : (
@@ -422,8 +465,18 @@ export default function App() {
     );
   }
 
+  const hideGlobalChrome = isVirtualLabRoute && isVirtualLabFocusMode;
+
   return (
-    <div className="flex min-h-screen flex-col ml-canvas pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+    <div
+      className={`flex flex-col ml-canvas ${
+        hideGlobalChrome
+          ? 'h-[100dvh] overflow-hidden pb-0'
+          : isVirtualLabRoute
+          ? 'min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden pb-[calc(4.25rem+env(safe-area-inset-bottom,0px))] lg:pb-0'
+          : 'min-h-screen pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0'
+      }`}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-xl focus:border focus:border-[var(--ml-accent)] focus:bg-[var(--ml-bg-surface)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--ml-text-primary)] focus:shadow-lg"
@@ -434,13 +487,21 @@ export default function App() {
         {formatRouteAnnouncement(activeRoute)}
       </div>
 
-      <Navbar activeRoute={activeRoute} onNavigate={handleNavigate} />
+      {!hideGlobalChrome && (
+        <Navbar
+          activeRoute={activeRoute}
+          onNavigate={handleNavigate}
+          compact={isVirtualLabRoute}
+        />
+      )}
 
       <main
         id="main-content"
         tabIndex={-1}
         key={activeRoute}
-        className="flex-1 ml-page-enter focus:outline-none"
+        className={`flex-1 ml-page-enter focus:outline-none ${
+          isVirtualLabRoute ? 'flex flex-col min-h-0 overflow-hidden' : ''
+        }`}
       >
         {activeRoute === 'home' && (
           <HomeView onNavigate={handleNavigate} recentTopicTitle={recentTopicTitle} />
@@ -476,7 +537,13 @@ export default function App() {
             onNavigate={handleNavigate}
           />
         )}
-        {activeRoute === 'virtual-lab' && <VirtualLabView />}
+        {activeRoute === 'virtual-lab' && (
+          <VirtualLabView
+            isFocusMode={isVirtualLabFocusMode}
+            onToggleFocusMode={handleToggleVirtualLabFocusMode}
+            onExitFocusMode={handleExitVirtualLabFocusMode}
+          />
+        )}
         {activeRoute === 'media-lab' && (
           <MediaLabView
             sharedMedia={sharedMedia}
@@ -503,8 +570,10 @@ export default function App() {
         )}
       </main>
 
-      <Footer onNavigate={handleNavigate} />
-      <MobileBottomNav activeRoute={activeRoute} onNavigate={handleNavigate} />
+      {!isVirtualLabRoute && <Footer onNavigate={handleNavigate} />}
+      {!hideGlobalChrome && (
+        <MobileBottomNav activeRoute={activeRoute} onNavigate={handleNavigate} />
+      )}
     </div>
   );
 }

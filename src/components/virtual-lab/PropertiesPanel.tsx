@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Copy,
   HelpCircle,
+  PanelRightClose,
   RotateCcw,
   SlidersHorizontal,
   Trash2,
@@ -203,6 +204,7 @@ interface PropertiesPanelProps {
   onDeleteConnection: (connectionId: string) => void;
   learningMode?: LearningMode;
   onOpenHelp?: (definitionType: string) => void;
+  onCollapse?: () => void;
   className?: string;
 }
 
@@ -223,6 +225,7 @@ export function PropertiesPanel({
   onDeleteConnection,
   learningMode = 'beginner',
   onOpenHelp,
+  onCollapse,
   className = '',
 }: PropertiesPanelProps) {
   const [showMoreParams, setShowMoreParams] = useState(false);
@@ -471,14 +474,27 @@ export function PropertiesPanel({
       aria-label="Component properties panel"
       className={`ml-card flex h-full flex-col overflow-hidden ${className}`}
     >
-      <div className="border-b border-[var(--ml-border-subtle)] px-3.5 py-3 flex items-center justify-between gap-2 shrink-0">
-        <h2 className="font-display text-sm font-semibold text-[var(--ml-text-primary)]">
-          {selectedConnection ? 'Wire Properties' : 'Properties'}
-        </h2>
-        {(selectedComponent || selectedConnection) && (
-          <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)] truncate max-w-[140px]">
-            {selectedConnection ? selectedConnection.id : selectedComponent?.id}
-          </span>
+      <div className="border-b border-[var(--ml-border-subtle)] px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-baseline gap-2 min-w-0">
+          <h2 className="font-display text-sm font-semibold text-[var(--ml-text-primary)] truncate">
+            {selectedConnection ? 'Wire Properties' : 'Properties'}
+          </h2>
+          {(selectedComponent || selectedConnection) && (
+            <span className="font-mono text-[10.5px] text-[var(--ml-text-muted)] truncate max-w-[115px]">
+              {selectedConnection ? selectedConnection.id : selectedComponent?.id}
+            </span>
+          )}
+        </div>
+        {onCollapse && (
+          <button
+            type="button"
+            onClick={onCollapse}
+            aria-label="Collapse Properties panel"
+            title="Collapse Properties panel"
+            className="hidden lg:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--ml-text-muted)] hover:bg-[var(--ml-bg-subtle)] hover:text-[var(--ml-text-primary)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+          >
+            <PanelRightClose className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
         )}
       </div>
 

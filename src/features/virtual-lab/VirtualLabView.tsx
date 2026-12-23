@@ -29,6 +29,10 @@ import {
   type OnboardingStateV1,
 } from './learningExperience';
 import {
+  loadWorkspaceLayoutPreferences,
+  saveWorkspaceLayoutPreferences,
+} from './workspaceLayout';
+import {
   analyzeCircuitGraph,
   type CandidateConnection,
 } from './circuitGraph';
@@ -106,9 +110,17 @@ type ResponsivePanelTab = 'guide' | 'library' | 'workbench' | 'properties';
 
 interface VirtualLabViewProps {
   compactMobile?: boolean;
+  isFocusMode?: boolean;
+  onToggleFocusMode?: () => void;
+  onExitFocusMode?: () => void;
 }
 
-export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
+export function VirtualLabView({
+  compactMobile = false,
+  isFocusMode: controlledFocusMode,
+  onToggleFocusMode,
+  onExitFocusMode,
+}: VirtualLabViewProps) {
   const [historyState, dispatch] = useReducer(
     (prev: Parameters<typeof virtualLabHistoryReducer>[0], action: Parameters<typeof virtualLabHistoryReducer>[1]) =>
       virtualLabHistoryReducer(prev, action),
@@ -118,10 +130,37 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
   const state = historyState.workspace;
   const history = historyState.history;
 
-  // Desktop panel collapse states
-  const [showDesktopLibrary, setShowDesktopLibrary] = useState(true);
-  const [showDesktopProperties, setShowDesktopProperties] = useState(true);
-  const [isOutputExpanded, setIsOutputExpanded] = useState(true);
+  // Desktop panel collapse & output drawer states (persisted safely in localStorage)
+  const [initialLayoutPrefs] = useState(() => loadWorkspaceLayoutPreferences());
+  const [showDesktopLibrary, setShowDesktopLibrary] = useState(initialLayoutPrefs.showLibrary);
+  const [showDesktopProperties, setShowDesktopProperties] = useState(initialLayoutPrefs.showProperties);
+  const [isOutputExpanded, setIsOutputExpanded] = useState(initialLayoutPrefs.outputExpanded);
+  const [localFocusMode, setLocalFocusMode] = useState(false);
+
+  const isFocusMode = controlledFocusMode ?? localFocusMode;
+  const handleToggleFocusMode = useCallback(() => {
+    if (onToggleFocusMode) {
+      onToggleFocusMode();
+    } else {
+      setLocalFocusMode((prev) => !prev);
+    }
+  }, [onToggleFocusMode]);
+  const handleExitFocusMode = useCallback(() => {
+    if (onExitFocusMode) {
+      onExitFocusMode();
+    } else {
+      setLocalFocusMode(false);
+    }
+  }, [onExitFocusMode]);
+
+  useEffect(() => {
+    saveWorkspaceLayoutPreferences({
+      version: 1,
+      showLibrary: showDesktopLibrary,
+      showProperties: showDesktopProperties,
+      outputExpanded: isOutputExpanded,
+    });
+  }, [showDesktopLibrary, showDesktopProperties, isOutputExpanded]);
 
   // Tablet / mobile single-focus panel switcher (< lg)
   const [mobilePanel, setMobilePanel] = useState<ResponsivePanelTab>('workbench');
@@ -1067,6 +1106,11 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
     if (typeof window === 'undefined') return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (isOverlayOpen) return;
+      if (event.key === 'Escape' && isFocusMode && !state.pendingConnection && !helpComponentType) {
+        event.preventDefault();
+        handleExitFocusMode();
+        return;
+      }
       const direction = resolveHistoryShortcut(event);
       if (!direction) return;
       if (direction === 'undo') {
@@ -1083,7 +1127,15 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [history, isOverlayOpen, realtime]);
+  }, [
+    handleExitFocusMode,
+    helpComponentType,
+    history,
+    isFocusMode,
+    isOverlayOpen,
+    realtime,
+    state.pendingConnection,
+  ]);
 
   const mobileTabs = useMemo(() => {
     const base: Array<{
@@ -1107,17 +1159,26 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
 
   return (
     <div
+      data-virtual-lab-focus={isFocusMode ? 'true' : 'false'}
       className={
         compactMobile
-          ? 'flex flex-col overflow-hidden rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] shadow-sm'
-          : 'mx-auto flex w-full max-w-[1680px] flex-col lg:h-[calc(100vh-5rem)] lg:min-h-[660px] px-0 sm:px-3 lg:px-4 pt-2 sm:pt-3 pb-3'
+          ? `flex w-full flex-1 min-h-0 flex-col overflow-hidden bg-[var(--ml-bg-surface)] ${
+              isFocusMode ? 'rounded-none' : 'border-y border-[var(--ml-border)]'
+            }`
+          : `flex w-full flex-1 min-h-0 flex-col ${
+              isFocusMode ? 'p-0' : 'px-0 sm:px-2 lg:px-3 pt-0 pb-1.5'
+            }`
       }
     >
       <div
         className={
           compactMobile
-            ? 'flex flex-col overflow-hidden'
-            : 'flex flex-1 min-h-0 flex-col overflow-hidden sm:rounded-2xl border-y sm:border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] shadow-sm'
+            ? 'flex flex-1 min-h-0 flex-col overflow-hidden'
+            : `flex flex-1 min-h-0 flex-col overflow-hidden bg-[var(--ml-bg-surface)] ${
+                isFocusMode
+                  ? 'border-0 rounded-none'
+                  : 'sm:rounded-xl border-y sm:border border-[var(--ml-border)] shadow-sm'
+              }`
         }
       >
         {/* Top Experiment Control Bar */}
@@ -1133,6 +1194,7 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           simTimeSec={realtime.snapshot.simTimeSec}
           showLibrary={showDesktopLibrary}
           showProperties={showDesktopProperties}
+          isFocusMode={isFocusMode}
           activeExperimentLabel={activeExperiment?.shortTitle ?? null}
           showExperimentGuide={showExperimentGuide}
           isLibraryOpen={showExperimentLibrary}
@@ -1146,6 +1208,7 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           onToggleExperimentGuide={handleToggleExperimentGuide}
           onToggleLibrary={() => setShowDesktopLibrary((prev) => !prev)}
           onToggleProperties={() => setShowDesktopProperties((prev) => !prev)}
+          onToggleFocusMode={handleToggleFocusMode}
           onRun={handleRun}
           onTogglePlayPause={realtime.togglePlay}
           onResetSimulation={handleResetSimulation}
@@ -1313,6 +1376,7 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
                   learningMode={learningMode}
                   activeDragType={activeDragType}
                   onDragTypeChange={setActiveDragType}
+                  onCollapse={() => setShowDesktopLibrary(false)}
                   className="w-full"
                 />
               </div>
@@ -1377,6 +1441,7 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
                   onDeleteConnection={handleDeleteConnection}
                   learningMode={learningMode}
                   onOpenHelp={setHelpComponentType}
+                  onCollapse={() => setShowDesktopProperties(false)}
                   className="w-full"
                 />
               </div>

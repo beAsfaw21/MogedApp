@@ -40,6 +40,8 @@ interface NavbarProps {
     route: AppRoute,
     options?: { chapterId?: string; topicId?: string; tradeoffId?: string }
   ) => void;
+  /** Compact full-width navigation bar used strictly by standalone workspace routes like /virtual-lab. */
+  compact?: boolean;
 }
 
 const NAV_ITEMS: Array<{ route: AppRoute; label: string }> = [
@@ -92,7 +94,7 @@ const MORE_SHEET_ROUTES: Array<{
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
 
-export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
+export function Navbar({ activeRoute, onNavigate, compact = false }: NavbarProps) {
   const headerRef = useRef<HTMLElement | null>(null);
   const headerStateRef = useRef<SmartHeaderState>(createInitialSmartHeaderState(0));
   const isHoveredRef = useRef(false);
@@ -224,8 +226,14 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
           isKeyboardFocusWithinRef.current = false;
         }
       }}
-      className={`relative lg:sticky lg:top-0 z-40 ml-header px-3 sm:px-5 lg:px-3 xl:px-6 2xl:px-8 pt-2.5 pb-1 lg:will-change-[translate,opacity] motion-safe:lg:transition-[translate,transform,opacity] motion-safe:lg:duration-300 motion-safe:lg:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:lg:transition-none ${
-        isHiddenOnDesktop
+      className={`relative ${compact ? '' : 'lg:sticky lg:top-0'} z-40 ml-header ${
+        compact ? 'px-2 sm:px-3 pt-1 pb-1 shrink-0' : 'px-3 sm:px-5 lg:px-3 xl:px-6 2xl:px-8 pt-2.5 pb-1'
+      } ${
+        !compact
+          ? 'lg:will-change-[translate,opacity] motion-safe:lg:transition-[translate,transform,opacity] motion-safe:lg:duration-300 motion-safe:lg:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:lg:transition-none'
+          : ''
+      } ${
+        !compact && isHiddenOnDesktop
           ? 'lg:-translate-y-[calc(100%+12px)] lg:opacity-0 lg:pointer-events-none'
           : 'lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto'
       }`}
@@ -240,7 +248,11 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
           if (e.pointerType === 'touch') return;
           isHoveredRef.current = false;
         }}
-        className="moged-container relative overflow-hidden max-w-[1520px] flex h-[3.5rem] lg:h-[3.875rem] items-center justify-between gap-4 lg:gap-1.5 xl:gap-4 2xl:gap-7 rounded-2xl ml-header-surface"
+        className={`relative overflow-hidden flex items-center justify-between ml-header-surface ${
+          compact
+            ? 'w-full px-3 sm:px-4 h-[2.875rem] gap-2 lg:gap-2 xl:gap-4 rounded-xl'
+            : 'moged-container max-w-[1520px] h-[3.5rem] lg:h-[3.875rem] gap-4 lg:gap-1.5 xl:gap-4 2xl:gap-7 rounded-2xl'
+        }`}
       >
         {/* Light mode delicate pale-teal waveform backdrop & top specular hairline */}
         <svg
@@ -331,27 +343,44 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
             className="group inline-flex min-h-[44px] items-center gap-2.5 lg:gap-2 xl:gap-2.5 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8]"
           >
             <MogedLabLogoMark
-              size="md"
+              size={compact ? 'sm' : 'md'}
               className="border-white/40 bg-[#f7f8f5] shadow-[0_2px_6px_rgba(10,28,31,0.22)] group-hover:border-[#a9d9cf] dark:border-[#745a7a]/65 dark:bg-[#2a1f2e]/90 dark:shadow-none dark:group-hover:border-[#35c6c8]/70"
             />
-            <span className="font-display text-lg sm:text-[21px] lg:text-[18.5px] xl:text-[21.5px] font-extrabold tracking-[-0.025em] text-[#f7f8f5] dark:text-[#f8f2f7] transition-colors group-hover:text-white">
+            <span
+              className={`font-display font-extrabold tracking-[-0.025em] text-[#f7f8f5] dark:text-[#f8f2f7] transition-colors group-hover:text-white ${
+                compact
+                  ? 'text-[16px] sm:text-[17px]'
+                  : 'text-lg sm:text-[21px] lg:text-[18.5px] xl:text-[21.5px]'
+              }`}
+            >
               Moged
               <span className="font-medium tracking-[-0.015em] text-[#a9d9cf] dark:bg-gradient-to-r dark:from-[#5eead4] dark:to-[#35c6c8] dark:bg-clip-text dark:text-transparent">
                 Lab
               </span>{' '}
-              <span className="dark:hidden font-medium text-[0.78em] tracking-normal text-[#d5e3e1]">
-                (ሞገድ)
-              </span>
+              {!compact && (
+                <span className="dark:hidden font-medium text-[0.78em] tracking-normal text-[#d5e3e1]">
+                  (ሞገድ)
+                </span>
+              )}
             </span>
           </button>
-          <span
-            aria-hidden="true"
-            className="hidden xl:block ml-4 2xl:ml-5 h-5 w-px bg-gradient-to-b from-transparent via-white/22 to-transparent dark:via-[#f5edf4]/20"
-          />
+          {!compact && (
+            <span
+              aria-hidden="true"
+              className="hidden xl:block ml-4 2xl:ml-5 h-5 w-px bg-gradient-to-b from-transparent via-white/22 to-transparent dark:via-[#f5edf4]/20"
+            />
+          )}
         </div>
 
         {/* Zone 2: Clean single-line text nav links (Desktop lg+) */}
-        <nav className="relative z-10 hidden lg:flex items-center gap-1.5 xl:gap-3 2xl:gap-5 dark:xl:gap-3.5 dark:2xl:gap-5" aria-label="Primary navigation">
+        <nav
+          className={`relative z-10 hidden lg:flex items-center ${
+            compact
+              ? 'gap-2 xl:gap-3.5 2xl:gap-4.5'
+              : 'gap-1.5 xl:gap-3 2xl:gap-5 dark:xl:gap-3.5 dark:2xl:gap-5'
+          }`}
+          aria-label="Primary navigation"
+        >
           {NAV_ITEMS.map((item) => {
             const active = isNavActive(item.route);
             return (
@@ -360,7 +389,11 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
                 type="button"
                 onClick={() => onNavigate(item.route)}
                 aria-current={active ? 'page' : undefined}
-                className={`group/nav relative py-1.5 text-sm lg:text-[12px] xl:text-[13.5px] 2xl:text-[14.5px] tracking-[0.008em] dark:tracking-[0.01em] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8] ${
+                className={`group/nav relative ${
+                  compact
+                    ? 'py-1 text-[12px] xl:text-[12.5px]'
+                    : 'py-1.5 text-sm lg:text-[12px] xl:text-[13.5px] 2xl:text-[14.5px]'
+                } tracking-[0.008em] dark:tracking-[0.01em] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8] ${
                   active
                     ? 'font-semibold text-[#a9d9cf] dark:text-[#5ce0e2]'
                     : 'font-medium text-[#d5e3e1] hover:text-[#f7f8f5] dark:text-[#ece3eb]/82 dark:hover:text-white'
@@ -383,20 +416,22 @@ export function Navbar({ activeRoute, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Zone 3: Theme Switcher + 1 primary action */}
-        <div className="relative z-10 flex items-center gap-3 sm:gap-3.5 lg:gap-2 xl:gap-3 shrink-0">
-          <ThemeSwitcher />
-          <button
-            type="button"
-            onClick={() => onNavigate('chapter-detail', { chapterId: 'dc-ch1' })}
-            className="group/cta inline-flex min-h-[38px] sm:min-h-[40px] items-center justify-center gap-1.5 lg:gap-1 xl:gap-1.5 rounded-xl border border-white/60 bg-[#f4f7f5] hover:bg-[#e5f1ee] text-[#183b40] px-4 sm:px-4.5 lg:px-2.5 xl:px-4 2xl:px-4.5 py-2 text-sm lg:text-[12.5px] xl:text-[14px] 2xl:text-[14.5px] font-semibold tracking-[-0.005em] shadow-[0_2px_10px_-2px_rgba(10,28,31,0.32),inset_0_1px_0_rgba(255,255,255,0.9)] dark:border-transparent dark:bg-[#35c6c8] dark:hover:bg-[#47d3d5] dark:text-[#0c1218] dark:shadow-[0_1px_2px_rgba(0,0,0,0.28)] dark:ring-1 dark:ring-inset dark:ring-white/20 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <span>Start Learning</span>
-            <ArrowRight
-              className="inline-block h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover/cta:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </button>
+        {/* Zone 3: Theme Switcher + optional primary action (hidden in compact workspace mode) */}
+        <div className="relative z-10 flex items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3 shrink-0">
+          <ThemeSwitcher compact={compact} />
+          {!compact && (
+            <button
+              type="button"
+              onClick={() => onNavigate('chapter-detail', { chapterId: 'dc-ch1' })}
+              className="group/cta inline-flex min-h-[38px] sm:min-h-[40px] items-center justify-center gap-1.5 lg:gap-1 xl:gap-1.5 rounded-xl border border-white/60 bg-[#f4f7f5] hover:bg-[#e5f1ee] text-[#183b40] px-4 sm:px-4.5 lg:px-2.5 xl:px-4 2xl:px-4.5 py-2 text-sm lg:text-[12.5px] xl:text-[14px] 2xl:text-[14.5px] font-semibold tracking-[-0.005em] shadow-[0_2px_10px_-2px_rgba(10,28,31,0.32),inset_0_1px_0_rgba(255,255,255,0.9)] dark:border-transparent dark:bg-[#35c6c8] dark:hover:bg-[#47d3d5] dark:text-[#0c1218] dark:shadow-[0_1px_2px_rgba(0,0,0,0.28)] dark:ring-1 dark:ring-inset dark:ring-white/20 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9d9cf] dark:focus-visible:outline-[#35c6c8] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Start Learning</span>
+              <ArrowRight
+                className="inline-block h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover/cta:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -484,14 +484,14 @@ export function OutputPanel({
         <div
           className={`${
             activeTab === 'rf-analysis'
-              ? 'h-[420px] sm:h-[468px]'
+              ? 'h-[360px] sm:h-[420px] lg:max-h-[44vh]'
               : hasValidResult && activeTab !== 'messages'
               ? (oscControls && activeTab === 'time-domain') ||
                 (specControls && activeTab === 'frequency-domain')
-                ? 'h-[276px] sm:h-[292px]'
-                : 'h-[236px] sm:h-[248px]'
-              : 'h-[196px] sm:h-[208px]'
-          } overflow-y-auto px-3.5 py-2.5 sm:px-4`}
+                ? 'h-[252px] sm:h-[268px] lg:max-h-[34vh]'
+                : 'h-[216px] sm:h-[228px] lg:max-h-[32vh]'
+              : 'h-[176px] sm:h-[188px] lg:max-h-[28vh]'
+          } overflow-y-auto px-3 py-2 sm:px-4`}
         >
           {/* Honest error notice when circuit or parameter validation fails */}
           {errorMessage && activeTab !== 'messages' && (
