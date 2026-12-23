@@ -97,6 +97,7 @@ import type { MatchingReportData } from '../../types/virtualLabMatching';
 import { MatchingSynthesisSection } from './MatchingSynthesisSection';
 import { MultiportAnalysisSection } from './MultiportAnalysisSection';
 import { DeembeddingAnalysisSection } from './DeembeddingAnalysisSection';
+import { UncertaintyAnalysisSection } from './UncertaintyAnalysisSection';
 
 const FREQ_UNITS = [
   { label: 'Hz', scale: 1 },
@@ -2307,6 +2308,13 @@ export function TwoPortAnalysisPanel({
 
               {/* Dedicated RF Fixture De-Embedding & Reference-Plane Analysis Section */}
               <DeembeddingAnalysisSection />
+
+              {/* Dedicated RF Measurement Uncertainty Quantification & Error Propagation Section */}
+              <UncertaintyAnalysisSection
+                activeDataset={activeDataset}
+                selectedFrequencyIndex={safeIdx}
+                referenceImpedanceOhm={activeZ0Ohm}
+              />
 
               {/* Warnings */}
               {((cascadeResult?.ok && cascadeResult.warnings.length > 0) ||
