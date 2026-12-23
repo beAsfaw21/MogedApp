@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type {
+  LearningMode,
   VirtualComponentInstance,
   VirtualConnection,
   VirtualLabMessage,
@@ -46,10 +47,12 @@ import {
   downloadEngineeringReportCsv,
   printEngineeringReport,
 } from '../../features/virtual-lab/reportExport';
+import { buildSimulationExplanation } from '../../features/virtual-lab/learningExperience';
 import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { MeasurementsAnalysisView } from './MeasurementsAnalysisView';
 import { RfAnalysisPanel } from './RfAnalysisPanel';
 import { FrequencyDomainPlot, TimeDomainPlot } from './SimulationCharts';
+import { SimulationExplanationCallout } from './SimulationExplanationCallout';
 
 const TIMEBASE_OPTIONS_MS_PER_DIV = [0.5, 1, 2, 4, 5, 10, 20, 50] as const;
 const VERTICAL_SCALE_OPTIONS_V_PER_DIV = [0.2, 0.5, 1, 2, 5] as const;
@@ -108,6 +111,7 @@ interface OutputPanelProps {
   onSelectTab: (tab: VirtualLabOutputTab) => void;
   onToggleExpand: () => void;
   onClearMessages: () => void;
+  learningMode?: LearningMode;
 }
 
 const OUTPUT_TABS: Array<{
@@ -148,6 +152,7 @@ export function OutputPanel({
   onSelectTab,
   onToggleExpand,
   onClearMessages,
+  learningMode = 'beginner',
 }: OutputPanelProps) {
   const [compareInput, setCompareInput] = useState(true);
   const [spectrumScaleOverride, setSpectrumScaleOverride] =
@@ -169,6 +174,17 @@ export function OutputPanel({
     const fallbackId = simulationResult.nodeOrder[simulationResult.nodeOrder.length - 1];
     return fallbackId ? simulationResult.nodeOutputs[fallbackId] : null;
   }, [hasValidResult, selectedProbeNodeId, simulationResult]);
+
+  const simulationExplanation = useMemo(
+    () =>
+      buildSimulationExplanation({
+        activeNode,
+        components: components ?? [],
+        connections: connections ?? [],
+        simulationResult,
+      }),
+    [activeNode, components, connections, simulationResult]
+  );
 
   const effectiveScale: SpectrumDisplayScale =
     specControls?.scale ?? spectrumScaleOverride ?? activeNode?.analyzerScale ?? 'db';
@@ -490,7 +506,7 @@ export function OutputPanel({
 
           {activeTab === 'time-domain' &&
             (activeNode && activeNode.primarySignal ? (
-              <div className="flex h-full flex-col gap-1.5">
+              <div className="flex min-h-full flex-col gap-1.5">
                 {/* Compact Oscilloscope Control Strip */}
                 {oscControls && onUpdateOscControls && (
                   <div
@@ -617,7 +633,7 @@ export function OutputPanel({
                   </div>
                 )}
 
-                <div className="flex-1 min-h-0">
+                <div className="h-[175px] sm:h-[188px] shrink-0">
                   <TimeDomainPlot
                     primary={activeNode.scopeCapture?.ch1 ?? activeNode.primarySignal}
                     secondary={
@@ -652,6 +668,12 @@ export function OutputPanel({
                   {activeNode.modelNote}
                   {scopeFrame ? ` · Window ${scopeFrame.windowDurationMs.toFixed(1)} ms (${scopeFrame.windowSampleCount} pts)` : ''}
                 </p>
+                {simulationExplanation && (
+                  <SimulationExplanationCallout
+                    data={simulationExplanation}
+                    learningMode={learningMode}
+                  />
+                )}
               </div>
             ) : (
               <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 text-center">
@@ -667,7 +689,7 @@ export function OutputPanel({
 
           {activeTab === 'frequency-domain' &&
             (activeNode && activeSpectrum ? (
-              <div className="flex h-full flex-col gap-1.5">
+              <div className="flex min-h-full flex-col gap-1.5">
                 {/* Compact Spectrum Analyzer Control Strip */}
                 {specControls && onUpdateSpecControls && (
                   <div
@@ -726,7 +748,7 @@ export function OutputPanel({
                   </div>
                 )}
 
-                <div className="flex-1 min-h-0">
+                <div className="h-[175px] sm:h-[188px] shrink-0">
                   <FrequencyDomainPlot
                     spectrum={activeSpectrum}
                     scale={effectiveScale}
@@ -741,6 +763,12 @@ export function OutputPanel({
                   {activeSpectrum.dfHz.toFixed(2)} Hz · Nyquist ={' '}
                   {activeSpectrum.nyquistHz} Hz · Window: {activeSpectrum.windowFunction}
                 </p>
+                {simulationExplanation && (
+                  <SimulationExplanationCallout
+                    data={simulationExplanation}
+                    learningMode={learningMode}
+                  />
+                )}
               </div>
             ) : (
               <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 text-center">
@@ -757,15 +785,23 @@ export function OutputPanel({
           {activeTab === 'measurements' &&
             (activeNode && simulationResult ? (
               components && connections ? (
-                <MeasurementsAnalysisView
-                  simulationResult={simulationResult}
-                  activeNodeId={activeNode.componentId}
-                  components={components}
-                  connections={connections}
-                  experimentId={experimentId}
-                  experimentName={experimentName}
-                  studentConclusion={studentConclusion}
-                />
+                <div className="space-y-2.5">
+                  {simulationExplanation && (
+                    <SimulationExplanationCallout
+                      data={simulationExplanation}
+                      learningMode={learningMode}
+                    />
+                  )}
+                  <MeasurementsAnalysisView
+                    simulationResult={simulationResult}
+                    activeNodeId={activeNode.componentId}
+                    components={components}
+                    connections={connections}
+                    experimentId={experimentId}
+                    experimentName={experimentName}
+                    studentConclusion={studentConclusion}
+                  />
+                </div>
               ) : (
                 <div className="space-y-1.5">
                   <p className="text-[11px] text-[var(--ml-text-muted)]">
@@ -815,6 +851,7 @@ export function OutputPanel({
 
           {activeTab === 'rf-analysis' && (
             <RfAnalysisPanel
+              learningMode={learningMode}
               selectedComponent={
                 components?.find((c) => c.id === (selectedProbeNodeId ?? activeNode?.componentId)) ??
                 null

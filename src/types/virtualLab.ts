@@ -96,6 +96,41 @@ export interface VirtualComponentPosition {
 }
 
 /**
+ * Progressive learning complexity levels shared across Virtual Lab.
+ */
+export type LearningMode = 'beginner' | 'intermediate' | 'advanced';
+
+export interface ParameterEducationMeta {
+  shortExplanation: string;
+  physicalMeaning: string;
+  /** Justified recommended starting value shown as guidance only (never overrides defaults silently). */
+  recommendedStarterValue?: string;
+  /** Practical effect of raising this parameter. */
+  increaseEffect: string;
+  /** Practical effect of lowering this parameter. */
+  decreaseEffect: string;
+  /** Optional progressive-disclosure level where this parameter becomes primary (defaults to 'beginner'). */
+  level?: LearningMode;
+}
+
+export interface ComponentEducationMeta {
+  /** Plain-language summary of what this component does in a communication system. */
+  purpose: string;
+  /** What enters the block (or note if it is a source with no signal input). */
+  inputExplanation: string;
+  /** What leaves the block (or note if it is a measurement sink). */
+  outputExplanation: string;
+  /** Per-parameter contextual educational guidance keyed by parameter id. */
+  parameterExplanations: Record<string, ParameterEducationMeta>;
+  /** Concrete analog communications example where students encounter this block. */
+  practicalExample: string;
+  /** Common beginner pitfalls to avoid when wiring or configuring this block. */
+  commonMistakes: string[];
+  /** Optional intermediate/advanced formula or technical note shown progressively. */
+  technicalNote?: string;
+}
+
+/**
  * Pure equipment definition separated from its React/SVG representation.
  */
 export interface VirtualComponentDefinition {
@@ -109,6 +144,8 @@ export interface VirtualComponentDefinition {
   terminals: VirtualTerminalDef[];
   parameters: VirtualParameterDef[];
   metadata: VirtualComponentMetadata;
+  /** Optional beginner-friendly contextual learning metadata (pure data, decoupled from solver). */
+  education?: ComponentEducationMeta;
 }
 
 export interface VirtualCategoryMeta {

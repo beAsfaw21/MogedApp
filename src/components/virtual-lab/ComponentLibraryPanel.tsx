@@ -1,20 +1,24 @@
 import { useMemo, useState } from 'react';
-import { Plus, Search, X } from 'lucide-react';
+import { HelpCircle, Plus, Search, X } from 'lucide-react';
 import {
   VIRTUAL_LAB_CATEGORIES,
   filterComponentDefinitions,
   getCategoryMeta,
 } from '../../content/virtualLab/componentRegistry';
 import type {
+  LearningMode,
   VirtualComponentDefinition,
   VirtualLabCategory,
 } from '../../types/virtualLab';
+import { getSafeComponentEducation } from '../../features/virtual-lab/learningExperience';
 import { CATEGORY_ACCENT_STYLES, ComponentSymbol } from './ComponentSymbol';
 
 export const VIRTUAL_LAB_DRAG_MIME = 'application/x-mogedlab-component';
 
 interface ComponentLibraryPanelProps {
   onAddComponent: (definitionType: string) => void;
+  onOpenHelp?: (definitionType: string) => void;
+  learningMode?: LearningMode;
   activeDragType?: string | null;
   onDragTypeChange?: (definitionType: string | null) => void;
   className?: string;
@@ -22,6 +26,8 @@ interface ComponentLibraryPanelProps {
 
 export function ComponentLibraryPanel({
   onAddComponent,
+  onOpenHelp,
+  learningMode = 'beginner',
   activeDragType = null,
   onDragTypeChange,
   className = '',
@@ -178,46 +184,68 @@ export function ComponentLibraryPanel({
                   const inCount = def.terminals.filter((t) => t.direction === 'input').length;
                   const outCount = def.terminals.filter((t) => t.direction === 'output').length;
                   const isBeingDragged = activeDragType === def.type;
+                  const education = getSafeComponentEducation(def);
 
                   return (
-                    <button
+                    <div
                       key={def.type}
-                      type="button"
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, def)}
-                      onDragEnd={handleDragEnd}
-                      onClick={() => onAddComponent(def.type)}
-                      title={`${def.description} Drag onto workbench or click to place.`}
-                      className={`group flex min-h-[52px] w-full items-center gap-2.5 rounded-lg border p-2 text-left transition-all cursor-grab active:cursor-grabbing ${
+                      className={`group flex items-stretch gap-1 rounded-lg border transition-all ${
                         isBeingDragged
                           ? 'border-[var(--ml-accent)] border-dashed bg-[var(--ml-accent-soft)]/60 opacity-65'
                           : `border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 ${accent.borderHover} hover:bg-[var(--ml-bg-surface)]`
-                      } focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]`}
+                      }`}
                     >
-                      <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)]">
-                        <ComponentSymbol
-                          symbolCode={def.symbolCode}
-                          category={def.category}
-                          className="h-6 w-9"
+                      <button
+                        type="button"
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, def)}
+                        onDragEnd={handleDragEnd}
+                        onClick={() => onAddComponent(def.type)}
+                        aria-label={`Add ${def.displayName} to workbench`}
+                        className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-l-lg p-2 text-left cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)]"
+                      >
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)]">
+                          <ComponentSymbol
+                            symbolCode={def.symbolCode}
+                            category={def.category}
+                            className="h-6 w-9"
+                          />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-xs font-semibold text-[var(--ml-text-primary)]">
+                            {def.displayName}
+                          </div>
+                          {learningMode === 'beginner' ? (
+                            <div className="mt-0.5 line-clamp-1 text-[10.5px] text-[var(--ml-text-muted)]">
+                              {education.purpose}
+                            </div>
+                          ) : (
+                            <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10.5px] text-[var(--ml-text-muted)] tabular-nums">
+                              <span>{inCount} in</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{outCount} out</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <Plus
+                          className="h-3.5 w-3.5 shrink-0 text-[var(--ml-text-muted)] transition-colors group-hover:text-[var(--ml-accent-text)]"
+                          aria-hidden="true"
                         />
-                      </div>
+                      </button>
 
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-xs font-semibold text-[var(--ml-text-primary)]">
-                          {def.displayName}
-                        </div>
-                        <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10.5px] text-[var(--ml-text-muted)] tabular-nums">
-                          <span>{inCount} in</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{outCount} out</span>
-                        </div>
-                      </div>
-
-                      <Plus
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--ml-text-muted)] transition-colors group-hover:text-[var(--ml-accent-text)]"
-                        aria-hidden="true"
-                      />
-                    </button>
+                      {onOpenHelp && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenHelp(def.type)}
+                          aria-label={`Learn about ${def.displayName}`}
+                          className="inline-flex w-8 shrink-0 items-center justify-center rounded-r-lg border-l border-[var(--ml-border-subtle)] text-[var(--ml-text-muted)] hover:bg-[var(--ml-accent-soft)] hover:text-[var(--ml-accent-text)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)]"
+                        >
+                          <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>

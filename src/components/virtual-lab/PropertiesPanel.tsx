@@ -3,7 +3,10 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
   Copy,
+  HelpCircle,
   RotateCcw,
   SlidersHorizontal,
   Trash2,
@@ -21,9 +24,16 @@ import {
   getComponentImpedanceSupport,
   validateImpedanceOhm,
 } from '../../features/virtual-lab/impedanceModel';
+import {
+  getParameterVisibilityLevel,
+  getSafeComponentEducation,
+  isLevelVisibleInMode,
+} from '../../features/virtual-lab/learningExperience';
 import { ParameterSlider } from '../ui/ParameterSlider';
 import type {
   CircuitGraphAnalysis,
+  LearningMode,
+  ParameterEducationMeta,
   VirtualComponentInstance,
   VirtualConnection,
   VirtualParameterDef,
@@ -191,6 +201,8 @@ interface PropertiesPanelProps {
   onDuplicateComponent: (componentId: string) => void;
   onDeleteComponent: (componentId: string) => void;
   onDeleteConnection: (connectionId: string) => void;
+  learningMode?: LearningMode;
+  onOpenHelp?: (definitionType: string) => void;
   className?: string;
 }
 
@@ -209,11 +221,22 @@ export function PropertiesPanel({
   onDuplicateComponent,
   onDeleteComponent,
   onDeleteConnection,
+  learningMode = 'beginner',
+  onOpenHelp,
   className = '',
 }: PropertiesPanelProps) {
+  const [showMoreParams, setShowMoreParams] = useState(false);
+  const [showPhysicalModels, setShowPhysicalModels] = useState(false);
+
+  useEffect(() => {
+    setShowMoreParams(false);
+    setShowPhysicalModels(false);
+  }, [selectedComponent?.id, learningMode]);
+
   const definition = selectedComponent
     ? getComponentDefinition(selectedComponent.definitionType)
     : undefined;
+  const education = definition ? getSafeComponentEducation(definition) : null;
   const validationErrors =
     selectedComponent && definition
       ? validateComponentParams(definition, selectedComponent.params)
@@ -242,12 +265,42 @@ export function PropertiesPanel({
     ? graphAnalysis.cycles.find((c) => c.connectionIds.includes(selectedConnection.id))
     : undefined;
 
+  const renderParamEducationNote = (
+    param: VirtualParameterDef,
+    pEd?: ParameterEducationMeta
+  ) => {
+    if (!pEd) return null;
+    return (
+      <div className="mt-1.5 rounded-md bg-[var(--ml-bg-subtle)]/70 px-2 py-1.5 text-[10.5px] leading-snug text-[var(--ml-text-muted)] space-y-0.5">
+        <p className="text-[var(--ml-text-body)]">{pEd.shortExplanation}</p>
+        {learningMode !== 'beginner' && (
+          <p>
+            <span className="font-semibold text-[var(--ml-text-secondary)]">Physical meaning:</span>{' '}
+            {pEd.physicalMeaning}
+          </p>
+        )}
+        <p>
+          <span className="font-medium text-[var(--ml-text-secondary)]">↑ </span>
+          {pEd.increaseEffect}{' '}
+          <span className="font-medium text-[var(--ml-text-secondary)]">↓ </span>
+          {pEd.decreaseEffect}
+        </p>
+        {pEd.recommendedStarterValue && (
+          <p className="text-[var(--ml-accent-text)]">
+            Starter: {pEd.recommendedStarterValue}
+          </p>
+        )}
+      </div>
+    );
+  };
+
   const renderParamControl = (
     comp: VirtualComponentInstance,
     param: VirtualParameterDef
   ) => {
     const rawValue = comp.params[param.id] ?? param.defaultValue;
     const errorMsg = validationErrors[param.id];
+    const pEd = education?.parameterExplanations[param.id];
 
     if (param.type === 'number') {
       const numericValue =
@@ -265,11 +318,12 @@ export function PropertiesPanel({
             defaultValue={Number(param.defaultValue)}
             unit={param.unit}
             precision={param.precision ?? 1}
-            hint={param.description}
+            hint={pEd ? undefined : param.description}
             showNumericInput
             variant="compact"
             onChange={(nextVal) => onUpdateParam(comp.id, param.id, nextVal)}
           />
+          {renderParamEducationNote(param, pEd)}
           {errorMsg && (
             <p role="alert" className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-300">
               <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -313,6 +367,8 @@ export function PropertiesPanel({
               <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>{errorMsg}</span>
             </p>
+          ) : pEd ? (
+            renderParamEducationNote(param, pEd)
           ) : (
             param.description && (
               <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
@@ -358,11 +414,13 @@ export function PropertiesPanel({
               />
             </button>
           </div>
-          {param.description && (
-            <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
-              {param.description}
-            </p>
-          )}
+          {pEd
+            ? renderParamEducationNote(param, pEd)
+            : param.description && (
+                <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
+                  {param.description}
+                </p>
+              )}
         </div>
       );
     }
@@ -395,6 +453,8 @@ export function PropertiesPanel({
             <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span>{errorMsg}</span>
           </p>
+        ) : pEd ? (
+          renderParamEducationNote(param, pEd)
         ) : (
           param.description && (
             <p className="text-[11px] leading-relaxed text-[var(--ml-text-muted)]">
@@ -564,55 +624,142 @@ export function PropertiesPanel({
               </div>
 
               <p className="text-xs leading-relaxed text-[var(--ml-text-muted)]">
-                {definition.description}
+                {learningMode === 'beginner' && education ? education.purpose : definition.description}
               </p>
 
-              {/* Coordinate & footprint readout */}
-              <div className="grid grid-cols-2 gap-2 border-y border-[var(--ml-border-subtle)] py-2 font-mono text-[11px] tabular-nums">
-                <div>
-                  <span className="text-[var(--ml-text-muted)]">Pos: </span>
-                  <span className="font-medium text-[var(--ml-text-primary)]">
-                    ({selectedComponent.position.x}, {selectedComponent.position.y})
-                  </span>
-                </div>
-                <div className="text-right">
-                  <span className="text-[var(--ml-text-muted)]">Size: </span>
-                  <span className="font-medium text-[var(--ml-text-primary)]">
-                    {selectedComponent.dimensions.width}×{selectedComponent.dimensions.height}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Configurable parameters */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
-                  Parameters
-                  {validationErrorCount > 0 && (
-                    <span className="ml-1.5 text-rose-700 dark:text-rose-300">
-                      · {validationErrorCount} invalid
-                    </span>
-                  )}
-                </h3>
+              {onOpenHelp && (
                 <button
                   type="button"
-                  onClick={() => onResetParams(selectedComponent.id)}
-                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer"
+                  onClick={() => onOpenHelp(definition.type)}
+                  className="inline-flex min-h-[32px] w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--ml-accent)]/35 bg-[var(--ml-accent-soft)]/55 px-2.5 py-1 text-[11px] font-semibold text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
                 >
-                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                  <span>Defaults</span>
+                  <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Learn about {definition.shortName}</span>
                 </button>
-              </div>
-              <div className="divide-y divide-[var(--ml-border-subtle)]">
-                {definition.parameters.map((param) =>
-                  renderParamControl(selectedComponent, param)
-                )}
-              </div>
+              )}
+
+              {/* Coordinate & footprint readout (shown in Intermediate/Advanced) */}
+              {learningMode !== 'beginner' && (
+                <div className="grid grid-cols-2 gap-2 border-y border-[var(--ml-border-subtle)] py-2 font-mono text-[11px] tabular-nums">
+                  <div>
+                    <span className="text-[var(--ml-text-muted)]">Pos: </span>
+                    <span className="font-medium text-[var(--ml-text-primary)]">
+                      ({selectedComponent.position.x}, {selectedComponent.position.y})
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-[var(--ml-text-muted)]">Size: </span>
+                    <span className="font-medium text-[var(--ml-text-primary)]">
+                      {selectedComponent.dimensions.width}×{selectedComponent.dimensions.height}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
 
+            {/* Configurable parameters (progressive disclosure, nothing ever removed) */}
+            {(() => {
+              const primaryParams = definition.parameters.filter((param) =>
+                isLevelVisibleInMode(
+                  getParameterVisibilityLevel(education?.parameterExplanations[param.id]),
+                  learningMode
+                )
+              );
+              const extraParams = definition.parameters.filter(
+                (param) =>
+                  !isLevelVisibleInMode(
+                    getParameterVisibilityLevel(education?.parameterExplanations[param.id]),
+                    learningMode
+                  )
+              );
+
+              return (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[11px] font-semibold tracking-wide text-[var(--ml-text-muted)]">
+                      {learningMode === 'beginner' ? 'Essential Parameters' : 'Parameters'}
+                      {validationErrorCount > 0 && (
+                        <span className="ml-1.5 text-rose-700 dark:text-rose-300">
+                          · {validationErrorCount} invalid
+                        </span>
+                      )}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => onResetParams(selectedComponent.id)}
+                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[var(--ml-accent-text)] hover:bg-[var(--ml-accent-soft)] transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      <span>Defaults</span>
+                    </button>
+                  </div>
+                  <div className="divide-y divide-[var(--ml-border-subtle)]">
+                    {(primaryParams.length > 0 ? primaryParams : definition.parameters).map((param) =>
+                      renderParamControl(selectedComponent, param)
+                    )}
+                  </div>
+
+                  {primaryParams.length > 0 && extraParams.length > 0 && (
+                    <div className="pt-2 border-t border-[var(--ml-border-subtle)]">
+                      <button
+                        type="button"
+                        aria-expanded={showMoreParams}
+                        onClick={() => setShowMoreParams((prev) => !prev)}
+                        className="flex w-full items-center justify-between rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-[11px] font-semibold text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+                      >
+                        <span>
+                          {showMoreParams
+                            ? 'Hide additional parameters'
+                            : `More parameters (${extraParams.length})`}
+                        </span>
+                        {showMoreParams ? (
+                          <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        )}
+                      </button>
+                      {showMoreParams && (
+                        <div className="mt-2 divide-y divide-[var(--ml-border-subtle)]">
+                          {extraParams.map((param) =>
+                            renderParamControl(selectedComponent, param)
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
+            {/* Beginner toggle to reach physical Impedance & Noise sections effortlessly */}
+            {learningMode === 'beginner' &&
+              ((onUpdateImpedance && componentSupportsAnyImpedance(definition.type)) ||
+                (onUpdateNoise && componentSupportsAnyNoise(definition.type))) && (
+                <div className="pt-2 border-t border-[var(--ml-border-subtle)]">
+                  <button
+                    type="button"
+                    aria-expanded={showPhysicalModels}
+                    onClick={() => setShowPhysicalModels((prev) => !prev)}
+                    className="flex w-full items-center justify-between rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/70 px-2.5 py-1.5 text-[11px] font-semibold text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)]"
+                  >
+                    <span>
+                      {showPhysicalModels
+                        ? 'Hide impedance & noise models'
+                        : 'Advanced: Impedance & noise (Ω / NF)'}
+                    </span>
+                    {showPhysicalModels ? (
+                      <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              )}
+
             {/* Physical Resistive Impedance (only for components with valid physical port models) */}
-            {onUpdateImpedance && componentSupportsAnyImpedance(definition.type) && (() => {
+            {(learningMode !== 'beginner' || showPhysicalModels) &&
+              onUpdateImpedance &&
+              componentSupportsAnyImpedance(definition.type) && (() => {
               const impSupport = getComponentImpedanceSupport(definition.type);
               const currentImp = selectedComponent.impedance ?? {};
               const updateField = (
@@ -692,7 +839,9 @@ export function PropertiesPanel({
             })()}
 
             {/* Physical Noise Model (only for stages with defensible noise-figure/thermal specs) */}
-            {onUpdateNoise && componentSupportsAnyNoise(definition.type) && (() => {
+            {(learningMode !== 'beginner' || showPhysicalModels) &&
+              onUpdateNoise &&
+              componentSupportsAnyNoise(definition.type) && (() => {
               const noiseSupport = getComponentNoiseSupport(definition.type);
               const currentNoise = selectedComponent.noise ?? {};
               const updateNoiseField = (

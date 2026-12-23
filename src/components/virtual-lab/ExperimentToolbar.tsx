@@ -4,6 +4,7 @@ import {
   CopyPlus,
   FlaskConical,
   FolderOpen,
+  HelpCircle,
   PanelLeft,
   PanelRight,
   Pause,
@@ -16,12 +17,13 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import type { VirtualLabRunState } from '../../types/virtualLab';
+import type { LearningMode, VirtualLabRunState } from '../../types/virtualLab';
 import {
   REALTIME_SPEEDS,
   type RealtimeExecutionStatus,
   type RealtimeSpeed,
 } from '../../types/virtualLabRealtime';
+import { LearningModeSelector } from './LearningModeSelector';
 
 interface ExperimentToolbarProps {
   componentCount: number;
@@ -60,6 +62,10 @@ interface ExperimentToolbarProps {
   redoLabel?: string | null;
   onUndo?: () => void;
   onRedo?: () => void;
+  learningMode?: LearningMode;
+  onChangeLearningMode?: (mode: LearningMode) => void;
+  isChecklistDismissed?: boolean;
+  onReopenChecklist?: () => void;
 }
 
 export function ExperimentToolbar({
@@ -99,6 +105,10 @@ export function ExperimentToolbar({
   redoLabel = null,
   onUndo,
   onRedo,
+  learningMode = 'beginner',
+  onChangeLearningMode,
+  isChecklistDismissed = false,
+  onReopenChecklist,
 }: ExperimentToolbarProps) {
   const [confirmClear, setConfirmClear] = useState(false);
 
@@ -459,6 +469,27 @@ export function ExperimentToolbar({
             </button>
           )}
         </div>
+
+        {/* Learning mode & checklist reopen */}
+        {(onChangeLearningMode || (isChecklistDismissed && onReopenChecklist)) && (
+          <div className="flex items-center gap-1.5 pr-1 sm:pr-2 border-r border-[var(--ml-border)]">
+            {onChangeLearningMode && (
+              <LearningModeSelector mode={learningMode} onChange={onChangeLearningMode} />
+            )}
+            {isChecklistDismissed && onReopenChecklist && (
+              <button
+                type="button"
+                onClick={onReopenChecklist}
+                title="Reopen first-time getting started checklist"
+                aria-label="Open getting started checklist"
+                className="inline-flex h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)] px-2 text-[11px] font-semibold text-[var(--ml-text-body)] hover:border-[var(--ml-accent)]/60 hover:text-[var(--ml-accent-text)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]"
+              >
+                <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden xl:inline">Checklist</span>
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Desktop panel collapse toggles */}
         <div className="hidden lg:flex items-center gap-1" role="group" aria-label="Toggle workspace panels">

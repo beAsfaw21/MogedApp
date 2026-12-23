@@ -7,7 +7,7 @@ import {
   Printer,
   Trash2,
 } from 'lucide-react';
-import type { VirtualComponentInstance } from '../../types/virtualLab';
+import type { LearningMode, VirtualComponentInstance } from '../../types/virtualLab';
 import {
   MAX_RF_SWEEP_POINTS,
   MIN_RF_SWEEP_POINTS,
@@ -71,6 +71,7 @@ function formatMetric(value: number | null | undefined, decimals = 2, suffix = '
 
 interface RfAnalysisPanelProps {
   selectedComponent?: VirtualComponentInstance | null;
+  learningMode?: LearningMode;
   onRfReportChange?: (data: RfAnalysisReportData | null) => void;
   onExportCsv?: (data: RfAnalysisReportData) => void;
   onPrintReport?: (data: RfAnalysisReportData) => void;
@@ -298,6 +299,7 @@ function RfResponseMiniChart({
 
 export function RfAnalysisPanel({
   selectedComponent = null,
+  learningMode = 'beginner',
   onRfReportChange,
   onExportCsv,
   onPrintReport,
@@ -459,6 +461,12 @@ export function RfAnalysisPanel({
 
   return (
     <div className="space-y-2.5 text-xs">
+      {learningMode === 'beginner' && (
+        <div className="rounded-lg border border-[var(--ml-accent)]/30 bg-[var(--ml-accent-soft)]/50 px-2.5 py-2 text-[11px] leading-snug text-[var(--ml-text-body)]">
+          <strong className="text-[var(--ml-text-primary)]">New to RF / Smith charts?</strong>{' '}
+          Start with <strong>Impedance &amp; Smith</strong> to see how close a load is to 50 Ω (the center dot means zero reflection). Switch to <strong>Intermediate</strong> or <strong>Advanced</strong> in the top bar for deeper noise, matching, calibration, and uncertainty tools.
+        </div>
+      )}
       {/* Sub-view switcher: Complex Impedance & Smith vs. Transmission Line */}
       <div
         role="tablist"
@@ -519,6 +527,7 @@ export function RfAnalysisPanel({
         />
       ) : subView === 'two-port' ? (
         <TwoPortAnalysisPanel
+          learningMode={learningMode}
           onExportCsv={onExportTwoPortCsv}
           onPrintReport={onPrintTwoPortReport}
         />

@@ -29,6 +29,7 @@ import type {
 } from '../../types/virtualLabSParameters';
 import type { ComplexNumber } from '../../types/virtualLabComplexImpedance';
 import type { StabilityClassification } from '../../types/virtualLabStability';
+import type { LearningMode } from '../../types/virtualLab';
 import {
   complex,
   complexFromPolar,
@@ -183,11 +184,13 @@ const DEFAULT_CUSTOM_CSV = `# fHz, S11re, S11im, S12re, S12im, S21re, S21im, S22
 100000000, 0.3, -0.2, 0.58, -0.28, 0.58, -0.28, 0.3, -0.2`;
 
 interface TwoPortAnalysisPanelProps {
+  learningMode?: LearningMode;
   onExportCsv?: (data: TwoPortReportData) => void;
   onPrintReport?: (data: TwoPortReportData) => void;
 }
 
 export function TwoPortAnalysisPanel({
+  learningMode = 'beginner',
   onExportCsv,
   onPrintReport,
 }: TwoPortAnalysisPanelProps) {
@@ -702,6 +705,13 @@ export function TwoPortAnalysisPanel({
           Built-in presets are idealized math models (not measured component data). Passivity is checked via I − S†S and is distinct from RF stability.
         </p>
       </div>
+
+      {learningMode === 'beginner' && (
+        <div className="rounded-lg border border-[var(--ml-accent)]/30 bg-[var(--ml-accent-soft)]/50 px-2.5 py-1.5 text-[11px] leading-snug text-[var(--ml-text-body)]">
+          <strong className="text-[var(--ml-text-primary)]">Beginner view:</strong>{' '}
+          Focus on S<sub>11</sub> (reflection) and S<sub>21</sub> (forward gain/loss) using the preset selector below. Specialist tools (Noise, Matching, Multiport, De-embedding, SOLT Calibration, Uncertainty) are grouped in a collapsible section at the bottom—nothing is removed.
+        </div>
+      )}
 
       {/* Top preset, mode & export toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-subtle)]/40 px-2.5 py-1.5">
@@ -2257,68 +2267,129 @@ export function TwoPortAnalysisPanel({
                 );
               })()}
 
-              {/* Dedicated RF Noise Analysis & Constant-NF Circles Section */}
-              <NoiseAnalysisSection
-                activeDataset={activeDataset}
-                referenceImpedanceOhm={activeZ0Ohm}
-                selectedFrequencyHz={activeDataset.points[safeIdx]?.frequencyHz ?? null}
-                spacing={sweep.spacing}
-                sourceGamma={sourceGamma}
-                loadGamma={loadGamma}
-                onChangeSourceGamma={setSourceGamma}
-                noiseDataset={noiseDataset}
-                onChangeNoiseDataset={setNoiseDataset}
-                noiseSelectedIdx={noiseSelectedIdx}
-                onChangeNoiseSelectedIdx={setNoiseSelectedIdx}
-                targetNfValuesDb={noiseTargetsDb}
-                onChangeTargetNfValuesDb={setNoiseTargetsDb}
-                noiseReportData={noiseReportData}
-              />
+              {learningMode === 'beginner' ? (
+                <details className="rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-subtle)]/40 p-2.5">
+                  <summary className="cursor-pointer select-none text-[11px] font-semibold text-[var(--ml-text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ml-accent)]">
+                    Advanced RF analysis tools (Noise, Matching, Multiport, De-embedding, SOLT Calibration, Uncertainty)
+                  </summary>
+                  <div className="mt-2.5 space-y-2.5">
+                    <NoiseAnalysisSection
+                      activeDataset={activeDataset}
+                      referenceImpedanceOhm={activeZ0Ohm}
+                      selectedFrequencyHz={activeDataset.points[safeIdx]?.frequencyHz ?? null}
+                      spacing={sweep.spacing}
+                      sourceGamma={sourceGamma}
+                      loadGamma={loadGamma}
+                      onChangeSourceGamma={setSourceGamma}
+                      noiseDataset={noiseDataset}
+                      onChangeNoiseDataset={setNoiseDataset}
+                      noiseSelectedIdx={noiseSelectedIdx}
+                      onChangeNoiseSelectedIdx={setNoiseSelectedIdx}
+                      targetNfValuesDb={noiseTargetsDb}
+                      onChangeTargetNfValuesDb={setNoiseTargetsDb}
+                      noiseReportData={noiseReportData}
+                    />
+                    <CascadedNoiseAnalysisSection
+                      availableSParamDatasets={availableCascadeSParamDatasets}
+                      sharedNoiseDataset={noiseDataset}
+                      referenceImpedanceOhm={activeZ0Ohm}
+                      sourceGamma={sourceGamma}
+                      loadGamma={loadGamma}
+                      onChangeSourceGamma={setSourceGamma}
+                      onChangeLoadGamma={setLoadGamma}
+                      stageDrafts={cascadeNoiseDrafts}
+                      onChangeStageDrafts={setCascadeNoiseDrafts}
+                      selectedFreqIndex={cascadeNoiseSelectedIdx}
+                      onChangeSelectedFreqIndex={setCascadeNoiseSelectedIdx}
+                      resolvedStages={resolvedCascadeNoiseStages}
+                      analysisResult={cascadeNoiseResult}
+                    />
+                    <MatchingSynthesisSection
+                      activeDataset={activeDataset}
+                      referenceImpedanceOhm={activeZ0Ohm}
+                      selectedFrequencyHz={activeDataset.points[safeIdx]?.frequencyHz ?? null}
+                      spacing={sweep.spacing}
+                      sourceGamma={sourceGamma}
+                      loadGamma={loadGamma}
+                      noiseDataset={noiseDataset}
+                      onReportChange={setMatchingReportData}
+                    />
+                    <MultiportAnalysisSection />
+                    <DeembeddingAnalysisSection />
+                    <SoltCalibrationSection />
+                    <UncertaintyAnalysisSection
+                      activeDataset={activeDataset}
+                      selectedFrequencyIndex={safeIdx}
+                      referenceImpedanceOhm={activeZ0Ohm}
+                    />
+                  </div>
+                </details>
+              ) : (
+                <>
+                  {/* Dedicated RF Noise Analysis & Constant-NF Circles Section */}
+                  <NoiseAnalysisSection
+                    activeDataset={activeDataset}
+                    referenceImpedanceOhm={activeZ0Ohm}
+                    selectedFrequencyHz={activeDataset.points[safeIdx]?.frequencyHz ?? null}
+                    spacing={sweep.spacing}
+                    sourceGamma={sourceGamma}
+                    loadGamma={loadGamma}
+                    onChangeSourceGamma={setSourceGamma}
+                    noiseDataset={noiseDataset}
+                    onChangeNoiseDataset={setNoiseDataset}
+                    noiseSelectedIdx={noiseSelectedIdx}
+                    onChangeNoiseSelectedIdx={setNoiseSelectedIdx}
+                    targetNfValuesDb={noiseTargetsDb}
+                    onChangeTargetNfValuesDb={setNoiseTargetsDb}
+                    noiseReportData={noiseReportData}
+                  />
 
-              {/* Dedicated Mismatch-Aware Cascaded RF Noise-Wave Analysis Section */}
-              <CascadedNoiseAnalysisSection
-                availableSParamDatasets={availableCascadeSParamDatasets}
-                sharedNoiseDataset={noiseDataset}
-                referenceImpedanceOhm={activeZ0Ohm}
-                sourceGamma={sourceGamma}
-                loadGamma={loadGamma}
-                onChangeSourceGamma={setSourceGamma}
-                onChangeLoadGamma={setLoadGamma}
-                stageDrafts={cascadeNoiseDrafts}
-                onChangeStageDrafts={setCascadeNoiseDrafts}
-                selectedFreqIndex={cascadeNoiseSelectedIdx}
-                onChangeSelectedFreqIndex={setCascadeNoiseSelectedIdx}
-                resolvedStages={resolvedCascadeNoiseStages}
-                analysisResult={cascadeNoiseResult}
-              />
+                  {/* Dedicated Mismatch-Aware Cascaded RF Noise-Wave Analysis Section */}
+                  <CascadedNoiseAnalysisSection
+                    availableSParamDatasets={availableCascadeSParamDatasets}
+                    sharedNoiseDataset={noiseDataset}
+                    referenceImpedanceOhm={activeZ0Ohm}
+                    sourceGamma={sourceGamma}
+                    loadGamma={loadGamma}
+                    onChangeSourceGamma={setSourceGamma}
+                    onChangeLoadGamma={setLoadGamma}
+                    stageDrafts={cascadeNoiseDrafts}
+                    onChangeStageDrafts={setCascadeNoiseDrafts}
+                    selectedFreqIndex={cascadeNoiseSelectedIdx}
+                    onChangeSelectedFreqIndex={setCascadeNoiseSelectedIdx}
+                    resolvedStages={resolvedCascadeNoiseStages}
+                    analysisResult={cascadeNoiseResult}
+                  />
 
-              {/* Dedicated Automated RF Impedance-Matching Network Synthesis Section */}
-              <MatchingSynthesisSection
-                activeDataset={activeDataset}
-                referenceImpedanceOhm={activeZ0Ohm}
-                selectedFrequencyHz={activeDataset.points[safeIdx]?.frequencyHz ?? null}
-                spacing={sweep.spacing}
-                sourceGamma={sourceGamma}
-                loadGamma={loadGamma}
-                noiseDataset={noiseDataset}
-                onReportChange={setMatchingReportData}
-              />
+                  {/* Dedicated Automated RF Impedance-Matching Network Synthesis Section */}
+                  <MatchingSynthesisSection
+                    activeDataset={activeDataset}
+                    referenceImpedanceOhm={activeZ0Ohm}
+                    selectedFrequencyHz={activeDataset.points[safeIdx]?.frequencyHz ?? null}
+                    spacing={sweep.spacing}
+                    sourceGamma={sourceGamma}
+                    loadGamma={loadGamma}
+                    noiseDataset={noiseDataset}
+                    onReportChange={setMatchingReportData}
+                  />
 
-              {/* Dedicated Multiport S-Parameter Analysis & Network Interconnection Section */}
-              <MultiportAnalysisSection />
+                  {/* Dedicated Multiport S-Parameter Analysis & Network Interconnection Section */}
+                  <MultiportAnalysisSection />
 
-              {/* Dedicated RF Fixture De-Embedding & Reference-Plane Analysis Section */}
-              <DeembeddingAnalysisSection />
+                  {/* Dedicated RF Fixture De-Embedding & Reference-Plane Analysis Section */}
+                  <DeembeddingAnalysisSection />
 
-              {/* Dedicated Two-Port SOLT Calibration & Error Correction Section */}
-              <SoltCalibrationSection />
+                  {/* Dedicated Two-Port SOLT Calibration & Error Correction Section */}
+                  <SoltCalibrationSection />
 
-              {/* Dedicated RF Measurement Uncertainty Quantification & Error Propagation Section */}
-              <UncertaintyAnalysisSection
-                activeDataset={activeDataset}
-                selectedFrequencyIndex={safeIdx}
-                referenceImpedanceOhm={activeZ0Ohm}
-              />
+                  {/* Dedicated RF Measurement Uncertainty Quantification & Error Propagation Section */}
+                  <UncertaintyAnalysisSection
+                    activeDataset={activeDataset}
+                    selectedFrequencyIndex={safeIdx}
+                    referenceImpedanceOhm={activeZ0Ohm}
+                  />
+                </>
+              )}
 
               {/* Warnings */}
               {((cascadeResult?.ok && cascadeResult.warnings.length > 0) ||

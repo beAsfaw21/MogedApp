@@ -8,6 +8,7 @@ import type {
   VirtualParameterValue,
   VirtualTerminalDef,
 } from '../../types/virtualLab';
+import { COMPONENT_EDUCATION_BY_TYPE } from './componentEducation';
 
 /**
  * Category metadata for the Virtual Lab analog communications equipment library.
@@ -51,7 +52,7 @@ export const VIRTUAL_LAB_CATEGORIES: VirtualCategoryMeta[] = [
  * Strictly pure data + validation functions: zero React, JSX, or SVG code.
  * Visual representations are mapped independently via `symbolCode`.
  */
-export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
+const VIRTUAL_COMPONENT_DEFINITIONS_DATA: VirtualComponentDefinition[] = [
   // ── Signal Sources ────────────────────────────────────────────────
   {
     type: 'sine-source',
@@ -1303,6 +1304,14 @@ export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = [
     },
   },
 ];
+
+const RAW_VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] = VIRTUAL_COMPONENT_DEFINITIONS_DATA;
+
+export const VIRTUAL_COMPONENT_DEFINITIONS: VirtualComponentDefinition[] =
+  RAW_VIRTUAL_COMPONENT_DEFINITIONS.map((def) => {
+    const education = COMPONENT_EDUCATION_BY_TYPE[def.type];
+    return education ? { ...def, education } : def;
+  });
 
 const DEFINITION_MAP = new Map<string, VirtualComponentDefinition>(
   VIRTUAL_COMPONENT_DEFINITIONS.map((def) => [def.type, def])

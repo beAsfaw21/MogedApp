@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, FlaskConical, Layers, Package, SlidersHorizontal, X } from 'lucide-react';
+import { ComponentHelpCard } from '../../components/virtual-lab/ComponentHelpCard';
 import { ComponentLibraryPanel } from '../../components/virtual-lab/ComponentLibraryPanel';
 import { ExperimentToolbar } from '../../components/virtual-lab/ExperimentToolbar';
+import { OnboardingChecklist } from '../../components/virtual-lab/OnboardingChecklist';
 import { OutputPanel } from '../../components/virtual-lab/OutputPanel';
 import { PropertiesPanel } from '../../components/virtual-lab/PropertiesPanel';
 import { WorkbenchCanvas } from '../../components/virtual-lab/WorkbenchCanvas';
@@ -16,7 +18,16 @@ import {
 } from '../../components/virtual-lab/designs/UnsavedChangesDialog';
 import { ExperimentLibraryView } from '../../components/virtual-lab/experiments/ExperimentLibraryView';
 import { GuidedExperimentPanel } from '../../components/virtual-lab/experiments/GuidedExperimentPanel';
+import { getComponentDefinition } from '../../content/virtualLab/componentRegistry';
 import { getExperimentById } from '../../content/virtualLab/experiments';
+import {
+  deriveOnboardingSteps,
+  loadLearningMode,
+  loadOnboardingState,
+  saveLearningMode,
+  saveOnboardingState,
+  type OnboardingStateV1,
+} from './learningExperience';
 import {
   analyzeCircuitGraph,
   type CandidateConnection,
@@ -65,6 +76,7 @@ import {
 import { handleRovingTabKeyDown } from '../../utils/a11y';
 import { useRealtimeVirtualLab } from './useRealtimeVirtualLab';
 import type {
+  LearningMode,
   PendingConnectionDraft,
   VirtualComponentPosition,
   VirtualLabOutputTab,
@@ -114,6 +126,26 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
   // Tablet / mobile single-focus panel switcher (< lg)
   const [mobilePanel, setMobilePanel] = useState<ResponsivePanelTab>('workbench');
   const [activeDragType, setActiveDragType] = useState<string | null>(null);
+
+  // Global progressive learning mode & first-time user onboarding (persisted independently)
+  const [learningMode, setLearningMode] = useState<LearningMode>(() => loadLearningMode());
+  const [onboardingState, setOnboardingState] = useState<OnboardingStateV1>(() =>
+    loadOnboardingState()
+  );
+  const [helpComponentType, setHelpComponentType] = useState<string | null>(null);
+
+  useEffect(() => {
+    saveLearningMode(learningMode);
+  }, [learningMode]);
+
+  useEffect(() => {
+    saveOnboardingState(onboardingState);
+  }, [onboardingState]);
+
+  const helpComponentDefinition = useMemo(
+    () => (helpComponentType ? getComponentDefinition(helpComponentType) ?? null : null),
+    [helpComponentType]
+  );
 
   // Guided Experiments state (separate from general circuit workbench state)
   const [progressStore, setProgressStore] = useState<ExperimentsProgressStore>(() =>
@@ -873,6 +905,9 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
   const handleUpdateParam = useCallback(
     (componentId: string, paramId: string, value: VirtualParameterValue) => {
       dispatch({ type: 'UPDATE_COMPONENT_PARAM', componentId, paramId, value });
+      setOnboardingState((prev) =>
+        prev.configuredComponent ? prev : { ...prev, configuredComponent: true }
+      );
     },
     []
   );
@@ -925,21 +960,58 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
     dispatch({ type: 'TOGGLE_GRID_SNAP' });
   }, []);
 
-  const handleSelectOutputTab = useCallback((tab: VirtualLabOutputTab) => {
-    dispatch({ type: 'SET_OUTPUT_TAB', tab });
-  }, []);
+  const handleSelectOutputTab = useCallback(
+    (tab: VirtualLabOutputTab) => {
+      dispatch({ type: 'SET_OUTPUT_TAB', tab });
+      if (realtime.displayResult?.status === 'ok') {
+        setOnboardingState((prev) =>
+          prev.inspectedOutput ? prev : { ...prev, inspectedOutput: true }
+        );
+      }
+    },
+    [realtime.displayResult]
+  );
 
-  const handleSelectProbeNode = useCallback((nodeId: string) => {
-    dispatch({ type: 'SET_PROBE_NODE', nodeId });
-  }, []);
+  const handleSelectProbeNode = useCallback(
+    (nodeId: string) => {
+      dispatch({ type: 'SET_PROBE_NODE', nodeId });
+      if (realtime.displayResult?.status === 'ok') {
+        setOnboardingState((prev) =>
+          prev.inspectedOutput ? prev : { ...prev, inspectedOutput: true }
+        );
+      }
+    },
+    [realtime.displayResult]
+  );
 
   const handleInspectOutput = useCallback(
     (tab: VirtualLabOutputTab, probeNodeId?: string) => {
       if (probeNodeId) dispatch({ type: 'SET_PROBE_NODE', nodeId: probeNodeId });
       dispatch({ type: 'SET_OUTPUT_TAB', tab });
       setIsOutputExpanded(true);
+      setOnboardingState((prev) =>
+        prev.inspectedOutput ? prev : { ...prev, inspectedOutput: true }
+      );
     },
     []
+  );
+
+  const onboardingSteps = useMemo(
+    () =>
+      deriveOnboardingSteps({
+        components: state.components,
+        connections: state.connections,
+        simulationResult: realtime.displayResult,
+        onboarding: onboardingState,
+        selectedComponentId: state.selectedComponentId,
+      }),
+    [
+      onboardingState,
+      realtime.displayResult,
+      state.components,
+      state.connections,
+      state.selectedComponentId,
+    ]
   );
 
   const handleRun = useCallback(() => {
@@ -1086,7 +1158,30 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
           redoLabel={redoLabel}
           onUndo={handleUndo}
           onRedo={handleRedo}
+          learningMode={learningMode}
+          onChangeLearningMode={setLearningMode}
+          isChecklistDismissed={onboardingState.dismissed}
+          onReopenChecklist={() =>
+            setOnboardingState((prev) => ({ ...prev, dismissed: false, collapsed: false }))
+          }
         />
+
+        {!showDesignsLibrary &&
+          !showExperimentLibrary &&
+          !showExperimentGuide &&
+          !onboardingState.dismissed && (
+            <OnboardingChecklist
+              steps={onboardingSteps}
+              collapsed={onboardingState.collapsed}
+              onToggleCollapse={() =>
+                setOnboardingState((prev) => ({ ...prev, collapsed: !prev.collapsed }))
+              }
+              onDismiss={() =>
+                setOnboardingState((prev) => ({ ...prev, dismissed: true }))
+              }
+              onOpenExperiments={handleToggleExperimentsLibrary}
+            />
+          )}
 
         {designFeedback && (
           <div
@@ -1214,6 +1309,8 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
               >
                 <ComponentLibraryPanel
                   onAddComponent={handleAddComponent}
+                  onOpenHelp={setHelpComponentType}
+                  learningMode={learningMode}
                   activeDragType={activeDragType}
                   onDragTypeChange={setActiveDragType}
                   className="w-full"
@@ -1278,6 +1375,8 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
                   onDuplicateComponent={handleDuplicateComponent}
                   onDeleteComponent={handleDeleteComponent}
                   onDeleteConnection={handleDeleteConnection}
+                  learningMode={learningMode}
+                  onOpenHelp={setHelpComponentType}
                   className="w-full"
                 />
               </div>
@@ -1310,10 +1409,23 @@ export function VirtualLabView({ compactMobile = false }: VirtualLabViewProps) {
               onSelectTab={handleSelectOutputTab}
               onToggleExpand={() => setIsOutputExpanded((prev) => !prev)}
               onClearMessages={handleClearMessages}
+              learningMode={learningMode}
             />
           </>
         )}
       </div>
+
+      {/* Non-blocking contextual component help card */}
+      {helpComponentDefinition && (
+        <ComponentHelpCard
+          definition={helpComponentDefinition}
+          learningMode={learningMode}
+          onClose={() => setHelpComponentType(null)}
+          onAddComponent={(type) => {
+            handleAddComponent(type);
+          }}
+        />
+      )}
 
       {/* Save / Update / Save As / Edit Metadata Modal */}
       {saveModalState && (
