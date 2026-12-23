@@ -97,6 +97,7 @@ import type { MatchingReportData } from '../../types/virtualLabMatching';
 import { MatchingSynthesisSection } from './MatchingSynthesisSection';
 import { MultiportAnalysisSection } from './MultiportAnalysisSection';
 import { DeembeddingAnalysisSection } from './DeembeddingAnalysisSection';
+import { SoltCalibrationSection } from './SoltCalibrationSection';
 import { UncertaintyAnalysisSection } from './UncertaintyAnalysisSection';
 
 const FREQ_UNITS = [
@@ -2308,6 +2309,9 @@ export function TwoPortAnalysisPanel({
 
               {/* Dedicated RF Fixture De-Embedding & Reference-Plane Analysis Section */}
               <DeembeddingAnalysisSection />
+
+              {/* Dedicated Two-Port SOLT Calibration & Error Correction Section */}
+              <SoltCalibrationSection />
 
               {/* Dedicated RF Measurement Uncertainty Quantification & Error Propagation Section */}
               <UncertaintyAnalysisSection
