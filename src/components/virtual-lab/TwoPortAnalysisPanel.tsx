@@ -96,6 +96,7 @@ import type { CascadedNoiseStageInput } from '../../types/virtualLabCascadedNois
 import type { MatchingReportData } from '../../types/virtualLabMatching';
 import { MatchingSynthesisSection } from './MatchingSynthesisSection';
 import { MultiportAnalysisSection } from './MultiportAnalysisSection';
+import { DeembeddingAnalysisSection } from './DeembeddingAnalysisSection';
 
 const FREQ_UNITS = [
   { label: 'Hz', scale: 1 },
@@ -2303,6 +2304,9 @@ export function TwoPortAnalysisPanel({
 
               {/* Dedicated Multiport S-Parameter Analysis & Network Interconnection Section */}
               <MultiportAnalysisSection />
+
+              {/* Dedicated RF Fixture De-Embedding & Reference-Plane Analysis Section */}
+              <DeembeddingAnalysisSection />
 
               {/* Warnings */}
               {((cascadeResult?.ok && cascadeResult.warnings.length > 0) ||
