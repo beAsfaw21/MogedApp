@@ -332,14 +332,14 @@ export function OutputPanel({
   return (
     <section
       aria-label="Output and measurement area"
-      className="ml-card border-t border-[var(--ml-border)] flex flex-col shrink-0"
+      className="flex flex-col shrink-0 border-t border-[var(--ml-border)] bg-[var(--ml-bg-surface)]"
     >
       {/* Header / tab bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 sm:px-4 border-b border-[var(--ml-border-subtle)] min-h-[42px]">
+      <div className="flex items-start sm:items-center justify-between gap-2 px-2.5 sm:px-3 border-b border-[var(--ml-border-subtle)] min-h-[38px]">
         <div
           role="tablist"
           aria-label="Output views"
-          className="flex flex-wrap items-center gap-0.5"
+          className="min-w-0 flex-1 flex flex-wrap items-center gap-0.5"
         >
           {OUTPUT_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -387,7 +387,7 @@ export function OutputPanel({
           })}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 pt-1 sm:pt-0">
           {/* Active probe node selector when simulation outputs exist */}
           {showPlotControls && simulationResult && (
             <div className="flex items-center gap-1.5">
@@ -484,14 +484,16 @@ export function OutputPanel({
         <div
           className={`${
             activeTab === 'rf-analysis'
-              ? 'h-[360px] sm:h-[420px] lg:max-h-[44vh]'
+              ? 'h-[360px] sm:h-[420px] lg:max-h-[46vh]'
               : hasValidResult && activeTab !== 'messages'
               ? (oscControls && activeTab === 'time-domain') ||
                 (specControls && activeTab === 'frequency-domain')
-                ? 'h-[252px] sm:h-[268px] lg:max-h-[34vh]'
-                : 'h-[216px] sm:h-[228px] lg:max-h-[32vh]'
-              : 'h-[176px] sm:h-[188px] lg:max-h-[28vh]'
-          } overflow-y-auto px-3 py-2 sm:px-4`}
+                ? 'h-[248px] sm:h-[264px] lg:max-h-[34vh]'
+                : 'h-[214px] sm:h-[226px] lg:max-h-[32vh]'
+              : activeTab === 'messages'
+              ? 'h-[132px] sm:h-[144px] lg:max-h-[24vh]'
+              : 'h-[108px] sm:h-[116px] lg:max-h-[20vh]'
+          } overflow-y-auto px-2.5 py-2 sm:px-3.5`}
         >
           {/* Honest error notice when circuit or parameter validation fails */}
           {errorMessage && activeTab !== 'messages' && (
@@ -676,14 +678,16 @@ export function OutputPanel({
                 )}
               </div>
             ) : (
-              <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 text-center">
-                <Activity className="h-5 w-5 text-[var(--ml-text-muted)]" aria-hidden="true" />
-                <div className="mt-2 text-sm font-semibold text-[var(--ml-text-primary)]">
-                  No current waveform results
+              <div className="flex h-full flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 py-2 text-center sm:text-left">
+                <Activity className="h-4.5 w-4.5 shrink-0 text-[var(--ml-text-muted)]" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
+                    No current waveform results
+                  </div>
+                  <p className="mt-0.5 max-w-xl text-[11px] leading-snug text-[var(--ml-text-muted)]">
+                    Wire an analog circuit and press <strong>Run</strong> to plot live time-domain samples. Editing parameters recalculates automatically once active.
+                  </p>
                 </div>
-                <p className="mt-1 max-w-md text-xs leading-relaxed text-[var(--ml-text-muted)]">
-                  Wire an analog circuit and press <strong>Run</strong> to compute and plot real time-domain samples. Editing parameters recalculates live once a simulation is active.
-                </p>
               </div>
             ))}
 
@@ -771,14 +775,16 @@ export function OutputPanel({
                 )}
               </div>
             ) : (
-              <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 text-center">
-                <BarChart3 className="h-5 w-5 text-[var(--ml-text-muted)]" aria-hidden="true" />
-                <div className="mt-2 text-sm font-semibold text-[var(--ml-text-primary)]">
-                  No current spectrum results
+              <div className="flex h-full flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 py-2 text-center sm:text-left">
+                <BarChart3 className="h-4.5 w-4.5 shrink-0 text-[var(--ml-text-muted)]" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
+                    No current spectrum results
+                  </div>
+                  <p className="mt-0.5 max-w-xl text-[11px] leading-snug text-[var(--ml-text-muted)]">
+                    Press <strong>Run</strong> to compute calibrated single-sided FFT spectra (dBV or linear peak V) for every circuit node.
+                  </p>
                 </div>
-                <p className="mt-1 max-w-md text-xs leading-relaxed text-[var(--ml-text-muted)]">
-                  Press <strong>Run</strong> to compute calibrated single-sided FFT spectra (dBV or linear peak V) for every node in your circuit.
-                </p>
               </div>
             ))}
 
@@ -838,14 +844,16 @@ export function OutputPanel({
                 </div>
               )
             ) : (
-              <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 text-center">
-                <Gauge className="h-5 w-5 text-[var(--ml-text-muted)]" aria-hidden="true" />
-                <div className="mt-2 text-sm font-semibold text-[var(--ml-text-primary)]">
-                  No measurements available
+              <div className="flex h-full flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 rounded-xl border border-dashed border-[var(--ml-border-strong)] bg-[var(--ml-bg-plot)] px-4 py-2 text-center sm:text-left">
+                <Gauge className="h-4.5 w-4.5 shrink-0 text-[var(--ml-text-muted)]" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[var(--ml-text-primary)]">
+                    No measurements available
+                  </div>
+                  <p className="mt-0.5 max-w-xl text-[11px] leading-snug text-[var(--ml-text-muted)]">
+                    Run the circuit to compute RMS, peak-to-peak, power, dominant frequency, occupied bandwidth, and SNR/modulation metrics.
+                  </p>
                 </div>
-                <p className="mt-1 max-w-md text-xs leading-relaxed text-[var(--ml-text-muted)]">
-                  Run the circuit to compute RMS, peak-to-peak, power, dominant frequency, occupied bandwidth, and SNR/modulation metrics directly from simulated samples.
-                </p>
               </div>
             ))}
 
@@ -1012,7 +1020,7 @@ export function OutputPanel({
           {activeTab === 'messages' && (
             <div className="space-y-2">
               {messages.length === 0 ? (
-                <div className="flex h-[156px] items-center justify-center text-xs text-[var(--ml-text-muted)]">
+                <div className="flex h-[108px] items-center justify-center text-xs text-[var(--ml-text-muted)]">
                   No workspace messages logged.
                 </div>
               ) : (

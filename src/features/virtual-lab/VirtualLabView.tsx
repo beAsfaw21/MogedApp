@@ -1337,7 +1337,7 @@ export function VirtualLabView({
                 <div
                   className={`${
                     mobilePanel === 'guide' ? 'flex w-full h-[520px]' : 'hidden'
-                  } lg:flex lg:w-[320px] xl:w-[356px] lg:h-auto shrink-0 lg:border-r border-[var(--ml-border)]`}
+                  } lg:flex lg:w-[288px] xl:w-[320px] lg:h-auto shrink-0 lg:border-r border-[var(--ml-border)]`}
                 >
                   <GuidedExperimentPanel
                     experiment={activeExperiment}
@@ -1367,7 +1367,7 @@ export function VirtualLabView({
                 className={`${
                   mobilePanel === 'library' ? 'flex w-full h-[460px]' : 'hidden'
                 } ${
-                  showDesktopLibrary ? 'lg:flex lg:w-[240px] xl:w-[264px] lg:h-auto' : 'lg:hidden'
+                  showDesktopLibrary ? 'lg:flex lg:w-[228px] xl:w-[258px] lg:h-auto' : 'lg:hidden'
                 } shrink-0 lg:border-r border-[var(--ml-border)]`}
               >
                 <ComponentLibraryPanel
@@ -1377,7 +1377,7 @@ export function VirtualLabView({
                   activeDragType={activeDragType}
                   onDragTypeChange={setActiveDragType}
                   onCollapse={() => setShowDesktopLibrary(false)}
-                  className="w-full"
+                  className="w-full !rounded-none !border-0 !shadow-none"
                 />
               </div>
 
@@ -1421,7 +1421,7 @@ export function VirtualLabView({
                 className={`${
                   mobilePanel === 'properties' ? 'flex w-full h-[460px]' : 'hidden'
                 } ${
-                  showDesktopProperties ? 'lg:flex lg:w-[260px] xl:w-[288px] lg:h-auto' : 'lg:hidden'
+                  showDesktopProperties ? 'lg:flex lg:w-[244px] xl:w-[272px] lg:h-auto' : 'lg:hidden'
                 } shrink-0 lg:border-l border-[var(--ml-border)]`}
               >
                 <PropertiesPanel
@@ -1442,7 +1442,7 @@ export function VirtualLabView({
                   learningMode={learningMode}
                   onOpenHelp={setHelpComponentType}
                   onCollapse={() => setShowDesktopProperties(false)}
-                  className="w-full"
+                  className="w-full !rounded-none !border-0 !shadow-none"
                 />
               </div>
             </div>

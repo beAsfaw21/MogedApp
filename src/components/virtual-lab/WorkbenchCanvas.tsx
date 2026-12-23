@@ -1022,20 +1022,20 @@ export function WorkbenchCanvas({
 
         {/* Empty state overlay */}
         {components.length === 0 && !isDropActive && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
-            <div className="pointer-events-auto max-w-md rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 p-5 text-center shadow-sm backdrop-blur-sm">
-              <div className="font-display text-base font-semibold text-[var(--ml-text-primary)]">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-3 py-12">
+            <div className="pointer-events-auto w-full max-w-[500px] max-h-full overflow-y-auto rounded-xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 p-3.5 sm:p-4 text-center shadow-sm backdrop-blur-sm">
+              <div className="font-display text-sm sm:text-base font-semibold text-[var(--ml-text-primary)]">
                 Start Building Your Circuit
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--ml-text-muted)]">
+              <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--ml-text-muted)]">
                 <strong>1. Place</strong> blocks from the library · <strong>2. Wire</strong> outputs to inputs · <strong>3. Run</strong> to inspect waveforms, spectra, and measurements.
               </p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
                 {onOpenExperiments && (
                   <button
                     type="button"
                     onClick={onOpenExperiments}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--ml-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--ml-on-accent)] hover:opacity-95 transition-opacity cursor-pointer"
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[var(--ml-accent)] px-2.5 py-1 text-xs font-semibold text-[var(--ml-on-accent)] hover:opacity-95 transition-opacity cursor-pointer"
                   >
                     <span>Guided Experiments</span>
                   </button>
@@ -1043,18 +1043,18 @@ export function WorkbenchCanvas({
                 <button
                   type="button"
                   onClick={() => onQuickAddStarter('sine-source')}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] transition-colors cursor-pointer"
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border-strong)] bg-[var(--ml-bg-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--ml-text-primary)] hover:border-[var(--ml-accent)] hover:text-[var(--ml-accent-text)] transition-colors cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Add Signal Generator</span>
+                  <span>Signal Gen</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onQuickAddStarter('oscilloscope')}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] hover:text-[var(--ml-text-primary)] transition-colors cursor-pointer"
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--ml-text-body)] hover:border-[var(--ml-border-strong)] hover:text-[var(--ml-text-primary)] transition-colors cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Add Oscilloscope</span>
+                  <span>Oscilloscope</span>
                 </button>
               </div>
             </div>
@@ -1141,66 +1141,67 @@ export function WorkbenchCanvas({
           </button>
         </div>
 
-        {/* Bottom-right zoom & viewport controls */}
-        <div
-          className="absolute right-3 bottom-3 z-30 flex items-center gap-0.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/95 p-1 shadow-sm backdrop-blur-sm"
-          role="toolbar"
-          aria-label="Zoom controls"
-        >
-          <button
-            type="button"
-            onClick={() => handleZoomBy(-WORKBENCH_ZOOM_STEP)}
-            disabled={viewport.zoom <= WORKBENCH_MIN_ZOOM}
-            title="Zoom out"
-            aria-label="Zoom out"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] disabled:opacity-40 cursor-pointer"
-          >
-            <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-          <span className="min-w-[44px] text-center font-mono text-[11px] font-medium tabular-nums text-[var(--ml-text-primary)]">
-            {Math.round(viewport.zoom * 100)}%
-          </span>
-          <button
-            type="button"
-            onClick={() => handleZoomBy(WORKBENCH_ZOOM_STEP)}
-            disabled={viewport.zoom >= WORKBENCH_MAX_ZOOM}
-            title="Zoom in"
-            aria-label="Zoom in"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] disabled:opacity-40 cursor-pointer"
-          >
-            <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-          <span className="mx-0.5 h-5 w-px bg-[var(--ml-border)]" aria-hidden="true" />
-          <button
-            type="button"
-            onClick={handleFitView}
-            disabled={components.length === 0}
-            title="Fit components to view"
-            aria-label="Fit components to view"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] disabled:opacity-40 cursor-pointer"
-          >
-            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={onResetViewport}
-            title="Reset viewport to origin (100%)"
-            aria-label="Reset view"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
-          >
-            <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        </div>
+        {/* Bottom HUD & zoom toolbar row (prevents overlap on narrow canvases) */}
+        <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-30 flex items-end justify-between gap-2">
+          <div className="hidden sm:flex min-w-0 shrink items-center gap-2 rounded-md border border-[var(--ml-border)]/80 bg-[var(--ml-bg-surface)]/88 px-2 py-1 font-mono text-[10.5px] tabular-nums text-[var(--ml-text-muted)] backdrop-blur-sm">
+            <span className="truncate">
+              {cursorWorld
+                ? `x: ${cursorWorld.x}, y: ${cursorWorld.y}`
+                : `pan: ${viewport.panX}, ${viewport.panY}`}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="whitespace-nowrap">{gridSnapEnabled ? `grid ${WORKBENCH_GRID_SIZE}` : 'free move'}</span>
+          </div>
 
-        {/* Bottom-left coordinate HUD */}
-        <div className="pointer-events-none absolute left-3 bottom-3 z-20 hidden sm:flex items-center gap-2 rounded-md border border-[var(--ml-border)]/80 bg-[var(--ml-bg-surface)]/88 px-2.5 py-1 font-mono text-[10.5px] tabular-nums text-[var(--ml-text-muted)] backdrop-blur-sm">
-          <span>
-            {cursorWorld
-              ? `x: ${cursorWorld.x}, y: ${cursorWorld.y}`
-              : `pan: ${viewport.panX}, ${viewport.panY}`}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{gridSnapEnabled ? `grid ${WORKBENCH_GRID_SIZE}` : 'free move'}</span>
+          <div
+            className="pointer-events-auto ml-auto flex shrink-0 items-center gap-0.5 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/95 p-0.5 shadow-sm backdrop-blur-sm"
+            role="toolbar"
+            aria-label="Zoom controls"
+          >
+            <button
+              type="button"
+              onClick={() => handleZoomBy(-WORKBENCH_ZOOM_STEP)}
+              disabled={viewport.zoom <= WORKBENCH_MIN_ZOOM}
+              title="Zoom out"
+              aria-label="Zoom out"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] disabled:opacity-40 cursor-pointer"
+            >
+              <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <span className="min-w-[40px] text-center font-mono text-[10.5px] font-medium tabular-nums text-[var(--ml-text-primary)]">
+              {Math.round(viewport.zoom * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => handleZoomBy(WORKBENCH_ZOOM_STEP)}
+              disabled={viewport.zoom >= WORKBENCH_MAX_ZOOM}
+              title="Zoom in"
+              aria-label="Zoom in"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] disabled:opacity-40 cursor-pointer"
+            >
+              <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <span className="mx-0.5 h-4 w-px bg-[var(--ml-border)]" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={handleFitView}
+              disabled={components.length === 0}
+              title="Fit components to view"
+              aria-label="Fit components to view"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] disabled:opacity-40 cursor-pointer"
+            >
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={onResetViewport}
+              title="Reset viewport to origin (100%)"
+              aria-label="Reset view"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--ml-text-body)] hover:bg-[var(--ml-bg-subtle)] cursor-pointer"
+            >
+              <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

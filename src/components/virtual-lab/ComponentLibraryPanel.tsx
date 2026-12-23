@@ -77,7 +77,7 @@ export function ComponentLibraryPanel({
       aria-label="Component library"
       className={`ml-card flex h-full flex-col overflow-hidden ${className}`}
     >
-      <div className="border-b border-[var(--ml-border-subtle)] px-3.5 pt-3 pb-2.5 space-y-2.5 shrink-0">
+      <div className="border-b border-[var(--ml-border-subtle)] px-2.5 pt-2.5 pb-2 space-y-2 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-2 min-w-0">
             <h2 className="font-display text-sm font-semibold text-[var(--ml-text-primary)] truncate">
@@ -112,14 +112,14 @@ export function ComponentLibraryPanel({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter components..."
             aria-label="Search equipment library"
-            className="ml-input !min-h-[36px] w-full !rounded-lg !py-1.5 !pr-8 !pl-8 !text-xs"
+            className="ml-input !min-h-[32px] w-full !rounded-lg !py-1 !pr-8 !pl-8 !text-xs"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Clear library search"
-              className="absolute top-1/2 right-1 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] cursor-pointer"
+              className="absolute top-1/2 right-1 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--ml-text-muted)] hover:text-[var(--ml-text-primary)] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -136,7 +136,7 @@ export function ComponentLibraryPanel({
             type="button"
             aria-pressed={selectedCategory === 'all'}
             onClick={() => setSelectedCategory('all')}
-            className={`min-h-[32px] rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
+            className={`min-h-[32px] rounded-md px-2.5 py-1 text-[10.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
               selectedCategory === 'all'
                 ? 'bg-[var(--ml-accent)] text-[var(--ml-on-accent)] font-semibold'
                 : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)]'
@@ -152,7 +152,7 @@ export function ComponentLibraryPanel({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`min-h-[32px] rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
+                className={`min-h-[32px] rounded-md px-2.5 py-1 text-[10.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ml-accent)] ${
                   active
                     ? 'bg-[var(--ml-accent)] text-[var(--ml-on-accent)] font-semibold'
                     : 'bg-[var(--ml-bg-subtle)] text-[var(--ml-text-body)] hover:text-[var(--ml-text-primary)]'
@@ -166,7 +166,7 @@ export function ComponentLibraryPanel({
       </div>
 
       {/* Component list */}
-      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+      <div className="flex-1 min-h-0 overflow-y-auto px-2.5 py-2.5 space-y-3">
         {groupedSections.length === 0 ? (
           <div className="rounded-lg border border-dashed border-[var(--ml-border)] px-3 py-5 text-center text-xs text-[var(--ml-text-muted)]">
             No components match &ldquo;{searchQuery}&rdquo;.
@@ -217,26 +217,26 @@ export function ComponentLibraryPanel({
                         onDragEnd={handleDragEnd}
                         onClick={() => onAddComponent(def.type)}
                         aria-label={`Add ${def.displayName} to workbench`}
-                        className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-l-lg p-2 text-left cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)]"
+                        className="flex min-h-[48px] min-w-0 flex-1 items-center gap-2 rounded-l-lg p-1.5 text-left cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)]"
                       >
-                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)]">
+                        <div className="flex h-8 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)]">
                           <ComponentSymbol
                             symbolCode={def.symbolCode}
                             category={def.category}
-                            className="h-6 w-9"
+                            className="h-5 w-7"
                           />
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-xs font-semibold text-[var(--ml-text-primary)]">
+                          <div className="truncate text-[11.5px] font-semibold text-[var(--ml-text-primary)] leading-tight">
                             {def.displayName}
                           </div>
                           {learningMode === 'beginner' ? (
-                            <div className="mt-0.5 line-clamp-1 text-[10.5px] text-[var(--ml-text-muted)]">
+                            <div className="mt-0.5 line-clamp-2 text-[10px] leading-tight text-[var(--ml-text-muted)]">
                               {education.purpose}
                             </div>
                           ) : (
-                            <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10.5px] text-[var(--ml-text-muted)] tabular-nums">
+                            <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] text-[var(--ml-text-muted)] tabular-nums">
                               <span>{inCount} in</span>
                               <span aria-hidden="true">·</span>
                               <span>{outCount} out</span>
@@ -245,7 +245,7 @@ export function ComponentLibraryPanel({
                         </div>
 
                         <Plus
-                          className="h-3.5 w-3.5 shrink-0 text-[var(--ml-text-muted)] transition-colors group-hover:text-[var(--ml-accent-text)]"
+                          className="h-3 w-3 shrink-0 text-[var(--ml-text-muted)] transition-colors group-hover:text-[var(--ml-accent-text)]"
                           aria-hidden="true"
                         />
                       </button>
@@ -255,7 +255,7 @@ export function ComponentLibraryPanel({
                           type="button"
                           onClick={() => onOpenHelp(def.type)}
                           aria-label={`Learn about ${def.displayName}`}
-                          className="inline-flex w-8 shrink-0 items-center justify-center rounded-r-lg border-l border-[var(--ml-border-subtle)] text-[var(--ml-text-muted)] hover:bg-[var(--ml-accent-soft)] hover:text-[var(--ml-accent-text)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)]"
+                          className="inline-flex w-7 shrink-0 items-center justify-center rounded-r-lg border-l border-[var(--ml-border-subtle)] text-[var(--ml-text-muted)] hover:bg-[var(--ml-accent-soft)] hover:text-[var(--ml-accent-text)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)]"
                         >
                           <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -269,7 +269,7 @@ export function ComponentLibraryPanel({
         )}
       </div>
 
-      <div className="border-t border-[var(--ml-border-subtle)] px-3.5 py-2 text-[11px] text-[var(--ml-text-muted)] shrink-0">
+      <div className="border-t border-[var(--ml-border-subtle)] px-2.5 py-1.5 text-[10.5px] text-[var(--ml-text-muted)] shrink-0">
         <span className="hidden lg:inline">Drag onto workbench or click to place.</span>
         <span className="lg:hidden">Tap any component to place on workbench.</span>
       </div>
