@@ -70,6 +70,7 @@ interface WorkbenchCanvasProps {
   onToggleGridSnap: () => void;
   onQuickAddStarter: (definitionType: string) => void;
   onOpenExperiments?: () => void;
+  isRfToolsOpen?: boolean;
 }
 
 type PointerDragState =
@@ -117,6 +118,7 @@ export function WorkbenchCanvas({
   onToggleGridSnap,
   onQuickAddStarter,
   onOpenExperiments,
+  isRfToolsOpen = false,
 }: WorkbenchCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<PointerDragState | null>(null);
@@ -1027,10 +1029,13 @@ export function WorkbenchCanvas({
           })()}
         </div>
 
-        {/* Workspace-first dismissible introduction */}
-        {components.length === 0 && !isDropActive && !introDismissed && (
+        {/* Workspace-first dismissible introduction (temporarily hidden while RF Tools drawer is open) */}
+        {components.length === 0 && !isDropActive && !introDismissed && !isRfToolsOpen && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-3 py-12">
-            <div className="pointer-events-auto relative w-full max-w-[520px] max-h-full overflow-y-auto rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 px-5 py-5 sm:px-7 sm:py-6 text-center shadow-sm backdrop-blur-sm">
+            <div
+              onPointerDown={(e) => e.stopPropagation()}
+              className="pointer-events-auto relative w-full max-w-[520px] max-h-full overflow-y-auto rounded-2xl border border-[var(--ml-border)] bg-[var(--ml-bg-surface)]/92 px-5 py-5 sm:px-7 sm:py-6 text-center shadow-sm backdrop-blur-sm"
+            >
               <button
                 type="button"
                 onClick={() => setIntroDismissed(true)}

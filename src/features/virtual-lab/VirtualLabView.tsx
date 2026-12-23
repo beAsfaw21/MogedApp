@@ -363,6 +363,11 @@ export function VirtualLabView({
     ]
   );
 
+  const isRfDrawerExpanded =
+    outputVisibility.visible &&
+    outputVisibility.expanded &&
+    state.activeOutputTab === 'rf-analysis';
+
   const activeExperiment = useMemo(
     () => (activeExperimentId ? getExperimentById(activeExperimentId) ?? null : null),
     [activeExperimentId]
@@ -1113,6 +1118,7 @@ export function VirtualLabView({
     if (
       !libraryOverlayOpen &&
       outputVisibility.visible &&
+      outputVisibility.expanded &&
       isRfToolsOpen &&
       state.activeOutputTab === 'rf-analysis'
     ) {
@@ -1131,6 +1137,7 @@ export function VirtualLabView({
   }, [
     hasEverSucceeded,
     isRfToolsOpen,
+    outputVisibility.expanded,
     outputVisibility.visible,
     showDesignsLibrary,
     showExperimentLibrary,
@@ -1355,7 +1362,7 @@ export function VirtualLabView({
           onRedo={handleRedo}
           learningMode={learningMode}
           onChangeLearningMode={setLearningMode}
-          isRfToolsOpen={outputVisibility.visible && state.activeOutputTab === 'rf-analysis'}
+          isRfToolsOpen={isRfDrawerExpanded}
           onToggleRfTools={handleToggleRfTools}
           isChecklistDismissed={onboardingState.dismissed || (state.components.length === 0 && !showChecklistOnEmpty)}
           onReopenChecklist={() => {
@@ -1550,6 +1557,7 @@ export function VirtualLabView({
                   onToggleGridSnap={handleToggleGridSnap}
                   onQuickAddStarter={handleAddComponent}
                   onOpenExperiments={handleToggleExperimentsLibrary}
+                  isRfToolsOpen={isRfDrawerExpanded}
                 />
               </div>
 

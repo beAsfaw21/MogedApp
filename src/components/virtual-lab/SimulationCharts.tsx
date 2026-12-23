@@ -275,8 +275,7 @@ export function TimeDomainPlot({
 
   const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const xSvg = ((e.clientX - rect.left) / rect.width) * width;
-    const frac = (xSvg - padL) / plotW;
+    const frac = (e.clientX - rect.left) / Math.max(1, rect.width);
     if (frac < 0 || frac > 1) {
       setHoverIdx(null);
       return;
@@ -331,22 +330,28 @@ export function TimeDomainPlot({
         className={`relative flex-1 min-h-0 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] overflow-hidden transition-opacity ${
           isStale ? 'opacity-55' : 'opacity-100'
         }`}
+        style={{
+          paddingTop: `${padT}px`,
+          paddingRight: `${padR}px`,
+          paddingBottom: `${padB}px`,
+          paddingLeft: `${padL}px`,
+        }}
       >
         {isStale && (
-          <div className="pointer-events-none absolute top-1.5 right-2 z-10 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-200">
+          <div className="pointer-events-none absolute top-1.5 right-2 z-20 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-200">
             Out of date · Updating…
           </div>
         )}
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          preserveAspectRatio="none"
-          className="h-full w-full block cursor-crosshair"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => setHoverIdx(null)}
-          role="img"
-          aria-label={`Time-domain waveform for ${primary.metadata.label}`}
-        >
-          <g transform={`translate(${padL},${padT})`}>
+        <div className="relative h-full w-full">
+          <svg
+            viewBox={`0 0 ${plotW} ${plotH}`}
+            preserveAspectRatio="none"
+            className="h-full w-full block cursor-crosshair"
+            onMouseMove={handleMouseMove}
+            onMouseLeave={() => setHoverIdx(null)}
+            role="img"
+            aria-label={`Time-domain waveform for ${primary.metadata.label}`}
+          >
             {/* Subtle grid lines */}
             {xTicks.map((t) => (
               <line
@@ -358,32 +363,23 @@ export function TimeDomainPlot({
                 stroke="var(--ml-border)"
                 strokeWidth="0.7"
                 strokeOpacity="0.65"
+                vectorEffect="non-scaling-stroke"
               />
             ))}
-            {yTicks.map((val, i) => {
+            {yTicks.map((_, i) => {
               const y = (i / 2) * plotH;
               return (
-                <g key={i}>
-                  <line
-                    x1={0}
-                    y1={y}
-                    x2={plotW}
-                    y2={y}
-                    stroke="var(--ml-border)"
-                    strokeWidth="0.7"
-                    strokeOpacity="0.65"
-                  />
-                  <text
-                    x={-8}
-                    y={y + 4}
-                    textAnchor="end"
-                    fontSize="12"
-                    fill="var(--ml-text-muted)"
-                    fontFamily="ui-monospace, monospace"
-                  >
-                    {val.toFixed(1)}
-                  </text>
-                </g>
+                <line
+                  key={i}
+                  x1={0}
+                  y1={y}
+                  x2={plotW}
+                  y2={y}
+                  stroke="var(--ml-border)"
+                  strokeWidth="0.7"
+                  strokeOpacity="0.65"
+                  vectorEffect="non-scaling-stroke"
+                />
               );
             })}
 
@@ -396,33 +392,23 @@ export function TimeDomainPlot({
                 stroke="var(--ml-border-strong)"
                 strokeWidth="0.9"
                 strokeDasharray="3 3"
+                vectorEffect="non-scaling-stroke"
               />
             )}
 
             {/* Trigger level indicator line */}
             {triggerY !== null && triggerLevelV !== null && (
-              <g>
-                <line
-                  x1={0}
-                  y1={triggerY}
-                  x2={plotW}
-                  y2={triggerY}
-                  stroke="#f59e0b"
-                  strokeWidth="0.9"
-                  strokeOpacity="0.75"
-                  strokeDasharray="4 4"
-                />
-                <text
-                  x={plotW - 4}
-                  y={Math.max(12, triggerY - 4)}
-                  textAnchor="end"
-                  fontSize="11.5"
-                  fill="#d97706"
-                  fontFamily="ui-monospace, monospace"
-                >
-                  T {triggerEdge === 'rising' ? '↑' : '↓'} {triggerLevelV.toFixed(2)}V
-                </text>
-              </g>
+              <line
+                x1={0}
+                y1={triggerY}
+                x2={plotW}
+                y2={triggerY}
+                stroke="#f59e0b"
+                strokeWidth="0.9"
+                strokeOpacity="0.75"
+                strokeDasharray="4 4"
+                vectorEffect="non-scaling-stroke"
+              />
             )}
 
             {/* Secondary comparison / CH2 trace */}
@@ -433,6 +419,7 @@ export function TimeDomainPlot({
                 stroke="var(--ml-indigo)"
                 strokeWidth="1.25"
                 strokeOpacity="0.78"
+                vectorEffect="non-scaling-stroke"
               />
             )}
 
@@ -442,6 +429,7 @@ export function TimeDomainPlot({
               fill="none"
               stroke="var(--ml-accent)"
               strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
             />
 
             {/* Hover crosshair */}
@@ -454,25 +442,54 @@ export function TimeDomainPlot({
                 stroke="var(--ml-text-muted)"
                 strokeWidth="1"
                 strokeDasharray="2 2"
+                vectorEffect="non-scaling-stroke"
               />
             )}
+          </svg>
 
-            {/* X-axis ticks (stable window axis relative to trigger) */}
-            {xTicks.map((t) => (
-              <text
-                key={`xl-${t}`}
-                x={t * plotW}
-                y={plotH + 18}
-                textAnchor={t === 0 ? 'start' : t === 1 ? 'end' : 'middle'}
-                fontSize="12"
-                fill="var(--ml-text-muted)"
-                fontFamily="ui-monospace, monospace"
+          {/* Unscaled Y-axis tick labels */}
+          {yTicks.map((val, i) => (
+            <span
+              key={`yt-${i}`}
+              aria-hidden="true"
+              style={{ top: `${(i / 2) * 100}%` }}
+              className="pointer-events-none absolute right-full mr-2 -translate-y-1/2 whitespace-nowrap text-right font-mono text-[11px] leading-none tabular-nums text-[var(--ml-text-muted)]"
+            >
+              {val.toFixed(1)}
+            </span>
+          ))}
+
+          {/* Unscaled trigger annotation */}
+          {triggerY !== null && triggerLevelV !== null && (() => {
+            const triggerPct = (triggerY / plotH) * 100;
+            const placeBelow = triggerPct < 18;
+            return (
+              <span
+                aria-hidden="true"
+                style={{ top: `${triggerPct}%` }}
+                className={`pointer-events-none absolute right-1 whitespace-nowrap rounded bg-[var(--ml-bg-plot)]/85 px-1 font-mono text-[11px] leading-none tabular-nums text-amber-600 dark:text-amber-400 ${
+                  placeBelow ? 'translate-y-1' : '-translate-y-[calc(100%+3px)]'
+                }`}
               >
-                {(startMs + t * durationMs).toFixed(1)} ms
-              </text>
-            ))}
-          </g>
-        </svg>
+                T {triggerEdge === 'rising' ? '↑' : '↓'} {triggerLevelV.toFixed(2)}V
+              </span>
+            );
+          })()}
+
+          {/* Unscaled X-axis tick labels (hide 0.25/0.75 on narrow mobile widths to prevent overlap) */}
+          {xTicks.map((t) => (
+            <span
+              key={`xl-${t}`}
+              aria-hidden="true"
+              style={{ left: `${t * 100}%` }}
+              className={`pointer-events-none absolute top-full mt-2 whitespace-nowrap font-mono text-[11px] leading-none tabular-nums text-[var(--ml-text-muted)] ${
+                t === 0 ? '' : t === 1 ? '-translate-x-full' : '-translate-x-1/2'
+              } ${t === 0.25 || t === 0.75 ? 'hidden sm:block' : ''}`}
+            >
+              {(startMs + t * durationMs).toFixed(1)} ms
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -554,8 +571,7 @@ export function FrequencyDomainPlot({
 
   const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const xSvg = ((e.clientX - rect.left) / rect.width) * width;
-    const frac = (xSvg - padL) / plotW;
+    const frac = (e.clientX - rect.left) / Math.max(1, rect.width);
     if (frac < 0 || frac > 1) {
       setHoverFreq(null);
       return;
@@ -610,22 +626,28 @@ export function FrequencyDomainPlot({
         className={`relative flex-1 min-h-0 rounded-lg border border-[var(--ml-border)] bg-[var(--ml-bg-plot)] overflow-hidden transition-opacity ${
           isStale ? 'opacity-55' : 'opacity-100'
         }`}
+        style={{
+          paddingTop: `${padT}px`,
+          paddingRight: `${padR}px`,
+          paddingBottom: `${padB}px`,
+          paddingLeft: `${padL}px`,
+        }}
       >
         {isStale && (
-          <div className="pointer-events-none absolute top-1.5 right-2 z-10 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-200">
+          <div className="pointer-events-none absolute top-1.5 right-2 z-20 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-200">
             Out of date · Updating…
           </div>
         )}
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          preserveAspectRatio="none"
-          className="h-full w-full block cursor-crosshair"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => setHoverFreq(null)}
-          role="img"
-          aria-label={`FFT magnitude spectrum for ${label}`}
-        >
-          <g transform={`translate(${padL},${padT})`}>
+        <div className="relative h-full w-full">
+          <svg
+            viewBox={`0 0 ${plotW} ${plotH}`}
+            preserveAspectRatio="none"
+            className="h-full w-full block cursor-crosshair"
+            onMouseMove={handleMouseMove}
+            onMouseLeave={() => setHoverFreq(null)}
+            role="img"
+            aria-label={`FFT magnitude spectrum for ${label}`}
+          >
             {xTicks.map((t) => (
               <line
                 key={t}
@@ -636,58 +658,38 @@ export function FrequencyDomainPlot({
                 stroke="var(--ml-border)"
                 strokeWidth="0.7"
                 strokeOpacity="0.65"
+                vectorEffect="non-scaling-stroke"
               />
             ))}
-            {yTicks.map((val, i) => {
+            {yTicks.map((_, i) => {
               const y = (i / 2) * plotH;
               return (
-                <g key={i}>
-                  <line
-                    x1={0}
-                    y1={y}
-                    x2={plotW}
-                    y2={y}
-                    stroke="var(--ml-border)"
-                    strokeWidth="0.7"
-                    strokeOpacity="0.65"
-                  />
-                  <text
-                    x={-8}
-                    y={y + 4}
-                    textAnchor="end"
-                    fontSize="12"
-                    fill="var(--ml-text-muted)"
-                    fontFamily="ui-monospace, monospace"
-                  >
-                    {scale === 'db' ? `${Math.round(val)}` : val.toFixed(2)}
-                  </text>
-                </g>
+                <line
+                  key={i}
+                  x1={0}
+                  y1={y}
+                  x2={plotW}
+                  y2={y}
+                  stroke="var(--ml-border)"
+                  strokeWidth="0.7"
+                  strokeOpacity="0.65"
+                  vectorEffect="non-scaling-stroke"
+                />
               );
             })}
 
             {floorY !== null && noiseFloorDb !== null && (
-              <g>
-                <line
-                  x1={0}
-                  y1={floorY}
-                  x2={plotW}
-                  y2={floorY}
-                  stroke="var(--ml-accent)"
-                  strokeWidth="0.85"
-                  strokeOpacity="0.55"
-                  strokeDasharray="3 4"
-                />
-                <text
-                  x={plotW - 4}
-                  y={Math.max(12, floorY - 4)}
-                  textAnchor="end"
-                  fontSize="11.5"
-                  fill="var(--ml-accent-text)"
-                  fontFamily="ui-monospace, monospace"
-                >
-                  floor {noiseFloorDb.toFixed(0)} dBV
-                </text>
-              </g>
+              <line
+                x1={0}
+                y1={floorY}
+                x2={plotW}
+                y2={floorY}
+                stroke="var(--ml-accent)"
+                strokeWidth="0.85"
+                strokeOpacity="0.55"
+                strokeDasharray="3 4"
+                vectorEffect="non-scaling-stroke"
+              />
             )}
 
             {path && (
@@ -696,17 +698,7 @@ export function FrequencyDomainPlot({
                 fill="none"
                 stroke="var(--ml-indigo)"
                 strokeWidth="1.5"
-              />
-            )}
-
-            {peakX !== null && peakY !== null && (
-              <circle
-                cx={peakX}
-                cy={peakY}
-                r="3.2"
-                fill="var(--ml-accent)"
-                stroke="var(--ml-bg-surface)"
-                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
               />
             )}
 
@@ -719,24 +711,66 @@ export function FrequencyDomainPlot({
                 stroke="var(--ml-text-muted)"
                 strokeWidth="1"
                 strokeDasharray="2 2"
+                vectorEffect="non-scaling-stroke"
               />
             )}
+          </svg>
 
-            {xTicks.map((t) => (
-              <text
-                key={`fl-${t}`}
-                x={t * plotW}
-                y={plotH + 18}
-                textAnchor={t === 0 ? 'start' : t === 1 ? 'end' : 'middle'}
-                fontSize="12"
-                fill="var(--ml-text-muted)"
-                fontFamily="ui-monospace, monospace"
+          {/* Unscaled Y-axis tick labels */}
+          {yTicks.map((val, i) => (
+            <span
+              key={`yf-${i}`}
+              aria-hidden="true"
+              style={{ top: `${(i / 2) * 100}%` }}
+              className="pointer-events-none absolute right-full mr-2 -translate-y-1/2 whitespace-nowrap text-right font-mono text-[11px] leading-none tabular-nums text-[var(--ml-text-muted)]"
+            >
+              {scale === 'db' ? `${Math.round(val)}` : val.toFixed(2)}
+            </span>
+          ))}
+
+          {/* Unscaled noise floor annotation */}
+          {floorY !== null && noiseFloorDb !== null && (() => {
+            const floorPct = (floorY / plotH) * 100;
+            const placeBelow = floorPct < 18;
+            return (
+              <span
+                aria-hidden="true"
+                style={{ top: `${floorPct}%` }}
+                className={`pointer-events-none absolute right-1 whitespace-nowrap rounded bg-[var(--ml-bg-plot)]/85 px-1 font-mono text-[11px] leading-none tabular-nums text-[var(--ml-accent-text)] ${
+                  placeBelow ? 'translate-y-1' : '-translate-y-[calc(100%+3px)]'
+                }`}
               >
-                {formatFreqTick(t * clampedSpan)} Hz
-              </text>
-            ))}
-          </g>
-        </svg>
+                floor {noiseFloorDb.toFixed(0)} dBV
+              </span>
+            );
+          })()}
+
+          {/* Unscaled circular peak marker */}
+          {peakX !== null && peakY !== null && (
+            <span
+              aria-hidden="true"
+              style={{
+                left: `${(peakX / plotW) * 100}%`,
+                top: `${(peakY / plotH) * 100}%`,
+              }}
+              className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--ml-accent)] ring-1 ring-[var(--ml-bg-surface)]"
+            />
+          )}
+
+          {/* Unscaled X-axis tick labels (hide 0.25/0.75 on narrow mobile widths to prevent overlap) */}
+          {xTicks.map((t) => (
+            <span
+              key={`fl-${t}`}
+              aria-hidden="true"
+              style={{ left: `${t * 100}%` }}
+              className={`pointer-events-none absolute top-full mt-2 whitespace-nowrap font-mono text-[11px] leading-none tabular-nums text-[var(--ml-text-muted)] ${
+                t === 0 ? '' : t === 1 ? '-translate-x-full' : '-translate-x-1/2'
+              } ${t === 0.25 || t === 0.75 ? 'hidden sm:block' : ''}`}
+            >
+              {formatFreqTick(t * clampedSpan)} Hz
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );

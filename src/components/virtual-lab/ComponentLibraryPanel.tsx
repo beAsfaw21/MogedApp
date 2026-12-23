@@ -217,18 +217,18 @@ export function ComponentLibraryPanel({
                         onDragEnd={handleDragEnd}
                         onClick={() => onAddComponent(def.type)}
                         aria-label={`Add ${def.displayName} to workbench`}
-                        className="flex min-h-[48px] min-w-0 flex-1 items-center gap-2 rounded-l-lg p-1.5 text-left cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)]"
+                        className="flex min-h-[48px] min-w-0 flex-1 items-center gap-1.5 rounded-l-lg px-1.5 py-1.5 text-left cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-[-1px] focus-visible:outline-[var(--ml-accent)]"
                       >
-                        <div className="flex h-8 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)]">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--ml-border-subtle)] bg-[var(--ml-bg-plot)]">
                           <ComponentSymbol
                             symbolCode={def.symbolCode}
                             category={def.category}
-                            className="h-5 w-7"
+                            className="h-5 w-6"
                           />
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[13.5px] font-semibold text-[var(--ml-text-primary)] leading-snug">
+                          <div className="line-clamp-2 break-words text-[13px] font-semibold text-[var(--ml-text-primary)] leading-tight">
                             {def.displayName}
                           </div>
                           {learningMode === 'beginner' ? (
@@ -236,7 +236,7 @@ export function ComponentLibraryPanel({
                               {education.purpose}
                             </div>
                           ) : (
-                            <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-[var(--ml-text-muted)] tabular-nums">
+                            <div className="mt-0.5 flex flex-wrap items-center gap-x-1 font-mono text-xs text-[var(--ml-text-muted)] tabular-nums">
                               <span>{inCount} in</span>
                               <span aria-hidden="true">·</span>
                               <span>{outCount} out</span>
